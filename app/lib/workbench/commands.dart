@@ -30,6 +30,12 @@ const quickAccessCommandAliases = <String, String>{
   'closeReferenceSearchEditor': 'closeReferenceSearch',
 };
 
+const togglePanelCommandId = 'workbench.action.togglePanel';
+const keybindingCommandAliases = <String, String>{
+  ...quickAccessCommandAliases,
+  'view.togglePanel': togglePanelCommandId,
+};
+
 /// 一条可执行命令。
 class Command {
   const Command({

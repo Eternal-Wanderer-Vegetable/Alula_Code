@@ -568,7 +568,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   /// 工作台布局（分割树）。启动时尝试从磁盘恢复（W1-4）。
   WorkbenchLayout _layout = WorkbenchLayout();
   static const _workbenchCommandAliases = <String, String>{
-    ...quickAccessCommandAliases,
+    ...keybindingCommandAliases,
     'workbench.action.clearNotifications': 'notifications.clearAll',
     'workbench.action.toggleNotificationsDoNotDisturb':
         'notifications.toggleDoNotDisturbMode',
@@ -1501,8 +1501,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'workbench.action.toggleAuxiliaryBar',
       ),
     );
-    reg('view.togglePanel', '查看', '切换面板', () async => _togglePanel(),
-        shortcut: _keybindings.shortcutFor('view.togglePanel'));
+    reg(togglePanelCommandId, '查看', '切换面板', () async => _togglePanel(),
+        shortcut: _keybindings.shortcutFor(togglePanelCommandId));
     reg(
       'workbench.actions.view.problems',
       '查看',

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
+import 'package:alula_app/workbench/command_history.dart';
 import 'package:alula_app/workbench/command_history_store.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
@@ -95,4 +96,64 @@ void main() {
         TargetPlatform.linux,
         TargetPlatform.macOS,
       }));
+
+  testWidgets('P05.395 panel command uses the canonical ID and old settings',
+      (tester) async {
+    final temp = Directory.systemTemp.createTempSync('alula-panel-command-');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    const canonical = 'workbench.action.togglePanel';
+    const legacy = 'view.togglePanel';
+    final history =
+        CommandHistoryStore(path: '${temp.path}/command-history.json');
+    expect(history.save(CommandHistory(commandIds: [legacy])), isTrue);
+    final bindings = File('${temp.path}/keybindings.json')
+      ..writeAsStringSync('[{"key":"f7","command":"$legacy"}]');
+    late CommandService commands;
+    await tester.pumpWidget(MaterialApp(
+      home: WorkbenchPage(
+        layoutStore: LayoutStore(path: '${temp.path}/layout.json'),
+        sessionStore: SessionStore(path: '${temp.path}/session.json'),
+        keybindingsStore: KeybindingsStore(path: bindings.path),
+        commandHistoryStore: history,
+        onCommandServiceReady: (value) => commands = value,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final action = commands.byId(canonical);
+    expect(action, isNotNull);
+    expect(commands.byId(legacy), same(action));
+    expect(commands.all.where((command) => command.id == legacy), isEmpty);
+    expect(action!.shortcut, 'F7');
+    final panel = find.byKey(const ValueKey('wb-region-panel'));
+    final problems = find.byKey(const ValueKey('problems-panel-focus'));
+    expect(panel, findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f7);
+    await tester.pumpAndSettle();
+    expect(panel, findsOneWidget);
+    expect(tester.widget<Focus>(problems).focusNode?.hasFocus, isTrue);
+    expect(await commands.execute(legacy), CommandExecutionStatus.executed);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+    await tester.pumpAndSettle();
+    final palette = find.byKey(const ValueKey('quick-input'));
+    expect(find.descendant(of: palette, matching: find.text('最近使用')),
+        findsOneWidget);
+    final query =
+        find.descendant(of: palette, matching: find.byType(TextField));
+    await tester.enterText(query, '切换面板');
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: palette, matching: find.text('查看: 切换面板')),
+        findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(palette, findsNothing);
+    expect(panel, findsOneWidget);
+    expect(history.load().commandIds, [canonical]);
+    expect(await commands.execute(canonical), CommandExecutionStatus.executed);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+  });
 }

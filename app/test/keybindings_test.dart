@@ -1,5 +1,6 @@
 // KeybindingSet 单测：键位串解析、默认表、用户覆盖（追加/移除/损坏回退）。
 // 对应 docs/09 W3-2；纯逻辑测试。
+import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/context_keys.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:flutter/services.dart';
@@ -1292,11 +1293,41 @@ void main() {
       final ks = KeybindingSet.load(
           userJson: '[{"nope": 1}, {"key": "meta+x", "command": "file.save"}, '
               '{"key": "ctrl+y", "command": "view.togglePanel"}]');
-      expect(ks.commandForChord(parseChord('ctrl+y')!), 'view.togglePanel',
+      expect(ks.commandForChord(parseChord('ctrl+y')!), togglePanelCommandId,
           reason: '合法条目生效');
       expect(ks.commandForChord(parseChord('ctrl+x')!), isNull,
           reason: 'meta 修饰键非法被忽略');
     });
+    test('P05.395 old and canonical panel keys share one binding', () {
+      const canonical = 'workbench.action.togglePanel';
+      const legacy = 'view.togglePanel';
+      final rebound = KeybindingSet.load(
+        platform: TargetPlatform.windows,
+        userJson: '[{"key":"f7","command":"$legacy"}]',
+      );
+      expect(rebound.commandForChord(parseChord('f7')!), canonical);
+      expect(rebound.commandForChord(parseChord('ctrl+j')!), isNull);
+      expect(rebound.shortcutFor(canonical), 'F7');
+      expect(rebound.shortcutFor(legacy), 'F7');
+
+      final removed = KeybindingSet.load(
+        platform: TargetPlatform.windows,
+        userJson: '[{"key":"ctrl+j","command":"-$legacy"}]',
+      );
+      expect(removed.commandForChord(parseChord('ctrl+j')!), isNull);
+      expect(removed.shortcutFor(canonical), isNull);
+      expect(removed.shortcutFor(legacy), isNull);
+
+      final mixed = KeybindingSet.load(
+        platform: TargetPlatform.linux,
+        userJson: '[{"key":"ctrl+y","command":"$canonical"},'
+            '{"key":"f7","command":"$legacy"}]',
+      );
+      expect(mixed.commandForChord(parseChord('f7')!), canonical);
+      expect(mixed.commandForChord(parseChord('ctrl+y')!), isNot(canonical));
+      expect(mixed.shortcutFor(legacy), 'F7');
+    });
+
     test(
         'Join Lines is command-palette-only on Windows/Linux and Ctrl+J on macOS',
         () {
@@ -1307,7 +1338,7 @@ void main() {
       for (final keybindings in [windows, linux]) {
         expect(
           keybindings.commandForChord(parseChord('ctrl+j')!),
-          'view.togglePanel',
+          togglePanelCommandId,
         );
         expect(keybindings.shortcutFor('editor.action.joinLines'), isNull);
       }
@@ -1316,7 +1347,7 @@ void main() {
         'editor.action.joinLines',
       );
       expect(mac.shortcutFor('editor.action.joinLines'), 'Ctrl+J');
-      expect(mac.commandForChord(parseChord('cmd+j')!), 'view.togglePanel');
+      expect(mac.commandForChord(parseChord('cmd+j')!), togglePanelCommandId);
       expect(mac.shortcutFor('view.togglePanel'), 'Meta+J');
     });
   });

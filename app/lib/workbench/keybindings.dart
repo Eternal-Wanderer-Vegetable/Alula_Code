@@ -263,7 +263,7 @@ class KeybindingSet {
     'view.search': 'ctrl+shift+f',
     'view.toggleSidebar': 'ctrl+b',
     'workbench.action.toggleAuxiliaryBar': 'ctrl+alt+b',
-    'view.togglePanel': 'ctrl+j',
+    togglePanelCommandId: 'ctrl+j',
     exitZenModeCommandId: 'escape escape',
     'workbench.actions.view.problems': 'ctrl+shift+m',
     'workbench.action.files.newUntitledFile': 'ctrl+n',
@@ -531,7 +531,7 @@ class KeybindingSet {
         result['editor.action.pasteAs'] = 'cmd+shift+v';
         result['workbench.action.toggleAuxiliaryBar'] = 'cmd+alt+b';
         result['editor.action.commentLine'] = 'cmd+/';
-        result['view.togglePanel'] = 'cmd+j';
+        result[togglePanelCommandId] = 'cmd+j';
         result['workbench.actions.view.problems'] = 'cmd+shift+m';
         result['editor.action.joinLines'] = 'ctrl+j';
         result['workbench.action.navigateBack'] = 'ctrl+-';
@@ -699,7 +699,7 @@ class KeybindingSet {
       if (chord == null && sequence == null) continue;
       final remove = command.startsWith('-');
       final requestedId = remove ? command.substring(1) : command;
-      final commandId = quickAccessCommandAliases[requestedId] ?? requestedId;
+      final commandId = keybindingCommandAliases[requestedId] ?? requestedId;
       if (remove) {
         // Remove only this command's binding; another context may own the chord.
         if (chord != null) {
@@ -805,7 +805,7 @@ class KeybindingSet {
   /// Rebinding removes the older entry, so the first remaining binding is the
   /// command's active display chord.
   String? shortcutFor(String commandId) {
-    final resolvedId = quickAccessCommandAliases[commandId] ?? commandId;
+    final resolvedId = keybindingCommandAliases[commandId] ?? commandId;
     for (final e in _chordToCommands.entries) {
       if (e.value.any((binding) => binding.commandId == resolvedId)) {
         return e.key.display;
