@@ -5693,8 +5693,8 @@
         "feat-445",
         "feat-447"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "规范命令和布局菜单打开无输入框的非模态选择器，主侧栏、次侧栏和面板的状态随实际区域更新。切换后保留选择器，焦点移到编辑器或面板后，可用 Escape 关闭并保留当前焦点。两端原生通过，标题栏组合 92/92、布局 116/116、键位 68/68、专题 442/442，Flutter 2,034 项通过、2 项跳过。产品 4498687 的 CI 46187652222 四项及 Platform Availability 46187646747 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.396-customize-layout-visibility.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

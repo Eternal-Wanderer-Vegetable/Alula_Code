@@ -70,6 +70,8 @@ P05.394 已登记 LAY-02/LAY-05 通用面板显隐时的焦点、选中项和 Ze
 
 P05.395 已登记 LAY-02/LAY-05 通用面板的规范 ID、旧用户键位、命令历史和两端焦点。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.395-panel-command-alias.md)。
 
+P05.396 已登记 LAY-02 自定义布局的规范命令、已有菜单、三区域状态与非模态焦点。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.396-customize-layout-visibility.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

@@ -1,0 +1,4916 @@
+{
+  "product": "4498687300be12367ec2e78c09cf135e2ebcbd86",
+  "tree": "86648a087169f8363a38eb5c2fd38cd9bc43e4cf",
+  "fixtureSha256": "37e7596401f148e2b1d82454c8f6de9ad42717cd9c81f239ef2725ce8cf81a76",
+  "reference": {
+    "entry": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Default Customize Layout quick pick inventory and repeatable visibility toggle",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "titlebarOpen": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": true,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": false,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused"
+      },
+      "panelToggled": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": false,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Hide)",
+            "selected": true,
+            "actions": [
+              "Panel (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": true,
+        "auxiliary": true,
+        "focus": "xterm-helper-textarea"
+      },
+      "panelRestored": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": false,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": true,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused"
+      },
+      "bottomRows": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": false,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Zen Mode",
+            "text": "Zen ModeCtrl+K ZVisibility",
+            "role": "option",
+            "ariaLabel": "Zen Mode",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Centered Layout",
+            "text": "Centered Layout",
+            "role": "option",
+            "ariaLabel": "Centered Layout",
+            "selected": true,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused"
+      },
+      "escapeClosed": {
+        "picker": null,
+        "title": null,
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [],
+        "header": [],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "native-edit-context"
+      },
+      "commandOpen": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": true,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+JPrimary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": false,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "CompactVisibility",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused"
+      },
+      "titlebarClosesOpenPicker": {
+        "picker": null,
+        "title": null,
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [],
+        "header": [],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "native-edit-context"
+      },
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "focus": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Default Customize Layout quick pick inventory and repeatable visibility toggle",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "titlebarOpen": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": true,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": false,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused"
+      },
+      "panelToggled": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": false,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Hide)",
+            "selected": true,
+            "actions": [
+              "Panel (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": true,
+        "auxiliary": true,
+        "focus": "xterm-helper-textarea"
+      },
+      "panelRestored": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": false,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": true,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused"
+      },
+      "editorOutsideClick": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": false,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": true,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "native-edit-context"
+      },
+      "panelBeforeEscape": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": false,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Hide)",
+            "selected": true,
+            "actions": [
+              "Panel (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": true,
+        "auxiliary": true,
+        "focus": "xterm-helper-textarea"
+      },
+      "escapeWithPanelFocused": {
+        "picker": null,
+        "title": null,
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [],
+        "header": [],
+        "sidebar": true,
+        "panel": true,
+        "auxiliary": true,
+        "focus": "xterm-helper-textarea"
+      },
+      "restoredAfterPanelEscape": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": false,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": true,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused"
+      },
+      "bottomRows": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+J",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": false,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "Compact",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Zen Mode",
+            "text": "Zen ModeCtrl+K ZVisibility",
+            "role": "option",
+            "ariaLabel": "Zen Mode",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Centered Layout",
+            "text": "Centered Layout",
+            "role": "option",
+            "ariaLabel": "Centered Layout",
+            "selected": true,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused"
+      },
+      "escapeClosed": {
+        "picker": null,
+        "title": null,
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [],
+        "header": [],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "native-edit-context"
+      },
+      "commandOpen": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "title": "Customize Layout",
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [
+          {
+            "label": "Menu Bar",
+            "text": "Menu BarVisibility",
+            "role": "option",
+            "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+            "selected": true,
+            "actions": [
+              "Menu Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Activity Bar",
+            "text": "Activity Bar",
+            "role": "option",
+            "ariaLabel": "Activity Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Activity Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Primary Side Bar",
+            "text": "Primary Side BarCtrl+B",
+            "role": "option",
+            "ariaLabel": "Primary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Primary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Secondary Side Bar",
+            "text": "Secondary Side BarCtrl+Alt+B",
+            "role": "option",
+            "ariaLabel": "Secondary Side Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Secondary Side Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Panel",
+            "text": "PanelCtrl+JPrimary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Panel (Select to Show)",
+            "selected": false,
+            "actions": [
+              "Panel (Select to Show)"
+            ]
+          },
+          {
+            "label": "Status Bar",
+            "text": "Status Bar",
+            "role": "option",
+            "ariaLabel": "Status Bar (Select to Hide)",
+            "selected": false,
+            "actions": [
+              "Status Bar (Select to Hide)"
+            ]
+          },
+          {
+            "label": "Left",
+            "text": "Left Primary Side Bar Position",
+            "role": "option",
+            "ariaLabel": "Left (Active), Primary Side Bar Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Left",
+            "text": "LeftPanel Alignment",
+            "role": "option",
+            "ariaLabel": "Left, Panel Alignment",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Right",
+            "text": "Right",
+            "role": "option",
+            "ariaLabel": "Right",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Center (Active)",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Justify",
+            "text": "Justify",
+            "role": "option",
+            "ariaLabel": "Justify",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Top",
+            "text": "Top Quick Input Position",
+            "role": "option",
+            "ariaLabel": "Top (Active), Quick Input Position",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Center",
+            "text": "Center",
+            "role": "option",
+            "ariaLabel": "Center",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Default",
+            "text": "Default Layout Density",
+            "role": "option",
+            "ariaLabel": "Default (Active), Layout Density",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Compact",
+            "text": "CompactVisibility",
+            "role": "option",
+            "ariaLabel": "Compact",
+            "selected": false,
+            "actions": []
+          },
+          {
+            "label": "Full Screen",
+            "text": "Full ScreenF11Modes",
+            "role": "option",
+            "ariaLabel": "Full Screen, Modes",
+            "selected": false,
+            "actions": []
+          }
+        ],
+        "header": [
+          "Restore Defaults",
+          "Close"
+        ],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused"
+      },
+      "titlebarClosesOpenPicker": {
+        "picker": null,
+        "title": null,
+        "inputVisible": false,
+        "scrollTop": null,
+        "rows": [],
+        "header": [],
+        "sidebar": true,
+        "panel": false,
+        "auxiliary": true,
+        "focus": "native-edit-context"
+      },
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "86648a087169f8363a38eb5c2fd38cd9bc43e4cf",
+      "build": {
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "abi": 51,
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "aotSha256": "c12c5cd961070af826a97dc72e2ef1499ab1c758de1357ac48c0b254ed6931d7",
+        "tree": "86648a087169f8363a38eb5c2fd38cd9bc43e4cf",
+        "fixtureSha256": "37e7596401f148e2b1d82454c8f6de9ad42717cd9c81f239ef2725ce8cf81a76"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "rendered picker actions and outside editor focus, owned Win32 arrows, Return, Escape and close",
+      "profile": "E:\\temp\\alula-p05-396-customize-layout-visibility\\windows-zen-center-1795897936705178300",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": null,
+        "pickerClose": null,
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "pickerOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          302.0,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "secondaryExpanded": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          302.0,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          270.66666666666663,
+          35.0,
+          692.4444444444446,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          218.66666666666666,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": [
+          967.1111111111111,
+          35.0,
+          236.8888888888889,
+          737.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "secondaryCollapsed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          302.0,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "editorOutside": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          302.0,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "editorEscape": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": null,
+        "pickerClose": null,
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "canonicalOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          302.0,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "panelOpened": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          302.0,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          513.66
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": [
+          328.48,
+          552.66,
+          875.52,
+          220.14
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "panelEscape": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": null,
+        "pickerClose": null,
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          513.66
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": [
+          328.48,
+          552.66,
+          875.52,
+          220.14
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "reopenForClose": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          302.0,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          513.66
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": false,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": [
+          328.48,
+          552.66,
+          875.52,
+          220.14
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "closeButton": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": null,
+        "pickerClose": null,
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          513.66
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": [
+          328.48,
+          552.66,
+          875.52,
+          220.14
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "86648a087169f8363a38eb5c2fd38cd9bc43e4cf",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-oe36lh3w",
+      "transport": "X11 title menu, pointer, arrows, Return, Escape and close",
+      "fixtureSha256": "37e7596401f148e2b1d82454c8f6de9ad42717cd9c81f239ef2725ce8cf81a76",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "eff404e872e4ce53b246525cf7c06263020151eab751a822daeaaa02b788a289",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": null,
+        "pickerClose": null,
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "pickerOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          308.5,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "secondaryExpanded": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          308.5,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          273.1428571428571,
+          35.0,
+          700.2857142857143,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          221.14285714285714,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": [
+          977.4285714285714,
+          35.0,
+          239.57142857142858,
+          745.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "secondaryCollapsed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          308.5,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "editorOutside": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          308.5,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "editorEscape": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": null,
+        "pickerClose": null,
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "canonicalOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          308.5,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "panelOpened": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          308.5,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          518.6999999999999
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": [
+          331.59999999999997,
+          557.6999999999999,
+          885.4,
+          222.29999999999998
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "panelEscape": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": null,
+        "pickerClose": null,
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          518.6999999999999
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": [
+          331.59999999999997,
+          557.6999999999999,
+          885.4,
+          222.29999999999998
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "reopenForClose": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          161.0
+        ],
+        "pickerFocused": true,
+        "pickerHasInput": false,
+        "pickerPanel": [
+          308.5,
+          131.0,
+          600.0,
+          32.0
+        ],
+        "pickerClose": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          518.6999999999999
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": false,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": [
+          331.59999999999997,
+          557.6999999999999,
+          885.4,
+          222.29999999999998
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "closeButton": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "pickerFocused": false,
+        "pickerHasInput": false,
+        "pickerPanel": null,
+        "pickerClose": null,
+        "layoutMenuEntry": null,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          518.6999999999999
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": [
+          331.59999999999997,
+          557.6999999999999,
+          885.4,
+          222.29999999999998
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "86648a087169f8363a38eb5c2fd38cd9bc43e4cf",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/commands.dart",
+      "app/lib/workbench/layout_customization_picker.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  }
+}
