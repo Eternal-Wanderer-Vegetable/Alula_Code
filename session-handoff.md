@@ -8,6 +8,7 @@ Last Updated: 2026-11-29
 
 ## Current State
 
+- P05.394 / feat-446 完成。通用面板打开时聚焦当前面板，关闭后回到编辑器。保留选中的面板，Zen 内可显隐，退出恢复面板时保留编辑器焦点。两端原生验证通过，标题栏组合 91/91、布局定向 116/116、专题 441/441，Flutter 2,031 项通过、2 项跳过。产品 604a7a9 的 CI 46181532869 四项及 Platform Availability 46181529058 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.394-panel-toggle-focus.md。
 - P05.393 / feat-445 完成。自绘标题栏右侧可切换主侧栏、面板与次侧栏，显示状态随对应区域和快捷键更新。主侧栏移到右侧时交换两侧按钮，窄窗保留搜索和导航，Zen 内可临时展开对应区域。两端原生验证通过，标题栏组合 90/90、布局定向 116/116、专题 440/440，Flutter 2,030 项通过、2 项跳过。产品 c855f60 的 CI 46178635591 四项及 Platform Availability 46178632417 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.393-title-layout-controls.md。
 - P05.392 / feat-444 完成。自绘标题栏的后退和前进沿用现有历史，并随可用路径更新。窄窗与 Zen 仍可点击导航。关闭全部编辑器后可以重开历史文件，恢复光标与焦点。Windows/Linux 原生回执通过。定向 136/136、组合 89/89、专题 439/439，Flutter 2,029 项通过、2 项跳过。产品 48957e8 的 CI 46175267344 四项及 Platform Availability 46175263915 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.392-title-navigation-controls.md。
 - P05.391 / feat-443 完成。确认跨行位置后可后退及前进。同一行内移动保留前进路径，新的跨行确认从当前位置建立分支。取消预览与无效输入维持原路径。两端各验证 19 个光标及焦点观测点，文件字节一致。定向 47/47、组合 88/88、专题 438/438，Flutter 2,028 项通过、2 项跳过。产品 445ddc2 的 CI 46172225136 四项及 Platform Availability 46172221416 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.391-position-navigation-history.md。
@@ -446,6 +447,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.391 位置跳转接入导航历史](docs/diagnostics/2026-11-29-p05/p05.391-position-navigation-history.md)。
 [P05.392 标题栏导航历史按钮](docs/diagnostics/2026-11-29-p05/p05.392-title-navigation-controls.md)。
 [P05.393 标题栏三区域可见性按钮](docs/diagnostics/2026-11-29-p05/p05.393-title-layout-controls.md)。
+[P05.394 通用面板显隐焦点](docs/diagnostics/2026-11-29-p05/p05.394-panel-toggle-focus.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -711,4 +713,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.393 收尾 CI 和本地基线，按 docs/03 继续核对通用面板打开与关闭的焦点。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.394 收尾 CI 和本地基线，按 docs/03 继续对照通用面板的规范命令及已有键位。PR #3 保持草稿，macOS 实机暂缓。
