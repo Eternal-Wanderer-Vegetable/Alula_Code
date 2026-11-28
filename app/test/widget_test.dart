@@ -1167,6 +1167,8 @@ void main() {
     await shortcut();
     expectEditorFocus();
 
+    tester.view.physicalSize = const Size(520, 900);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('layout-controls-control')));
     await tester.pumpAndSettle();
     await tester.tap(
@@ -1176,6 +1178,8 @@ void main() {
     expectProblemsFocus();
     await shortcut();
     expectEditorFocus();
+    tester.view.physicalSize = const Size(1200, 900);
+    await tester.pumpAndSettle();
 
     await title.commands.execute(toggleId);
     await title.commands.execute(toggleId);
@@ -1261,9 +1265,13 @@ void main() {
     expect(title.commands.byId(id), isNotNull);
 
     Future<void> openFromMenu() async {
+      tester.view.physicalSize = const Size(520, 900);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('layout-controls-control')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('layout-control-$id')));
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1200, 900);
       await tester.pumpAndSettle();
     }
 
@@ -1356,8 +1364,110 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('P05.397 默认标题栏直接打开和关闭自定义布局',
+      (tester) async {
+    mockNativeDragDrop();
+    final workspace = createP025Workspace(tmp);
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(AlulaApp(
+      autoFolder: workspace.path,
+      layoutStore: store,
+      sessionStore: session,
+      keybindingsStore: keybindings,
+    ));
+    await tester.pump(const Duration(milliseconds: 700));
+    await openPinnedExplorerFile(tester, find.text('note.txt').first);
+    await tester.pump(const Duration(milliseconds: 400));
+    final editor = find.byKey(const ValueKey('rust-bounded-text-input'));
+    tester.state<RustTextInputFieldState>(
+      find.byType(RustTextInputField),
+    ).requestFocus();
+    await tester.pumpAndSettle();
+
+    final trigger = find.byKey(const ValueKey('layout-customization-trigger'));
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    final layout = find.byKey(const ValueKey('layout-controls-control'));
+    final search = find.byKey(const ValueKey('command-center-control'));
+
+    void expectEditorFocus() =>
+        expect(tester.widget<TextField>(editor).focusNode?.hasFocus, isTrue);
+
+    void expectToolbar() {
+      expect(trigger, findsOneWidget);
+      expect(tester.getSize(trigger), const Size(22, 22));
+      expect(tester.getRect(search).right,
+          lessThanOrEqualTo(tester.getRect(trigger).left));
+      for (final id in [
+        'view.toggleSidebar',
+        'view.togglePanel',
+        'workbench.action.toggleAuxiliaryBar',
+      ]) {
+        expect(find.byKey(ValueKey('title-layout-toggle-$id')), findsOneWidget);
+      }
+    }
+
+    expectToolbar();
+    expectEditorFocus();
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    expect(tester.getRect(picker).top, 6);
+    expect(tester.getRect(picker).right, lessThan(tester.getRect(trigger).left));
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    expectEditorFocus();
+
+    final triggerFocus = tester.widget<InkWell>(trigger).focusNode!;
+    triggerFocus.requestFocus();
+    await tester.pumpAndSettle();
+    await pressChord(tester, LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    expect(triggerFocus.hasFocus, isTrue);
+    tester.widget<TextField>(editor).focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(650, 900);
+    await tester.pumpAndSettle();
+    expectToolbar();
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    expectEditorFocus();
+
+    tester.view.physicalSize = const Size(520, 900);
+    await tester.pumpAndSettle();
+    expect(trigger, findsNothing);
+    await tester.tap(layout);
+    await tester.pumpAndSettle();
+    final fallback = find.byKey(
+      const ValueKey('layout-control-workbench.action.customizeLayout'),
+    );
+    expect(fallback, findsOneWidget);
+    await tester.tap(fallback);
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+  });
+
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',
       (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(580, 720);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(AlulaApp(
       autoFolder: fixtureRoot,
       layoutStore: store,
@@ -1497,7 +1607,9 @@ void main() {
         await tester.tap(layout);
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const ValueKey('layout-control-view.togglePanel')),
+          find.byKey(ValueKey(width >= 600
+              ? 'layout-customization-picker'
+              : 'layout-control-view.togglePanel')),
           findsOneWidget,
         );
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);

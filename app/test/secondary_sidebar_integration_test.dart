@@ -30,6 +30,10 @@ void main() {
   testWidgets(
     'layout controls and command palette toggle the persisted secondary side bar',
     (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(580, 720);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
       final semantics = tester.ensureSemantics();
 
       Future<void> mountApp() async {

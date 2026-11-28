@@ -835,6 +835,12 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
         );
         if (!showDirectToggles || layout == null) return menu;
 
+        final customize = widget.commands.byId(customizeLayoutCommandId);
+        final openLayout = customize != null &&
+                widget.commands.isVisible(customizeLayoutCommandId)
+            ? _buildCustomizeLayoutButton(context, customize)
+            : menu;
+
         const primary = 'view.toggleSidebar';
         const secondary = 'workbench.action.toggleAuxiliaryBar';
         final primaryOnLeft = layout.sideBarPosition == SideBarPosition.left;
@@ -846,7 +852,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              menu,
+              openLayout,
               for (final (id, alignment) in [
                 (primaryOnLeft ? primary : secondary, Alignment.centerLeft),
                 ('view.togglePanel', Alignment.bottomCenter),
@@ -860,6 +866,45 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildCustomizeLayoutButton(BuildContext context, Command command) {
+    final enabled = widget.commands.isEnabled(command.id);
+    final onTap = enabled
+        ? () => unawaited(widget.commands.execute(command.id))
+        : null;
+    return Tooltip(
+      message: command.title,
+      excludeFromSemantics: true,
+      child: Semantics(
+        key: const ValueKey('layout-controls-control'),
+        label: command.title,
+        button: true,
+        enabled: enabled,
+        onTap: onTap,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: const ValueKey('layout-customization-trigger'),
+            focusNode: _layoutControlsFocusNode,
+            canRequestFocus: enabled,
+            excludeFromSemantics: true,
+            borderRadius: const BorderRadius.all(Radius.circular(4)),
+            onTap: onTap,
+            child: SizedBox.square(
+              dimension: 22,
+              child: Icon(
+                Icons.view_quilt_outlined,
+                size: 16,
+                color: enabled
+                    ? const Color(0xFFE0E0E0)
+                    : Theme.of(context).disabledColor,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
