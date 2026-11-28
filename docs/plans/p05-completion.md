@@ -64,6 +64,8 @@ P05.391 已登记 CMD-08/09 已确认位置、同一行历史规则、前进分�
 
 P05.392 已登记 LAY-02 标题栏历史按钮、窄窗、Zen、前进分支及空工作台历史重开。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.392-title-navigation-controls.md)。
 
+P05.393 已登记 LAY-02 三区域独立按钮、侧栏镜像、窄窗和 Zen 临时可见性。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.393-title-layout-controls.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

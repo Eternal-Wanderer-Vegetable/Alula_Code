@@ -1,0 +1,8402 @@
+{
+  "product": "c855f60be963797a2ebef38f0618536f1beec1e6",
+  "tree": "2cd7cd7da5d40eec69837788fcdee9f7b7f8de13",
+  "fixtureSha256": "e04c8a45b353f1a90474fa3f6917d6ae21520d4507522f020d67317917227faf",
+  "reference": {
+    "left": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Titlebar layout toggles and live regional visibility",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.sideBar.location": "left"
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "narrow": {
+        "viewport": [
+          636,
+          794
+        ],
+        "titlebar": [
+          0,
+          0,
+          636,
+          35
+        ],
+        "left": [
+          0,
+          0,
+          93.5,
+          35
+        ],
+        "center": [
+          103.5,
+          0,
+          280.5,
+          35
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "commandCenter": [
+          103.5,
+          5.700000286102295,
+          280.5,
+          23.600000381469727
+        ],
+        "centralAction": [
+          161.5,
+          5.700000286102295,
+          216.5,
+          23.600000381469727
+        ],
+        "centerActions": [
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              103.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-left",
+            "title": "Go Back (Alt+LeftArrow)",
+            "bounds": [
+              103.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              129.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-right",
+            "title": "Go Forward (Alt+RightArrow)",
+            "bounds": [
+              129.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item command-center-center",
+            "title": null,
+            "bounds": [
+              161.5,
+              5.700000286102295,
+              216.5,
+              23.600000381469727
+            ]
+          },
+          {
+            "className": "action-item command-center-quick-pick",
+            "title": null,
+            "bounds": [
+              230.78750610351562,
+              6.5,
+              77.9124984741211,
+              22
+            ]
+          }
+        ],
+        "button": [
+          230.78750610351562,
+          6.5,
+          77.9124984741211,
+          22
+        ],
+        "css": {
+          "width": "214.9px",
+          "maxWidth": "600px",
+          "height": "22px",
+          "border": "0.8px",
+          "boxSizing": "content-box"
+        },
+        "nativeWindowBounds": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "medium": {
+        "viewport": [
+          1206,
+          794
+        ],
+        "titlebar": [
+          0,
+          0,
+          1206,
+          35
+        ],
+        "left": [
+          0,
+          0,
+          330.9875183105469,
+          35
+        ],
+        "center": [
+          340.9875183105469,
+          0,
+          524.0250244140625,
+          35
+        ],
+        "right": [
+          875.0125122070312,
+          0,
+          330.9875183105469,
+          35
+        ],
+        "commandCenter": [
+          340.9875183105469,
+          5.700000286102295,
+          524.0250244140625,
+          23.600000381469727
+        ],
+        "centralAction": [
+          398.9875183105469,
+          5.700000286102295,
+          460.0249938964844,
+          23.600000381469727
+        ],
+        "centerActions": [
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              340.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-left",
+            "title": "Go Back (Alt+LeftArrow)",
+            "bounds": [
+              340.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              366.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-right",
+            "title": "Go Forward (Alt+RightArrow)",
+            "bounds": [
+              366.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item command-center-center",
+            "title": null,
+            "bounds": [
+              398.9875183105469,
+              5.700000286102295,
+              460.0249938964844,
+              23.600000381469727
+            ]
+          },
+          {
+            "className": "action-item command-center-quick-pick",
+            "title": null,
+            "bounds": [
+              590.0375366210938,
+              6.5,
+              77.9124984741211,
+              22
+            ]
+          }
+        ],
+        "button": [
+          590.0375366210938,
+          6.5,
+          77.9124984741211,
+          22
+        ],
+        "css": {
+          "width": "458.425px",
+          "maxWidth": "600px",
+          "height": "22px",
+          "border": "0.8px",
+          "boxSizing": "content-box"
+        },
+        "nativeWindowBounds": [
+          24,
+          36,
+          1244,
+          836
+        ]
+      },
+      "wide": {
+        "viewport": [
+          1766,
+          794
+        ],
+        "titlebar": [
+          0,
+          0,
+          1766,
+          35
+        ],
+        "left": [
+          0,
+          0,
+          540.2000122070312,
+          35
+        ],
+        "center": [
+          550.2000122070312,
+          0,
+          665.6000366210938,
+          35
+        ],
+        "right": [
+          1225.800048828125,
+          0,
+          540.2000122070312,
+          35
+        ],
+        "commandCenter": [
+          550.2000122070312,
+          5.700000286102295,
+          665.6000366210938,
+          23.600000381469727
+        ],
+        "centralAction": [
+          608.2000122070312,
+          5.700000286102295,
+          601.6000366210938,
+          23.600000381469727
+        ],
+        "centerActions": [
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              550.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-left",
+            "title": "Go Back (Alt+LeftArrow)",
+            "bounds": [
+              550.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              576.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-right",
+            "title": "Go Forward (Alt+RightArrow)",
+            "bounds": [
+              576.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item command-center-center",
+            "title": null,
+            "bounds": [
+              608.2000122070312,
+              5.700000286102295,
+              601.6000366210938,
+              23.600000381469727
+            ]
+          },
+          {
+            "className": "action-item command-center-quick-pick",
+            "title": null,
+            "bounds": [
+              870.0375366210938,
+              6.5,
+              77.9124984741211,
+              22
+            ]
+          }
+        ],
+        "button": [
+          870.0375366210938,
+          6.5,
+          77.9124984741211,
+          22
+        ],
+        "css": {
+          "width": "600px",
+          "maxWidth": "600px",
+          "height": "22px",
+          "border": "0.8px",
+          "boxSizing": "content-box"
+        },
+        "nativeWindowBounds": [
+          24,
+          36,
+          1804,
+          836
+        ]
+      },
+      "wideActions": {
+        "viewport": [
+          1766,
+          794
+        ],
+        "right": [
+          1225.800048828125,
+          0,
+          540.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1524,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1550,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1576,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1602,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          1804,
+          836
+        ]
+      },
+      "narrowActions": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "sidebarFlipped": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-left-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "sidebarRestored": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "panelFlipped": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-layout-icon",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": true,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "panelRestored": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "auxiliarybarFlipped": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-right-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "auxiliarybarRestored": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "zenFullscreen": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "zenActions": {
+        "viewport": [
+          2048,
+          1152
+        ],
+        "right": [
+          1366.800048828125,
+          0,
+          681.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1944,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1970,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-left-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1996,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              2022,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-right-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "normalRestored": [
+        24,
+        36,
+        674,
+        836
+      ],
+      "restoredActions": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "right": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Titlebar layout toggles and live regional visibility",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.sideBar.location": "right"
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "narrow": {
+        "viewport": [
+          636,
+          794
+        ],
+        "titlebar": [
+          0,
+          0,
+          636,
+          35
+        ],
+        "left": [
+          0,
+          0,
+          93.5,
+          35
+        ],
+        "center": [
+          103.5,
+          0,
+          280.5,
+          35
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "commandCenter": [
+          103.5,
+          5.700000286102295,
+          280.5,
+          23.600000381469727
+        ],
+        "centralAction": [
+          161.5,
+          5.700000286102295,
+          216.5,
+          23.600000381469727
+        ],
+        "centerActions": [
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              103.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-left",
+            "title": "Go Back (Alt+LeftArrow)",
+            "bounds": [
+              103.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              129.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-right",
+            "title": "Go Forward (Alt+RightArrow)",
+            "bounds": [
+              129.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item command-center-center",
+            "title": null,
+            "bounds": [
+              161.5,
+              5.700000286102295,
+              216.5,
+              23.600000381469727
+            ]
+          },
+          {
+            "className": "action-item command-center-quick-pick",
+            "title": null,
+            "bounds": [
+              230.78750610351562,
+              6.5,
+              77.9124984741211,
+              22
+            ]
+          }
+        ],
+        "button": [
+          230.78750610351562,
+          6.5,
+          77.9124984741211,
+          22
+        ],
+        "css": {
+          "width": "214.9px",
+          "maxWidth": "600px",
+          "height": "22px",
+          "border": "0.8px",
+          "boxSizing": "content-box"
+        },
+        "nativeWindowBounds": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "medium": {
+        "viewport": [
+          1206,
+          794
+        ],
+        "titlebar": [
+          0,
+          0,
+          1206,
+          35
+        ],
+        "left": [
+          0,
+          0,
+          330.9875183105469,
+          35
+        ],
+        "center": [
+          340.9875183105469,
+          0,
+          524.0250244140625,
+          35
+        ],
+        "right": [
+          875.0125122070312,
+          0,
+          330.9875183105469,
+          35
+        ],
+        "commandCenter": [
+          340.9875183105469,
+          5.700000286102295,
+          524.0250244140625,
+          23.600000381469727
+        ],
+        "centralAction": [
+          398.9875183105469,
+          5.700000286102295,
+          460.0249938964844,
+          23.600000381469727
+        ],
+        "centerActions": [
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              340.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-left",
+            "title": "Go Back (Alt+LeftArrow)",
+            "bounds": [
+              340.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              366.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-right",
+            "title": "Go Forward (Alt+RightArrow)",
+            "bounds": [
+              366.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item command-center-center",
+            "title": null,
+            "bounds": [
+              398.9875183105469,
+              5.700000286102295,
+              460.0249938964844,
+              23.600000381469727
+            ]
+          },
+          {
+            "className": "action-item command-center-quick-pick",
+            "title": null,
+            "bounds": [
+              590.0375366210938,
+              6.5,
+              77.9124984741211,
+              22
+            ]
+          }
+        ],
+        "button": [
+          590.0375366210938,
+          6.5,
+          77.9124984741211,
+          22
+        ],
+        "css": {
+          "width": "458.425px",
+          "maxWidth": "600px",
+          "height": "22px",
+          "border": "0.8px",
+          "boxSizing": "content-box"
+        },
+        "nativeWindowBounds": [
+          24,
+          36,
+          1244,
+          836
+        ]
+      },
+      "wide": {
+        "viewport": [
+          1766,
+          794
+        ],
+        "titlebar": [
+          0,
+          0,
+          1766,
+          35
+        ],
+        "left": [
+          0,
+          0,
+          540.2000122070312,
+          35
+        ],
+        "center": [
+          550.2000122070312,
+          0,
+          665.6000366210938,
+          35
+        ],
+        "right": [
+          1225.800048828125,
+          0,
+          540.2000122070312,
+          35
+        ],
+        "commandCenter": [
+          550.2000122070312,
+          5.700000286102295,
+          665.6000366210938,
+          23.600000381469727
+        ],
+        "centralAction": [
+          608.2000122070312,
+          5.700000286102295,
+          601.6000366210938,
+          23.600000381469727
+        ],
+        "centerActions": [
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              550.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-left",
+            "title": "Go Back (Alt+LeftArrow)",
+            "bounds": [
+              550.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              576.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-right",
+            "title": "Go Forward (Alt+RightArrow)",
+            "bounds": [
+              576.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item command-center-center",
+            "title": null,
+            "bounds": [
+              608.2000122070312,
+              5.700000286102295,
+              601.6000366210938,
+              23.600000381469727
+            ]
+          },
+          {
+            "className": "action-item command-center-quick-pick",
+            "title": null,
+            "bounds": [
+              870.0375366210938,
+              6.5,
+              77.9124984741211,
+              22
+            ]
+          }
+        ],
+        "button": [
+          870.0375366210938,
+          6.5,
+          77.9124984741211,
+          22
+        ],
+        "css": {
+          "width": "600px",
+          "maxWidth": "600px",
+          "height": "22px",
+          "border": "0.8px",
+          "boxSizing": "content-box"
+        },
+        "nativeWindowBounds": [
+          24,
+          36,
+          1804,
+          836
+        ]
+      },
+      "wideActions": {
+        "viewport": [
+          1766,
+          794
+        ],
+        "right": [
+          1225.800048828125,
+          0,
+          540.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1524,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1550,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-left-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1576,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1602,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-right",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          1804,
+          836
+        ]
+      },
+      "narrowActions": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-left-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-right",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "sidebarFlipped": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-left-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-right-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "sidebarRestored": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-left-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-right",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "panelFlipped": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-left-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-layout-icon",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-right",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": true,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "panelRestored": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-left-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-right",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "auxiliarybarFlipped": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-left-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-right",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "auxiliarybarRestored": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-left-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-right",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "zenFullscreen": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "zenActions": {
+        "viewport": [
+          2048,
+          1152
+        ],
+        "right": [
+          1366.800048828125,
+          0,
+          681.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1944,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1970,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-left-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1996,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              2022,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-right-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "normalRestored": [
+        24,
+        36,
+        674,
+        836
+      ],
+      "restoredActions": {
+        "viewport": [
+          636,
+          794
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-left-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-right",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "zenAndFocus": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Titlebar layout toggles and live regional visibility",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.sideBar.location": "left"
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "narrow": {
+        "viewport": [
+          636,
+          794
+        ],
+        "titlebar": [
+          0,
+          0,
+          636,
+          35
+        ],
+        "left": [
+          0,
+          0,
+          93.5,
+          35
+        ],
+        "center": [
+          103.5,
+          0,
+          280.5,
+          35
+        ],
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "commandCenter": [
+          103.5,
+          5.700000286102295,
+          280.5,
+          23.600000381469727
+        ],
+        "centralAction": [
+          161.5,
+          5.700000286102295,
+          216.5,
+          23.600000381469727
+        ],
+        "centerActions": [
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              103.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-left",
+            "title": "Go Back (Alt+LeftArrow)",
+            "bounds": [
+              103.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              129.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-right",
+            "title": "Go Forward (Alt+RightArrow)",
+            "bounds": [
+              129.5,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item command-center-center",
+            "title": null,
+            "bounds": [
+              161.5,
+              5.700000286102295,
+              216.5,
+              23.600000381469727
+            ]
+          },
+          {
+            "className": "action-item command-center-quick-pick",
+            "title": null,
+            "bounds": [
+              230.78750610351562,
+              6.5,
+              77.9124984741211,
+              22
+            ]
+          }
+        ],
+        "button": [
+          230.78750610351562,
+          6.5,
+          77.9124984741211,
+          22
+        ],
+        "css": {
+          "width": "214.9px",
+          "maxWidth": "600px",
+          "height": "22px",
+          "border": "0.8px",
+          "boxSizing": "content-box"
+        },
+        "nativeWindowBounds": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "medium": {
+        "viewport": [
+          1206,
+          794
+        ],
+        "titlebar": [
+          0,
+          0,
+          1206,
+          35
+        ],
+        "left": [
+          0,
+          0,
+          330.9875183105469,
+          35
+        ],
+        "center": [
+          340.9875183105469,
+          0,
+          524.0250244140625,
+          35
+        ],
+        "right": [
+          875.0125122070312,
+          0,
+          330.9875183105469,
+          35
+        ],
+        "commandCenter": [
+          340.9875183105469,
+          5.700000286102295,
+          524.0250244140625,
+          23.600000381469727
+        ],
+        "centralAction": [
+          398.9875183105469,
+          5.700000286102295,
+          460.0249938964844,
+          23.600000381469727
+        ],
+        "centerActions": [
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              340.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-left",
+            "title": "Go Back (Alt+LeftArrow)",
+            "bounds": [
+              340.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              366.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-right",
+            "title": "Go Forward (Alt+RightArrow)",
+            "bounds": [
+              366.9875183105469,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item command-center-center",
+            "title": null,
+            "bounds": [
+              398.9875183105469,
+              5.700000286102295,
+              460.0249938964844,
+              23.600000381469727
+            ]
+          },
+          {
+            "className": "action-item command-center-quick-pick",
+            "title": null,
+            "bounds": [
+              590.0375366210938,
+              6.5,
+              77.9124984741211,
+              22
+            ]
+          }
+        ],
+        "button": [
+          590.0375366210938,
+          6.5,
+          77.9124984741211,
+          22
+        ],
+        "css": {
+          "width": "458.425px",
+          "maxWidth": "600px",
+          "height": "22px",
+          "border": "0.8px",
+          "boxSizing": "content-box"
+        },
+        "nativeWindowBounds": [
+          24,
+          36,
+          1244,
+          836
+        ]
+      },
+      "wide": {
+        "viewport": [
+          1766,
+          794
+        ],
+        "titlebar": [
+          0,
+          0,
+          1766,
+          35
+        ],
+        "left": [
+          0,
+          0,
+          540.2000122070312,
+          35
+        ],
+        "center": [
+          550.2000122070312,
+          0,
+          665.6000366210938,
+          35
+        ],
+        "right": [
+          1225.800048828125,
+          0,
+          540.2000122070312,
+          35
+        ],
+        "commandCenter": [
+          550.2000122070312,
+          5.700000286102295,
+          665.6000366210938,
+          23.600000381469727
+        ],
+        "centralAction": [
+          608.2000122070312,
+          5.700000286102295,
+          601.6000366210938,
+          23.600000381469727
+        ],
+        "centerActions": [
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              550.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-left",
+            "title": "Go Back (Alt+LeftArrow)",
+            "bounds": [
+              550.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item disabled menu-entry",
+            "title": null,
+            "bounds": [
+              576.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-label disabled codicon codicon-arrow-right",
+            "title": "Go Forward (Alt+RightArrow)",
+            "bounds": [
+              576.2000122070312,
+              6.5,
+              22,
+              22
+            ]
+          },
+          {
+            "className": "action-item command-center-center",
+            "title": null,
+            "bounds": [
+              608.2000122070312,
+              5.700000286102295,
+              601.6000366210938,
+              23.600000381469727
+            ]
+          },
+          {
+            "className": "action-item command-center-quick-pick",
+            "title": null,
+            "bounds": [
+              870.0375366210938,
+              6.5,
+              77.9124984741211,
+              22
+            ]
+          }
+        ],
+        "button": [
+          870.0375366210938,
+          6.5,
+          77.9124984741211,
+          22
+        ],
+        "css": {
+          "width": "600px",
+          "maxWidth": "600px",
+          "height": "22px",
+          "border": "0.8px",
+          "boxSizing": "content-box"
+        },
+        "nativeWindowBounds": [
+          24,
+          36,
+          1804,
+          836
+        ]
+      },
+      "wideActions": {
+        "viewport": [
+          1766,
+          794
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom",
+        "right": [
+          1225.800048828125,
+          0,
+          540.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1524,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1550,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1576,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1602,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          1804,
+          836
+        ]
+      },
+      "narrowActions": {
+        "viewport": [
+          636,
+          794
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom",
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "sidebarFlipped": {
+        "viewport": [
+          636,
+          794
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom",
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-left-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "sidebarRestored": {
+        "viewport": [
+          636,
+          794
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom",
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "panelFlipped": {
+        "viewport": [
+          636,
+          794
+        ],
+        "focus": "xterm-helper-textarea",
+        "focusRegion": "part panel basepanel bottom pane-composite-part floating-part-outer-bottom",
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-layout-icon",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": true,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "panelRestored": {
+        "viewport": [
+          636,
+          794
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom",
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "auxiliarybarFlipped": {
+        "viewport": [
+          636,
+          794
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom floating-editor-outer-right",
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-right-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "auxiliarybarRestored": {
+        "viewport": [
+          636,
+          794
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom",
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "zenFullscreen": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "zenActions": {
+        "viewport": [
+          2048,
+          1152
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom floating-editor-outer-right floating-editor-outer-left",
+        "right": [
+          1366.800048828125,
+          0,
+          681.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1944,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1970,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-left-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1996,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              2022,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-right-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "sidebarClickedInZen": {
+        "viewport": [
+          2048,
+          1152
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom floating-editor-outer-right",
+        "right": [
+          1366.800048828125,
+          0,
+          681.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1944,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1970,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1996,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              2022,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-right-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "sidebarClickedAgainInZen": {
+        "viewport": [
+          2048,
+          1152
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom floating-editor-outer-right floating-editor-outer-left",
+        "right": [
+          1366.800048828125,
+          0,
+          681.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1944,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1970,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-left-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1996,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              2022,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-right-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "panelClickedInZen": {
+        "viewport": [
+          2048,
+          1152
+        ],
+        "focus": "xterm-helper-textarea",
+        "focusRegion": "part panel basepanel bottom pane-composite-part floating-part-outer-bottom floating-part-outer-left floating-part-outer-right",
+        "right": [
+          1366.800048828125,
+          0,
+          681.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1944,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1970,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-left-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1996,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-layout-icon",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              2022,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-right-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": true,
+          "auxiliarybar": false
+        },
+        "native": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "panelClickedAgainInZen": {
+        "viewport": [
+          2048,
+          1152
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-right floating-editor-outer-left floating-editor-outer-bottom",
+        "right": [
+          1366.800048828125,
+          0,
+          681.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1944,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1970,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-left-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1996,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              2022,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-right-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "auxiliarybarClickedInZen": {
+        "viewport": [
+          2048,
+          1152
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-left floating-editor-outer-bottom",
+        "right": [
+          1366.800048828125,
+          0,
+          681.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1944,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1970,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-left-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1996,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              2022,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "auxiliarybarClickedAgainInZen": {
+        "viewport": [
+          2048,
+          1152
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-left floating-editor-outer-bottom floating-editor-outer-right",
+        "right": [
+          1366.800048828125,
+          0,
+          681.2000122070312,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              1944,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1970,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-left-off",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              1996,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              2022,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-auxiliarybar-right-off-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": false,
+          "panel": false,
+          "auxiliarybar": false
+        },
+        "native": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "normalRestored": [
+        24,
+        36,
+        674,
+        836
+      ],
+      "restoredActions": {
+        "viewport": [
+          636,
+          794
+        ],
+        "focus": "native-edit-context",
+        "focusRegion": "part editor editor-tabs-multiple floating-editor-outer-top floating-editor-outer-bottom",
+        "right": [
+          394,
+          0,
+          242,
+          35
+        ],
+        "items": [
+          {
+            "bounds": [
+              394,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-configure-layout-icon",
+            "id": null,
+            "label": "Customize Layout...",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              420,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-panel-left",
+            "id": null,
+            "label": "Toggle Primary Side Bar (Ctrl+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              446,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label codicon codicon-panel-layout-icon-off",
+            "id": null,
+            "label": "Toggle Panel (Ctrl+J)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          },
+          {
+            "bounds": [
+              472,
+              6.5,
+              22,
+              22
+            ],
+            "className": "action-item menu-entry",
+            "controlClass": "action-label checked codicon codicon-auxiliarybar-right-layout-icon",
+            "id": null,
+            "label": "Toggle Secondary Side Bar (Ctrl+Alt+B)",
+            "role": "button",
+            "title": null,
+            "checked": null
+          }
+        ],
+        "regionVisibility": {
+          "sidebar": true,
+          "panel": false,
+          "auxiliarybar": true
+        },
+        "native": [
+          24,
+          36,
+          674,
+          836
+        ]
+      },
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "2cd7cd7da5d40eec69837788fcdee9f7b7f8de13",
+      "build": {
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "fixtureSha256": "e04c8a45b353f1a90474fa3f6917d6ae21520d4507522f020d67317917227faf",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "abi": 51,
+        "tree": "2cd7cd7da5d40eec69837788fcdee9f7b7f8de13",
+        "aotSha256": "1eb66695cf16c4852dd3970bf2db20fa65e6e7b46dc4b68a7d7d6f84196228bd"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "rendered titlebar activation, owned Win32 fullscreen and close",
+      "profile": "E:\\temp\\alula-p05-393-title-layout-controls\\windows-zen-center-1795891832920542300",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "narrow": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          414.79999999999995,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sidebarClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          48.0,
+          35.0,
+          588.8,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sidebarRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          414.79999999999995,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "panelOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          414.79999999999995,
+          513.66
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": [
+          222.0,
+          552.66,
+          414.79999999999995,
+          220.14
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "panelRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          414.79999999999995,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "secondarySidebarOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          240.79999999999998,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": [
+          466.79999999999995,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "secondarySidebarRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          414.79999999999995,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "keyboardSidebar": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          48.0,
+          35.0,
+          588.8,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "keyboardSidebarRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          414.79999999999995,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "mirrored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          0.0,
+          35.0,
+          414.79999999999995,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          418.79999999999995,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          588.8,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "mirroredSidebar": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          0.0,
+          35.0,
+          588.8,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          588.8,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "leftAgain": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          48.0,
+          35.0,
+          588.8,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sidebarBeforeZen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          414.79999999999995,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "zen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "editorBounds": [
+          390.0,
+          35.0,
+          1268.0,
+          1117.0
+        ],
+        "menu": [
+          1937.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          752.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          694.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          720.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 2048.0,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1974.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              2000.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              2026.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "nativeFullscreen": {
+        "hwndBounds": [
+          0,
+          0,
+          2048,
+          1152
+        ],
+        "monitorBounds": [
+          0,
+          0,
+          2048,
+          1152
+        ]
+      },
+      "sidebarZenOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "editorBounds": [
+          790.56,
+          35.0,
+          961.44,
+          1117.0
+        ],
+        "menu": [
+          1937.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          752.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          694.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          720.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 2048.0,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "sidebar": [
+          0.0,
+          35.0,
+          490.56,
+          1117.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1974.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              2000.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              2026.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sidebarZenClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "editorBounds": [
+          390.0,
+          35.0,
+          1268.0,
+          1117.0
+        ],
+        "menu": [
+          1937.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          752.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          694.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          720.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 2048.0,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1974.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              2000.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              2026.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "panelZenOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "editorBounds": [
+          390.0,
+          35.0,
+          1268.0,
+          779.0999999999999
+        ],
+        "menu": [
+          1937.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          752.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          694.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          720.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 2048.0,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "sidebar": null,
+        "panel": [
+          0.0,
+          818.0999999999999,
+          2048.0,
+          333.9
+        ],
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1974.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              2000.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              2026.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "panelZenClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "editorBounds": [
+          390.0,
+          35.0,
+          1268.0,
+          1117.0
+        ],
+        "menu": [
+          1937.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          752.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          694.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          720.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 2048.0,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1974.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              2000.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              2026.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "secondarySidebarZenOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "editorBounds": [
+          290.0,
+          35.0,
+          942.9803921568629,
+          1117.0
+        ],
+        "menu": [
+          1937.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          752.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          694.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          720.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 2048.0,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": [
+          1526.9803921568628,
+          35.0,
+          521.0196078431374,
+          1117.0
+        ],
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1974.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              2000.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              2026.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "secondarySidebarZenClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "editorBounds": [
+          390.0,
+          35.0,
+          1268.0,
+          1117.0
+        ],
+        "menu": [
+          1937.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          752.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          694.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          720.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 2048.0,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1974.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              2000.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              2026.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "restored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          636.8,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          414.79999999999995,
+          737.8
+        ],
+        "menu": [
+          525.8,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          310.87109375,
+          5.5,
+          179.92890624999995,
+          24.0
+        ],
+        "navigationBack": [
+          252.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          278.87109375,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 636.8,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          659.2,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              562.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              588.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              614.8,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "2cd7cd7da5d40eec69837788fcdee9f7b7f8de13",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-ru0itqgm",
+      "transport": "X11 pointer and Ctrl+B, native fullscreen and close",
+      "fixtureSha256": "e04c8a45b353f1a90474fa3f6917d6ae21520d4507522f020d67317917227faf",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "9bd4ed94a5090ff81df742c6cdb57ea2f5ddc2e0480d22d3598d03e41bc46020",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "narrow": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          428.00000000000006,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sidebarClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          48.0,
+          35.0,
+          602.0,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sidebarRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          428.00000000000006,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "panelOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          428.00000000000006,
+          518.6999999999999
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": [
+          222.0,
+          557.6999999999999,
+          428.00000000000006,
+          222.29999999999998
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "panelRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          428.00000000000006,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "secondarySidebarOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          254.0,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": [
+          480.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "secondarySidebarRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          428.00000000000006,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "keyboardSidebar": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          48.0,
+          35.0,
+          602.0,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "keyboardSidebarRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          428.00000000000006,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "mirrored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          0.0,
+          35.0,
+          428.00000000000006,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          432.00000000000006,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          602.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "mirroredSidebar": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          0.0,
+          35.0,
+          602.0,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          602.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "leftAgain": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          48.0,
+          35.0,
+          602.0,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sidebarBeforeZen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          428.00000000000006,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "zen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "editorBounds": [
+          366.0,
+          35.0,
+          1188.0,
+          925.0000000000001
+        ],
+        "menu": [
+          1689.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          688.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          630.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          656.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1920.0,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1726.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1752.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1778.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "nativeFullscreen": "_NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED",
+      "sidebarZenOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "editorBounds": [
+          740.8399999999999,
+          35.0,
+          902.1600000000001,
+          925.0000000000001
+        ],
+        "menu": [
+          1689.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          688.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          630.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          656.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1920.0,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "sidebar": [
+          0.0,
+          35.0,
+          459.84,
+          925.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1726.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1752.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1778.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sidebarZenClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "editorBounds": [
+          366.0,
+          35.0,
+          1188.0,
+          925.0000000000001
+        ],
+        "menu": [
+          1689.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          688.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          630.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          656.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1920.0,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1726.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1752.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1778.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "panelZenOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "editorBounds": [
+          366.0,
+          35.0,
+          1188.0,
+          644.6999999999999
+        ],
+        "menu": [
+          1689.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          688.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          630.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          656.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1920.0,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "sidebar": null,
+        "panel": [
+          0.0,
+          683.6999999999999,
+          1920.0,
+          276.3
+        ],
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1726.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1752.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1778.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "panelZenClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "editorBounds": [
+          366.0,
+          35.0,
+          1188.0,
+          925.0000000000001
+        ],
+        "menu": [
+          1689.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          688.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          630.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          656.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1920.0,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1726.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1752.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1778.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "secondarySidebarZenOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "editorBounds": [
+          272.0,
+          35.0,
+          883.607843137255,
+          925.0000000000001
+        ],
+        "menu": [
+          1689.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          688.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          630.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          656.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1920.0,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": [
+          1431.607843137255,
+          35.0,
+          488.39215686274514,
+          925.0
+        ],
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1726.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1752.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1778.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "secondarySidebarZenClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "editorBounds": [
+          366.0,
+          35.0,
+          1188.0,
+          925.0000000000001
+        ],
+        "menu": [
+          1689.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          688.0,
+          5.5,
+          602.0,
+          24.0
+        ],
+        "navigationBack": [
+          630.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          656.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1920.0,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "sidebar": null,
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": null,
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1726.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1752.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1778.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "restored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          650.0,
+          35.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          428.00000000000006,
+          745.0
+        ],
+        "menu": [
+          419.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          313.50843811035156,
+          5.5,
+          70.49156188964844,
+          24.0
+        ],
+        "navigationBack": [
+          255.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          281.50843811035156,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 650.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          650.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              456.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              482.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              508.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "2cd7cd7da5d40eec69837788fcdee9f7b7f8de13",
+    "exactTrackedRuntimeFiles": 274,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  },
+  "windowsFixtureRetry": "Transient PermissionError while reading an atomically published metrics file; the same release build passed on bounded retry"
+}
