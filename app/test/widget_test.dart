@@ -1436,6 +1436,7 @@ void main() {
     await openFromMenu();
     expectPicker();
     await pressChord(tester, LogicalKeyboardKey.arrowDown);
+    await pressChord(tester, LogicalKeyboardKey.arrowDown);
     await pressChord(tester, LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expectPicker();
@@ -1663,7 +1664,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(trigger);
     await tester.pumpAndSettle();
-    for (var step = 0; step < 3; step++) {
+    for (var step = 0; step < 4; step++) {
       await pressChord(tester, LogicalKeyboardKey.arrowDown);
     }
     await pressChord(tester, LogicalKeyboardKey.enter);
@@ -1781,7 +1782,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(trigger);
     await tester.pumpAndSettle();
-    for (var step = 0; step < 7; step++) {
+    for (var step = 0; step < 8; step++) {
       await pressChord(tester, LogicalKeyboardKey.arrowDown);
     }
     await pressChord(tester, LogicalKeyboardKey.enter);
@@ -1802,7 +1803,13 @@ void main() {
       of: picker,
       matching: find.byType(SingleChildScrollView),
     );
-    await tester.drag(options, const Offset(0, -90));
+    expect(row('Justify').hitTestable(), findsNothing);
+    await tester.dragUntilVisible(
+      row('Justify').hitTestable(),
+      options,
+      const Offset(0, -64),
+      maxIteration: 6,
+    );
     await tester.pumpAndSettle();
     expect(row('Justify').hitTestable(), findsOneWidget);
     expect(
@@ -1822,6 +1829,127 @@ void main() {
     await tester.pumpAndSettle();
     expect(picker, findsNothing);
     expect(panel, findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('P05.402 自定义布局恢复活动栏位置并跨禅模式保存显隐', (tester) async {
+    mockNativeDragDrop();
+    tester.view.physicalSize = const Size(1240, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+
+    Future<void> mount() async {
+      await tester.pumpWidget(
+        AlulaApp(
+          autoFolder: fixtureRoot,
+          layoutStore: store,
+          sessionStore: session,
+          keybindingsStore: keybindings,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 650));
+    }
+
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    final trigger = find.byKey(const ValueKey('layout-customization-trigger'));
+    final activity = find.byKey(const ValueKey('wb-region-activity'));
+    final sidebar = find.byKey(const ValueKey('wb-region-sidebar'));
+    const command = 'workbench.action.toggleActivityBarVisibility';
+    final row = find.byKey(const ValueKey('layout-customization-$command'));
+    final rowState = find.byKey(
+      const ValueKey('layout-customization-state-$command'),
+    );
+
+    Future<void> execute(String id) async {
+      final chrome = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+      expect(
+        await chrome.commands.execute(id),
+        CommandExecutionStatus.executed,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    void expectConfigured(bool visible) {
+      expect(picker, findsOneWidget);
+      expect(
+        tester
+            .getSemantics(rowState)
+            .getSemanticsData()
+            .flagsCollection
+            .isToggled,
+        visible ? Tristate.isTrue : Tristate.isFalse,
+      );
+    }
+
+    Future<void> toggle() async {
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
+
+    await mount();
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(row, findsOneWidget);
+    for (final (id, location) in [
+      ('default', 'side'),
+      ('top', 'top'),
+      ('bottom', 'bottom'),
+    ]) {
+      await execute('workbench.action.activityBarLocation.$id');
+      final original = tester.getRect(activity);
+      expectConfigured(true);
+      expect(original.width < original.height, location == 'side');
+      if (location == 'side') {
+        await pressChord(tester, LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+      } else {
+        await toggle();
+      }
+      expectConfigured(false);
+      expect(activity, findsNothing);
+      expect(sidebar, findsOneWidget);
+      await toggle();
+      expectConfigured(true);
+      expect(tester.getRect(activity), original);
+    }
+
+    final bottom = tester.getRect(activity);
+    await execute('workbench.action.activityBarLocation.hide');
+    await tester.pump(const Duration(milliseconds: 650));
+    expect(store.tryLoad()!.activityBarLocation?.name, 'hidden');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await mount();
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expectConfigured(false);
+    await toggle();
+    expectConfigured(true);
+    expect(tester.getRect(activity), bottom);
+
+    const zen = 'workbench.action.toggleZenMode';
+    await execute(zen);
+    expectConfigured(true);
+    expect(activity, findsNothing);
+    await toggle();
+    expectConfigured(false);
+    await execute(zen);
+    expectConfigured(false);
+    expect(activity, findsNothing);
+    expect(sidebar, findsOneWidget);
+
+    await execute(zen);
+    await toggle();
+    expectConfigured(true);
+    expect(activity, findsNothing);
+    await execute(zen);
+    expectConfigured(true);
+    expect(tester.getRect(activity), bottom);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
     semantics.dispose();
   });
 

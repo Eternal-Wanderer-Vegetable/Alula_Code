@@ -1536,6 +1536,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '将快速输入移到居中位置',
       () async => _setQuickInputPosition(QuickInputPosition.center),
     );
+    reg(
+      toggleActivityBarVisibilityCommandId,
+      '查看',
+      '切换活动栏可见性',
+      () async => _setActivityBarLocation(
+        _activityBarConfiguredVisible
+            ? ActivityBarLocation.hidden
+            : _layout.rememberedVisibleActivityBarLocation,
+      ),
+    );
     reg(customizeLayoutCommandId, '查看', '自定义布局…',
         () async => _toggleLayoutCustomization());
     reg(
@@ -2883,8 +2893,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     registerGitDiffNavigationCommands(_commands, _gitDiffNavigation);
   }
 
+  bool get _activityBarConfiguredVisible =>
+      _zenMode && _layout.root.activityBarLocation == null
+          ? _zenPreviousCollapsed['activity'] != true
+          : _layout.activityBarLocation != ActivityBarLocation.hidden;
+
   void _setActivityBarLocation(ActivityBarLocation location) {
-    _layout.setActivityBarLocation(location);
+    final changed = _layout.setActivityBarLocation(location);
+    if (_zenMode && changed) {
+      _zenPreviousCollapsed = {
+        ..._zenPreviousCollapsed,
+        'activity': location == ActivityBarLocation.hidden,
+      };
+      _layout.setRegionCollapsed('activity', true);
+    }
     _syncCommandContext();
   }
 
@@ -4789,6 +4811,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             c.id != movePrimarySideBarRightCommandId &&
             c.id != alignQuickInputTopCommandId &&
             c.id != alignQuickInputCenterCommandId &&
+            c.id != toggleActivityBarVisibilityCommandId &&
             c.id != _holdLockedScrollingCommandId &&
             !problemsMenuCommands.contains(c.id) &&
             (showProblemsMessageCommands ||
@@ -26059,7 +26082,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         builder: (context, _) => LayoutCustomizationPicker(
                           key: const ValueKey('layout-customization-picker'),
                           commands: _commands,
-                          items: _layoutVisibilityItems(),
+                          items: [
+                            TitleMenuItem(
+                              '活动栏',
+                              commandId: toggleActivityBarVisibilityCommandId,
+                              checked: _activityBarConfiguredVisible,
+                            ),
+                            ..._layoutVisibilityItems(),
+                          ],
                           positionItems: [
                             TitleMenuItem(
                               '左侧',

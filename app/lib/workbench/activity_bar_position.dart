@@ -16,6 +16,23 @@ extension WorkbenchActivityBarPosition on WorkbenchLayout {
             : ActivityBarLocation.side);
   }
 
+  /// Hiding keeps the Activity leaf in its original place in the saved tree.
+  ActivityBarLocation get rememberedVisibleActivityBarLocation {
+    final parent = root.parentSplitOf('activity');
+    if (parent == null ||
+        parent.axis != Axis.vertical ||
+        parent.children.length != 2) {
+      return ActivityBarLocation.side;
+    }
+    return switch ((parent.children.first, parent.children.last)) {
+      (WbLeaf(region: 'activity'), WbLeaf(region: 'sidebar')) =>
+        ActivityBarLocation.top,
+      (WbLeaf(region: 'sidebar'), WbLeaf(region: 'activity')) =>
+        ActivityBarLocation.bottom,
+      _ => ActivityBarLocation.side,
+    };
+  }
+
   /// Move the Activity leaf and update its root JSON metadata. Returns false
   /// when the layout has no Activity/Sidebar pair or no state changed.
   bool setActivityBarLocation(ActivityBarLocation target) {

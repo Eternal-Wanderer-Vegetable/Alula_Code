@@ -30,6 +30,8 @@ const quickAccessCommandAliases = <String, String>{
   'closeReferenceSearchEditor': 'closeReferenceSearch',
 };
 
+const toggleActivityBarVisibilityCommandId =
+    'workbench.action.toggleActivityBarVisibility';
 const togglePanelCommandId = 'workbench.action.togglePanel';
 const String toggleFullScreenCommandId = 'workbench.action.toggleFullScreen';
 const customizeLayoutCommandId = 'workbench.action.customizeLayout';

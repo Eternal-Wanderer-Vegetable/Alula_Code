@@ -5763,6 +5763,20 @@
       "evidence": "主窗自定义布局可即时选择快速输入顶部和居中，打开期间随窗口高度更新。主窗八个入口沿用同一预设，保留查询和回焦，布局存储可重启读回。两端原生通过，标题栏组合 97/97、布局 116/116、键位 68/68、专题 447/447，Flutter 2,039 项通过、2 项跳过。产品 90d81a4 的 CI 46201383419 四项及 Platform Availability 46201377338 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.401-customize-quick-input-position.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-454",
+      "name": "P05.402 LAY-02 / LAY-03 自定义布局活动栏显隐",
+      "description": "接入活动栏规范显隐命令与选择器，恢复隐藏前的原位置，保留禅模式临时隐藏及用户显隐配置。",
+      "dependencies": [
+        "feat-063",
+        "feat-064",
+        "feat-453"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",
