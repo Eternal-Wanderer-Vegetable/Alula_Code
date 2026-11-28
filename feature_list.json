@@ -5706,8 +5706,8 @@
         "feat-445",
         "feat-448"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "默认自绘标题栏直接打开自定义布局。宽窗二次点击关闭，窄窗可用 Escape。保留搜索、导航和三区域按钮，小于 600 逻辑像素时保留紧凑菜单。两端原生通过，标题栏组合 93/93、布局 116/116、键位 68/68、专题 443/443，Flutter 2,035 项通过、2 项跳过。产品 abcbe98 的 CI 46190186696 四项及 Platform Availability 46190183501 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.397-customize-layout-titlebar.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

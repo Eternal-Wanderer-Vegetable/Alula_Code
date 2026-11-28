@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-28 更新）
 
+- P05.397 / feat-449 完成。默认自绘标题栏直接打开自定义布局。宽窗二次点击关闭，窄窗可用 Escape。保留搜索、导航和三区域按钮，小于 600 逻辑像素时保留紧凑菜单。两端原生通过，标题栏组合 93/93、布局 116/116、键位 68/68、专题 443/443，Flutter 2,035 项通过、2 项跳过。产品 abcbe98 的 CI 46190186696 四项及 Platform Availability 46190183501 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.397-customize-layout-titlebar.md。
 - P05.396 / feat-448 完成。规范命令和布局菜单打开无输入框的非模态选择器，主侧栏、次侧栏和面板的状态随实际区域更新。切换后保留选择器，焦点移到编辑器或面板后，可用 Escape 关闭并保留当前焦点。两端原生通过，标题栏组合 92/92、布局 116/116、键位 68/68、专题 442/442，Flutter 2,034 项通过、2 项跳过。产品 4498687 的 CI 46187652222 四项及 Platform Availability 46187646747 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.396-customize-layout-visibility.md。
 - P05.395 / feat-447 完成。面板显隐注册为 workbench.action.togglePanel，旧 ID、现有绑定、移除和历史仍可用。命令面板只列一项，旧绑定 F7 经两端原生键盘事件打开和关闭。键位与命令定向 68/68、标题栏组合 91/91、布局定向 116/116、专题 441/441，Flutter 2,033 项通过、2 项跳过。产品 6276acb 的 CI 46184514165 四项及 Platform Availability 46184510026 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.395-panel-command-alias.md。
 - P05.394 / feat-446 完成。通用面板打开时聚焦当前面板，关闭后回到编辑器。保留选中的面板，Zen 内可显隐，退出恢复面板时保留编辑器焦点。两端原生验证通过，标题栏组合 91/91、布局定向 116/116、专题 441/441，Flutter 2,031 项通过、2 项跳过。产品 604a7a9 的 CI 46181532869 四项及 Platform Availability 46181529058 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.394-panel-toggle-focus.md。
@@ -2424,7 +2425,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 自定义布局可见性选择器已通过两端验收。继续核对默认标题栏直达和再次点击关闭。
+- 标题栏自定义布局直达、宽窄窗口和紧凑菜单已通过两端验收。继续核对主侧栏位置选项。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)
