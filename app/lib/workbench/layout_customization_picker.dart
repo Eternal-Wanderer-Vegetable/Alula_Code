@@ -14,6 +14,7 @@ class LayoutCustomizationPicker extends StatelessWidget {
     required this.items,
     required this.positionItems,
     required this.panelAlignmentItems,
+    required this.modeItems,
     required this.focusScope,
     required this.onClose,
   });
@@ -22,6 +23,7 @@ class LayoutCustomizationPicker extends StatelessWidget {
   final List<TitleMenuItem> items;
   final List<TitleMenuItem> positionItems;
   final List<TitleMenuItem> panelAlignmentItems;
+  final List<TitleMenuItem> modeItems;
   final FocusScopeNode focusScope;
   final VoidCallback onClose;
 
@@ -91,6 +93,9 @@ class LayoutCustomizationPicker extends StatelessWidget {
                     const Divider(height: 1),
                     _sectionHeader(context, '面板对齐方式'),
                     for (final item in panelAlignmentItems) _positionRow(item),
+                    const Divider(height: 1),
+                    _sectionHeader(context, '模式'),
+                    for (final item in modeItems) _modeRow(item),
                     const SizedBox(height: 4),
                   ],
                 ),
@@ -128,6 +133,15 @@ class LayoutCustomizationPicker extends StatelessWidget {
       item,
       icon: checked ? Icons.radio_button_checked : Icons.radio_button_unchecked,
       selected: checked,
+    );
+  }
+
+  Widget _modeRow(TitleMenuItem item) {
+    final active = item.currentChecked == true;
+    return _optionRow(
+      item,
+      icon: active ? Icons.check_box : Icons.check_box_outline_blank,
+      toggled: active,
     );
   }
 

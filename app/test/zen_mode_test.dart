@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show PointerDeviceKind;
+import 'dart:ui' show PointerDeviceKind, Tristate;
 
 import 'package:alula_app/editor/editor_rendering.dart';
 import 'package:alula_app/editor/rust_text_input_field.dart';
@@ -154,6 +154,101 @@ void main() {
       state = value;
     };
   }
+
+  testWidgets('P05.400 自定义布局模式同步原生全屏、Zen 与居中', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final requests = <bool>[];
+    final nativeChanged = installNativeFullscreen(tester, requests);
+    await prepareWorkspace(tester, windowControls: true);
+    await openEditor(tester);
+    final originalEditor = tester.getRect(zenStrip('editor'));
+
+    const full = 'workbench.action.toggleFullScreen';
+    const zen = 'workbench.action.toggleZenMode';
+    const center = 'workbench.action.toggleCenteredLayout';
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    Finder option(String id) =>
+        find.byKey(ValueKey('layout-customization-$id'));
+
+    void expectModes({
+      bool fullscreen = false,
+      bool zenMode = false,
+      bool centered = false,
+    }) {
+      expect(picker, findsOneWidget);
+      for (final (id, active) in [
+        (full, fullscreen),
+        (zen, zenMode),
+        (center, centered),
+      ]) {
+        final state = find.byKey(ValueKey('layout-customization-state-$id'));
+        expect(
+          tester
+              .getSemantics(state)
+              .getSemanticsData()
+              .flagsCollection
+              .isToggled,
+          active ? Tristate.isTrue : Tristate.isFalse,
+        );
+      }
+      expect(
+        find.byType(AlulaStatusBar),
+        zenMode ? findsNothing : findsOneWidget,
+      );
+    }
+
+    Future<void> choose(String id) async {
+      await tester.tap(option(id));
+      await tester.pumpAndSettle();
+    }
+
+    await execute(tester, 'workbench.action.customizeLayout');
+    expect(option(full), findsOneWidget);
+    expect(KeybindingSet.defaultsFor(TargetPlatform.windows)[full], 'f11');
+    expect(KeybindingSet.defaultsFor(TargetPlatform.linux)[full], 'f11');
+    expect(KeybindingSet.defaultsFor(TargetPlatform.macOS)[full], 'ctrl+cmd+f');
+    expectModes();
+    await choose(center);
+    expectModes(centered: true);
+    expect(
+      tester.getRect(zenStrip('editor')).width,
+      lessThan(originalEditor.width),
+    );
+    await choose(center);
+    expectModes();
+    expect(tester.getRect(zenStrip('editor')), originalEditor);
+
+    await choose(full);
+    expectModes(fullscreen: true);
+    expect(requests, [true]);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+    await tester.pumpAndSettle();
+    expectModes();
+    expect(requests, [true, false]);
+
+    await choose(full);
+    await choose(zen);
+    expectModes(fullscreen: true, zenMode: true, centered: true);
+    expect(requests, [true, false, true]);
+    await choose(zen);
+    expectModes(fullscreen: true);
+    expect(requests, [true, false, true]);
+    await choose(full);
+    expectModes();
+
+    await choose(zen);
+    expectModes(fullscreen: true, zenMode: true, centered: true);
+    nativeChanged(false);
+    final listener = tester.state(find.byType(WorkbenchPage)) as WindowListener;
+    listener.onWindowLeaveFullScreen();
+    await tester.pumpAndSettle();
+    expectModes();
+    expect(requests, [true, false, true, false, true]);
+    await pressEscape(tester);
+    expect(picker, findsNothing);
+    expect(tester.getRect(zenStrip('editor')), originalEditor);
+    semantics.dispose();
+  });
 
   for (final alreadyFullscreen in [false, true]) {
     testWidgets(

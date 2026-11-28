@@ -264,6 +264,7 @@ class KeybindingSet {
     'view.toggleSidebar': 'ctrl+b',
     'workbench.action.toggleAuxiliaryBar': 'ctrl+alt+b',
     togglePanelCommandId: 'ctrl+j',
+    toggleFullScreenCommandId: 'f11',
     exitZenModeCommandId: 'escape escape',
     'workbench.actions.view.problems': 'ctrl+shift+m',
     'workbench.action.files.newUntitledFile': 'ctrl+n',
@@ -532,6 +533,7 @@ class KeybindingSet {
         result['workbench.action.toggleAuxiliaryBar'] = 'cmd+alt+b';
         result['editor.action.commentLine'] = 'cmd+/';
         result[togglePanelCommandId] = 'cmd+j';
+        result[toggleFullScreenCommandId] = 'ctrl+cmd+f';
         result['workbench.actions.view.problems'] = 'cmd+shift+m';
         result['editor.action.joinLines'] = 'ctrl+j';
         result['workbench.action.navigateBack'] = 'ctrl+-';

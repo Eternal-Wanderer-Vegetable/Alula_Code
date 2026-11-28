@@ -5736,6 +5736,20 @@
       "evidence": "自定义布局复用现有左、右、居中、两端对齐命令与布局存储。四种状态即时同步，键盘可恢复居中，短窗可滚动，选择器关闭后面板保持显示。两端原生通过，标题栏组合 95/95、布局 116/116、键位 68/68、专题 445/445，Flutter 2,037 项通过、2 项跳过。产品 758f5c7 的 CI 46196023922 四项及 Platform Availability 46196018831 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.399-customize-panel-alignment.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-452",
+      "name": "P05.400 LAY-02 / LAY-14 自定义布局模式",
+      "description": "在自定义布局选择全屏、禅模式和居中布局，主窗全屏规范命令复用原生窗口通道，复验键位、独立状态和 Zen 恢复。",
+      "dependencies": [
+        "feat-428",
+        "feat-439",
+        "feat-451"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

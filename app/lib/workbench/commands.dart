@@ -31,6 +31,7 @@ const quickAccessCommandAliases = <String, String>{
 };
 
 const togglePanelCommandId = 'workbench.action.togglePanel';
+const String toggleFullScreenCommandId = 'workbench.action.toggleFullScreen';
 const customizeLayoutCommandId = 'workbench.action.customizeLayout';
 const movePrimarySideBarLeftCommandId = 'workbench.action.moveSideBarLeft';
 const movePrimarySideBarRightCommandId = 'workbench.action.moveSideBarRight';

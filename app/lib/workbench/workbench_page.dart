@@ -809,6 +809,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _zenLayoutCentered = true;
   bool? _zenOwnsCentering;
   bool _zenMode = false;
+  bool _nativeFullscreen = false;
+  bool _togglingNativeFullscreen = false;
   bool _zenOwnsFullscreen = false;
   bool _syncingZenFullscreen = false;
   bool _zenFullscreenSyncRequested = false;
@@ -1074,6 +1076,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _notifications.allowOptionalToast = _optionalToastAdmission;
     _notifications.addListener(_onNotificationsChanged);
     _syncNotificationFocusContext();
+    unawaited(_refreshNativeFullscreen());
     widget.onCommandServiceReady?.call(_commands);
   }
 
@@ -2080,6 +2083,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '在新窗口打开活动编辑器',
       () async => _moveFocusedEditorToNewWindow(),
     );
+    if (widget.windowControls) {
+      reg(
+        toggleFullScreenCommandId,
+        '查看',
+        '切换全屏',
+        _toggleNativeFullscreen,
+        shortcut: _keybindings.shortcutFor(toggleFullScreenCommandId),
+      );
+    }
     reg(
       'workbench.action.toggleCenteredLayout',
       '查看',
@@ -4367,15 +4379,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   @override
   void onWindowEvent(String eventName) {
-    if ((eventName == 'show' || eventName == 'focus') &&
-        _zenMode &&
-        !_zenOwnsFullscreen) {
+    if (eventName != 'show' && eventName != 'focus') return;
+    if (_zenMode && !_zenOwnsFullscreen) {
       unawaited(_syncZenFullscreen());
+    } else {
+      unawaited(_refreshNativeFullscreen());
     }
   }
 
   @override
+  void onWindowEnterFullScreen() => _setNativeFullscreen(true);
+
+  @override
   void onWindowLeaveFullScreen() {
+    _setNativeFullscreen(false);
     if (!_zenMode ||
         !_zenOwnsFullscreen ||
         _closingWorkbenchWindow ||
@@ -4661,6 +4678,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             checkedListenable: _layout,
             checkedBuilder: () =>
                 _layout.panelAlignment == PanelAlignment.justify),
+      ];
+
+  List<TitleMenuItem> _layoutModeItems() => [
+        TitleMenuItem('全屏',
+            commandId: toggleFullScreenCommandId, checked: _nativeFullscreen),
+        TitleMenuItem('禅模式',
+            commandId: 'workbench.action.toggleZenMode', checked: _zenMode),
+        TitleMenuItem('居中布局',
+            commandId: 'workbench.action.toggleCenteredLayout',
+            checked: _centeredRequested),
       ];
 
   void _toggleLayoutCustomization() {
@@ -16027,7 +16054,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() => _statusDetail = '无法保存此工作区的居中布局。');
     }
     _syncCenteredLayoutContext();
-    if (_active case final active?) _focusEditorAfterLayout(_focused, active);
+    if (_active case final active? when !_layoutCustomizationFocus.hasFocus) {
+      _focusEditorAfterLayout(_focused, active);
+    }
     _scheduleStateSave();
   }
 
@@ -16079,11 +16108,54 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return states;
   }
 
+  void _setNativeFullscreen(bool fullscreen) {
+    if (!mounted ||
+        _disposing ||
+        _closingWorkbenchWindow ||
+        _nativeFullscreen == fullscreen) {
+      return;
+    }
+    setState(() => _nativeFullscreen = fullscreen);
+  }
+
+  Future<void> _refreshNativeFullscreen() async {
+    if (!widget.windowControls || _disposing || _closingWorkbenchWindow) return;
+    try {
+      _setNativeFullscreen(await windowManager.isFullScreen());
+    } on Exception {
+      // The native fullscreen event can still supply the current state.
+    }
+  }
+
+  Future<void> _toggleNativeFullscreen() async {
+    if (_togglingNativeFullscreen ||
+        _syncingZenFullscreen ||
+        _disposing ||
+        _closingWorkbenchWindow) {
+      return;
+    }
+    _togglingNativeFullscreen = true;
+    try {
+      final wasFullscreen = await windowManager.isFullScreen();
+      if (!mounted || _disposing || _closingWorkbenchWindow) return;
+      await windowManager.setFullScreen(!wasFullscreen);
+      final fullscreen = await windowManager.isFullScreen();
+      if (fullscreen) {
+        _setNativeFullscreen(true);
+      } else if (wasFullscreen) {
+        onWindowLeaveFullScreen();
+      }
+    } finally {
+      _togglingNativeFullscreen = false;
+      if (_zenFullscreenSyncRequested) unawaited(_syncZenFullscreen());
+    }
+  }
+
   Future<void> _syncZenFullscreen() async {
     if (!widget.windowControls || _disposing || _closingWorkbenchWindow) {
       return;
     }
-    if (_syncingZenFullscreen) {
+    if (_syncingZenFullscreen || _togglingNativeFullscreen) {
       _zenFullscreenSyncRequested = true;
       return;
     }
@@ -16093,6 +16165,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _zenFullscreenSyncRequested = false;
         if (_zenMode) {
           final fullscreen = await windowManager.isFullScreen();
+          _setNativeFullscreen(fullscreen);
           // Capture the native style only after the startup window is visible.
           // A later show or focus event retries a hidden startup window.
           if (fullscreen || !await windowManager.isVisible()) continue;
@@ -16105,6 +16178,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           await windowManager.setFullScreen(false);
           _zenOwnsFullscreen = false;
         }
+        await _refreshNativeFullscreen();
       } while (mounted &&
           !_disposing &&
           !_closingWorkbenchWindow &&
@@ -25512,6 +25586,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           restorePreviousFocus: false,
                         ),
                         TitleMenuItem.submenu('外观(&&A)', children: [
+                          if (widget.windowControls)
+                            TitleMenuItem(
+                              '全屏(&&F)${_sc(toggleFullScreenCommandId)}',
+                              commandId: toggleFullScreenCommandId,
+                              checked: _nativeFullscreen,
+                            ),
                           TitleMenuItem(
                             '居中布局(&&C)',
                             commandId: 'workbench.action.toggleCenteredLayout',
@@ -25946,6 +26026,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             ),
                           ],
                           panelAlignmentItems: _panelAlignmentItems(),
+                          modeItems: _layoutModeItems(),
                           focusScope: _layoutCustomizationFocus,
                           onClose: _closeLayoutCustomization,
                         ),
