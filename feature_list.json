@@ -5710,6 +5710,19 @@
       "evidence": "默认自绘标题栏直接打开自定义布局。宽窗二次点击关闭，窄窗可用 Escape。保留搜索、导航和三区域按钮，小于 600 逻辑像素时保留紧凑菜单。两端原生通过，标题栏组合 93/93、布局 116/116、键位 68/68、专题 443/443，Flutter 2,035 项通过、2 项跳过。产品 abcbe98 的 CI 46190186696 四项及 Platform Availability 46190183501 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.397-customize-layout-titlebar.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-450",
+      "name": "P05.398 LAY-02 自定义布局主侧栏位置",
+      "description": "在自定义布局提供主侧栏左、右位置、选中状态和规范命令，复用已有树及持久化，核对选择器、两侧栏和标题按钮镜像。",
+      "dependencies": [
+        "feat-445",
+        "feat-449"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

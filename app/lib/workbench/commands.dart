@@ -32,6 +32,8 @@ const quickAccessCommandAliases = <String, String>{
 
 const togglePanelCommandId = 'workbench.action.togglePanel';
 const customizeLayoutCommandId = 'workbench.action.customizeLayout';
+const movePrimarySideBarLeftCommandId = 'workbench.action.moveSideBarLeft';
+const movePrimarySideBarRightCommandId = 'workbench.action.moveSideBarRight';
 const keybindingCommandAliases = <String, String>{
   ...quickAccessCommandAliases,
   'view.togglePanel': togglePanelCommandId,

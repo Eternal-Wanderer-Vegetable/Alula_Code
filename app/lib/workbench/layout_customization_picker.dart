@@ -12,12 +12,14 @@ class LayoutCustomizationPicker extends StatelessWidget {
     super.key,
     required this.commands,
     required this.items,
+    required this.positionItems,
     required this.focusScope,
     required this.onClose,
   });
 
   final CommandService commands;
   final List<TitleMenuItem> items;
+  final List<TitleMenuItem> positionItems;
   final FocusScopeNode focusScope;
   final VoidCallback onClose;
 
@@ -72,18 +74,12 @@ class LayoutCustomizationPicker extends StatelessWidget {
               ),
             ),
             const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  '可见性',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ),
-            ),
+            _sectionHeader(context, '可见性'),
             for (final (index, item) in items.indexed)
               _visibilityRow(item, autofocus: index == 0),
+            const Divider(height: 1),
+            _sectionHeader(context, '主侧栏位置'),
+            for (final item in positionItems) _positionRow(item),
             const SizedBox(height: 4),
           ],
         ),
@@ -91,18 +87,55 @@ class LayoutCustomizationPicker extends StatelessWidget {
     );
   }
 
+  Widget _sectionHeader(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: Semantics(
+        header: true,
+        child: Text(title, style: Theme.of(context).textTheme.labelSmall),
+      ),
+    );
+  }
+
   Widget _visibilityRow(TitleMenuItem item, {required bool autofocus}) {
-    final id = item.commandId!;
     final checked = item.currentChecked == true;
+    return _optionRow(
+      item,
+      autofocus: autofocus,
+      icon: checked ? Icons.visibility : Icons.visibility_off,
+      toggled: checked,
+    );
+  }
+
+  Widget _positionRow(TitleMenuItem item) {
+    final checked = item.currentChecked == true;
+    return _optionRow(
+      item,
+      icon: checked ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+      selected: checked,
+    );
+  }
+
+  Widget _optionRow(
+    TitleMenuItem item, {
+    required IconData icon,
+    bool autofocus = false,
+    bool? toggled,
+    bool? selected,
+  }) {
+    final id = item.commandId!;
     final enabled = item.enabled && commands.isEnabled(id);
     final shortcut = commands.byId(id)?.shortcut;
     final onTap = enabled
         ? () => unawaited(commands.execute(id, arguments: item.arguments))
         : null;
     return Semantics(
+      key: ValueKey('layout-customization-state-$id'),
       button: true,
       label: item.label,
-      toggled: checked,
+      toggled: toggled,
+      selected: selected,
+      inMutuallyExclusiveGroup: selected != null,
       enabled: enabled,
       hint: shortcut,
       onTap: onTap,
@@ -117,8 +150,7 @@ class LayoutCustomizationPicker extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Row(
               children: [
-                Icon(checked ? Icons.visibility : Icons.visibility_off,
-                    size: 16),
+                Icon(icon, size: 16),
                 const SizedBox(width: 8),
                 Expanded(child: Text(item.label)),
                 if (shortcut != null) Text(shortcut),

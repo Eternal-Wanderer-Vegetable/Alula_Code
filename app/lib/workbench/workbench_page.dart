@@ -1497,6 +1497,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         shortcut: _keybindings.shortcutFor('view.toggleSidebar'));
     _registerToggleSideBarPositionCommand();
     reg(
+      movePrimarySideBarLeftCommandId,
+      '查看',
+      '将主侧栏移到左侧',
+      () => _movePrimarySideBar(SideBarPosition.left),
+    );
+    reg(
+      movePrimarySideBarRightCommandId,
+      '查看',
+      '将主侧栏移到右侧',
+      () => _movePrimarySideBar(SideBarPosition.right),
+    );
+    reg(
       'workbench.action.toggleAuxiliaryBar',
       '查看',
       '切换次侧栏',
@@ -2867,6 +2879,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _toggleSideBarPosition() async {
     _layout.toggleSideBarPosition();
     _registerToggleSideBarPositionCommand();
+  }
+
+  Future<void> _movePrimarySideBar(SideBarPosition target) async {
+    if (_layout.setSideBarPosition(target)) {
+      _registerToggleSideBarPositionCommand();
+    }
   }
 
   /// 菜单项的键位提示后缀（用户 keybindings.json 重绑定后自动跟随）。
@@ -4681,6 +4699,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (c.id != 'breadcrumbs.toggleToOn' &&
             c.id != exitZenModeCommandId &&
             c.id != commandCenterQuickOpenCommandId &&
+            c.id != movePrimarySideBarLeftCommandId &&
+            c.id != movePrimarySideBarRightCommandId &&
             c.id != _holdLockedScrollingCommandId &&
             !problemsMenuCommands.contains(c.id) &&
             (showProblemsMessageCommands ||
@@ -25910,6 +25930,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           key: const ValueKey('layout-customization-picker'),
                           commands: _commands,
                           items: _layoutVisibilityItems(),
+                          positionItems: [
+                            TitleMenuItem(
+                              '左侧',
+                              commandId: movePrimarySideBarLeftCommandId,
+                              checked: _layout.sideBarPosition ==
+                                  SideBarPosition.left,
+                            ),
+                            TitleMenuItem(
+                              '右侧',
+                              commandId: movePrimarySideBarRightCommandId,
+                              checked: _layout.sideBarPosition ==
+                                  SideBarPosition.right,
+                            ),
+                          ],
                           focusScope: _layoutCustomizationFocus,
                           onClose: _closeLayoutCustomization,
                         ),

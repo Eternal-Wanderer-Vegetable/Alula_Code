@@ -1462,6 +1462,124 @@ void main() {
     expect(picker, findsNothing);
   });
 
+  testWidgets('P05.398 自定义布局选择主侧栏位置并保留选中状态',
+      (tester) async {
+    mockNativeDragDrop();
+    final semantics = tester.ensureSemantics();
+    final workspace = createP025Workspace(tmp);
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(AlulaApp(
+      autoFolder: workspace.path,
+      layoutStore: store,
+      sessionStore: session,
+      keybindingsStore: keybindings,
+    ));
+    await tester.pump(const Duration(milliseconds: 700));
+    await openPinnedExplorerFile(tester, find.text('note.txt').first);
+    await tester.pump(const Duration(milliseconds: 400));
+
+    const leftId = 'workbench.action.moveSideBarLeft';
+    const rightId = 'workbench.action.moveSideBarRight';
+    final title = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+    final trigger = find.byKey(const ValueKey('layout-customization-trigger'));
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    final secondaryVisibility = find.byKey(const ValueKey(
+      'layout-customization-workbench.action.toggleAuxiliaryBar',
+    ));
+    final sidebar = find.byKey(const ValueKey('wb-region-sidebar'));
+    final auxiliary = find.byKey(const ValueKey('wb-region-secondarySidebar'));
+    final primaryButton =
+        find.byKey(const ValueKey('title-layout-toggle-view.toggleSidebar'));
+    final secondaryButton = find.byKey(const ValueKey(
+      'title-layout-toggle-workbench.action.toggleAuxiliaryBar',
+    ));
+    final left = find.byKey(const ValueKey('layout-customization-$leftId'));
+    final right = find.byKey(const ValueKey('layout-customization-$rightId'));
+
+    void expectPosition({required bool onRight}) {
+      expect(picker, findsOneWidget);
+      final primary = tester.getRect(sidebar);
+      final secondary = tester.getRect(auxiliary);
+      expect(primary.left > secondary.left, onRight);
+      final primaryX = tester.getRect(primaryButton).left;
+      final secondaryX = tester.getRect(secondaryButton).left;
+      expect(primaryX > secondaryX, onRight);
+      for (final (id, active) in [(leftId, !onRight), (rightId, onRight)]) {
+        final finder = find.byKey(ValueKey('layout-customization-state-$id'));
+        final data = tester.getSemantics(finder).getSemanticsData();
+        expect(
+          data.flagsCollection.isSelected,
+          active ? Tristate.isTrue : Tristate.isFalse,
+        );
+      }
+    }
+
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    await tester.tap(secondaryVisibility);
+    await tester.pumpAndSettle();
+    expect(left, findsOneWidget);
+    expect(right, findsOneWidget);
+    expect(find.descendant(of: picker, matching: find.text('主侧栏位置')),
+        findsOneWidget);
+    expectPosition(onRight: false);
+    final originalPrimary = tester.getRect(sidebar);
+    final originalAuxiliary = tester.getRect(auxiliary);
+
+    await tester.tap(right);
+    await tester.pumpAndSettle();
+    expectPosition(onRight: true);
+    final movedPrimary = tester.getRect(sidebar);
+    final movedAuxiliary = tester.getRect(auxiliary);
+    expect(movedPrimary.size, originalPrimary.size);
+    expect(movedAuxiliary.size, originalAuxiliary.size);
+    await tester.tap(right);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(sidebar), movedPrimary);
+    expect(tester.getRect(auxiliary), movedAuxiliary);
+
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    for (var step = 0; step < 3; step++) {
+      await pressChord(tester, LogicalKeyboardKey.arrowDown);
+    }
+    await pressChord(tester, LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expectPosition(onRight: false);
+    expect(tester.getRect(sidebar), originalPrimary);
+    expect(tester.getRect(auxiliary), originalAuxiliary);
+
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(await title.commands.execute(rightId), CommandExecutionStatus.executed);
+    await tester.pump(const Duration(milliseconds: 650));
+    expect(store.tryLoad()!.sideBarPosition?.name, 'right');
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expectPosition(onRight: true);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await pressChord(tester, LogicalKeyboardKey.f1);
+    await tester.pumpAndSettle();
+    final quickInput = find.byKey(const ValueKey('quick-input'));
+    final query = find.descendant(
+      of: quickInput,
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(query, '主侧栏移到');
+    await tester.pumpAndSettle();
+    expect(find.text('查看: 将主侧栏移到左侧'), findsOneWidget);
+    expect(find.text('查看: 将主侧栏移到右侧'), findsNothing);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    semantics.dispose();
+  });
+
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',
       (tester) async {
     tester.view.devicePixelRatio = 1;
