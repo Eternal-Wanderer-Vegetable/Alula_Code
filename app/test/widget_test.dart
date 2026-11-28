@@ -1580,6 +1580,133 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('P05.399 自定义布局设置底部面板四种对齐', (tester) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(AlulaApp(
+      autoFolder: fixtureRoot,
+      layoutStore: store,
+      sessionStore: session,
+      keybindingsStore: keybindings,
+    ));
+    await tester.pump(const Duration(milliseconds: 700));
+    final trigger = find.byKey(const ValueKey('layout-customization-trigger'));
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    final panel = find.byKey(const ValueKey('wb-region-panel'));
+    final editor = find.byKey(const ValueKey('wb-region-editor'));
+    final secondary = find.byKey(const ValueKey(
+      'layout-customization-workbench.action.toggleAuxiliaryBar',
+    ));
+    final panelToggle =
+        find.byKey(const ValueKey('layout-customization-view.togglePanel'));
+    const alignments = ['Left', 'Right', 'Center', 'Justify'];
+
+    Finder row(String suffix) => find.byKey(
+          ValueKey('layout-customization-workbench.action.alignPanel$suffix'),
+        );
+    void expectActive(String suffix) {
+      expect(picker, findsOneWidget);
+      for (final name in alignments) {
+        final sem = tester
+            .getSemantics(find.byKey(ValueKey(
+              'layout-customization-state-workbench.action.alignPanel$name',
+            )))
+            .getSemanticsData();
+        expect(
+          sem.flagsCollection.isSelected,
+          name == suffix ? Tristate.isTrue : Tristate.isFalse,
+        );
+      }
+    }
+
+    Future<void> choose(String suffix) async {
+      await tester.ensureVisible(row(suffix));
+      await tester.tap(row(suffix));
+      await tester.pumpAndSettle();
+      expectActive(suffix);
+    }
+
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    await tester.tap(secondary);
+    await tester.pumpAndSettle();
+    await tester.tap(panelToggle);
+    await tester.pumpAndSettle();
+    expect(row('Left'), findsOneWidget);
+    expectActive('Center');
+    final content = tester.getRect(editor);
+    final centered = tester.getRect(panel);
+    expect(centered.left, closeTo(content.left, 1));
+    expect(centered.right, closeTo(content.right, 1));
+
+    await choose('Left');
+    final left = tester.getRect(panel);
+    expect(left.left, lessThan(centered.left));
+    expect(left.right, closeTo(centered.right, 1));
+    await choose('Right');
+    final right = tester.getRect(panel);
+    expect(right.left, closeTo(centered.left, 1));
+    expect(right.right, greaterThan(centered.right));
+    await choose('Justify');
+    final full = tester.getRect(panel);
+    expect(full.left, closeTo(left.left, 1));
+    expect(full.right, closeTo(right.right, 1));
+    await choose('Justify');
+    expect(tester.getRect(panel), full);
+    final justifiedEditor = tester.getRect(editor);
+    expect(justifiedEditor.left, closeTo(content.left, 1));
+    expect(justifiedEditor.right, closeTo(content.right, 1));
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    for (var step = 0; step < 7; step++) {
+      await pressChord(tester, LogicalKeyboardKey.arrowDown);
+    }
+    await pressChord(tester, LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expectActive('Center');
+    expect(tester.getRect(panel), centered);
+
+    await tester.tap(panelToggle);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    tester.view.physicalSize = const Size(650, 355);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final pickerBottom = tester.getRect(picker).bottom;
+    expect(pickerBottom, lessThanOrEqualTo(355));
+    expect(tester.getRect(row('Justify')).bottom, greaterThan(pickerBottom));
+    final options = find.descendant(
+      of: picker,
+      matching: find.byType(SingleChildScrollView),
+    );
+    await tester.drag(options, const Offset(0, -90));
+    await tester.pumpAndSettle();
+    expect(row('Justify').hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('layout-customization-close')).hitTestable(),
+      findsOneWidget,
+    );
+    await choose('Justify');
+    await tester.pump(const Duration(milliseconds: 650));
+    expect(store.tryLoad()!.panelAlignment?.name, 'justify');
+
+    tester.view.physicalSize = const Size(1200, 900);
+    await tester.pumpAndSettle();
+    await tester.tap(panelToggle);
+    await tester.pumpAndSettle();
+    expectActive('Justify');
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    expect(panel, findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',
       (tester) async {
     tester.view.devicePixelRatio = 1;

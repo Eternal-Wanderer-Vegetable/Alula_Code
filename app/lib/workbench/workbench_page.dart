@@ -4640,6 +4640,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ];
 
+  List<TitleMenuItem> _panelAlignmentItems() => [
+        TitleMenuItem('左侧',
+            commandId: 'workbench.action.alignPanelLeft',
+            checkedListenable: _layout,
+            checkedBuilder: () =>
+                _layout.panelAlignment == PanelAlignment.left),
+        TitleMenuItem('右侧',
+            commandId: 'workbench.action.alignPanelRight',
+            checkedListenable: _layout,
+            checkedBuilder: () =>
+                _layout.panelAlignment == PanelAlignment.right),
+        TitleMenuItem('居中',
+            commandId: 'workbench.action.alignPanelCenter',
+            checkedListenable: _layout,
+            checkedBuilder: () =>
+                _layout.panelAlignment == PanelAlignment.center),
+        TitleMenuItem('两端对齐',
+            commandId: 'workbench.action.alignPanelJustify',
+            checkedListenable: _layout,
+            checkedBuilder: () =>
+                _layout.panelAlignment == PanelAlignment.justify),
+      ];
+
   void _toggleLayoutCustomization() {
     if (_layoutCustomizationVisible) {
       _closeLayoutCustomization();
@@ -25724,32 +25747,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     PanelPosition.bottom),
                           ]),
                           const TitleMenuItem.separator(),
-                          TitleMenuItem.submenu('面板对齐方式', children: [
-                            TitleMenuItem('左侧',
-                                commandId: 'workbench.action.alignPanelLeft',
-                                checkedListenable: _layout,
-                                checkedBuilder: () =>
-                                    _layout.panelAlignment ==
-                                    PanelAlignment.left),
-                            TitleMenuItem('右侧',
-                                commandId: 'workbench.action.alignPanelRight',
-                                checkedListenable: _layout,
-                                checkedBuilder: () =>
-                                    _layout.panelAlignment ==
-                                    PanelAlignment.right),
-                            TitleMenuItem('居中',
-                                commandId: 'workbench.action.alignPanelCenter',
-                                checkedListenable: _layout,
-                                checkedBuilder: () =>
-                                    _layout.panelAlignment ==
-                                    PanelAlignment.center),
-                            TitleMenuItem('两端对齐',
-                                commandId: 'workbench.action.alignPanelJustify',
-                                checkedListenable: _layout,
-                                checkedBuilder: () =>
-                                    _layout.panelAlignment ==
-                                    PanelAlignment.justify),
-                          ]),
+                          TitleMenuItem.submenu(
+                            '面板对齐方式',
+                            children: _panelAlignmentItems(),
+                          ),
                           const TitleMenuItem.separator(),
                           const TitleMenuItem(
                             '切换面板(&&P)',
@@ -25944,6 +25945,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   SideBarPosition.right,
                             ),
                           ],
+                          panelAlignmentItems: _panelAlignmentItems(),
                           focusScope: _layoutCustomizationFocus,
                           onClose: _closeLayoutCustomization,
                         ),

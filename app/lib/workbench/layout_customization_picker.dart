@@ -13,6 +13,7 @@ class LayoutCustomizationPicker extends StatelessWidget {
     required this.commands,
     required this.items,
     required this.positionItems,
+    required this.panelAlignmentItems,
     required this.focusScope,
     required this.onClose,
   });
@@ -20,6 +21,7 @@ class LayoutCustomizationPicker extends StatelessWidget {
   final CommandService commands;
   final List<TitleMenuItem> items;
   final List<TitleMenuItem> positionItems;
+  final List<TitleMenuItem> panelAlignmentItems;
   final FocusScopeNode focusScope;
   final VoidCallback onClose;
 
@@ -74,13 +76,26 @@ class LayoutCustomizationPicker extends StatelessWidget {
               ),
             ),
             const Divider(height: 1),
-            _sectionHeader(context, '可见性'),
-            for (final (index, item) in items.indexed)
-              _visibilityRow(item, autofocus: index == 0),
-            const Divider(height: 1),
-            _sectionHeader(context, '主侧栏位置'),
-            for (final item in positionItems) _positionRow(item),
-            const SizedBox(height: 4),
+            Flexible(
+              child: SingleChildScrollView(
+                primary: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _sectionHeader(context, '可见性'),
+                    for (final (index, item) in items.indexed)
+                      _visibilityRow(item, autofocus: index == 0),
+                    const Divider(height: 1),
+                    _sectionHeader(context, '主侧栏位置'),
+                    for (final item in positionItems) _positionRow(item),
+                    const Divider(height: 1),
+                    _sectionHeader(context, '面板对齐方式'),
+                    for (final item in panelAlignmentItems) _positionRow(item),
+                    const SizedBox(height: 4),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
