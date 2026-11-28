@@ -5657,6 +5657,19 @@
       "evidence": "自绘标题栏右侧可切换主侧栏、面板与次侧栏，显示状态随对应区域和快捷键更新。主侧栏移到右侧时交换两侧按钮，窄窗保留搜索和导航，Zen 内可临时展开对应区域。两端原生验证通过，标题栏组合 90/90、布局定向 116/116、专题 440/440，Flutter 2,030 项通过、2 项跳过。产品 c855f60 的 CI 46178635591 四项及 Platform Availability 46178632417 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.393-title-layout-controls.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-446",
+      "name": "P05.394 LAY-02/LAY-05 通用面板显隐焦点",
+      "description": "使用通用面板切换时，展开后聚焦当前面板，关闭后回到编辑器。覆盖标题栏、快捷键、菜单、命令面板、状态栏和 Zen。",
+      "dependencies": [
+        "feat-405",
+        "feat-445"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

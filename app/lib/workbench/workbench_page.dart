@@ -971,6 +971,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   static int get _standardPanelTabCount => PanelViewTab.values.length;
   late TabController _panelTab;
+  final _panelTabFocus = FocusNode(debugLabel: 'panel tabs');
   List<String> _panelHostedViews = const [];
   final _searchViewFocus = FocusNode(debugLabel: 'workbench search view');
   String? _pendingPanelSearchFocus;
@@ -25081,6 +25082,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _syntaxRefreshTimers.clear();
     _panelTab.dispose();
+    _panelTabFocus.dispose();
     _gitDiffFocus.dispose();
     _workbenchKeyboardFocus.dispose();
     _problemsPanelFocus.dispose();
@@ -25674,8 +25676,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     PanelAlignment.justify),
                           ]),
                           const TitleMenuItem.separator(),
-                          const TitleMenuItem('切换面板(&&P)',
-                              commandId: 'view.togglePanel'),
+                          const TitleMenuItem(
+                            '切换面板(&&P)',
+                            commandId: 'view.togglePanel',
+                            restorePreviousFocus: false,
+                          ),
                         ]),
                       ],
                     ),
@@ -31999,6 +32004,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildPanelTabs() {
     return Focus(
+      focusNode: _panelTabFocus,
       skipTraversal: true,
       onKeyEvent: _onProblemsPanelTabKey,
       child: Builder(
@@ -32870,7 +32876,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _togglePanel() {
     final wasVisible = !_layout.isCollapsed('panel');
     _layout.toggleRegion('panel');
-    if (wasVisible) _focusEditorAfterPanelClose();
+    if (wasVisible) {
+      _focusEditorAfterPanelClose();
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _disposing || _layout.isCollapsed('panel')) return;
+      final focus = _problemsViewActive ? _problemsPanelFocus : _panelTabFocus;
+      if (focus.context != null) focus.requestFocus();
+    });
   }
 
   void _toggleProblems() {

@@ -1072,6 +1072,158 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('P05.394 通用面板显隐在活动面板与编辑器之间交还焦点',
+      (tester) async {
+    mockNativeDragDrop();
+    final workspace = createP025Workspace(tmp);
+    final sample = File('${workspace.path}/note.txt');
+    final diskBytes = sample.readAsBytesSync();
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(AlulaApp(
+      autoFolder: workspace.path,
+      layoutStore: store,
+      sessionStore: session,
+      keybindingsStore: keybindings,
+    ));
+    await tester.pump(const Duration(milliseconds: 700));
+    await openPinnedExplorerFile(tester, find.text('note.txt').first);
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final editor = find.byKey(const ValueKey('rust-bounded-text-input'));
+    final primary = tester.state<RustTextInputFieldState>(
+      find.byType(RustTextInputField),
+    );
+    primary.requestFocus();
+    await tester.pumpAndSettle();
+    final panel = find.byKey(const ValueKey('wb-region-panel'));
+    final problems = find.byKey(const ValueKey('problems-panel-focus'));
+    final title = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+    const toggleId = 'view.togglePanel';
+    final titleToggle = find.byKey(const ValueKey('title-layout-toggle-$toggleId'));
+
+    bool panelHasFocus() {
+      final region = panel.evaluate().single;
+      var found = false;
+      FocusManager.instance.primaryFocus?.context?.visitAncestorElements(
+        (element) {
+          found = identical(element, region);
+          return !found;
+        },
+      );
+      return found;
+    }
+
+    void expectEditorFocus() {
+      expect(tester.widget<TextField>(editor).focusNode?.hasFocus, isTrue);
+    }
+
+    void expectProblemsFocus() {
+      expect(panel, findsOneWidget);
+      expect(tester.widget<Focus>(problems).focusNode?.hasFocus, isTrue);
+      expect(panelHasFocus(), isTrue);
+    }
+
+    Future<void> shortcut() async {
+      await pressChord(tester, LogicalKeyboardKey.keyJ, control: true);
+      await tester.pumpAndSettle();
+    }
+
+    expect(panel, findsNothing);
+    expectEditorFocus();
+    await shortcut();
+    expectProblemsFocus();
+    await shortcut();
+    expect(panel, findsNothing);
+    expectEditorFocus();
+
+    await tester.tap(titleToggle);
+    await tester.pumpAndSettle();
+    expectProblemsFocus();
+    await tester.tap(titleToggle);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    expectEditorFocus();
+
+    final status = find.byType(AlulaStatusBar);
+    await tester.tap(find.descendant(
+      of: status,
+      matching: find.byIcon(Icons.keyboard_arrow_up),
+    ));
+    await tester.pumpAndSettle();
+    expectProblemsFocus();
+    await shortcut();
+    expectEditorFocus();
+
+    await tester.tap(find.text('查看(V)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('外观(A)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('切换面板(P)'));
+    await tester.pumpAndSettle();
+    expectProblemsFocus();
+    await shortcut();
+    expectEditorFocus();
+
+    await tester.tap(find.byKey(const ValueKey('layout-controls-control')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('layout-control-view.togglePanel')),
+    );
+    await tester.pumpAndSettle();
+    expectProblemsFocus();
+    await shortcut();
+    expectEditorFocus();
+
+    await title.commands.execute(toggleId);
+    await title.commands.execute(toggleId);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    expectEditorFocus();
+
+    await pressChord(tester, LogicalKeyboardKey.f1);
+    await tester.pumpAndSettle();
+    final query = find.descendant(
+      of: find.byKey(const ValueKey('quick-input')),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(query, '切换面板');
+    await tester.pumpAndSettle();
+    await pressChord(tester, LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expectProblemsFocus();
+
+    final tabs = find.descendant(of: panel, matching: find.byType(TabBar));
+    await tester.tap(find.descendant(of: tabs, matching: find.text('补全')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TabBar>(tabs).controller!.index, 1);
+    await shortcut();
+    expectEditorFocus();
+    await shortcut();
+    expect(tester.widget<TabBar>(tabs).controller!.index, 1);
+    expect(panelHasFocus(), isTrue);
+    await shortcut();
+    expectEditorFocus();
+
+    await title.commands.execute('workbench.action.toggleZenMode');
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.tap(titleToggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TabBar>(tabs).controller!.index, 1);
+    expect(panelHasFocus(), isTrue);
+    await tester.tap(titleToggle);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    expectEditorFocus();
+    await title.commands.execute('workbench.action.toggleZenMode');
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(panel, findsNothing);
+    expectEditorFocus();
+    expect(sample.readAsBytesSync(), diskBytes);
+  });
+
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',
       (tester) async {
     await tester.pumpWidget(AlulaApp(
