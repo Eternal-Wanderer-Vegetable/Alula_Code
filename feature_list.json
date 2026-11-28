@@ -5732,8 +5732,8 @@
         "feat-076",
         "feat-450"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "自定义布局复用现有左、右、居中、两端对齐命令与布局存储。四种状态即时同步，键盘可恢复居中，短窗可滚动，选择器关闭后面板保持显示。两端原生通过，标题栏组合 95/95、布局 116/116、键位 68/68、专题 445/445，Flutter 2,037 项通过、2 项跳过。产品 758f5c7 的 CI 46196023922 四项及 Platform Availability 46196018831 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.399-customize-panel-alignment.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

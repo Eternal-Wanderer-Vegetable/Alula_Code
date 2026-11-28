@@ -8,6 +8,7 @@ Last Updated: 2026-11-29
 
 ## Current State
 
+- P05.399 / feat-451 完成。自定义布局复用现有左、右、居中、两端对齐命令与布局存储。四种状态即时同步，键盘可恢复居中，短窗可滚动，选择器关闭后面板保持显示。两端原生通过，标题栏组合 95/95、布局 116/116、键位 68/68、专题 445/445，Flutter 2,037 项通过、2 项跳过。产品 758f5c7 的 CI 46196023922 四项及 Platform Availability 46196018831 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.399-customize-panel-alignment.md。
 - P05.398 / feat-450 完成。自定义布局可直接选择主侧栏在左或右，选中状态和标题栏镜像即时同步。重复选择保持几何，键盘可切回并保留选择器，位置写入原布局存储。两端原生通过，标题栏组合 94/94、布局 116/116、键位 68/68、专题 444/444，Flutter 2,036 项通过、2 项跳过。产品 d3db3e5 的 CI 46193114013 四项及 Platform Availability 46193111137 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.398-customize-sidebar-position.md。
 - P05.397 / feat-449 完成。默认自绘标题栏直接打开自定义布局。宽窗二次点击关闭，窄窗可用 Escape。保留搜索、导航和三区域按钮，小于 600 逻辑像素时保留紧凑菜单。两端原生通过，标题栏组合 93/93、布局 116/116、键位 68/68、专题 443/443，Flutter 2,035 项通过、2 项跳过。产品 abcbe98 的 CI 46190186696 四项及 Platform Availability 46190183501 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.397-customize-layout-titlebar.md。
 - P05.396 / feat-448 完成。规范命令和布局菜单打开无输入框的非模态选择器，主侧栏、次侧栏和面板的状态随实际区域更新。切换后保留选择器，焦点移到编辑器或面板后，可用 Escape 关闭并保留当前焦点。两端原生通过，标题栏组合 92/92、布局 116/116、键位 68/68、专题 442/442，Flutter 2,034 项通过、2 项跳过。产品 4498687 的 CI 46187652222 四项及 Platform Availability 46187646747 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.396-customize-layout-visibility.md。
@@ -456,6 +457,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.396 自定义布局可见性选择器](docs/diagnostics/2026-11-29-p05/p05.396-customize-layout-visibility.md)。
 [P05.397 标题栏直达自定义布局](docs/diagnostics/2026-11-29-p05/p05.397-customize-layout-titlebar.md)。
 [P05.398 自定义布局主侧栏位置](docs/diagnostics/2026-11-29-p05/p05.398-customize-sidebar-position.md)。
+[P05.399 自定义布局面板对齐](docs/diagnostics/2026-11-29-p05/p05.399-customize-panel-alignment.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -721,4 +723,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.398 收尾 CI 和本地基线，继续核对自定义布局的面板对齐选项。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.399 收尾 CI 和本地基线，按 docs/03 核对下一个 LAY-02 子项的依赖。PR #3 保持草稿，macOS 实机暂缓。
