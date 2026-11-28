@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-28 更新）
 
+- P05.400 / feat-452 完成。自定义布局的三个模式随主窗实际全屏、禅模式和居中状态更新。全屏规范命令支持 F11、外观菜单与命令面板，禅模式退出保留原有全屏。两端原生通过，标题栏组合 96/96、布局 116/116、键位 68/68、专题 446/446，Flutter 2,038 项通过、2 项跳过。产品 8bbffb4 的 CI 46198751035 四项及 Platform Availability 46198747897 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.400-customize-modes.md。
 - P05.399 / feat-451 完成。自定义布局复用现有左、右、居中、两端对齐命令与布局存储。四种状态即时同步，键盘可恢复居中，短窗可滚动，选择器关闭后面板保持显示。两端原生通过，标题栏组合 95/95、布局 116/116、键位 68/68、专题 445/445，Flutter 2,037 项通过、2 项跳过。产品 758f5c7 的 CI 46196023922 四项及 Platform Availability 46196018831 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.399-customize-panel-alignment.md。
 - P05.398 / feat-450 完成。自定义布局可直接选择主侧栏在左或右，选中状态和标题栏镜像即时同步。重复选择保持几何，键盘可切回并保留选择器，位置写入原布局存储。两端原生通过，标题栏组合 94/94、布局 116/116、键位 68/68、专题 444/444，Flutter 2,036 项通过、2 项跳过。产品 d3db3e5 的 CI 46193114013 四项及 Platform Availability 46193111137 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.398-customize-sidebar-position.md。
 - P05.397 / feat-449 完成。默认自绘标题栏直接打开自定义布局。宽窗二次点击关闭，窄窗可用 Escape。保留搜索、导航和三区域按钮，小于 600 逻辑像素时保留紧凑菜单。两端原生通过，标题栏组合 93/93、布局 116/116、键位 68/68、专题 443/443，Flutter 2,035 项通过、2 项跳过。产品 abcbe98 的 CI 46190186696 四项及 Platform Availability 46190183501 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.397-customize-layout-titlebar.md。
@@ -2427,7 +2428,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 自定义布局四种面板对齐、键盘和保存已通过两端验收。继续核对 LAY-02 剩余的布局选项。
+- 自定义布局三个模式、全屏键位和禅模式恢复已通过两端验收。继续核对快速输入位置。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)
