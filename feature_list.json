@@ -5750,6 +5750,19 @@
       "evidence": "自定义布局的三个模式随主窗实际全屏、禅模式和居中状态更新。全屏规范命令支持 F11、外观菜单与命令面板，禅模式退出保留原有全屏。两端原生通过，标题栏组合 96/96、布局 116/116、键位 68/68、专题 446/446，Flutter 2,038 项通过、2 项跳过。产品 8bbffb4 的 CI 46198751035 四项及 Platform Availability 46198747897 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.400-customize-modes.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-453",
+      "name": "P05.401 LAY-02 / LAY-17 自定义布局快速输入位置",
+      "description": "添加主窗快速输入顶部和居中设置，共用固定版位置、实时尺寸、选择和持久化。",
+      "dependencies": [
+        "feat-442",
+        "feat-452"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

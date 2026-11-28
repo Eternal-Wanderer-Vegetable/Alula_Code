@@ -806,6 +806,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // LAY-14：Zen 模式（隐藏活动栏/侧栏/面板/状态栏 + 编辑器居中限宽）。
   bool _centeredLayout = false;
   late CenteredMargins _centeredMargins;
+  late QuickInputPosition _quickInputPosition;
   bool _zenLayoutCentered = true;
   bool? _zenOwnsCentering;
   bool _zenMode = false;
@@ -1032,6 +1033,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // LAY-12a：辅助窗口关闭恢复入口（主窗自身窗口通道）。
     unawaited(_setupAuxiliaryWindowHandlers());
     _centeredMargins = widget.layoutStore.loadCenteredMargins();
+    _quickInputPosition = widget.layoutStore.loadQuickInputPosition();
     final saved = widget.layoutStore.tryLoad();
     if (saved != null) {
       _layout = WorkbenchLayout(root: saved);
@@ -1522,6 +1524,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     reg(togglePanelCommandId, '查看', '切换面板', () async => _togglePanel(),
         shortcut: _keybindings.shortcutFor(togglePanelCommandId));
+    reg(
+      alignQuickInputTopCommandId,
+      '查看',
+      '将快速输入移到顶部',
+      () async => _setQuickInputPosition(QuickInputPosition.top),
+    );
+    reg(
+      alignQuickInputCenterCommandId,
+      '查看',
+      '将快速输入移到居中位置',
+      () async => _setQuickInputPosition(QuickInputPosition.center),
+    );
     reg(customizeLayoutCommandId, '查看', '自定义布局…',
         () async => _toggleLayoutCustomization());
     reg(
@@ -4680,6 +4694,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _layout.panelAlignment == PanelAlignment.justify),
       ];
 
+  List<TitleMenuItem> _quickInputPositionItems() => [
+        TitleMenuItem(
+          '顶部',
+          commandId: alignQuickInputTopCommandId,
+          checked: _quickInputPosition == QuickInputPosition.top,
+        ),
+        TitleMenuItem(
+          '居中',
+          commandId: alignQuickInputCenterCommandId,
+          checked: _quickInputPosition == QuickInputPosition.center,
+        ),
+      ];
+
+  void _setQuickInputPosition(QuickInputPosition position) {
+    if (_quickInputPosition == position) return;
+    final saved = widget.layoutStore.saveQuickInputPosition(position);
+    setState(() {
+      _quickInputPosition = position;
+      if (!saved) _statusDetail = '无法保存快速输入位置。';
+    });
+  }
+
   List<TitleMenuItem> _layoutModeItems() => [
         TitleMenuItem('全屏',
             commandId: toggleFullScreenCommandId, checked: _nativeFullscreen),
@@ -4751,6 +4787,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             c.id != commandCenterQuickOpenCommandId &&
             c.id != movePrimarySideBarLeftCommandId &&
             c.id != movePrimarySideBarRightCommandId &&
+            c.id != alignQuickInputTopCommandId &&
+            c.id != alignQuickInputCenterCommandId &&
             c.id != _holdLockedScrollingCommandId &&
             !problemsMenuCommands.contains(c.id) &&
             (showProblemsMessageCommands ||
@@ -4774,6 +4812,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     QuickInput.show(
       context,
       topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
       hint: '输入命令名（> 前缀可省）',
       queryPrefix: '>',
       initialValue: initialValue,
@@ -5099,6 +5138,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     await QuickInput.show(
       context,
       topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
       hint: '工作区符号（#名称）',
       initialValue: initialValue,
       restoreFocus: previousFocus,
@@ -5176,6 +5216,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await QuickInput.show(
         context,
         topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
         hint: hint,
         initialValue: initialValue,
         items: const [],
@@ -5262,6 +5303,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     await QuickInput.show(context,
       topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
       hint: hint, initialValue: initialValue, items: const [],
       emptyMessageForQuery: (query) {
         final value = query.trim();
@@ -5400,6 +5442,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         prompt: prompt,
         value: initialValue,
         topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
         restoreFocus: previousFocus,
         redirectOnInput: inputRedirect,
         validateInputMessage: (_) => const QuickInputValidationMessage(
@@ -5453,6 +5496,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       prompt: prompt,
       value: initialValue,
       topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
       onAcceptModifiers: (modifiers) {
         // The default Quick Access preferences keep the opened tab.
         openAside = modifiers.alt || modifiers.ctrlCmd;
@@ -5728,6 +5772,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     unawaited(QuickInput.show(
       context,
       topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
       hint: '显示快速访问入口',
       initialValue: value,
       queryPrefix: '?',
@@ -5873,6 +5918,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     QuickInput.show(
       context,
       topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
       hint: '文件名、路径或 path:行:列',
       quickNavigateKeys: Theme.of(context).platform == TargetPlatform.macOS
           ? const [LogicalKeyboardKey.keyP]
@@ -26000,7 +26046,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ),
               if (_layoutCustomizationVisible)
                 Positioned.fill(
-                  top: _quickAccessTopInset ?? 56,
+                  top: _quickInputPosition.topInsetFor(
+                    MediaQuery.sizeOf(context).height,
+                    _quickAccessTopInset ?? 56,
+                  ),
                   child: Align(
                     alignment: Alignment.topCenter,
                     child: SizedBox(
@@ -26026,6 +26075,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             ),
                           ],
                           panelAlignmentItems: _panelAlignmentItems(),
+                          quickInputPositionItems: _quickInputPositionItems(),
                           modeItems: _layoutModeItems(),
                           focusScope: _layoutCustomizationFocus,
                           onClose: _closeLayoutCustomization,

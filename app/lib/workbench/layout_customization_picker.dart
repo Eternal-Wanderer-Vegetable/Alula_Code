@@ -14,6 +14,7 @@ class LayoutCustomizationPicker extends StatelessWidget {
     required this.items,
     required this.positionItems,
     required this.panelAlignmentItems,
+    required this.quickInputPositionItems,
     required this.modeItems,
     required this.focusScope,
     required this.onClose,
@@ -23,6 +24,7 @@ class LayoutCustomizationPicker extends StatelessWidget {
   final List<TitleMenuItem> items;
   final List<TitleMenuItem> positionItems;
   final List<TitleMenuItem> panelAlignmentItems;
+  final List<TitleMenuItem> quickInputPositionItems;
   final List<TitleMenuItem> modeItems;
   final FocusScopeNode focusScope;
   final VoidCallback onClose;
@@ -93,6 +95,10 @@ class LayoutCustomizationPicker extends StatelessWidget {
                     const Divider(height: 1),
                     _sectionHeader(context, '面板对齐方式'),
                     for (final item in panelAlignmentItems) _positionRow(item),
+                    const Divider(height: 1),
+                    _sectionHeader(context, '快速输入位置'),
+                    for (final item in quickInputPositionItems)
+                      _positionRow(item),
                     const Divider(height: 1),
                     _sectionHeader(context, '模式'),
                     for (final item in modeItems) _modeRow(item),

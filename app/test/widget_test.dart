@@ -845,6 +845,124 @@ void main() {
     await close();
   });
 
+  testWidgets('P05.401 自定义布局的快速输入位置即时更新并恢复', (tester) async {
+    mockNativeDragDrop();
+    tester.view.physicalSize = const Size(1240, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+
+    Future<void> mount() async {
+      await tester.pumpWidget(
+        AlulaApp(
+          autoFolder: fixtureRoot,
+          layoutStore: store,
+          sessionStore: session,
+          keybindingsStore: keybindings,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 650));
+    }
+
+    final customize = find.byKey(const ValueKey('layout-customization-picker'));
+    final trigger = find.byKey(const ValueKey('layout-customization-trigger'));
+    final commandCenter = find.byKey(const ValueKey('command-center-control'));
+    final quickInput = find.byKey(const ValueKey('quick-input'));
+    final surface = find.descendant(
+      of: quickInput,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is DecoratedBox &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration as BoxDecoration).color ==
+                const Color(0xFF252932),
+      ),
+    );
+    final field = find.descendant(
+      of: quickInput,
+      matching: find.byType(TextField),
+    );
+
+    Finder option(String suffix) => find.byKey(
+      ValueKey('layout-customization-workbench.action.alignQuickInput$suffix'),
+    );
+    void expectPosition(String selected, double top) {
+      expect(tester.getRect(customize).top, top);
+      for (final suffix in ['Top', 'Center']) {
+        final state = find.byKey(
+          ValueKey(
+            'layout-customization-state-workbench.action.alignQuickInput$suffix',
+          ),
+        );
+        expect(
+          tester
+              .getSemantics(state)
+              .getSemanticsData()
+              .flagsCollection
+              .isSelected,
+          suffix == selected ? Tristate.isTrue : Tristate.isFalse,
+        );
+      }
+    }
+
+    Future<void> choose(String suffix) async {
+      await tester.ensureVisible(option(suffix));
+      await tester.tap(option(suffix));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> settleQuickInput() async {
+      await tester.pump(const Duration(milliseconds: 240));
+      await tester.pump(const Duration(milliseconds: 240));
+    }
+
+    await mount();
+    await tester.tap(find.text('src'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await openPinnedExplorerFile(tester, find.text('main.rs'));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(option('Center'), findsOneWidget);
+    expectPosition('Top', 6);
+    final first = tester.getRect(customize);
+    await choose('Center');
+    expectPosition('Center', 225);
+    expect(tester.getRect(customize).left, first.left);
+    expect(tester.getRect(customize).width, first.width);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    expect(customize, findsNothing);
+
+    await tester.tap(commandCenter);
+    await settleQuickInput();
+    for (final prefix in ['>', '@', '@:', '#', ':', '::', '?', '']) {
+      await tester.enterText(field, prefix);
+      await settleQuickInput();
+      expect(tester.getRect(surface).top, closeTo(225, .01));
+      expect(tester.widget<TextField>(field).controller!.text, prefix);
+    }
+    await tester.enterText(field, 'main');
+    tester.view.physicalSize = const Size(1000, 740);
+    await settleQuickInput();
+    expect(tester.getRect(surface).top, closeTo(185, .01));
+    expect(tester.widget<TextField>(field).controller!.text, 'main');
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pump(const Duration(milliseconds: 250));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await mount();
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expectPosition('Center', 185);
+    await choose('Top');
+    expectPosition('Top', 6);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    expect(customize, findsNothing);
+    semantics.dispose();
+  });
+
   testWidgets('Command Center history controls track Back and Forward in Zen',
       (tester) async {
     mockNativeDragDrop();

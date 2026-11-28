@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'commands.dart';
+import 'layout_model.dart' show QuickInputPosition;
 
 /// 候选项类型：普通条目或分组标题（上游 QuickPickItemKind）。
 enum QuickItemKind {
@@ -161,6 +162,7 @@ class QuickInput {
     required String prompt,
     String value = '',
     double? topInset,
+    QuickInputPosition position = QuickInputPosition.top,
     FutureOr<String?> Function(String value)? validateInput,
     FutureOr<QuickInputValidationMessage?> Function(String value)?
         validateInputMessage,
@@ -178,6 +180,7 @@ class QuickInput {
       hint: prompt,
       items: const [],
       topInset: topInset,
+      position: position,
       inputMode: true,
       initialValue: value,
       validateInput: validateInput,
@@ -200,6 +203,7 @@ class QuickInput {
     required String hint,
     required List<QuickItem> items,
     double? topInset,
+    QuickInputPosition position = QuickInputPosition.top,
     String emptyMessage = '无匹配项',
     String Function(String query)? emptyMessageForQuery,
     CommandService? commands,
@@ -262,6 +266,7 @@ class QuickInput {
             type: MaterialType.transparency,
             child: _QuickInputPanel(
               topInset: topInset ?? 56,
+              position: position,
               hint: hint,
               items: items,
               emptyMessage: emptyMessage,
@@ -305,6 +310,7 @@ class QuickInput {
 class _QuickInputPanel extends StatefulWidget {
   const _QuickInputPanel({
     required this.topInset,
+    required this.position,
     required this.hint,
     required this.items,
     required this.emptyMessage,
@@ -335,6 +341,7 @@ class _QuickInputPanel extends StatefulWidget {
   });
 
   final double topInset;
+  final QuickInputPosition position;
   final String hint;
   final List<QuickItem> items;
   final String emptyMessage;
@@ -1326,7 +1333,9 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
     final maxListHeight = listHeight + 6 + _listPadding.vertical;
     final panel = Container(
       key: const ValueKey('quick-input'),
-      margin: EdgeInsets.only(top: widget.topInset),
+      margin: EdgeInsets.only(
+        top: widget.position.topInsetFor(window.height, widget.topInset),
+      ),
       width: math.min(600.0, window.width * 0.62),
       decoration: BoxDecoration(
         color: const Color(0xFF252932),

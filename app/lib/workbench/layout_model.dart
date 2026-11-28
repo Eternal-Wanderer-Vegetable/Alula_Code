@@ -62,6 +62,17 @@ enum PanelAlignment {
       };
 }
 
+/// Preset position for the main workbench's quick input.
+enum QuickInputPosition {
+  top,
+  center;
+
+  double topInsetFor(double windowHeight, double topInset) =>
+      this == QuickInputPosition.center
+          ? (windowHeight * .25).roundToDouble()
+          : topInset;
+}
+
 /// Activity Bar density. The horizontal Activity Bar keeps its legacy 44 px
 /// height; these dimensions apply when it is placed on the side.
 enum ActivityBarSize {

@@ -35,6 +35,25 @@ class LayoutStore {
     return '$home/.alula/layout.json';
   }
 
+  String get _quickInputPositionPath =>
+      '${resolvePath()}.quick-input-position.json';
+
+  QuickInputPosition loadQuickInputPosition() {
+    try {
+      final value = jsonDecode(File(_quickInputPositionPath).readAsStringSync());
+      return value == 'center'
+          ? QuickInputPosition.center
+          : QuickInputPosition.top;
+    } on FileSystemException {
+      return QuickInputPosition.top;
+    } on FormatException {
+      return QuickInputPosition.top;
+    }
+  }
+
+  bool saveQuickInputPosition(QuickInputPosition position) =>
+      _writePreference(_quickInputPositionPath, position.name);
+
   String get _peekLayoutPath => '${resolvePath()}.peek.json';
 
   PeekLayout loadPeekLayout() {
