@@ -31,6 +31,7 @@ const quickAccessCommandAliases = <String, String>{
 };
 
 const togglePanelCommandId = 'workbench.action.togglePanel';
+const customizeLayoutCommandId = 'workbench.action.customizeLayout';
 const keybindingCommandAliases = <String, String>{
   ...quickAccessCommandAliases,
   'view.togglePanel': togglePanelCommandId,

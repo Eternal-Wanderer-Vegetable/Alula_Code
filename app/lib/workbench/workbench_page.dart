@@ -123,6 +123,7 @@ import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
 import 'recent_history_store.dart';
 import 'layout_controller.dart';
+import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
 import 'keybindings.dart';
 import 'layout_model.dart';
@@ -567,6 +568,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 工作台布局（分割树）。启动时尝试从磁盘恢复（W1-4）。
   WorkbenchLayout _layout = WorkbenchLayout();
+  final _layoutCustomizationFocus = FocusScopeNode();
+  FocusNode? _layoutCustomizationReturnFocus;
+  bool _layoutCustomizationVisible = false;
   static const _workbenchCommandAliases = <String, String>{
     ...keybindingCommandAliases,
     'workbench.action.clearNotifications': 'notifications.clearAll',
@@ -1503,6 +1507,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     reg(togglePanelCommandId, '查看', '切换面板', () async => _togglePanel(),
         shortcut: _keybindings.shortcutFor(togglePanelCommandId));
+    reg(customizeLayoutCommandId, '查看', '自定义布局…',
+        () async => _toggleLayoutCustomization());
     reg(
       'workbench.actions.view.problems',
       '查看',
@@ -4597,6 +4603,56 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       (WindowChromeConfigurationScope.maybeOf(context)?.isCustom ?? true)
           ? 6
           : null;
+
+  List<TitleMenuItem> _layoutVisibilityItems() => [
+        TitleMenuItem(
+          '主侧栏',
+          commandId: 'view.toggleSidebar',
+          checked: !_layout.isCollapsed('sidebar'),
+        ),
+        TitleMenuItem(
+          '次侧栏',
+          commandId: 'workbench.action.toggleAuxiliaryBar',
+          checked: !_layout.isCollapsed(secondarySidebarRegion),
+        ),
+        TitleMenuItem(
+          '面板',
+          commandId: 'view.togglePanel',
+          checked: !_layout.isCollapsed('panel'),
+        ),
+      ];
+
+  void _toggleLayoutCustomization() {
+    if (_layoutCustomizationVisible) {
+      _closeLayoutCustomization();
+      return;
+    }
+    _layoutCustomizationReturnFocus = QuickInput.externalFocus();
+    setState(() => _layoutCustomizationVisible = true);
+  }
+
+  void _closeLayoutCustomization() {
+    final restoreFocus = _layoutCustomizationFocus.hasFocus;
+    final previous = _layoutCustomizationReturnFocus;
+    _layoutCustomizationReturnFocus = null;
+    setState(() => _layoutCustomizationVisible = false);
+    if (!restoreFocus) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _disposing || _layoutCustomizationVisible) return;
+      if (previous?.context?.mounted == true) {
+        previous!.requestFocus();
+      } else {
+        final editor = _active;
+        final group = editor == null ? null : _ownerOfView(editor);
+        if (editor != null && group != null) {
+          _focusEditorAfterLayout(group, editor);
+        } else {
+          _workbenchKeyboardFocus.requestFocus();
+        }
+      }
+    });
+  }
 
   void _showCommandPalette({
     String initialValue = '',
@@ -25083,6 +25139,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syntaxRefreshTimers.clear();
     _panelTab.dispose();
     _panelTabFocus.dispose();
+    _layoutCustomizationFocus.dispose();
     _gitDiffFocus.dispose();
     _workbenchKeyboardFocus.dispose();
     _problemsPanelFocus.dispose();
@@ -25309,6 +25366,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           focusNode: _workbenchKeyboardFocus,
           autofocus: true, // 无处可聚焦时也保证全局键位可达（W3-1）
           onKeyEvent: (_, event) {
+            if (_layoutCustomizationVisible &&
+                event is KeyDownEvent &&
+                event.logicalKey == LogicalKeyboardKey.escape) {
+              _closeLayoutCustomization();
+              return KeyEventResult.handled;
+            }
             final chord = _handleCommandChord(
               event,
               permittedCommands: const {
@@ -25342,20 +25405,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   closeWindow: _closeWorkbenchWindow,
                   workbenchLayout: _layout,
                   layoutControlsBuilder: () => [
-                    TitleMenuItem(
-                      '主侧栏',
-                      commandId: 'view.toggleSidebar',
-                      checked: !_layout.isCollapsed('sidebar'),
-                    ),
-                    TitleMenuItem(
-                      '次侧栏',
-                      commandId: 'workbench.action.toggleAuxiliaryBar',
-                      checked: !_layout.isCollapsed(secondarySidebarRegion),
-                    ),
-                    TitleMenuItem(
-                      '面板',
-                      commandId: 'view.togglePanel',
-                      checked: !_layout.isCollapsed('panel'),
+                    ..._layoutVisibilityItems(),
+                    const TitleMenuItem.separator(),
+                    const TitleMenuItem(
+                      '自定义布局…',
+                      commandId: customizeLayoutCommandId,
+                      restorePreviousFocus: false,
                     ),
                   ],
                   menus: [
@@ -25842,6 +25897,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               _buildNotificationLayer(
                 hasRenderedTitleBar: hasRenderedTitleBar,
               ),
+              if (_layoutCustomizationVisible)
+                Positioned.fill(
+                  top: _quickAccessTopInset ?? 56,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(
+                      width: math.min(600, MediaQuery.sizeOf(context).width * .62),
+                      child: ListenableBuilder(
+                        listenable: _layout,
+                        builder: (context, _) => LayoutCustomizationPicker(
+                          key: const ValueKey('layout-customization-picker'),
+                          commands: _commands,
+                          items: _layoutVisibilityItems(),
+                          focusScope: _layoutCustomizationFocus,
+                          onClose: _closeLayoutCustomization,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

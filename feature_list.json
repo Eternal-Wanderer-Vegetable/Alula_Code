@@ -5683,6 +5683,20 @@
       "evidence": "面板显隐注册为 workbench.action.togglePanel，旧 ID、现有绑定、移除和历史仍可用。命令面板只列一项，旧绑定 F7 经两端原生键盘事件打开和关闭。键位与命令定向 68/68、标题栏组合 91/91、布局定向 116/116、专题 441/441，Flutter 2,033 项通过、2 项跳过。产品 6276acb 的 CI 46184514165 四项及 Platform Availability 46184510026 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.395-panel-command-alias.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-448",
+      "name": "P05.396 LAY-02 自定义布局可见性选择器",
+      "description": "从规范命令和已有布局菜单打开无输入框的非模态布局选择器，支持三个已实现区域的显隐、键鼠、保留状态及焦点恢复。",
+      "dependencies": [
+        "feat-442",
+        "feat-445",
+        "feat-447"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

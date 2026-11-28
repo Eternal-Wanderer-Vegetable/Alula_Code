@@ -1224,6 +1224,138 @@ void main() {
     expect(sample.readAsBytesSync(), diskBytes);
   });
 
+  testWidgets('P05.396 自定义布局选择器保持打开并跟随区域和焦点',
+      (tester) async {
+    mockNativeDragDrop();
+    final semantics = tester.ensureSemantics();
+    final workspace = createP025Workspace(tmp);
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(AlulaApp(
+      autoFolder: workspace.path,
+      layoutStore: store,
+      sessionStore: session,
+      keybindingsStore: keybindings,
+    ));
+    await tester.pump(const Duration(milliseconds: 700));
+    await openPinnedExplorerFile(tester, find.text('note.txt').first);
+    await tester.pump(const Duration(milliseconds: 400));
+    final editor = find.byKey(const ValueKey('rust-bounded-text-input'));
+    tester.state<RustTextInputFieldState>(
+      find.byType(RustTextInputField),
+    ).requestFocus();
+    await tester.pumpAndSettle();
+
+    const id = 'workbench.action.customizeLayout';
+    final title = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    final sidebar = find.byKey(const ValueKey('wb-region-sidebar'));
+    final secondary = find.byKey(const ValueKey('wb-region-secondarySidebar'));
+    final panel = find.byKey(const ValueKey('wb-region-panel'));
+    final problems = find.byKey(const ValueKey('problems-panel-focus'));
+    final close = find.byKey(const ValueKey('layout-customization-close'));
+    final panelRow =
+        find.byKey(const ValueKey('layout-customization-view.togglePanel'));
+    expect(title.commands.byId(id), isNotNull);
+
+    Future<void> openFromMenu() async {
+      await tester.tap(find.byKey(const ValueKey('layout-controls-control')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('layout-control-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openFromPalette() async {
+      await pressChord(tester, LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      final filter = find.descendant(
+        of: find.byKey(const ValueKey('quick-input')),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(filter, '自定义布局');
+      await tester.pumpAndSettle();
+      await pressChord(tester, LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+    }
+
+    void expectEditorFocus() =>
+        expect(tester.widget<TextField>(editor).focusNode?.hasFocus, isTrue);
+
+    void expectPicker() {
+      expect(picker, findsOneWidget);
+      expect(tester.getRect(picker).top, 6);
+      expect(find.descendant(of: picker, matching: find.byType(TextField)),
+          findsNothing);
+      expect(find.descendant(of: picker, matching: find.text('自定义布局')),
+          findsOneWidget);
+    }
+
+    void expectPanelChecked(bool checked) {
+      final state = find.descendant(
+        of: picker,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics && widget.properties.label == '面板',
+        ),
+      );
+      final data = tester.getSemantics(state).getSemanticsData();
+      expect(data.flagsCollection.isToggled,
+          checked ? Tristate.isTrue : Tristate.isFalse);
+    }
+
+    expect(sidebar, findsOneWidget);
+    expect(secondary, findsNothing);
+    expect(panel, findsNothing);
+    await openFromMenu();
+    expectPicker();
+    await pressChord(tester, LogicalKeyboardKey.arrowDown);
+    await pressChord(tester, LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expectPicker();
+    expect(sidebar, findsOneWidget);
+    expect(secondary, findsOneWidget);
+    await pressChord(tester, LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(secondary, findsNothing);
+
+    final editorBounds =
+        tester.getRect(find.byKey(const ValueKey('wb-region-editor')));
+    await tester.tapAt(Offset(editorBounds.center.dx, editorBounds.bottom - 15));
+    await tester.pumpAndSettle();
+    expectPicker();
+    expectEditorFocus();
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    expectEditorFocus();
+
+    await openFromPalette();
+    expectPicker();
+    expectPanelChecked(false);
+    await tester.tap(panelRow);
+    await tester.pumpAndSettle();
+    expectPicker();
+    expect(panel, findsOneWidget);
+    expectPanelChecked(true);
+    expect(tester.widget<Focus>(problems).focusNode?.hasFocus, isTrue);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    expect(panel, findsOneWidget);
+    expect(tester.widget<Focus>(problems).focusNode?.hasFocus, isTrue);
+
+    await title.commands.execute(id);
+    await tester.pumpAndSettle();
+    expectPicker();
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    expect(panel, findsOneWidget);
+    expect(tester.widget<Focus>(problems).focusNode?.hasFocus, isTrue);
+    semantics.dispose();
+  });
+
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',
       (tester) async {
     await tester.pumpWidget(AlulaApp(
