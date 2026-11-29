@@ -6189,10 +6189,10 @@
         "feat-428",
         "feat-481"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
       "phase": "P05",
-      "evidence": "固定版禅模式的三种标签及专属命令已确认。产品与两端托管验收待执行。"
+      "evidence": "禅模式拥有独立的多标签、单标签和隐藏标签偏好，三个专属命令按模式展示，退出后恢复常规设置。Windows/Linux 发布构建各 30 个状态通过。专题 176/176，Flutter 2,069 项通过、2 项跳过。产品 f2f6595 的 CI 46289325341 四项和 Platform Availability 46289321774 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.430-zen-editor-tab-modes.md"
     }
   ],
   "active_track": "vscode-builtin-parity",
