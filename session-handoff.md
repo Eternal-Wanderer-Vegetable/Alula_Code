@@ -8,6 +8,7 @@ Last Updated: 2026-11-29
 
 ## Current State
 
+- P05.403 / feat-455 完成。状态栏显隐接入命令面板、外观菜单和自定义布局。隐藏释放状态栏高度，独立偏好可重启读回，禅模式根据实际显隐处理显式显示。两端原生通过，状态栏 3/3、标题栏组合 99/99、布局 116/116、键位 68/68、专题 449/449，Flutter 2,041 项通过、2 项跳过。产品 fbea780 的 CI 46206471380 四项及 Platform Availability 46206468137 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.403-status-bar-visibility.md。
 - P05.402 / feat-454 完成。选择器可切换活动栏，显示时恢复原侧边、顶部或底部及当前视图。隐藏保留布局树位置，禅模式内可改配置并在退出后应用。两端原生通过，活动栏 37/37、标题栏组合 98/98、布局 116/116、键位 68/68、专题 448/448，Flutter 2,040 项通过、2 项跳过。产品 ab323b7 的 CI 46204028484 四项及 Platform Availability 46204023121 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.402-activity-bar-visibility.md。
 - P05.401 / feat-453 完成。主窗自定义布局可即时选择快速输入顶部和居中，打开期间随窗口高度更新。主窗八个入口沿用同一预设，保留查询和回焦，布局存储可重启读回。两端原生通过，标题栏组合 97/97、布局 116/116、键位 68/68、专题 447/447，Flutter 2,039 项通过、2 项跳过。产品 90d81a4 的 CI 46201383419 四项及 Platform Availability 46201377338 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.401-customize-quick-input-position.md。
 - P05.400 / feat-452 完成。自定义布局的三个模式随主窗实际全屏、禅模式和居中状态更新。全屏规范命令支持 F11、外观菜单与命令面板，禅模式退出保留原有全屏。两端原生通过，标题栏组合 96/96、布局 116/116、键位 68/68、专题 446/446，Flutter 2,038 项通过、2 项跳过。产品 8bbffb4 的 CI 46198751035 四项及 Platform Availability 46198747897 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.400-customize-modes.md。
@@ -464,6 +465,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.400 自定义布局模式](docs/diagnostics/2026-11-29-p05/p05.400-customize-modes.md)。
 [P05.401 自定义布局快速输入位置](docs/diagnostics/2026-11-29-p05/p05.401-customize-quick-input-position.md)。
 [P05.402 自定义布局活动栏显隐](docs/diagnostics/2026-11-29-p05/p05.402-activity-bar-visibility.md)。
+[P05.403 状态栏显隐](docs/diagnostics/2026-11-29-p05/p05.403-status-bar-visibility.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -729,4 +731,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.402 收尾 CI 和本地基线，按 docs/03 核对状态栏显隐。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.403 收尾 CI 和本地基线，继续按 docs/03 核对 LAY-02 菜单栏显隐。PR #3 保持草稿，macOS 实机暂缓。
