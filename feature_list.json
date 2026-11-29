@@ -5790,6 +5790,21 @@
       "evidence": "状态栏显隐接入命令面板、外观菜单和自定义布局。隐藏释放状态栏高度，独立偏好可重启读回，禅模式根据实际显隐处理显式显示。两端原生通过，状态栏 3/3、标题栏组合 99/99、布局 116/116、键位 68/68、专题 449/449，Flutter 2,041 项通过、2 项跳过。产品 fbea780 的 CI 46206471380 四项及 Platform Availability 46206468137 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.403-status-bar-visibility.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-456",
+      "name": "P05.404 LAY-01 / LAY-02 菜单栏及紧凑应用菜单",
+      "description": "切换默认自绘标题栏菜单与活动栏应用菜单，复用真实菜单，保留全屏临时访问、键盘与偏好。",
+      "dependencies": [
+        "feat-053",
+        "feat-054",
+        "feat-454",
+        "feat-455"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

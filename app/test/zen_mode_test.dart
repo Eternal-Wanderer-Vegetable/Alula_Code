@@ -250,6 +250,47 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('P05.404 全屏经典菜单可用 Alt 或访问键临时显示', (tester) async {
+    final requests = <bool>[];
+    installNativeFullscreen(tester, requests);
+    await prepareWorkspace(tester, windowControls: true);
+    await openEditor(tester);
+    final file = find.text('文件(F)', findRichText: true);
+    final newFile = find.textContaining('新建文本文件', findRichText: true);
+    expect(file, findsOneWidget);
+    final editorFocus = FocusManager.instance.primaryFocus;
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+    await tester.pumpAndSettle();
+    expect(requests, [true]);
+    expect(file, findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(file, findsOneWidget);
+    await pressEscape(tester);
+    expect(file, findsNothing);
+    expect(FocusManager.instance.primaryFocus, same(editorFocus));
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(file, findsOneWidget);
+    expect(newFile, findsOneWidget);
+    await pressEscape(tester);
+    expect(file, findsNothing);
+    expect(FocusManager.instance.primaryFocus, same(editorFocus));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+    await tester.pumpAndSettle();
+    expect(requests, [true, false]);
+    expect(file, findsOneWidget);
+    await execute(tester, 'workbench.action.toggleZenMode');
+    expect(file, findsNothing);
+    await execute(tester, 'workbench.action.toggleZenMode');
+    expect(file, findsOneWidget);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
   for (final alreadyFullscreen in [false, true]) {
     testWidgets(
       'zen only restores fullscreen when it entered it ($alreadyFullscreen)',

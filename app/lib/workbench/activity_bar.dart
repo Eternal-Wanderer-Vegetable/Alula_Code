@@ -33,6 +33,7 @@ class ActivityBar extends StatefulWidget {
     required this.activeView,
     required this.sidebarCollapsed,
     required this.onSelectView,
+    this.applicationMenu,
     this.axis = Axis.vertical,
     this.size = ActivityBarSize.defaultSize,
     this.order = activityBarViewOrder,
@@ -66,6 +67,7 @@ class ActivityBar extends StatefulWidget {
 
   /// 点击图标：切换视图；重复点当前视图则折叠/展开侧栏。
   final ValueChanged<String> onSelectView;
+  final Widget? applicationMenu;
 
   /// Changes the selected Activity Bar size from its side-position menu.
   final ValueChanged<ActivityBarSize>? onSizeChanged;
@@ -631,6 +633,7 @@ class _ActivityBarState extends State<ActivityBar> {
           direction: widget.axis,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.applicationMenu case final menu?) menu,
             if (horizontal)
               for (final item in viewItems) Expanded(child: item)
             else

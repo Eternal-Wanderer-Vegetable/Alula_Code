@@ -2093,6 +2093,134 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('P05.404 菜单栏切换后复用活动栏应用菜单和命令', (tester) async {
+    mockNativeDragDrop();
+    tester.view.physicalSize = const Size(1240, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+
+    Future<void> mount() async {
+      await tester.pumpWidget(
+        AlulaApp(
+          autoFolder: fixtureRoot,
+          layoutStore: store,
+          sessionStore: session,
+          keybindingsStore: keybindings,
+          windowChromeConfiguration: const WindowChromeConfiguration(
+            mode: WorkbenchTitleBarMode.custom,
+            targetPlatform: TargetPlatform.windows,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 650));
+    }
+
+    const menuCommand = 'workbench.action.toggleMenuBar';
+    final chrome = find.byType(AlulaTitleBar);
+    final trigger = find.byKey(const ValueKey('layout-customization-trigger'));
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    final row = find.byKey(const ValueKey('layout-customization-$menuCommand'));
+    final rowState = find.byKey(
+      const ValueKey('layout-customization-state-$menuCommand'),
+    );
+    final applicationMenu = find.byKey(
+      const ValueKey('activity-application-menu'),
+    );
+    final activity = find.byKey(const ValueKey('wb-region-activity'));
+    final classicFile = find.descendant(
+      of: chrome,
+      matching: find.text('文件(F)'),
+    );
+
+    Future<void> execute(String id) async {
+      final commands = tester.widget<AlulaTitleBar>(chrome).commands;
+      expect(await commands.execute(id), CommandExecutionStatus.executed);
+      await tester.pumpAndSettle();
+    }
+
+    void expectPreference(bool expanded) {
+      expect(picker, findsOneWidget);
+      expect(
+        tester
+            .getSemantics(rowState)
+            .getSemanticsData()
+            .flagsCollection
+            .isToggled,
+        expanded ? Tristate.isTrue : Tristate.isFalse,
+      );
+    }
+
+    void expectCompactPlacement() {
+      expect(classicFile, findsNothing);
+      expect(applicationMenu, findsOneWidget);
+      final bounds = tester.getRect(activity);
+      final button = tester.getRect(applicationMenu);
+      expect(bounds.contains(button.center), isTrue);
+      expect(button.top, bounds.top);
+      expect(button.left, bounds.left);
+    }
+
+    await mount();
+    expect(classicFile, findsOneWidget);
+    expect(applicationMenu, findsNothing);
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(row, findsOneWidget);
+    expectPreference(true);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expectPreference(false);
+    expectCompactPlacement();
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    await tester.tap(applicationMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('查看(V)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('外观(A)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('菜单栏(M)'));
+    await tester.pumpAndSettle();
+    expect(classicFile, findsOneWidget);
+    expect(applicationMenu, findsNothing);
+
+    await execute(menuCommand);
+    expectCompactPlacement();
+    for (final location in ['top', 'bottom']) {
+      await execute('workbench.action.activityBarLocation.$location');
+      expectCompactPlacement();
+    }
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await mount();
+    expectCompactPlacement();
+
+    await execute('workbench.action.activityBarLocation.hide');
+    expect(activity, findsNothing);
+    expect(applicationMenu, findsNothing);
+    expect(classicFile, findsNothing);
+    await pressChord(tester, LogicalKeyboardKey.f1);
+    await tester.pumpAndSettle();
+    final palette = find.byKey(const ValueKey('quick-input'));
+    final query = find.descendant(
+      of: palette,
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(query, '切换菜单栏');
+    await tester.pumpAndSettle();
+    final action = find.text('查看: 切换菜单栏');
+    expect(action, findsOneWidget);
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(classicFile, findsOneWidget);
+    expect(applicationMenu, findsNothing);
+    semantics.dispose();
+  });
+
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',
       (tester) async {
     tester.view.devicePixelRatio = 1;

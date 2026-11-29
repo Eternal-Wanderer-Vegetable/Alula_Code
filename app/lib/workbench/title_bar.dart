@@ -103,6 +103,8 @@ class AlulaTitleBar extends StatefulWidget {
     this.closeWindow,
     this.enableMenuBarMnemonics = true,
     this.customMenuBarAltFocus = true,
+    this.showMenuBar = true,
+    this.hideMenuBarUntilAlt = false,
     this.windowTitle = 'Alula Code',
   });
 
@@ -133,6 +135,8 @@ class AlulaTitleBar extends StatefulWidget {
 
   /// 与 window.customMenuBarAltFocus 的默认值一致；设置接入留 P07。
   final bool customMenuBarAltFocus;
+  final bool showMenuBar;
+  final bool hideMenuBarUntilAlt;
 
   /// Current workbench title, including the active editor/workspace context.
   final String windowTitle;
@@ -195,6 +199,12 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   @override
   void didUpdateWidget(AlulaTitleBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!widget.showMenuBar && oldWidget.showMenuBar) {
+      _altKeyDown = false;
+      _altChordHasKey = false;
+      _altPointerActivity = false;
+      _restoreWorkbenchFocus();
+    }
     if (widget.menus.length != oldWidget.menus.length) {
       _createMenuControls();
     }
@@ -255,7 +265,16 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       return true;
     }
 
-    if (_menuPlatform == TargetPlatform.macOS ||
+    if (widget.hideMenuBarUntilAlt &&
+        _mnemonicsVisible &&
+        event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.escape) {
+      _restoreWorkbenchFocus();
+      return true;
+    }
+
+    if (!widget.showMenuBar ||
+        _menuPlatform == TargetPlatform.macOS ||
         (!widget.customMenuBarAltFocus && !widget.enableMenuBarMnemonics)) {
       return false;
     }
@@ -307,6 +326,12 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       }
     }
     _lastPrimaryFocus = primaryFocus;
+    if (widget.hideMenuBarUntilAlt &&
+        _mnemonicsVisible &&
+        !_menuBarFocusNode.hasFocus &&
+        !_menuControllers.any((controller) => controller.isOpen)) {
+      _restoreWorkbenchFocus(false);
+    }
   }
 
   static bool _isModifierKey(LogicalKeyboardKey key) =>
@@ -360,6 +385,15 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
 
     final openTopMenu = _menuControllers.indexWhere((menu) => menu.isOpen);
     if (matchingTopMenu != null) {
+      if (widget.hideMenuBarUntilAlt && !_mnemonicsVisible) {
+        setState(() => _mnemonicsVisible = true);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && widget.showMenuBar && _mnemonicsVisible) {
+            _activateMenuMnemonic(pressedKey);
+          }
+        });
+        return true;
+      }
       if (matchingTopMenu == openTopMenu) {
         _menuControllers[matchingTopMenu].close();
       } else {
@@ -541,7 +575,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     return _buildTitleBarContents(
       context,
       chrome,
-      showFlutterMenuBar: true,
+      showFlutterMenuBar: widget.showMenuBar &&
+          (!widget.hideMenuBarUntilAlt || _mnemonicsVisible),
     );
   }
 
@@ -1385,6 +1420,102 @@ class _WindowButton extends StatelessWidget {
           width: 40,
           height: 36,
           child: Icon(icon, size: 14, color: Colors.grey.shade300),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// The compact form of the existing application menu, anchored in Activity Bar.
+class AlulaCompactApplicationMenu extends StatefulWidget {
+  const AlulaCompactApplicationMenu({
+    super.key,
+    required this.commands,
+    required this.menus,
+    required this.horizontal,
+  });
+
+  final CommandService commands;
+  final List<(String, List<TitleMenuItem>)> menus;
+  final bool horizontal;
+
+  @override
+  State<AlulaCompactApplicationMenu> createState() =>
+      _AlulaCompactApplicationMenuState();
+}
+
+class _AlulaCompactApplicationMenuState
+    extends State<AlulaCompactApplicationMenu> {
+  final _controller = MenuController();
+  final _buttonFocus = FocusNode(debugLabel: 'compact application menu');
+  final _submenuControllers = <String, MenuController>{};
+  FocusNode? _pointerFocus;
+  FocusNode? _focusToReturn;
+
+  @override
+  void dispose() {
+    _buttonFocus.dispose();
+    super.dispose();
+  }
+
+  MenuController _submenu(int index, List<int> path) =>
+      _submenuControllers.putIfAbsent(
+        _menuControllerKey(index, path),
+        MenuController.new,
+      );
+
+  void _restoreFocus(bool restore) {
+    final target = _focusToReturn;
+    _focusToReturn = null;
+    if (restore && target?.context?.mounted == true) target!.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: widget.horizontal ? 38 : null,
+      height: widget.horizontal ? null : 39,
+      child: ListenableBuilder(
+        listenable: widget.commands,
+        builder: (context, _) => MenuAnchor(
+          controller: _controller,
+          childFocusNode: _buttonFocus,
+          style: _MenuButton._popupMenuStyle,
+          menuChildren: [
+            for (final (index, menu) in widget.menus.indexed)
+              if (_visibleTitleMenuItems(menu.$2, widget.commands).isNotEmpty)
+                _MenuButton(
+                  title: menu.$1,
+                  items: menu.$2,
+                  commands: widget.commands,
+                  controller: _submenu(index, const []),
+                  submenuControllerForPath: (path) => _submenu(index, path),
+                  enableMnemonics: false,
+                  persistentMnemonics: false,
+                  onCommandExecuted: _restoreFocus,
+                ),
+          ],
+          builder: (context, controller, _) => Listener(
+            onPointerDown: (_) =>
+                _pointerFocus = FocusManager.instance.primaryFocus,
+            child: IconButton(
+              key: const ValueKey('activity-application-menu'),
+              focusNode: _buttonFocus,
+              tooltip: '应用程序菜单',
+              icon: const Icon(Icons.menu, size: 19),
+              visualDensity: VisualDensity.compact,
+              onPressed: () {
+                _focusToReturn = _pointerFocus;
+                _pointerFocus = null;
+                if (controller.isOpen) {
+                  controller.close();
+                } else {
+                  controller.open();
+                }
+              },
+            ),
+          ),
         ),
       ),
     );

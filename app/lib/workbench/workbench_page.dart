@@ -811,6 +811,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool? _zenOwnsCentering;
   bool _zenMode = false;
   late bool _statusBarConfiguredVisible;
+  late bool _compactMenuBar;
   bool _statusBarVisibleInZen = false;
   bool _nativeFullscreen = false;
   bool _togglingNativeFullscreen = false;
@@ -1037,6 +1038,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _centeredMargins = widget.layoutStore.loadCenteredMargins();
     _quickInputPosition = widget.layoutStore.loadQuickInputPosition();
     _statusBarConfiguredVisible = widget.layoutStore.loadStatusBarVisibility();
+    _compactMenuBar = widget.layoutStore.loadCompactMenuBar();
     final saved = widget.layoutStore.tryLoad();
     if (saved != null) {
       _layout = WorkbenchLayout(root: saved);
@@ -1083,6 +1085,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syncNotificationFocusContext();
     unawaited(_refreshNativeFullscreen());
     widget.onCommandServiceReady?.call(_commands);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final chrome = WindowChromeConfigurationScope.maybeOf(context) ??
+        WindowChromeConfiguration.forPlatform(defaultTargetPlatform);
+    _commands.context.setValue(
+      'canCustomizeMenuBar',
+      chrome.isCustom &&
+          (chrome.targetPlatform == TargetPlatform.windows ||
+              chrome.targetPlatform == TargetPlatform.linux),
+    );
   }
 
   /// 命令注册（W3-1）：菜单/键位/命令面板统一入口。
@@ -1554,6 +1569,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '查看',
       '切换状态栏可见性',
       () async => _toggleStatusBarVisibility(),
+    );
+    reg(
+      toggleMenuBarCommandId,
+      '查看',
+      '切换菜单栏',
+      () async => _toggleMenuBar(),
+      when: 'canCustomizeMenuBar',
+      enablement: 'canCustomizeMenuBar',
     );
     reg(customizeLayoutCommandId, '查看', '自定义布局…',
         () async => _toggleLayoutCustomization());
@@ -4683,6 +4706,311 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       (WindowChromeConfigurationScope.maybeOf(context)?.isCustom ?? true)
           ? 6
           : null;
+
+  void _toggleMenuBar() {
+    final compact = !_compactMenuBar;
+    final saved = widget.layoutStore.saveCompactMenuBar(compact);
+    setState(() {
+      _compactMenuBar = compact;
+      if (!saved) _statusDetail = '无法保存菜单栏显示方式。';
+    });
+  }
+
+  List<(String, List<TitleMenuItem>)> _mainWindowMenus() => [
+        (
+          '文件(&&F)',
+          [
+            TitleMenuItem(
+              '新建文本文件(&&N)'
+              '${_sc('workbench.action.files.newUntitledFile')}',
+              commandId: 'workbench.action.files.newUntitledFile',
+            ),
+            const TitleMenuItem.separator(),
+            const TitleMenuItem('打开文件夹(&&O)', commandId: 'file.openFolder'),
+            TitleMenuItem.submenu(
+              '打开最近',
+              children: _recentMenuItems(),
+            ),
+            const TitleMenuItem.separator(),
+            TitleMenuItem('保存(&&S)${_sc('file.save')}', commandId: 'file.save'),
+            TitleMenuItem('另存为…(&&A)${_sc('file.saveAs')}',
+                commandId: 'file.saveAs'),
+            const TitleMenuItem.separator(),
+            const TitleMenuItem('从磁盘还原(&&R)', commandId: 'file.revert'),
+          ],
+        ),
+        (
+          '编辑(&&E)',
+          [
+            TitleMenuItem('撤销(&&U)${_sc('editor.undo')}',
+                commandId: 'editor.undo'),
+            TitleMenuItem('重做(&&R)${_sc('editor.redo')}',
+                commandId: 'editor.redo'),
+            TitleMenuItem('查找…(&&F)${_sc('editor.find')}',
+                commandId: 'editor.find'),
+            TitleMenuItem('替换…(&&H)${_sc('editor.replace')}',
+                commandId: 'editor.replace'),
+          ],
+        ),
+        (
+          '查看(&&V)',
+          [
+            TitleMenuItem('命令面板(&&C)${_sc('view.commandPalette')}',
+                commandId: 'view.commandPalette'),
+            TitleMenuItem('快速打开文件…(&&O)${_sc('view.quickOpen')}',
+                commandId: 'view.quickOpen'),
+            TitleMenuItem('搜索…(&&S)${_sc('view.search')}',
+                commandId: 'view.search'),
+            const TitleMenuItem('大纲(&&L)', commandId: 'view.outline'),
+            TitleMenuItem(
+              '问题(&&M)${_sc('workbench.actions.view.problems')}',
+              commandId: 'workbench.actions.view.problems',
+              restorePreviousFocus: false,
+            ),
+            TitleMenuItem.submenu('外观(&&A)', children: [
+              TitleMenuItem(
+                '菜单栏(&&M)',
+                commandId: toggleMenuBarCommandId,
+                checked: !_compactMenuBar,
+              ),
+              if (widget.windowControls)
+                TitleMenuItem(
+                  '全屏(&&F)${_sc(toggleFullScreenCommandId)}',
+                  commandId: toggleFullScreenCommandId,
+                  checked: _nativeFullscreen,
+                ),
+              TitleMenuItem(
+                '居中布局(&&C)',
+                commandId: 'workbench.action.toggleCenteredLayout',
+                checkedListenable: _commands,
+                checkedBuilder: () => _centeredRequested,
+              ),
+              TitleMenuItem(
+                '切换禅模式(&&Z)',
+                commandId: 'workbench.action.toggleZenMode',
+                checkedListenable: _layout,
+                checkedBuilder: () => _zenMode,
+              ),
+              TitleMenuItem(
+                '面包屑(&&B)',
+                commandId: 'breadcrumbs.toggle',
+                checkedListenable: _commands,
+                checkedBuilder: () => _breadcrumbsEnabled,
+              ),
+              TitleMenuItem.submenu('活动栏位置(&&A)', children: [
+                TitleMenuItem('侧边(&&D)',
+                    commandId: 'workbench.action.activityBarLocation.default',
+                    checkedBuilder: () =>
+                        _layout.activityBarLocation ==
+                        ActivityBarLocation.side),
+                TitleMenuItem('顶部(&&T)',
+                    commandId: 'workbench.action.activityBarLocation.top',
+                    checkedBuilder: () =>
+                        _layout.activityBarLocation == ActivityBarLocation.top),
+                TitleMenuItem('底部(&&B)',
+                    commandId: 'workbench.action.activityBarLocation.bottom',
+                    checkedBuilder: () =>
+                        _layout.activityBarLocation ==
+                        ActivityBarLocation.bottom),
+                TitleMenuItem('隐藏(&&H)',
+                    commandId: 'workbench.action.activityBarLocation.hide',
+                    checkedBuilder: () =>
+                        _layout.activityBarLocation ==
+                        ActivityBarLocation.hidden),
+              ]),
+              TitleMenuItem.submenu('编辑器标签', children: [
+                TitleMenuItem(
+                  '多标签',
+                  commandId: 'workbench.action.editorTabs.multiple',
+                  checkedListenable: _editorTabMode,
+                  checkedBuilder: () =>
+                      _editorTabMode.value == EditorTabMode.multiple,
+                ),
+                TitleMenuItem(
+                  '单标签',
+                  commandId: 'workbench.action.editorTabs.single',
+                  checkedListenable: _editorTabMode,
+                  checkedBuilder: () =>
+                      _editorTabMode.value == EditorTabMode.single,
+                ),
+                TitleMenuItem(
+                  '不显示标签',
+                  commandId: 'workbench.action.editorTabs.none',
+                  checkedListenable: _editorTabMode,
+                  checkedBuilder: () =>
+                      _editorTabMode.value == EditorTabMode.none,
+                ),
+                TitleMenuItem(
+                  '标签自动换行',
+                  commandId: 'workbench.action.toggleEditorTabWrapping',
+                  checkedListenable: _editorTabWrap,
+                  checkedBuilder: () => _editorTabWrap.value,
+                ),
+                TitleMenuItem(
+                  '固定标签单独成行',
+                  commandId:
+                      'workbench.action.toggleEditorPinnedTabsSeparateRow',
+                  checkedListenable: _pinnedTabsOnSeparateRow,
+                  checkedBuilder: () => _pinnedTabsOnSeparateRow.value,
+                ),
+                TitleMenuItem(
+                  '显示关闭操作',
+                  commandId:
+                      'workbench.action.toggleEditorTabCloseActionVisibility',
+                  checkedListenable: _editorTabCloseActionVisibility,
+                  checkedBuilder: () => _editorTabCloseActionVisibility.value,
+                ),
+                TitleMenuItem(
+                  '为关闭操作保留空间',
+                  commandId:
+                      'workbench.action.toggleEditorTabActionReserveSpace',
+                  checkedListenable: _editorTabActionReserveSpace,
+                  checkedBuilder: () => _editorTabActionReserveSpace.value,
+                ),
+                TitleMenuItem.submenu('标签尺寸', children: [
+                  TitleMenuItem(
+                    '按内容适配',
+                    commandId: 'workbench.action.editorTabs.sizing.fit',
+                    checkedListenable: _editorTabSizing,
+                    checkedBuilder: () =>
+                        _editorTabSizing.value == EditorTabSizing.fit,
+                  ),
+                  TitleMenuItem(
+                    '收缩',
+                    commandId: 'workbench.action.editorTabs.sizing.shrink',
+                    checkedListenable: _editorTabSizing,
+                    checkedBuilder: () =>
+                        _editorTabSizing.value == EditorTabSizing.shrink,
+                  ),
+                  TitleMenuItem(
+                    '固定宽度',
+                    commandId: 'workbench.action.editorTabs.sizing.fixed',
+                    checkedListenable: _editorTabSizing,
+                    checkedBuilder: () =>
+                        _editorTabSizing.value == EditorTabSizing.fixed,
+                  ),
+                ]),
+                TitleMenuItem.submenu('固定标签尺寸', children: [
+                  for (final sizing in EditorPinnedTabSizing.values)
+                    TitleMenuItem(
+                      switch (sizing) {
+                        EditorPinnedTabSizing.normal => '普通',
+                        EditorPinnedTabSizing.compact => '紧凑',
+                        EditorPinnedTabSizing.shrink => '收缩',
+                      },
+                      commandId:
+                          'workbench.action.editorTabs.pinnedSizing.${sizing.name}',
+                      checkedListenable: _editorPinnedTabSizing,
+                      checkedBuilder: () =>
+                          _editorPinnedTabSizing.value == sizing,
+                    ),
+                ]),
+                TitleMenuItem.submenu('固定标签关闭保护', children: [
+                  for (final mode in PinnedEditorCloseProtection.values)
+                    TitleMenuItem(
+                      switch (mode) {
+                        PinnedEditorCloseProtection.keyboardAndMouse => '键盘和中键',
+                        PinnedEditorCloseProtection.keyboard => '仅键盘',
+                        PinnedEditorCloseProtection.mouse => '仅中键',
+                        PinnedEditorCloseProtection.never => '允许关闭',
+                      },
+                      commandId:
+                          'workbench.action.editorTabs.pinnedCloseProtection.${mode.name}',
+                      checkedListenable: _pinnedEditorCloseProtection,
+                      checkedBuilder: () =>
+                          _pinnedEditorCloseProtection.value == mode,
+                    ),
+                ]),
+                TitleMenuItem.submenu('关闭操作位置', children: [
+                  TitleMenuItem(
+                    '左侧',
+                    commandId:
+                        'workbench.action.editorTabs.actionLocation.left',
+                    checkedListenable: _editorTabActionLocation,
+                    checkedBuilder: () =>
+                        _editorTabActionLocation.value ==
+                        EditorTabActionLocation.left,
+                  ),
+                  TitleMenuItem(
+                    '右侧',
+                    commandId:
+                        'workbench.action.editorTabs.actionLocation.right',
+                    checkedListenable: _editorTabActionLocation,
+                    checkedBuilder: () =>
+                        _editorTabActionLocation.value ==
+                        EditorTabActionLocation.right,
+                  ),
+                ]),
+              ]),
+              TitleMenuItem(
+                _toggleSideBarPositionTitle,
+                commandId: 'workbench.action.toggleSidebarPosition',
+              ),
+              const TitleMenuItem.separator(),
+              const TitleMenuItem('切换侧栏(&&S)', commandId: 'view.toggleSidebar'),
+              TitleMenuItem(
+                '切换次侧栏(&&B)'
+                '${_sc('workbench.action.toggleAuxiliaryBar')}',
+                commandId: 'workbench.action.toggleAuxiliaryBar',
+                checkedBuilder: () =>
+                    !_layout.isCollapsed(secondarySidebarRegion),
+              ),
+              const TitleMenuItem.separator(),
+              TitleMenuItem.submenu('面板位置(&&M)', children: [
+                TitleMenuItem('左侧(&&L)',
+                    commandId: 'workbench.action.positionPanelLeft',
+                    checkedListenable: _layout,
+                    checkedBuilder: () =>
+                        _layout.panelPosition == PanelPosition.left),
+                TitleMenuItem('右侧(&&R)',
+                    commandId: 'workbench.action.positionPanelRight',
+                    checkedListenable: _layout,
+                    checkedBuilder: () =>
+                        _layout.panelPosition == PanelPosition.right),
+                TitleMenuItem('顶部(&&T)',
+                    commandId: 'workbench.action.positionPanelTop',
+                    checkedListenable: _layout,
+                    checkedBuilder: () =>
+                        _layout.panelPosition == PanelPosition.top),
+                TitleMenuItem('底部(&&B)',
+                    commandId: 'workbench.action.positionPanelBottom',
+                    checkedListenable: _layout,
+                    checkedBuilder: () =>
+                        _layout.panelPosition == PanelPosition.bottom),
+              ]),
+              const TitleMenuItem.separator(),
+              TitleMenuItem.submenu(
+                '面板对齐方式',
+                children: _panelAlignmentItems(),
+              ),
+              const TitleMenuItem.separator(),
+              const TitleMenuItem(
+                '切换面板(&&P)',
+                commandId: 'view.togglePanel',
+                restorePreviousFocus: false,
+              ),
+              TitleMenuItem(
+                '状态栏(&&T)',
+                commandId: toggleStatusBarVisibilityCommandId,
+                checked: _statusBarConfiguredVisible,
+              ),
+            ]),
+          ],
+        ),
+        (
+          '帮助(&&H)',
+          [
+            const TitleMenuItem('欢迎(&&W)',
+                commandId: 'workbench.action.welcome'),
+            const TitleMenuItem('Open Walkthrough...',
+                commandId: 'welcome.showAllWalkthroughs'),
+            const TitleMenuItem('重置引导进度',
+                commandId: 'resetGettingStartedProgress'),
+            const TitleMenuItem.separator(),
+            const TitleMenuItem('关于 Alula Code(&&A)', commandId: 'help.about'),
+          ],
+        ),
+      ];
 
   bool get _showStatusBar =>
       _statusBarConfiguredVisible && (!_zenMode || _statusBarVisibleInZen);
@@ -25530,6 +25858,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final chrome = WindowChromeConfigurationScope.maybeOf(context) ??
         WindowChromeConfiguration.forPlatform(defaultTargetPlatform);
     final showTitleBar = !_zenMode || chrome.isCustom;
+    final canCustomizeMenuBar = _commands.context['canCustomizeMenuBar'] == true;
+    final compactMenuBar = canCustomizeMenuBar && _compactMenuBar;
+    final menus = _mainWindowMenus();
     final hasRenderedTitleBar =
         chrome.isCustom || chrome.targetPlatform != TargetPlatform.macOS;
     final notificationInTitleBar =
@@ -25623,336 +25954,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       restorePreviousFocus: false,
                     ),
                   ],
-                  menus: [
-                    (
-                      '文件(&&F)',
-                      [
-                        TitleMenuItem(
-                          '新建文本文件(&&N)'
-                              '${_sc('workbench.action.files.newUntitledFile')}',
-                          commandId: 'workbench.action.files.newUntitledFile',
-                        ),
-                        const TitleMenuItem.separator(),
-                        const TitleMenuItem('打开文件夹(&&O)',
-                            commandId: 'file.openFolder'),
-                        TitleMenuItem.submenu(
-                          '打开最近',
-                          children: _recentMenuItems(),
-                        ),
-                        const TitleMenuItem.separator(),
-                        TitleMenuItem('保存(&&S)${_sc('file.save')}',
-                            commandId: 'file.save'),
-                        TitleMenuItem('另存为…(&&A)${_sc('file.saveAs')}',
-                            commandId: 'file.saveAs'),
-                        const TitleMenuItem.separator(),
-                        const TitleMenuItem('从磁盘还原(&&R)',
-                            commandId: 'file.revert'),
-                      ],
-                    ),
-                    (
-                      '编辑(&&E)',
-                      [
-                        TitleMenuItem('撤销(&&U)${_sc('editor.undo')}',
-                            commandId: 'editor.undo'),
-                        TitleMenuItem('重做(&&R)${_sc('editor.redo')}',
-                            commandId: 'editor.redo'),
-                        TitleMenuItem('查找…(&&F)${_sc('editor.find')}',
-                            commandId: 'editor.find'),
-                        TitleMenuItem('替换…(&&H)${_sc('editor.replace')}',
-                            commandId: 'editor.replace'),
-                      ],
-                    ),
-                    (
-                      '查看(&&V)',
-                      [
-                        TitleMenuItem('命令面板(&&C)${_sc('view.commandPalette')}',
-                            commandId: 'view.commandPalette'),
-                        TitleMenuItem('快速打开文件…(&&O)${_sc('view.quickOpen')}',
-                            commandId: 'view.quickOpen'),
-                        TitleMenuItem('搜索…(&&S)${_sc('view.search')}',
-                            commandId: 'view.search'),
-                        const TitleMenuItem('大纲(&&L)',
-                            commandId: 'view.outline'),
-                        TitleMenuItem(
-                          '问题(&&M)${_sc('workbench.actions.view.problems')}',
-                          commandId: 'workbench.actions.view.problems',
-                          restorePreviousFocus: false,
-                        ),
-                        TitleMenuItem.submenu('外观(&&A)', children: [
-                          if (widget.windowControls)
-                            TitleMenuItem(
-                              '全屏(&&F)${_sc(toggleFullScreenCommandId)}',
-                              commandId: toggleFullScreenCommandId,
-                              checked: _nativeFullscreen,
-                            ),
-                          TitleMenuItem(
-                            '居中布局(&&C)',
-                            commandId: 'workbench.action.toggleCenteredLayout',
-                            checkedListenable: _commands,
-                            checkedBuilder: () => _centeredRequested,
-                          ),
-                          TitleMenuItem(
-                            '切换禅模式(&&Z)',
-                            commandId: 'workbench.action.toggleZenMode',
-                            checkedListenable: _layout,
-                            checkedBuilder: () => _zenMode,
-                          ),
-                          TitleMenuItem(
-                            '面包屑(&&B)',
-                            commandId: 'breadcrumbs.toggle',
-                            checkedListenable: _commands,
-                            checkedBuilder: () => _breadcrumbsEnabled,
-                          ),
-                          TitleMenuItem.submenu('活动栏位置(&&A)', children: [
-                            TitleMenuItem('侧边(&&D)',
-                                commandId:
-                                    'workbench.action.activityBarLocation.default',
-                                checkedBuilder: () =>
-                                    _layout.activityBarLocation ==
-                                        ActivityBarLocation.side),
-                            TitleMenuItem('顶部(&&T)',
-                                commandId:
-                                    'workbench.action.activityBarLocation.top',
-                                checkedBuilder: () =>
-                                    _layout.activityBarLocation ==
-                                        ActivityBarLocation.top),
-                            TitleMenuItem('底部(&&B)',
-                                commandId:
-                                    'workbench.action.activityBarLocation.bottom',
-                                checkedBuilder: () =>
-                                    _layout.activityBarLocation ==
-                                        ActivityBarLocation.bottom),
-                            TitleMenuItem('隐藏(&&H)',
-                                commandId:
-                                    'workbench.action.activityBarLocation.hide',
-                                checkedBuilder: () =>
-                                    _layout.activityBarLocation ==
-                                        ActivityBarLocation.hidden),
-                          ]),
-                          TitleMenuItem.submenu('编辑器标签', children: [
-                            TitleMenuItem(
-                              '多标签',
-                              commandId: 'workbench.action.editorTabs.multiple',
-                              checkedListenable: _editorTabMode,
-                              checkedBuilder: () =>
-                                  _editorTabMode.value ==
-                                  EditorTabMode.multiple,
-                            ),
-                            TitleMenuItem(
-                              '单标签',
-                              commandId: 'workbench.action.editorTabs.single',
-                              checkedListenable: _editorTabMode,
-                              checkedBuilder: () =>
-                                  _editorTabMode.value == EditorTabMode.single,
-                            ),
-                            TitleMenuItem(
-                              '不显示标签',
-                              commandId: 'workbench.action.editorTabs.none',
-                              checkedListenable: _editorTabMode,
-                              checkedBuilder: () =>
-                                  _editorTabMode.value == EditorTabMode.none,
-                            ),
-                            TitleMenuItem(
-                              '标签自动换行',
-                              commandId:
-                                  'workbench.action.toggleEditorTabWrapping',
-                              checkedListenable: _editorTabWrap,
-                              checkedBuilder: () => _editorTabWrap.value,
-                            ),
-                            TitleMenuItem(
-                              '固定标签单独成行',
-                              commandId:
-                                  'workbench.action.toggleEditorPinnedTabsSeparateRow',
-                              checkedListenable: _pinnedTabsOnSeparateRow,
-                              checkedBuilder: () =>
-                                  _pinnedTabsOnSeparateRow.value,
-                            ),
-                            TitleMenuItem(
-                              '显示关闭操作',
-                              commandId:
-                                  'workbench.action.toggleEditorTabCloseActionVisibility',
-                              checkedListenable:
-                                  _editorTabCloseActionVisibility,
-                              checkedBuilder: () =>
-                                  _editorTabCloseActionVisibility.value,
-                            ),
-                            TitleMenuItem(
-                              '为关闭操作保留空间',
-                              commandId:
-                                  'workbench.action.toggleEditorTabActionReserveSpace',
-                              checkedListenable: _editorTabActionReserveSpace,
-                              checkedBuilder: () =>
-                                  _editorTabActionReserveSpace.value,
-                            ),
-                            TitleMenuItem.submenu('标签尺寸', children: [
-                              TitleMenuItem(
-                                '按内容适配',
-                                commandId:
-                                    'workbench.action.editorTabs.sizing.fit',
-                                checkedListenable: _editorTabSizing,
-                                checkedBuilder: () =>
-                                    _editorTabSizing.value ==
-                                    EditorTabSizing.fit,
-                              ),
-                              TitleMenuItem(
-                                '收缩',
-                                commandId:
-                                    'workbench.action.editorTabs.sizing.shrink',
-                                checkedListenable: _editorTabSizing,
-                                checkedBuilder: () =>
-                                    _editorTabSizing.value ==
-                                    EditorTabSizing.shrink,
-                              ),
-                              TitleMenuItem(
-                                '固定宽度',
-                                commandId:
-                                    'workbench.action.editorTabs.sizing.fixed',
-                                checkedListenable: _editorTabSizing,
-                                checkedBuilder: () =>
-                                    _editorTabSizing.value ==
-                                    EditorTabSizing.fixed,
-                              ),
-                            ]),
-                            TitleMenuItem.submenu('固定标签尺寸', children: [
-                              for (final sizing in EditorPinnedTabSizing.values)
-                                TitleMenuItem(
-                                  switch (sizing) {
-                                    EditorPinnedTabSizing.normal => '普通',
-                                    EditorPinnedTabSizing.compact => '紧凑',
-                                    EditorPinnedTabSizing.shrink => '收缩',
-                                  },
-                                  commandId:
-                                      'workbench.action.editorTabs.pinnedSizing.${sizing.name}',
-                                  checkedListenable: _editorPinnedTabSizing,
-                                  checkedBuilder: () =>
-                                      _editorPinnedTabSizing.value == sizing,
-                                ),
-                            ]),
-                            TitleMenuItem.submenu('固定标签关闭保护', children: [
-                                    for (final mode
-                                        in PinnedEditorCloseProtection.values)
-                                      TitleMenuItem(
-                                        switch (mode) {
-                                          PinnedEditorCloseProtection
-                                                .keyboardAndMouse =>
-                                            '键盘和中键',
-                                          PinnedEditorCloseProtection
-                                                .keyboard =>
-                                            '仅键盘',
-                                          PinnedEditorCloseProtection.mouse =>
-                                            '仅中键',
-                                          PinnedEditorCloseProtection.never =>
-                                            '允许关闭',
-                                        },
-                                        commandId:
-                                            'workbench.action.editorTabs.pinnedCloseProtection.${mode.name}',
-                                        checkedListenable:
-                                            _pinnedEditorCloseProtection,
-                                        checkedBuilder: () =>
-                                            _pinnedEditorCloseProtection
-                                                .value ==
-                                            mode,
-                                      ),
-                                  ]),
-                                  TitleMenuItem.submenu('关闭操作位置', children: [
-                              TitleMenuItem(
-                                '左侧',
-                                commandId:
-                                    'workbench.action.editorTabs.actionLocation.left',
-                                checkedListenable: _editorTabActionLocation,
-                                checkedBuilder: () =>
-                                    _editorTabActionLocation.value ==
-                                    EditorTabActionLocation.left,
-                              ),
-                              TitleMenuItem(
-                                '右侧',
-                                commandId:
-                                    'workbench.action.editorTabs.actionLocation.right',
-                                checkedListenable: _editorTabActionLocation,
-                                checkedBuilder: () =>
-                                    _editorTabActionLocation.value ==
-                                    EditorTabActionLocation.right,
-                              ),
-                            ]),
-                          ]),
-                          TitleMenuItem(
-                            _toggleSideBarPositionTitle,
-                            commandId: 'workbench.action.toggleSidebarPosition',
-                          ),
-                          const TitleMenuItem.separator(),
-                          const TitleMenuItem('切换侧栏(&&S)',
-                              commandId: 'view.toggleSidebar'),
-                          TitleMenuItem(
-                            '切换次侧栏(&&B)'
-                                '${_sc('workbench.action.toggleAuxiliaryBar')}',
-                            commandId: 'workbench.action.toggleAuxiliaryBar',
-                            checkedBuilder: () =>
-                                !_layout.isCollapsed(secondarySidebarRegion),
-                          ),
-                          const TitleMenuItem.separator(),
-                          TitleMenuItem.submenu('面板位置(&&M)', children: [
-                            TitleMenuItem('左侧(&&L)',
-                                commandId:
-                                    'workbench.action.positionPanelLeft',
-                                checkedListenable: _layout,
-                                checkedBuilder: () =>
-                                    _layout.panelPosition ==
-                                    PanelPosition.left),
-                            TitleMenuItem('右侧(&&R)',
-                                commandId:
-                                    'workbench.action.positionPanelRight',
-                                checkedListenable: _layout,
-                                checkedBuilder: () =>
-                                    _layout.panelPosition ==
-                                    PanelPosition.right),
-                            TitleMenuItem('顶部(&&T)',
-                                commandId: 'workbench.action.positionPanelTop',
-                                checkedListenable: _layout,
-                                checkedBuilder: () =>
-                                    _layout.panelPosition ==
-                                    PanelPosition.top),
-                            TitleMenuItem('底部(&&B)',
-                                commandId:
-                                    'workbench.action.positionPanelBottom',
-                                checkedListenable: _layout,
-                                checkedBuilder: () =>
-                                    _layout.panelPosition ==
-                                    PanelPosition.bottom),
-                          ]),
-                          const TitleMenuItem.separator(),
-                          TitleMenuItem.submenu(
-                            '面板对齐方式',
-                            children: _panelAlignmentItems(),
-                          ),
-                          const TitleMenuItem.separator(),
-                          const TitleMenuItem(
-                            '切换面板(&&P)',
-                            commandId: 'view.togglePanel',
-                            restorePreviousFocus: false,
-                          ),
-                          TitleMenuItem(
-                            '状态栏(&&T)',
-                            commandId: toggleStatusBarVisibilityCommandId,
-                            checked: _statusBarConfiguredVisible,
-                          ),
-                        ]),
-                      ],
-                    ),
-                    (
-                      '帮助(&&H)',
-                      [
-                        const TitleMenuItem('欢迎(&&W)',
-                            commandId: 'workbench.action.welcome'),
-                        const TitleMenuItem('Open Walkthrough...',
-                            commandId: 'welcome.showAllWalkthroughs'),
-                        const TitleMenuItem('重置引导进度',
-                            commandId: 'resetGettingStartedProgress'),
-                        const TitleMenuItem.separator(),
-                        const TitleMenuItem('关于 Alula Code(&&A)',
-                            commandId: 'help.about'),
-                      ],
-                    ),
-                  ]),
+                  menus: menus,
+                  showMenuBar: !compactMenuBar,
+                  hideMenuBarUntilAlt:
+                      canCustomizeMenuBar && (_nativeFullscreen || _zenMode),
+                ),
               ),
               if (!_zenMode)
                 WorkbenchNotificationBanners(
@@ -26007,6 +26013,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       'activity': (_) => _buildSidebarEntryDropTarget(
                             primarySidebarViewLocation,
                             ActivityBar(
+                              applicationMenu: compactMenuBar
+                                  ? AlulaCompactApplicationMenu(
+                                      commands: _commands,
+                                      menus: menus,
+                                      horizontal: _layout.activityBarLocation !=
+                                          ActivityBarLocation.side,
+                                    )
+                                  : null,
                               activeView: _sidebarView ?? 'explorer',
                               sidebarCollapsed: _layout.isCollapsed('sidebar'),
                               axis: _layout.activityBarLocation ==
@@ -26112,6 +26126,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           key: const ValueKey('layout-customization-picker'),
                           commands: _commands,
                           items: [
+                            if (canCustomizeMenuBar)
+                              TitleMenuItem(
+                                '菜单栏',
+                                commandId: toggleMenuBarCommandId,
+                                checked: !_compactMenuBar,
+                              ),
                             TitleMenuItem(
                               '活动栏',
                               commandId: toggleActivityBarVisibilityCommandId,

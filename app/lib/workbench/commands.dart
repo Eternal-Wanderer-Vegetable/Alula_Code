@@ -34,6 +34,7 @@ const toggleActivityBarVisibilityCommandId =
     'workbench.action.toggleActivityBarVisibility';
 const toggleStatusBarVisibilityCommandId =
     'workbench.action.toggleStatusbarVisibility';
+const toggleMenuBarCommandId = 'workbench.action.toggleMenuBar';
 const togglePanelCommandId = 'workbench.action.togglePanel';
 const String toggleFullScreenCommandId = 'workbench.action.toggleFullScreen';
 const customizeLayoutCommandId = 'workbench.action.customizeLayout';

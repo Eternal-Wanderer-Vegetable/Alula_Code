@@ -71,6 +71,21 @@ class LayoutStore {
   bool saveStatusBarVisibility(bool visible) =>
       _writePreference(_statusBarVisibilityPath, visible);
 
+  String get _menuBarModePath => '${resolvePath()}.menu-bar-mode.json';
+
+  bool loadCompactMenuBar() {
+    try {
+      return jsonDecode(File(_menuBarModePath).readAsStringSync()) == 'compact';
+    } on FileSystemException {
+      return false;
+    } on FormatException {
+      return false;
+    }
+  }
+
+  bool saveCompactMenuBar(bool compact) =>
+      _writePreference(_menuBarModePath, compact ? 'compact' : 'classic');
+
   String get _peekLayoutPath => '${resolvePath()}.peek.json';
 
   PeekLayout loadPeekLayout() {
