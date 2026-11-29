@@ -6136,10 +6136,10 @@
         "feat-464",
         "feat-475"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
       "phase": "P05",
-      "evidence": "固定版已对照四个可恢复位置与两个非居中水平位置。顶部非居中的第二次调用未恢复编辑器，单列核对。两端发布构建及托管验收待执行。"
+      "evidence": "编辑器区域显隐命令覆盖底部和顶部居中、左侧与右侧面板的可恢复布局。原文件、选区与布局通过双平台复验。顶部非居中恢复单列后续差异。Windows/Linux 发布构建各 32 个状态通过。专题 138/138，Flutter 2,067 项通过、2 项跳过。产品 16fa0ef 的 CI 46276881368 四项和 Platform Availability 46276875375 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.426-editor-area-visibility.md"
     }
   ],
   "active_track": "vscode-builtin-parity",
