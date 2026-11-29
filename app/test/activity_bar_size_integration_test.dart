@@ -7,6 +7,7 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/title_bar.dart';
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,6 +112,13 @@ void main() {
         reason: 'size persistence must preserve sidebar collapsed state');
 
     await selectPosition('顶部(T)');
+    expect(activityRegion, findsNothing);
+    expect(sidebarRegion, findsNothing);
+
+    final commands =
+        tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar)).commands;
+    await commands.execute('view.toggleSidebar');
+    await tester.pumpAndSettle();
     expect(tester.getRect(activityRegion).height, closeTo(44, 1));
     await tester.tapAt(
       tester.getCenter(activityRegion),
@@ -122,8 +130,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(layoutStore.tryLoad()!.activityBarSize, ActivityBarSize.compact);
 
+    await commands.execute('view.toggleSidebar');
+    await tester.pumpAndSettle();
     await selectPosition('侧边(D)');
     expect(tester.getRect(activityRegion).width, closeTo(36, 1));
+    expect(sidebarRegion, findsNothing);
     await tester.pump(const Duration(milliseconds: 600));
     expect(layoutStore.tryLoad()!.activityBarSize, ActivityBarSize.compact);
   });

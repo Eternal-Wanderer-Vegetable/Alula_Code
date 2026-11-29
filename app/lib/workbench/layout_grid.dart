@@ -522,10 +522,10 @@ class _NodeView extends StatelessWidget {
 
   Widget _buildContents(
       BuildContext context, CenteredEditorLayout? nestedCentering) {
+    if (isCollapsedNode(node)) return const SizedBox.shrink();
     final leaf = node;
     if (leaf is WbLeaf) {
       if (leaf.region == omitRegion) return const SizedBox.shrink();
-      if (leaf.collapsed) return const SizedBox.shrink();
       final build = builders[leaf.region];
       return KeyedSubtree(
         key: regionKeys[leaf.region],

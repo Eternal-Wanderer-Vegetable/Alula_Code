@@ -803,9 +803,22 @@ List<double> extentsToWeights(List<double> extents, List<bool> fixed) {
 /// 节点在主轴上是否为弹性（参与权重分配）：
 /// 固定/折叠叶子否；嵌套 split 总是弹性（W1 无折叠分支）。
 bool isFlexibleNode(WbNode node) {
-  final self = node;
-  if (self is WbLeaf) return !self.isFixed && !self.collapsed;
-  return true;
+  return !isCollapsedNode(node) && (node is! WbLeaf || !node.isFixed);
+}
+
+/// The two leaves in a horizontal Activity Bar placement share the primary
+/// sidebar's outer column. A collapsed sidebar makes the whole column absent
+/// while the Activity Bar's configured placement remains in the saved tree.
+bool isCollapsedNode(WbNode node) {
+  if (node is WbLeaf) return node.collapsed;
+  final split = node as WbSplit;
+  if (split.axis != Axis.vertical) return false;
+  return switch (split.children) {
+    [WbLeaf(region: 'activity'), WbLeaf(region: 'sidebar', collapsed: true)] ||
+    [WbLeaf(region: 'sidebar', collapsed: true), WbLeaf(region: 'activity')] =>
+      true,
+    _ => false,
+  };
 }
 
 /// 节点沿 [axis] 的最小像素尺寸。
@@ -813,9 +826,9 @@ bool isFlexibleNode(WbNode node) {
 /// 叶子沿当前方向使用自身下限；Panel 另有 Code-OSS 的宽/高下限。
 /// 同轴 split 的下限为子项之和及其分割条占位，正交 split 取子项最大值。
 double nodeMinExtent(WbNode node, Axis axis) {
+  if (isCollapsedNode(node)) return 0;
   final self = node;
   if (self is WbLeaf) {
-    if (self.collapsed) return 0;
     final minimum = self.isFixed ? self.fixedExtent! : self.minExtent;
     final nonNegativeMinimum = math.max(0.0, minimum).toDouble();
     if (!self.isFixed &&
@@ -866,7 +879,7 @@ extension WbSplitLayout on WbSplit {
     var minimumTotal = 0.0;
     for (var i = 0; i < children.length; i++) {
       final child = children[i];
-      if (child case WbLeaf(collapsed: true)) continue;
+      if (isCollapsedNode(child)) continue;
       visibleIndices.add(i);
       final minimum = nodeMinExtent(child, axis);
       minima[i] = minimum;
@@ -930,10 +943,9 @@ extension WbSplitLayout on WbSplit {
     final flexTotal = moved.fold(0.0, (s, e) => s + e); // 含固定像素；固定叶子不写回权重
     if (flexTotal <= 0) return;
     for (var i = 0; i < children.length; i++) {
-      final c = children[i];
-      final leaf = c;
-      if (leaf is WbLeaf && (leaf.isFixed || leaf.collapsed)) continue;
-      c.weight = moved[i] / flexTotal;
+      final child = children[i];
+      if (!isFlexibleNode(child)) continue;
+      child.weight = moved[i] / flexTotal;
     }
   }
 
@@ -969,7 +981,7 @@ extension WbSplitLayout on WbSplit {
     if (flexTotal <= 0) return false;
     for (var i = 0; i < children.length; i++) {
       final child = children[i];
-      if (child is WbLeaf && (child.isFixed || child.collapsed)) continue;
+      if (!isFlexibleNode(child)) continue;
       child.weight = reset[i] / flexTotal;
     }
     return true;

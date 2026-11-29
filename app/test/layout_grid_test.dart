@@ -1,5 +1,6 @@
 // WorkbenchGrid 交互测试：分割条拖拽改变区域尺寸、min 钳制、折叠/恢复。
 // 不依赖 FFI（builders 注入占位内容），对应 docs/09 W1-2。
+import 'package:alula_app/workbench/activity_bar_position.dart';
 import 'package:alula_app/workbench/layout_controller.dart';
 import 'package:alula_app/workbench/layout_grid.dart';
 import 'package:alula_app/workbench/layout_model.dart';
@@ -56,6 +57,83 @@ class _MountProbeState extends State<_MountProbe> {
 }
 
 void main() {
+  testWidgets('P05.414 水平活动栏随主侧栏折叠并保留位置偏好', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final layout = WorkbenchLayout();
+    addTearDown(layout.dispose);
+    layout.setRegionCollapsed('panel', true);
+    layout.setRegionCollapsed('secondarySidebar', true);
+
+    Finder region(String name) => find.byKey(ValueKey('wb-region-$name'));
+    Rect rect(String name) => tester.getRect(region(name));
+
+    await tester.pumpWidget(_host(layout));
+    await tester.pump();
+
+    for (final density in WorkbenchLayoutDensity.values) {
+      layout.setLayoutDensity(density);
+      for (final side in SideBarPosition.values) {
+        layout.setSideBarPosition(side);
+        for (final location in [
+          ActivityBarLocation.side,
+          ActivityBarLocation.top,
+          ActivityBarLocation.bottom,
+        ]) {
+          layout.setActivityBarLocation(location);
+          await tester.pump();
+          final editor = rect('editor');
+          final sidebar = rect('sidebar');
+          final activity = rect('activity');
+
+          layout.setRegionCollapsed('sidebar', true);
+          await tester.pump();
+          expect(region('sidebar'), findsNothing);
+          expect(layout.activityBarLocation, location);
+          expect(layout.isCollapsed('activity'), isFalse);
+          if (location == ActivityBarLocation.side) {
+            expect(rect('activity'), activity);
+          } else {
+            expect(region('activity'), findsNothing);
+          }
+          expect(rect('editor').width,
+              greaterThanOrEqualTo(editor.width + sidebar.width - .01));
+
+          layout.setRegionCollapsed('sidebar', false);
+          await tester.pump();
+          expect(rect('editor'), editor);
+          expect(rect('sidebar'), sidebar);
+          expect(rect('activity'), activity);
+        }
+      }
+    }
+    final hiddenGroup = WbSplit(
+      axis: Axis.vertical,
+      weight: .24,
+      children: [
+        WbLeaf(region: 'activity', fixedExtent: 44),
+        WbLeaf(region: 'sidebar', collapsed: true, lastWeight: 1),
+      ],
+    );
+    final columns = WbSplit(
+      axis: Axis.horizontal,
+      children: [
+        hiddenGroup,
+        WbLeaf(region: 'editor', weight: .52),
+        WbLeaf(region: 'secondarySidebar', weight: .24),
+      ],
+    );
+    expect(columns.extentsFor(1280).first, 0);
+    final widthBeforeDrag = columns.extentsFor(1280)[1];
+    columns.applyDrag(1, 40, 1280);
+    expect(columns.extentsFor(1280)[1], greaterThan(widthBeforeDrag));
+    expect(hiddenGroup.weight, .24);
+    expect(columns.resetDivider(1, 1280), isTrue);
+    expect(hiddenGroup.weight, .24);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('默认布局：活动栏固定宽，侧栏/编辑器按权重分配', (tester) async {
     final layout = WorkbenchLayout();
     await tester.pumpWidget(_host(layout));

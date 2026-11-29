@@ -5949,6 +5949,21 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "活动栏焦点命令进入命令面板。可聚焦现有视图并按原位置恢复隐藏栏。主侧栏隐藏时，顶部和底部命令保留编辑器焦点。禅模式可唤出侧边活动栏并在退出时恢复布局。Windows/Linux 发布构建各检查 69 个状态。活动栏 27/27、标题栏组合 106/106、布局 119/119、键位 68/68、专题 460/460，Flutter 2,052 项通过、2 项跳过。产品 39a7f6e 的 CI 46235188980 四项和 Platform Availability 46235184710 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.413-focus-activity-bar.md"
+    },
+    {
+      "id": "feat-466",
+      "name": "P05.414 LAY-03 / LAY-04 水平活动栏与主侧栏折叠",
+      "description": "折叠主侧栏时收起水平活动栏并释放原列宽。恢复沿用原位置、尺寸和当前视图。",
+      "dependencies": [
+        "feat-064",
+        "feat-454",
+        "feat-461",
+        "feat-465"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05",
+      "evidence": "固定版九个几何状态与前置发布构建已对照。候选两端发布构建及托管验收待执行。"
     }
   ],
   "active_track": "vscode-builtin-parity",
