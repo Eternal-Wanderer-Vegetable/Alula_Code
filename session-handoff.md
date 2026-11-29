@@ -8,6 +8,7 @@ Last Updated: 2026-11-30
 
 ## Current State
 
+- P05.437 / feat-489 完成。主窗和辅助窗命令面板支持活动编辑器组回焦。主窗覆盖原选区、空组和编辑区隐藏行为。固定版 36 个状态，Windows/Linux 发布构建各 92 个状态通过。专题 169/169，Flutter 2,076 项通过、2 项跳过。产品 53a3255 的 CI 46313463807 四项和 Platform Availability 46313459512 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.437-active-editor-group-focus.md。
 - P05.436 / feat-488 完成。当前视图尺寸规范命令按调出命令面板前的真实焦点路由，覆盖主次侧栏、面板四向、编辑器双轴和分组最大化。状态栏、活动栏及最大化面板保持尺寸。Windows/Linux 发布构建各 88 个状态通过，固定版的双轴命令变化最大差值 0.400 逻辑像素。专题 158/158，Flutter 2,074 项通过、2 项跳过。产品 0c4aa97 的 CI 46309576196 四项和 Platform Availability 46309569931 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.436-current-view-size-commands.md。
 - P05.435 / feat-487 完成。编辑器宽度规范命令优先调整活动横向分组，其余可用空间按固定版的停靠范围、面板优先级和侧栏物理顺序分配。覆盖上下四种对齐、左右面板、两侧栏镜像、可恢复的最大化及布局读回。Windows/Linux 发布构建各 168 个状态通过，固定版宽度变化差最大 0.400 逻辑像素。专题 154/154，Flutter 2,073 项通过、2 项跳过。产品 d0f1bdd 的 CI 46306080074 四项和 Platform Availability 46306076598 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.435-editor-width-commands.md。
 - P05.434 / feat-486 完成。编辑器高度规范命令优先调整活动纵向分组，按最小尺寸限位，未发生组尺寸变化时可调整外层停靠尺寸。覆盖上下和右侧面板、隐藏态、并排与嵌套分组、两个最大化场景及布局恢复。Windows/Linux 发布构建各 57 个状态通过，固定版两次命令的高度变化差最大 0.400 逻辑像素。专题 153/153，Flutter 2,072 项通过、2 项跳过。产品 c17a049 的 CI 46302608925 四项和 Platform Availability 46302605217 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.434-editor-height-commands.md。
@@ -532,6 +533,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.434 编辑器高度命令](docs/diagnostics/2026-11-30-p05/p05.434-editor-height-commands.md)。
 [P05.435 编辑器宽度命令](docs/diagnostics/2026-11-30-p05/p05.435-editor-width-commands.md)。
 [P05.436 当前视图尺寸命令](docs/diagnostics/2026-11-30-p05/p05.436-current-view-size-commands.md)。
+[P05.437 活动编辑器组焦点命令](docs/diagnostics/2026-11-30-p05/p05.437-active-editor-group-focus.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -797,4 +799,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.436 收尾 CI 和本地基线，再按 docs/03 对照 LAY/CMD 的下一项依赖已满足差异。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.437 收尾 CI 和本地基线，再按 docs/03 对照 LAY/CMD 的下一项依赖已满足差异。PR #3 保持草稿，macOS 实机暂缓。
