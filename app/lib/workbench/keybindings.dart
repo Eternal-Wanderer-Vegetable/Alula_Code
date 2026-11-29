@@ -287,6 +287,7 @@ class KeybindingSet {
     'workbench.action.closeAllGroups': 'ctrl+k ctrl+w',
     'workbench.action.toggleMaximizeEditorGroup': 'ctrl+k ctrl+m',
     'workbench.action.toggleSplitEditorInGroup': r'ctrl+k ctrl+shift+\',
+    focusFirstEditorGroupCommandId: 'ctrl+1',
     focusLeftEditorGroupCommandId: 'ctrl+k ctrl+arrowleft',
     focusRightEditorGroupCommandId: 'ctrl+k ctrl+arrowright',
     focusAboveEditorGroupCommandId: 'ctrl+k ctrl+arrowup',
@@ -533,6 +534,7 @@ class KeybindingSet {
             'cmd+k arrowleft';
         result['workbench.action.moveActiveEditorGroupRight'] =
             'cmd+k arrowright';
+        result[focusFirstEditorGroupCommandId] = 'cmd+1';
         for (final id in directionalEditorGroupFocusTitles.keys) {
           result[id] = result[id]!.replaceAll('ctrl+', 'cmd+');
         }

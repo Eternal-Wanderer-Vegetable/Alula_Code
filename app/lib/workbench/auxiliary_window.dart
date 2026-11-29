@@ -307,6 +307,15 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         runWithArguments: (origin) async =>
             _cycleAuxiliaryFocus(fromEditor: origin is bool ? origin : null),
       ));
+    for (final MapEntry(:key, :value) in editorGroupEndTitles.entries) {
+      _compactCommands.register(Command(
+        id: key,
+        title: value,
+        category: '查看',
+        run: () =>
+            _focusEditorGroupEnd(last: key == focusLastEditorGroupCommandId),
+      ));
+    }
     for (final MapEntry(:key, :value)
         in directionalEditorGroupFocusTitles.entries) {
       _compactCommands.register(Command(
@@ -372,6 +381,12 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         if (call.method == auxiliaryFocusContextMethod) {
           _acceptGlobalFocusSnapshot(call.arguments);
           return null;
+        }
+        if (call.method == auxiliaryEditorGroupEndMethod) {
+          final ownerId =
+              widget.payload.mainWindowId ?? _mainWindowController?.windowId;
+          if (ownerId == null || call.arguments != ownerId) return false;
+          return _activateAuxiliaryEditorGroup();
         }
         if (call.method == auxiliaryWindowCloseWithOwnerMethod) {
           final ownerId =
@@ -1214,13 +1229,93 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     ));
   }
 
+  bool get _canFocusEditorGroup =>
+      mounted &&
+      !_closing &&
+      !_returningTab &&
+      _pendingTransfer == null &&
+      _editorFocus.context != null;
+
   void _focusAuxiliaryEditor() {
-    if (!_closing &&
-        !_returningTab &&
-        _pendingTransfer == null &&
-        _editorFocus.context != null) {
-      _editorFocus.requestFocus();
+    if (_canFocusEditorGroup) _editorFocus.requestFocus();
+  }
+
+  Future<bool> _activateAuxiliaryEditorGroup() async {
+    if (!_canFocusEditorGroup) return false;
+    try {
+      await windowManager.focus();
+    } on Object {
+      return false;
     }
+    if (!_canFocusEditorGroup) return false;
+    _focusAuxiliaryEditor();
+    return true;
+  }
+
+  Future<void> _focusEditorGroupEnd({required bool last}) async {
+    if (!_canFocusEditorGroup) return;
+    final owner = _mainWindowController;
+    final windowId = _windowController?.windowId;
+    if (owner != null && windowId != null) {
+      try {
+        final focused = await owner.invokeMethod<bool>(
+          auxiliaryEditorGroupEndMethod,
+          {'windowId': windowId, 'last': last},
+        );
+        if (focused == true) return;
+      } on Object {
+        // The auxiliary can outlive its main window.
+      }
+    }
+    _focusAuxiliaryEditor();
+  }
+
+  KeyEventResult _handleEditorGroupEndKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent || !_canFocusEditorGroup) {
+      return KeyEventResult.ignored;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    final chord = KeyChord(
+      key: event.logicalKey,
+      control: keyboard.isControlPressed,
+      shift: keyboard.isShiftPressed,
+      alt: keyboard.isAltPressed,
+      meta: keyboard.isMetaPressed,
+    );
+    final bindings = _holdKeybindings;
+    final String? id;
+    if (bindings == null) {
+      final macOS = defaultTargetPlatform == TargetPlatform.macOS;
+      final first = KeyChord(
+        key: LogicalKeyboardKey.digit1,
+        control: !macOS,
+        meta: macOS,
+      );
+      id = chord == first ? focusFirstEditorGroupCommandId : null;
+    } else {
+      id = bindings.bindingForChord(chord, matchesWhen: (condition) {
+        if (condition == null) return true;
+        final context = _compactCommands.context;
+        context.setValues({
+          'editorFocus': _editorFocus.hasFocus,
+          'editorTextFocus': _editorFocus.hasPrimaryFocus,
+          'isAuxiliaryWindow': true,
+        });
+        return context.matches(condition);
+      })?.commandId;
+    }
+    if (id == null || !editorGroupEndTitles.containsKey(id)) {
+      return KeyEventResult.ignored;
+    }
+    unawaited(_compactCommands.execute(id));
+    return KeyEventResult.handled;
+  }
+
+  String? _editorGroupEndShortcut(String id) {
+    final bindings = _holdKeybindings;
+    if (bindings != null) return bindings.shortcutFor(id);
+    if (id != focusFirstEditorGroupCommandId) return null;
+    return defaultTargetPlatform == TargetPlatform.macOS ? 'Cmd+1' : 'Ctrl+1';
   }
 
   Future<void> _showCompactCommandPalette() async {
@@ -1236,6 +1331,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       if (_latestLockedScrollingRevision >= 0) _toggleLockedScrollingCommand,
       _focusStatusBarCommand,
       focusActiveEditorGroupCommandId,
+      ...editorGroupEndTitles.keys,
       ...directionalEditorGroupFocusTitles.keys,
       focusNextPartCommandId,
       focusPreviousPartCommandId,
@@ -1250,9 +1346,11 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         for (final id in ids)
           QuickItem(
             label: _compactCommands.byId(id)!.label,
-            description: directionalEditorGroupFocusTitles.containsKey(id)
-                ? _holdKeybindings?.shortcutFor(id)
-                : _compactCommands.byId(id)!.shortcut,
+            description: editorGroupEndTitles.containsKey(id)
+                ? _editorGroupEndShortcut(id)
+                : directionalEditorGroupFocusTitles.containsKey(id)
+                    ? _holdKeybindings?.shortcutFor(id)
+                    : _compactCommands.byId(id)!.shortcut,
             commandId: id,
             arguments: id == focusNextPartCommandId ||
                     id == focusPreviousPartCommandId
@@ -1743,7 +1841,12 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
             includeRepeats: false,
           ): () => unawaited(_showCompactCommandPalette()),
         },
-        child: child!,
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: _handleEditorGroupEndKey,
+          child: child!,
+        ),
       ),
       home: Scaffold(
         backgroundColor: const Color(0xFF14161A),

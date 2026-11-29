@@ -16,6 +16,12 @@ const commandPaletteCommandAliases = <String, String>{
 
 const focusActiveEditorGroupCommandId =
     'workbench.action.focusActiveEditorGroup';
+const focusFirstEditorGroupCommandId = 'workbench.action.focusFirstEditorGroup';
+const focusLastEditorGroupCommandId = 'workbench.action.focusLastEditorGroup';
+const editorGroupEndTitles = {
+  focusFirstEditorGroupCommandId: '将焦点移到第一个编辑器组',
+  focusLastEditorGroupCommandId: '将焦点移到最后一个编辑器组',
+};
 const focusLeftEditorGroupCommandId = 'workbench.action.focusLeftGroup';
 const focusRightEditorGroupCommandId = 'workbench.action.focusRightGroup';
 const focusAboveEditorGroupCommandId = 'workbench.action.focusAboveGroup';

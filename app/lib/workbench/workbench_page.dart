@@ -1589,6 +1589,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '将焦点移到活动编辑器组',
       () async => _focusActiveEditorGroup(),
     );
+    for (final MapEntry(:key, :value) in editorGroupEndTitles.entries) {
+      reg(
+        key,
+        '查看',
+        value,
+        () async {
+          await _focusEditorGroupEnd(
+            last: key == focusLastEditorGroupCommandId,
+          );
+        },
+        shortcut: _keybindings.shortcutFor(key),
+      );
+    }
     const directionalGroupCommands = {
       _EditorGroupMoveDirection.left: focusLeftEditorGroupCommandId,
       _EditorGroupMoveDirection.right: focusRightEditorGroupCommandId,
@@ -17654,6 +17667,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (call.method == auxiliaryWindowCloseReturnMethod) {
           return _confirmAuxiliaryCloseReturn(call.arguments);
         }
+        if (call.method == auxiliaryEditorGroupEndMethod) {
+          final arguments = call.arguments;
+          if (arguments is! Map) return false;
+          final windowId = arguments['windowId'];
+          final last = arguments['last'];
+          if (windowId is! String ||
+              last is! bool ||
+              !_auxiliaryWindowIds.contains(windowId) ||
+              _auxiliaryCloseReceipts.containsKey(windowId)) {
+            return false;
+          }
+          return _focusEditorGroupEnd(last: last, sourceWindowId: windowId);
+        }
         if (call.method == auxiliaryFocusContextMethod) {
           final event = AuxiliaryFocusContextEvent.tryParse(call.arguments);
           if (event == null || event.windowId == self.windowId) {
@@ -26109,14 +26135,74 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         target = group;
       }
     }
-    final destination = target;
-    if (destination == null) return;
+    if (target != null) _focusEditorGroupTarget(target);
+  }
+
+  Future<bool> _focusEditorGroupEnd({
+    required bool last,
+    String? sourceWindowId,
+  }) async {
+    if (!mounted || _disposing) return false;
+    final ownerId = _mainWindowController?.windowId;
+    if (last && ownerId != null) {
+      final windows = _auxiliaryWindowIds.toList(growable: false);
+      for (final windowId in windows.reversed) {
+        if (!_auxiliaryWindowIds.contains(windowId) ||
+            _auxiliaryCloseReceipts.containsKey(windowId)) {
+          continue;
+        }
+        // The requester can focus its own editor after the response.
+        if (windowId == sourceWindowId) return false;
+        try {
+          final focused = await WindowController.fromWindowId(windowId)
+              .invokeMethod<bool>(auxiliaryEditorGroupEndMethod, ownerId);
+          if (!mounted || _disposing) return false;
+          if (focused == true) return true;
+        } on Object {
+          // The auxiliary may have closed since taking the list.
+        }
+      }
+    }
+
+    if (sourceWindowId != null) {
+      try {
+        await windowManager.focus();
+      } on Object {
+        return false;
+      }
+    }
+    if (!mounted || _disposing) return false;
+    final groups = _layout.root.leaves
+        .map((leaf) => _groups[leaf.region])
+        .whereType<EditorGroup>();
+    final destination = last ? groups.lastOrNull : groups.firstOrNull;
+    if (destination == null) return false;
+    final explicitlyHidden = _layout.topPanelEditorAreaHidden;
+    final restoreEditorArea = !explicitlyHidden &&
+        _layout.panelMaximized &&
+        _layout.canMaximizePanel;
+    final maximized = _layout.maximizedEditorRegion;
+    if (maximized != null && maximized != destination.region) {
+      _layout.toggleEditorGroupMaximization(maximized);
+    }
+    _focusEditorGroupTarget(
+      destination,
+      preserveKeyboardFocus: explicitlyHidden || restoreEditorArea,
+    );
+    if (restoreEditorArea) _layout.togglePanelMaximization();
+    return true;
+  }
+
+  void _focusEditorGroupTarget(
+    EditorGroup destination, {
+    bool preserveKeyboardFocus = false,
+  }) {
     if (destination.region == _focusedRegion) {
-      _focusActiveEditorGroup();
+      if (!preserveKeyboardFocus) _focusActiveEditorGroup();
       return;
     }
     final view = destination.active;
-    if (view != null) {
+    if (view != null && !preserveKeyboardFocus) {
       _activateEditorFromOverflow(destination, view.id);
       return;
     }
@@ -26124,11 +26210,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (previous != null) _flushInput(previous, commitComposition: true);
     setState(() {
       _focusedRegion = destination.region;
-      destination.lastActivationOrder = ++_editorActivationClock;
+      if (view == null) {
+        destination.lastActivationOrder = ++_editorActivationClock;
+      } else {
+        _noteActiveDocument(destination, view.id);
+      }
     });
     _syncCommandContext();
     _scheduleStateSave();
-    _focusEmptyEditorGroup(destination);
+    if (!preserveKeyboardFocus) _focusEmptyEditorGroup(destination);
   }
 
   void _focusActiveEditorGroup() {
