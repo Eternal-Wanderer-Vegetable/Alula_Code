@@ -6154,6 +6154,19 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "顶部面板左、右和两端非居中布局可隐藏编辑器并重分配侧栏空间。同命令、关闭面板和布局变更提供恢复路径，保留文本、选区和会话分割。Windows/Linux 发布构建各 50 个状态通过。专题 158/158，Flutter 2,068 项通过、2 项跳过。产品 ce548e2 的 CI 46280424361 四项和 Platform Availability 46280420854 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.427-top-editor-area-visibility.md"
+    },
+    {
+      "id": "feat-480",
+      "name": "P05.428 LAY-09 / CMD-01 固定标签独立行规范命令",
+      "description": "固定标签独立行使用固定版规范命令，并在多标签以外保留已保存的偏好。",
+      "dependencies": [
+        "feat-092",
+        "feat-235"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05",
+      "evidence": "固定版已定位多标签命令条件。两端发布构建、完整本地和托管验收待执行。"
     }
   ],
   "active_track": "vscode-builtin-parity",

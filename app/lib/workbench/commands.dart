@@ -45,9 +45,13 @@ const compactLayoutDensityCommandId =
     'workbench.action.setLayoutDensity.compact';
 const movePrimarySideBarLeftCommandId = 'workbench.action.moveSideBarLeft';
 const movePrimarySideBarRightCommandId = 'workbench.action.moveSideBarRight';
+const separatePinnedEditorTabsCommandId =
+    'workbench.action.toggleSeparatePinnedEditorTabs';
 const keybindingCommandAliases = <String, String>{
   ...quickAccessCommandAliases,
   'view.togglePanel': togglePanelCommandId,
+  'workbench.action.toggleEditorPinnedTabsSeparateRow':
+      separatePinnedEditorTabsCommandId,
 };
 
 /// 一条可执行命令。

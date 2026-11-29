@@ -590,6 +590,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   late final CommandService _commands = CommandService(
     registry: CommandRegistry(aliases: _workbenchCommandAliases),
     context: ContextKeyService(booleanReaders: {
+      'editorTabsMultiple': () => _editorTabMode.value == EditorTabMode.multiple,
       'editorHasCallHierarchyProvider': () =>
           _hasActiveHierarchyProvider(HierarchyKind.call),
       'editorHasTypeHierarchyProvider': () =>
@@ -2629,10 +2630,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _setEditorTabWrap(!_editorTabWrap.value),
     );
     reg(
-      'workbench.action.toggleEditorPinnedTabsSeparateRow',
+      separatePinnedEditorTabsCommandId,
       '查看',
       '切换固定编辑器标签单独成行',
       () async => _setPinnedTabsOnSeparateRow(!_pinnedTabsOnSeparateRow.value),
+      when: 'editorTabsMultiple',
     );
     reg(
       'workbench.action.toggleEditorTabCloseActionVisibility',
@@ -5026,8 +5028,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ),
                 TitleMenuItem(
                   '固定标签单独成行',
-                  commandId:
-                      'workbench.action.toggleEditorPinnedTabsSeparateRow',
+                  commandId: separatePinnedEditorTabsCommandId,
                   checkedListenable: _pinnedTabsOnSeparateRow,
                   checkedBuilder: () => _pinnedTabsOnSeparateRow.value,
                 ),

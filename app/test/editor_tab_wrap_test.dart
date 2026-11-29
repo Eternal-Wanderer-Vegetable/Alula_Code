@@ -4,8 +4,11 @@ import 'dart:ui' show CheckedState;
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/main.dart';
+import 'package:alula_app/workbench/commands.dart';
+import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/title_bar.dart';
 import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -305,6 +308,16 @@ void main() {
       final root = temp.path.replaceAll(r'\', '/');
       final sessionStore = SessionStore(path: '$root/session.json');
       final layoutStore = LayoutStore(path: '$root/layout.json');
+      const action = 'workbench.action.toggleSeparatePinnedEditorTabs';
+      const legacy = 'workbench.action.toggleEditorPinnedTabsSeparateRow';
+      final keybindingsStore = KeybindingsStore(
+        path: '$root/keybindings.json',
+      );
+      File(keybindingsStore.resolvePath()).writeAsStringSync(jsonEncode([
+        {'key': 'f9', 'command': legacy},
+      ]));
+      CommandService commands() =>
+          tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar)).commands;
       File('$root/session.json').writeAsStringSync(jsonEncode({
         'v': 1,
         'editorTabMode': 'multiple',
@@ -323,6 +336,7 @@ void main() {
         await tester.pumpWidget(AlulaApp(
           layoutStore: layoutStore,
           sessionStore: sessionStore,
+          keybindingsStore: keybindingsStore,
         ));
         await tester.pump(const Duration(milliseconds: 300));
       }
@@ -341,6 +355,29 @@ void main() {
         await tester.tap(command);
         await settle('create text file');
         await tester.pump(const Duration(milliseconds: 600));
+      }
+
+      Future<void> checkPinnedAction({required bool available}) async {
+        expect(commands().isEnabled(action), available);
+        expect(commands().isEnabled(legacy), available);
+        await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+        await settle('open pinned row command');
+        final palette = find.byKey(const ValueKey('quick-input'));
+        final input = find.descendant(
+          of: palette,
+          matching: find.byType(TextField),
+        );
+        await tester.enterText(input, '切换固定编辑器标签单独成行');
+        await settle('filter pinned row command');
+        expect(
+          find.byKey(const ValueKey('qi-查看: 切换固定编辑器标签单独成行')),
+          available ? findsOneWidget : findsNothing,
+        );
+        await tester.sendKeyEvent(
+          available ? LogicalKeyboardKey.enter : LogicalKeyboardKey.escape,
+        );
+        await settle('close pinned row command');
+        expect(palette, findsNothing);
       }
 
       Future<Finder> openTabOptions() async {
@@ -415,6 +452,8 @@ void main() {
           {for (final id in ids) tabY(id)};
 
       await mountApp();
+      expect(commands().byId(action)?.id, action);
+      expect(commands().byId(legacy)?.id, action);
       expect(sessionStore.tryLoad()?['pinnedTabsOnSeparateRow'], isNull,
           reason: 'an absent field has the default shared-row behavior');
       expect(sessionStore.lastLoadStatus, SessionLoadStatus.legacy);
@@ -450,7 +489,7 @@ void main() {
       await setSticky(3, true);
       expect(tabRows([1, 2, 3, 4, 5, 6]), hasLength(1),
           reason: 'the option defaults off');
-      await setSeparateRows(true);
+      await checkPinnedAction(available: true);
 
       final pinnedRow =
           find.byKey(const ValueKey('editor-tab-row-editor-pinned'));
@@ -578,14 +617,21 @@ void main() {
       expect(tabY(6), greaterThan(tabY(2)));
       await setSeparateRows(false);
       expect(tabRows([1, 2, 3, 4, 5, 6]), hasLength(1));
-      await setSeparateRows(true);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f9);
+      await settle('invoke the legacy custom binding');
+      expect(pinnedRow, findsOneWidget);
 
       await selectTabMode('单标签');
+      await checkPinnedAction(available: false);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f9);
+      await settle('ignore the legacy binding in single mode');
       expect(find.byKey(const ValueKey('editor-tab-row-editor-shared')),
           findsOneWidget);
       expect(find.byKey(const ValueKey('editor-tab-row-editor-pinned')),
           findsNothing);
       await selectTabMode('不显示标签');
+      await checkPinnedAction(available: false);
+      expect(await commands().execute(action), CommandExecutionStatus.hidden);
       expect(tab(6), findsNothing);
       await selectTabMode('多标签');
       expect(find.byKey(const ValueKey('editor-tab-row-editor-pinned')),
