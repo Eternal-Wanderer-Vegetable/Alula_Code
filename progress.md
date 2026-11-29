@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-30 更新）
 
+- P05.432 / feat-484 完成。底部通知锚点在状态栏显示时距底边 36 逻辑像素，隐藏或处于默认禅模式时为 32。三处位置完成对照。Windows/Linux 发布构建各 70 个状态通过。专题 212/212，Flutter 2,071 项通过、2 项跳过。产品 e40a320 的 CI 46295050975 四项和 Platform Availability 46295047452 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.432-notification-statusbar-anchors.md。
 - P05.431 / feat-483 完成。禅模式静默普通信息和警告弹窗，显示错误并保留通知中心。退出恢复常规过滤，并尊重已有勿扰和显式修改。Windows/Linux 发布构建各 61 个状态通过。专题 211/211，Flutter 2,070 项通过、2 项跳过。产品 96f87ba 的 CI 46292294183 四项和 Platform Availability 46292287630 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.431-zen-notification-silence.md。
 - P05.430 / feat-482 完成。禅模式拥有独立的多标签、单标签和隐藏标签偏好，三个专属命令按模式展示，退出后恢复常规设置。Windows/Linux 发布构建各 30 个状态通过。专题 176/176，Flutter 2,069 项通过、2 项跳过。产品 f2f6595 的 CI 46289325341 四项和 Platform Availability 46289321774 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.430-zen-editor-tab-modes.md。
 - P05.429 / feat-481 完成。三种常规标签显示模式使用固定版命令 ID。F1 仅提供其他模式，保留 View 菜单的选中标记和旧 ID 键位。Windows/Linux 发布构建各 23 个状态通过。专题 144/144，Flutter 2,068 项通过、2 项跳过。产品 ebfb785 的 CI 46286420453 四项和 Platform Availability 46286416650 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.429-editor-tab-mode-commands.md。
@@ -2459,7 +2460,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 禅模式通知静默、中心和偏好恢复已经双平台验收。接下来核对通知锚点在状态栏隐藏后的行为。
+- 通知锚点随状态栏显隐已经双平台验收。接下来核对主侧栏显隐规范命令、默认键位和禅模式恢复。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)

@@ -142,6 +142,8 @@ P05.430 已登记禅模式独立标签显示、专属命令与退出恢复。[�
 
 P05.431 已登记禅模式通知静默、中心与勿扰恢复。[原生与托管证据](../diagnostics/2026-11-30-p05/p05.431-zen-notification-silence.md)。
 
+P05.432 已登记状态栏显隐与通知中心、弹窗的实际外框锚点。[原生与托管证据](../diagnostics/2026-11-30-p05/p05.432-notification-statusbar-anchors.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

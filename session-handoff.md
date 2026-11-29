@@ -8,6 +8,7 @@ Last Updated: 2026-11-30
 
 ## Current State
 
+- P05.432 / feat-484 完成。底部通知锚点在状态栏显示时距底边 36 逻辑像素，隐藏或处于默认禅模式时为 32。三处位置完成对照。Windows/Linux 发布构建各 70 个状态通过。专题 212/212，Flutter 2,071 项通过、2 项跳过。产品 e40a320 的 CI 46295050975 四项和 Platform Availability 46295047452 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.432-notification-statusbar-anchors.md。
 - P05.431 / feat-483 完成。禅模式静默普通信息和警告弹窗，显示错误并保留通知中心。退出恢复常规过滤，并尊重已有勿扰和显式修改。Windows/Linux 发布构建各 61 个状态通过。专题 211/211，Flutter 2,070 项通过、2 项跳过。产品 96f87ba 的 CI 46292294183 四项和 Platform Availability 46292287630 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.431-zen-notification-silence.md。
 - P05.430 / feat-482 完成。禅模式拥有独立的多标签、单标签和隐藏标签偏好，三个专属命令按模式展示，退出后恢复常规设置。Windows/Linux 发布构建各 30 个状态通过。专题 176/176，Flutter 2,069 项通过、2 项跳过。产品 f2f6595 的 CI 46289325341 四项和 Platform Availability 46289321774 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.430-zen-editor-tab-modes.md。
 - P05.429 / feat-481 完成。三种常规标签显示模式使用固定版命令 ID。F1 仅提供其他模式，保留 View 菜单的选中标记和旧 ID 键位。Windows/Linux 发布构建各 23 个状态通过。专题 144/144，Flutter 2,068 项通过、2 项跳过。产品 ebfb785 的 CI 46286420453 四项和 Platform Availability 46286416650 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.429-editor-tab-mode-commands.md。
@@ -522,6 +523,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.429 三种标签显示模式规范命令](docs/diagnostics/2026-11-30-p05/p05.429-editor-tab-mode-commands.md)。
 [P05.430 禅模式独立标签显示](docs/diagnostics/2026-11-30-p05/p05.430-zen-editor-tab-modes.md)。
 [P05.431 禅模式通知静默与恢复](docs/diagnostics/2026-11-30-p05/p05.431-zen-notification-silence.md)。
+[P05.432 通知锚点随状态栏显隐](docs/diagnostics/2026-11-30-p05/p05.432-notification-statusbar-anchors.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -787,4 +789,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.431 收尾 CI 和本地基线，按 docs/03 核对状态栏隐藏时通知锚点的固定版行为。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.432 收尾 CI 和本地基线，再按 docs/03 核对主侧栏显隐规范命令、默认键位和禅模式恢复。PR #3 保持草稿，macOS 实机暂缓。
