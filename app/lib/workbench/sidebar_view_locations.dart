@@ -214,6 +214,8 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
   /// entry on its current side. [moveSidebarGroup] moves a sidebar container
   /// together with its panes and their existing layout. [activityBarOrder]
   /// saves the launcher order as part of a group move to the primary sidebar.
+  /// [preserveSourceSidebarGroup] keeps the remaining panes together when
+  /// the source pane is their container.
   bool moveSidebarView(
     String view,
     String destination, {
@@ -223,6 +225,7 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
     String? sidebarTarget,
     bool detachFromSidebarGroup = false,
     bool moveSidebarGroup = false,
+    bool preserveSourceSidebarGroup = false,
     List<String>? activityBarOrder,
   }) {
     if (!activityBarViewOrder.contains(view)) return false;
@@ -295,6 +298,9 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
 
     final sourceSelection =
         source == panelSidebarViewLocation ? null : sidebarSelection(source);
+    final remainingPanes = preserveSourceSidebarGroup
+        ? _sidebarGroupOrder(view).where((pane) => pane != view).toList()
+        : const <String>[];
     if (destination == panelSidebarViewLocation) {
       locations.remove(view);
     }
@@ -310,6 +316,9 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
       );
       root.sidebarGroupPaneWeights.remove(view);
       root.sidebarGroupCollapsedPanes.remove(view);
+      if (remainingPanes.length > 1) {
+        _setSidebarGroupOrder(remainingPanes.first, remainingPanes);
+      }
     }
     root.sidebarViewLocations = locations;
     if (sidebarPlacement != null) {
@@ -352,7 +361,8 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
       root.activityBarOrder = normalizeActivityBarViewOrder(activityBarOrder);
     }
     if (sourceSelection == view) {
-      final sourceFallback = _firstViewAt(source, locations);
+      final sourceFallback =
+          remainingPanes.firstOrNull ?? _firstViewAt(source, locations);
       if (source == primarySidebarViewLocation) {
         root.primarySidebarView = sourceFallback;
       } else {

@@ -1090,11 +1090,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syncCommandContext();
     _syncPanelMaximizationCommandContext();
     _commands.addListener(_onCommandServiceChanged);
-    FocusManager.instance.addListener(_syncNotificationFocusContext);
+    FocusManager.instance.addListener(_onWorkbenchFocusChanged);
     _sourceFilterSnapshot = _notifications.sourceFilters;
     _notifications.allowOptionalToast = _optionalToastAdmission;
     _notifications.addListener(_onNotificationsChanged);
-    _syncNotificationFocusContext();
+    _onWorkbenchFocusChanged();
     unawaited(_refreshNativeFullscreen());
     widget.onCommandServiceReady?.call(_commands);
   }
@@ -1520,6 +1520,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '查看',
       '移动聚焦的视图…',
       _showMoveFocusedSidebarViewPicker,
+    );
+    reg(
+      'workbench.action.resetFocusedViewLocation',
+      '查看',
+      '重置聚焦的视图位置',
+      () async => _resetFocusedSidebarViewLocation(),
+      when: 'focusedView != ""',
     );
     reg(
       'workbench.action.resetViewLocations',
@@ -25654,24 +25661,55 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  Future<void> _showMoveFocusedSidebarViewPicker() async {
-    final restore = QuickInput.externalFocus();
-    String? focusedView;
-    final focusContext = restore?.context;
-    if (focusContext != null && focusContext.mounted) {
+  String? _sidebarViewForFocus(FocusNode? focus) {
+    final focusContext = focus?.context;
+    if (focusContext == null || !focusContext.mounted) return null;
+
+    String? viewFor(Widget widget) {
+      final key = widget.key;
+      if (key is! ValueKey<String>) return null;
+      final name = key.value;
+      const prefix = 'builtin-view-focus-';
+      if (name.startsWith(prefix)) {
+        final view = name.substring(prefix.length);
+        return activityBarViewOrder.contains(view) ? view : null;
+      }
+      if (name.startsWith('sidebar-group-header-') ||
+          name.startsWith('panel-group-header-')) {
+        return activityBarViewOrder
+            .where((view) => name.endsWith('-$view'))
+            .firstOrNull;
+      }
+      return null;
+    }
+
+    var view = viewFor(focusContext.widget);
+    if (view == null) {
       focusContext.visitAncestorElements((element) {
-        final key = element.widget.key;
-        const prefix = 'builtin-view-focus-';
-        if (key is ValueKey<String> && key.value.startsWith(prefix)) {
-          focusedView = key.value.substring(prefix.length);
-          return false;
-        }
-        return true;
+        view = viewFor(element.widget);
+        return view == null;
       });
     }
-    final view = focusedView ?? _focusedSidebarView;
+    return view;
+  }
+
+  Future<void> _showMoveFocusedSidebarViewPicker() async {
+    final restore = QuickInput.externalFocus();
+    final view = _sidebarViewForFocus(restore) ?? _focusedSidebarView;
     if (view == null || !activityBarViewOrder.contains(view)) return;
     await _showMoveSidebarViewDestination(view, restoreFocus: restore);
+  }
+
+  void _resetFocusedSidebarViewLocation() {
+    final view = _sidebarViewForFocus(FocusManager.instance.primaryFocus);
+    if (view == null) return;
+    final moved = _moveSidebarView(
+      view,
+      primarySidebarViewLocation,
+      detachFromSidebarGroup: true,
+      preserveSourceSidebarGroup: true,
+    );
+    if (moved) _focusPrimarySidebar();
   }
 
   Future<void> _showMoveSidebarViewDestination(String view,
@@ -25692,23 +25730,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           QuickItem(
             label: _sidebarViewLocationLabel(destination),
             description: destination == current ? '当前位置' : null,
-            onRun: () async => _moveSidebarView(view, destination),
+            onRun: () async {
+              _moveSidebarView(view, destination);
+            },
           ),
         if (current != panelSidebarViewLocation)
           QuickItem(
             label: '新建面板入口',
-            onRun: () async => _moveSidebarView(view, panelSidebarViewLocation),
+            onRun: () async {
+              _moveSidebarView(view, panelSidebarViewLocation);
+            },
           ),
       ],
     );
   }
 
-  void _moveSidebarView(
+  bool _moveSidebarView(
     String view,
     String destination, {
     bool fromDrag = false,
     bool detachFromSidebarGroup = false,
     bool moveSidebarGroup = false,
+    bool preserveSourceSidebarGroup = false,
     List<String>? activityBarOrder,
   }) {
     if (!_layout.moveSidebarView(
@@ -25716,9 +25759,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       destination,
       detachFromSidebarGroup: detachFromSidebarGroup,
       moveSidebarGroup: moveSidebarGroup,
+      preserveSourceSidebarGroup: preserveSourceSidebarGroup,
       activityBarOrder: activityBarOrder,
     )) {
-      return;
+      return false;
     }
     setState(() {
       _sidebarView = _layout.primarySidebarView;
@@ -25727,7 +25771,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
     if (destination == panelSidebarViewLocation) {
       _showPanelHostedView(view);
-      return;
+      return true;
     }
     final region = destination == primarySidebarViewLocation
         ? 'sidebar'
@@ -25745,6 +25789,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } else {
       _focusMovedSearchView(view, destination);
     }
+    return true;
   }
 
   Future<void> _resetSidebarViewLocations() async {
@@ -25984,7 +26029,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _disposing = true;
     _localLockedScrollHold.cancel(notify: false);
     _clearLockedScrollAnchors();
-    FocusManager.instance.removeListener(_syncNotificationFocusContext);
+    FocusManager.instance.removeListener(_onWorkbenchFocusChanged);
     FocusManager.instance.removeListener(_syncBreadcrumbPickerFocus);
     for (final cancel in _quickOpenCancellations.toList()) { cancel(); }
     _quickOpenCancellations.clear();
@@ -26606,6 +26651,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return null;
     }
     return notification;
+  }
+
+  void _onWorkbenchFocusChanged() {
+    if (!mounted || _disposing) return;
+    _commands.context.setValue(
+      'focusedView',
+      _sidebarViewForFocus(FocusManager.instance.primaryFocus) ?? '',
+    );
+    _syncNotificationFocusContext();
   }
 
   void _syncNotificationFocusContext() {

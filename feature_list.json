@@ -6111,6 +6111,21 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "面板和次侧栏可通过四条命令沿已显示的顶层视图循环，回绕时焦点跟随。隐藏或空区域保留当前焦点，单项保持打开，分组保持其成员和折叠。Windows/Linux 发布构建各 58 个状态通过。专题 131/131，Flutter 2,065 项通过、2 项跳过。产品 e16be39 的 CI 46269897439 四项和 Platform Availability 46269893163 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.424-cycle-composite-views.md"
+    },
+    {
+      "id": "feat-477",
+      "name": "P05.425 LAY-04–06 / LAY-20 / CMD-01 重置聚焦视图位置",
+      "description": "为实际聚焦的内置视图执行位置复位，保留同组其他成员，复验自定义快捷键与命令面板失焦。",
+      "dependencies": [
+        "feat-211",
+        "feat-217",
+        "feat-218",
+        "feat-476"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05",
+      "evidence": "固定版已对照默认无变化、独立和分组位置、组主视图复位后其余成员与自定义键位。两端发布构建及托管验收待执行。"
     }
   ],
   "active_track": "vscode-builtin-parity",
