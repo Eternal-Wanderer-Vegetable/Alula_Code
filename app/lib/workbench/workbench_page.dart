@@ -5339,6 +5339,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       queryPrefix: '>',
       initialValue: initialValue,
       restoreFocus: previousFocus,
+      dismissForKeyEvent: _quickInputFocusTransfer,
       redirectOnInput: prefixRedirect ??
           (value) => _quickAccessHelpRedirect(value, previousFocus),
       onCommandExecuted: _recordCommandPaletteAccept,
@@ -5966,6 +5967,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         topInset: _quickAccessTopInset,
         position: _quickInputPosition,
         restoreFocus: previousFocus,
+        dismissForKeyEvent: _quickInputFocusTransfer,
         redirectOnInput: inputRedirect,
         validateInputMessage: (_) => const QuickInputValidationMessage(
           '先打开文本编辑器，再转到行列或字符偏移。',
@@ -6038,6 +6040,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ))
           : const SizedBox.shrink(),
       restoreFocus: previousFocus,
+      dismissForKeyEvent: _quickInputFocusTransfer,
       redirectOnInput: inputRedirect,
       onValueChanged: preview,
       validateInputMessage: (value) {
@@ -6447,6 +6450,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           : const [LogicalKeyboardKey.keyP, LogicalKeyboardKey.keyE],
       initialValue: initialValue,
       restoreFocus: previousFocus,
+      dismissForKeyEvent: _quickInputFocusTransfer,
       itemsQueryKey: queryKey,
       onValueChanged: (value) => location = parseQuickOpenQuery(value),
       redirectOnInput: (value) => _quickAccessEntryRedirect(
@@ -25755,14 +25759,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : visible[(index + direction) % visible.length];
     switch (target) {
       case _WorkbenchFocusPart.editor:
-        final editor = _active;
-        final group = editor == null ? null : _ownerOfView(editor);
-        if (editor != null && group != null) {
-          _focusEditorAfterLayout(group, editor);
-          WidgetsBinding.instance.ensureVisualUpdate();
-        } else {
-          _workbenchKeyboardFocus.requestFocus();
-        }
+        _focusWorkbenchEditor();
       case _WorkbenchFocusPart.panel:
         _focusPanel();
       case _WorkbenchFocusPart.secondarySidebar:
@@ -25774,6 +25771,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       case _WorkbenchFocusPart.primarySidebar:
         _focusPrimarySidebar();
     }
+  }
+
+  void _focusWorkbenchEditor() {
+    final editor = _active;
+    final group = editor == null ? null : _ownerOfView(editor);
+    if (editor != null && group != null) {
+      _focusEditorAfterLayout(group, editor);
+      WidgetsBinding.instance.ensureVisualUpdate();
+    } else {
+      _workbenchKeyboardFocus.requestFocus();
+    }
+  }
+
+  VoidCallback? _quickInputFocusTransfer(KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    final binding = _keybindings.bindingForChord(
+      KeyChord(
+        key: event.logicalKey,
+        control: keyboard.isControlPressed,
+        shift: keyboard.isShiftPressed,
+        alt: keyboard.isAltPressed,
+        meta: keyboard.isMetaPressed,
+      ),
+      matchesWhen: _commands.context.matches,
+    );
+    final id = binding?.commandId;
+    if (id != null &&
+        (id == focusNextPartCommandId || id == focusPreviousPartCommandId) &&
+        _commands.isEnabled(id)) {
+      return _focusWorkbenchEditor;
+    }
+    return null;
   }
 
   void _focusPrimarySidebar() {

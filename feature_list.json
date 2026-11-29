@@ -6036,6 +6036,21 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "主窗 F6 与 Shift+F6 双向移动焦点。命令面板以打开前的区域为起点。隐藏区域跳过，顶部和底部活动栏纳入主侧栏。空次侧栏可见时保留当前焦点，禅模式可回到编辑器。Windows 81、Linux 81 个发布构建状态通过。键位 74/74、栏组件 33/33、标题栏组合 106/106、布局 124/124、专题 468/468，Flutter 2,060 项通过、2 项跳过。产品 f75267d 的 CI 46252897707 四项和 Platform Availability 46252893829 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.419-main-workbench-focus-cycle.md"
+    },
+    {
+      "id": "feat-472",
+      "name": "P05.420 LAY-17 / LAY-20 / CMD-01–03 快速输入区域切换",
+      "description": "快速输入开启时，区域切换键关闭选择器并将焦点移到编辑器。行列预览取消并恢复原选区。",
+      "dependencies": [
+        "feat-125",
+        "feat-126",
+        "feat-235",
+        "feat-471"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05",
+      "evidence": "固定版已对照三种选择器路由和从状态栏打开的命令面板。两端发布构建及托管验收待执行。"
     }
   ],
   "active_track": "vscode-builtin-parity",

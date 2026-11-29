@@ -171,6 +171,7 @@ class QuickInput {
         inputActionBuilder,
     List<String> history = const [],
     FocusNode? restoreFocus,
+    VoidCallback? Function(KeyEvent event)? dismissForKeyEvent,
     VoidCallback? Function(String)? redirectOnInput,
     ValueChanged<QuickInputKeyModifiers>? onAcceptModifiers,
   }) async {
@@ -189,6 +190,7 @@ class QuickInput {
       inputActionBuilder: inputActionBuilder,
       inputHistory: history,
       restoreFocus: restoreFocus,
+      dismissForKeyEvent: dismissForKeyEvent,
       redirectOnInput: redirectOnInput,
       onInputAcceptedWithModifiers: (value, modifiers) {
         accepted = value;
@@ -209,6 +211,7 @@ class QuickInput {
     CommandService? commands,
     VoidCallback? onBack,
     FocusNode? restoreFocus,
+    VoidCallback? Function(KeyEvent event)? dismissForKeyEvent,
     bool canSelectMany = false,
     String? validationMessage,
     void Function(List<QuickItem> picked)? onAccept,
@@ -253,7 +256,7 @@ class QuickInput {
       onClose?.call();
     }
 
-    return showGeneralDialog(
+    return showGeneralDialog<VoidCallback>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'quick-input',
@@ -292,14 +295,20 @@ class QuickInput {
               itemsQueryKey: itemsQueryKey,
               navigation: navigation,
               quickNavigateKeys: quickNavigateKeys,
+              dismissForKeyEvent: dismissForKeyEvent,
               onDispose: notifyClosed,
               onHandled: () => handled = true,
             ),
           ),
         );
       },
-    ).then((_) {
+    ).then((focusAfterClose) {
       notifyClosed();
+      if (focusAfterClose != null) {
+        // A focus shortcut cancels the picker and chooses where focus returns.
+        focusAfterClose();
+        return;
+      }
       if (handled) return;
       final target = restoreTarget;
       if (target != null && target.context != null) target.requestFocus();
@@ -336,6 +345,7 @@ class _QuickInputPanel extends StatefulWidget {
     this.itemsQueryKey,
     this.navigation,
     required this.quickNavigateKeys,
+    this.dismissForKeyEvent,
     required this.onDispose,
     required this.onHandled,
   });
@@ -353,6 +363,7 @@ class _QuickInputPanel extends StatefulWidget {
   final void Function(List<QuickItem> picked)? onAccept;
   final void Function(String commandId)? onCommandExecuted;
   final VoidCallback onHandled;
+  final VoidCallback? Function(KeyEvent event)? dismissForKeyEvent;
   final VoidCallback onDispose;
   final bool inputMode;
   final String initialValue;
@@ -1270,6 +1281,15 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   }
 
   KeyEventResult _onPickerKey(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent && !event.synthesized) {
+      final focusAfterClose = widget.dismissForKeyEvent?.call(event);
+      if (focusAfterClose != null) {
+        if (_claimPickerAcceptance()) {
+          Navigator.of(context).pop(focusAfterClose);
+        }
+        return KeyEventResult.handled;
+      }
+    }
     if (widget.quickNavigateKeys.isEmpty ||
         widget.inputMode ||
         widget.canSelectMany) {
