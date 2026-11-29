@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-28 更新）
 
+- P05.425 / feat-477 完成。仅当前聚焦的内置视图接受位置复位。跨区域或同区域分组均可回到默认容器，保留查询、焦点及其他成员；编辑器与命令面板失焦时不可触发。Windows/Linux 发布构建各 63 个状态通过。专题 132/132，Flutter 2,066 项通过、2 项跳过。产品 3a65530 的 CI 46272919412 四项和 Platform Availability 46272915888 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.425-reset-focused-view.md。
 - P05.424 / feat-476 完成。面板和次侧栏可通过四条命令沿已显示的顶层视图循环，回绕时焦点跟随。隐藏或空区域保留当前焦点，单项保持打开，分组保持其成员和折叠。Windows/Linux 发布构建各 58 个状态通过。专题 131/131，Flutter 2,065 项通过、2 项跳过。产品 e16be39 的 CI 46269897439 四项和 Platform Availability 46269893163 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.424-cycle-composite-views.md。
 - P05.423 / feat-475 完成。主窗面板、主侧栏与次侧栏仅在可见时显示隐藏命令，执行后回到当前编辑器。重开保留已选视图，Zen 退出恢复进入前状态。Windows/Linux 发布构建各 52 个检查通过。专题 130/130，Flutter 2,064 项通过、2 项跳过。产品 a6aba35 的 CI 46265949656 四项和 Platform Availability 46265946361 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.423-close-layout-regions.md。
 - P05.422 / feat-474 完成。辅助窗命令面板可将焦点移到状态栏或从打开面板前的区域切换。F6 与 Shift+F6 关闭选择器并返回本窗编辑器，紧凑模式保持编辑器。Windows 40、Linux 40 个发布构建状态通过。辅助窗专题 39/39、键位 77/77、布局 127/127、专题 471/471，Flutter 2,063 项通过、2 项跳过。产品 d038b52 的 CI 46262990628 四项和 Platform Availability 46262986790 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.422-auxiliary-palette-focus.md。
@@ -2452,7 +2453,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 面板和次侧栏的四条循环命令已通过两端验收。接下来核对单个聚焦视图的位置复位。
+- 单个聚焦视图的位置复位已通过两端验收。接下来核对主窗编辑器区域显隐命令。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)

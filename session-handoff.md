@@ -8,6 +8,7 @@ Last Updated: 2026-11-29
 
 ## Current State
 
+- P05.425 / feat-477 完成。仅当前聚焦的内置视图接受位置复位。跨区域或同区域分组均可回到默认容器，保留查询、焦点及其他成员；编辑器与命令面板失焦时不可触发。Windows/Linux 发布构建各 63 个状态通过。专题 132/132，Flutter 2,066 项通过、2 项跳过。产品 3a65530 的 CI 46272919412 四项和 Platform Availability 46272915888 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.425-reset-focused-view.md。
 - P05.424 / feat-476 完成。面板和次侧栏可通过四条命令沿已显示的顶层视图循环，回绕时焦点跟随。隐藏或空区域保留当前焦点，单项保持打开，分组保持其成员和折叠。Windows/Linux 发布构建各 58 个状态通过。专题 131/131，Flutter 2,065 项通过、2 项跳过。产品 e16be39 的 CI 46269897439 四项和 Platform Availability 46269893163 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.424-cycle-composite-views.md。
 - P05.423 / feat-475 完成。主窗面板、主侧栏与次侧栏仅在可见时显示隐藏命令，执行后回到当前编辑器。重开保留已选视图，Zen 退出恢复进入前状态。Windows/Linux 发布构建各 52 个检查通过。专题 130/130，Flutter 2,064 项通过、2 项跳过。产品 a6aba35 的 CI 46265949656 四项和 Platform Availability 46265946361 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.423-close-layout-regions.md。
 - P05.422 / feat-474 完成。辅助窗命令面板可将焦点移到状态栏或从打开面板前的区域切换。F6 与 Shift+F6 关闭选择器并返回本窗编辑器，紧凑模式保持编辑器。Windows 40、Linux 40 个发布构建状态通过。辅助窗专题 39/39、键位 77/77、布局 127/127、专题 471/471，Flutter 2,063 项通过、2 项跳过。产品 d038b52 的 CI 46262990628 四项和 Platform Availability 46262986790 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.422-auxiliary-palette-focus.md。
@@ -508,6 +509,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.422 辅助窗命令面板焦点](docs/diagnostics/2026-11-29-p05/p05.422-auxiliary-palette-focus.md)。
 [P05.423 显式隐藏工作台区域](docs/diagnostics/2026-11-29-p05/p05.423-close-layout-regions.md)。
 [P05.424 面板与次侧栏循环视图](docs/diagnostics/2026-11-29-p05/p05.424-cycle-composite-views.md)。
+[P05.425 重置聚焦视图位置](docs/diagnostics/2026-11-29-p05/p05.425-reset-focused-view.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -773,4 +775,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.424 收尾 CI 和本地基线，按 docs/03 核对单个聚焦视图的复位命令。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.425 收尾 CI 和本地基线，按 docs/03 核对主窗编辑器区域显隐命令。PR #3 保持草稿，macOS 实机暂缓。
