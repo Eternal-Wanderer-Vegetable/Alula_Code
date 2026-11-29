@@ -5817,8 +5817,8 @@
         "feat-455",
         "feat-456"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "自定义布局和外观菜单切换默认或紧凑密度，保留独立活动栏大小及布局树。主窗侧边活动栏与状态栏即时收缩，布局密度保存后可重启恢复。Windows/Linux 发布构建每端 13 个状态通过，栏组件 26/26、标题栏组合 102/102、布局 116/116、键位 68/68、专题 452/452，Flutter 2,044 项通过、2 项跳过。产品 d1fc3f8 的 CI 46212277624 四项及 Platform Availability 46212274089 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.405-layout-density.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }
