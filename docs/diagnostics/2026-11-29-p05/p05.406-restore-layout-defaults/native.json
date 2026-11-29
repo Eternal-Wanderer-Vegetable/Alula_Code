@@ -1,0 +1,3235 @@
+{
+  "product": "220f62bcba58314f4177f8958fe2416226008736",
+  "tree": "fe61b08772743a3e1d36fa4ae3f69d8749ee7824",
+  "fixtureSha256": "7883cfc078174b521eb866938fca47b9f0a044c84c0310cd8a1c3c39d1047c95",
+  "reference": {
+    "normal": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "DPI": 1.25,
+      "exitCode": 0,
+      "settingsBefore": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.activityBar.location": "bottom",
+        "workbench.sideBar.location": "right",
+        "workbench.statusBar.visible": false,
+        "workbench.panel.defaultLocation": "right",
+        "window.menuBarVisibility": "compact",
+        "window.density.layout": "compact"
+      },
+      "settingsAfter": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true
+      },
+      "sampleBytesStable": true,
+      "beforeRestore": {
+        "picker": [
+          422,
+          227,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "panel": true,
+        "sidebar": true,
+        "activityBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "statusVisible": false,
+        "panelBounds": [
+          841.6625366210938,
+          35,
+          302.32501220703125,
+          868
+        ],
+        "sidebarBounds": [
+          1144,
+          35,
+          300,
+          868
+        ],
+        "editorBounds": [
+          300,
+          35,
+          541.6625366210938,
+          868
+        ],
+        "nativeBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium noactivitybar nostatusbar floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-right modern-ui-compact"
+      },
+      "afterRestore": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "panel": true,
+        "sidebar": true,
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "statusVisible": true,
+        "panelBounds": [
+          352,
+          583,
+          792,
+          292
+        ],
+        "sidebarBounds": [
+          48,
+          35,
+          300,
+          840
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          544
+        ],
+        "nativeBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-position-bottom panel-alignment-center"
+      },
+      "repeatedRestore": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "panel": true,
+        "sidebar": true,
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "statusVisible": true,
+        "panelBounds": [
+          352,
+          583,
+          792,
+          292
+        ],
+        "sidebarBounds": [
+          48,
+          35,
+          300,
+          840
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          544
+        ],
+        "nativeBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-position-bottom panel-alignment-center"
+      }
+    },
+    "zen": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "DPI": 1.25,
+      "exitCode": 0,
+      "settingsBefore": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.activityBar.location": "bottom",
+        "workbench.sideBar.location": "right",
+        "workbench.statusBar.visible": false,
+        "workbench.panel.defaultLocation": "right",
+        "window.menuBarVisibility": "compact",
+        "window.density.layout": "compact"
+      },
+      "settingsAfter": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true
+      },
+      "sampleBytesStable": true,
+      "beforeRestoreInZen": {
+        "picker": [
+          724,
+          6,
+          601.6000366210938,
+          460.8000183105469
+        ],
+        "panel": false,
+        "sidebar": false,
+        "activityBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "statusVisible": false,
+        "panelBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sidebarBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "editorBounds": [
+          0,
+          35,
+          2048,
+          1117
+        ],
+        "nativeBounds": [
+          0,
+          0,
+          2048,
+          1152
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-compact modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium nopanel noactivitybar nostatusbar floating-panels panel-position-right panel-alignment-center file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass noauxiliarybar nosidebar fullscreen"
+      },
+      "restoredInZen": {
+        "picker": [
+          724,
+          6,
+          601.6000366210938,
+          460.8000183105469
+        ],
+        "panel": true,
+        "sidebar": false,
+        "activityBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "statusVisible": true,
+        "panelBounds": [
+          4,
+          828,
+          2040,
+          292
+        ],
+        "sidebarBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "editorBounds": [
+          4,
+          35,
+          2040,
+          789
+        ],
+        "nativeBounds": [
+          0,
+          0,
+          2048,
+          1152
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass noauxiliarybar nosidebar fullscreen panel-position-bottom floating-panel-outer-left panel-alignment-center noactivitybar floating-panel-outer-right"
+      },
+      "normalAfterZen": {
+        "picker": null,
+        "panel": true,
+        "sidebar": true,
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "statusVisible": true,
+        "panelBounds": [
+          352,
+          583,
+          792,
+          292
+        ],
+        "sidebarBounds": [
+          48,
+          35,
+          300,
+          840
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          544
+        ],
+        "nativeBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-position-bottom panel-alignment-center"
+      },
+      "hiddenAfterNoOpReset": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "panel": false,
+        "sidebar": true,
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "statusVisible": true,
+        "panelBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sidebarBounds": [
+          48,
+          35,
+          300,
+          840
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          840
+        ],
+        "nativeBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-position-bottom nopanel panel-alignment-center"
+      }
+    },
+    "top": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "DPI": 1.25,
+      "exitCode": 0,
+      "settingsBefore": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.activityBar.location": "bottom",
+        "workbench.sideBar.location": "right",
+        "workbench.statusBar.visible": false,
+        "workbench.panel.defaultLocation": "right",
+        "window.menuBarVisibility": "compact",
+        "window.density.layout": "compact"
+      },
+      "settingsAfter": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true
+      },
+      "sampleBytesStable": true,
+      "panelTopHiddenBeforeReset": {
+        "picker": null,
+        "panel": false,
+        "sidebar": true,
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "statusVisible": true,
+        "panelBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sidebarBounds": [
+          48,
+          35,
+          300,
+          840
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          840
+        ],
+        "nativeBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-center panel-position-top nopanel"
+      },
+      "panelTopHiddenAfterReset": {
+        "picker": [
+          422,
+          6,
+          601.6000366210938,
+          400.8000183105469
+        ],
+        "panel": false,
+        "sidebar": true,
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "statusVisible": true,
+        "panelBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sidebarBounds": [
+          48,
+          35,
+          300,
+          840
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          840
+        ],
+        "nativeBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-position-top nopanel panel-alignment-center"
+      },
+      "panelReopenedAfterTopReset": {
+        "picker": null,
+        "panel": true,
+        "sidebar": true,
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "statusVisible": true,
+        "panelBounds": [
+          352,
+          35,
+          792,
+          300
+        ],
+        "sidebarBounds": [
+          48,
+          35,
+          300,
+          840
+        ],
+        "editorBounds": [
+          352,
+          339,
+          792,
+          536
+        ],
+        "nativeBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "workbenchClass": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-position-top panel-alignment-center"
+      }
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "fe61b08772743a3e1d36fa4ae3f69d8749ee7824",
+      "build": {
+        "abi": 51,
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "aotSha256": "e6288d382c35a925bd50b435375c8053c29ec25c7c028e3c4859e3dea6620e19",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "fixtureSha256": "7883cfc078174b521eb866938fca47b9f0a044c84c0310cd8a1c3c39d1047c95",
+        "tree": "fe61b08772743a3e1d36fa4ae3f69d8749ee7824",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "rendered Restore Defaults and picker actions, owned Win32 Escape and close",
+      "profile": "E:\\temp\\alula-p05-406-restore-layout-defaults\\windows-restore-layout-defaults-1795917966636862600",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": null,
+        "panel": null,
+        "centered": false,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "configured": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": null,
+        "compact": [
+          670.0,
+          752.8,
+          38.0,
+          44.0
+        ],
+        "secondary": [
+          0.0,
+          35.0,
+          170.0,
+          761.8
+        ],
+        "panel": [
+          844.0,
+          35.0,
+          360.0,
+          761.8
+        ],
+        "centered": true,
+        "statusBar": null,
+        "editorBounds": [
+          267.0,
+          35.0,
+          306.0,
+          761.8
+        ],
+        "activity": [
+          670.0,
+          752.8,
+          170.0,
+          44.0
+        ],
+        "sidebar": [
+          670.0,
+          35.0,
+          170.0,
+          717.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "beforeRestore": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          199.0,
+          600.0,
+          597.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          832.0,
+          199.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          865.0,
+          199.0,
+          33.0,
+          32.0
+        ],
+        "classic": null,
+        "compact": [
+          670.0,
+          752.8,
+          38.0,
+          44.0
+        ],
+        "secondary": [
+          0.0,
+          35.0,
+          170.0,
+          761.8
+        ],
+        "panel": [
+          844.0,
+          35.0,
+          360.0,
+          761.8
+        ],
+        "centered": true,
+        "statusBar": null,
+        "editorBounds": [
+          267.0,
+          35.0,
+          306.0,
+          761.8
+        ],
+        "activity": [
+          670.0,
+          752.8,
+          170.0,
+          44.0
+        ],
+        "sidebar": [
+          670.0,
+          35.0,
+          170.0,
+          717.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "normalRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          790.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          832.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          967.1111111111111,
+          35.0,
+          236.8888888888889,
+          737.8
+        ],
+        "panel": [
+          270.66666666666663,
+          552.66,
+          692.4444444444445,
+          220.14
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          402.66666666666663,
+          35.0,
+          428.44444444444446,
+          513.66
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          218.66666666666666,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "normalRepeated": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          790.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          832.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          967.1111111111111,
+          35.0,
+          236.8888888888889,
+          737.8
+        ],
+        "panel": [
+          270.66666666666663,
+          552.66,
+          692.4444444444445,
+          220.14
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          402.66666666666663,
+          35.0,
+          428.44444444444446,
+          513.66
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          218.66666666666666,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "shortWindow": {
+        "titlebar": [
+          0.0,
+          0.0,
+          707.2,
+          35.0
+        ],
+        "picker": [
+          134.36800000000002,
+          6.0,
+          438.464,
+          531.6
+        ],
+        "trigger": [
+          607.2,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          502.832,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          535.832,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          537.2,
+          35.0,
+          170.0,
+          478.6
+        ],
+        "panel": [
+          222.0,
+          371.21999999999997,
+          311.20000000000005,
+          142.38
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          513.6,
+          707.2,
+          24.0
+        ],
+        "editorBounds": [
+          267.6,
+          35.0,
+          219.99999999999997,
+          332.21999999999997
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          478.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          478.6
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          729.6,
+          554.4
+        ],
+        "editorFocused": false
+      },
+      "regularWindow": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          790.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          832.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          967.1111111111111,
+          35.0,
+          236.8888888888889,
+          737.8
+        ],
+        "panel": [
+          270.66666666666663,
+          552.66,
+          692.4444444444445,
+          220.14
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          402.66666666666663,
+          35.0,
+          428.44444444444446,
+          513.66
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          218.66666666666666,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "normalClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          967.1111111111111,
+          35.0,
+          236.8888888888889,
+          737.8
+        ],
+        "panel": [
+          270.66666666666663,
+          552.66,
+          692.4444444444445,
+          220.14
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          402.66666666666663,
+          35.0,
+          428.44444444444446,
+          513.66
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          218.66666666666666,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "zenBefore": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1948.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": null,
+        "compact": null,
+        "secondary": null,
+        "panel": null,
+        "centered": true,
+        "statusBar": null,
+        "editorBounds": [
+          697.36,
+          35.0,
+          960.64,
+          1117.0
+        ],
+        "activity": null,
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "editorFocused": true
+      },
+      "zenPicker": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "picker": [
+          724.0,
+          6.0,
+          600.0,
+          818.0
+        ],
+        "trigger": [
+          1948.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          1254.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          1287.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": null,
+        "compact": null,
+        "secondary": null,
+        "panel": null,
+        "centered": true,
+        "statusBar": null,
+        "editorBounds": [
+          697.36,
+          35.0,
+          960.64,
+          1117.0
+        ],
+        "activity": null,
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "editorFocused": false
+      },
+      "zenRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "picker": [
+          724.0,
+          6.0,
+          600.0,
+          818.0
+        ],
+        "trigger": [
+          1948.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          1254.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          1287.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": null,
+        "compact": null,
+        "secondary": null,
+        "panel": [
+          0.0,
+          801.3,
+          2048.0,
+          326.7
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          1128.0,
+          2048.0,
+          24.0
+        ],
+        "editorBounds": [
+          390.0,
+          35.0,
+          1268.0,
+          762.3
+        ],
+        "activity": null,
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "editorFocused": false
+      },
+      "zenClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1948.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": null,
+        "compact": null,
+        "secondary": null,
+        "panel": [
+          0.0,
+          801.3,
+          2048.0,
+          326.7
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          1128.0,
+          2048.0,
+          24.0
+        ],
+        "editorBounds": [
+          390.0,
+          35.0,
+          1268.0,
+          762.3
+        ],
+        "activity": null,
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "editorFocused": true
+      },
+      "exitedZen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1034.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": [
+          607.6818181818181,
+          552.66,
+          422.3181818181818,
+          220.14
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          687.6818181818181,
+          35.0,
+          262.3181818181818,
+          513.66
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          555.6818181818181,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "topOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1034.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": [
+          607.6818181818181,
+          35.0,
+          422.3181818181818,
+          220.14
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          687.6818181818181,
+          259.14,
+          262.3181818181818,
+          513.66
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          555.6818181818181,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "topHidden": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1034.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          687.6818181818181,
+          35.0,
+          262.3181818181818,
+          737.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          555.6818181818181,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "topPicker": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          790.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          832.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1034.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          687.6818181818181,
+          35.0,
+          262.3181818181818,
+          737.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          555.6818181818181,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "topKeptHidden": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          790.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          832.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          865.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1034.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          687.6818181818181,
+          35.0,
+          262.3181818181818,
+          737.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          555.6818181818181,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "topChooserClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1034.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": null,
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          687.6818181818181,
+          35.0,
+          262.3181818181818,
+          737.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          555.6818181818181,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "topReopened": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          232.87109375,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1034.0,
+          35.0,
+          170.0,
+          737.8
+        ],
+        "panel": [
+          607.6818181818181,
+          35.0,
+          422.3181818181818,
+          220.14
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "editorBounds": [
+          687.6818181818181,
+          259.14,
+          262.3181818181818,
+          513.66
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          555.6818181818181,
+          737.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "savedDefaults": {
+        "activityLocation": "side",
+        "sidebarPosition": "left",
+        "alignment": "center",
+        "density": "default",
+        "status": true,
+        "menu": "classic",
+        "quickInput": "top"
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "fe61b08772743a3e1d36fa4ae3f69d8749ee7824",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-y3ly_nr4",
+      "transport": "X11 pointer, scroll, Escape and close",
+      "fixtureSha256": "7883cfc078174b521eb866938fca47b9f0a044c84c0310cd8a1c3c39d1047c95",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "14b339e2e224e8f2e1a96dce82d454581c55e3d1f1a1d2b1d9f03a1bd1bd04ad",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": null,
+        "panel": null,
+        "centered": false,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "configured": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": null,
+        "compact": [
+          679.0999999999999,
+          760.0,
+          38.0,
+          44.0
+        ],
+        "secondary": [
+          0.0,
+          35.0,
+          171.06470588235294,
+          769.0
+        ],
+        "panel": [
+          853.0999999999999,
+          35.0,
+          363.9,
+          769.0
+        ],
+        "centered": true,
+        "statusBar": null,
+        "editorBounds": [
+          270.06470588235294,
+          35.0,
+          310.03529411764697,
+          769.0
+        ],
+        "activity": [
+          679.0999999999999,
+          760.0,
+          170.0,
+          44.0
+        ],
+        "sidebar": [
+          679.0999999999999,
+          35.0,
+          170.0,
+          725.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "beforeRestore": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          201.0,
+          600.0,
+          603.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          838.5,
+          201.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          871.5,
+          201.0,
+          33.0,
+          32.0
+        ],
+        "classic": null,
+        "compact": [
+          679.0999999999999,
+          760.0,
+          38.0,
+          44.0
+        ],
+        "secondary": [
+          0.0,
+          35.0,
+          171.06470588235294,
+          769.0
+        ],
+        "panel": [
+          853.0999999999999,
+          35.0,
+          363.9,
+          769.0
+        ],
+        "centered": true,
+        "statusBar": null,
+        "editorBounds": [
+          270.06470588235294,
+          35.0,
+          310.03529411764697,
+          769.0
+        ],
+        "activity": [
+          679.0999999999999,
+          760.0,
+          170.0,
+          44.0
+        ],
+        "sidebar": [
+          679.0999999999999,
+          35.0,
+          170.0,
+          725.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "normalRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          798.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          838.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          977.4285714285714,
+          35.0,
+          239.57142857142858,
+          745.0
+        ],
+        "panel": [
+          273.1428571428571,
+          557.6999999999999,
+          700.2857142857143,
+          222.29999999999998
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          406.1428571428571,
+          35.0,
+          434.28571428571433,
+          518.6999999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          221.14285714285714,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "normalRepeated": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          798.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          838.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          977.4285714285714,
+          35.0,
+          239.57142857142858,
+          745.0
+        ],
+        "panel": [
+          273.1428571428571,
+          557.6999999999999,
+          700.2857142857143,
+          222.29999999999998
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          406.1428571428571,
+          35.0,
+          434.28571428571433,
+          518.6999999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          221.14285714285714,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "shortWindow": {
+        "titlebar": [
+          0.0,
+          0.0,
+          720.0,
+          35.0
+        ],
+        "picker": [
+          136.8,
+          6.0,
+          446.4,
+          539.0
+        ],
+        "trigger": [
+          500.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          513.2,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          546.2,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          550.0,
+          35.0,
+          170.0,
+          486.0
+        ],
+        "panel": [
+          222.0,
+          376.4,
+          324.0,
+          144.6
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          521.0,
+          720.0,
+          24.0
+        ],
+        "editorBounds": [
+          274.0,
+          35.0,
+          219.99999999999997,
+          337.4
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          486.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          486.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          720.0,
+          545.0
+        ],
+        "editorFocused": false
+      },
+      "regularWindow": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          798.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          838.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          977.4285714285714,
+          35.0,
+          239.57142857142858,
+          745.0
+        ],
+        "panel": [
+          273.1428571428571,
+          557.6999999999999,
+          700.2857142857143,
+          222.29999999999998
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          406.1428571428571,
+          35.0,
+          434.28571428571433,
+          518.6999999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          221.14285714285714,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "normalClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          977.4285714285714,
+          35.0,
+          239.57142857142858,
+          745.0
+        ],
+        "panel": [
+          273.1428571428571,
+          557.6999999999999,
+          700.2857142857143,
+          222.29999999999998
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          406.1428571428571,
+          35.0,
+          434.28571428571433,
+          518.6999999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          221.14285714285714,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "zenBefore": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1700.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": null,
+        "compact": null,
+        "secondary": null,
+        "panel": null,
+        "centered": true,
+        "statusBar": null,
+        "editorBounds": [
+          654.16,
+          35.0,
+          899.84,
+          925.0
+        ],
+        "activity": null,
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "editorFocused": true
+      },
+      "zenPicker": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "picker": [
+          660.0,
+          6.0,
+          600.0,
+          818.0
+        ],
+        "trigger": [
+          1700.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          1190.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          1223.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": null,
+        "compact": null,
+        "secondary": null,
+        "panel": null,
+        "centered": true,
+        "statusBar": null,
+        "editorBounds": [
+          654.16,
+          35.0,
+          899.84,
+          925.0
+        ],
+        "activity": null,
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "editorFocused": false
+      },
+      "zenRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "picker": [
+          660.0,
+          6.0,
+          600.0,
+          818.0
+        ],
+        "trigger": [
+          1700.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          1190.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          1223.0,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": null,
+        "compact": null,
+        "secondary": null,
+        "panel": [
+          0.0,
+          666.9,
+          1920.0,
+          269.09999999999997
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          936.0,
+          1920.0,
+          24.0
+        ],
+        "editorBounds": [
+          366.0,
+          35.0,
+          1188.0,
+          627.9
+        ],
+        "activity": null,
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "editorFocused": false
+      },
+      "zenClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1700.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": null,
+        "compact": null,
+        "secondary": null,
+        "panel": [
+          0.0,
+          666.9,
+          1920.0,
+          269.09999999999997
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          936.0,
+          1920.0,
+          24.0
+        ],
+        "editorBounds": [
+          366.0,
+          35.0,
+          1188.0,
+          627.9
+        ],
+        "activity": null,
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "editorFocused": true
+      },
+      "exitedZen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1047.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": [
+          615.0681818181819,
+          557.6999999999999,
+          427.9318181818182,
+          222.29999999999998
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          696.0681818181819,
+          35.0,
+          265.9318181818182,
+          518.6999999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          563.0681818181819,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "topOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1047.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": [
+          615.0681818181819,
+          35.0,
+          427.9318181818182,
+          222.29999999999998
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          696.0681818181819,
+          261.29999999999995,
+          265.9318181818182,
+          518.6999999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          563.0681818181819,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "topHidden": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1047.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          696.0681818181819,
+          35.0,
+          265.9318181818182,
+          745.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          563.0681818181819,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "topPicker": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          798.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          838.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1047.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          696.0681818181819,
+          35.0,
+          265.9318181818182,
+          745.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          563.0681818181819,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "topKeptHidden": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          798.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": [
+          838.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "close": [
+          871.5,
+          6.0,
+          33.0,
+          32.0
+        ],
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1047.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          696.0681818181819,
+          35.0,
+          265.9318181818182,
+          745.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          563.0681818181819,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "topChooserClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1047.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": null,
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          696.0681818181819,
+          35.0,
+          265.9318181818182,
+          745.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          563.0681818181819,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "topReopened": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "restore": null,
+        "close": null,
+        "classic": [
+          10.0,
+          4.0,
+          235.50843811035156,
+          27.0
+        ],
+        "compact": null,
+        "secondary": [
+          1047.0,
+          35.0,
+          170.0,
+          745.0
+        ],
+        "panel": [
+          615.0681818181819,
+          35.0,
+          427.9318181818182,
+          222.29999999999998
+        ],
+        "centered": true,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "editorBounds": [
+          696.0681818181819,
+          261.29999999999995,
+          265.9318181818182,
+          518.6999999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          563.0681818181819,
+          745.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "savedDefaults": {
+        "activityLocation": "side",
+        "sidebarPosition": "left",
+        "alignment": "center",
+        "density": "default",
+        "status": true,
+        "menu": "classic",
+        "quickInput": "top"
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "fe61b08772743a3e1d36fa4ae3f69d8749ee7824",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/layout_customization_picker.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  }
+}

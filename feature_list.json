@@ -5837,8 +5837,8 @@
         "feat-456",
         "feat-457"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "选择器标题可一次恢复活动栏、侧栏、面板对齐、状态栏、菜单栏、快速输入和密度。纵向面板移到底部并显示，Top 运行时位置及隐藏状态保留。Windows/Linux 发布构建每端 19 个状态通过，栏目组件 26/26、标题栏组合 104/104、布局 116/116、键位 68/68、专题 454/454，Flutter 2,046 项通过、2 项跳过。产品 220f62b 的 CI 46214962933 四项及 Platform Availability 46214960230 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.406-restore-layout-defaults.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

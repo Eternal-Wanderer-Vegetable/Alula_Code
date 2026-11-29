@@ -90,6 +90,8 @@ P05.404 已登记 LAY-01 / LAY-02 菜单栏显隐、紧凑应用菜单及全屏�
 
 P05.405 已登记 LAY-02 / LAY-14 主窗布局密度、活动栏与状态栏尺寸和偏好读回。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.405-layout-density.md)。
 
+P05.406 已登记 LAY-02 自定义布局恢复默认、偏好落盘、禅模式及顶部面板。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.406-restore-layout-defaults.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。
