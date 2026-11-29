@@ -291,6 +291,64 @@ void main() {
     expect(file, findsOneWidget);
   }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 
+  testWidgets('P05.406 恢复默认移回纵向面板并保留顶部面板和禅模式', (tester) async {
+    final requests = <bool>[];
+    installNativeFullscreen(tester, requests);
+    await prepareWorkspace(tester, windowControls: true);
+    await openEditor(tester);
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    final restore = find.byKey(
+      const ValueKey('layout-customization-restore-defaults'),
+    );
+    final sidebar = find.byKey(const ValueKey('wb-region-sidebar'));
+    final editor = find.byKey(const ValueKey('wb-region-editor'));
+    final panel = find.byKey(const ValueKey('wb-region-panel'));
+    final status = find.byType(AlulaStatusBar);
+
+    await execute(tester, 'workbench.action.positionPanelRight');
+    await execute(tester, toggleStatusBarVisibilityCommandId);
+    await execute(tester, toggleMenuBarCommandId);
+    await execute(tester, 'workbench.action.toggleZenMode');
+    expect(requests, [true]);
+    expect(panel, findsNothing);
+    expect(status, findsNothing);
+    expect(sidebar, findsNothing);
+
+    await execute(tester, customizeLayoutCommandId);
+    expect(picker, findsOneWidget);
+    expect(restore, findsOneWidget);
+    await tester.tap(restore);
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    expect(requests, [true]);
+    expect(status, findsOneWidget);
+    expect(sidebar, findsNothing);
+    expect(panel, findsOneWidget);
+    expect(tester.getRect(panel).top, greaterThan(tester.getRect(editor).top));
+
+    await pressEscape(tester);
+    expect(picker, findsNothing);
+    await execute(tester, 'workbench.action.toggleZenMode');
+    expect(requests, [true, false]);
+    expect(sidebar, findsOneWidget);
+    expect(panel, findsOneWidget);
+    expect(status, findsOneWidget);
+
+    await execute(tester, 'workbench.action.positionPanelTop');
+    await execute(tester, togglePanelCommandId);
+    expect(panel, findsNothing);
+    await execute(tester, customizeLayoutCommandId);
+    await tester.tap(restore);
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    expect(panel, findsNothing);
+    await pressEscape(tester);
+    await execute(tester, togglePanelCommandId);
+    expect(panel, findsOneWidget);
+    expect(tester.getRect(panel).top, lessThan(tester.getRect(editor).top));
+    expect(requests, [true, false]);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
   for (final alreadyFullscreen in [false, true]) {
     testWidgets(
       'zen only restores fullscreen when it entered it ($alreadyFullscreen)',

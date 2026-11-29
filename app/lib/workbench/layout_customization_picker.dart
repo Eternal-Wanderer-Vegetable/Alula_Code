@@ -18,6 +18,7 @@ class LayoutCustomizationPicker extends StatelessWidget {
     required this.densityItems,
     required this.modeItems,
     required this.focusScope,
+    required this.onRestoreDefaults,
     required this.onClose,
   });
 
@@ -29,6 +30,7 @@ class LayoutCustomizationPicker extends StatelessWidget {
   final List<TitleMenuItem> densityItems;
   final List<TitleMenuItem> modeItems;
   final FocusScopeNode focusScope;
+  final VoidCallback onRestoreDefaults;
   final VoidCallback onClose;
 
   @override
@@ -70,6 +72,13 @@ class LayoutCustomizationPicker extends StatelessWidget {
                       header: true,
                       child: const Text('自定义布局'),
                     ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('layout-customization-restore-defaults'),
+                    onPressed: onRestoreDefaults,
+                    tooltip: '恢复默认',
+                    icon: const Icon(Icons.restore, size: 17),
+                    visualDensity: VisualDensity.compact,
                   ),
                   IconButton(
                     key: const ValueKey('layout-customization-close'),

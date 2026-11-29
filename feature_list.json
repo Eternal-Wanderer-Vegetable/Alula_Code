@@ -5821,6 +5821,26 @@
       "evidence": "自定义布局和外观菜单切换默认或紧凑密度，保留独立活动栏大小及布局树。主窗侧边活动栏与状态栏即时收缩，布局密度保存后可重启恢复。Windows/Linux 发布构建每端 13 个状态通过，栏组件 26/26、标题栏组合 102/102、布局 116/116、键位 68/68、专题 452/452，Flutter 2,044 项通过、2 项跳过。产品 d1fc3f8 的 CI 46212277624 四项及 Platform Availability 46212274089 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.405-layout-density.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-458",
+      "name": "P05.406 LAY-02 自定义布局恢复默认",
+      "description": "固定标题动作恢复所涉布局偏好，保留选择器和独立状态，复验位置、焦点及禅模式。",
+      "dependencies": [
+        "feat-075",
+        "feat-450",
+        "feat-451",
+        "feat-452",
+        "feat-453",
+        "feat-454",
+        "feat-455",
+        "feat-456",
+        "feat-457"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

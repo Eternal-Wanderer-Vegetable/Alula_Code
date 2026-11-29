@@ -4719,8 +4719,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ? 6
           : null;
 
-  void _toggleMenuBar() {
-    final compact = !_compactMenuBar;
+  void _toggleMenuBar() => _setCompactMenuBar(!_compactMenuBar);
+
+  void _setCompactMenuBar(bool compact) {
+    if (_compactMenuBar == compact) return;
     final saved = widget.layoutStore.saveCompactMenuBar(compact);
     setState(() {
       _compactMenuBar = compact;
@@ -5028,8 +5030,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool get _showStatusBar =>
       _statusBarConfiguredVisible && (!_zenMode || _statusBarVisibleInZen);
 
-  void _toggleStatusBarVisibility() {
-    final visible = !_showStatusBar;
+  void _toggleStatusBarVisibility() => _setStatusBarVisibility(!_showStatusBar);
+
+  void _setStatusBarVisibility(bool visible) {
     if (_statusBarConfiguredVisible == visible) return;
     final saved = widget.layoutStore.saveStatusBarVisibility(visible);
     setState(() {
@@ -5100,6 +5103,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _quickInputPosition = position;
       if (!saved) _statusDetail = '无法保存快速输入位置。';
     });
+  }
+
+  Future<void> _restoreLayoutDefaults() async {
+    await _movePrimarySideBar(SideBarPosition.left);
+    if (!mounted || _disposing) return;
+
+    if (_layout.activityBarLocation != ActivityBarLocation.side) {
+      _setActivityBarLocation(ActivityBarLocation.side);
+    }
+    _layout.setLayoutDensity(WorkbenchLayoutDensity.standard);
+
+    final panelPosition = _layout.panelPosition;
+    _layout.setPanelAlignment(PanelAlignment.center);
+    if ((panelPosition == PanelPosition.left ||
+            panelPosition == PanelPosition.right) &&
+        _layout.panelPosition == PanelPosition.bottom) {
+      if (_zenMode) {
+        _zenPreviousCollapsed = {..._zenPreviousCollapsed, 'panel': false};
+      }
+      _layout.setRegionCollapsed('panel', false);
+    }
+
+    _setStatusBarVisibility(true);
+    if (_commands.context['canCustomizeMenuBar'] == true) {
+      _setCompactMenuBar(false);
+    }
+    _setQuickInputPosition(QuickInputPosition.top);
   }
 
   List<TitleMenuItem> _layoutDensityItems() => [
@@ -26197,6 +26227,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           densityItems: _layoutDensityItems(),
                           modeItems: _layoutModeItems(),
                           focusScope: _layoutCustomizationFocus,
+                          onRestoreDefaults: () =>
+                              unawaited(_restoreLayoutDefaults()),
                           onClose: _closeLayoutCustomization,
                         ),
                       ),

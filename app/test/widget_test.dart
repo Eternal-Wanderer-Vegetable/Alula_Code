@@ -2354,6 +2354,153 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('P05.406 一次恢复默认同步七项偏好并保持选择器', (tester) async {
+    mockNativeDragDrop();
+    tester.view.physicalSize = const Size(1260, 920);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    Future<void> mount() async {
+      await tester.pumpWidget(
+        AlulaApp(
+          autoFolder: fixtureRoot,
+          layoutStore: store,
+          sessionStore: session,
+          keybindingsStore: keybindings,
+          windowChromeConfiguration: const WindowChromeConfiguration(
+            mode: WorkbenchTitleBarMode.custom,
+            targetPlatform: TargetPlatform.windows,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 650));
+    }
+
+    final title = find.byType(AlulaTitleBar);
+    final trigger = find.byKey(const ValueKey('layout-customization-trigger'));
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    final restore = find.byKey(
+      const ValueKey('layout-customization-restore-defaults'),
+    );
+    final close = find.byKey(const ValueKey('layout-customization-close'));
+    final activity = find.byKey(const ValueKey('wb-region-activity'));
+    final sidebar = find.byKey(const ValueKey('wb-region-sidebar'));
+    final secondary = find.byKey(const ValueKey('wb-region-secondarySidebar'));
+    final editor = find.byKey(const ValueKey('wb-region-editor'));
+    final panel = find.byKey(const ValueKey('wb-region-panel'));
+    final status = find.byType(AlulaStatusBar);
+    final compact = find.byKey(const ValueKey('activity-application-menu'));
+    final fileMenu = find.text('文件(F)');
+
+    Future<void> execute(String id) async {
+      final commands = tester.widget<AlulaTitleBar>(title).commands;
+      expect(await commands.execute(id), CommandExecutionStatus.executed);
+      await tester.pumpAndSettle();
+    }
+
+    void expectRestored() {
+      expect(activity, findsOneWidget);
+      expect(tester.getRect(activity).width, closeTo(36, .01));
+      expect(
+        tester.getRect(sidebar).left,
+        lessThan(tester.getRect(editor).left),
+      );
+      expect(
+        tester.getRect(panel).top,
+        greaterThan(tester.getRect(editor).top),
+      );
+      expect(secondary, findsOneWidget);
+      expect(tester.getRect(status).height, 24);
+      expect(fileMenu, findsOneWidget);
+      expect(compact, findsNothing);
+      expect(
+        tester
+            .widget<AlulaTitleBar>(title)
+            .commands
+            .context['isMainEditorCenteredLayout'],
+        true,
+      );
+    }
+
+    await mount();
+    await tester.tapAt(
+      tester.getCenter(activity),
+      buttons: kSecondaryMouseButton,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Activity Bar Size'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('activity-bar-size-compact')));
+    await tester.pumpAndSettle();
+
+    for (final id in [
+      'workbench.action.activityBarLocation.bottom',
+      movePrimarySideBarRightCommandId,
+      'workbench.actions.view.problems',
+      'workbench.action.alignPanelLeft',
+      'workbench.action.positionPanelRight',
+      'workbench.action.toggleAuxiliaryBar',
+      'workbench.action.toggleCenteredLayout',
+      alignQuickInputCenterCommandId,
+      compactLayoutDensityCommandId,
+      toggleStatusBarVisibilityCommandId,
+      toggleMenuBarCommandId,
+    ]) {
+      await execute(id);
+    }
+    expect(panel, findsOneWidget);
+    expect(status, findsNothing);
+    expect(compact, findsOneWidget);
+    expect(tester.getRect(activity).height, 44);
+
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    expect(tester.getRect(picker).top, greaterThan(120));
+    expect(restore, findsOneWidget);
+
+    await tester.tap(restore);
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    expect(tester.getRect(picker).top, 6);
+    expectRestored();
+    final normal = [
+      for (final f in [activity, sidebar, editor, panel, status])
+        tester.getRect(f),
+    ];
+    await tester.tap(restore);
+    await tester.pumpAndSettle();
+    expect([
+      for (final f in [activity, sidebar, editor, panel, status])
+        tester.getRect(f),
+    ], normal);
+
+    tester.view.physicalSize = const Size(650, 455);
+    await tester.pumpAndSettle();
+    expect(restore.hitTestable(), findsOneWidget);
+    expect(close.hitTestable(), findsOneWidget);
+    tester.view.physicalSize = const Size(1260, 920);
+    await tester.pumpAndSettle();
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    await tester.pump(const Duration(milliseconds: 650));
+    final saved = store.tryLoad()!.toJson();
+    expect(saved['activityBarLocation'], 'side');
+    expect(saved['activityBarSize'], 'compact');
+    expect(saved['sideBarPosition'], 'left');
+    expect(saved['panelAlignment'], 'center');
+    expect(saved['layoutDensity'], 'default');
+    expect(store.loadQuickInputPosition().name, 'top');
+    expect(store.loadStatusBarVisibility(), true);
+    expect(store.loadCompactMenuBar(), false);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await mount();
+    expectRestored();
+  });
+
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',
       (tester) async {
     tester.view.devicePixelRatio = 1;
