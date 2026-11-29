@@ -93,6 +93,13 @@ class ActivityBar extends StatefulWidget {
   /// Dispatches one currently registered Manage action.
   final ValueChanged<String>? onManageCommand;
 
+  /// Moves focus to the current view without activating or toggling it.
+  static void focusCurrentView(GlobalKey key) {
+    if (key.currentState case final _ActivityBarState state) {
+      state._focusCurrentView();
+    }
+  }
+
   @override
   State<ActivityBar> createState() => _ActivityBarState();
 }
@@ -266,6 +273,15 @@ class _ActivityBarState extends State<ActivityBar> {
     return _availableViewOrder
         .where((id) => pinned.contains(id) || id == widget.activeView)
         .toList();
+  }
+
+  void _focusCurrentView() {
+    final visible = _visibleViewOrder;
+    final view = visible.contains(widget.activeView)
+        ? widget.activeView
+        : visible.firstOrNull;
+    if (view == null) return;
+    _viewFocusNodes[activityBarViewOrder.indexOf(view)].requestFocus();
   }
 
   void _togglePinnedView(String id) {

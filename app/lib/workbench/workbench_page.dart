@@ -810,6 +810,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _zenLayoutCentered = true;
   bool? _zenOwnsCentering;
   bool _zenMode = false;
+  final _activityBarKey = GlobalKey();
   late bool _statusBarConfiguredVisible;
   late bool _compactMenuBar;
   bool _statusBarVisibleInZen = false;
@@ -1852,6 +1853,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '查看',
       '将面板对齐到两端',
       () async => _layout.setPanelAlignment(PanelAlignment.justify),
+    );
+    reg(
+      'workbench.action.focusActivityBar',
+      '查看',
+      '将焦点移到活动栏',
+      () async => _focusActivityBar(),
     );
     reg(
       'workbench.action.activityBarLocation.default',
@@ -2952,6 +2959,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _layout.setRegionCollapsed('activity', true);
     }
     _syncCommandContext();
+  }
+
+  void _focusActivityBar() {
+    final configuredVisible = _activityBarConfiguredVisible;
+    final location = configuredVisible
+        ? _layout.root.activityBarLocation ?? ActivityBarLocation.side
+        : _layout.rememberedVisibleActivityBarLocation;
+    if (!configuredVisible) _setActivityBarLocation(location);
+    if (location != ActivityBarLocation.side && _layout.isCollapsed('sidebar')) {
+      return;
+    }
+    if (_zenMode) _layout.setRegionCollapsed('activity', false);
+
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (!mounted || _disposing || _layout.activityBarLocation != location) {
+        return;
+      }
+      ActivityBar.focusCurrentView(_activityBarKey);
+    });
+    binding.ensureVisualUpdate();
   }
 
   String get _toggleSideBarPositionTitle =>
@@ -26061,11 +26089,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             onBackToWelcome: _backToWelcomeFromWalkthrough,
                             onClose: _closeWalkthrough,
                           )
-                    : _zenMode
-                    ? ListenableBuilder(
-                        listenable: _layout,
-                        builder: (context, _) => _buildZenGrid(),
-                      )
                     : ListenableBuilder(
                   listenable: _layout,
                   builder: (context, _) => _padWorkbenchGrid(WorkbenchGrid(
@@ -26075,6 +26098,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       'activity': (_) => _padActivityBar(_buildSidebarEntryDropTarget(
                             primarySidebarViewLocation,
                             ActivityBar(
+                              key: _activityBarKey,
                               applicationMenu: compactMenuBar
                                   ? AlulaCompactApplicationMenu(
                                       commands: _commands,
@@ -27509,8 +27533,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _layout.canMaximizePanel &&
                 projectPanelAlignment(_layout) == null) ||
             _layout.panelPosition == panelOnRailSide);
-    return !_zenMode &&
-        !panelOwnsEdge &&
+    return !panelOwnsEdge &&
         _layout.activityBarLocation == ActivityBarLocation.side &&
         _layout.leafOf('activity')?.collapsed == false;
   }
@@ -27538,22 +27561,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           : EdgeInsets.only(left: gutter),
       child: bar,
     );
-  }
-
-  Widget _buildZenGrid() {
-    return _padWorkbenchGrid(WorkbenchGrid(
-      layout: _layout,
-      centeredEditorArea: _centeredEditorLayout,
-      builders: {
-        'sidebar': (_) => _buildSidebarBody(
-              primarySidebarViewLocation,
-              _sidebarView,
-            ),
-        secondarySidebarRegion: (_) => _buildSecondarySidebar(),
-        'panel': (_) => _buildPanel(),
-        for (final g in _groups.values) g.region: (_) => _buildEditorArea(g),
-      },
-    ));
   }
 
   /// Open Editors 侧栏区段（上游 openEditorsView.ts）：按编辑器组分组的
