@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-30 更新）
 
+- P05.436 / feat-488 完成。当前视图尺寸规范命令按调出命令面板前的真实焦点路由，覆盖主次侧栏、面板四向、编辑器双轴和分组最大化。状态栏、活动栏及最大化面板保持尺寸。Windows/Linux 发布构建各 88 个状态通过，固定版的双轴命令变化最大差值 0.400 逻辑像素。专题 158/158，Flutter 2,074 项通过、2 项跳过。产品 0c4aa97 的 CI 46309576196 四项和 Platform Availability 46309569931 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.436-current-view-size-commands.md。
 - P05.435 / feat-487 完成。编辑器宽度规范命令优先调整活动横向分组，其余可用空间按固定版的停靠范围、面板优先级和侧栏物理顺序分配。覆盖上下四种对齐、左右面板、两侧栏镜像、可恢复的最大化及布局读回。Windows/Linux 发布构建各 168 个状态通过，固定版宽度变化差最大 0.400 逻辑像素。专题 154/154，Flutter 2,073 项通过、2 项跳过。产品 d0f1bdd 的 CI 46306080074 四项和 Platform Availability 46306076598 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.435-editor-width-commands.md。
 - P05.434 / feat-486 完成。编辑器高度规范命令优先调整活动纵向分组，按最小尺寸限位，未发生组尺寸变化时可调整外层停靠尺寸。覆盖上下和右侧面板、隐藏态、并排与嵌套分组、两个最大化场景及布局恢复。Windows/Linux 发布构建各 57 个状态通过，固定版两次命令的高度变化差最大 0.400 逻辑像素。专题 153/153，Flutter 2,072 项通过、2 项跳过。产品 c17a049 的 CI 46302608925 四项和 Platform Availability 46302605217 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.434-editor-height-commands.md。
 - P05.433 / feat-485 完成。主侧栏显隐使用规范命令和平台默认键位，保留旧 ID。左右停靠均复验焦点，禅模式显式展开可在退出后保留。Windows/Linux 发布构建各 26 个状态通过。专题 197/197，Flutter 2,071 项通过、2 项跳过。产品 60d4ac6 的 CI 46299025766 四项和 Platform Availability 46299021315 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.433-primary-sidebar-toggle.md。
@@ -2463,7 +2464,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 编辑器宽度命令与停靠尺寸分配已在两端验收。接下来依 docs/03 核对当前聚焦视图尺寸增减命令。
+- 当前视图尺寸命令及宽高焦点分发已在两端验收。接下来依 docs/03 选择下一项已满足依赖的 LAY/CMD 差异。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)
