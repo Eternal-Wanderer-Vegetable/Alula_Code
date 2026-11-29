@@ -550,6 +550,15 @@ typedef _LockedScrollOrigin = ({
   _LockedHorizontalScrollOrigin? horizontal,
 });
 
+enum _WorkbenchFocusPart {
+  editor,
+  panel,
+  secondarySidebar,
+  statusBar,
+  activityBar,
+  primarySidebar,
+}
+
 class _WorkbenchPageState extends State<WorkbenchPage>
     with TickerProviderStateMixin, WidgetsBindingObserver, WindowListener {
   static const _untitledId = 1;
@@ -1596,6 +1605,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ? ActivityBarLocation.hidden
             : _layout.rememberedVisibleActivityBarLocation,
       ),
+    );
+    reg(
+      focusNextPartCommandId,
+      '查看',
+      '将焦点移到下一区域',
+      () async => _focusAdjacentWorkbenchPart(1, null),
+      shortcut: _keybindings.shortcutFor(focusNextPartCommandId),
+      runWithArguments: (origin) async => _focusAdjacentWorkbenchPart(1, origin),
+    );
+    reg(
+      focusPreviousPartCommandId,
+      '查看',
+      '将焦点移到上一区域',
+      () async => _focusAdjacentWorkbenchPart(-1, null),
+      shortcut: _keybindings.shortcutFor(focusPreviousPartCommandId),
+      runWithArguments: (origin) async =>
+          _focusAdjacentWorkbenchPart(-1, origin),
     );
     reg(
       'workbench.action.focusStatusBar',
@@ -5253,6 +5279,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _QuickAccessRedirect? prefixRedirect,
   }) {
     final previousFocus = restoreFocus ?? QuickInput.externalFocus();
+    final sourcePart = _workbenchFocusPartFor(previousFocus);
     final currentLocation = _layout.activityBarLocation;
     final callHierarchyAvailable =
         _commands.context['editorHasCallHierarchyProvider'] == true;
@@ -5300,6 +5327,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       label: byId[id]!.label,
       description: _keybindings.shortcutFor(id) ?? byId[id]!.shortcut,
       commandId: id,
+      arguments: id == focusNextPartCommandId || id == focusPreviousPartCommandId
+          ? sourcePart
+          : null,
     );
     QuickInput.show(
       context,
@@ -25673,6 +25703,78 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         panelSidebarViewLocation => '面板',
         _ => '次侧栏',
       };
+
+  _WorkbenchFocusPart? _workbenchFocusPartFor(FocusNode? node) {
+    if (node == null) return null;
+    final statusRoot = _statusBarFocus.root;
+    if (identical(node, statusRoot) || node.ancestors.contains(statusRoot)) {
+      return _WorkbenchFocusPart.statusBar;
+    }
+
+    _WorkbenchFocusPart? part;
+    node.context?.visitAncestorElements((ancestor) {
+      final key = ancestor.widget.key;
+      if (ancestor.widget is! KeyedSubtree ||
+          key is! ValueKey<String> ||
+          !key.value.startsWith('wb-region-')) {
+        return true;
+      }
+      final region = key.value.substring('wb-region-'.length);
+      part = switch (region) {
+        'panel' => _WorkbenchFocusPart.panel,
+        secondarySidebarRegion => _WorkbenchFocusPart.secondarySidebar,
+        'activity' when _layout.activityBarLocation == ActivityBarLocation.side =>
+          _WorkbenchFocusPart.activityBar,
+        'activity' || 'sidebar' => _WorkbenchFocusPart.primarySidebar,
+        _ when _groups.containsKey(region) => _WorkbenchFocusPart.editor,
+        _ => null,
+      };
+      return part == null;
+    });
+    return part;
+  }
+
+  void _focusAdjacentWorkbenchPart(int direction, Object? origin) {
+    final source = origin is _WorkbenchFocusPart
+        ? origin
+        : _workbenchFocusPartFor(FocusManager.instance.primaryFocus);
+    final visible = [
+      _WorkbenchFocusPart.editor,
+      if (!_layout.isCollapsed('panel')) _WorkbenchFocusPart.panel,
+      if (!_layout.isCollapsed(secondarySidebarRegion))
+        _WorkbenchFocusPart.secondarySidebar,
+      if (_showStatusBar) _WorkbenchFocusPart.statusBar,
+      if (_layout.activityBarLocation == ActivityBarLocation.side &&
+          _activityBarKey.currentContext != null)
+        _WorkbenchFocusPart.activityBar,
+      if (!_layout.isCollapsed('sidebar')) _WorkbenchFocusPart.primarySidebar,
+    ];
+    final index = source == null ? -1 : visible.indexOf(source);
+    final target = index < 0
+        ? _WorkbenchFocusPart.editor
+        : visible[(index + direction) % visible.length];
+    switch (target) {
+      case _WorkbenchFocusPart.editor:
+        final editor = _active;
+        final group = editor == null ? null : _ownerOfView(editor);
+        if (editor != null && group != null) {
+          _focusEditorAfterLayout(group, editor);
+          WidgetsBinding.instance.ensureVisualUpdate();
+        } else {
+          _workbenchKeyboardFocus.requestFocus();
+        }
+      case _WorkbenchFocusPart.panel:
+        _focusPanel();
+      case _WorkbenchFocusPart.secondarySidebar:
+        _focusSecondarySidebar();
+      case _WorkbenchFocusPart.statusBar:
+        _statusBarFocus.requestFocus();
+      case _WorkbenchFocusPart.activityBar:
+        ActivityBar.focusCurrentView(_activityBarKey);
+      case _WorkbenchFocusPart.primarySidebar:
+        _focusPrimarySidebar();
+    }
+  }
 
   void _focusPrimarySidebar() {
     _layout.showRegion('sidebar');

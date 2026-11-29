@@ -247,6 +247,8 @@ KeyChordSequence? parseChordSequence(String spec) {
 const problemsClearFilterTextCommandId = 'problems.action.clearFilterText';
 const closeMarkersNavigationCommandId = 'closeMarkersNavigation';
 const focusPrimarySidebarCommandId = 'workbench.action.focusSideBar';
+const focusNextPartCommandId = 'workbench.action.focusNextPart';
+const focusPreviousPartCommandId = 'workbench.action.focusPreviousPart';
 
 /// 键位集合：默认表 + 用户覆盖 → 可直接喂给 CallbackShortcuts 的映射。
 class KeybindingSet {
@@ -264,6 +266,8 @@ class KeybindingSet {
     'view.search': 'ctrl+shift+f',
     'view.toggleSidebar': 'ctrl+b',
     focusPrimarySidebarCommandId: 'ctrl+0',
+    focusNextPartCommandId: 'f6',
+    focusPreviousPartCommandId: 'shift+f6',
     'workbench.action.toggleAuxiliaryBar': 'ctrl+alt+b',
     togglePanelCommandId: 'ctrl+j',
     toggleFullScreenCommandId: 'f11',
