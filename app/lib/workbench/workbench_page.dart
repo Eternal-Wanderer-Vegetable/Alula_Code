@@ -825,6 +825,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _zenLayoutCentered = true;
   bool? _zenOwnsCentering;
   bool _zenMode = false;
+  bool _zenOwnsNotificationDnd = false;
   final _activityBarKey = GlobalKey();
   late bool _statusBarConfiguredVisible;
   late bool _compactMenuBar;
@@ -1791,9 +1792,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'notifications.showList',
       '查看',
       '显示通知',
-      () async {
-        if (!_zenMode) _notifications.setCenterVisible(true);
-      },
+      () async => _notifications.setCenterVisible(true),
       shortcut: _keybindings.shortcutFor('notifications.showList'),
     );
     reg(
@@ -2322,7 +2321,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '查看',
       '退出禅模式',
       () async => _toggleZenMode(),
-      when: 'inZenMode',
+      when:
+          'inZenMode && !notificationCenterVisible && !notificationToastsVisible',
     );
     reg(
       'workbench.action.toggleLockedScrolling',
@@ -6878,7 +6878,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Map<String, Object?> _encodeSession() => {
         'v': 1,
         'workbench.notifications.position': _notificationPosition.value,
-        _notificationDndPreference: _notifications.doNotDisturb,
+        _notificationDndPreference:
+            _notifications.doNotDisturb && !_zenOwnsNotificationDnd,
         _sourceDndPreference: _notifications.encodeSourceFilters(),
         'editorTabMode': _editorTabMode.value.name,
         'zenEditorTabMode': _zenEditorTabMode.value.name,
@@ -7063,6 +7064,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _modalEditorUseMode =
         ModalEditorUseModeJson.parse(data['workbench.editor.useModal']);
     _zenMode = data['zenMode'] == true;
+    _syncZenNotificationDnd();
     _zenLayoutCentered = data['zenLayoutCentered'] != false;
     if (data['zenOwnsCentering'] case final bool ownsCentering) {
       _zenOwnsCentering = ownsCentering;
@@ -16806,6 +16808,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _zenOwnsCentering = null;
       }
     });
+    _syncZenNotificationDnd();
     _syncCenteredLayoutContext();
     _commands.context.setValue('inZenMode', _zenMode);
     _syncCommandContext();
@@ -26749,8 +26752,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _commands.context.setValues({
       'notificationFocus': hasFocus,
       'notificationRowFocus': hasFocus && hasNotificationRowFocus(),
-      'notificationCenterVisible': !_zenMode && _notificationsVisible,
-      'notificationToastsVisible': !_zenMode && _notifications.hasToasts,
+      'notificationCenterVisible': _notificationsVisible,
+      'notificationToastsVisible': _notifications.hasToasts,
     });
   }
 
@@ -26758,7 +26761,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _focusedNotification ?? _notifications.items.firstOrNull;
 
   bool get _notificationPrimaryShortcutRelevant =>
-      !_zenMode && (_focusedNotification != null || _notifications.hasToasts);
+      _focusedNotification != null || _notifications.hasToasts;
 
   bool _handleNotificationPrimaryShortcut(KeyChord chord) {
     if (chord.key != LogicalKeyboardKey.keyA ||
@@ -26882,7 +26885,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _moveToastFocus(_ToastFocusMovement movement) {
-    if (_zenMode || _notificationsVisible) return;
+    if (_notificationsVisible) return;
     final ids = _notifications.toastIds;
     if (ids.isEmpty) return;
     final focused = _focusedNotification;
@@ -26991,6 +26994,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  void _syncZenNotificationDnd() {
+    if (_zenMode) {
+      if (_notifications.doNotDisturb) return;
+      _zenOwnsNotificationDnd = true;
+      _notifications.setDoNotDisturb(true);
+    } else if (_zenOwnsNotificationDnd) {
+      _zenOwnsNotificationDnd = false;
+      _notifications.setDoNotDisturb(false);
+    }
+  }
+
   void _toggleNotificationDoNotDisturb() {
     final enabled = !_notifications.doNotDisturb;
     if (enabled && _notificationsVisible) _toggleNotificationCenter();
@@ -26999,8 +27013,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   bool _handleNotificationEscape({bool centerOnly = false}) {
-    if (_zenMode ||
-        (!_notificationsVisible && (centerOnly || !_notifications.hasToasts))) {
+    if (!_notificationsVisible &&
+        (centerOnly || !_notifications.hasToasts)) {
       return false;
     }
     final binding = _keybindings.bindingForChord(
@@ -27017,7 +27031,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _toggleNotificationCenter() {
-    if (_zenMode && !_notificationsVisible) return;
     _notifications.setCenterVisible(!_notificationsVisible);
   }
 
@@ -27077,7 +27090,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildNotificationLayer({required bool hasRenderedTitleBar}) {
-    if (_zenMode) return const SizedBox.shrink();
     return Positioned(
       top: _notificationPosition.atTop && hasRenderedTitleBar
           ? WindowChromeConfiguration.customTitleBarHeight + 1

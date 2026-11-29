@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:alula_app/main.dart';
+import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/notification_widgets.dart';
 import 'package:alula_app/workbench/notifications.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/title_bar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +30,139 @@ void main() {
 
   tearDown(() async {
     if (temp.existsSync()) await temp.delete(recursive: true);
+  });
+
+  testWidgets('P05.431 Zen notification silence restores the prior filter',
+      (tester) async {
+    final feedback = _ClearFeedbackProbe(tester);
+    await _mountApp(tester);
+    const toggleZen = 'workbench.action.toggleZenMode';
+    const toggleDnd = 'notifications.toggleDoNotDisturbMode';
+    const storedDnd = 'notifications.doNotDisturbMode';
+
+    CommandService commands() =>
+        tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar)).commands;
+
+    Future<void> execute(String id) async {
+      expect(await commands().execute(id), CommandExecutionStatus.executed);
+      await tester.pump(const Duration(milliseconds: 680));
+      await tester.pumpAndSettle();
+    }
+
+    WorkbenchNotification send(
+      String message,
+      WorkbenchNotificationSeverity severity, {
+      WorkbenchNotificationPriority priority =
+          WorkbenchNotificationPriority.normal,
+    }) =>
+        notifications.notify(
+          message: message,
+          severity: severity,
+          priority: priority,
+        );
+
+    Finder toast(WorkbenchNotification entry) =>
+        find.byKey(ValueKey('notification-toast-${entry.id}'));
+
+    try {
+      final ordinary = send('Ordinary info', WorkbenchNotificationSeverity.info);
+      await tester.pumpAndSettle();
+      expect(toast(ordinary), findsOneWidget);
+
+      await execute(toggleZen);
+      expect(notifications.doNotDisturb, isTrue);
+      expect(toast(ordinary), findsNothing);
+      expect(notifications.items, contains(ordinary));
+      final info = send('Quiet info', WorkbenchNotificationSeverity.info);
+      final warning =
+          send('Quiet warning', WorkbenchNotificationSeverity.warning);
+      final error = send('Zen error', WorkbenchNotificationSeverity.error);
+      final urgent = send(
+        'Urgent notice',
+        WorkbenchNotificationSeverity.info,
+        priority: WorkbenchNotificationPriority.urgent,
+      );
+      await tester.pumpAndSettle();
+      expect(toast(info), findsNothing);
+      expect(toast(warning), findsNothing);
+      expect(toast(error), findsOneWidget);
+      expect(toast(urgent), findsOneWidget);
+      expect(commands().context['notificationToastsVisible'], isTrue);
+      expect(sessionStore.tryLoad()?[storedDnd], isFalse);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('quick-input')),
+          matching: find.byType(TextField),
+        ),
+        '显示通知',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('qi-查看: 显示通知')), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('notification-center')), findsOneWidget);
+      for (final entry in [ordinary, info, warning, error, urgent]) {
+        expect(find.byKey(ValueKey('notification-item-${entry.id}')),
+            findsOneWidget);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('notification-center')), findsNothing);
+      expect(commands().context['inZenMode'], isTrue);
+
+      await _unmountApp(tester);
+      notifications = NotificationCenter();
+      await _mountApp(tester);
+      expect(commands().context['inZenMode'], isTrue);
+      expect(notifications.doNotDisturb, isTrue);
+      final restoredQuiet =
+          send('Restored Zen warning', WorkbenchNotificationSeverity.warning);
+      final restoredError =
+          send('Restored Zen error', WorkbenchNotificationSeverity.error);
+      await tester.pumpAndSettle();
+      expect(toast(restoredQuiet), findsNothing);
+      expect(toast(restoredError), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(toast(restoredError), findsNothing);
+      expect(commands().context['inZenMode'], isTrue);
+      expect(notifications.items, contains(restoredError));
+      await execute(toggleZen);
+      expect(notifications.doNotDisturb, isFalse);
+      expect(toast(restoredQuiet), findsNothing);
+      final after = send('After Zen info', WorkbenchNotificationSeverity.info);
+      await tester.pumpAndSettle();
+      expect(toast(after), findsOneWidget);
+
+      await execute(toggleDnd);
+      expect(sessionStore.tryLoad()?[storedDnd], isTrue);
+      await execute(toggleZen);
+      await execute(toggleZen);
+      expect(notifications.doNotDisturb, isTrue);
+      expect(sessionStore.tryLoad()?[storedDnd], isTrue);
+      await execute(toggleZen);
+      await execute(toggleDnd);
+      final explicit =
+          send('Explicitly enabled warning', WorkbenchNotificationSeverity.warning);
+      await tester.pumpAndSettle();
+      expect(toast(explicit), findsOneWidget);
+      await execute(toggleZen);
+      expect(notifications.doNotDisturb, isFalse);
+      expect(sessionStore.tryLoad()?[storedDnd], isFalse);
+
+      await execute(toggleZen);
+      await execute(toggleDnd);
+      expect(notifications.doNotDisturb, isFalse);
+      await execute(toggleZen);
+      expect(notifications.doNotDisturb, isFalse);
+      expect(feedback.announcements, isEmpty);
+      expect(feedback.sounds, isEmpty);
+    } finally {
+      await _unmountApp(tester);
+    }
   });
 
   testWidgets('toast renders and closing it keeps the center entry and badge',
