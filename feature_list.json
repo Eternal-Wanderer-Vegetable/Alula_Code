@@ -6032,10 +6032,10 @@
         "feat-469",
         "feat-470"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
       "phase": "P05",
-      "evidence": "已对照固定版双向焦点、隐藏区域、空次侧栏和禅模式。两端发布构建及托管验收待执行。"
+      "evidence": "主窗 F6 与 Shift+F6 双向移动焦点。命令面板以打开前的区域为起点。隐藏区域跳过，顶部和底部活动栏纳入主侧栏。空次侧栏可见时保留当前焦点，禅模式可回到编辑器。Windows 81、Linux 81 个发布构建状态通过。键位 74/74、栏组件 33/33、标题栏组合 106/106、布局 124/124、专题 468/468，Flutter 2,060 项通过、2 项跳过。产品 f75267d 的 CI 46252897707 四项和 Platform Availability 46252893829 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.419-main-workbench-focus-cycle.md"
     }
   ],
   "active_track": "vscode-builtin-parity",

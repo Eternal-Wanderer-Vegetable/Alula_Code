@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-28 更新）
 
+- P05.419 / feat-471 完成。主窗 F6 与 Shift+F6 双向移动焦点。命令面板以打开前的区域为起点。隐藏区域跳过，顶部和底部活动栏纳入主侧栏。空次侧栏可见时保留当前焦点，禅模式可回到编辑器。Windows 81、Linux 81 个发布构建状态通过。键位 74/74、栏组件 33/33、标题栏组合 106/106、布局 124/124、专题 468/468，Flutter 2,060 项通过、2 项跳过。产品 f75267d 的 CI 46252897707 四项和 Platform Availability 46252893829 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.419-main-workbench-focus-cycle.md。
 - P05.418 / feat-470 完成。命令面板聚焦可见状态栏，或恢复最近键盘选中的条目。方向键在可用动作间循环，Home/End 聚焦首尾，Escape 逐级返回编辑器。状态栏隐藏或在默认禅模式下，命令保留编辑器焦点。Windows 29、Linux 29 个发布构建状态通过。键位 73/73、栏组件 32/32、标题栏组合 106/106、布局 123/123、专题 467/467，Flutter 2,059 项通过、2 项跳过。产品 31e7e7b 的 CI 46249630966 四项和 Platform Availability 46249627827 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.418-focus-status-bar.md。
 - P05.417 / feat-469 完成。命令面板可以显示次侧栏并聚焦当前视图。空态保留编辑器焦点。搜索复验覆盖隐藏和恢复、左右位置及退出禅模式。Windows 30、Linux 30 个发布构建状态通过。键位 71/71、活动栏 30/30、标题栏组合 106/106、布局 122/122、专题 466/466，Flutter 2,058 项通过、2 项跳过。产品 f05b8ad 的 CI 46246612884 四项和 Platform Availability 46246609609 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.417-focus-secondary-sidebar.md。
 - P05.416 / feat-468 完成。命令面板可打开并聚焦当前面板。Problems 进入已挂载的结果区，保留树或表格模式。现有搜索输入或面板标签接收相应焦点，禅模式显式显示后保留可见。Windows 42、Linux 42 个发布构建状态通过。键位 71/71、活动栏 30/30、标题栏组合 106/106、布局 121/121、专题 465/465，Flutter 2,057 项通过、2 项跳过。产品 c816664 的 CI 46243885078 四项和 Platform Availability 46243882076 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.416-focus-panel.md。
@@ -2446,7 +2447,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 状态栏键盘焦点已通过两端验收。接下来核对主窗工作台区域循环焦点。
+- 主窗区域双向焦点切换已通过两端验收。接下来核对选择器打开时的区域切换。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)

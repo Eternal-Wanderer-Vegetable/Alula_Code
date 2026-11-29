@@ -116,6 +116,8 @@ P05.417 已登记 LAY-20 / CMD-01 次侧栏空态、搜索焦点和禅模式恢�
 
 P05.418 已登记 LAY-20 / CMD-01 状态栏键盘焦点、条目操作与隐藏态。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.418-focus-status-bar.md)。
 
+P05.419 已登记 LAY-20 / CMD-01 主窗双向区域焦点、空次侧栏和禅模式。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.419-main-workbench-focus-cycle.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。
