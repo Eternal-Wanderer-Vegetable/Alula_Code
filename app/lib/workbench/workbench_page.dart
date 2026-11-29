@@ -810,6 +810,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _zenLayoutCentered = true;
   bool? _zenOwnsCentering;
   bool _zenMode = false;
+  late bool _statusBarConfiguredVisible;
+  bool _statusBarVisibleInZen = false;
   bool _nativeFullscreen = false;
   bool _togglingNativeFullscreen = false;
   bool _zenOwnsFullscreen = false;
@@ -1034,6 +1036,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     unawaited(_setupAuxiliaryWindowHandlers());
     _centeredMargins = widget.layoutStore.loadCenteredMargins();
     _quickInputPosition = widget.layoutStore.loadQuickInputPosition();
+    _statusBarConfiguredVisible = widget.layoutStore.loadStatusBarVisibility();
     final saved = widget.layoutStore.tryLoad();
     if (saved != null) {
       _layout = WorkbenchLayout(root: saved);
@@ -1545,6 +1548,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ? ActivityBarLocation.hidden
             : _layout.rememberedVisibleActivityBarLocation,
       ),
+    );
+    reg(
+      toggleStatusBarVisibilityCommandId,
+      '查看',
+      '切换状态栏可见性',
+      () async => _toggleStatusBarVisibility(),
     );
     reg(customizeLayoutCommandId, '查看', '自定义布局…',
         () async => _toggleLayoutCustomization());
@@ -4674,6 +4683,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       (WindowChromeConfigurationScope.maybeOf(context)?.isCustom ?? true)
           ? 6
           : null;
+
+  bool get _showStatusBar =>
+      _statusBarConfiguredVisible && (!_zenMode || _statusBarVisibleInZen);
+
+  void _toggleStatusBarVisibility() {
+    final visible = !_showStatusBar;
+    if (_statusBarConfiguredVisible == visible) return;
+    final saved = widget.layoutStore.saveStatusBarVisibility(visible);
+    setState(() {
+      _statusBarConfiguredVisible = visible;
+      _statusBarVisibleInZen = _zenMode && visible;
+      if (!saved) _statusDetail = '无法保存状态栏可见性。';
+    });
+  }
 
   List<TitleMenuItem> _layoutVisibilityItems() => [
         TitleMenuItem(
@@ -16136,6 +16159,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _zenModeGeneration++;
     setState(() {
       _zenMode = !_zenMode;
+      _statusBarVisibleInZen = false;
       if (_zenMode) {
         _zenLayoutCentered = true;
         _zenOwnsCentering = !_centeredLayout;
@@ -25906,6 +25930,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             commandId: 'view.togglePanel',
                             restorePreviousFocus: false,
                           ),
+                          TitleMenuItem(
+                            '状态栏(&&T)',
+                            commandId: toggleStatusBarVisibilityCommandId,
+                            checked: _statusBarConfiguredVisible,
+                          ),
                         ]),
                       ],
                     ),
@@ -26024,7 +26053,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ),
                 ),
               ),
-              if (!_zenMode)
+              if (_showStatusBar)
                 ListenableBuilder(
                   listenable: _layout,
                   builder: (context, _) => AlulaStatusBar(
@@ -26089,6 +26118,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                               checked: _activityBarConfiguredVisible,
                             ),
                             ..._layoutVisibilityItems(),
+                            TitleMenuItem(
+                              '状态栏',
+                              commandId: toggleStatusBarVisibilityCommandId,
+                              checked: _statusBarConfiguredVisible,
+                            ),
                           ],
                           positionItems: [
                             TitleMenuItem(

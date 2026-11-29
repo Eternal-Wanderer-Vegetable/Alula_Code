@@ -1664,7 +1664,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(trigger);
     await tester.pumpAndSettle();
-    for (var step = 0; step < 4; step++) {
+    for (var step = 0; step < 5; step++) {
       await pressChord(tester, LogicalKeyboardKey.arrowDown);
     }
     await pressChord(tester, LogicalKeyboardKey.enter);
@@ -1782,7 +1782,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(trigger);
     await tester.pumpAndSettle();
-    for (var step = 0; step < 8; step++) {
+    for (var step = 0; step < 9; step++) {
       await pressChord(tester, LogicalKeyboardKey.arrowDown);
     }
     await pressChord(tester, LogicalKeyboardKey.enter);
@@ -1947,6 +1947,146 @@ void main() {
     await execute(zen);
     expectConfigured(true);
     expect(tester.getRect(activity), bottom);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('P05.403 状态栏显隐保留布局和禅模式选择', (tester) async {
+    mockNativeDragDrop();
+    tester.view.physicalSize = const Size(1240, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+
+    Future<void> mount() async {
+      await tester.pumpWidget(
+        AlulaApp(
+          autoFolder: fixtureRoot,
+          layoutStore: store,
+          sessionStore: session,
+          keybindingsStore: keybindings,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 650));
+    }
+
+    const statusCommand = 'workbench.action.toggleStatusbarVisibility';
+    const zen = 'workbench.action.toggleZenMode';
+    final status = find.byType(AlulaStatusBar);
+    final editor = find.byKey(const ValueKey('wb-region-editor'));
+    final sidebar = find.byKey(const ValueKey('wb-region-sidebar'));
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    final trigger = find.byKey(const ValueKey('layout-customization-trigger'));
+    final row = find.byKey(
+      const ValueKey('layout-customization-$statusCommand'),
+    );
+    final rowState = find.byKey(
+      const ValueKey('layout-customization-state-$statusCommand'),
+    );
+
+    void expectStatus({required bool configured, required bool visible}) {
+      expect(picker, findsOneWidget);
+      expect(status, visible ? findsOneWidget : findsNothing);
+      expect(
+        tester
+            .getSemantics(rowState)
+            .getSemanticsData()
+            .flagsCollection
+            .isToggled,
+        configured ? Tristate.isTrue : Tristate.isFalse,
+      );
+    }
+
+    Future<void> execute(String id) async {
+      final title = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+      expect(await title.commands.execute(id), CommandExecutionStatus.executed);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose() async {
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
+
+    await mount();
+    final originalBar = tester.getRect(status);
+    final originalEditor = tester.getRect(editor);
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(row, findsOneWidget);
+    expectStatus(configured: true, visible: true);
+    await choose();
+    expectStatus(configured: false, visible: false);
+    expect(sidebar, findsOneWidget);
+    expect(
+      tester.getRect(editor).height,
+      originalEditor.height + originalBar.height,
+    );
+    await choose();
+    expectStatus(configured: true, visible: true);
+    expect(tester.getRect(status), originalBar);
+    expect(tester.getRect(editor), originalEditor);
+
+    await execute(zen);
+    expectStatus(configured: true, visible: false);
+    await choose();
+    expectStatus(configured: true, visible: false);
+    await execute(zen);
+    expectStatus(configured: true, visible: true);
+
+    await choose();
+    expectStatus(configured: false, visible: false);
+    await execute(zen);
+    expectStatus(configured: false, visible: false);
+    await choose();
+    expectStatus(configured: true, visible: true);
+    await execute(zen);
+    expectStatus(configured: true, visible: true);
+    expect(tester.getRect(status), originalBar);
+
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await pressChord(tester, LogicalKeyboardKey.f1);
+    await tester.pumpAndSettle();
+    final palette = find.byKey(const ValueKey('quick-input'));
+    final query = find.descendant(
+      of: palette,
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(query, '切换状态栏可见性');
+    await tester.pumpAndSettle();
+    final action = find.text('查看: 切换状态栏可见性');
+    expect(action, findsOneWidget);
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(status, findsNothing);
+
+    await tester.tap(find.text('查看(V)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('外观(A)'));
+    await tester.pumpAndSettle();
+    final item = find.ancestor(
+      of: find.textContaining('状态栏(T)'),
+      matching: find.byType(MenuItemButton),
+    );
+    expect(tester.widget<MenuItemButton>(item).leadingIcon, isA<SizedBox>());
+    await tester.tap(item);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(status), originalBar);
+    await execute(statusCommand);
+    expect(status, findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await mount();
+    expect(status, findsNothing);
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expectStatus(configured: false, visible: false);
+    await choose();
+    expectStatus(configured: true, visible: true);
     await pressChord(tester, LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(picker, findsNothing);

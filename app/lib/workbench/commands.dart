@@ -32,6 +32,8 @@ const quickAccessCommandAliases = <String, String>{
 
 const toggleActivityBarVisibilityCommandId =
     'workbench.action.toggleActivityBarVisibility';
+const toggleStatusBarVisibilityCommandId =
+    'workbench.action.toggleStatusbarVisibility';
 const togglePanelCommandId = 'workbench.action.togglePanel';
 const String toggleFullScreenCommandId = 'workbench.action.toggleFullScreen';
 const customizeLayoutCommandId = 'workbench.action.customizeLayout';

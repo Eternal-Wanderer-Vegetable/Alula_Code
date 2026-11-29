@@ -5777,6 +5777,19 @@
       "evidence": "选择器可切换活动栏，显示时恢复原侧边、顶部或底部及当前视图。隐藏保留布局树位置，禅模式内可改配置并在退出后应用。两端原生通过，活动栏 37/37、标题栏组合 98/98、布局 116/116、键位 68/68、专题 448/448，Flutter 2,040 项通过、2 项跳过。产品 ab323b7 的 CI 46204028484 四项及 Platform Availability 46204023121 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.402-activity-bar-visibility.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-455",
+      "name": "P05.403 LAY-02 / LAY-13 状态栏显隐",
+      "description": "接入状态栏规范显隐命令、外观菜单和自定义布局选项，恢复实际空间并保存独立于禅模式的偏好。",
+      "dependencies": [
+        "feat-405",
+        "feat-454"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

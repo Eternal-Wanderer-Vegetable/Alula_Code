@@ -54,6 +54,23 @@ class LayoutStore {
   bool saveQuickInputPosition(QuickInputPosition position) =>
       _writePreference(_quickInputPositionPath, position.name);
 
+  String get _statusBarVisibilityPath =>
+      '${resolvePath()}.status-bar-visible.json';
+
+  bool loadStatusBarVisibility() {
+    try {
+      final value = jsonDecode(File(_statusBarVisibilityPath).readAsStringSync());
+      return value is bool ? value : true;
+    } on FileSystemException {
+      return true;
+    } on FormatException {
+      return true;
+    }
+  }
+
+  bool saveStatusBarVisibility(bool visible) =>
+      _writePreference(_statusBarVisibilityPath, visible);
+
   String get _peekLayoutPath => '${resolvePath()}.peek.json';
 
   PeekLayout loadPeekLayout() {
