@@ -316,6 +316,17 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
             _focusEditorGroupEnd(last: key == focusLastEditorGroupCommandId),
       ));
     }
+    for (final MapEntry(:key, :value) in editorGroupCycleTitles.entries) {
+      _compactCommands.register(Command(
+        id: key,
+        title: value,
+        category: '查看',
+        run: () => _requestEditorGroupFocus(
+          auxiliaryEditorGroupCycleMethod,
+          {'forward': key == focusNextEditorGroupCommandId},
+        ),
+      ));
+    }
     for (final MapEntry(:key, :value)
         in directionalEditorGroupFocusTitles.entries) {
       _compactCommands.register(Command(
@@ -1252,15 +1263,21 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     return true;
   }
 
-  Future<void> _focusEditorGroupEnd({required bool last}) async {
+  Future<void> _focusEditorGroupEnd({required bool last}) =>
+      _requestEditorGroupFocus(auxiliaryEditorGroupEndMethod, {'last': last});
+
+  Future<void> _requestEditorGroupFocus(
+    String method,
+    Map<String, bool> direction,
+  ) async {
     if (!_canFocusEditorGroup) return;
     final owner = _mainWindowController;
     final windowId = _windowController?.windowId;
     if (owner != null && windowId != null) {
       try {
         final focused = await owner.invokeMethod<bool>(
-          auxiliaryEditorGroupEndMethod,
-          {'windowId': windowId, 'last': last},
+          method,
+          {'windowId': windowId, ...direction},
         );
         if (focused == true) return;
       } on Object {
@@ -1270,7 +1287,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     _focusAuxiliaryEditor();
   }
 
-  KeyEventResult _handleEditorGroupEndKey(FocusNode node, KeyEvent event) {
+  KeyEventResult _handleEditorGroupOrderKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent || !_canFocusEditorGroup) {
       return KeyEventResult.ignored;
     }
@@ -1304,14 +1321,16 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         return context.matches(condition);
       })?.commandId;
     }
-    if (id == null || !editorGroupEndTitles.containsKey(id)) {
+    if (id == null ||
+        (!editorGroupEndTitles.containsKey(id) &&
+            !editorGroupCycleTitles.containsKey(id))) {
       return KeyEventResult.ignored;
     }
     unawaited(_compactCommands.execute(id));
     return KeyEventResult.handled;
   }
 
-  String? _editorGroupEndShortcut(String id) {
+  String? _editorGroupOrderShortcut(String id) {
     final bindings = _holdKeybindings;
     if (bindings != null) return bindings.shortcutFor(id);
     if (id != focusFirstEditorGroupCommandId) return null;
@@ -1332,6 +1351,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       _focusStatusBarCommand,
       focusActiveEditorGroupCommandId,
       ...editorGroupEndTitles.keys,
+      ...editorGroupCycleTitles.keys,
       ...directionalEditorGroupFocusTitles.keys,
       focusNextPartCommandId,
       focusPreviousPartCommandId,
@@ -1346,8 +1366,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         for (final id in ids)
           QuickItem(
             label: _compactCommands.byId(id)!.label,
-            description: editorGroupEndTitles.containsKey(id)
-                ? _editorGroupEndShortcut(id)
+            description: editorGroupEndTitles.containsKey(id) ||
+                    editorGroupCycleTitles.containsKey(id)
+                ? _editorGroupOrderShortcut(id)
                 : directionalEditorGroupFocusTitles.containsKey(id)
                     ? _holdKeybindings?.shortcutFor(id)
                     : _compactCommands.byId(id)!.shortcut,
@@ -1844,7 +1865,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         child: Focus(
           canRequestFocus: false,
           skipTraversal: true,
-          onKeyEvent: _handleEditorGroupEndKey,
+          onKeyEvent: _handleEditorGroupOrderKey,
           child: child!,
         ),
       ),

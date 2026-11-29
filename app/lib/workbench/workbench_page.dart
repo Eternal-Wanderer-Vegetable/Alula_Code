@@ -1602,6 +1602,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         shortcut: _keybindings.shortcutFor(key),
       );
     }
+    for (final MapEntry(:key, :value) in editorGroupCycleTitles.entries) {
+      reg(
+        key,
+        '查看',
+        value,
+        () async {
+          await _cycleEditorGroup(forward: key == focusNextEditorGroupCommandId);
+        },
+        shortcut: _keybindings.shortcutFor(key),
+      );
+    }
     const directionalGroupCommands = {
       _EditorGroupMoveDirection.left: focusLeftEditorGroupCommandId,
       _EditorGroupMoveDirection.right: focusRightEditorGroupCommandId,
@@ -17667,18 +17678,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (call.method == auxiliaryWindowCloseReturnMethod) {
           return _confirmAuxiliaryCloseReturn(call.arguments);
         }
-        if (call.method == auxiliaryEditorGroupEndMethod) {
+        if (call.method == auxiliaryEditorGroupEndMethod ||
+            call.method == auxiliaryEditorGroupCycleMethod) {
           final arguments = call.arguments;
           if (arguments is! Map) return false;
           final windowId = arguments['windowId'];
-          final last = arguments['last'];
           if (windowId is! String ||
-              last is! bool ||
               !_auxiliaryWindowIds.contains(windowId) ||
               _auxiliaryCloseReceipts.containsKey(windowId)) {
             return false;
           }
-          return _focusEditorGroupEnd(last: last, sourceWindowId: windowId);
+          if (call.method == auxiliaryEditorGroupEndMethod) {
+            final last = arguments['last'];
+            if (last is! bool) return false;
+            return _focusEditorGroupEnd(last: last, sourceWindowId: windowId);
+          }
+          final forward = arguments['forward'];
+          if (forward is! bool) return false;
+          return _cycleEditorGroup(forward: forward, sourceWindowId: windowId);
         }
         if (call.method == auxiliaryFocusContextMethod) {
           final event = AuxiliaryFocusContextEvent.tryParse(call.arguments);
@@ -26138,45 +26155,104 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (target != null) _focusEditorGroupTarget(target);
   }
 
+  Iterable<EditorGroup> _editorGroupsInVisualOrder() => _layout.root.leaves
+      .map((leaf) => _groups[leaf.region])
+      .whereType<EditorGroup>();
+
+  List<String> _liveAuxiliaryWindowsInOrder() => [
+        for (final windowId in _auxiliaryWindowIds)
+          if (!_auxiliaryCloseReceipts.containsKey(windowId)) windowId,
+      ];
+
+  Future<bool> _focusAuxiliaryEditorGroup(String windowId) async {
+    final ownerId = _mainWindowController?.windowId;
+    if (!mounted ||
+        _disposing ||
+        ownerId == null ||
+        !_auxiliaryWindowIds.contains(windowId) ||
+        _auxiliaryCloseReceipts.containsKey(windowId)) {
+      return false;
+    }
+    try {
+      final focused = await WindowController.fromWindowId(windowId)
+          .invokeMethod<bool>(auxiliaryEditorGroupEndMethod, ownerId);
+      return mounted && !_disposing && focused == true;
+    } on Object {
+      // The auxiliary may close before it receives the focus request.
+      return false;
+    }
+  }
+
   Future<bool> _focusEditorGroupEnd({
     required bool last,
     String? sourceWindowId,
   }) async {
     if (!mounted || _disposing) return false;
-    final ownerId = _mainWindowController?.windowId;
-    if (last && ownerId != null) {
-      final windows = _auxiliaryWindowIds.toList(growable: false);
-      for (final windowId in windows.reversed) {
-        if (!_auxiliaryWindowIds.contains(windowId) ||
-            _auxiliaryCloseReceipts.containsKey(windowId)) {
-          continue;
-        }
-        // The requester can focus its own editor after the response.
+    if (last) {
+      for (final windowId in _liveAuxiliaryWindowsInOrder().reversed) {
+        // A requester that is also the destination restores its own focus.
         if (windowId == sourceWindowId) return false;
-        try {
-          final focused = await WindowController.fromWindowId(windowId)
-              .invokeMethod<bool>(auxiliaryEditorGroupEndMethod, ownerId);
-          if (!mounted || _disposing) return false;
-          if (focused == true) return true;
-        } on Object {
-          // The auxiliary may have closed since taking the list.
-        }
+        if (await _focusAuxiliaryEditorGroup(windowId)) return true;
       }
     }
+    final groups = _editorGroupsInVisualOrder();
+    final destination = last ? groups.lastOrNull : groups.firstOrNull;
+    if (destination == null) return false;
+    return _focusMainEditorGroup(destination, raiseWindow: sourceWindowId != null);
+  }
 
-    if (sourceWindowId != null) {
+  Future<bool> _cycleEditorGroup({
+    required bool forward,
+    String? sourceWindowId,
+  }) async {
+    if (!mounted || _disposing) return false;
+    final groups = _editorGroupsInVisualOrder().toList(growable: false);
+    final windows = _liveAuxiliaryWindowsInOrder();
+    final count = groups.length + windows.length;
+    final source = sourceWindowId == null
+        ? groups.indexOf(_focused)
+        : windows.indexOf(sourceWindowId);
+    if (source < 0) return false;
+    final index = sourceWindowId == null ? source : groups.length + source;
+    final step = forward ? 1 : -1;
+    for (var offset = 1; offset <= count; offset++) {
+      if (!mounted || _disposing) return false;
+      final next = (index + offset * step) % count;
+      if (next < groups.length) {
+        final group = groups[next];
+        if (!identical(_groups[group.region], group)) continue;
+        if (await _focusMainEditorGroup(
+          group,
+          raiseWindow: sourceWindowId != null,
+        )) {
+          return true;
+        }
+      } else {
+        final windowId = windows[next - groups.length];
+        if (windowId == sourceWindowId) return false;
+        if (await _focusAuxiliaryEditorGroup(windowId)) return true;
+      }
+    }
+    return false;
+  }
+
+  Future<bool> _focusMainEditorGroup(
+    EditorGroup destination, {
+    required bool raiseWindow,
+  }) async {
+    if (!mounted || _disposing) return false;
+    if (raiseWindow) {
       try {
         await windowManager.focus();
       } on Object {
         return false;
       }
     }
-    if (!mounted || _disposing) return false;
-    final groups = _layout.root.leaves
-        .map((leaf) => _groups[leaf.region])
-        .whereType<EditorGroup>();
-    final destination = last ? groups.lastOrNull : groups.firstOrNull;
-    if (destination == null) return false;
+    if (!mounted ||
+        _disposing ||
+        !identical(_groups[destination.region], destination)) {
+      return false;
+    }
     final explicitlyHidden = _layout.topPanelEditorAreaHidden;
     final restoreEditorArea = !explicitlyHidden &&
         _layout.panelMaximized &&

@@ -7,6 +7,7 @@ library;
 
 const String auxiliaryFocusContextMethod = 'alula_focus_context_v1';
 const String auxiliaryEditorGroupEndMethod = 'alula_editor_group_end_v1';
+const String auxiliaryEditorGroupCycleMethod = 'alula_editor_group_cycle_v1';
 
 const int maxAuxiliaryFocusWindows = 32;
 

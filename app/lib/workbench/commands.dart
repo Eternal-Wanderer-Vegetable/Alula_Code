@@ -22,6 +22,12 @@ const editorGroupEndTitles = {
   focusFirstEditorGroupCommandId: '将焦点移到第一个编辑器组',
   focusLastEditorGroupCommandId: '将焦点移到最后一个编辑器组',
 };
+const focusNextEditorGroupCommandId = 'workbench.action.focusNextGroup';
+const focusPreviousEditorGroupCommandId = 'workbench.action.focusPreviousGroup';
+const editorGroupCycleTitles = {
+  focusNextEditorGroupCommandId: '将焦点移到下一个编辑器组',
+  focusPreviousEditorGroupCommandId: '将焦点移到上一个编辑器组',
+};
 const focusLeftEditorGroupCommandId = 'workbench.action.focusLeftGroup';
 const focusRightEditorGroupCommandId = 'workbench.action.focusRightGroup';
 const focusAboveEditorGroupCommandId = 'workbench.action.focusAboveGroup';
