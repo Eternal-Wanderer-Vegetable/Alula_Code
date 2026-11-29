@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-30 更新）
 
+- P05.428 / feat-480 完成。固定版独立行命令在多标签模式可用，单标签或不显示标签时隐藏。旧命令 ID 的自定义键位继续有效，切换模式与重启保留偏好。Windows/Linux 发布构建各 20 个状态通过。专题 125/125，Flutter 2,068 项通过、2 项跳过。产品 917c0f5 的 CI 46283476971 四项和 Platform Availability 46283473100 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.428-separate-pinned-tabs.md。
 - P05.427 / feat-479 完成。顶部面板左、右和两端非居中布局可隐藏编辑器并重分配侧栏空间。同命令、关闭面板和布局变更提供恢复路径，保留文本、选区和会话分割。Windows/Linux 发布构建各 50 个状态通过。专题 158/158，Flutter 2,068 项通过、2 项跳过。产品 ce548e2 的 CI 46280424361 四项和 Platform Availability 46280420854 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.427-top-editor-area-visibility.md。
 - P05.426 / feat-478 完成。编辑器区域显隐命令覆盖底部和顶部居中、左侧与右侧面板的可恢复布局。原文件、选区与布局通过双平台复验。顶部非居中恢复单列后续差异。Windows/Linux 发布构建各 32 个状态通过。专题 138/138，Flutter 2,067 项通过、2 项跳过。产品 16fa0ef 的 CI 46276881368 四项和 Platform Availability 46276875375 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.426-editor-area-visibility.md。
 - P05.425 / feat-477 完成。仅当前聚焦的内置视图接受位置复位。跨区域或同区域分组均可回到默认容器，保留查询、焦点及其他成员；编辑器与命令面板失焦时不可触发。Windows/Linux 发布构建各 63 个状态通过。专题 132/132，Flutter 2,066 项通过、2 项跳过。产品 3a65530 的 CI 46272919412 四项和 Platform Availability 46272915888 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.425-reset-focused-view.md。
@@ -2455,7 +2456,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 顶部非居中的编辑器显隐和恢复已通过两端验收。接下来核对固定标签独立行的规范入口。
+- 固定标签独立行规范入口已在两端验收。接下来核对多标签、单标签和隐藏标签的规范入口。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)

@@ -6163,10 +6163,10 @@
         "feat-092",
         "feat-235"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
       "phase": "P05",
-      "evidence": "固定版已定位多标签命令条件。两端发布构建、完整本地和托管验收待执行。"
+      "evidence": "固定版独立行命令在多标签模式可用，单标签或不显示标签时隐藏。旧命令 ID 的自定义键位继续有效，切换模式与重启保留偏好。Windows/Linux 发布构建各 20 个状态通过。专题 125/125，Flutter 2,068 项通过、2 项跳过。产品 917c0f5 的 CI 46283476971 四项和 Platform Availability 46283473100 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.428-separate-pinned-tabs.md"
     }
   ],
   "active_track": "vscode-builtin-parity",

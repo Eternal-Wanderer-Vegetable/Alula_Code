@@ -134,6 +134,8 @@ P05.426 已登记可恢复布局中的编辑器显隐、布局和选区恢复。
 
 P05.427 已登记顶部非居中编辑器显隐、侧栏空间与安全恢复。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.427-top-editor-area-visibility.md)。
 
+P05.428 已登记固定标签独立行规范命令、原键位与模式守卫。[原生与托管证据](../diagnostics/2026-11-30-p05/p05.428-separate-pinned-tabs.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。
