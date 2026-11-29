@@ -14,6 +14,8 @@ const commandPaletteCommandAliases = <String, String>{
   'view.quickInput': showCommandsCommandId,
 };
 
+const focusActiveEditorGroupCommandId =
+    'workbench.action.focusActiveEditorGroup';
 const quickOpenCommandId = 'workbench.action.quickOpen';
 const commandCenterQuickOpenCommandId = 'workbench.action.quickOpenWithModes';
 const navigateBackCommandId = 'workbench.action.navigateBack';

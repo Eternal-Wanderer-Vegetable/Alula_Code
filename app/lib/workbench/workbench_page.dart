@@ -1584,6 +1584,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       runWithArguments: (origin) => _resizeFocusedWorkbenchView(-60, origin),
     );
     reg(
+      focusActiveEditorGroupCommandId,
+      '查看',
+      '将焦点移到活动编辑器组',
+      () async => _focusActiveEditorGroup(),
+    );
+    reg(
       focusPrimarySidebarCommandId,
       '查看',
       '将焦点移到主侧栏',
@@ -26029,6 +26035,32 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _focusActiveEditorGroup() {
+    if (_layout.topPanelEditorAreaHidden) return;
+    if (_layout.panelMaximized && _layout.canMaximizePanel) {
+      _layout.togglePanelMaximization();
+      return;
+    }
+    final group = _focused;
+    if (group.active != null) {
+      _focusWorkbenchEditor();
+      return;
+    }
+
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (!mounted ||
+          _disposing ||
+          !identical(group, _focused) ||
+          group.active != null) {
+        return;
+      }
+      final target = group.emptyEditorContentKey.currentContext;
+      if (target != null) Focus.maybeOf(target)?.requestFocus();
+    });
+    binding.ensureVisualUpdate();
+  }
+
   void _focusWorkbenchEditor() {
     final editor = _active;
     final group = editor == null ? null : _ownerOfView(editor);
@@ -31674,10 +31706,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _ensureScrollSyncListeners();
     final active = view ?? g.active;
     if (active == null) {
-      return EmptyEditorGroupWatermark(
-        isCommandVisible: _commands.isVisible,
-        onRunCommand: _runWelcomeCommand,
-        onShowWelcome: () => _setWelcomeVisible(true),
+      return Focus(
+        debugLabel: 'empty editor group ${g.region}',
+        skipTraversal: true,
+        child: KeyedSubtree(
+          key: g.emptyEditorContentKey,
+          child: EmptyEditorGroupWatermark(
+            isCommandVisible: _commands.isVisible,
+            onRunCommand: _runWelcomeCommand,
+            onShowWelcome: () => _setWelcomeVisible(true),
+          ),
+        ),
       );
     }
     final usesRustSyntax = active.path?.toLowerCase().endsWith('.rs') == true;
@@ -36513,6 +36552,7 @@ class EditorGroup {
   /// 对应布局树里的叶子 region（'editor'、'editor-2'…）。
   final String region;
   final GlobalKey activeTabVisibilityKey = GlobalKey();
+  late final GlobalKey emptyEditorContentKey = GlobalKey();
   bool _tabRowDocked = false;
   int? lastAutoRevealedTabId;
   final List<OpenDoc> docs = [];

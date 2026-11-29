@@ -284,6 +284,19 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         },
       ))
       ..register(Command(
+        id: focusActiveEditorGroupCommandId,
+        title: '将焦点移到活动编辑器组',
+        category: '查看',
+        run: () async {
+          if (!_closing &&
+              !_returningTab &&
+              _pendingTransfer == null &&
+              _editorFocus.context != null) {
+            _editorFocus.requestFocus();
+          }
+        },
+      ))
+      ..register(Command(
         id: focusNextPartCommandId,
         title: '将焦点移到下一区域',
         category: '查看',
@@ -1201,6 +1214,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       _toggleCompactCommand,
       if (_latestLockedScrollingRevision >= 0) _toggleLockedScrollingCommand,
       _focusStatusBarCommand,
+      focusActiveEditorGroupCommandId,
       focusNextPartCommandId,
       focusPreviousPartCommandId,
     ];
