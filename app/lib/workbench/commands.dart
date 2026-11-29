@@ -16,6 +16,16 @@ const commandPaletteCommandAliases = <String, String>{
 
 const focusActiveEditorGroupCommandId =
     'workbench.action.focusActiveEditorGroup';
+const focusLeftEditorGroupCommandId = 'workbench.action.focusLeftGroup';
+const focusRightEditorGroupCommandId = 'workbench.action.focusRightGroup';
+const focusAboveEditorGroupCommandId = 'workbench.action.focusAboveGroup';
+const focusBelowEditorGroupCommandId = 'workbench.action.focusBelowGroup';
+const directionalEditorGroupFocusTitles = {
+  focusLeftEditorGroupCommandId: '将焦点移到左侧编辑器组',
+  focusRightEditorGroupCommandId: '将焦点移到右侧编辑器组',
+  focusAboveEditorGroupCommandId: '将焦点移到上方编辑器组',
+  focusBelowEditorGroupCommandId: '将焦点移到下方编辑器组',
+};
 const quickOpenCommandId = 'workbench.action.quickOpen';
 const commandCenterQuickOpenCommandId = 'workbench.action.quickOpenWithModes';
 const navigateBackCommandId = 'workbench.action.navigateBack';

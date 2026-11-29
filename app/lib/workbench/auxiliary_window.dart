@@ -287,14 +287,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         id: focusActiveEditorGroupCommandId,
         title: '将焦点移到活动编辑器组',
         category: '查看',
-        run: () async {
-          if (!_closing &&
-              !_returningTab &&
-              _pendingTransfer == null &&
-              _editorFocus.context != null) {
-            _editorFocus.requestFocus();
-          }
-        },
+        run: () async => _focusAuxiliaryEditor(),
       ))
       ..register(Command(
         id: focusNextPartCommandId,
@@ -314,6 +307,15 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         runWithArguments: (origin) async =>
             _cycleAuxiliaryFocus(fromEditor: origin is bool ? origin : null),
       ));
+    for (final MapEntry(:key, :value)
+        in directionalEditorGroupFocusTitles.entries) {
+      _compactCommands.register(Command(
+        id: key,
+        title: value,
+        category: '查看',
+        run: () async => _focusAuxiliaryEditor(),
+      ));
+    }
     windowManager.addListener(this);
     unawaited(_preventNativeClose());
     unawaited(_connectFocusContext());
@@ -561,11 +563,17 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       if (_acceptsAuxiliaryHoldBinding(sequence)) {
         return _beginAuxiliaryLockedScrollHold(event);
       }
+      if (sequence != null &&
+          directionalEditorGroupFocusTitles.containsKey(sequence.commandId) &&
+          context.matches(sequence.when)) {
+        return KeyEventResult.handled;
+      }
     }
     if (bindings.hasSequencePrefix(
       chord,
       matchesWhen: context.matches,
-      isCommandEnabled: (id) => id == _holdLockedScrollingCommand,
+      isCommandEnabled: (id) => id == _holdLockedScrollingCommand ||
+          directionalEditorGroupFocusTitles.containsKey(id),
     )) {
       _holdChordPrefix = chord;
       _holdChordTimeout = Timer(
@@ -574,9 +582,13 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       );
       return KeyEventResult.handled;
     }
-    if (_acceptsAuxiliaryHoldBinding(
-        bindings.bindingForChord(chord, matchesWhen: context.matches))) {
+    final binding = bindings.bindingForChord(chord, matchesWhen: context.matches);
+    if (_acceptsAuxiliaryHoldBinding(binding)) {
       return _beginAuxiliaryLockedScrollHold(event);
+    }
+    if (binding != null &&
+        directionalEditorGroupFocusTitles.containsKey(binding.commandId)) {
+      return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
   }
@@ -1202,6 +1214,15 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     ));
   }
 
+  void _focusAuxiliaryEditor() {
+    if (!_closing &&
+        !_returningTab &&
+        _pendingTransfer == null &&
+        _editorFocus.context != null) {
+      _editorFocus.requestFocus();
+    }
+  }
+
   Future<void> _showCompactCommandPalette() async {
     if (_closing || _returningTab || _pendingTransfer != null) return;
     final previousFocus = QuickInput.externalFocus();
@@ -1215,6 +1236,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       if (_latestLockedScrollingRevision >= 0) _toggleLockedScrollingCommand,
       _focusStatusBarCommand,
       focusActiveEditorGroupCommandId,
+      ...directionalEditorGroupFocusTitles.keys,
       focusNextPartCommandId,
       focusPreviousPartCommandId,
     ];
@@ -1228,7 +1250,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         for (final id in ids)
           QuickItem(
             label: _compactCommands.byId(id)!.label,
-            description: _compactCommands.byId(id)!.shortcut,
+            description: directionalEditorGroupFocusTitles.containsKey(id)
+                ? _holdKeybindings?.shortcutFor(id)
+                : _compactCommands.byId(id)!.shortcut,
             commandId: id,
             arguments: id == focusNextPartCommandId ||
                     id == focusPreviousPartCommandId

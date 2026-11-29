@@ -1589,6 +1589,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '将焦点移到活动编辑器组',
       () async => _focusActiveEditorGroup(),
     );
+    const directionalGroupCommands = {
+      _EditorGroupMoveDirection.left: focusLeftEditorGroupCommandId,
+      _EditorGroupMoveDirection.right: focusRightEditorGroupCommandId,
+      _EditorGroupMoveDirection.up: focusAboveEditorGroupCommandId,
+      _EditorGroupMoveDirection.down: focusBelowEditorGroupCommandId,
+    };
+    for (final MapEntry(:key, :value) in directionalGroupCommands.entries) {
+      reg(
+        value,
+        '查看',
+        directionalEditorGroupFocusTitles[value]!,
+        () async => _focusAdjacentEditorGroup(key),
+        shortcut: _keybindings.shortcutFor(value),
+      );
+    }
     reg(
       focusPrimarySidebarCommandId,
       '查看',
@@ -19155,7 +19170,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     setState(() {
       group.docs[group.docs.indexOf(current)] = view;
-      _focusedRegion = group.region;
+      if (_focusedRegion != group.region) {
+        group.lastActivationOrder = ++_editorActivationClock;
+        _focusedRegion = group.region;
+      }
       _scheduleStateSave();
     });
     _syncCommandContext();
@@ -26035,6 +26053,84 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _focusAdjacentEditorGroup(_EditorGroupMoveDirection direction) {
+    if (_layout.topPanelEditorAreaHidden ||
+        _layout.panelMaximized ||
+        _layout.maximizedEditorRegion != null) {
+      return;
+    }
+
+    const tolerance = 1e-9;
+    final bounds = _layoutRegionBounds();
+    final source = bounds[_focusedRegion];
+    if (source == null) return;
+    final horizontal = direction.axis == Axis.horizontal;
+    final before = direction.insertBefore;
+    double start(_EditorGroupBounds box) => horizontal ? box.left : box.top;
+    double end(_EditorGroupBounds box) => horizontal ? box.right : box.bottom;
+    double crossStart(_EditorGroupBounds box) => horizontal ? box.top : box.left;
+    double crossEnd(_EditorGroupBounds box) => horizontal ? box.bottom : box.right;
+
+    final groups = [
+      for (final MapEntry(:key, :value) in bounds.entries)
+        if (_groups[key] case final group?
+            when value.right - value.left > tolerance &&
+                value.bottom - value.top > tolerance)
+          (group: group, box: value),
+    ];
+    if (groups.isEmpty) return;
+    final first = groups.reduce((a, b) => start(a.box) <= start(b.box) ? a : b);
+    final last = groups.reduce((a, b) => end(a.box) >= end(b.box) ? a : b);
+    var boundary = before ? start(source) : end(source);
+    final outerEdge = before ? start(first.box) : end(last.box);
+    if ((boundary - outerEdge).abs() <= tolerance &&
+        start(first.box).abs() <= tolerance) {
+      // Use the workbench origin and the occupied leaves, excluding sash
+      // padding left over from collapsed regions.
+      final grid = _workbenchGridKey.currentContext?.findRenderObject();
+      final atWindowTop = grid is RenderBox &&
+          grid.attached &&
+          grid.hasSize &&
+          grid.localToGlobal(Offset.zero).dy.abs() <= tolerance;
+      if (horizontal || atWindowTop) {
+        boundary = before ? end(last.box) : start(first.box);
+      }
+    }
+
+    EditorGroup? target;
+    for (final (:group, :box) in groups) {
+      final opposingEdge = before ? end(box) : start(box);
+      final overlap = math.min(crossEnd(box), crossEnd(source)) -
+          math.max(crossStart(box), crossStart(source));
+      if ((opposingEdge - boundary).abs() <= tolerance &&
+          overlap > tolerance &&
+          (target == null ||
+              group.lastActivationOrder > target.lastActivationOrder)) {
+        target = group;
+      }
+    }
+    final destination = target;
+    if (destination == null) return;
+    if (destination.region == _focusedRegion) {
+      _focusActiveEditorGroup();
+      return;
+    }
+    final view = destination.active;
+    if (view != null) {
+      _activateEditorFromOverflow(destination, view.id);
+      return;
+    }
+    final previous = _active;
+    if (previous != null) _flushInput(previous, commitComposition: true);
+    setState(() {
+      _focusedRegion = destination.region;
+      destination.lastActivationOrder = ++_editorActivationClock;
+    });
+    _syncCommandContext();
+    _scheduleStateSave();
+    _focusEmptyEditorGroup(destination);
+  }
+
   void _focusActiveEditorGroup() {
     if (_layout.topPanelEditorAreaHidden) return;
     if (_layout.panelMaximized && _layout.canMaximizePanel) {
@@ -26047,6 +26143,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
+    _focusEmptyEditorGroup(group);
+  }
+
+  void _focusEmptyEditorGroup(EditorGroup group) {
     final binding = WidgetsBinding.instance;
     binding.addPostFrameCallback((_) {
       if (!mounted ||
@@ -26565,6 +26665,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               permittedCommands: const {
                 exitZenModeCommandId,
                 'notifications.showList',
+                focusLeftEditorGroupCommandId,
+                focusRightEditorGroupCommandId,
+                focusAboveEditorGroupCommandId,
+                focusBelowEditorGroupCommandId,
                 'togglePeekWidgetFocus',
                 _holdLockedScrollingCommandId,
                 ..._hierarchyOpenCommands,
@@ -32122,7 +32226,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                         commitComposition: true);
                                   }
                                   if (_focusedRegion != g.region) {
-                                    setState(() => _focusedRegion = g.region);
+                                    setState(() {
+                                      g.lastActivationOrder =
+                                          ++_editorActivationClock;
+                                      _focusedRegion = g.region;
+                                    });
                                     _syncCommandContext();
                                   }
                                 },
