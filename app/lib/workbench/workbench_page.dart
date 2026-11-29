@@ -26068,7 +26068,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       )
                     : ListenableBuilder(
                   listenable: _layout,
-                  builder: (context, _) => WorkbenchGrid(
+                  builder: (context, _) => _padWorkbenchGrid(WorkbenchGrid(
                     layout: _layout,
                     centeredEditorArea: _centeredEditorLayout,
                     builders: {
@@ -26127,7 +26127,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       for (final g in _groups.values)
                         g.region: (_) => _buildEditorArea(g),
                     },
-                  ),
+                  )),
                 ),
               ),
               if (_showStatusBar)
@@ -27496,8 +27496,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     widget.layoutStore.saveCenteredMargins(margins);
   }
 
+  Widget _padWorkbenchGrid(WorkbenchGrid grid) => Padding(
+        padding: _layout.layoutDensity == WorkbenchLayoutDensity.standard
+            ? const EdgeInsets.only(bottom: 4)
+            : EdgeInsets.zero,
+        child: grid,
+      );
+
   Widget _buildZenGrid() {
-    return WorkbenchGrid(
+    return _padWorkbenchGrid(WorkbenchGrid(
       layout: _layout,
       centeredEditorArea: _centeredEditorLayout,
       builders: {
@@ -27509,7 +27516,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'panel': (_) => _buildPanel(),
         for (final g in _groups.values) g.region: (_) => _buildEditorArea(g),
       },
-    );
+    ));
   }
 
   /// Open Editors 侧栏区段（上游 openEditorsView.ts）：按编辑器组分组的

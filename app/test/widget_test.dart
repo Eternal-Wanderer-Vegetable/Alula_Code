@@ -2298,7 +2298,7 @@ void main() {
     expect(tester.getRect(statusBar).height, 22);
     final compactEditor = tester.getRect(editor);
     expect(compactEditor.width, greaterThan(initialEditor.width));
-    expect(compactEditor.height - initialEditor.height, closeTo(2, .01));
+    expect(compactEditor.height - initialEditor.height, closeTo(6, .01));
     await tester.tap(row('compact'));
     await tester.pumpAndSettle();
     expect(tester.getRect(editor), compactEditor);
@@ -2499,6 +2499,92 @@ void main() {
     await tester.pump();
     await mount();
     expectRestored();
+  });
+
+  testWidgets('P05.408 主窗底部间距跟随密度和状态栏', (tester) async {
+    mockNativeDragDrop();
+    tester.view.physicalSize = const Size(1240, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      AlulaApp(
+        autoFolder: fixtureRoot,
+        layoutStore: store,
+        sessionStore: session,
+        keybindingsStore: keybindings,
+        windowChromeConfiguration: const WindowChromeConfiguration(
+          mode: WorkbenchTitleBarMode.custom,
+          targetPlatform: TargetPlatform.windows,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 650));
+
+    final title = find.byType(AlulaTitleBar);
+    final status = find.byType(AlulaStatusBar);
+    final editor = find.byKey(const ValueKey('wb-region-editor'));
+    final panel = find.byKey(const ValueKey('wb-region-panel'));
+    Finder region(String name) => find.byKey(ValueKey('wb-region-$name'));
+
+    void expectGutter(double gap) {
+      final limit = status.evaluate().isEmpty
+          ? tester.view.physicalSize.height
+          : tester.getRect(status).top;
+      final visibleBottom = [
+        for (final name in [
+          'activity',
+          'sidebar',
+          'editor',
+          'secondarySidebar',
+          'panel',
+        ])
+          if (region(name).evaluate().isNotEmpty)
+            tester.getRect(region(name)).bottom,
+      ].reduce((a, b) => a > b ? a : b);
+      expect(limit - visibleBottom, closeTo(gap, .01));
+    }
+
+    Future<void> execute(String id) async {
+      final commands = tester.widget<AlulaTitleBar>(title).commands;
+      expect(await commands.execute(id), CommandExecutionStatus.executed);
+      await tester.pumpAndSettle();
+    }
+
+    expect(status, findsOneWidget);
+    expectGutter(4);
+    final editorWithStatus = tester.getRect(editor);
+
+    await execute(toggleStatusBarVisibilityCommandId);
+    expect(status, findsNothing);
+    expectGutter(4);
+    expect(tester.getRect(editor).height - editorWithStatus.height, 24);
+    await execute(toggleStatusBarVisibilityCommandId);
+
+    await execute('workbench.actions.view.problems');
+    expect(panel, findsOneWidget);
+    for (final position in ['Top', 'Right', 'Bottom']) {
+      await execute('workbench.action.positionPanel$position');
+      expectGutter(4);
+    }
+
+    await execute(compactLayoutDensityCommandId);
+    expectGutter(0);
+    await execute(toggleStatusBarVisibilityCommandId);
+    expect(status, findsNothing);
+    expectGutter(0);
+    await execute(defaultLayoutDensityCommandId);
+    expectGutter(4);
+
+    await execute('workbench.action.toggleZenMode');
+    expect(panel, findsNothing);
+    expect(status, findsNothing);
+    expectGutter(4);
+    await execute(compactLayoutDensityCommandId);
+    expectGutter(0);
+    await execute('workbench.action.toggleZenMode');
+    expect(panel, findsOneWidget);
+    expectGutter(0);
   });
 
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',
