@@ -6107,10 +6107,10 @@
         "feat-469",
         "feat-475"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
       "phase": "P05",
-      "evidence": "固定版已验证循环、隐藏、空、单项和分组状态。两端发布构建及托管验收待执行。"
+      "evidence": "面板和次侧栏可通过四条命令沿已显示的顶层视图循环，回绕时焦点跟随。隐藏或空区域保留当前焦点，单项保持打开，分组保持其成员和折叠。Windows/Linux 发布构建各 58 个状态通过。专题 131/131，Flutter 2,065 项通过、2 项跳过。产品 e16be39 的 CI 46269897439 四项和 Platform Availability 46269893163 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.424-cycle-composite-views.md"
     }
   ],
   "active_track": "vscode-builtin-parity",
