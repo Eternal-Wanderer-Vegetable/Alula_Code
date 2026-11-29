@@ -561,4 +561,70 @@ void main() {
     expect(editorMounts, [1]);
     expect(panelMounts, [1]);
   });
+
+  testWidgets('P05.412 最大化纵向面板保留两侧和编辑器挂载', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final layout = WorkbenchLayout();
+    addTearDown(layout.dispose);
+    layout.setRegionCollapsed('secondarySidebar', false);
+    layout.setRegionCollapsed('panel', false);
+    final editorMounts = <int>[];
+    final panelMounts = <int>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkbenchGrid(
+            layout: layout,
+            builders: {
+              for (final side in ['activity', 'sidebar', 'secondarySidebar'])
+                side: (_) => const SizedBox.expand(),
+              'editor': (_) => _MountProbe(mounts: editorMounts),
+              'panel': (_) => _MountProbe(mounts: panelMounts),
+            },
+          ),
+        ),
+      ),
+    );
+    Finder region(String id) => find.byKey(ValueKey('wb-region-$id'));
+    Rect rect(String id) => tester.getRect(region(id));
+    const surrounding = ['activity', 'sidebar', 'secondarySidebar'];
+
+    for (final side in SideBarPosition.values) {
+      layout.setSideBarPosition(side);
+      for (final position in [PanelPosition.left, PanelPosition.right]) {
+        layout.setPanelPosition(position);
+        await tester.pump();
+        final panel = rect('panel');
+        final editor = rect('editor');
+        final expected = panel.expandToInclude(editor);
+        final outside = {for (final id in surrounding) id: rect(id)};
+        final canonical = layout.root.toJson();
+
+        expect(layout.togglePanelMaximization(), isTrue);
+        await tester.pump();
+        expect(
+          rect('panel'),
+          rectMoreOrLessEquals(expected, epsilon: 0.000001),
+        );
+        expect(region('editor'), findsNothing);
+        for (final entry in outside.entries) {
+          expect(rect(entry.key), entry.value, reason: entry.key);
+        }
+        expect(layout.root.toJson(), canonical);
+        expect(editorMounts, [1]);
+        expect(panelMounts, [1]);
+
+        expect(layout.togglePanelMaximization(), isTrue);
+        await tester.pump();
+        expect(rect('panel'), rectMoreOrLessEquals(panel, epsilon: 0.000001));
+        expect(rect('editor'), rectMoreOrLessEquals(editor, epsilon: 0.000001));
+        expect(editorMounts, [1]);
+        expect(panelMounts, [1]);
+      }
+    }
+  });
 }

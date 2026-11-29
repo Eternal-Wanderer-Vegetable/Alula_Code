@@ -5919,6 +5919,21 @@
       "evidence": "左右停靠的面板位于编辑区旁，并保持外侧栏位置和已保存的根布局表示。左右换位、侧栏显隐、两种密度、分组和面板分隔条均已复验。Windows/Linux 发布构建每端 27 个状态通过，分隔条 21/21、标题栏组合 106/106、布局 118/118、键位 68/68、专题 458/458，Flutter 2,050 项通过、2 项跳过。产品 f7c26f5 的 CI 46229343869 四项及 Platform Availability 46229340968 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.411-vertical-panel-docking.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-464",
+      "name": "P05.412 LAY-05 纵向面板最大化范围",
+      "description": "最大化左/右停靠面板覆盖中间编辑区，保留两侧与挂载中的编辑器，还原恢复尺寸。",
+      "dependencies": [
+        "feat-077",
+        "feat-078",
+        "feat-462",
+        "feat-463"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

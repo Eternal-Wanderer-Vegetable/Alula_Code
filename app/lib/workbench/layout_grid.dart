@@ -262,10 +262,10 @@ typedef _SidePanelPlacement = ({
   WbLeaf panel,
   bool leading,
   int insertion,
+  ({int first, int last}) editorSpan,
 });
 
 _SidePanelPlacement? _sidePanelPlacement(WorkbenchLayout layout) {
-  if (layout.panelMaximized) return null;
   final position = layout.panelPosition;
   if (position != PanelPosition.left && position != PanelPosition.right) {
     return null;
@@ -294,6 +294,7 @@ _SidePanelPlacement? _sidePanelPlacement(WorkbenchLayout layout) {
     panel: panel,
     leading: leading,
     insertion: leading ? editors.first : editors.last + 1,
+    editorSpan: editors,
   );
 }
 
@@ -348,6 +349,11 @@ class _SidePanelProjection {
 
   int get panelSash =>
       placement.leading ? placement.insertion + 1 : placement.insertion;
+
+  ({int first, int last}) get editorAndPanelSpan => (
+        first: placement.editorSpan.first,
+        last: placement.editorSpan.last + 1,
+      );
 
   _SidePanelExtents measure(double total, bool compact) {
     // Reuse the saved root and main-row sizing. Only the paint order changes.
@@ -412,7 +418,7 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
             widget.builders.containsKey('panel') &&
             _regionKeys.containsKey('panel');
         final maximizedPanelTarget =
-            maximizePanel ? projection?.panelColumn ?? node : null;
+            maximizePanel && sidePanel == null ? projection?.panelColumn ?? node : null;
         return _NodeView(
           node: node,
           layout: widget.layout,
@@ -421,6 +427,7 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
           projection: projection,
           maximizedPanelTarget: maximizedPanelTarget,
           sidePanel: sidePanel,
+          sidePanelMaximized: maximizePanel && sidePanel != null,
           centeredEditorArea: widget.centeredEditorArea,
         );
       },
@@ -447,6 +454,7 @@ class _NodeView extends StatelessWidget {
     this.centeredEditorArea,
     this.maximizedPanelTarget,
     this.sidePanel,
+    this.sidePanelMaximized = false,
   });
 
   final WbNode node;
@@ -458,6 +466,7 @@ class _NodeView extends StatelessWidget {
   final CenteredEditorLayout? centeredEditorArea;
   final WbNode? maximizedPanelTarget;
   final _SidePanelProjection? sidePanel;
+  final bool sidePanelMaximized;
 
   bool get _isEditorArea {
     var hasEditor = false;
@@ -529,10 +538,12 @@ class _NodeView extends StatelessWidget {
 
     final split = leaf as WbSplit;
     final axis = split.axis;
-    final maximized = layout.maximizedEditorRegion;
-    final span = maximized == null || maximized == omitRegion
-        ? null
-        : split.editorGroupSpan;
+    final panelSpan = sidePanelMaximized ? sidePanel?.editorAndPanelSpan : null;
+    final maximized = panelSpan == null ? layout.maximizedEditorRegion : 'panel';
+    final span = panelSpan ??
+        (maximized == null || maximized == omitRegion
+            ? null
+            : split.editorGroupSpan);
     final expandedLeaf = span == null || maximized == null
         ? null
         : split.children
@@ -653,9 +664,9 @@ class _NodeView extends StatelessWidget {
         return grid;
       }
 
-      Widget? expandedEditor;
+      Widget? expandedRegion;
       if (expandedLeaf != null && occupied != null) {
-        // Retain hidden groups and their existing shares of the editor area.
+        // Keep hidden regions mounted and reuse their shares of the center area.
         final before = extents.take(occupied.first).fold(0.0, (a, b) => a + b) +
             gapSlots
                 .where((slot) => slot <= occupied.first)
@@ -664,7 +675,7 @@ class _NodeView extends StatelessWidget {
             gapSlots
                 .where((slot) => slot > occupied.last)
                 .fold(0.0, (sum, slot) => sum + gapAt(slot));
-        expandedEditor = Positioned.fill(
+        expandedRegion = Positioned.fill(
           left: axis == Axis.horizontal ? before : 0,
           right: axis == Axis.horizontal ? after : 0,
           top: axis == Axis.vertical ? before : 0,
@@ -683,7 +694,7 @@ class _NodeView extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           grid,
-          if (expandedEditor != null) expandedEditor,
+          if (expandedRegion != null) expandedRegion,
           ...sashOverlays,
         ],
       );

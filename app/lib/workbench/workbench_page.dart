@@ -27504,11 +27504,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ? PanelPosition.right
         : PanelPosition.left;
     final panelOwnsEdge = _layout.leafOf('panel')?.collapsed == false &&
+        !sidePanelSharesEditorRow(_layout) &&
         ((_layout.panelMaximized &&
                 _layout.canMaximizePanel &&
                 projectPanelAlignment(_layout) == null) ||
-            (_layout.panelPosition == panelOnRailSide &&
-                !sidePanelSharesEditorRow(_layout)));
+            _layout.panelPosition == panelOnRailSide);
     return !_zenMode &&
         !panelOwnsEdge &&
         _layout.activityBarLocation == ActivityBarLocation.side &&
