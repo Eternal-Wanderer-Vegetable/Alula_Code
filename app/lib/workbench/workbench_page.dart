@@ -27096,7 +27096,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           : 8,
       left: 8,
       right: 8,
-      bottom: 36,
+      bottom: _notificationPosition.atTop || _showStatusBar ? 36 : 32,
       child: Align(
         alignment: _notificationPosition.alignment,
         child: Focus(

@@ -165,6 +165,70 @@ void main() {
     }
   });
 
+  testWidgets('P05.432 notification anchors follow the visible status bar',
+      (tester) async {
+    await _mountApp(tester);
+    final status = find.byKey(const ValueKey('status-bar-keyboard-focus'));
+    final viewport = tester.view.physicalSize / tester.view.devicePixelRatio;
+
+    Future<void> execute(String id) async {
+      final commands =
+          tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar)).commands;
+      expect(await commands.execute(id), CommandExecutionStatus.executed);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> checkAnchor(WorkbenchNotificationPosition position,
+        {required bool statusVisible}) async {
+      expect(status, statusVisible ? findsOneWidget : findsNothing);
+      await execute(position.commandId);
+      final item = notifications.notify(
+        severity: WorkbenchNotificationSeverity.error,
+        message: 'Anchor sample ${notifications.items.length}',
+      );
+      await tester.pumpAndSettle();
+      void verify(Finder surface) {
+        final rect = tester.getRect(surface);
+        expect(
+          position == WorkbenchNotificationPosition.bottomLeft
+              ? rect.left
+              : viewport.width - rect.right,
+          closeTo(8, .01),
+        );
+        expect(
+          position.atTop ? rect.top : viewport.height - rect.bottom,
+          closeTo(position.atTop || statusVisible ? 36 : 32, .01),
+          reason: '${position.value} with status bar $statusVisible',
+        );
+      }
+
+      verify(find.byKey(ValueKey('notification-toast-${item.id}')));
+      await execute('notifications.showList');
+      verify(find.byKey(const ValueKey('notification-center')));
+      await execute('notifications.hideList');
+    }
+
+    try {
+      for (final position in WorkbenchNotificationPosition.values) {
+        await checkAnchor(position, statusVisible: true);
+      }
+      await execute(toggleStatusBarVisibilityCommandId);
+      for (final position in WorkbenchNotificationPosition.values) {
+        await checkAnchor(position, statusVisible: false);
+      }
+      await execute(toggleStatusBarVisibilityCommandId);
+      await execute('workbench.action.toggleZenMode');
+      for (final position in WorkbenchNotificationPosition.values) {
+        await checkAnchor(position, statusVisible: false);
+      }
+      await execute('workbench.action.toggleZenMode');
+      await checkAnchor(WorkbenchNotificationPosition.bottomRight,
+          statusVisible: true);
+    } finally {
+      await _unmountApp(tester);
+    }
+  });
+
   testWidgets('toast renders and closing it keeps the center entry and badge',
       (tester) async {
     await _mountApp(tester);
