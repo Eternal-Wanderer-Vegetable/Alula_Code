@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-28 更新）
 
+- P05.413 / feat-465 完成。活动栏焦点命令进入命令面板。可聚焦现有视图并按原位置恢复隐藏栏。主侧栏隐藏时，顶部和底部命令保留编辑器焦点。禅模式可唤出侧边活动栏并在退出时恢复布局。Windows/Linux 发布构建各检查 69 个状态。活动栏 27/27、标题栏组合 106/106、布局 119/119、键位 68/68、专题 460/460，Flutter 2,052 项通过、2 项跳过。产品 39a7f6e 的 CI 46235188980 四项和 Platform Availability 46235184710 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.413-focus-activity-bar.md。
 - P05.412 / feat-464 完成。左、右停靠的面板最大化时覆盖原面板与编辑区，两侧栏、活动栏和状态栏仍可见。还原后恢复原尺寸和编辑器选区、滚动，最大化保持为临时状态。Windows/Linux 发布构建每端 25 个状态通过，分隔条 22/22、标题栏组合 106/106、布局 119/119、键位 68/68、专题 459/459，Flutter 2,051 项通过、2 项跳过。产品 82a53ad 的 CI 46232106753 四项及 Platform Availability 46232103610 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.412-vertical-panel-max.md。
 - P05.411 / feat-463 完成。左右停靠的面板位于编辑区旁，并保持外侧栏位置和已保存的根布局表示。左右换位、侧栏显隐、两种密度、分组和面板分隔条均已复验。Windows/Linux 发布构建每端 27 个状态通过，分隔条 21/21、标题栏组合 106/106、布局 118/118、键位 68/68、专题 458/458，Flutter 2,050 项通过、2 项跳过。产品 f7c26f5 的 CI 46229343869 四项及 Platform Availability 46229340968 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.411-vertical-panel-docking.md。
 - P05.410 / feat-462 完成。最大化居中顶部或底部面板时保留主次侧栏、活动栏和状态栏，面板覆盖编辑区，编辑器状态保持挂载。还原恢复面板尺寸及编辑器选区和滚动位置，最大化保持为临时状态。Windows/Linux 发布构建每端 13 个状态通过，分隔条 20/20、标题栏组合 106/106、布局 117/117、键位 68/68、专题 457/457，Flutter 2,049 项通过、2 项跳过。产品 48b1fde 的 CI 46226742164 四项及 Platform Availability 46226739602 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.410-horizontal-panel-max.md。
@@ -2440,7 +2441,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 纵向面板最大化范围和还原状态已通过两端验收。继续核对工作台焦点命令。
+- 活动栏焦点命令已通过两端验收。固定版主侧栏折叠时同步收起顶部或底部活动栏并回收宽度。两端 Alula 底部活动栏仍占用原宽度，接下来修复这项布局差异。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)
