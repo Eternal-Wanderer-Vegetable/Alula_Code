@@ -82,6 +82,8 @@ P05.400 已登记 LAY-02 / LAY-14 全屏、禅模式和居中布局选项、全�
 
 P05.401 已登记 LAY-02 / LAY-17 快速输入两个位置、实时调整、主窗提供程序、焦点和持久化。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.401-customize-quick-input-position.md)。
 
+P05.402 已登记 LAY-02 / LAY-03 活动栏显隐、三种原位置、配置与禅模式临时状态。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.402-activity-bar-visibility.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。
