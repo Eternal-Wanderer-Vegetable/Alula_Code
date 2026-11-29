@@ -1,0 +1,2755 @@
+{
+  "product": "f05b8adfa7f02f2a4f1f4ea331ad9f7e54384a2e",
+  "tree": "8f69d901f05fcf3818c8f149b464a4f6336185f7",
+  "fixtureSha256": "dc10b56c1251df429150262c8f0bd2bb93d9554826188816ee1f582bade11765",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "sha256": "9c0106a59e8c71a5b3216d719a266e57b194244dab81b7cfc525b4a5967854ca",
+    "scale": 1.25,
+    "states": {
+      "beforeEmpty": {
+        "auxiliaryVisible": true,
+        "auxiliaryBounds": [
+          1148,
+          35,
+          292,
+          868
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          868
+        ],
+        "primaryBounds": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "focusedInAuxiliary": false,
+        "focusedInEditor": true,
+        "focusRole": "textbox",
+        "focusLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "title": "Chat",
+        "hasSearch": false,
+        "auxiliaryText": ""
+      },
+      "emptyBeforeFocus": {
+        "auxiliaryVisible": false,
+        "auxiliaryBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "editorBounds": [
+          352,
+          35,
+          1088,
+          868
+        ],
+        "primaryBounds": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "focusedInAuxiliary": false,
+        "focusedInEditor": true,
+        "focusRole": "textbox",
+        "focusLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "title": "",
+        "hasSearch": false,
+        "auxiliaryText": "Drag a view here to display."
+      },
+      "emptyFocused": {
+        "auxiliaryVisible": true,
+        "auxiliaryBounds": [
+          1148,
+          35,
+          292,
+          868
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          868
+        ],
+        "primaryBounds": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "focusedInAuxiliary": false,
+        "focusedInEditor": true,
+        "focusRole": "textbox",
+        "focusLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "title": "",
+        "hasSearch": false,
+        "auxiliaryText": "Drag a view here to display."
+      },
+      "emptyHidden": {
+        "auxiliaryVisible": false,
+        "auxiliaryBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "editorBounds": [
+          352,
+          35,
+          1088,
+          868
+        ],
+        "primaryBounds": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "focusedInAuxiliary": false,
+        "focusedInEditor": true,
+        "focusRole": "textbox",
+        "focusLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "title": "",
+        "hasSearch": false,
+        "auxiliaryText": "Drag a view here to display."
+      },
+      "searchPrimary": {
+        "auxiliaryVisible": false,
+        "auxiliaryBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "editorBounds": [
+          352,
+          35,
+          1088,
+          868
+        ],
+        "primaryBounds": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "focusedInAuxiliary": false,
+        "focusedInEditor": false,
+        "focusRole": null,
+        "focusLabel": "Search: Type Search Term and press Enter to search",
+        "title": "",
+        "hasSearch": false,
+        "auxiliaryText": "Drag a view here to display."
+      },
+      "searchMoved": {
+        "auxiliaryVisible": true,
+        "auxiliaryBounds": [
+          1148,
+          35,
+          292,
+          868
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          868
+        ],
+        "primaryBounds": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "focusedInAuxiliary": true,
+        "focusedInEditor": false,
+        "focusRole": null,
+        "focusLabel": "Search: Type Search Term and press Enter to search",
+        "title": "Search",
+        "hasSearch": true,
+        "auxiliaryText": "Search"
+      },
+      "shownSearchFocused": {
+        "auxiliaryVisible": true,
+        "auxiliaryBounds": [
+          1148,
+          35,
+          292,
+          868
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          868
+        ],
+        "primaryBounds": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "focusedInAuxiliary": true,
+        "focusedInEditor": false,
+        "focusRole": null,
+        "focusLabel": "Search: Type Search Term and press Enter to search",
+        "title": "Search",
+        "hasSearch": true,
+        "auxiliaryText": "Search"
+      },
+      "searchHidden": {
+        "auxiliaryVisible": false,
+        "auxiliaryBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "editorBounds": [
+          352,
+          35,
+          1088,
+          868
+        ],
+        "primaryBounds": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "focusedInAuxiliary": false,
+        "focusedInEditor": true,
+        "focusRole": "textbox",
+        "focusLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "title": "",
+        "hasSearch": false,
+        "auxiliaryText": "SearchDrag a view here to display."
+      },
+      "searchRestored": {
+        "auxiliaryVisible": true,
+        "auxiliaryBounds": [
+          1148,
+          35,
+          292,
+          868
+        ],
+        "editorBounds": [
+          352,
+          35,
+          792,
+          868
+        ],
+        "primaryBounds": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "focusedInAuxiliary": true,
+        "focusedInEditor": false,
+        "focusRole": null,
+        "focusLabel": "Search: Type Search Term and press Enter to search",
+        "title": "Search",
+        "hasSearch": true,
+        "auxiliaryText": "Search"
+      },
+      "leftSearchFocused": {
+        "auxiliaryVisible": true,
+        "auxiliaryBounds": [
+          4,
+          35,
+          296,
+          868
+        ],
+        "editorBounds": [
+          304,
+          35,
+          792,
+          868
+        ],
+        "primaryBounds": [
+          1100,
+          35,
+          296,
+          868
+        ],
+        "focusedInAuxiliary": true,
+        "focusedInEditor": false,
+        "focusRole": null,
+        "focusLabel": "Search: Type Search Term and press Enter to search",
+        "title": "Search",
+        "hasSearch": true,
+        "auxiliaryText": "Search"
+      },
+      "hiddenBeforeZen": {
+        "auxiliaryVisible": false,
+        "auxiliaryBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "editorBounds": [
+          4,
+          35,
+          1092,
+          868
+        ],
+        "primaryBounds": [
+          1100,
+          35,
+          296,
+          868
+        ],
+        "focusedInAuxiliary": false,
+        "focusedInEditor": true,
+        "focusRole": "textbox",
+        "focusLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "title": "",
+        "hasSearch": false,
+        "auxiliaryText": "SearchDrag a view here to display."
+      },
+      "zenBefore": {
+        "auxiliaryVisible": false,
+        "auxiliaryBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "editorBounds": [
+          4,
+          35,
+          2040,
+          1113
+        ],
+        "primaryBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "focusedInAuxiliary": false,
+        "focusedInEditor": true,
+        "focusRole": "textbox",
+        "focusLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "title": "",
+        "hasSearch": false,
+        "auxiliaryText": "SearchDrag a view here to display."
+      },
+      "zenSearchFocused": {
+        "auxiliaryVisible": true,
+        "auxiliaryBounds": [
+          4,
+          35,
+          296,
+          1113
+        ],
+        "editorBounds": [
+          304,
+          35,
+          1740,
+          1113
+        ],
+        "primaryBounds": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "focusedInAuxiliary": true,
+        "focusedInEditor": false,
+        "focusRole": null,
+        "focusLabel": "Search: Type Search Term and press Enter to search",
+        "title": "Search",
+        "hasSearch": true,
+        "auxiliaryText": "Search"
+      },
+      "afterZen": {
+        "auxiliaryVisible": true,
+        "auxiliaryBounds": [
+          4,
+          35,
+          296,
+          868
+        ],
+        "editorBounds": [
+          304,
+          35,
+          792,
+          868
+        ],
+        "primaryBounds": [
+          1100,
+          35,
+          296,
+          868
+        ],
+        "focusedInAuxiliary": true,
+        "focusedInEditor": false,
+        "focusRole": null,
+        "focusLabel": "Search: Type Search Term and press Enter to search",
+        "title": "Search",
+        "hasSearch": true,
+        "auxiliaryText": "Search"
+      }
+    }
+  },
+  "cases": {
+    "windows": {
+      "empty": {
+        "platform": "windows",
+        "sourceTree": "8f69d901f05fcf3818c8f149b464a4f6336185f7",
+        "build": {
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "aotSha256": "d1bc18ab6f81f9a0b44ebe8ced1eaf20248251fa6e3a4fe7187d1d4d18d205ed",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "fixtureSha256": "dc10b56c1251df429150262c8f0bd2bb93d9554826188816ee1f582bade11765",
+          "abi": 51,
+          "tree": "8f69d901f05fcf3818c8f149b464a4f6336185f7"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1 and Return and close; fixture filters palette",
+        "profile": "E:\\temp\\alula-p05-417-focus-secondary-sidebar\\windows-focus-secondary-1795943133966276300",
+        "hasSearch": false,
+        "cases": {
+          "start": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryHidden": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeRestore": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryRestored": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeVisibleFocus": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "visibleFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "visibleFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          }
+        },
+        "caseCount": 10,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "search": {
+        "platform": "windows",
+        "sourceTree": "8f69d901f05fcf3818c8f149b464a4f6336185f7",
+        "build": {
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "aotSha256": "d1bc18ab6f81f9a0b44ebe8ced1eaf20248251fa6e3a4fe7187d1d4d18d205ed",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "fixtureSha256": "dc10b56c1251df429150262c8f0bd2bb93d9554826188816ee1f582bade11765",
+          "abi": 51,
+          "tree": "8f69d901f05fcf3818c8f149b464a4f6336185f7"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1 and Return and close; fixture filters palette",
+        "profile": "E:\\temp\\alula-p05-417-focus-secondary-sidebar\\windows-focus-secondary-1795943143855282400",
+        "hasSearch": true,
+        "cases": {
+          "start": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryHidden": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeRestore": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryRestored": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "editorBeforeVisibleFocus": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "visibleFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "visibleFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              269.9047619047619,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "primaryMovedRight": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              1156.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              244.06349206349205,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": "right",
+            "primary": [
+              938.0952380952381,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "editorBeforeLeftFocus": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              1156.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              244.06349206349205,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": [
+              938.0952380952381,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "leftFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              1156.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              244.06349206349205,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": [
+              938.0952380952381,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "leftFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              1156.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              244.06349206349205,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": "right",
+            "primary": [
+              938.0952380952381,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryHiddenBeforeZen": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              1156.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": [
+              880.48,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "zenBefore": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": null,
+            "editor": [
+              393.0,
+              35.0,
+              1262.0,
+              1113.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": false,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": null,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": true,
+            "editorFocused": true
+          },
+          "editorBeforeZenFocus": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": null,
+            "editor": [
+              393.0,
+              35.0,
+              1262.0,
+              1113.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": false,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": null,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": true,
+            "editorFocused": true
+          },
+          "zenFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": null,
+            "editor": [
+              393.0,
+              35.0,
+              1262.0,
+              1113.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": false,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": null,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": true,
+            "editorFocused": false
+          },
+          "zenFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              518.9803921568628,
+              1113.0
+            ],
+            "activity": null,
+            "editor": [
+              815.9803921568628,
+              35.0,
+              939.0196078431375,
+              1113.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": false,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": "right",
+            "primary": null,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": true,
+            "editorFocused": false
+          },
+          "afterZen": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "activity": [
+              1156.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              244.06349206349205,
+              35.0,
+              690.0317460317459,
+              733.8
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": "right",
+            "primary": [
+              938.0952380952381,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          }
+        },
+        "caseCount": 20,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      }
+    },
+    "linux": {
+      "empty": {
+        "platform": "linux",
+        "sourceTree": "8f69d901f05fcf3818c8f149b464a4f6336185f7",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-o0190mtm",
+        "transport": "X11 F1 and Return and close; fixture filters palette",
+        "fixtureSha256": "dc10b56c1251df429150262c8f0bd2bb93d9554826188816ee1f582bade11765",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "48adfea1cd2103c8643be6543deb6ad97fb20e78a06cf46753d350ceed0338c3",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "hasSearch": false,
+        "cases": {
+          "start": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryHidden": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeRestore": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryRestored": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeVisibleFocus": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "visibleFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "visibleFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          }
+        },
+        "caseCount": 10,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      },
+      "search": {
+        "platform": "linux",
+        "sourceTree": "8f69d901f05fcf3818c8f149b464a4f6336185f7",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-r90vxoic",
+        "transport": "X11 F1 and Return and close; fixture filters palette",
+        "fixtureSha256": "dc10b56c1251df429150262c8f0bd2bb93d9554826188816ee1f582bade11765",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "48adfea1cd2103c8643be6543deb6ad97fb20e78a06cf46753d350ceed0338c3",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "hasSearch": true,
+        "cases": {
+          "start": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryHidden": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeRestore": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "secondaryRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryRestored": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "editorBeforeVisibleFocus": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "visibleFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "visibleFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              272.3809523809524,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": null,
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "primaryMovedRight": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              1169.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              246.74603174603175,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": "right",
+            "primary": [
+              948.6190476190477,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "editorBeforeLeftFocus": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              1169.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              246.74603174603175,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": [
+              948.6190476190477,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "leftFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              1169.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              246.74603174603175,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": [
+              948.6190476190477,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "leftFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              1169.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              246.74603174603175,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": "right",
+            "primary": [
+              948.6190476190477,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "secondaryHiddenBeforeZen": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": [
+              1169.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": [
+              890.36,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "zenBefore": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": null,
+            "editor": [
+              369.0,
+              35.0,
+              1182.0,
+              921.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": false,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": null,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": true,
+            "editorFocused": true
+          },
+          "editorBeforeZenFocus": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": null,
+            "editor": [
+              369.0,
+              35.0,
+              1182.0,
+              921.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": false,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": null,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": true,
+            "editorFocused": true
+          },
+          "zenFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "secondary": null,
+            "activity": null,
+            "editor": [
+              369.0,
+              35.0,
+              1182.0,
+              921.0
+            ],
+            "secondaryView": null,
+            "secondaryFocused": false,
+            "treeMounted": false,
+            "treeFocused": false,
+            "searchFocused": false,
+            "side": "right",
+            "primary": null,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": true,
+            "editorFocused": false
+          },
+          "zenFocused": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              486.3529411764706,
+              921.0
+            ],
+            "activity": null,
+            "editor": [
+              765.3529411764706,
+              35.0,
+              879.6470588235292,
+              921.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": false,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": "right",
+            "primary": null,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": true,
+            "editorFocused": false
+          },
+          "afterZen": {
+            "registered": true,
+            "available": true,
+            "secondary": [
+              4.0,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "activity": [
+              1169.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              246.74603174603175,
+              35.0,
+              697.8730158730159,
+              741.0
+            ],
+            "secondaryView": "search",
+            "secondaryFocused": true,
+            "treeMounted": true,
+            "treeFocused": false,
+            "searchFocused": true,
+            "side": "right",
+            "primary": [
+              948.6190476190477,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          }
+        },
+        "caseCount": 20,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      }
+    }
+  },
+  "overlay": {
+    "sourceTree": "8f69d901f05fcf3818c8f149b464a4f6336185f7",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  }
+}

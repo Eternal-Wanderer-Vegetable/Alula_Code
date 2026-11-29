@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-28 更新）
 
+- P05.417 / feat-469 完成。命令面板可以显示次侧栏并聚焦当前视图。空态保留编辑器焦点。搜索复验覆盖隐藏和恢复、左右位置及退出禅模式。Windows 30、Linux 30 个发布构建状态通过。键位 71/71、活动栏 30/30、标题栏组合 106/106、布局 122/122、专题 466/466，Flutter 2,058 项通过、2 项跳过。产品 f05b8ad 的 CI 46246612884 四项和 Platform Availability 46246609609 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.417-focus-secondary-sidebar.md。
 - P05.416 / feat-468 完成。命令面板可打开并聚焦当前面板。Problems 进入已挂载的结果区，保留树或表格模式。现有搜索输入或面板标签接收相应焦点，禅模式显式显示后保留可见。Windows 42、Linux 42 个发布构建状态通过。键位 71/71、活动栏 30/30、标题栏组合 106/106、布局 121/121、专题 465/465，Flutter 2,057 项通过、2 项跳过。产品 c816664 的 CI 46243885078 四项和 Platform Availability 46243882076 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.416-focus-panel.md。
 - P05.415 / feat-467 完成。主侧栏焦点命令支持命令面板和平台默认的主修饰键加数字 0。恢复主侧栏时聚焦当前文件树、搜索框或空侧栏，禅模式显式显示后保留可见。Windows 44、Linux 44 个发布构建状态通过。键位 71/71、活动栏 30/30、标题栏组合 106/106、布局 120/120、专题 464/464，Flutter 2,056 项通过、2 项跳过。产品 2fd1df8 的 CI 46241013217 四项和 Platform Availability 46241009971 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.415-focus-primary-sidebar.md。
 - P05.414 / feat-466 完成。顶部和底部活动栏随主侧栏折叠并将原列空间释放给编辑器。恢复保留栏位、当前视图及原几何，侧边活动栏能独立显示。Windows/Linux 发布构建各检查 44 个状态。分隔条 23/23、标题栏组合 106/106、布局 120/120、键位 68/68、专题 461/461，Flutter 2,053 项通过、2 项跳过。产品 d689122 的 CI 46238087191 四项和 Platform Availability 46238080790 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.414-horizontal-activity-visibility.md。
@@ -2444,7 +2445,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 当前面板焦点命令已通过两端验收。接下来核对次侧栏焦点。
+- 次侧栏空态和搜索焦点已通过两端验收。接下来核对工作台区域循环焦点。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)
