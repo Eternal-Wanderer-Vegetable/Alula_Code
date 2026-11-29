@@ -236,7 +236,7 @@ void main() {
       find.byKey(
         const ValueKey('wb-div-panel-alignment-editor-row-panel'),
       ),
-      const Offset(0, 40),
+      const Offset(0, -40),
     );
     await tester.pump();
     expect(
@@ -246,7 +246,7 @@ void main() {
     final panelDivider = find.byKey(
       const ValueKey('wb-div-panel-alignment-editor-row-panel'),
     );
-    await tester.drag(panelDivider, const Offset(0, -2000));
+    await tester.drag(panelDivider, const Offset(0, 2000));
     await tester.pump();
     expect(_rect(tester, 'panel').height, closeTo(panelMinimumHeight, 1.5),
         reason: 'center-alignment projection must keep the Panel height floor');

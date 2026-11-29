@@ -5841,6 +5841,21 @@
       "evidence": "选择器标题可一次恢复活动栏、侧栏、面板对齐、状态栏、菜单栏、快速输入和密度。纵向面板移到底部并显示，Top 运行时位置及隐藏状态保留。Windows/Linux 发布构建每端 19 个状态通过，栏目组件 26/26、标题栏组合 104/104、布局 116/116、键位 68/68、专题 454/454，Flutter 2,046 项通过、2 项跳过。产品 220f62b 的 CI 46214962933 四项及 Platform Availability 46214960230 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.406-restore-layout-defaults.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-459",
+      "name": "P05.407 LAY-06 / LAY-14 紧凑分隔缝和拖曳方向",
+      "description": "紧凑密度消除工作台区域布局间距，保留分隔条命中与重置，修正纵向拖曳方向。",
+      "dependencies": [
+        "feat-079",
+        "feat-451",
+        "feat-457",
+        "feat-458"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

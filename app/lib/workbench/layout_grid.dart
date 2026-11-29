@@ -407,6 +407,8 @@ class _NodeView extends StatelessWidget {
             .nonNulls
             .firstOrNull;
     final occupied = expandedLeaf == null ? null : span;
+    final compact = layout.layoutDensity == WorkbenchLayoutDensity.compact;
+    final editorGroups = compact ? span ?? split.editorGroupSpan : null;
 
     // 先确定哪些位置有可拖拽分割条，分割条占位要从弹性池里扣除
     final dividerSlots = <int>[];
@@ -417,48 +419,79 @@ class _NodeView extends StatelessWidget {
       }
     }
 
+    final gapSlots = compact
+        ? <int>[
+            if (editorGroups != null)
+              for (final slot in dividerSlots)
+                if (slot > editorGroups.first && slot <= editorGroups.last) slot,
+          ]
+        : dividerSlots;
+
     return LayoutBuilder(builder: (context, constraints) {
       final total = axis == Axis.horizontal
           ? constraints.maxWidth
           : constraints.maxHeight;
       final nonNegativeTotal = math.max(0.0, total).toDouble();
-      final dividerThickness = dividerSlots.isEmpty
+      final gapThickness = gapSlots.isEmpty
           ? 0.0
-          : math
-              .min(kDividerThickness, nonNegativeTotal / dividerSlots.length)
-              .toDouble();
-      final inner = math
-          .max(
-            0.0,
-            nonNegativeTotal - dividerSlots.length * dividerThickness,
-          )
-          .toDouble();
+          : math.min(kDividerThickness, nonNegativeTotal / gapSlots.length);
+      final inner = math.max(
+        0.0,
+        nonNegativeTotal - gapSlots.length * gapThickness,
+      );
       final extents = split.extentsFor(inner);
+      final hitThickness = math.min(kDividerThickness, nonNegativeTotal);
 
       final items = <Widget>[];
+      final sashOverlays = <Widget>[];
+      var offset = 0.0;
       for (var i = 0; i < split.children.length; i++) {
         if (dividerSlots.contains(i)) {
+          final hasGap = gapSlots.contains(i);
           if (occupied != null && i > occupied.first && i <= occupied.last) {
-            items.add(SizedBox(
-              width: axis == Axis.horizontal ? dividerThickness : null,
-              height: axis == Axis.vertical ? dividerThickness : null,
-            ));
+            if (hasGap) {
+              items.add(SizedBox(
+                width: axis == Axis.horizontal ? gapThickness : null,
+                height: axis == Axis.vertical ? gapThickness : null,
+              ));
+            }
           } else {
-            items.add(_Divider(
-            key: ValueKey(
-                'wb-div-${_nodeKey(split.children[i - 1])}-${_nodeKey(split.children[i])}'),
-            axis: axis,
-            index: i - 1,
-            split: split,
-            thickness: dividerThickness,
-            innerExtent: inner,
-            layout: layout,
+            final divider = _Divider(
+              key: ValueKey(
+                'wb-div-${_nodeKey(split.children[i - 1])}-${_nodeKey(split.children[i])}',
+              ),
+              axis: axis,
+              index: i - 1,
+              split: split,
+              thickness: hasGap ? gapThickness : hitThickness,
+              innerExtent: inner,
+              layout: layout,
               projection: projection,
-            ));
+            );
+            if (hasGap) {
+              items.add(divider);
+            } else if (hitThickness > 0) {
+              final leading = (offset - hitThickness / 2)
+                  .clamp(0.0, nonNegativeTotal - hitThickness)
+                  .toDouble();
+              final horizontal = axis == Axis.horizontal;
+              sashOverlays.add(PositionedDirectional(
+                key: ValueKey((axis, divider.key)),
+                start: horizontal ? leading : 0,
+                end: horizontal ? null : 0,
+                width: horizontal ? hitThickness : null,
+                top: horizontal ? 0 : leading,
+                bottom: horizontal ? 0 : null,
+                height: horizontal ? null : hitThickness,
+                child: divider,
+              ));
+            }
           }
+          if (hasGap) offset += gapThickness;
         }
         final child = split.children[i];
         final ext = extents[i];
+        offset += ext;
         final hidden =
             occupied != null && i >= occupied.first && i <= occupied.last;
         final view = _NodeView(
@@ -490,34 +523,39 @@ class _NodeView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: items,
       );
-      if (expandedLeaf == null || occupied == null) return grid;
+      if (sashOverlays.isEmpty && (expandedLeaf == null || occupied == null)) {
+        return grid;
+      }
 
-      // Retain each hidden group's mounted view and its saved geometry. The
-      // shared editor area includes the dividers between those groups.
-      final before = extents.take(occupied.first).fold(0.0, (a, b) => a + b) +
-          dividerSlots.where((slot) => slot <= occupied.first).length *
-              dividerThickness;
-      final after = extents.skip(occupied.last + 1).fold(0.0, (a, b) => a + b) +
-          dividerSlots.where((slot) => slot > occupied.last).length *
-              dividerThickness;
+      Widget? expandedEditor;
+      if (expandedLeaf != null && occupied != null) {
+        // Retain hidden groups and their existing shares of the editor area.
+        final before = extents.take(occupied.first).fold(0.0, (a, b) => a + b) +
+            gapSlots.where((slot) => slot <= occupied.first).length *
+                gapThickness;
+        final after = extents.skip(occupied.last + 1).fold(0.0, (a, b) => a + b) +
+            gapSlots.where((slot) => slot > occupied.last).length * gapThickness;
+        expandedEditor = Positioned.fill(
+          left: axis == Axis.horizontal ? before : 0,
+          right: axis == Axis.horizontal ? after : 0,
+          top: axis == Axis.vertical ? before : 0,
+          bottom: axis == Axis.vertical ? after : 0,
+          child: _NodeView(
+            node: expandedLeaf,
+            layout: layout,
+            builders: builders,
+            regionKeys: regionKeys,
+            projection: projection,
+            centeredEditorArea: nestedCentering,
+          ),
+        );
+      }
       return Stack(
         fit: StackFit.expand,
         children: [
           grid,
-          Positioned.fill(
-            left: axis == Axis.horizontal ? before : 0,
-            right: axis == Axis.horizontal ? after : 0,
-            top: axis == Axis.vertical ? before : 0,
-            bottom: axis == Axis.vertical ? after : 0,
-            child: _NodeView(
-              node: expandedLeaf,
-              layout: layout,
-              builders: builders,
-              regionKeys: regionKeys,
-              projection: projection,
-              centeredEditorArea: nestedCentering,
-            ),
-          ),
+          if (expandedEditor != null) expandedEditor,
+          ...sashOverlays,
         ],
       );
     });
@@ -672,8 +710,7 @@ class _DividerState extends State<_Divider> {
                 ? (d) => _drag(d.primaryDelta ?? 0)
                 : null,
             onVerticalDragUpdate: widget.axis == Axis.vertical
-                // 垂直下拖（+dy）→ 下格 b 增大 → 模型侧 a += delta 取负号
-                ? (d) => _drag(-(d.primaryDelta ?? 0))
+                ? (d) => _drag(d.primaryDelta ?? 0)
                 : null,
             child: Center(child: line),
           ),

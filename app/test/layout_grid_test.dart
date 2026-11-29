@@ -67,6 +67,97 @@ void main() {
     expect(_width(tester, 'editor'), closeTo(748 - 748 * 0.24, 1.5));
   });
 
+  testWidgets('P05.407 紧凑分隔缝收拢并保留分隔条命中和方向', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final layout = WorkbenchLayout();
+    addTearDown(layout.dispose);
+    final main = layout.root.parentSplitOf('editor')!;
+    final editorIndex = main.children.indexWhere(
+      (node) => node.leafOf('editor') != null,
+    );
+    main.children.insert(
+      editorIndex + 1,
+      WbLeaf(region: 'editor-2', weight: 0.5, minExtent: 150),
+    );
+    layout.setRegionCollapsed('secondarySidebar', false);
+    layout.setRegionCollapsed('panel', false);
+
+    Finder region(String name) => find.byKey(ValueKey('wb-region-$name'));
+    Rect rect(String name) => tester.getRect(region(name));
+
+    void expectGaps(double gap) {
+      final sidebar = rect('sidebar');
+      final editor = rect('editor');
+      final peer = rect('editor-2');
+      final auxiliary = rect('secondarySidebar');
+      final panel = rect('panel');
+      expect(editor.left - sidebar.right, closeTo(gap, .01));
+      expect(auxiliary.left - peer.right, closeTo(gap, .01));
+      expect(panel.top - editor.bottom, closeTo(gap, .01));
+      expect(peer.left - editor.right, closeTo(kDividerThickness, .01));
+    }
+
+    await tester.pumpWidget(_host(layout));
+    await tester.pump();
+    expectGaps(kDividerThickness);
+    layout.setLayoutDensity(WorkbenchLayoutDensity.compact);
+    await tester.pump();
+    expectGaps(0);
+
+    final sidebar = rect('sidebar');
+    final editor = rect('editor');
+    await tester.dragFrom(
+      Offset(sidebar.right + 1, editor.top + 80),
+      const Offset(52, 0),
+    );
+    await tester.pump();
+    expect(rect('sidebar').width, greaterThan(sidebar.width + 24));
+    expectGaps(0);
+
+    final panel = rect('panel');
+    await tester.dragFrom(
+      Offset(panel.center.dx, panel.top + 1),
+      const Offset(0, -52),
+    );
+    await tester.pump();
+    expect(rect('panel').height, greaterThan(panel.height + 24));
+    expectGaps(0);
+
+    final sidebarSash = find.byKey(
+      const ValueKey('wb-div-sidebar-panel-alignment-column'),
+    );
+    expect(tester.getSize(sidebarSash).width, kDividerThickness);
+    await _doubleTap(tester, sidebarSash);
+    expect(
+      rect('sidebar').width,
+      closeTo(rect('editor-2').right - rect('editor').left, 1),
+    );
+    expectGaps(0);
+
+    expect(layout.toggleEditorGroupMaximization('editor'), true);
+    await tester.pump();
+    expect(region('editor-2'), findsNothing);
+    expect(rect('editor').left - rect('sidebar').right, closeTo(0, .01));
+    expect(rect('panel').top - rect('editor').bottom, closeTo(0, .01));
+    layout.restoreEditorGroups();
+    await tester.pump();
+    expectGaps(0);
+
+    layout.setLayoutDensity(WorkbenchLayoutDensity.standard);
+    await tester.pump();
+    expectGaps(kDividerThickness);
+    final restoredPanel = rect('panel');
+    await tester.dragFrom(
+      Offset(restoredPanel.center.dx, restoredPanel.top - 2),
+      const Offset(0, -40),
+    );
+    await tester.pump();
+    expect(rect('panel').height, greaterThan(restoredPanel.height + 18));
+    expectGaps(kDividerThickness);
+  });
+
   testWidgets('拖拽分割条：侧栏变宽、编辑器等量变窄', (tester) async {
     final layout = WorkbenchLayout();
     await tester.pumpWidget(_host(layout));
@@ -168,15 +259,15 @@ void main() {
     expect(_height(tester, 'activity'), 900,
         reason: 'Center alignment keeps Activity Bar full height');
 
-    // 拖面板分割条：向下 60px → 面板变高
+    // 从编辑区向上拖分隔条，底部面板增高。
     final divFinder = find.byKey(
       const ValueKey('wb-div-panel-alignment-editor-row-panel'),
     );
-    await tester.drag(divFinder, const Offset(0, 60));
+    await tester.drag(divFinder, const Offset(0, -60));
     await tester.pump();
     expect(_height(tester, 'panel'), closeTo((900 - 4) * 0.3 + 60, 2.0));
 
-    await tester.drag(divFinder, const Offset(0, -2000));
+    await tester.drag(divFinder, const Offset(0, 2000));
     await tester.pump();
     expect(_height(tester, 'panel'), closeTo(panelMinimumHeight, 1.5),
         reason: 'Top/Bottom sash drag must respect the Panel minimum height');
