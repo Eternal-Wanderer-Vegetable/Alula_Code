@@ -832,6 +832,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   int _zenModeGeneration = 0;
   static const _zenRegions = ['activity', 'sidebar', 'secondarySidebar', 'panel'];
   Map<String, bool> _zenPreviousCollapsed = const {};
+  final Set<String> _zenFocusReveals = {};
   // LAY-13a：当前模态编辑器的脱离视图（不在任何组内）。
   final _detachedModalDocuments = <String, OpenDoc>{};
 
@@ -1536,6 +1537,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _focusPrimarySidebar(),
       shortcut: _keybindings.shortcutFor(focusPrimarySidebarCommandId),
     );
+    reg(
+      'workbench.action.closeSidebar',
+      '查看',
+      '关闭主侧栏',
+      () async => _hideLayoutRegion('sidebar'),
+      when: 'sideBarVisible',
+    );
     _registerToggleSideBarPositionCommand();
     reg(
       movePrimarySideBarLeftCommandId,
@@ -1556,6 +1564,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _focusSecondarySidebar(),
     );
     reg(
+      'workbench.action.closeAuxiliaryBar',
+      '查看',
+      '隐藏次侧栏',
+      () async => _hideLayoutRegion(secondarySidebarRegion),
+      when: 'auxiliaryBarVisible',
+    );
+    reg(
       'workbench.action.toggleAuxiliaryBar',
       '查看',
       '切换次侧栏',
@@ -1569,6 +1584,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '查看',
       '将焦点移到面板',
       () async => _focusPanel(),
+    );
+    reg(
+      'workbench.action.closePanel',
+      '查看',
+      '隐藏面板',
+      () async => _hideLayoutRegion('panel'),
+      when: 'panelVisible',
     );
     reg(togglePanelCommandId, '查看', '切换面板', () async => _togglePanel(),
         shortcut: _keybindings.shortcutFor(togglePanelCommandId));
@@ -4598,6 +4620,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _syncPanelMaximizationCommandContext() {
     _commands.context.setValues({
       'panelMaximizationSupported': _layout.canMaximizePanel,
+      'panelVisible': _layout.leafOf('panel')?.collapsed == false,
       'sideBarVisible': _layout.leafOf('sidebar')?.collapsed == false,
       'auxiliaryBarVisible':
           _layout.leafOf(secondarySidebarRegion)?.collapsed == false,
@@ -6776,6 +6799,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (_zenMode) 'zenLayoutCentered': _zenLayoutCentered,
         if (_zenMode) 'zenOwnsCentering': _zenOwnsCentering,
         if (_zenMode) 'zenPreviousCollapsed': _zenPreviousCollapsed,
+        if (_zenMode && _zenFocusReveals.isNotEmpty)
+          'zenFocusReveals': _zenFocusReveals.toList(),
         'welcomeVisible': _welcomeVisible,
         'lockedScrolling': _lockedScrolling,
         if (_splitInGroupVertical) 'splitInGroupVertical': true,
@@ -6940,6 +6965,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _zenPreviousCollapsed = _zenMode
         ? _decodeZenPreviousCollapsed(data['zenPreviousCollapsed'])
         : const {};
+    final focusReveals = data['zenFocusReveals'];
+    if (_zenMode && focusReveals is List) {
+      for (final region in ['sidebar', secondarySidebarRegion, 'panel']) {
+        if (_zenPreviousCollapsed[region] == true &&
+            focusReveals.contains(region)) {
+          _zenFocusReveals.add(region);
+        }
+      }
+    }
     _commands.context.setValue('inZenMode', _zenMode);
     _welcomeVisible = data['welcomeVisible'] == true;
     _lockedScrolling = data['lockedScrolling'] == true;
@@ -16651,9 +16685,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       } else {
         for (final entry in _zenPreviousCollapsed.entries) {
-          _layout.setRegionCollapsed(entry.key, entry.value);
+          _layout.setRegionCollapsed(
+            entry.key,
+            entry.value && !_zenFocusReveals.contains(entry.key),
+          );
         }
         _zenPreviousCollapsed = const {};
+        _zenFocusReveals.clear();
         _zenOwnsCentering = null;
       }
     });
@@ -25805,12 +25843,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return null;
   }
 
-  void _focusPrimarySidebar() {
-    _layout.showRegion('sidebar');
-    if (_zenMode && _zenPreviousCollapsed['sidebar'] == true) {
-      _zenPreviousCollapsed = {..._zenPreviousCollapsed, 'sidebar': false};
+  void _showLayoutRegionForFocus(String region) {
+    _layout.showRegion(region);
+    // An explicit reveal can survive Zen exit. Keep the saved layout so an
+    // explicit hide can cancel that reveal before leaving Zen.
+    if (_zenMode &&
+        _zenPreviousCollapsed[region] == true &&
+        _zenFocusReveals.add(region)) {
       _scheduleStateSave();
     }
+  }
+
+  void _hideLayoutRegion(String region) {
+    if (_layout.leafOf(region)?.collapsed != false) return;
+    _zenFocusReveals.remove(region);
+    _layout.setRegionCollapsed(region, true);
+    _focusWorkbenchEditor();
+  }
+
+  void _focusPrimarySidebar() {
+    _showLayoutRegionForFocus('sidebar');
 
     final binding = WidgetsBinding.instance;
     binding.addPostFrameCallback((_) {
@@ -25826,14 +25878,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _focusSecondarySidebar() {
-    _layout.showRegion(secondarySidebarRegion);
-    if (_zenMode && _zenPreviousCollapsed[secondarySidebarRegion] == true) {
-      _zenPreviousCollapsed = {
-        ..._zenPreviousCollapsed,
-        secondarySidebarRegion: false,
-      };
-      _scheduleStateSave();
-    }
+    _showLayoutRegionForFocus(secondarySidebarRegion);
 
     final binding = WidgetsBinding.instance;
     binding.addPostFrameCallback((_) {
@@ -33539,11 +33584,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _focusPanel() {
-    _layout.showRegion('panel');
-    if (_zenMode && _zenPreviousCollapsed['panel'] == true) {
-      _zenPreviousCollapsed = {..._zenPreviousCollapsed, 'panel': false};
-      _scheduleStateSave();
-    }
+    _showLayoutRegionForFocus('panel');
 
     final binding = WidgetsBinding.instance;
     binding.addPostFrameCallback((_) {
