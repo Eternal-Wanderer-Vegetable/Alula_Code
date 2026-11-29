@@ -170,6 +170,7 @@ typedef _AuxiliaryScrollView = ({
 
 class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     with WindowListener {
+  static const _focusStatusBarCommand = 'workbench.action.focusStatusBar';
   static const _toggleCompactCommand =
       'workbench.action.toggleCompactAuxiliaryWindow';
   static const _enableCompactCommand =
@@ -270,6 +271,35 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         title: '切换锁定滚动',
         category: '查看',
         run: () => _requestLockedScrolling(toggle: true),
+      ))
+      ..register(Command(
+        id: _focusStatusBarCommand,
+        title: '将焦点移到状态栏',
+        category: '查看',
+        run: () async {
+          if (!_closing && _pendingTransfer == null && !_returningTab &&
+              _hasVisibleStatusBar) {
+            _statusBarFocus.requestFocus();
+          }
+        },
+      ))
+      ..register(Command(
+        id: focusNextPartCommandId,
+        title: '将焦点移到下一区域',
+        category: '查看',
+        shortcut: 'F6',
+        run: () async => _cycleAuxiliaryFocus(),
+        runWithArguments: (origin) async =>
+            _cycleAuxiliaryFocus(fromEditor: origin is bool ? origin : null),
+      ))
+      ..register(Command(
+        id: focusPreviousPartCommandId,
+        title: '将焦点移到上一区域',
+        category: '查看',
+        shortcut: 'Shift+F6',
+        run: () async => _cycleAuxiliaryFocus(),
+        runWithArguments: (origin) async =>
+            _cycleAuxiliaryFocus(fromEditor: origin is bool ? origin : null),
       ));
     windowManager.addListener(this);
     unawaited(_preventNativeClose());
@@ -1130,15 +1160,27 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     if (restoreEditor) _editorFocus.requestFocus();
   }
 
-  void _cycleAuxiliaryFocus() {
+  bool get _hasVisibleStatusBar =>
+      !_compactMode && _statusBarFocus.context != null;
+
+  void _cycleAuxiliaryFocus({bool? fromEditor}) {
     if (_closing || _pendingTransfer != null || _returningTab) return;
-    if (_editorFocus.hasFocus &&
-        !_compactMode &&
-        _statusBarFocus.context != null) {
+    if ((fromEditor ?? _editorFocus.hasFocus) && _hasVisibleStatusBar) {
       _statusBarFocus.requestFocus();
     } else if (_editorFocus.context != null) {
       _editorFocus.requestFocus();
     }
+  }
+
+  VoidCallback? _paletteFocusTransfer(KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    if (event.logicalKey != LogicalKeyboardKey.f6 ||
+        keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed) {
+      return null;
+    }
+    return () => _cycleAuxiliaryFocus(fromEditor: false);
   }
 
   void _runCompactLayoutAction() {
@@ -1154,22 +1196,39 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     if (context == null || Navigator.maybeOf(context)?.canPop() != false) {
       return;
     }
-    final compact = _compactCommands.byId(_toggleCompactCommand)!;
-    final scrolling = _compactCommands.byId(_toggleLockedScrollingCommand)!;
-    var accepted = false;
+    final fromEditor = _editorFocus.hasFocus;
+    final ids = [
+      _toggleCompactCommand,
+      if (_latestLockedScrollingRevision >= 0) _toggleLockedScrollingCommand,
+      _focusStatusBarCommand,
+      focusNextPartCommandId,
+      focusPreviousPartCommandId,
+    ];
+    String? accepted;
     await QuickInput.show(
       context,
       hint: '输入命令名（> 前缀可省）',
       queryPrefix: '>',
+      dismissForKeyEvent: _paletteFocusTransfer,
       items: [
-        QuickItem(label: compact.label, commandId: compact.id),
-        if (_latestLockedScrollingRevision >= 0)
-          QuickItem(label: scrolling.label, commandId: scrolling.id),
+        for (final id in ids)
+          QuickItem(
+            label: _compactCommands.byId(id)!.label,
+            description: _compactCommands.byId(id)!.shortcut,
+            commandId: id,
+            arguments: id == focusNextPartCommandId ||
+                    id == focusPreviousPartCommandId
+                ? fromEditor
+                : null,
+          ),
       ],
       commands: _compactCommands,
-      onCommandExecuted: (_) => accepted = true,
+      onCommandExecuted: (id) => accepted = id,
     );
-    if (mounted && accepted && previousFocus?.context != null) {
+    final preserve = accepted == _toggleCompactCommand ||
+        accepted == _toggleLockedScrollingCommand ||
+        (accepted == _focusStatusBarCommand && !_hasVisibleStatusBar);
+    if (mounted && preserve && previousFocus?.context != null) {
       previousFocus!.requestFocus();
     }
   }

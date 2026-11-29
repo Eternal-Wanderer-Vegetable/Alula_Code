@@ -6066,6 +6066,20 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "常规辅助窗显示实际光标行列并保留滚动锁定状态项。F6 与 Shift+F6 在编辑器和状态栏间切换。紧凑模式隐藏状态栏并保留本窗编辑器焦点。Windows 17、Linux 17 个发布构建状态通过。辅助窗专题 38/38、键位 76/76、布局 126/126、专题 470/470，Flutter 2,062 项通过、2 项跳过。产品 be69d64 的 CI 46259735515 四项和 Platform Availability 46259732050 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.421-auxiliary-focus-cycle.md"
+    },
+    {
+      "id": "feat-474",
+      "name": "P05.422 LAY-12 / LAY-20 / CMD-01 辅助窗命令面板焦点",
+      "description": "辅助窗命令面板切换本窗焦点，F6 与 Shift+F6 关闭打开的面板后返回本窗编辑器。",
+      "dependencies": [
+        "feat-234",
+        "feat-472",
+        "feat-473"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05",
+      "evidence": "固定版已对照辅助窗三条焦点命令、选择器取消和紧凑模式。两端发布构建及托管验收待执行。"
     }
   ],
   "active_track": "vscode-builtin-parity",
