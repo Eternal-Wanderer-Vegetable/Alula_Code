@@ -363,6 +363,8 @@ enum _ProblemsFilterOption {
 
 const _showErrorsWarningsCommandId = 'workbench.action.showErrorsWarnings';
 const _holdLockedScrollingCommandId = 'workbench.action.holdLockedScrolling';
+const _increaseViewSizeCommandId = 'workbench.action.increaseViewSize';
+const _decreaseViewSizeCommandId = 'workbench.action.decreaseViewSize';
 const _toggleProblemsCommandId = 'workbench.actions.view.toggleProblems';
 const _problemsShowSingleLineCommandId = 'problems.action.showSinglelineMessage';
 const _problemsShowMultiLineCommandId = 'problems.action.showMultilineMessage';
@@ -1567,6 +1569,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       );
     }
+    reg(
+      _increaseViewSizeCommandId,
+      '查看',
+      '增大当前视图尺寸',
+      () => _resizeFocusedWorkbenchView(60),
+      runWithArguments: (origin) => _resizeFocusedWorkbenchView(60, origin),
+    );
+    reg(
+      _decreaseViewSizeCommandId,
+      '查看',
+      '减小当前视图尺寸',
+      () => _resizeFocusedWorkbenchView(-60),
+      runWithArguments: (origin) => _resizeFocusedWorkbenchView(-60, origin),
+    );
     reg(
       focusPrimarySidebarCommandId,
       '查看',
@@ -5464,9 +5480,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       label: byId[id]!.label,
       description: _keybindings.shortcutFor(id) ?? byId[id]!.shortcut,
       commandId: id,
-      arguments: id == focusNextPartCommandId || id == focusPreviousPartCommandId
-          ? sourcePart
-          : null,
+      arguments: switch (id) {
+        focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
+        _increaseViewSizeCommandId || _decreaseViewSizeCommandId =>
+          (part: sourcePart),
+        _ => null,
+      },
     );
     QuickInput.show(
       context,
@@ -25949,6 +25968,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return part == null;
     });
     return part;
+  }
+
+  Future<void> _resizeFocusedWorkbenchView(double delta, [Object? origin]) async {
+    final part = origin is ({_WorkbenchFocusPart? part})
+        ? origin.part
+        : _workbenchFocusPartFor(QuickInput.externalFocus());
+    if (part == _WorkbenchFocusPart.editor) {
+      await WorkbenchGrid.resizeEditor(
+        _workbenchGridKey,
+        _focused.region,
+        null,
+        delta,
+      );
+      return;
+    }
+    final region = switch (part) {
+      _WorkbenchFocusPart.primarySidebar => 'sidebar',
+      _WorkbenchFocusPart.secondarySidebar => secondarySidebarRegion,
+      _WorkbenchFocusPart.panel => 'panel',
+      _ => null,
+    };
+    if (region != null) {
+      WorkbenchGrid.resizeDockedView(_workbenchGridKey, region, delta);
+    }
   }
 
   void _focusAdjacentWorkbenchPart(int direction, Object? origin) {

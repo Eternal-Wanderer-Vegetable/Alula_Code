@@ -256,16 +256,25 @@ class WorkbenchGrid extends StatefulWidget {
   State<WorkbenchGrid> createState() => _WorkbenchGridState();
 
   /// Resize from the rendered grid so projected and persisted splits agree.
+  /// A null axis adjusts the editor on both axes.
   static Future<void> resizeEditor(
     GlobalKey grid,
     String region,
-    Axis axis,
+    Axis? axis,
     double delta,
   ) async {
     final state = grid.currentState;
-    if (state is _WorkbenchGridState) {
+    if (state is! _WorkbenchGridState) return;
+    if (axis == null) {
+      await state._resizeEditorOnBothAxes(region, delta);
+    } else {
       await state._resizeEditor(region, axis, delta);
     }
+  }
+
+  static void resizeDockedView(GlobalKey grid, String region, double delta) {
+    final state = grid.currentState;
+    if (state is _WorkbenchGridState) state._resizeDockedView(region, delta);
   }
 }
 
@@ -519,7 +528,7 @@ bool _resizeEditorStack(
 }
 
 /// Returns null when this split contains no docked peer on the width axis.
-bool? _resizeEditorAreaWidth(
+bool? _resizeLayoutPartWidth(
   _NodeView view,
   String region,
   double total,
@@ -531,20 +540,18 @@ bool? _resizeEditorAreaWidth(
   final index = children.indexWhere((child) => child.leafOf(region) != null);
   if (index < 0) return null;
   final span = split.editorAreaSpan;
-  final (first, last) = span != null && index >= span.first && index <= span.last
-      ? (span.first, span.last)
-      : (index, index);
-  final slots = [
-    for (var i = 0; i < children.length; i++)
-      if (i < first || i > last)
-        (start: i, end: i + 1)
-      else if (i == first)
-        (start: first, end: last + 1),
-  ];
+  final slots = <({int start, int end})>[];
+  for (var i = 0; i < children.length; i++) {
+    final end = span != null && i == span.first ? span.last + 1 : i + 1;
+    slots.add((start: i, end: end));
+    i = end - 1;
+  }
+  final target =
+      slots.indexWhere((slot) => index >= slot.start && index < slot.end);
   final fixed = [
     for (final slot in slots) !isFlexibleNode(children[slot.start]),
   ];
-  if (!fixed.asMap().entries.any((entry) => entry.key != first && !entry.value)) {
+  if (!fixed.asMap().entries.any((entry) => entry.key != target && !entry.value)) {
     return null;
   }
 
@@ -567,7 +574,7 @@ bool? _resizeEditorAreaWidth(
         minimums.getRange(slot.start, slot.end).fold(0.0, (a, b) => a + b),
     ],
     fixed: fixed,
-    index: first,
+    index: target,
     delta: delta,
     donorOrder: [
       for (var i = slots.length - 1; i >= 0; i--)
@@ -624,7 +631,75 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
     return visible ? (extent: extent, splits: splits) : null;
   }
 
-  Future<void> _resizeEditor(String region, Axis axis, double delta) async {
+  double _resizeStep(double delta) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return delta.sign * math.max(1, (delta.abs() * dpr).floor()) / dpr;
+  }
+
+  Future<void> _resizeEditorOnBothAxes(String region, double delta) async {
+    final layout = widget.layout;
+    final originalHeight = layout.maximizedEditorRegion == null
+        ? null
+        : _regionResizePath(region, Axis.vertical)?.extent;
+    await _resizeEditor(region, Axis.horizontal, delta);
+    if (!mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !identical(layout, widget.layout)) return;
+    await _resizeEditor(
+      region,
+      Axis.vertical,
+      delta,
+      previousExtent: originalHeight,
+    );
+  }
+
+  void _resizeDockedView(String region, double delta) {
+    final layout = widget.layout;
+    final isPanel = region == 'panel';
+    if (isPanel && layout.panelMaximized && layout.canMaximizePanel) return;
+    final axis = isPanel &&
+            (layout.panelPosition == PanelPosition.top ||
+                layout.panelPosition == PanelPosition.bottom)
+        ? Axis.vertical
+        : Axis.horizontal;
+    final path = _regionResizePath(region, axis);
+    if (path == null) return;
+    final step = _resizeStep(delta);
+    final compact = layout.layoutDensity == WorkbenchLayoutDensity.compact;
+    for (final element in path.splits) {
+      final view = element.widget as _NodeView;
+      if (axis == Axis.horizontal) {
+        final changed = _resizeLayoutPartWidth(
+          view,
+          region,
+          element.size!.width,
+          step,
+          compact,
+        );
+        if (changed == null) continue;
+        if (changed) layout.notifyLayoutChanged();
+        return;
+      }
+
+      final split = view.node as WbSplit;
+      final index =
+          split.children.indexWhere((child) => child.leafOf(region) != null);
+      if (index < 0) continue;
+      final gaps = _gapSlots(split, _dividerSlots(split), compact);
+      final inner = _measureSplit(element.size!.height, gaps.length).inner;
+      if (!split.resizeChild(index, step, inner)) return;
+      view.projection?.syncAfterDividerDrag(split);
+      layout.notifyLayoutChanged();
+      return;
+    }
+  }
+
+  Future<void> _resizeEditor(
+    String region,
+    Axis axis,
+    double delta, {
+    double? previousExtent,
+  }) async {
     final layout = widget.layout;
     final isWidth = axis == Axis.horizontal;
     // A maximized horizontal Panel still shares the hidden editor's width.
@@ -637,8 +712,8 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
     final before = _regionResizePath(visibleRegion, axis);
     if (before == null) return;
 
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    final step = delta.sign * math.max(1, (delta.abs() * dpr).floor()) / dpr;
+    final step = _resizeStep(delta);
+    final initialExtent = previousExtent ?? before.extent;
     var path = before;
     if (!sharedPanelWidth && layout.maximizedEditorRegion != null) {
       // The requested size is measured before leaving group maximization.
@@ -692,7 +767,7 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
           view,
           region,
           extentOf(element),
-          before.extent + step - path.extent,
+          initialExtent + step - path.extent,
           compact,
         )) {
           layout.notifyLayoutChanged();
@@ -701,10 +776,10 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
         if (!isWidth) continue;
       }
 
-      if ((path.extent - before.extent).abs() > 1e-8) return;
+      if ((path.extent - initialExtent).abs() > 1e-8) return;
       if (isWidth) {
         final changed =
-            _resizeEditorAreaWidth(view, region, extentOf(element), step, compact);
+            _resizeLayoutPartWidth(view, region, extentOf(element), step, compact);
         if (changed == null) continue;
         if (changed) layout.notifyLayoutChanged();
         return;
