@@ -264,7 +264,7 @@ class KeybindingSet {
     'workbench.action.gotoSymbol': 'ctrl+shift+o',
     'workbench.action.showAllSymbols': 'ctrl+t',
     'view.search': 'ctrl+shift+f',
-    'view.toggleSidebar': 'ctrl+b',
+    togglePrimarySideBarVisibilityCommandId: 'ctrl+b',
     focusPrimarySidebarCommandId: 'ctrl+0',
     focusNextPartCommandId: 'f6',
     focusPreviousPartCommandId: 'shift+f6',
@@ -536,6 +536,7 @@ class KeybindingSet {
         result['workbench.files.action.compareWithClipboard'] = 'cmd+k c';
         result['workbench.files.action.compareWithSaved'] = 'cmd+k d';
         result['editor.action.pasteAs'] = 'cmd+shift+v';
+        result[togglePrimarySideBarVisibilityCommandId] = 'cmd+b';
         result[focusPrimarySidebarCommandId] = 'cmd+0';
         result['workbench.action.toggleAuxiliaryBar'] = 'cmd+alt+b';
         result['editor.action.commentLine'] = 'cmd+/';

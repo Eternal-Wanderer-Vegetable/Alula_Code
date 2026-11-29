@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
@@ -23,7 +24,8 @@ void main() {
     addTearDown(() => temp.deleteSync(recursive: true));
     late CommandService commands;
     const command = 'workbench.action.focusSideBar';
-    const toggle = 'view.toggleSidebar';
+    const toggle = 'workbench.action.toggleSidebarVisibility';
+    const legacyToggle = 'view.toggleSidebar';
     const zen = 'workbench.action.toggleZenMode';
 
     final sidebar = find.byKey(const ValueKey('wb-region-sidebar'));
@@ -33,10 +35,17 @@ void main() {
     final explorer = find.byKey(const ValueKey('builtin-view-focus-explorer'));
     final palette = find.byKey(const ValueKey('quick-input'));
 
-    Future<void> mount({required bool workspaceOpen}) async {
-      final profile = Directory(
-        '${temp.path}/${workspaceOpen ? 'with-workspace' : 'empty'}',
-      )..createSync(recursive: true);
+    Future<void> mount({
+      required bool workspaceOpen,
+      bool legacyBinding = false,
+    }) async {
+      final profileName = legacyBinding
+          ? 'legacy-binding'
+          : workspaceOpen
+              ? 'with-workspace'
+              : 'empty';
+      final profile = Directory('${temp.path}/$profileName')
+        ..createSync(recursive: true);
       final workspace = Directory('${profile.path}/workspace')..createSync();
       final sample = File('${workspace.path}/one.txt')
         ..writeAsStringSync('first line\nsecond line\n');
@@ -57,12 +66,18 @@ void main() {
         }),
         isTrue,
       );
+      final keybindings =
+          KeybindingsStore(path: '${profile.path}/keybindings.json');
+      if (legacyBinding) {
+        File(keybindings.resolvePath()).writeAsStringSync(jsonEncode([
+          {'key': 'f9', 'command': legacyToggle},
+        ]));
+      }
       await tester.pumpWidget(MaterialApp(
         home: WorkbenchPage(
           layoutStore: LayoutStore(path: '${profile.path}/layout.json'),
           sessionStore: session,
-          keybindingsStore:
-              KeybindingsStore(path: '${profile.path}/keybindings.json'),
+          keybindingsStore: keybindings,
           onCommandServiceReady: (service) => commands = service,
         ),
       ));
@@ -83,12 +98,14 @@ void main() {
       expect(node.hasPrimaryFocus, isTrue);
     }
 
-    Future<void> pressShortcut() async {
+    Future<void> pressShortcut([
+      LogicalKeyboardKey key = LogicalKeyboardKey.digit0,
+    ]) async {
       final modifier = defaultTargetPlatform == TargetPlatform.macOS
           ? LogicalKeyboardKey.metaLeft
           : LogicalKeyboardKey.controlLeft;
       await tester.sendKeyDownEvent(modifier);
-      await tester.sendKeyEvent(LogicalKeyboardKey.digit0);
+      await tester.sendKeyEvent(key);
       await tester.sendKeyUpEvent(modifier);
       await tester.pumpAndSettle();
     }
@@ -110,6 +127,42 @@ void main() {
 
     await mount(workspaceOpen: true);
     expect(commands.byId(command), isNotNull);
+    expect(commands.byId(toggle)?.id, toggle);
+    expect(commands.byId(legacyToggle)?.id, toggle);
+    expect(sidebar, findsOneWidget);
+    await focusEditor();
+    await pressShortcut(LogicalKeyboardKey.keyB);
+    expect(sidebar, findsNothing);
+    expect(
+      tester
+          .widget<RustTextInputField>(find.byType(RustTextInputField).first)
+          .focusNode!
+          .hasPrimaryFocus,
+      isTrue,
+    );
+    await pressShortcut(LogicalKeyboardKey.keyB);
+    expect(sidebar, findsOneWidget);
+    await invoke(command);
+    expect(tester.widget<Focus>(tree).focusNode!.hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: palette, matching: find.byType(TextField)),
+      '切换主侧栏可见性',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('qi-查看: 切换主侧栏可见性')), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(sidebar, findsNothing);
+    expect(
+      tester
+          .widget<RustTextInputField>(find.byType(RustTextInputField).first)
+          .focusNode!
+          .hasPrimaryFocus,
+      isTrue,
+    );
+    await pressShortcut(LogicalKeyboardKey.keyB);
     expect(sidebar, findsOneWidget);
     await invoke(toggle);
     expect(sidebar, findsNothing);
@@ -134,6 +187,23 @@ void main() {
     expect(sidebar, findsOneWidget);
     expect(tester.widget<TextField>(search).focusNode!.hasPrimaryFocus, isTrue);
 
+    await invoke(toggle);
+    expect(sidebar, findsNothing);
+    await invoke(zen);
+    await pressShortcut(LogicalKeyboardKey.keyB);
+    expect(sidebar, findsOneWidget);
+    expect(
+      tester
+          .widget<RustTextInputField>(find.byType(RustTextInputField).first)
+          .focusNode!
+          .hasPrimaryFocus,
+      isTrue,
+    );
+    await invoke(zen);
+    expect(sidebar, findsOneWidget);
+    expect(tester.getRect(sidebar).left,
+        greaterThan(tester.getRect(editor).right - .01));
+
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     await mount(workspaceOpen: false);
@@ -142,6 +212,18 @@ void main() {
     await chooseFromPalette();
     expect(tree, findsNothing);
     expect(tester.widget<Focus>(explorer).focusNode!.hasPrimaryFocus, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await mount(workspaceOpen: true, legacyBinding: true);
+    await focusEditor();
+    await pressShortcut(LogicalKeyboardKey.keyB);
+    expect(sidebar, findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f9);
+    await tester.pumpAndSettle();
+    expect(sidebar, findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f9);
+    await tester.pumpAndSettle();
+    expect(sidebar, findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   },

@@ -36,6 +36,8 @@ const toggleStatusBarVisibilityCommandId =
     'workbench.action.toggleStatusbarVisibility';
 const toggleMenuBarCommandId = 'workbench.action.toggleMenuBar';
 const togglePanelCommandId = 'workbench.action.togglePanel';
+const togglePrimarySideBarVisibilityCommandId =
+    'workbench.action.toggleSidebarVisibility';
 const String toggleFullScreenCommandId = 'workbench.action.toggleFullScreen';
 const customizeLayoutCommandId = 'workbench.action.customizeLayout';
 const alignQuickInputTopCommandId = 'workbench.action.alignQuickInputTop';
@@ -58,6 +60,7 @@ const separatePinnedEditorTabsCommandId =
 const keybindingCommandAliases = <String, String>{
   ...quickAccessCommandAliases,
   'view.togglePanel': togglePanelCommandId,
+  'view.toggleSidebar': togglePrimarySideBarVisibilityCommandId,
   'workbench.action.editorTabs.multiple': showMultipleEditorTabsCommandId,
   'workbench.action.editorTabs.single': showSingleEditorTabCommandId,
   'workbench.action.editorTabs.none': hideEditorTabsCommandId,

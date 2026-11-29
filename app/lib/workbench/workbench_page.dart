@@ -1541,9 +1541,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '重置视图位置',
       _resetSidebarViewLocations,
     );
-    reg('view.toggleSidebar', '查看', '切换侧栏',
-        () async => _layout.toggleRegion('sidebar'),
-        shortcut: _keybindings.shortcutFor('view.toggleSidebar'));
+    reg(
+      togglePrimarySideBarVisibilityCommandId,
+      '查看',
+      '切换主侧栏可见性',
+      () async => _togglePrimarySidebarVisibility(),
+      shortcut: _keybindings.shortcutFor(togglePrimarySideBarVisibilityCommandId),
+    );
     reg(
       focusPrimarySidebarCommandId,
       '查看',
@@ -26011,6 +26015,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _zenFocusReveals.remove(region);
     _layout.setRegionCollapsed(region, true);
     _focusWorkbenchEditor();
+  }
+
+  void _togglePrimarySidebarVisibility() {
+    final sidebar = _layout.leafOf('sidebar');
+    if (sidebar == null) return;
+    if (sidebar.collapsed) {
+      _showLayoutRegionForFocus('sidebar');
+      return;
+    }
+
+    final previousPart = _workbenchFocusPartFor(QuickInput.externalFocus());
+    _zenFocusReveals.remove('sidebar');
+    _layout.setRegionCollapsed('sidebar', true);
+    final editorHidden = _layout.topPanelEditorAreaHidden ||
+        (_layout.panelMaximized && _layout.canMaximizePanel);
+    if ((editorHidden || previousPart == _WorkbenchFocusPart.panel) &&
+        !_layout.isCollapsed('panel')) {
+      _focusVisiblePanel();
+    } else {
+      _focusWorkbenchEditor();
+    }
   }
 
   void _focusPrimarySidebar() {
