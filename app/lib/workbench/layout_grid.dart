@@ -419,7 +419,7 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
             _regionKeys.containsKey('panel');
         final maximizedPanelTarget =
             maximizePanel && sidePanel == null ? projection?.panelColumn ?? node : null;
-        return _NodeView(
+        final contents = _NodeView(
           node: node,
           layout: widget.layout,
           builders: widget.builders,
@@ -429,6 +429,29 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
           sidePanel: sidePanel,
           sidePanelMaximized: maximizePanel && sidePanel != null,
           centeredEditorArea: widget.centeredEditorArea,
+        );
+        final hiddenEditors = projection?.hiddenEditorTree;
+        if (hiddenEditors == null) return contents;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Offstage(
+              child: ExcludeFocus(
+                child: TickerMode(
+                  enabled: false,
+                  child: _NodeView(
+                    node: hiddenEditors,
+                    layout: widget.layout,
+                    builders: widget.builders,
+                    regionKeys: _regionKeys,
+                    projection: null,
+                    centeredEditorArea: widget.centeredEditorArea,
+                  ),
+                ),
+              ),
+            ),
+            contents,
+          ],
         );
       },
     );

@@ -12,6 +12,24 @@ extension WorkbenchPanelAlignment on WorkbenchLayout {
   PanelAlignment get panelAlignment =>
       root.panelAlignment ?? PanelAlignment.center;
 
+  bool get canToggleTopPanelEditorArea =>
+      panelPosition == PanelPosition.top &&
+      panelAlignment != PanelAlignment.center;
+
+  /// Keeps ordinary Panel maximization separate from the top-aligned layout
+  /// that hides only the editor area.
+  bool toggleTopPanelEditorArea() {
+    if (!canToggleTopPanelEditorArea) return false;
+    if (topPanelEditorAreaHidden) {
+      setTopPanelEditorAreaHidden(false);
+      return true;
+    }
+    if (projectPanelAlignment(this) == null) return false;
+    showRegion('panel');
+    setTopPanelEditorAreaHidden(true);
+    return true;
+  }
+
   /// Select an alignment. Code-OSS only aligns a top/bottom Panel; a command
   /// issued while it is left/right first moves it to the bottom.
   bool setPanelAlignment(PanelAlignment target) {
@@ -36,7 +54,10 @@ extension WorkbenchPanelAlignment on WorkbenchLayout {
       setPanelMaximized(false, notify: false);
       changed = true;
     }
-    if (changed) notifyLayoutChanged();
+    if (changed) {
+      setTopPanelEditorAreaHidden(false, notify: false);
+      notifyLayoutChanged();
+    }
     return changed;
   }
 }
@@ -52,6 +73,7 @@ class PanelAlignmentProjection {
     required this.editorRow,
     required this.mainRow,
     required this.panelColumnWidthNodes,
+    this.hiddenEditorTree,
   });
 
   final WbSplit tree;
@@ -60,6 +82,7 @@ class PanelAlignmentProjection {
   final WbSplit editorRow;
   final WbSplit mainRow;
   final List<WbNode> panelColumnWidthNodes;
+  final WbNode? hiddenEditorTree;
 
   /// Synthetic split weights are copied into the canonical nodes after a
   /// drag, keeping sash changes stable across layout notifications and saves.
@@ -157,7 +180,22 @@ PanelAlignmentProjection? projectPanelAlignment(WorkbenchLayout layout) {
   }
   if (editorBranchNodes.isEmpty) return null;
 
-  final editorRowChildren = List<WbNode>.of(editorBranchNodes);
+  final hideEditors = layout.topPanelEditorAreaHidden;
+  final hiddenEditors = hideEditors
+      ? editorBranchNodes.where(hasEditor).toList()
+      : const <WbNode>[];
+  final hiddenEditorTree = switch (hiddenEditors.length) {
+    0 => null,
+    1 => hiddenEditors.single,
+    _ => WbSplit(
+        axis: Axis.horizontal,
+        name: 'panel-alignment-hidden-editors',
+        children: hiddenEditors,
+      ),
+  };
+  final editorRowChildren = hideEditors
+      ? editorBranchNodes.where((node) => !hasEditor(node)).toList()
+      : List<WbNode>.of(editorBranchNodes);
   if (editorRowChildren.length == 1) {
     editorRowChildren.add(WbLeaf(
       region: _alignmentSpacer,
@@ -173,12 +211,19 @@ PanelAlignmentProjection? projectPanelAlignment(WorkbenchLayout layout) {
   );
   final panelColumnWidth = _sumFlexibleWeights(editorBranchNodes);
   if (panelColumnWidth <= 0) return null;
+  // A horizontal split still receives height when all its children are
+  // collapsed. Collapse that slot explicitly so the Panel fills the column.
+  final WbNode editorArea =
+      hideEditors && editorRowChildren.every(isCollapsedNode)
+          ? WbLeaf(region: _alignmentSpacer, collapsed: true, lastWeight: 1)
+          : editorRow;
   final panelColumn = WbSplit(
     axis: Axis.vertical,
     name: 'panel-alignment-column',
     weight: panelColumnWidth,
-    children:
-        position == PanelPosition.top ? [panel, editorRow] : [editorRow, panel],
+    children: position == PanelPosition.top
+        ? [panel, editorArea]
+        : [editorArea, panel],
   );
 
   final activity = activityIsSeparate ? children[activityIndex] : null;
@@ -212,6 +257,7 @@ PanelAlignmentProjection? projectPanelAlignment(WorkbenchLayout layout) {
     editorRow: editorRow,
     mainRow: mainRow,
     panelColumnWidthNodes: editorBranchNodes,
+    hiddenEditorTree: hiddenEditorTree,
   );
 }
 

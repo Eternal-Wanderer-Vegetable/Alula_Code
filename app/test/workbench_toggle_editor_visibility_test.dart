@@ -37,7 +37,6 @@ void main() {
         (PanelPosition.right, PanelAlignment.left, false, true),
         (PanelPosition.left, PanelAlignment.left, false, true),
         (PanelPosition.bottom, PanelAlignment.left, false, false),
-        (PanelPosition.top, PanelAlignment.left, false, false),
       ];
       final panel = find.byKey(const ValueKey('wb-region-panel'));
       final editor = find.byKey(const ValueKey('wb-region-editor'));

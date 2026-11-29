@@ -1916,8 +1916,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'workbench.action.toggleEditorVisibility',
       '查看',
       '切换编辑器区域可见性',
-      togglePanelMaximization,
-      when: 'panelMaximizationSupported',
+      () async {
+        if (!_layout.canToggleTopPanelEditorArea) {
+          await togglePanelMaximization();
+          return;
+        }
+        if (!_layout.toggleTopPanelEditorArea()) return;
+        if (_layout.topPanelEditorAreaHidden) {
+          _focusVisiblePanel();
+        } else {
+          _focusWorkbenchEditor();
+        }
+      },
+      when: 'editorAreaVisibilitySupported',
     );
     reg(
       'workbench.action.positionPanelTop',
@@ -4665,6 +4676,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _syncPanelMaximizationCommandContext() {
     _commands.context.setValues({
       'panelMaximizationSupported': _layout.canMaximizePanel,
+      'editorAreaVisibilitySupported':
+          _layout.canMaximizePanel || _layout.canToggleTopPanelEditorArea,
       'panelVisible': _layout.leafOf('panel')?.collapsed == false,
       'sideBarVisible': _layout.leafOf('sidebar')?.collapsed == false,
       'auxiliaryBarVisible':

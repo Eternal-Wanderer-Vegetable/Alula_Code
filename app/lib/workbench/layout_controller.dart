@@ -44,6 +44,16 @@ class WorkbenchLayout extends ChangeNotifier {
     if (notify) notifyListeners();
   }
 
+  bool _topPanelEditorAreaHidden = false;
+
+  bool get topPanelEditorAreaHidden => _topPanelEditorAreaHidden;
+
+  void setTopPanelEditorAreaHidden(bool hidden, {bool notify = true}) {
+    if (_topPanelEditorAreaHidden == hidden) return;
+    _topPanelEditorAreaHidden = hidden;
+    if (notify) notifyListeners();
+  }
+
   String? _maximizedEditorRegion;
   String? get maximizedEditorRegion => _maximizedEditorRegion;
 
@@ -206,6 +216,9 @@ class WorkbenchLayout extends ChangeNotifier {
       leaf.lastWeight = leaf.weight;
       leaf.collapsed = true;
     }
+    if (region == 'panel' && leaf.collapsed) {
+      _topPanelEditorAreaHidden = false;
+    }
     notifyListeners();
     return leaf.collapsed;
   }
@@ -227,6 +240,9 @@ class WorkbenchLayout extends ChangeNotifier {
       leaf.lastWeight = null;
     }
     leaf.collapsed = collapsed;
+    if (region == 'panel' && collapsed) {
+      _topPanelEditorAreaHidden = false;
+    }
     notifyListeners();
     return leaf.collapsed;
   }

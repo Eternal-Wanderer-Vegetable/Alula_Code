@@ -61,6 +61,7 @@ extension WorkbenchPanelPosition on WorkbenchLayout {
         (target == PanelPosition.top || target == PanelPosition.bottom)) {
       setPanelMaximized(false, notify: false);
     }
+    setTopPanelEditorAreaHidden(false, notify: false);
     if (notify) notifyLayoutChanged();
     return true;
   }
