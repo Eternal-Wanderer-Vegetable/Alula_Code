@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-30 更新）
 
+- P05.434 / feat-486 完成。编辑器高度规范命令优先调整活动纵向分组，按最小尺寸限位，未发生组尺寸变化时可调整外层停靠尺寸。覆盖上下和右侧面板、隐藏态、并排与嵌套分组、两个最大化场景及布局恢复。Windows/Linux 发布构建各 57 个状态通过，固定版两次命令的高度变化差最大 0.400 逻辑像素。专题 153/153，Flutter 2,072 项通过、2 项跳过。产品 c17a049 的 CI 46302608925 四项和 Platform Availability 46302605217 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.434-editor-height-commands.md。
 - P05.433 / feat-485 完成。主侧栏显隐使用规范命令和平台默认键位，保留旧 ID。左右停靠均复验焦点，禅模式显式展开可在退出后保留。Windows/Linux 发布构建各 26 个状态通过。专题 197/197，Flutter 2,071 项通过、2 项跳过。产品 60d4ac6 的 CI 46299025766 四项和 Platform Availability 46299021315 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.433-primary-sidebar-toggle.md。
 - P05.432 / feat-484 完成。底部通知锚点在状态栏显示时距底边 36 逻辑像素，隐藏或处于默认禅模式时为 32。三处位置完成对照。Windows/Linux 发布构建各 70 个状态通过。专题 212/212，Flutter 2,071 项通过、2 项跳过。产品 e40a320 的 CI 46295050975 四项和 Platform Availability 46295047452 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.432-notification-statusbar-anchors.md。
 - P05.431 / feat-483 完成。禅模式静默普通信息和警告弹窗，显示错误并保留通知中心。退出恢复常规过滤，并尊重已有勿扰和显式修改。Windows/Linux 发布构建各 61 个状态通过。专题 211/211，Flutter 2,070 项通过、2 项跳过。产品 96f87ba 的 CI 46292294183 四项和 Platform Availability 46292287630 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.431-zen-notification-silence.md。
@@ -2461,7 +2462,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 主侧栏显隐规范入口、焦点与旧键位已在两端验收。接下来依 docs/03 核对布局区域尺寸命令及设备辅助提示。
+- 编辑器高度命令、嵌套分组、停靠、限位和最大化已在两端验收。接下来依 docs/03 核对编辑器宽度命令。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)
