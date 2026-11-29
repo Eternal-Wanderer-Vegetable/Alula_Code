@@ -846,18 +846,21 @@ void main() {
 
     final first = zenStrip('editor');
     final second = zenStrip('editor-2');
+    const outerGutter = 4.0;
     void expectCentered(Finder tabStrip, double viewportWidth) {
-      final expectedMargin = (viewportWidth * 0.1909).floorToDouble();
+      final gridWidth = viewportWidth - 2 * outerGutter;
+      final expectedMargin = (gridWidth * 0.1909).floorToDouble();
       final bounds = tester.getRect(tabStrip);
-      expect(bounds.left, closeTo(expectedMargin, 0.01));
-      expect(bounds.right, closeTo(viewportWidth - expectedMargin, 0.01));
+      expect(bounds.left, closeTo(outerGutter + expectedMargin, 0.01));
+      expect(bounds.right,
+          closeTo(viewportWidth - outerGutter - expectedMargin, 0.01));
     }
 
     void expectColumns(double viewportWidth) {
       final left = tester.getRect(first);
       final right = tester.getRect(second);
-      expect(left.left, closeTo(0, 0.01));
-      expect(right.right, closeTo(viewportWidth, 0.01));
+      expect(left.left, closeTo(outerGutter, 0.01));
+      expect(right.right, closeTo(viewportWidth - outerGutter, 0.01));
       expect(right.left, greaterThan(left.left));
       expect(right.top, closeTo(left.top, 0.01));
     }

@@ -26072,7 +26072,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     layout: _layout,
                     centeredEditorArea: _centeredEditorLayout,
                     builders: {
-                      'activity': (_) => _buildSidebarEntryDropTarget(
+                      'activity': (_) => _padActivityBar(_buildSidebarEntryDropTarget(
                             primarySidebarViewLocation,
                             ActivityBar(
                               applicationMenu: compactMenuBar
@@ -26116,7 +26116,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   : null,
                               onSelectView: _selectSidebarView,
                             ),
-                          ),
+                          )),
                       'sidebar': (_) => _buildSidebarBody(
                             primarySidebarViewLocation,
                             _sidebarView,
@@ -27496,12 +27496,46 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     widget.layoutStore.saveCenteredMargins(margins);
   }
 
-  Widget _padWorkbenchGrid(WorkbenchGrid grid) => Padding(
-        padding: _layout.layoutDensity == WorkbenchLayoutDensity.standard
-            ? const EdgeInsets.only(bottom: 4)
-            : EdgeInsets.zero,
-        child: grid,
-      );
+  double get _workbenchOuterGutter =>
+      _layout.layoutDensity == WorkbenchLayoutDensity.standard ? 4 : 0;
+
+  bool get _sideActivityBarOwnsOuterGutter {
+    final panelOnRailSide = _layout.sideBarPosition == SideBarPosition.right
+        ? PanelPosition.right
+        : PanelPosition.left;
+    final panelOwnsEdge = _layout.leafOf('panel')?.collapsed == false &&
+        ((_layout.panelMaximized && _layout.canMaximizePanel) ||
+            _layout.panelPosition == panelOnRailSide);
+    return !_zenMode &&
+        !panelOwnsEdge &&
+        _layout.activityBarLocation == ActivityBarLocation.side &&
+        _layout.leafOf('activity')?.collapsed == false;
+  }
+
+  Widget _padWorkbenchGrid(WorkbenchGrid grid) {
+    final gutter = _workbenchOuterGutter;
+    final sideActivity = _sideActivityBarOwnsOuterGutter;
+    final right = _layout.sideBarPosition == SideBarPosition.right;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: sideActivity && !right ? 0 : gutter,
+        right: sideActivity && right ? 0 : gutter,
+        bottom: gutter,
+      ),
+      child: grid,
+    );
+  }
+
+  Widget _padActivityBar(Widget bar) {
+    // The side rail already reserves space for its outer edge in the grid.
+    final gutter = _sideActivityBarOwnsOuterGutter ? _workbenchOuterGutter : 0.0;
+    return Padding(
+      padding: _layout.sideBarPosition == SideBarPosition.right
+          ? EdgeInsets.only(right: gutter)
+          : EdgeInsets.only(left: gutter),
+      child: bar,
+    );
+  }
 
   Widget _buildZenGrid() {
     return _padWorkbenchGrid(WorkbenchGrid(

@@ -7,6 +7,7 @@ import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/main.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
+import 'package:alula_app/workbench/layout_grid.dart' show WorkbenchGrid;
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/recent_history_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
@@ -1654,7 +1655,8 @@ void main() {
     final movedPrimary = tester.getRect(sidebar);
     final movedAuxiliary = tester.getRect(auxiliary);
     expect(movedPrimary.size, originalPrimary.size);
-    expect(movedAuxiliary.size, originalAuxiliary.size);
+    expect(movedAuxiliary.width, closeTo(originalAuxiliary.width, 0.000001));
+    expect(movedAuxiliary.height, originalAuxiliary.height);
     await tester.tap(right);
     await tester.pumpAndSettle();
     expect(tester.getRect(sidebar), movedPrimary);
@@ -2155,7 +2157,10 @@ void main() {
     void expectCompactPlacement() {
       expect(classicFile, findsNothing);
       expect(applicationMenu, findsOneWidget);
-      final bounds = tester.getRect(activity);
+      final bounds = tester.getRect(find.descendant(
+        of: activity,
+        matching: find.byKey(const ValueKey('activity-bar-checklist-menu')),
+      ));
       final button = tester.getRect(applicationMenu);
       expect(bounds.contains(button.center), isTrue);
       expect(button.top, bounds.top);
@@ -2585,6 +2590,132 @@ void main() {
     await execute('workbench.action.toggleZenMode');
     expect(panel, findsOneWidget);
     expectGutter(0);
+  });
+
+  testWidgets('P05.409 主窗两侧间距跟随密度与活动栏位置', (tester) async {
+    mockNativeDragDrop();
+    tester.view.physicalSize = const Size(1240, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      AlulaApp(
+        autoFolder: fixtureRoot,
+        layoutStore: store,
+        sessionStore: session,
+        keybindingsStore: keybindings,
+        windowChromeConfiguration: const WindowChromeConfiguration(
+          mode: WorkbenchTitleBarMode.custom,
+          targetPlatform: TargetPlatform.windows,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 650));
+
+    final title = find.byType(AlulaTitleBar);
+    final activity = find.byKey(const ValueKey('activity-bar-checklist-menu'));
+    Finder region(String name) => find.byKey(ValueKey('wb-region-$name'));
+    final activityAllocation = region('activity');
+    final primary = region('sidebar');
+    final secondary = region('secondarySidebar');
+    final panel = region('panel');
+    final editor = region('editor');
+
+    void expectGutters(double width) {
+      final visible = [
+        activity,
+        primary,
+        secondary,
+        panel,
+        editor,
+      ].where((finder) => finder.evaluate().isNotEmpty).map(tester.getRect);
+      final left = visible
+          .map((rect) => rect.left)
+          .reduce((a, b) => a < b ? a : b);
+      final right = visible
+          .map((rect) => rect.right)
+          .reduce((a, b) => a > b ? a : b);
+      expect(left, closeTo(width, .01));
+      expect(tester.view.physicalSize.width - right, closeTo(width, .01));
+    }
+
+    Future<void> execute(String id) async {
+      final commands = tester.widget<AlulaTitleBar>(title).commands;
+      expect(await commands.execute(id), CommandExecutionStatus.executed);
+      await tester.pumpAndSettle();
+    }
+
+    const side = 'view.toggleSidebar';
+    const flip = 'workbench.action.toggleSidebarPosition';
+    const aux = 'workbench.action.toggleAuxiliaryBar';
+    const moveRail = 'workbench.action.activityBarLocation';
+    const maximize = 'workbench.action.toggleMaximizedPanel';
+
+    expectGutters(4);
+    expect(tester.getRect(activityAllocation).width, 48);
+    expect(tester.getRect(activity).width, 44);
+    expect(tester.getRect(primary).left, 48);
+
+    await execute(aux);
+    await execute(flip);
+    expectGutters(4);
+    expect(tester.getRect(activity).right, 1236);
+    expect(tester.getRect(primary).right, 1192);
+    expect(tester.getRect(secondary).left, 4);
+
+    await execute(side);
+    expect(primary, findsNothing);
+    expectGutters(4);
+    expect(tester.getRect(activity).width, 44);
+    await execute('$moveRail.hide');
+    expect(activity, findsNothing);
+    expectGutters(4);
+
+    await execute(side);
+    for (final location in ['top', 'bottom']) {
+      await execute('$moveRail.$location');
+      expectGutters(4);
+      expect(tester.getRect(activity).height, 44);
+      expect(tester.getRect(activity).right, 1236);
+    }
+    await execute('$moveRail.default');
+    expectGutters(4);
+
+    await execute('workbench.actions.view.problems');
+    await execute('workbench.action.positionPanelRight');
+    expectGutters(4);
+    expect(tester.getRect(panel).right, 1236);
+    expect(tester.getRect(activity).width, 48);
+    await execute(flip);
+    expectGutters(4);
+    expect(tester.getRect(activity).width, 44);
+    await execute('workbench.action.positionPanelLeft');
+    expectGutters(4);
+    expect(tester.getRect(panel).left, 4);
+    expect(tester.getRect(activity).width, 48);
+    await execute('workbench.action.positionPanelBottom');
+    await execute(flip);
+    await execute(maximize);
+    expect(panel, findsOneWidget);
+    expectGutters(4);
+    await execute(maximize);
+    expectGutters(4);
+
+    await execute('workbench.action.toggleZenMode');
+    expect(activity, findsNothing);
+    expect(panel, findsNothing);
+    final zen = tester.getRect(find.byType(WorkbenchGrid));
+    expect(zen.left, 4);
+    expect(zen.right, 1236);
+    await execute('workbench.action.toggleZenMode');
+
+    await execute(compactLayoutDensityCommandId);
+    expectGutters(0);
+    expect(tester.getRect(activityAllocation).width, 40);
+    expect(tester.getRect(activity).width, 40);
+    await execute(flip);
+    expectGutters(0);
+    expect(tester.getRect(primary).left, 40);
   });
 
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',

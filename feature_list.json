@@ -5871,6 +5871,22 @@
       "evidence": "主窗普通密度在状态栏或窗口底边前保留 4 个逻辑像素，紧凑密度回收这段空间。面板位置、最大化与禅模式均使用同一底部边界。Windows/Linux 发布构建每端 19 个状态通过，分隔条 20/20、标题栏组合 105/105、布局 117/117、键位 68/68、专题 456/456，Flutter 2,048 项通过、2 项跳过。产品 707d66d 的 CI 46220898530 四项及 Platform Availability 46220895918 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.408-bottom-gutter.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-461",
+      "name": "P05.409 LAY-14 主窗两侧间距与活动栏",
+      "description": "普通密度在主窗两侧各留出 4 个逻辑像素，侧边活动栏保留原占用，紧凑密度回收留白。",
+      "dependencies": [
+        "feat-450",
+        "feat-454",
+        "feat-457",
+        "feat-459",
+        "feat-460"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",
