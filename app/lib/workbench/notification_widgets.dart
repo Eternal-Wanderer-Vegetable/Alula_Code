@@ -42,11 +42,13 @@ class WorkbenchNotificationBell extends StatelessWidget {
     required this.center,
     required this.inTitleBar,
     required this.onPressed,
+    this.focusNode,
   });
 
   final NotificationCenter center;
   final bool inTitleBar;
   final VoidCallback onPressed;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +99,7 @@ class WorkbenchNotificationBell extends StatelessWidget {
         message: tooltip,
         excludeFromSemantics: true,
         child: InkWell(
+          focusNode: focusNode,
           onTap: onPressed,
           child: SizedBox(
             width: 14,

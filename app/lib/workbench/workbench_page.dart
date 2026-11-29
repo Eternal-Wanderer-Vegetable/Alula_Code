@@ -988,6 +988,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _pendingPanelSearchFocus;
   final _primarySidebarFocus = FocusNode(debugLabel: 'primary side bar');
   final _secondarySidebarFocus = FocusNode(debugLabel: 'secondary side bar');
+  final _statusBarFocus = StatusBarKeyboardFocus();
 
   String? get _activePanelHostedView => _panelTab.index < _standardPanelTabCount
       ? null
@@ -1595,6 +1596,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ? ActivityBarLocation.hidden
             : _layout.rememberedVisibleActivityBarLocation,
       ),
+    );
+    reg(
+      'workbench.action.focusStatusBar',
+      '查看',
+      '将焦点移到状态栏',
+      () async {
+        if (_showStatusBar) _statusBarFocus.requestFocus();
+      },
     );
     reg(
       toggleStatusBarVisibilityCommandId,
@@ -25819,6 +25828,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _searchViewFocus.dispose();
     _primarySidebarFocus.dispose();
     _secondarySidebarFocus.dispose();
+    _statusBarFocus.dispose();
     _layout.removeListener(_syncPanelMaximizationCommandContext);
     _layout.removeListener(_onProblemsWorkspaceVisibilityChanged);
     _searchQuery.dispose();
@@ -26027,6 +26037,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
       center: _notifications,
       inTitleBar: notificationInTitleBar,
+      focusNode: notificationInTitleBar
+          ? null
+          : _statusBarFocus.entry(StatusBarEntry.notification),
       onPressed: () => _runCommand('notifications.toggleList'),
     );
 
@@ -26224,6 +26237,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ListenableBuilder(
                   listenable: _layout,
                   builder: (context, _) => AlulaStatusBar(
+                    keyboardFocus: _statusBarFocus,
+                    onLeaveFocus: () {
+                      final editor = _active;
+                      if (editor != null) {
+                        final group = _ownerOfView(editor);
+                        if (group != null) {
+                          _focusEditorAfterLayout(group, editor);
+                          WidgetsBinding.instance.ensureVisualUpdate();
+                        }
+                      }
+                    },
                     layoutDensity: _layout.layoutDensity,
                     state: _state,
                     detail: _statusDetail,

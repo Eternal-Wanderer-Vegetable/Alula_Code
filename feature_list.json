@@ -6007,6 +6007,19 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "命令面板可以显示次侧栏并聚焦当前视图。空态保留编辑器焦点。搜索复验覆盖隐藏和恢复、左右位置及退出禅模式。Windows 30、Linux 30 个发布构建状态通过。键位 71/71、活动栏 30/30、标题栏组合 106/106、布局 122/122、专题 466/466，Flutter 2,058 项通过、2 项跳过。产品 f05b8ad 的 CI 46246612884 四项和 Platform Availability 46246609609 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.417-focus-secondary-sidebar.md"
+    },
+    {
+      "id": "feat-470",
+      "name": "P05.418 LAY-20 / CMD-01 状态栏键盘焦点",
+      "description": "聚焦状态栏及最近键盘选择的条目，可用方向键和首尾键切换并返回编辑器。隐藏时保留编辑器焦点。",
+      "dependencies": [
+        "feat-455",
+        "feat-469"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05",
+      "evidence": "已对照固定版状态栏根焦点、条目路由、隐藏和禅模式。两端发布构建及托管验收待执行。"
     }
   ],
   "active_track": "vscode-builtin-parity",

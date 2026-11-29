@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'layout_model.dart';
 
@@ -49,6 +50,113 @@ class ProblemsStatusCounts {
   }
 }
 
+enum StatusBarEntry {
+  notification,
+  problems,
+  lockedScrolling,
+  encoding,
+  lineEnding,
+  overtype,
+  panel,
+}
+
+/// Focus owner for a single workbench status bar. The entry nodes outlive a
+/// hide/show cycle so the last keyboard-selected item can be restored.
+class StatusBarKeyboardFocus {
+  final root = FocusNode(debugLabel: 'status bar', skipTraversal: true);
+  final _entries = {
+    for (final entry in StatusBarEntry.values)
+      entry: FocusNode(debugLabel: 'status bar ${entry.name}'),
+  };
+  FocusNode? _lastEntry;
+
+  FocusNode entry(StatusBarEntry item) => _entries[item]!;
+
+  bool _isAvailable(FocusNode node) =>
+      node.context != null &&
+      node.canRequestFocus &&
+      node.ancestors.contains(root);
+
+  void requestFocus() {
+    if (root.context == null) return;
+    final last = _lastEntry;
+    if (last != null && _isAvailable(last)) {
+      last.requestFocus();
+    } else {
+      root.requestFocus();
+    }
+  }
+
+  KeyEventResult handleKey(
+    KeyEvent event, {
+    required bool notificationAtStart,
+    required VoidCallback? onLeaveFocus,
+  }) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isControlPressed ||
+        keyboard.isMetaPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isShiftPressed) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape) {
+      if (event is KeyDownEvent) {
+        if (root.hasPrimaryFocus) {
+          onLeaveFocus?.call();
+        } else {
+          root.requestFocus();
+        }
+      }
+      return KeyEventResult.handled;
+    }
+    final direction = switch (key) {
+      LogicalKeyboardKey.arrowRight ||
+      LogicalKeyboardKey.arrowDown ||
+      LogicalKeyboardKey.home =>
+        1,
+      LogicalKeyboardKey.arrowLeft ||
+      LogicalKeyboardKey.arrowUp ||
+      LogicalKeyboardKey.end =>
+        -1,
+      _ => 0,
+    };
+    if (direction == 0) return KeyEventResult.ignored;
+
+    final visible = [
+      if (notificationAtStart) StatusBarEntry.notification,
+      StatusBarEntry.problems,
+      StatusBarEntry.lockedScrolling,
+      StatusBarEntry.encoding,
+      StatusBarEntry.lineEnding,
+      StatusBarEntry.overtype,
+      if (!notificationAtStart) StatusBarEntry.notification,
+      StatusBarEntry.panel,
+    ].map(entry).where(_isAvailable).toList(growable: false);
+    if (visible.isEmpty) return KeyEventResult.ignored;
+    final current = visible.indexWhere((node) => node.hasPrimaryFocus);
+    final fromEdge =
+        key == LogicalKeyboardKey.home || key == LogicalKeyboardKey.end;
+    final next = fromEdge || current < 0
+        ? (direction > 0 ? 0 : visible.length - 1)
+        : (current + direction) % visible.length;
+    final target = visible[next];
+    _lastEntry = target;
+    target.requestFocus();
+    return KeyEventResult.handled;
+  }
+
+  void dispose() {
+    for (final node in _entries.values) {
+      node.dispose();
+    }
+    root.dispose();
+  }
+}
+
 class AlulaStatusBar extends StatelessWidget {
   const AlulaStatusBar({
     super.key,
@@ -77,6 +185,8 @@ class AlulaStatusBar extends StatelessWidget {
     this.onToggleOvertype,
     this.notificationButton,
     this.notificationAtStart = false,
+    this.keyboardFocus,
+    this.onLeaveFocus,
     this.layoutDensity = WorkbenchLayoutDensity.standard,
   });
 
@@ -106,6 +216,8 @@ class AlulaStatusBar extends StatelessWidget {
 
   final Widget? notificationButton;
   final bool notificationAtStart;
+  final StatusBarKeyboardFocus? keyboardFocus;
+  final VoidCallback? onLeaveFocus;
   final WorkbenchLayoutDensity layoutDensity;
 
   @override
@@ -113,7 +225,8 @@ class AlulaStatusBar extends StatelessWidget {
     final compact = layoutDensity == WorkbenchLayoutDensity.compact;
     final combinedCount =
         onToggleProblems == null ? ' · 诊断 ${problems.total}' : '';
-    return Container(
+    final focus = keyboardFocus;
+    final bar = Container(
       height: compact ? 22 : 24,
       padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10),
       decoration: const BoxDecoration(color: Color(0xFF1B1E24)),
@@ -147,6 +260,7 @@ class AlulaStatusBar extends StatelessWidget {
                 excludeFromSemantics: true,
                 child: InkWell(
                   key: const ValueKey('status-problems'),
+                  focusNode: focus?.entry(StatusBarEntry.problems),
                   onTap: toggleProblems,
                   child: ExcludeSemantics(
                     child: Row(
@@ -171,12 +285,16 @@ class AlulaStatusBar extends StatelessWidget {
           ],
           if (lockedScrolling && onToggleLockedScrolling != null) ...[
             const SizedBox(width: 8),
-            LockedScrollingStatusItem(onToggle: onToggleLockedScrolling!),
+            LockedScrollingStatusItem(
+              onToggle: onToggleLockedScrolling!,
+              focusNode: focus?.entry(StatusBarEntry.lockedScrolling),
+            ),
           ],
           if (encodingLabel != null && onEncodingTap != null) ...[
             const SizedBox(width: 10),
             InkWell(
               key: const ValueKey('status-encoding'),
+              focusNode: focus?.entry(StatusBarEntry.encoding),
               onTap: onEncodingTap,
               child: Tooltip(
                 message: encodingTooltip ?? '文件编码',
@@ -191,6 +309,7 @@ class AlulaStatusBar extends StatelessWidget {
             const SizedBox(width: 8),
             InkWell(
               key: const ValueKey('status-line-ending'),
+              focusNode: focus?.entry(StatusBarEntry.lineEnding),
               onTap: onLineEndingTap,
               child: Tooltip(
                 message: '行尾格式',
@@ -205,6 +324,7 @@ class AlulaStatusBar extends StatelessWidget {
             const SizedBox(width: 8),
             InkWell(
               key: const ValueKey('status-overtype'),
+              focusNode: focus?.entry(StatusBarEntry.overtype),
               onTap: onToggleOvertype,
               child: const Tooltip(
                 message: '启用插入模式',
@@ -236,6 +356,8 @@ class AlulaStatusBar extends StatelessWidget {
           ],
           const SizedBox(width: 8),
           InkWell(
+            key: const ValueKey('status-panel'),
+            focusNode: focus?.entry(StatusBarEntry.panel),
             onTap: onTogglePanel,
             child: Icon(
               panelCollapsed
@@ -246,6 +368,31 @@ class AlulaStatusBar extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+    if (focus == null) return bar;
+
+    return Focus(
+      key: const ValueKey('status-bar-keyboard-focus'),
+      focusNode: focus.root,
+      skipTraversal: true,
+      onKeyEvent: (_, event) => focus.handleKey(
+        event,
+        notificationAtStart: notificationAtStart,
+        onLeaveFocus: onLeaveFocus,
+      ),
+      child: ListenableBuilder(
+        listenable: focus.root,
+        child: bar,
+        builder: (context, child) => DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            border: focus.root.hasPrimaryFocus
+                ? Border.all(color: Theme.of(context).colorScheme.primary)
+                : null,
+          ),
+          child: child,
+        ),
       ),
     );
   }
@@ -320,9 +467,14 @@ class AlulaStatusBar extends StatelessWidget {
 
 /// The same active-only status action is used by each workbench window.
 class LockedScrollingStatusItem extends StatelessWidget {
-  const LockedScrollingStatusItem({super.key, required this.onToggle});
+  const LockedScrollingStatusItem({
+    super.key,
+    required this.onToggle,
+    this.focusNode,
+  });
 
   final VoidCallback onToggle;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -330,6 +482,7 @@ class LockedScrollingStatusItem extends StatelessWidget {
         button: true,
         child: InkWell(
           key: const ValueKey('status-bar-locked-scrolling'),
+          focusNode: focusNode,
           onTap: onToggle,
           child: const Tooltip(
             message: '滚动锁定已开启',
