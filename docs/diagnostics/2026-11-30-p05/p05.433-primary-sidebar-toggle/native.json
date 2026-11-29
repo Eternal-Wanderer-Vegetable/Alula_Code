@@ -1,0 +1,2494 @@
+{
+  "product": "60d4ac6956eb3fd22335e4cfdad0635ef23c7fe1",
+  "tree": "db671d3fbd963f68877d2330b807461e67137f1a",
+  "fixtureSha256": "c9d4ccfc74e4d08363f225b009f450759b7066ceba7ea161848db637e2099415",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "sha256": "27667d49474626baeb34020b4a870b2a536b763281bbb68dbd8bb0d76b3fe7fd",
+    "receipt": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Primary Side Bar visibility command and keyboard",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.activityBar.location": "default",
+        "workbench.sideBar.location": "left",
+        "workbench.statusBar.visible": true,
+        "workbench.panel.defaultLocation": "right",
+        "window.menuBarVisibility": "compact",
+        "workbench.editor.enablePreview": false,
+        "workbench.editor.showTabs": "multiple",
+        "workbench.editor.pinnedTabsOnSeparateRow": false,
+        "zenMode.fullScreen": false,
+        "zenMode.hideStatusBar": true,
+        "zenMode.silentNotifications": true,
+        "zenMode.centerLayout": false
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "states": {
+        "left": {
+          "before": {
+            "visible": true,
+            "sidebar": [
+              48,
+              35,
+              300,
+              840
+            ],
+            "classes": "part sidebar left pane-composite-part floating-part-outer-top floating-part-outer-bottom",
+            "active": "workbench.parts.editor",
+            "alerts": [],
+            "statusBarVisible": true
+          },
+          "hidden": {
+            "visible": false,
+            "sidebar": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "classes": "part sidebar left pane-composite-part floating-part-outer-top floating-part-outer-bottom empty",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar hidden"
+            ],
+            "statusBarVisible": true
+          },
+          "shown": {
+            "visible": true,
+            "sidebar": [
+              48,
+              35,
+              300,
+              840
+            ],
+            "classes": "part sidebar left pane-composite-part floating-part-outer-top floating-part-outer-bottom",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": true
+          },
+          "focused": {
+            "visible": true,
+            "sidebar": [
+              48,
+              35,
+              300,
+              840
+            ],
+            "classes": "part sidebar left pane-composite-part floating-part-outer-top floating-part-outer-bottom",
+            "active": "workbench.parts.sidebar",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": true
+          },
+          "hiddenFromFocus": {
+            "visible": false,
+            "sidebar": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "classes": "part sidebar left pane-composite-part floating-part-outer-top floating-part-outer-bottom empty",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar hidden"
+            ],
+            "statusBarVisible": true
+          }
+        },
+        "right": {
+          "before": {
+            "visible": true,
+            "sidebar": [
+              1096,
+              35,
+              296,
+              840
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": true
+          },
+          "hidden": {
+            "visible": false,
+            "sidebar": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right empty",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar hidden"
+            ],
+            "statusBarVisible": true
+          },
+          "shown": {
+            "visible": true,
+            "sidebar": [
+              1100,
+              35,
+              296,
+              840
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": true
+          },
+          "focused": {
+            "visible": true,
+            "sidebar": [
+              1100,
+              35,
+              296,
+              840
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right",
+            "active": "workbench.parts.sidebar",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": true
+          },
+          "hiddenFromFocus": {
+            "visible": false,
+            "sidebar": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right empty",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar hidden"
+            ],
+            "statusBarVisible": true
+          }
+        },
+        "zen": {
+          "before": {
+            "visible": true,
+            "sidebar": [
+              1100,
+              35,
+              296,
+              840
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": true
+          },
+          "enter": {
+            "visible": false,
+            "sidebar": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right empty",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": false
+          },
+          "shown": {
+            "visible": true,
+            "sidebar": [
+              1148,
+              35,
+              292,
+              868
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right floating-part-outer-right",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": false
+          },
+          "after": {
+            "visible": true,
+            "sidebar": [
+              1100,
+              35,
+              296,
+              840
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": true
+          }
+        },
+        "zenPreviouslyHidden": {
+          "before": {
+            "visible": false,
+            "sidebar": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right empty",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar hidden"
+            ],
+            "statusBarVisible": true
+          },
+          "enter": {
+            "visible": false,
+            "sidebar": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right empty",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar hidden"
+            ],
+            "statusBarVisible": false
+          },
+          "shown": {
+            "visible": true,
+            "sidebar": [
+              1148,
+              35,
+              292,
+              868
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right floating-part-outer-right",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": false
+          },
+          "after": {
+            "visible": true,
+            "sidebar": [
+              1100,
+              35,
+              296,
+              840
+            ],
+            "classes": "part sidebar pane-composite-part floating-part-outer-top floating-part-outer-bottom right",
+            "active": "workbench.parts.editor",
+            "alerts": [
+              "Primary Side Bar shown"
+            ],
+            "statusBarVisible": true
+          }
+        }
+      },
+      "sampleBytesStable": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "default": {
+        "platform": "windows",
+        "sourceTree": "db671d3fbd963f68877d2330b807461e67137f1a",
+        "build": {
+          "aotSha256": "f1822cb5ad7209fd06022a9d9deebfb3a145ea820132e919a2d50cfd168c9991",
+          "fixtureSha256": "c9d4ccfc74e4d08363f225b009f450759b7066ceba7ea161848db637e2099415",
+          "abi": 51,
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "tree": "db671d3fbd963f68877d2330b807461e67137f1a",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1, Return, Escape, End and close; fixture places the palette query",
+        "profile": "E:\\temp\\alula-p05-433-primary-sidebar-toggle\\windows-focus-status-1795978757999172300",
+        "mode": "default",
+        "cases": {
+          "ready": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "caret": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leftPaletteHidePalette": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": null,
+            "inZen": false,
+            "fullscreen": false,
+            "palette": true,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": true,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "leftPaletteHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              48.0,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leftDefaultShow": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leftFocus": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "sidebar",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "leftDefaultHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              48.0,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leftDefaultReopen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "mirrorRight": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              880.48,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              876.4799999999999,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "rightPaletteHidePalette": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              880.48,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              876.4799999999999,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": null,
+            "inZen": false,
+            "fullscreen": false,
+            "palette": true,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": true,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "rightPaletteHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              4.0,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "rightDefaultShow": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              880.48,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              876.4799999999999,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "rightFocus": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              880.48,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              876.4799999999999,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": "sidebar",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "rightDefaultHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              4.0,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "rightDefaultReopen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              880.48,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              876.4799999999999,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "hiddenBeforeZen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              4.0,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "enterZenPalette": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              4.0,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": null,
+            "inZen": false,
+            "fullscreen": false,
+            "palette": true,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": true
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "enterZen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              393.0,
+              35.0,
+              1655.0,
+              1148.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": true,
+            "fullscreen": true,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "explicitZenReveal": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              1555.3600000000001,
+              35.0,
+              2044.0,
+              1148.0
+            ],
+            "editor": [
+              299.0,
+              35.0,
+              1256.3600000000001,
+              1148.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": true,
+            "fullscreen": true,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leaveZenPalette": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              1555.3600000000001,
+              35.0,
+              2044.0,
+              1148.0
+            ],
+            "editor": [
+              299.0,
+              35.0,
+              1256.3600000000001,
+              1148.0
+            ],
+            "side": "right",
+            "focusedPart": null,
+            "inZen": true,
+            "fullscreen": true,
+            "palette": true,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": true
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "leaveZen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              880.48,
+              35.0,
+              1156.0,
+              768.8
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              876.4799999999999,
+              768.8
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          }
+        },
+        "caseCount": 21,
+        "allThreeDocumentsStable": true,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "legacy": {
+        "platform": "windows",
+        "sourceTree": "db671d3fbd963f68877d2330b807461e67137f1a",
+        "build": {
+          "aotSha256": "f1822cb5ad7209fd06022a9d9deebfb3a145ea820132e919a2d50cfd168c9991",
+          "fixtureSha256": "c9d4ccfc74e4d08363f225b009f450759b7066ceba7ea161848db637e2099415",
+          "abi": 51,
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "tree": "db671d3fbd963f68877d2330b807461e67137f1a",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1, Return, Escape, End and close; fixture places the palette query",
+        "profile": "E:\\temp\\alula-p05-433-primary-sidebar-toggle\\windows-focus-status-1795978778140127200",
+        "mode": "legacy",
+        "cases": {
+          "ready": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "caret": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "defaultKeyReplaced": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "legacyHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": null,
+            "editor": [
+              48.0,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "legacyShow": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": [
+              48.0,
+              35.0,
+              323.52,
+              768.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              1200.0,
+              768.8
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          }
+        },
+        "caseCount": 5,
+        "allThreeDocumentsStable": true,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      }
+    },
+    "linux": {
+      "default": {
+        "platform": "linux",
+        "sourceTree": "db671d3fbd963f68877d2330b807461e67137f1a",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-l_3e6zsq",
+        "transport": "X11 F1, Return, Escape, End and close; fixture places the palette query",
+        "fixtureSha256": "c9d4ccfc74e4d08363f225b009f450759b7066ceba7ea161848db637e2099415",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "1db08230a75c679e4ebe96002e4187092d41e0518b4b68c85d0aa609cf95eda8",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "mode": "default",
+        "cases": {
+          "ready": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "caret": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leftPaletteHidePalette": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": null,
+            "inZen": false,
+            "fullscreen": false,
+            "palette": true,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": true,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "leftPaletteHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              48.0,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leftDefaultShow": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leftFocus": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "sidebar",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "leftDefaultHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              48.0,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leftDefaultReopen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "mirrorRight": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              890.36,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              886.36,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "rightPaletteHidePalette": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              890.36,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              886.36,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": null,
+            "inZen": false,
+            "fullscreen": false,
+            "palette": true,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": true,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "rightPaletteHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              4.0,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "rightDefaultShow": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              890.36,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              886.36,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "rightFocus": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              890.36,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              886.36,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": "sidebar",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "rightDefaultHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              4.0,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "rightDefaultReopen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              890.36,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              886.36,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "hiddenBeforeZen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              4.0,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "enterZenPalette": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              4.0,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": null,
+            "inZen": false,
+            "fullscreen": false,
+            "palette": true,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": true
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "enterZen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": null,
+            "editor": [
+              369.0,
+              35.0,
+              1551.0,
+              956.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": true,
+            "fullscreen": true,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "explicitZenReveal": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              1458.08,
+              35.0,
+              1916.0,
+              956.0
+            ],
+            "editor": [
+              280.0,
+              35.0,
+              1178.08,
+              956.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": true,
+            "fullscreen": true,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "leaveZenPalette": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              1458.08,
+              35.0,
+              1916.0,
+              956.0
+            ],
+            "editor": [
+              280.0,
+              35.0,
+              1178.08,
+              956.0
+            ],
+            "side": "right",
+            "focusedPart": null,
+            "inZen": true,
+            "fullscreen": true,
+            "palette": true,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": true
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": false
+          },
+          "leaveZen": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "Ctrl+B",
+            "sidebar": [
+              890.36,
+              35.0,
+              1169.0,
+              776.0
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              886.36,
+              776.0
+            ],
+            "side": "right",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          }
+        },
+        "caseCount": 21,
+        "allThreeDocumentsStable": true,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      },
+      "legacy": {
+        "platform": "linux",
+        "sourceTree": "db671d3fbd963f68877d2330b807461e67137f1a",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-vdenejh2",
+        "transport": "X11 F1, Return, Escape, End and close; fixture places the palette query",
+        "fixtureSha256": "c9d4ccfc74e4d08363f225b009f450759b7066ceba7ea161848db637e2099415",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "1db08230a75c679e4ebe96002e4187092d41e0518b4b68c85d0aa609cf95eda8",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "mode": "legacy",
+        "cases": {
+          "ready": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "caret": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "defaultKeyReplaced": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "legacyHide": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": null,
+            "editor": [
+              48.0,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          },
+          "legacyShow": {
+            "canonical": "workbench.action.toggleSidebarVisibility",
+            "alias": "workbench.action.toggleSidebarVisibility",
+            "shortcut": "F9",
+            "sidebar": [
+              48.0,
+              35.0,
+              326.64,
+              776.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              1213.0,
+              776.0
+            ],
+            "side": "left",
+            "focusedPart": "editor",
+            "inZen": false,
+            "fullscreen": false,
+            "palette": false,
+            "paletteItems": {
+              "workbench.action.toggleSidebarVisibility": false,
+              "workbench.action.toggleZenMode": false
+            },
+            "active": 10,
+            "sticky": [
+              11
+            ],
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorHasFocus": true
+          }
+        },
+        "caseCount": 5,
+        "allThreeDocumentsStable": true,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      }
+    }
+  },
+  "overlay": {
+    "sourceTree": "db671d3fbd963f68877d2330b807461e67137f1a",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/keybindings.dart"
+    ]
+  }
+}
