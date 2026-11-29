@@ -110,6 +110,8 @@ P05.414 已登记 LAY-03 / LAY-04 水平活动栏随主侧栏折叠及列宽恢�
 
 P05.415 已登记 LAY-20 / CMD-01 主侧栏焦点、默认键位和禅模式恢复。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.415-focus-primary-sidebar.md)。
 
+P05.416 已登记 LAY-20 / CMD-01 当前面板焦点、真实诊断和禅模式恢复。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.416-focus-panel.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

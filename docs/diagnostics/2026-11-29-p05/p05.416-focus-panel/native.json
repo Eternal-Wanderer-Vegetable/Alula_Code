@@ -1,0 +1,3903 @@
+{
+  "product": "c8166645218d2b403887a173e2c13ab0c6fa67e5",
+  "tree": "240dc22bad2408368d0e444048c0e3af3c1db283",
+  "fixtureSha256": "46b0a3080017ab12801efe39fd69389c56bc2af141901089db0f83dc4334d30a",
+  "reference": {
+    "empty": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "sha256": "1bd9b4d174cabac3b9efe384e60c77fc906436e6b0970d04e3d8901558380da3",
+      "scale": 1.25,
+      "states": {
+        "problemsOpen": {
+          "visible": true,
+          "bounds": [
+            352,
+            608.6625366210938,
+            792,
+            294.32501220703125
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            569.6625366210938
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": null,
+          "focusedLabel": null,
+          "focusedClass": "message-box-container",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        },
+        "problemsFocused": {
+          "visible": true,
+          "bounds": [
+            352,
+            608.6625366210938,
+            792,
+            294.32501220703125
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            569.6625366210938
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": null,
+          "focusedLabel": null,
+          "focusedClass": "message-box-container",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        },
+        "panelHidden": {
+          "visible": false,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            868
+          ],
+          "focusedInside": false,
+          "outputFocused": false,
+          "focusedRole": "textbox",
+          "focusedLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "focusedClass": "native-edit-context",
+          "focusedTag": "DIV",
+          "selected": null
+        },
+        "problemsRestored": {
+          "visible": true,
+          "bounds": [
+            352,
+            608.6625366210938,
+            792,
+            294.32501220703125
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            569.6625366210938
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": null,
+          "focusedLabel": null,
+          "focusedClass": "message-box-container",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        },
+        "rightPanel": {
+          "visible": true,
+          "bounds": [
+            848,
+            35,
+            296,
+            868
+          ],
+          "editor": [
+            352,
+            35,
+            492,
+            868
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": null,
+          "focusedLabel": null,
+          "focusedClass": "message-box-container",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        },
+        "rightFocused": {
+          "visible": true,
+          "bounds": [
+            848,
+            35,
+            296,
+            868
+          ],
+          "editor": [
+            352,
+            35,
+            492,
+            868
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": null,
+          "focusedLabel": null,
+          "focusedClass": "message-box-container",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        },
+        "hiddenBeforeZen": {
+          "visible": false,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            868
+          ],
+          "focusedInside": false,
+          "outputFocused": false,
+          "focusedRole": "textbox",
+          "focusedLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "focusedClass": "native-edit-context",
+          "focusedTag": "DIV",
+          "selected": null
+        },
+        "zenBefore": {
+          "visible": false,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "editor": [
+            4,
+            35,
+            2040,
+            1113
+          ],
+          "focusedInside": false,
+          "outputFocused": false,
+          "focusedRole": "textbox",
+          "focusedLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "focusedClass": "native-edit-context",
+          "focusedTag": "DIV",
+          "selected": null
+        },
+        "zenFocused": {
+          "visible": true,
+          "bounds": [
+            1752,
+            35,
+            292,
+            1113
+          ],
+          "editor": [
+            4,
+            35,
+            1744,
+            1113
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": null,
+          "focusedLabel": null,
+          "focusedClass": "message-box-container",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        },
+        "afterZen": {
+          "visible": true,
+          "bounds": [
+            848,
+            35,
+            296,
+            868
+          ],
+          "editor": [
+            352,
+            35,
+            492,
+            868
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": null,
+          "focusedLabel": null,
+          "focusedClass": "message-box-container",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        },
+        "outputOpened": {
+          "visible": true,
+          "bounds": [
+            848,
+            35,
+            296,
+            868
+          ],
+          "editor": [
+            352,
+            35,
+            492,
+            868
+          ],
+          "focusedInside": true,
+          "outputFocused": true,
+          "focusedRole": "textbox",
+          "focusedLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "focusedClass": "native-edit-context",
+          "focusedTag": "DIV",
+          "selected": null
+        },
+        "outputFocused": {
+          "visible": true,
+          "bounds": [
+            848,
+            35,
+            296,
+            868
+          ],
+          "editor": [
+            352,
+            35,
+            492,
+            868
+          ],
+          "focusedInside": true,
+          "outputFocused": true,
+          "focusedRole": "textbox",
+          "focusedLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "focusedClass": "native-edit-context",
+          "focusedTag": "DIV",
+          "selected": null
+        }
+      }
+    },
+    "tree": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "sha256": "c036592980afabfff235e8e2df5f3a8be9199be9a90f6eff22bb122dfaf33c5a",
+      "scale": 1.25,
+      "states": {
+        "problemsOpen": {
+          "visible": true,
+          "bounds": [
+            352,
+            608.6625366210938,
+            792,
+            294.32501220703125
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            569.6625366210938
+          ],
+          "focusedInside": false,
+          "outputFocused": false,
+          "focusedRole": null,
+          "focusedLabel": "",
+          "focusedClass": "",
+          "focusedTag": "BODY",
+          "selected": "Problems"
+        },
+        "problemsFocused": {
+          "visible": true,
+          "bounds": [
+            352,
+            608.6625366210938,
+            792,
+            294.32501220703125
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            569.6625366210938
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": "tree",
+          "focusedLabel": "Showing 1 problems",
+          "focusedClass": "monaco-list list_id_5 mouse-support last-focused selection-single element-focused",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        },
+        "panelHidden": {
+          "visible": false,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            868
+          ],
+          "focusedInside": false,
+          "outputFocused": false,
+          "focusedRole": "textbox",
+          "focusedLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "focusedClass": "native-edit-context",
+          "focusedTag": "DIV",
+          "selected": null
+        },
+        "problemsRestored": {
+          "visible": true,
+          "bounds": [
+            352,
+            608.6625366210938,
+            792,
+            294.32501220703125
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            569.6625366210938
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": "tree",
+          "focusedLabel": "Showing 1 problems",
+          "focusedClass": "monaco-list list_id_5 mouse-support selection-single element-focused last-focused",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        }
+      }
+    },
+    "table": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "sha256": "a4a76d0d6f758920c75efe5d3d99fcea1a835eb0573dc12e515b2872c53715df",
+      "scale": 1.25,
+      "states": {
+        "problemsOpen": {
+          "visible": true,
+          "bounds": [
+            352,
+            608.6625366210938,
+            792,
+            294.32501220703125
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            569.6625366210938
+          ],
+          "focusedInside": false,
+          "outputFocused": false,
+          "focusedRole": null,
+          "focusedLabel": "",
+          "focusedClass": "",
+          "focusedTag": "BODY",
+          "selected": "Problems"
+        },
+        "problemsFocused": {
+          "visible": true,
+          "bounds": [
+            352,
+            608.6625366210938,
+            792,
+            294.32501220703125
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            569.6625366210938
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": "list",
+          "focusedLabel": "Problems View",
+          "focusedClass": "monaco-list list_id_5 mouse-support selection-single element-focused",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        },
+        "panelHidden": {
+          "visible": false,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            868
+          ],
+          "focusedInside": false,
+          "outputFocused": false,
+          "focusedRole": "textbox",
+          "focusedLabel": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "focusedClass": "native-edit-context",
+          "focusedTag": "DIV",
+          "selected": null
+        },
+        "problemsRestored": {
+          "visible": true,
+          "bounds": [
+            352,
+            608.6625366210938,
+            792,
+            294.32501220703125
+          ],
+          "editor": [
+            352,
+            35,
+            792,
+            569.6625366210938
+          ],
+          "focusedInside": true,
+          "outputFocused": false,
+          "focusedRole": "list",
+          "focusedLabel": "Problems View",
+          "focusedClass": "monaco-list list_id_5 mouse-support selection-single element-focused",
+          "focusedTag": "DIV",
+          "selected": "Problems"
+        }
+      }
+    }
+  },
+  "cases": {
+    "windows": {
+      "empty": {
+        "platform": "windows",
+        "sourceTree": "240dc22bad2408368d0e444048c0e3af3c1db283",
+        "build": {
+          "abi": 51,
+          "aotSha256": "e6c2f02d45d8e1f4e6d9e3118959abd56abc6e2621979aaf1c728fb01d2a51fe",
+          "fixtureSha256": "46b0a3080017ab12801efe39fd69389c56bc2af141901089db0f83dc4334d30a",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "tree": "240dc22bad2408368d0e444048c0e3af3c1db283",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1 and Return and close; fixture filters palette",
+        "profile": "E:\\temp\\alula-p05-416-focus-panel\\windows-focus-panel-1795941056886143100",
+        "populatedProblems": false,
+        "cases": {
+          "start": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsHidden": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeProblemsRestore": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsRestored": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "completionSelected": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeOtherPanel": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "completionFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "completionFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "completionHidden": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeCompletionRestore": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "completionRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "completionRestored": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "panelPositionRight": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              188.44799999999998,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              240.44799999999998,
+              35.0,
+              596.752,
+              733.8
+            ],
+            "panel": [
+              841.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "editorBeforeRightPanel": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              188.44799999999998,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              240.44799999999998,
+              35.0,
+              596.752,
+              733.8
+            ],
+            "panel": [
+              841.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "rightFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              188.44799999999998,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              240.44799999999998,
+              35.0,
+              596.752,
+              733.8
+            ],
+            "panel": [
+              841.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "rightFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              188.44799999999998,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              240.44799999999998,
+              35.0,
+              596.752,
+              733.8
+            ],
+            "panel": [
+              841.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "panelHiddenBeforeZen": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.48,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "zenBefore": {
+            "registered": true,
+            "available": true,
+            "sidebar": null,
+            "activity": null,
+            "editor": [
+              393.0,
+              35.0,
+              1262.0,
+              1113.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": null,
+            "lspStatus": null,
+            "statusPanelCollapsed": null,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": true,
+            "editorFocused": true
+          },
+          "editorBeforeZenPanel": {
+            "registered": true,
+            "available": true,
+            "sidebar": null,
+            "activity": null,
+            "editor": [
+              393.0,
+              35.0,
+              1262.0,
+              1113.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": null,
+            "lspStatus": null,
+            "statusPanelCollapsed": null,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": true,
+            "editorFocused": true
+          },
+          "zenPanelFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": null,
+            "activity": null,
+            "editor": [
+              393.0,
+              35.0,
+              1262.0,
+              1113.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": null,
+            "lspStatus": null,
+            "statusPanelCollapsed": null,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": true,
+            "editorFocused": false
+          },
+          "zenPanelFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": null,
+            "activity": null,
+            "editor": [
+              276.0,
+              35.0,
+              881.1999999999998,
+              1113.0
+            ],
+            "panel": [
+              1433.1999999999998,
+              35.0,
+              610.8,
+              1113.0
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": null,
+            "lspStatus": null,
+            "statusPanelCollapsed": null,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": true,
+            "editorFocused": false
+          },
+          "afterZen": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              188.44799999999998,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              240.44799999999998,
+              35.0,
+              596.752,
+              733.8
+            ],
+            "panel": [
+              841.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          }
+        },
+        "caseCount": 25,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "providerExited": true,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "rust": {
+        "platform": "windows",
+        "sourceTree": "240dc22bad2408368d0e444048c0e3af3c1db283",
+        "build": {
+          "abi": 51,
+          "aotSha256": "e6c2f02d45d8e1f4e6d9e3118959abd56abc6e2621979aaf1c728fb01d2a51fe",
+          "fixtureSha256": "46b0a3080017ab12801efe39fd69389c56bc2af141901089db0f83dc4334d30a",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "tree": "240dc22bad2408368d0e444048c0e3af3c1db283",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1 and Return and close; fixture filters palette",
+        "profile": "E:\\temp\\alula-p05-416-focus-panel\\windows-focus-panel-1795941077742032400",
+        "populatedProblems": true,
+        "cases": {
+          "start": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "startRustAnalyzer": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "realProblemsReady": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsHidden": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeProblemsRestore": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsRestored": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsTableMode": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "editorBeforeTableFocus": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 0,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsTableFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 0,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsTableFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "tableHidden": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeTableRestore": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsTableRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              733.8
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsTableRestored": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "editor": [
+              327.52,
+              35.0,
+              872.4799999999999,
+              510.85999999999996
+            ],
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.25,
+            "fullscreen": false,
+            "editorFocused": false
+          }
+        },
+        "caseCount": 17,
+        "sourceSha256": "81fc985bcb0251fcac9a86f9fa8edb0316ef8d293e6873b508779bff8bb2b6d1",
+        "ownedProcessesBeforeClose": 4,
+        "exitCode": 0,
+        "providerExited": true,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      }
+    },
+    "linux": {
+      "empty": {
+        "platform": "linux",
+        "sourceTree": "240dc22bad2408368d0e444048c0e3af3c1db283",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-4m0bwd49",
+        "transport": "X11 F1 and Return and close; fixture filters palette",
+        "fixtureSha256": "46b0a3080017ab12801efe39fd69389c56bc2af141901089db0f83dc4334d30a",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "cd656e73a79df2679a0de1ace2090dc92640a86a04277ba8535bd051cf3a3dd3",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "populatedProblems": false,
+        "cases": {
+          "start": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsHidden": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeProblemsRestore": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsRestored": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "completionSelected": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeOtherPanel": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "completionFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "completionFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "completionHidden": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeCompletionRestore": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "completionRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "completionRestored": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "panelPositionRight": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              190.63199999999998,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              242.63199999999998,
+              35.0,
+              603.668,
+              741.0
+            ],
+            "panel": [
+              850.3,
+              35.0,
+              362.7,
+              741.0
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "editorBeforeRightPanel": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              190.63199999999998,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              242.63199999999998,
+              35.0,
+              603.668,
+              741.0
+            ],
+            "panel": [
+              850.3,
+              35.0,
+              362.7,
+              741.0
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "rightFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              190.63199999999998,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              242.63199999999998,
+              35.0,
+              603.668,
+              741.0
+            ],
+            "panel": [
+              850.3,
+              35.0,
+              362.7,
+              741.0
+            ],
+            "panelIndex": 1,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "rightFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              190.63199999999998,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              242.63199999999998,
+              35.0,
+              603.668,
+              741.0
+            ],
+            "panel": [
+              850.3,
+              35.0,
+              362.7,
+              741.0
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "panelHiddenBeforeZen": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "zenBefore": {
+            "registered": true,
+            "available": true,
+            "sidebar": null,
+            "activity": null,
+            "editor": [
+              369.0,
+              35.0,
+              1182.0,
+              921.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": null,
+            "lspStatus": null,
+            "statusPanelCollapsed": null,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": true,
+            "editorFocused": true
+          },
+          "editorBeforeZenPanel": {
+            "registered": true,
+            "available": true,
+            "sidebar": null,
+            "activity": null,
+            "editor": [
+              369.0,
+              35.0,
+              1182.0,
+              921.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": null,
+            "lspStatus": null,
+            "statusPanelCollapsed": null,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": true,
+            "editorFocused": true
+          },
+          "zenPanelFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": null,
+            "activity": null,
+            "editor": [
+              369.0,
+              35.0,
+              1182.0,
+              921.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": null,
+            "lspStatus": null,
+            "statusPanelCollapsed": null,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": true,
+            "editorFocused": false
+          },
+          "zenPanelFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": null,
+            "activity": null,
+            "editor": [
+              258.0,
+              35.0,
+              827.5999999999999,
+              921.0
+            ],
+            "panel": [
+              1343.6,
+              35.0,
+              572.4,
+              921.0
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": null,
+            "lspStatus": null,
+            "statusPanelCollapsed": null,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": true,
+            "editorFocused": false
+          },
+          "afterZen": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              190.63199999999998,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              242.63199999999998,
+              35.0,
+              603.668,
+              741.0
+            ],
+            "panel": [
+              850.3,
+              35.0,
+              362.7,
+              741.0
+            ],
+            "panelIndex": 1,
+            "panelFocused": true,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          }
+        },
+        "caseCount": 25,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "providerExited": true,
+        "diskBytesStable": true
+      },
+      "rust": {
+        "platform": "linux",
+        "sourceTree": "240dc22bad2408368d0e444048c0e3af3c1db283",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-sivvg5uj",
+        "transport": "X11 F1 and Return and close; fixture filters palette",
+        "fixtureSha256": "46b0a3080017ab12801efe39fd69389c56bc2af141901089db0f83dc4334d30a",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "cd656e73a79df2679a0de1ace2090dc92640a86a04277ba8535bd051cf3a3dd3",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "populatedProblems": true,
+        "cases": {
+          "start": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "LSP 未启动",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "startRustAnalyzer": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 0,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "realProblemsReady": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsHidden": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeProblemsRestore": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsRestored": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsTableMode": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "editorBeforeTableFocus": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 0,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsTableFocusedPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 0,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsTableFocused": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "tableHidden": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "editorBeforeTableRestore": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "problemsTableRestoredPalette": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "panel": null,
+            "panelIndex": null,
+            "panelFocused": false,
+            "problemsFocus": false,
+            "problemsResultsFocus": false,
+            "problemsTable": false,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": true,
+            "panelPosition": null,
+            "palette": true,
+            "paletteAction": true,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          },
+          "problemsTableRestored": {
+            "registered": true,
+            "available": true,
+            "sidebar": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              515.9
+            ],
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ],
+            "panelIndex": 0,
+            "panelFocused": true,
+            "problemsFocus": true,
+            "problemsResultsFocus": true,
+            "problemsTable": true,
+            "problemsCount": 1,
+            "lspStatus": "rust-analyzer 运行中",
+            "statusPanelCollapsed": false,
+            "panelPosition": null,
+            "palette": false,
+            "paletteAction": false,
+            "location": "side",
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": false
+          }
+        },
+        "caseCount": 17,
+        "sourceSha256": "81fc985bcb0251fcac9a86f9fa8edb0316ef8d293e6873b508779bff8bb2b6d1",
+        "providerPids": [
+          693615,
+          693790,
+          693791
+        ],
+        "exitCode": 0,
+        "providerExited": true,
+        "diskBytesStable": true
+      }
+    }
+  },
+  "overlay": {
+    "sourceTree": "240dc22bad2408368d0e444048c0e3af3c1db283",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  }
+}
