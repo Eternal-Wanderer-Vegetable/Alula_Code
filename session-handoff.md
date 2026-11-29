@@ -1,6 +1,6 @@
 # Session Handoff
 
-Last Updated: 2026-11-29
+Last Updated: 2026-11-30
 
 ## Current Objective
 
@@ -8,6 +8,7 @@ Last Updated: 2026-11-29
 
 ## Current State
 
+- P05.427 / feat-479 完成。顶部面板左、右和两端非居中布局可隐藏编辑器并重分配侧栏空间。同命令、关闭面板和布局变更提供恢复路径，保留文本、选区和会话分割。Windows/Linux 发布构建各 50 个状态通过。专题 158/158，Flutter 2,068 项通过、2 项跳过。产品 ce548e2 的 CI 46280424361 四项和 Platform Availability 46280420854 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.427-top-editor-area-visibility.md。
 - P05.426 / feat-478 完成。编辑器区域显隐命令覆盖底部和顶部居中、左侧与右侧面板的可恢复布局。原文件、选区与布局通过双平台复验。顶部非居中恢复单列后续差异。Windows/Linux 发布构建各 32 个状态通过。专题 138/138，Flutter 2,067 项通过、2 项跳过。产品 16fa0ef 的 CI 46276881368 四项和 Platform Availability 46276875375 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.426-editor-area-visibility.md。
 - P05.425 / feat-477 完成。仅当前聚焦的内置视图接受位置复位。跨区域或同区域分组均可回到默认容器，保留查询、焦点及其他成员；编辑器与命令面板失焦时不可触发。Windows/Linux 发布构建各 63 个状态通过。专题 132/132，Flutter 2,066 项通过、2 项跳过。产品 3a65530 的 CI 46272919412 四项和 Platform Availability 46272915888 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.425-reset-focused-view.md。
 - P05.424 / feat-476 完成。面板和次侧栏可通过四条命令沿已显示的顶层视图循环，回绕时焦点跟随。隐藏或空区域保留当前焦点，单项保持打开，分组保持其成员和折叠。Windows/Linux 发布构建各 58 个状态通过。专题 131/131，Flutter 2,065 项通过、2 项跳过。产品 e16be39 的 CI 46269897439 四项和 Platform Availability 46269893163 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.424-cycle-composite-views.md。
@@ -512,6 +513,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.424 面板与次侧栏循环视图](docs/diagnostics/2026-11-29-p05/p05.424-cycle-composite-views.md)。
 [P05.425 重置聚焦视图位置](docs/diagnostics/2026-11-29-p05/p05.425-reset-focused-view.md)。
 [P05.426 编辑器区域显隐](docs/diagnostics/2026-11-29-p05/p05.426-editor-area-visibility.md)。
+[P05.427 顶部非居中编辑器显隐恢复](docs/diagnostics/2026-11-29-p05/p05.427-top-editor-area-visibility.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -777,4 +779,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.426 收尾 CI 和本地基线，按 docs/03 核对顶部非居中的编辑器区域显隐及恢复。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.427 收尾 CI 和本地基线，按 docs/03 核对固定标签独立行的规范入口。PR #3 保持草稿，macOS 实机暂缓。
