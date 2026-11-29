@@ -256,14 +256,15 @@ class WorkbenchGrid extends StatefulWidget {
   State<WorkbenchGrid> createState() => _WorkbenchGridState();
 
   /// Resize from the rendered grid so projected and persisted splits agree.
-  static Future<void> resizeEditorHeight(
+  static Future<void> resizeEditor(
     GlobalKey grid,
     String region,
+    Axis axis,
     double delta,
   ) async {
     final state = grid.currentState;
     if (state is _WorkbenchGridState) {
-      await state._resizeEditorHeight(region, delta);
+      await state._resizeEditor(region, axis, delta);
     }
   }
 }
@@ -397,14 +398,54 @@ class _SidePanelProjection {
   }
 }
 
+typedef _RenderedSplitExtents = ({
+  List<double> extents,
+  ValueChanged<List<double>> apply,
+});
+
+_RenderedSplitExtents _renderedSplitExtents(
+  _NodeView view,
+  double total,
+  bool compact,
+) {
+  final split = view.node as WbSplit;
+  final sidePanel = view.sidePanel;
+  if (sidePanel == null) {
+    final gaps = _gapSlots(split, _dividerSlots(split), compact);
+    final inner = _measureSplit(total, gaps.length).inner;
+    return (
+      extents: split.extentsFor(inner),
+      apply: (extents) {
+        split.applyChildExtents(extents);
+        view.projection?.syncAfterDividerDrag(split);
+      },
+    );
+  }
+
+  final measured = sidePanel.measure(total, compact);
+  final placement = sidePanel.placement;
+  return (
+    extents: measured.extents,
+    apply: (extents) {
+      final row = List<double>.of(extents);
+      final panelExtent = row.removeAt(placement.insertion);
+      final rowExtent = measured.rootInner - panelExtent;
+      placement.root.applyChildExtents(
+        placement.leading ? [panelExtent, rowExtent] : [rowExtent, panelExtent],
+      );
+      placement.row.applyChildExtents(row);
+    },
+  );
+}
+
 typedef _EditorStackRange = ({int start, int end, double gaps});
 
-/// Resolve a visible vertical stack into pixel extents while retaining its
-/// saved split topology. A horizontal branch occupies one row of this stack.
-bool _resizeEditorStackHeight(
-  WbSplit stack,
+/// Resize consecutive same-axis editor groups while retaining the saved
+/// split topology. Each perpendicular branch occupies one slot.
+bool _resizeEditorStack(
+  _NodeView view,
   String region,
-  double height,
+  double total,
   double delta,
   bool compact,
 ) {
@@ -412,16 +453,21 @@ bool _resizeEditorStackHeight(
   final minimums = <double>[];
   final fixed = <bool>[];
   final branches = <(WbSplit, List<_EditorStackRange>)>[];
+  final stack = view.node as WbSplit;
+  final axis = stack.axis;
+  final rendered = _renderedSplitExtents(view, total, compact);
   var target = -1;
 
   _EditorStackRange collect(WbNode node, double extent, bool editorRow) {
     final start = extents.length;
-    if (editorRow && node is WbSplit && node.axis == Axis.vertical) {
+    if (editorRow && node is WbSplit && node.axis == axis) {
       final span = node.editorGroupSpan;
       if (span != null) {
         final gaps = _gapSlots(node, _dividerSlots(node), compact);
         final inner = _measureSplit(extent, gaps.length).inner;
-        final allocated = node.extentsFor(inner);
+        final allocated =
+            identical(node, stack) ? rendered.extents : node.extentsFor(inner);
+        final gapExtent = extent - allocated.fold(0.0, (sum, size) => sum + size);
         final children = [
           for (var i = 0; i < node.children.length; i++)
             collect(
@@ -434,19 +480,19 @@ bool _resizeEditorStackHeight(
         return (
           start: start,
           end: extents.length,
-          gaps: children.fold(extent - inner, (sum, child) => sum + child.gaps),
+          gaps: children.fold(gapExtent, (sum, child) => sum + child.gaps),
         );
       }
     }
 
     if (editorRow && node.leafOf(region) != null) target = start;
     extents.add(extent);
-    minimums.add(nodeMinExtent(node, Axis.vertical));
+    minimums.add(nodeMinExtent(node, axis));
     fixed.add(!editorRow || !isFlexibleNode(node));
     return (start: start, end: start + 1, gaps: 0);
   }
 
-  collect(stack, height, true);
+  collect(stack, total, true);
   if (!redistributeSplitExtent(
     extents: extents,
     minimums: minimums,
@@ -457,28 +503,110 @@ bool _resizeEditorStackHeight(
     return false;
   }
   for (final (branch, children) in branches) {
-    branch.applyChildExtents([
+    final resized = [
       for (final child in children)
         extents
             .getRange(child.start, child.end)
             .fold(child.gaps, (sum, extent) => sum + extent),
-    ]);
+    ];
+    if (identical(branch, stack)) {
+      rendered.apply(resized);
+    } else {
+      branch.applyChildExtents(resized);
+    }
   }
+  return true;
+}
+
+/// Returns null when this split contains no docked peer on the width axis.
+bool? _resizeEditorAreaWidth(
+  _NodeView view,
+  String region,
+  double total,
+  double delta,
+  bool compact,
+) {
+  final split = view.node as WbSplit;
+  final children = split.children;
+  final index = children.indexWhere((child) => child.leafOf(region) != null);
+  if (index < 0) return null;
+  final span = split.editorAreaSpan;
+  final (first, last) = span != null && index >= span.first && index <= span.last
+      ? (span.first, span.last)
+      : (index, index);
+  final slots = [
+    for (var i = 0; i < children.length; i++)
+      if (i < first || i > last)
+        (start: i, end: i + 1)
+      else if (i == first)
+        (start: first, end: last + 1),
+  ];
+  final fixed = [
+    for (final slot in slots) !isFlexibleNode(children[slot.start]),
+  ];
+  if (!fixed.asMap().entries.any((entry) => entry.key != first && !entry.value)) {
+    return null;
+  }
+
+  final rendered = _renderedSplitExtents(view, total, compact);
+  final minimums = split.minsFor();
+  final widths = [
+    for (final slot in slots)
+      rendered.extents.getRange(slot.start, slot.end).fold(0.0, (a, b) => a + b),
+  ];
+  final lowPriority = {
+    for (var i = 0; i < slots.length; i++)
+      if (children[slots[i].start].leafOf('sidebar') != null ||
+          children[slots[i].start].leafOf('secondarySidebar') != null)
+        i,
+  };
+  if (!redistributeSplitExtent(
+    extents: widths,
+    minimums: [
+      for (final slot in slots)
+        minimums.getRange(slot.start, slot.end).fold(0.0, (a, b) => a + b),
+    ],
+    fixed: fixed,
+    index: first,
+    delta: delta,
+    donorOrder: [
+      for (var i = slots.length - 1; i >= 0; i--)
+        if (!lowPriority.contains(i)) i,
+      ...lowPriority,
+    ],
+  )) {
+    return false;
+  }
+
+  final resized = <double>[];
+  for (var i = 0; i < slots.length; i++) {
+    final slot = slots[i];
+    if (slot.end - slot.start == 1) {
+      resized.add(widths[i]);
+    } else {
+      final editorArea = WbSplit(
+        axis: Axis.horizontal,
+        children: children.sublist(slot.start, slot.end),
+      );
+      resized.addAll(editorArea.extentsFor(widths[i]));
+    }
+  }
+  rendered.apply(resized);
   return true;
 }
 
 class _WorkbenchGridState extends State<WorkbenchGrid> {
   final Map<String, GlobalKey> _regionKeys = {};
 
-  ({double height, List<Element> splits})? _editorHeightPath(String region) {
+  ({double extent, List<Element> splits})? _regionResizePath(
+    String region,
+    Axis axis,
+  ) {
     final leaf = _regionKeys[region]?.currentContext;
     final box = leaf?.findRenderObject();
-    if (leaf == null ||
-        box is! RenderBox ||
-        !box.hasSize ||
-        box.size.height <= 0) {
-      return null;
-    }
+    if (leaf == null || box is! RenderBox || !box.hasSize) return null;
+    final extent = axis == Axis.horizontal ? box.size.width : box.size.height;
+    if (extent <= 0) return null;
 
     final splits = <Element>[];
     var visible = true;
@@ -487,23 +615,32 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
         visible = false;
         return false;
       }
-      if (ancestor.widget case _NodeView(node: WbSplit(axis: Axis.vertical))) {
+      if (ancestor.widget case _NodeView(node: WbSplit(axis: final direction))
+          when direction == axis) {
         splits.add(ancestor);
       }
       return ancestor != context;
     });
-    return visible ? (height: box.size.height, splits: splits) : null;
+    return visible ? (extent: extent, splits: splits) : null;
   }
 
-  Future<void> _resizeEditorHeight(String region, double delta) async {
-    final before = _editorHeightPath(region);
+  Future<void> _resizeEditor(String region, Axis axis, double delta) async {
+    final layout = widget.layout;
+    final isWidth = axis == Axis.horizontal;
+    // A maximized horizontal Panel still shares the hidden editor's width.
+    final sharedPanelWidth = isWidth &&
+        layout.panelMaximized &&
+        layout.canMaximizePanel &&
+        (layout.panelPosition == PanelPosition.top ||
+            layout.panelPosition == PanelPosition.bottom);
+    final visibleRegion = sharedPanelWidth ? 'panel' : region;
+    final before = _regionResizePath(visibleRegion, axis);
     if (before == null) return;
 
-    final layout = widget.layout;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final step = delta.sign * math.max(1, (delta.abs() * dpr).floor()) / dpr;
     var path = before;
-    if (layout.maximizedEditorRegion != null) {
+    if (!sharedPanelWidth && layout.maximizedEditorRegion != null) {
       // The requested size is measured before leaving group maximization.
       layout.restoreEditorGroups();
       await WidgetsBinding.instance.endOfFrame;
@@ -512,27 +649,33 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
           layout.maximizedEditorRegion != null) {
         return;
       }
-      final restored = _editorHeightPath(region);
+      final restored = _regionResizePath(visibleRegion, axis);
       if (restored == null) return;
       path = restored;
     }
 
     final compact = layout.layoutDensity == WorkbenchLayoutDensity.compact;
+    var groupAttempted = false;
+    double extentOf(Element element) =>
+        isWidth ? element.size!.width : element.size!.height;
     for (var i = 0; i < path.splits.length; i++) {
-      final element = path.splits[i];
-      final view = element.widget as _NodeView;
+      var element = path.splits[i];
+      var view = element.widget as _NodeView;
       final split = view.node as WbSplit;
       final index =
           split.children.indexWhere((child) => child.leafOf(region) != null);
       if (index < 0) continue;
       final span = split.editorGroupSpan;
-      if (span != null && index >= span.first && index <= span.last) {
+      final resizesGroup =
+          span != null && index >= span.first && index <= span.last;
+      if (!sharedPanelWidth && !groupAttempted && resizesGroup) {
+        groupAttempted = isWidth;
         var stack = split;
-        var viewport = element;
-        // Consecutive vertical splits are rows in the same editor stack.
+        // Consecutive same-axis editor splits form one stack.
         while (i + 1 < path.splits.length) {
           final parent = path.splits[i + 1];
-          final parentSplit = (parent.widget as _NodeView).node as WbSplit;
+          final parentView = parent.widget as _NodeView;
+          final parentSplit = parentView.node as WbSplit;
           final groups = parentSplit.editorGroupSpan;
           if (groups == null ||
               !parentSplit.children
@@ -542,24 +685,32 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
           }
           i++;
           stack = parentSplit;
-          viewport = parent;
+          element = parent;
+          view = parentView;
         }
-        if (_resizeEditorStackHeight(
-          stack,
+        if (_resizeEditorStack(
+          view,
           region,
-          viewport.size!.height,
-          before.height + step - path.height,
+          extentOf(element),
+          before.extent + step - path.extent,
           compact,
         )) {
           layout.notifyLayoutChanged();
           return;
         }
-        continue;
+        if (!isWidth) continue;
       }
 
-      if ((path.height - before.height).abs() > 1e-8) return;
-      final gapSlots = _gapSlots(split, _dividerSlots(split), compact);
-      final inner = _measureSplit(element.size!.height, gapSlots.length).inner;
+      if ((path.extent - before.extent).abs() > 1e-8) return;
+      if (isWidth) {
+        final changed =
+            _resizeEditorAreaWidth(view, region, extentOf(element), step, compact);
+        if (changed == null) continue;
+        if (changed) layout.notifyLayoutChanged();
+        return;
+      }
+      final gaps = _gapSlots(split, _dividerSlots(split), compact);
+      final inner = _measureSplit(extentOf(element), gaps.length).inner;
       if (!split.resizeChild(index, step, inner)) continue;
       view.projection?.syncAfterDividerDrag(split);
       layout.notifyLayoutChanged();

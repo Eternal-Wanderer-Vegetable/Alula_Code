@@ -794,13 +794,17 @@ bool redistributeSplitExtent({
   required List<bool> fixed,
   required int index,
   required double delta,
+  Iterable<int>? donorOrder,
 }) {
   if (index < 0 || index >= extents.length || fixed[index]) return false;
 
   final smallestDelta = math.min(0.0, minimums[index] - extents[index]);
   var remaining = math.max(smallestDelta, delta);
   var applied = 0.0;
-  for (var i = extents.length - 1; i >= 0 && remaining.abs() > 1e-8; i--) {
+  final order = donorOrder ??
+      Iterable<int>.generate(extents.length, (i) => extents.length - 1 - i);
+  for (final i in order) {
+    if (remaining.abs() <= 1e-8) break;
     if (i == index || fixed[i]) continue;
     final available = math.max(0.0, extents[i] - minimums[i]);
     final adjustment = math.min(available, remaining);
@@ -995,9 +999,16 @@ extension WbSplitLayout on WbSplit {
 
   void applyChildExtents(List<double> extents) {
     final fixed = [for (final child in children) !isFlexibleNode(child)];
+    // A projected split can share its children with a larger saved split.
+    // Keep the resized subset's total share when writing back its weights.
+    var totalWeight = 0.0;
+    for (var i = 0; i < children.length; i++) {
+      if (!fixed[i]) totalWeight += children[i].weight;
+    }
+    final scale = totalWeight > 0 ? totalWeight : 1.0;
     final weights = extentsToWeights(extents, fixed);
     for (var i = 0; i < children.length; i++) {
-      if (!fixed[i]) children[i].weight = weights[i];
+      if (!fixed[i]) children[i].weight = weights[i] * scale;
     }
   }
 

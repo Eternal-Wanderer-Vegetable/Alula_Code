@@ -1549,17 +1549,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _togglePrimarySidebarVisibility(),
       shortcut: _keybindings.shortcutFor(togglePrimarySideBarVisibilityCommandId),
     );
-    for (final (id, title, delta) in const [
-      ('workbench.action.increaseViewHeight', '增加编辑器高度', 60.0),
-      ('workbench.action.decreaseViewHeight', '减小编辑器高度', -60.0),
+    for (final (id, title, axis, delta) in const [
+      ('workbench.action.increaseViewHeight', '增加编辑器高度', Axis.vertical, 60.0),
+      ('workbench.action.decreaseViewHeight', '减小编辑器高度', Axis.vertical, -60.0),
+      ('workbench.action.increaseViewWidth', '增加编辑器宽度', Axis.horizontal, 60.0),
+      ('workbench.action.decreaseViewWidth', '减小编辑器宽度', Axis.horizontal, -60.0),
     ]) {
       reg(
         id,
         '查看',
         title,
-        () => WorkbenchGrid.resizeEditorHeight(
+        () => WorkbenchGrid.resizeEditor(
           _workbenchGridKey,
           _focused.region,
+          axis,
           delta,
         ),
       );
