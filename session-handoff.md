@@ -8,6 +8,7 @@ Last Updated: 2026-11-30
 
 ## Current State
 
+- P05.439 / feat-491 完成。首尾编辑器组命令按实际组序路由，首组支持平台默认主修饰键加数字 1。主窗及两个辅助窗、空组、隐藏与最大化路径均已复验。固定版 62 个状态，Windows/Linux 发布构建各 73 个状态通过。专题 225/225，Flutter 2,082 项通过、2 项跳过。产品 301ac9c 的 CI 46321152896 四项和 Platform Availability 46321144673 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.439-edge-editor-group-focus.md。
 - P05.438 / feat-490 完成。四向焦点命令与平台默认组合键按共享边界选择相邻组。同边候选按最近激活顺序，起点贴窗口边缘时支持回绕。固定版 72 个状态，Windows/Linux 发布构建各 66 个状态通过。专题 222/222，Flutter 2,079 项通过、2 项跳过。产品 382e7eb 的 CI 46317318195 四项和 Platform Availability 46317314235 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.438-directional-editor-group-focus.md。
 - P05.437 / feat-489 完成。主窗和辅助窗命令面板支持活动编辑器组回焦。主窗覆盖原选区、空组和编辑区隐藏行为。固定版 36 个状态，Windows/Linux 发布构建各 92 个状态通过。专题 169/169，Flutter 2,076 项通过、2 项跳过。产品 53a3255 的 CI 46313463807 四项和 Platform Availability 46313459512 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.437-active-editor-group-focus.md。
 - P05.436 / feat-488 完成。当前视图尺寸规范命令按调出命令面板前的真实焦点路由，覆盖主次侧栏、面板四向、编辑器双轴和分组最大化。状态栏、活动栏及最大化面板保持尺寸。Windows/Linux 发布构建各 88 个状态通过，固定版的双轴命令变化最大差值 0.400 逻辑像素。专题 158/158，Flutter 2,074 项通过、2 项跳过。产品 0c4aa97 的 CI 46309576196 四项和 Platform Availability 46309569931 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.436-current-view-size-commands.md。
@@ -536,6 +537,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.436 当前视图尺寸命令](docs/diagnostics/2026-11-30-p05/p05.436-current-view-size-commands.md)。
 [P05.437 活动编辑器组焦点命令](docs/diagnostics/2026-11-30-p05/p05.437-active-editor-group-focus.md)。
 [P05.438 四向编辑器组焦点命令](docs/diagnostics/2026-11-30-p05/p05.438-directional-editor-group-focus.md)。
+[P05.439 首尾编辑器组焦点命令](docs/diagnostics/2026-11-30-p05/p05.439-edge-editor-group-focus.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -801,4 +803,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.438 收尾 CI 和本地基线，再按 docs/03 对照 LAY/CMD 的下一项依赖已满足差异。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.439 收尾 CI 和本地基线，再按 docs/03 对照 LAY/CMD 的下一项依赖已满足差异。PR #3 保持草稿，macOS 实机暂缓。
