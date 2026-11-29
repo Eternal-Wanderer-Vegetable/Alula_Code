@@ -1,11 +1,15 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show CheckedState;
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/main.dart';
+import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/editor_tab_mode.dart';
+import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/title_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,11 +35,23 @@ void main() {
     final root = temp.path.replaceAll(r'\', '/');
     final layoutStore = LayoutStore(path: '$root/layout.json');
     final sessionStore = SessionStore(path: '$root/session.json');
+    const ids = {
+      'multiple': 'workbench.action.showMultipleEditorTabs',
+      'single': 'workbench.action.showEditorTab',
+      'none': 'workbench.action.hideEditorTabs',
+    };
+    final keybindingsStore = KeybindingsStore(path: '$root/keybindings.json');
+    File(keybindingsStore.resolvePath()).writeAsStringSync(jsonEncode([
+      {'key': 'f9', 'command': 'workbench.action.editorTabs.none'},
+    ]));
+    CommandService commands() =>
+        tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar)).commands;
 
     Future<void> mountApp() async {
       await tester.pumpWidget(AlulaApp(
         layoutStore: layoutStore,
         sessionStore: sessionStore,
+        keybindingsStore: keybindingsStore,
       ));
       await tester.pump(const Duration(milliseconds: 300));
     }
@@ -62,6 +78,27 @@ void main() {
       await tester.tap(command);
       await settle('command execution');
       await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    Future<void> checkModeCommand(
+      String title, {
+      required bool offered,
+    }) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await settle('open tab mode command palette');
+      final palette = find.byKey(const ValueKey('quick-input'));
+      await tester.enterText(
+        find.descendant(of: palette, matching: find.byType(TextField)),
+        title,
+      );
+      await settle('filter tab mode command palette');
+      expect(find.byKey(ValueKey('qi-查看: $title')),
+          offered ? findsOneWidget : findsNothing);
+      await tester.sendKeyEvent(
+        offered ? LogicalKeyboardKey.enter : LogicalKeyboardKey.escape,
+      );
+      await settle('dismiss tab mode command palette');
+      expect(palette, findsNothing);
     }
 
     Future<void> openTabModeMenu() async {
@@ -106,11 +143,25 @@ void main() {
         find.byKey(ValueKey('editor-tab-file-icon-$region-$id'));
 
     await mountApp();
+    for (final entry in ids.entries) {
+      expect(commands().byId(entry.value)?.id, entry.value);
+      expect(
+        commands().byId('workbench.action.editorTabs.${entry.key}')?.id,
+        entry.value,
+      );
+    }
+    await checkModeCommand('显示多个编辑器标签', offered: false);
     expect(tab(1), findsOneWidget,
         reason: 'legacy/new sessions default to multiple');
     expect(tabIcon('editor', 1), findsOneWidget);
     await chooseTabMode('多标签', currentMode: '多标签');
-    await chooseTabMode('单标签', currentMode: '多标签');
+    await checkModeCommand('仅显示活动编辑器标签', offered: true);
+    await checkModeCommand('仅显示活动编辑器标签', offered: false);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f9);
+    await settle('invoke the legacy hide-tabs binding');
+    expect(tab(1), findsNothing);
+    await checkModeCommand('隐藏编辑器标签', offered: false);
+    await checkModeCommand('仅显示活动编辑器标签', offered: true);
     expect(tab(1), findsOneWidget,
         reason: 'single mode shows the only active document');
     await tester.tap(find.byKey(const ValueKey('close-tab-editor-1')));

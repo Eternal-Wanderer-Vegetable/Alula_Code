@@ -2606,19 +2606,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _navigateToLastEdit);
     reg('view.outline', '查看', '大纲', () async => _selectSidebarView('outline'));
     reg(
-      'workbench.action.editorTabs.multiple',
+      showMultipleEditorTabsCommandId,
       '查看',
       '显示多个编辑器标签',
       () async => _setEditorTabMode(EditorTabMode.multiple),
     );
     reg(
-      'workbench.action.editorTabs.single',
+      showSingleEditorTabCommandId,
       '查看',
       '仅显示活动编辑器标签',
       () async => _setEditorTabMode(EditorTabMode.single),
     );
     reg(
-      'workbench.action.editorTabs.none',
+      hideEditorTabsCommandId,
       '查看',
       '隐藏编辑器标签',
       () async => _setEditorTabMode(EditorTabMode.none),
@@ -5001,21 +5001,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               TitleMenuItem.submenu('编辑器标签', children: [
                 TitleMenuItem(
                   '多标签',
-                  commandId: 'workbench.action.editorTabs.multiple',
+                  commandId: showMultipleEditorTabsCommandId,
                   checkedListenable: _editorTabMode,
                   checkedBuilder: () =>
                       _editorTabMode.value == EditorTabMode.multiple,
                 ),
                 TitleMenuItem(
                   '单标签',
-                  commandId: 'workbench.action.editorTabs.single',
+                  commandId: showSingleEditorTabCommandId,
                   checkedListenable: _editorTabMode,
                   checkedBuilder: () =>
                       _editorTabMode.value == EditorTabMode.single,
                 ),
                 TitleMenuItem(
                   '不显示标签',
-                  commandId: 'workbench.action.editorTabs.none',
+                  commandId: hideEditorTabsCommandId,
                   checkedListenable: _editorTabMode,
                   checkedBuilder: () =>
                       _editorTabMode.value == EditorTabMode.none,
@@ -5367,6 +5367,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _commands.context['editorHasCallHierarchyProvider'] == true;
     final typeHierarchyAvailable =
         _commands.context['editorHasTypeHierarchyProvider'] == true;
+    final currentEditorTabModeCommand = switch (_editorTabMode.value) {
+      EditorTabMode.multiple => showMultipleEditorTabsCommandId,
+      EditorTabMode.single => showSingleEditorTabCommandId,
+      EditorTabMode.none => hideEditorTabsCommandId,
+    };
     final showProblemsMessageCommands = _problemsViewActive;
     final problemsMenuCommands = {
       closeMarkersNavigationCommandId,
@@ -5396,6 +5401,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 c.id != _problemsShowSingleLineCommandId &&
                     c.id != _problemsShowMultiLineCommandId) &&
             !_isCurrentActivityBarLocationCommand(c.id, currentLocation) &&
+            c.id != currentEditorTabModeCommand &&
             (c.id != 'editor.showCallHierarchy' || callHierarchyAvailable) &&
             (c.id != 'editor.showTypeHierarchy' || typeHierarchyAvailable))
           c,

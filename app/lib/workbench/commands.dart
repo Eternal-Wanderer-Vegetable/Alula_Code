@@ -45,11 +45,18 @@ const compactLayoutDensityCommandId =
     'workbench.action.setLayoutDensity.compact';
 const movePrimarySideBarLeftCommandId = 'workbench.action.moveSideBarLeft';
 const movePrimarySideBarRightCommandId = 'workbench.action.moveSideBarRight';
+const showMultipleEditorTabsCommandId =
+    'workbench.action.showMultipleEditorTabs';
+const showSingleEditorTabCommandId = 'workbench.action.showEditorTab';
+const hideEditorTabsCommandId = 'workbench.action.hideEditorTabs';
 const separatePinnedEditorTabsCommandId =
     'workbench.action.toggleSeparatePinnedEditorTabs';
 const keybindingCommandAliases = <String, String>{
   ...quickAccessCommandAliases,
   'view.togglePanel': togglePanelCommandId,
+  'workbench.action.editorTabs.multiple': showMultipleEditorTabsCommandId,
+  'workbench.action.editorTabs.single': showSingleEditorTabCommandId,
+  'workbench.action.editorTabs.none': hideEditorTabsCommandId,
   'workbench.action.toggleEditorPinnedTabsSeparateRow':
       separatePinnedEditorTabsCommandId,
 };
