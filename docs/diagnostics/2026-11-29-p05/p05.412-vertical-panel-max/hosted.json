@@ -1,0 +1,286 @@
+{
+  "product": "82a53adfc4a76814260f842d325304a5fb2a2f21",
+  "tree": "f8fd4e087778e2bab6c2ea2e87740a446c9a4180",
+  "ci": {
+    "id": 46232106753,
+    "sha": "82a53adfc4a76814260f842d325304a5fb2a2f21",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46232106753",
+    "jobs": [
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141249973397,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141249973562,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141249973565,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141249973622,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46232103610,
+    "sha": "82a53adfc4a76814260f842d325304a5fb2a2f21",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46232103610",
+    "jobs": [
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 141249964249,
+        "status": "in_progress",
+        "conclusion": ""
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 141249964443,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 141249964548,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46230442985,
+    "sha": "12d3a7e74fb8557ab8898ee6631c1bf01303bddd",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46230442985",
+    "jobs": [
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141244833081,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141244833226,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141244833273,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141244833277,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 12,
+    "affected_count": 1,
+    "changed_files": 5,
+    "risk_level": "medium"
+  },
+  "preEditImpact": {
+    "grid": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 14,
+        "processes_affected": 1,
+        "modules_affected": 2
+      },
+      "direct": [
+        "workbench_page.dart",
+        "layout_grid_test.dart",
+        "panel_alignment_test.dart",
+        "panel_position_integration_test.dart",
+        "secondary_sidebar_layout_test.dart",
+        "sidebar_position_test.dart",
+        "widget_test.dart",
+        "_host",
+        "main",
+        "_host",
+        "_gridHost",
+        "_gridHost",
+        "_buildZenGrid",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "grid-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "node-view": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 7,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "workbench_page.dart",
+        "layout_grid_test.dart",
+        "panel_alignment_test.dart",
+        "panel_position_integration_test.dart",
+        "secondary_sidebar_layout_test.dart",
+        "sidebar_position_test.dart",
+        "widget_test.dart"
+      ],
+      "processes": []
+    },
+    "node-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "node-contents": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "rail-owner": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "side-projection": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 8,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "workbench_page.dart",
+        "layout_grid_test.dart",
+        "panel_alignment_test.dart",
+        "panel_position_integration_test.dart",
+        "secondary_sidebar_layout_test.dart",
+        "sidebar_position_test.dart",
+        "widget_test.dart",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "side-placement": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "sidePanelSharesEditorRow",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "side-owner": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 0,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_WorkbenchPageState"
+      ],
+      "processes": []
+    },
+    "projection": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_WorkbenchPageState",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "panel-suite": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "grid-suite": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    }
+  }
+}
