@@ -1519,6 +1519,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('view.toggleSidebar', '查看', '切换侧栏',
         () async => _layout.toggleRegion('sidebar'),
         shortcut: _keybindings.shortcutFor('view.toggleSidebar'));
+    reg(
+      focusPrimarySidebarCommandId,
+      '查看',
+      '将焦点移到主侧栏',
+      () async => _focusPrimarySidebar(),
+      shortcut: _keybindings.shortcutFor(focusPrimarySidebarCommandId),
+    );
     _registerToggleSideBarPositionCommand();
     reg(
       movePrimarySideBarLeftCommandId,
@@ -25645,6 +25652,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         panelSidebarViewLocation => '面板',
         _ => '次侧栏',
       };
+
+  void _focusPrimarySidebar() {
+    _layout.showRegion('sidebar');
+    if (_zenMode && _zenPreviousCollapsed['sidebar'] == true) {
+      _zenPreviousCollapsed = {..._zenPreviousCollapsed, 'sidebar': false};
+      _scheduleStateSave();
+    }
+
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (!mounted || _disposing || _layout.isCollapsed('sidebar')) return;
+      final target = switch (_sidebarView) {
+        'explorer' when _treeFocusNode.context != null => _treeFocusNode,
+        'search' when _searchViewFocus.context != null => _searchViewFocus,
+        _ => _primarySidebarFocus,
+      };
+      if (target.context != null) target.requestFocus();
+    });
+    binding.ensureVisualUpdate();
+  }
 
   void _focusSidebarRegion(String location, String? regionView) {
     final view = location == panelSidebarViewLocation ||

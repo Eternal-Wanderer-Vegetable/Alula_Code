@@ -5964,6 +5964,21 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "顶部和底部活动栏随主侧栏折叠并将原列空间释放给编辑器。恢复保留栏位、当前视图及原几何，侧边活动栏能独立显示。Windows/Linux 发布构建各检查 44 个状态。分隔条 23/23、标题栏组合 106/106、布局 120/120、键位 68/68、专题 461/461，Flutter 2,053 项通过、2 项跳过。产品 d689122 的 CI 46238087191 四项和 Platform Availability 46238080790 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.414-horizontal-activity-visibility.md"
+    },
+    {
+      "id": "feat-467",
+      "name": "P05.415 LAY-20 / CMD-01 主侧栏焦点命令",
+      "description": "通过命令面板或默认的平台主键与数字 0 恢复主侧栏并聚焦当前视图。",
+      "dependencies": [
+        "feat-218",
+        "feat-430",
+        "feat-465",
+        "feat-466"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05",
+      "evidence": "固定版已对照有工作区和空态，并记录禅模式显式恢复。两端发布构建及托管验收待执行。"
     }
   ],
   "active_track": "vscode-builtin-parity",

@@ -246,6 +246,7 @@ KeyChordSequence? parseChordSequence(String spec) {
 
 const problemsClearFilterTextCommandId = 'problems.action.clearFilterText';
 const closeMarkersNavigationCommandId = 'closeMarkersNavigation';
+const focusPrimarySidebarCommandId = 'workbench.action.focusSideBar';
 
 /// 键位集合：默认表 + 用户覆盖 → 可直接喂给 CallbackShortcuts 的映射。
 class KeybindingSet {
@@ -262,6 +263,7 @@ class KeybindingSet {
     'workbench.action.showAllSymbols': 'ctrl+t',
     'view.search': 'ctrl+shift+f',
     'view.toggleSidebar': 'ctrl+b',
+    focusPrimarySidebarCommandId: 'ctrl+0',
     'workbench.action.toggleAuxiliaryBar': 'ctrl+alt+b',
     togglePanelCommandId: 'ctrl+j',
     toggleFullScreenCommandId: 'f11',
@@ -530,6 +532,7 @@ class KeybindingSet {
         result['workbench.files.action.compareWithClipboard'] = 'cmd+k c';
         result['workbench.files.action.compareWithSaved'] = 'cmd+k d';
         result['editor.action.pasteAs'] = 'cmd+shift+v';
+        result[focusPrimarySidebarCommandId] = 'cmd+0';
         result['workbench.action.toggleAuxiliaryBar'] = 'cmd+alt+b';
         result['editor.action.commentLine'] = 'cmd+/';
         result[togglePanelCommandId] = 'cmd+j';
