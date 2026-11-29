@@ -5993,6 +5993,20 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "命令面板可打开并聚焦当前面板。Problems 进入已挂载的结果区，保留树或表格模式。现有搜索输入或面板标签接收相应焦点，禅模式显式显示后保留可见。Windows 42、Linux 42 个发布构建状态通过。键位 71/71、活动栏 30/30、标题栏组合 106/106、布局 121/121、专题 465/465，Flutter 2,057 项通过、2 项跳过。产品 c816664 的 CI 46243885078 四项和 Platform Availability 46243882076 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.416-focus-panel.md"
+    },
+    {
+      "id": "feat-469",
+      "name": "P05.417 LAY-20 / CMD-01 次侧栏焦点命令",
+      "description": "从命令面板显示次侧栏。已选视图接受焦点，空次侧栏保留编辑器焦点。",
+      "dependencies": [
+        "feat-218",
+        "feat-430",
+        "feat-467"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05",
+      "evidence": "固定版已对照空次侧栏、搜索输入、位置和禅模式。两端发布构建及托管验收待执行。"
     }
   ],
   "active_track": "vscode-builtin-parity",

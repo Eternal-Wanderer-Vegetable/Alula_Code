@@ -1540,6 +1540,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () => _movePrimarySideBar(SideBarPosition.right),
     );
     reg(
+      'workbench.action.focusAuxiliaryBar',
+      '查看',
+      '将焦点移到次侧栏',
+      () async => _focusSecondarySidebar(),
+    );
+    reg(
       'workbench.action.toggleAuxiliaryBar',
       '查看',
       '切换次侧栏',
@@ -25673,6 +25679,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'explorer' when _treeFocusNode.context != null => _treeFocusNode,
         'search' when _searchViewFocus.context != null => _searchViewFocus,
         _ => _primarySidebarFocus,
+      };
+      if (target.context != null) target.requestFocus();
+    });
+    binding.ensureVisualUpdate();
+  }
+
+  void _focusSecondarySidebar() {
+    _layout.showRegion(secondarySidebarRegion);
+    if (_zenMode && _zenPreviousCollapsed[secondarySidebarRegion] == true) {
+      _zenPreviousCollapsed = {
+        ..._zenPreviousCollapsed,
+        secondarySidebarRegion: false,
+      };
+      _scheduleStateSave();
+    }
+
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (!mounted || _disposing || _layout.isCollapsed(secondarySidebarRegion)) {
+        return;
+      }
+      final view = _secondarySidebarView;
+      if (view == null) return;
+      final target = switch (view) {
+        'explorer' when _treeFocusNode.context != null => _treeFocusNode,
+        'search' when _searchViewFocus.context != null => _searchViewFocus,
+        _ => _secondarySidebarFocus,
       };
       if (target.context != null) target.requestFocus();
     });
