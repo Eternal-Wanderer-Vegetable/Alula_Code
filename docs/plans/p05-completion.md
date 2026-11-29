@@ -124,6 +124,8 @@ P05.421 已登记辅助窗编辑器和状态栏之间的双向焦点与紧凑模
 
 P05.422 已登记辅助窗命令面板焦点、紧凑态与选择器键位取消。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.422-auxiliary-palette-focus.md)。
 
+P05.423 已登记三条主窗显式隐藏命令、编辑器回焦与 Zen 快照恢复。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.423-close-layout-regions.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

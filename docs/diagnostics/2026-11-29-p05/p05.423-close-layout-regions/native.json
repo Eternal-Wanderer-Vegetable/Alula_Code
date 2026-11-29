@@ -1,0 +1,5112 @@
+{
+  "product": "a6aba35d8a709404d5ecd2af2388ec0a08c6614a",
+  "tree": "54f51fc65e352f3b08bd0138da80f708325d7d13",
+  "fixtureSha256": "2faa2e3646bc162280a9c56fc01d7b8ca55c500af924a8b587d9c202d98acf8b",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "sha256": "21716a38ece33f5b59c7a6a94b7efa2895907286a3bc0dab7db168d9bf64b204",
+    "scale": 1.25,
+    "receipt": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Hide Panel, Close Primary Side Bar, Hide Secondary Side Bar",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.activityBar.location": "default",
+        "workbench.sideBar.location": "left",
+        "workbench.statusBar.visible": true,
+        "workbench.panel.defaultLocation": "right",
+        "window.menuBarVisibility": "compact"
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "paths": {
+        "panel": {
+          "before": {
+            "area": "panel",
+            "role": null,
+            "label": null,
+            "activeClass": "message-box-container",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "after": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "hiddenItemCount": 0,
+          "restored": {
+            "area": "panel",
+            "role": null,
+            "label": null,
+            "activeClass": "message-box-container",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "otherBefore": {
+            "area": "statusbar",
+            "role": "status",
+            "label": null,
+            "activeClass": "part statusbar status-border-top",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "otherAfter": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "primary": {
+          "before": {
+            "area": "sidebar",
+            "role": "tree",
+            "label": "Files Explorer",
+            "activeClass": "monaco-list list_id_1 mouse-support element-focused selection-single last-focused",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "after": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": false
+            }
+          },
+          "hiddenItemCount": 0,
+          "restored": {
+            "area": "sidebar",
+            "role": "tree",
+            "label": "Files Explorer",
+            "activeClass": "monaco-list list_id_1 mouse-support last-focused element-focused selection-single",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "otherBefore": {
+            "area": "statusbar",
+            "role": "status",
+            "label": null,
+            "activeClass": "part statusbar status-border-top",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "otherAfter": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": false
+            }
+          }
+        },
+        "secondary": {
+          "before": {
+            "area": "auxiliarybar",
+            "role": null,
+            "label": "Search: Type Search Term and press Enter to search",
+            "activeClass": "input empty",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "after": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": false,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "hiddenItemCount": 0,
+          "restored": {
+            "area": "auxiliarybar",
+            "role": null,
+            "label": "Search: Type Search Term and press Enter to search",
+            "activeClass": "input empty",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "otherBefore": {
+            "area": "statusbar",
+            "role": "status",
+            "label": null,
+            "activeClass": "part statusbar status-border-top",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "otherAfter": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": false,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        }
+      },
+      "zenBoundspanel": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "normalBoundspanel": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "zenPaths": {
+        "panel": {
+          "configured": {
+            "area": "panel",
+            "role": null,
+            "label": null,
+            "activeClass": "message-box-container",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "initial": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "shown": {
+            "area": "panel",
+            "role": null,
+            "label": null,
+            "activeClass": "message-box-container",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "hidden": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "afterZen": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "primary": {
+          "configured": {
+            "area": "sidebar",
+            "role": "tree",
+            "label": "Files Explorer",
+            "activeClass": "monaco-list list_id_1 mouse-support element-focused selection-single last-focused",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "initial": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "shown": {
+            "area": "sidebar",
+            "role": "tree",
+            "label": "Files Explorer",
+            "activeClass": "monaco-list list_id_1 mouse-support last-focused element-focused selection-single",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": true
+            }
+          },
+          "hidden": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "afterZen": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "secondary": {
+          "configured": {
+            "area": "auxiliarybar",
+            "role": null,
+            "label": "Search: Type Search Term and press Enter to search",
+            "activeClass": "input empty",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "initial": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "shown": {
+            "area": "auxiliarybar",
+            "role": null,
+            "label": "Search: Type Search Term and press Enter to search",
+            "activeClass": "input empty",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "hidden": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "afterZen": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        }
+      },
+      "zenBoundsprimary": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "normalBoundsprimary": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "zenBoundssecondary": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "normalBoundssecondary": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "zenFromHiddenBoundspanel": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "normalFromHiddenBoundspanel": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "zenFromHiddenPaths": {
+        "panel": {
+          "configured": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          },
+          "initial": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "shown": {
+            "area": "panel",
+            "role": null,
+            "label": null,
+            "activeClass": "message-box-container",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": true,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "hidden": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "afterZen": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "primary": {
+          "configured": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": false
+            }
+          },
+          "initial": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "shown": {
+            "area": "sidebar",
+            "role": "tree",
+            "label": "Files Explorer",
+            "activeClass": "monaco-list list_id_1 mouse-support last-focused element-focused selection-single",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": true
+            }
+          },
+          "hidden": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "afterZen": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": false
+            }
+          }
+        },
+        "secondary": {
+          "configured": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": false
+            }
+          },
+          "initial": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "shown": {
+            "area": "auxiliarybar",
+            "role": null,
+            "label": "Search: Type Search Term and press Enter to search",
+            "activeClass": "input empty",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "hidden": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": false,
+              "activitybar": false,
+              "sidebar": false
+            }
+          },
+          "afterZen": {
+            "area": "editor",
+            "role": "textbox",
+            "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+            "activeClass": "native-edit-context",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": false,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": false
+            }
+          }
+        }
+      },
+      "zenFromHiddenBoundsprimary": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "normalFromHiddenBoundsprimary": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "zenFromHiddenBoundssecondary": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "normalFromHiddenBoundssecondary": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "sampleBytesStable": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "54f51fc65e352f3b08bd0138da80f708325d7d13",
+      "build": {
+        "tree": "54f51fc65e352f3b08bd0138da80f708325d7d13",
+        "aotSha256": "d83069e493d9afd33dc1bbc7b5d97dcc3e51792e28c888d489efcbf86f7a4a1a",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "fixtureSha256": "2faa2e3646bc162280a9c56fc01d7b8ca55c500af924a8b587d9c202d98acf8b",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "abi": 51
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "owned Win32 F1, Return, Escape, End and close; fixture filters palette",
+      "profile": "E:\\temp\\alula-p05-423-close-layout-regions\\windows-focus-status-1795957270820646800",
+      "cases": {
+        "initial": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            0,
+            0
+          ],
+          "searchQuery": "",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "editorEnd": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "searchSetup": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-primary-statusOrigin": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "statusBar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-primary-closePalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-primary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              907.3725490196078,
+              35.0,
+              292.62745098039215,
+              733.8
+            ],
+            "panel": [
+              48.0,
+              549.8599999999999,
+              855.3725490196078,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-primary-hiddenPalette": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              907.3725490196078,
+              35.0,
+              292.62745098039215,
+              733.8
+            ],
+            "panel": [
+              48.0,
+              549.8599999999999,
+              855.3725490196078,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-primary-hiddenResult": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              907.3725490196078,
+              35.0,
+              292.62745098039215,
+              733.8
+            ],
+            "panel": [
+              48.0,
+              549.8599999999999,
+              855.3725490196078,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-primary-reopen": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "sidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-secondary-statusOrigin": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "statusBar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-secondary-closePalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-secondary-closeResult": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "secondary": null,
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-secondary-hiddenPalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "secondary": null,
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-secondary-hiddenResult": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              275.52,
+              733.8
+            ],
+            "secondary": null,
+            "panel": [
+              327.52,
+              549.8599999999999,
+              872.48,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-secondary-reopen": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-panel-statusOrigin": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "statusBar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-panel-closePalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-panel-closeResult": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-panel-hiddenPalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-panel-hiddenResult": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "normal-panel-reopen": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "panel",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "zen-visible-enter": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-primary-focused": {
+          "regions": {
+            "primary": [
+              4.0,
+              35.0,
+              488.64,
+              1113.0
+            ],
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "sidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-primary-closePalette": {
+          "regions": {
+            "primary": [
+              4.0,
+              35.0,
+              488.64,
+              1113.0
+            ],
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-primary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-secondary-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1525.0196078431375,
+              35.0,
+              518.9803921568628,
+              1113.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-secondary-closePalette": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1525.0196078431375,
+              35.0,
+              518.9803921568628,
+              1113.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-secondary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-panel-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              4.0,
+              815.3,
+              2040.0,
+              332.7
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "panel",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-panel-closePalette": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              4.0,
+              815.3,
+              2040.0,
+              332.7
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-panel-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-visible-exit": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "prepare-hidden-primaryPalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              217.9047619047619,
+              733.8
+            ],
+            "secondary": [
+              963.936507936508,
+              35.0,
+              236.06349206349205,
+              733.8
+            ],
+            "panel": [
+              269.9047619047619,
+              549.8599999999999,
+              690.031746031746,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "prepare-hidden-primaryResult": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              907.3725490196078,
+              35.0,
+              292.62745098039215,
+              733.8
+            ],
+            "panel": [
+              48.0,
+              549.8599999999999,
+              855.3725490196078,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "prepare-hidden-secondaryPalette": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              907.3725490196078,
+              35.0,
+              292.62745098039215,
+              733.8
+            ],
+            "panel": [
+              48.0,
+              549.8599999999999,
+              855.3725490196078,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "prepare-hidden-secondaryResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              48.0,
+              549.8599999999999,
+              1152.0,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "prepare-hidden-panelPalette": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              48.0,
+              549.8599999999999,
+              1152.0,
+              218.93999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "prepare-hidden-panelResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "zen-hidden-enter": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-primary-focused": {
+          "regions": {
+            "primary": [
+              4.0,
+              35.0,
+              488.64,
+              1113.0
+            ],
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "sidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-primary-closePalette": {
+          "regions": {
+            "primary": [
+              4.0,
+              35.0,
+              488.64,
+              1113.0
+            ],
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-primary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-secondary-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1525.0196078431375,
+              35.0,
+              518.9803921568628,
+              1113.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-secondary-closePalette": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1525.0196078431375,
+              35.0,
+              518.9803921568628,
+              1113.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-secondary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-panel-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              4.0,
+              815.3,
+              2040.0,
+              332.7
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "panel",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-panel-closePalette": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              4.0,
+              815.3,
+              2040.0,
+              332.7
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-panel-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-hidden-exit": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "zen-retain-enter": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-retain-secondary-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1525.0196078431375,
+              35.0,
+              518.9803921568628,
+              1113.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": true
+        },
+        "zen-retain-exit": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              907.3725490196078,
+              35.0,
+              292.62745098039215,
+              733.8
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        }
+      },
+      "caseCount": 52,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "54f51fc65e352f3b08bd0138da80f708325d7d13",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-dn1cyvwj",
+      "transport": "X11 F1, Return, Escape, End and close; fixture filters palette",
+      "fixtureSha256": "2faa2e3646bc162280a9c56fc01d7b8ca55c500af924a8b587d9c202d98acf8b",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "06359fce4326a98ef6ba72e3669d097b848dc589298d7812de0efe354024da30",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "cases": {
+        "initial": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            0,
+            0
+          ],
+          "searchQuery": "",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "editorEnd": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "searchSetup": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-primary-statusOrigin": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "statusBar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-primary-closePalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-primary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              917.0588235294117,
+              35.0,
+              295.94117647058823,
+              741.0
+            ],
+            "panel": [
+              48.0,
+              554.9,
+              865.0588235294117,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-primary-hiddenPalette": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              917.0588235294117,
+              35.0,
+              295.94117647058823,
+              741.0
+            ],
+            "panel": [
+              48.0,
+              554.9,
+              865.0588235294117,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-primary-hiddenResult": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              917.0588235294117,
+              35.0,
+              295.94117647058823,
+              741.0
+            ],
+            "panel": [
+              48.0,
+              554.9,
+              865.0588235294117,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-primary-reopen": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "sidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-secondary-statusOrigin": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "statusBar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-secondary-closePalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-secondary-closeResult": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "secondary": null,
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-secondary-hiddenPalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "secondary": null,
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-secondary-hiddenResult": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              278.64,
+              741.0
+            ],
+            "secondary": null,
+            "panel": [
+              330.64,
+              554.9,
+              882.36,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-secondary-reopen": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-panel-statusOrigin": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "statusBar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-panel-closePalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-panel-closeResult": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-panel-hiddenPalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-panel-hiddenResult": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "normal-panel-reopen": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "panel",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "zen-visible-enter": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-primary-focused": {
+          "regions": {
+            "primary": [
+              4.0,
+              35.0,
+              457.91999999999996,
+              921.0
+            ],
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "sidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-primary-closePalette": {
+          "regions": {
+            "primary": [
+              4.0,
+              35.0,
+              457.91999999999996,
+              921.0
+            ],
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-primary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-secondary-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1429.6470588235293,
+              35.0,
+              486.3529411764706,
+              921.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-secondary-closePalette": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1429.6470588235293,
+              35.0,
+              486.3529411764706,
+              921.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-secondary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-panel-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              4.0,
+              680.9,
+              1912.0000000000002,
+              275.09999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "panel",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-panel-closePalette": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              4.0,
+              680.9,
+              1912.0000000000002,
+              275.09999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-panel-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-visible-exit": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "prepare-hidden-primaryPalette": {
+          "regions": {
+            "primary": [
+              48.0,
+              35.0,
+              220.38095238095238,
+              741.0
+            ],
+            "secondary": [
+              974.2539682539683,
+              35.0,
+              238.74603174603175,
+              741.0
+            ],
+            "panel": [
+              272.3809523809524,
+              554.9,
+              697.8730158730159,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "prepare-hidden-primaryResult": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              917.0588235294117,
+              35.0,
+              295.94117647058823,
+              741.0
+            ],
+            "panel": [
+              48.0,
+              554.9,
+              865.0588235294117,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "prepare-hidden-secondaryPalette": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              917.0588235294117,
+              35.0,
+              295.94117647058823,
+              741.0
+            ],
+            "panel": [
+              48.0,
+              554.9,
+              865.0588235294117,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "prepare-hidden-secondaryResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              48.0,
+              554.9,
+              1165.0,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "prepare-hidden-panelPalette": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              48.0,
+              554.9,
+              1165.0,
+              221.1
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "prepare-hidden-panelResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "zen-hidden-enter": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-primary-focused": {
+          "regions": {
+            "primary": [
+              4.0,
+              35.0,
+              457.91999999999996,
+              921.0
+            ],
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "sidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-primary-closePalette": {
+          "regions": {
+            "primary": [
+              4.0,
+              35.0,
+              457.91999999999996,
+              921.0
+            ],
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-primary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-secondary-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1429.6470588235293,
+              35.0,
+              486.3529411764706,
+              921.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-secondary-closePalette": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1429.6470588235293,
+              35.0,
+              486.3529411764706,
+              921.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-secondary-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-panel-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              4.0,
+              680.9,
+              1912.0000000000002,
+              275.09999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "panel",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-panel-closePalette": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": [
+              4.0,
+              680.9,
+              1912.0000000000002,
+              275.09999999999997
+            ]
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": true
+          },
+          "focusedPart": null,
+          "focusLabel": null,
+          "palette": true,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": 0,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-panel-closeResult": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-hidden-exit": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "zen-retain-enter": {
+          "regions": {
+            "primary": null,
+            "secondary": null,
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "editor",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": null,
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-retain-secondary-focused": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              1429.6470588235293,
+              35.0,
+              486.3529411764706,
+              921.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": true
+        },
+        "zen-retain-exit": {
+          "regions": {
+            "primary": null,
+            "secondary": [
+              917.0588235294117,
+              35.0,
+              295.94117647058823,
+              741.0
+            ],
+            "panel": null
+          },
+          "registered": {
+            "workbench.action.closeSidebar": true,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": true
+          },
+          "visibleCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": true,
+            "workbench.action.closePanel": false
+          },
+          "paletteCommands": {
+            "workbench.action.closeSidebar": false,
+            "workbench.action.closeAuxiliaryBar": false,
+            "workbench.action.closePanel": false
+          },
+          "focusedPart": "secondarySidebar",
+          "focusLabel": null,
+          "palette": false,
+          "selection": [
+            21,
+            21
+          ],
+          "searchQuery": "sample",
+          "panelIndex": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        }
+      },
+      "caseCount": 52,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "54f51fc65e352f3b08bd0138da80f708325d7d13",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  }
+}

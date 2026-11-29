@@ -6091,10 +6091,10 @@
         "feat-469",
         "feat-474"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
       "phase": "P05",
-      "evidence": "固定版已对照三条显式隐藏命令、可见性、编辑器焦点与 Zen 初始状态恢复。两端发布构建及托管验收待执行。"
+      "evidence": "主窗面板、主侧栏与次侧栏仅在可见时显示隐藏命令，执行后回到当前编辑器。重开保留已选视图，Zen 退出恢复进入前状态。Windows/Linux 发布构建各 52 个检查通过。专题 130/130，Flutter 2,064 项通过、2 项跳过。产品 a6aba35 的 CI 46265949656 四项和 Platform Availability 46265946361 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.423-close-layout-regions.md"
     }
   ],
   "active_track": "vscode-builtin-parity",
