@@ -5899,8 +5899,8 @@
         "feat-451",
         "feat-461"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "最大化居中顶部或底部面板时保留主次侧栏、活动栏和状态栏，面板覆盖编辑区，编辑器状态保持挂载。还原恢复面板尺寸及编辑器选区和滚动位置，最大化保持为临时状态。Windows/Linux 发布构建每端 13 个状态通过，分隔条 20/20、标题栏组合 106/106、布局 117/117、键位 68/68、专题 457/457，Flutter 2,049 项通过、2 项跳过。产品 48b1fde 的 CI 46226742164 四项及 Platform Availability 46226739602 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.410-horizontal-panel-max.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }
