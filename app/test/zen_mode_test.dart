@@ -155,6 +155,98 @@ void main() {
     };
   }
 
+  testWidgets('P05.430 Zen keeps independent tab display preferences',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await openEditor(tester);
+    final original = File('${workspace.path}/main.rs').readAsBytesSync();
+    await execute(tester, 'workbench.action.files.newUntitledFile');
+    const draft = 'unsaved 🐙\nsecond line';
+    final edit = find.byType(RustTextInputField);
+    final state = tester.state<RustTextInputFieldState>(edit);
+    await tester.enterText(
+      find.descendant(of: edit, matching: find.byType(TextField)).first,
+      draft,
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    final editing = state.editingValue;
+
+    Finder tabs() => find.byWidgetPredicate((widget) {
+          final key = widget.key;
+          return key is ValueKey<String> &&
+              key.value.startsWith('editor-tab-label-editor-');
+        });
+
+    Future<void> palette(String title,
+        {required bool offered, bool select = false}) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      final picker = find.byKey(const ValueKey('quick-input'));
+      await tester.enterText(
+        find.descendant(of: picker, matching: find.byType(TextField)),
+        title,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('qi-查看: $title')),
+          offered ? findsOneWidget : findsNothing);
+      await tester.sendKeyEvent(
+        select ? LogicalKeyboardKey.enter : LogicalKeyboardKey.escape,
+      );
+      await tester.pumpAndSettle();
+      expect(picker, findsNothing);
+    }
+
+    const toggleZen = 'workbench.action.toggleZenMode';
+    const normalSingle = 'workbench.action.showEditorTab';
+    const zenSingle = 'workbench.action.zenShowEditorTab';
+    const zenMultiple = 'workbench.action.zenShowMultipleEditorTabs';
+    const zenNone = 'workbench.action.zenHideEditorTabs';
+    expect(commands!.byId(zenNone)?.id, zenNone);
+    expect(commands!.isVisible(zenMultiple), isFalse);
+    expect(tabs().evaluate().length, greaterThan(1));
+    await execute(tester, normalSingle);
+    expect(tabs(), findsOneWidget);
+
+    await execute(tester, toggleZen);
+    expect(tabs().evaluate().length, greaterThan(1));
+    expect(commands!.isVisible(normalSingle), isFalse);
+    expect(commands!.isVisible(zenSingle), isTrue);
+    await palette('仅显示活动编辑器标签', offered: false);
+    await palette('在禅模式中显示多个编辑器标签', offered: false);
+    await palette('在禅模式中隐藏编辑器标签', offered: true, select: true);
+    expect(tabs(), findsNothing);
+    expect(state.editingValue, editing);
+    await palette('在禅模式中隐藏编辑器标签', offered: false);
+    await palette('在禅模式中仅显示活动编辑器标签',
+        offered: true, select: true);
+    expect(tabs(), findsOneWidget);
+    await execute(tester, zenNone);
+    expect(tabs(), findsNothing);
+
+    await execute(tester, toggleZen);
+    expect(tabs(), findsOneWidget);
+    expect(commands!.isVisible(zenNone), isFalse);
+    expect(commands!.isVisible(normalSingle), isTrue);
+    expect(state.editingValue, editing);
+    expect(sessionStore.tryLoad()?['editorTabMode'], 'single');
+    expect(sessionStore.tryLoad()?['zenEditorTabMode'], 'none');
+    await execute(tester, toggleZen);
+    expect(tabs(), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await mountPage(tester);
+    expect(commands!.isVisible(zenNone), isTrue);
+    expect(tabs(), findsNothing);
+    await execute(tester, toggleZen);
+    expect(tabs(), findsOneWidget);
+    expect(tester.state<RustTextInputFieldState>(edit).editingValue.text,
+        draft);
+    expect(File('${workspace.path}/main.rs').readAsBytesSync(), original);
+  });
+
   testWidgets('P05.400 自定义布局模式同步原生全屏、Zen 与居中', (tester) async {
     final semantics = tester.ensureSemantics();
     final requests = <bool>[];

@@ -49,6 +49,10 @@ const showMultipleEditorTabsCommandId =
     'workbench.action.showMultipleEditorTabs';
 const showSingleEditorTabCommandId = 'workbench.action.showEditorTab';
 const hideEditorTabsCommandId = 'workbench.action.hideEditorTabs';
+const zenShowMultipleEditorTabsCommandId =
+    'workbench.action.zenShowMultipleEditorTabs';
+const zenShowSingleEditorTabCommandId = 'workbench.action.zenShowEditorTab';
+const zenHideEditorTabsCommandId = 'workbench.action.zenHideEditorTabs';
 const separatePinnedEditorTabsCommandId =
     'workbench.action.toggleSeparatePinnedEditorTabs';
 const keybindingCommandAliases = <String, String>{

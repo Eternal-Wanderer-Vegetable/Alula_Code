@@ -599,6 +599,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   );
   final ValueNotifier<EditorTabMode> _editorTabMode =
       ValueNotifier(EditorTabMode.multiple);
+  final ValueNotifier<EditorTabMode> _zenEditorTabMode =
+      ValueNotifier(EditorTabMode.multiple);
+
+  ValueNotifier<EditorTabMode> get _visibleEditorTabMode =>
+      _zenMode ? _zenEditorTabMode : _editorTabMode;
   final ValueNotifier<EditorTabSizing> _editorTabSizing =
       ValueNotifier(EditorTabSizing.fit);
   final ValueNotifier<EditorTabActionLocation> _editorTabActionLocation =
@@ -2610,18 +2615,42 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '查看',
       '显示多个编辑器标签',
       () async => _setEditorTabMode(EditorTabMode.multiple),
+      when: '!inZenMode',
     );
     reg(
       showSingleEditorTabCommandId,
       '查看',
       '仅显示活动编辑器标签',
       () async => _setEditorTabMode(EditorTabMode.single),
+      when: '!inZenMode',
     );
     reg(
       hideEditorTabsCommandId,
       '查看',
       '隐藏编辑器标签',
       () async => _setEditorTabMode(EditorTabMode.none),
+      when: '!inZenMode',
+    );
+    reg(
+      zenShowMultipleEditorTabsCommandId,
+      '查看',
+      '在禅模式中显示多个编辑器标签',
+      () async => _setEditorTabMode(EditorTabMode.multiple),
+      when: 'inZenMode',
+    );
+    reg(
+      zenShowSingleEditorTabCommandId,
+      '查看',
+      '在禅模式中仅显示活动编辑器标签',
+      () async => _setEditorTabMode(EditorTabMode.single),
+      when: 'inZenMode',
+    );
+    reg(
+      zenHideEditorTabsCommandId,
+      '查看',
+      '在禅模式中隐藏编辑器标签',
+      () async => _setEditorTabMode(EditorTabMode.none),
+      when: 'inZenMode',
     );
     reg(
       'workbench.action.toggleEditorTabWrapping',
@@ -5001,24 +5030,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               TitleMenuItem.submenu('编辑器标签', children: [
                 TitleMenuItem(
                   '多标签',
-                  commandId: showMultipleEditorTabsCommandId,
-                  checkedListenable: _editorTabMode,
+                  commandId: _editorTabModeCommand(EditorTabMode.multiple),
+                  checkedListenable: _visibleEditorTabMode,
                   checkedBuilder: () =>
-                      _editorTabMode.value == EditorTabMode.multiple,
+                      _visibleEditorTabMode.value == EditorTabMode.multiple,
                 ),
                 TitleMenuItem(
                   '单标签',
-                  commandId: showSingleEditorTabCommandId,
-                  checkedListenable: _editorTabMode,
+                  commandId: _editorTabModeCommand(EditorTabMode.single),
+                  checkedListenable: _visibleEditorTabMode,
                   checkedBuilder: () =>
-                      _editorTabMode.value == EditorTabMode.single,
+                      _visibleEditorTabMode.value == EditorTabMode.single,
                 ),
                 TitleMenuItem(
                   '不显示标签',
-                  commandId: hideEditorTabsCommandId,
-                  checkedListenable: _editorTabMode,
+                  commandId: _editorTabModeCommand(EditorTabMode.none),
+                  checkedListenable: _visibleEditorTabMode,
                   checkedBuilder: () =>
-                      _editorTabMode.value == EditorTabMode.none,
+                      _visibleEditorTabMode.value == EditorTabMode.none,
                 ),
                 TitleMenuItem(
                   '标签自动换行',
@@ -5367,11 +5396,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _commands.context['editorHasCallHierarchyProvider'] == true;
     final typeHierarchyAvailable =
         _commands.context['editorHasTypeHierarchyProvider'] == true;
-    final currentEditorTabModeCommand = switch (_editorTabMode.value) {
-      EditorTabMode.multiple => showMultipleEditorTabsCommandId,
-      EditorTabMode.single => showSingleEditorTabCommandId,
-      EditorTabMode.none => hideEditorTabsCommandId,
-    };
+    final currentEditorTabModeCommand =
+        _editorTabModeCommand(_visibleEditorTabMode.value);
     final showProblemsMessageCommands = _problemsViewActive;
     final problemsMenuCommands = {
       closeMarkersNavigationCommandId,
@@ -6740,10 +6766,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   /// 布局/会话变更防抖落盘（拖拽每帧都通知、编辑每键都触发，不能每帧写盘）。
+  String _editorTabModeCommand(EditorTabMode mode) => switch (mode) {
+        EditorTabMode.multiple => _zenMode
+            ? zenShowMultipleEditorTabsCommandId
+            : showMultipleEditorTabsCommandId,
+        EditorTabMode.single =>
+          _zenMode ? zenShowSingleEditorTabCommandId : showSingleEditorTabCommandId,
+        EditorTabMode.none =>
+          _zenMode ? zenHideEditorTabsCommandId : hideEditorTabsCommandId,
+      };
+
   void _setEditorTabMode(EditorTabMode mode) {
-    if (_editorTabMode.value == mode) return;
+    final preference = _visibleEditorTabMode;
+    if (preference.value == mode) return;
     setState(() {
-      _editorTabMode.value = mode;
+      preference.value = mode;
       for (final group in _groups.values) {
         group.lastAutoRevealedTabId = null;
       }
@@ -6844,6 +6881,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _notificationDndPreference: _notifications.doNotDisturb,
         _sourceDndPreference: _notifications.encodeSourceFilters(),
         'editorTabMode': _editorTabMode.value.name,
+        'zenEditorTabMode': _zenEditorTabMode.value.name,
         'editorTabSizing': _editorTabSizing.value.name,
         'editorTabActionLocation': _editorTabActionLocation.value.name,
         'editorTabCloseActionVisibility': _editorTabCloseActionVisibility.value,
@@ -6995,6 +7033,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _notifications.restoreSourceFilters(data[_sourceDndPreference]);
     _editorTabMode.value =
         EditorTabMode.fromSessionValue(data['editorTabMode']);
+    _zenEditorTabMode.value =
+        EditorTabMode.fromSessionValue(data['zenEditorTabMode']);
     _editorTabSizing.value =
         EditorTabSizing.fromSessionValue(data['editorTabSizing']);
     _editorTabActionLocation.value = EditorTabActionLocation.fromSessionValue(
@@ -16737,7 +16777,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_hasPendingZenExitChord) _clearPendingCommandChord();
     _zenModeGeneration++;
     setState(() {
+      final previousTabMode = _visibleEditorTabMode.value;
       _zenMode = !_zenMode;
+      if (previousTabMode != _visibleEditorTabMode.value) {
+        for (final group in _groups.values) {
+          group.lastAutoRevealedTabId = null;
+        }
+      }
       _statusBarVisibleInZen = false;
       if (_zenMode) {
         _zenLayoutCentered = true;
@@ -26161,6 +26207,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _problemsScrollController.dispose();
     _problemsFilterController.dispose();
     _editorTabMode.dispose();
+    _zenEditorTabMode.dispose();
     _editorTabSizing.dispose();
     _editorTabActionLocation.dispose();
     _editorTabCloseActionVisibility.dispose();
@@ -29554,7 +29601,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (var index = 0; index < g.docs.length; index++)
         g.docs[index].id: groupLabels[index],
     };
-    final visibleDocs = switch (_editorTabMode.value) {
+    final visibleDocs = switch (_visibleEditorTabMode.value) {
       EditorTabMode.multiple => g.docs,
       EditorTabMode.single =>
         g.active == null ? const <OpenDoc>[] : [g.active!],
@@ -29564,7 +29611,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         visibleDocs.any((doc) => g.stickyDocIds.contains(doc.id));
     final hasOrdinaryTabs =
         visibleDocs.any((doc) => !g.stickyDocIds.contains(doc.id));
-    final separatePinnedRows = _editorTabMode.value == EditorTabMode.multiple &&
+    final separatePinnedRows = _visibleEditorTabMode.value == EditorTabMode.multiple &&
         _pinnedTabsOnSeparateRow.value &&
         hasStickyTabs &&
         hasOrdinaryTabs;
@@ -29581,7 +29628,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       required double availableWidth,
     }) {
       final sizing = _editorTabSizing.value;
-      final pinnedWidth = _editorTabMode.value == EditorTabMode.multiple
+      final pinnedWidth = _visibleEditorTabMode.value == EditorTabMode.multiple
           ? _editorPinnedTabSizing.value.width
           : null;
       final ordinaryDocs = pinnedWidth == null
@@ -29707,7 +29754,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
 
-    final defaultTabMode = _editorTabMode.value == EditorTabMode.multiple;
+    final defaultTabMode = _visibleEditorTabMode.value == EditorTabMode.multiple;
     final showGroupMenu = defaultTabMode && g.docs.isNotEmpty;
     final lspLabel = _lspReady
         ? 'LSP 运行中'
@@ -30083,7 +30130,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     final isSticky = g.stickyDocIds.contains(d.id);
     final pinnedSizing =
-        isSticky && _editorTabMode.value == EditorTabMode.multiple
+        isSticky && _visibleEditorTabMode.value == EditorTabMode.multiple
             ? _editorPinnedTabSizing.value
             : EditorPinnedTabSizing.normal;
     final compact = pinnedSizing == EditorPinnedTabSizing.compact;
@@ -30364,7 +30411,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     var stickyCount = reordered
         .takeWhile((doc) => group.stickyDocIds.contains(doc.id))
         .length;
-    final separateRows = _editorTabMode.value == EditorTabMode.multiple &&
+    final separateRows = _visibleEditorTabMode.value == EditorTabMode.multiple &&
         _pinnedTabsOnSeparateRow.value &&
         stickyCount > 0 &&
         stickyCount < reordered.length;
@@ -30643,7 +30690,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         stickyCount > 0 &&
         stickyCount < target.docs.length &&
         _pinnedTabsOnSeparateRow.value &&
-        _editorTabMode.value == EditorTabMode.multiple;
+        _visibleEditorTabMode.value == EditorTabMode.multiple;
     // A drop on the body opens one active editor, then opens the other
     // editors beside it without changing focus. Existing target editors
     // keep their position in this case.
