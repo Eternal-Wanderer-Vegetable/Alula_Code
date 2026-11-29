@@ -1564,6 +1564,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _focusSecondarySidebar(),
     );
     reg(
+      'workbench.action.previousAuxiliaryBarView',
+      '查看',
+      '上一个次侧栏视图',
+      () async => _switchSecondarySidebarView(-1),
+    );
+    reg(
+      'workbench.action.nextAuxiliaryBarView',
+      '查看',
+      '下一个次侧栏视图',
+      () async => _switchSecondarySidebarView(1),
+    );
+    reg(
       'workbench.action.closeAuxiliaryBar',
       '查看',
       '隐藏次侧栏',
@@ -1584,6 +1596,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '查看',
       '将焦点移到面板',
       () async => _focusPanel(),
+    );
+    reg(
+      'workbench.action.previousPanelView',
+      '查看',
+      '上一个面板视图',
+      () async => _switchPanelView(-1),
+    );
+    reg(
+      'workbench.action.nextPanelView',
+      '查看',
+      '下一个面板视图',
+      () async => _switchPanelView(1),
     );
     reg(
       'workbench.action.closePanel',
@@ -25877,22 +25901,52 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     binding.ensureVisualUpdate();
   }
 
+  void _switchSecondarySidebarView(int direction) {
+    final selected = _secondarySidebarView;
+    if (_layout.leafOf(secondarySidebarRegion)?.collapsed != false ||
+        selected == null) {
+      return;
+    }
+    final entries = _secondarySidebarEntries.toList();
+    final index = entries.indexOf(selected);
+    if (index < 0) return;
+    final target = entries[(index + direction) % entries.length];
+    if (_layout.selectSidebarView(target)) {
+      setState(() {
+        _secondarySidebarView = target;
+        _focusedSidebarView = target;
+      });
+      if (target == 'outline') _refreshOutline();
+    }
+    _focusSecondarySidebar();
+  }
+
   void _focusSecondarySidebar() {
     _showLayoutRegionForFocus(secondarySidebarRegion);
 
     final binding = WidgetsBinding.instance;
     binding.addPostFrameCallback((_) {
-      if (!mounted || _disposing || _layout.isCollapsed(secondarySidebarRegion)) {
+      if (!mounted ||
+          _disposing ||
+          _layout.isCollapsed(secondarySidebarRegion)) {
         return;
       }
       final view = _secondarySidebarView;
       if (view == null) return;
       final target = switch (view) {
-        'explorer' when _treeFocusNode.context != null => _treeFocusNode,
-        'search' when _searchViewFocus.context != null => _searchViewFocus,
+        'explorer'
+            when _treeFocusNode.context != null &&
+                _treeFocusNode.canRequestFocus =>
+          _treeFocusNode,
+        'search'
+            when _searchViewFocus.context != null &&
+                _searchViewFocus.canRequestFocus =>
+          _searchViewFocus,
         _ => _secondarySidebarFocus,
       };
-      if (target.context != null) target.requestFocus();
+      if (target.context != null && target.canRequestFocus) {
+        target.requestFocus();
+      }
     });
     binding.ensureVisualUpdate();
   }
@@ -27271,10 +27325,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final before = _layout.groupedSidebarViews(container, before: true);
     final after = _layout.groupedSidebarViews(container, before: false);
     final grouped = before.isNotEmpty || after.isNotEmpty;
+    final collapsedPanes = _layout.root.sidebarGroupCollapsedPanes;
+    final expandedFocusView = location == secondarySidebarViewLocation &&
+            collapsedPanes.contains(container)
+        ? before
+            .followedBy(after)
+            .where((view) => !collapsedPanes.contains(view))
+            .firstOrNull
+        : null;
     final original = _buildSidebarViewRegion(
       location,
       container,
       autofocusSearch: !grouped,
+      useLocationFocus: expandedFocusView == null ? null : false,
     );
 
     Widget pane(String view, Widget child) => _buildPanelGroupPane(
@@ -27289,6 +27352,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             location,
             view,
             autofocusSearch: false,
+            useLocationFocus: expandedFocusView == view ? true : null,
           ),
         );
 
@@ -27460,10 +27524,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  Iterable<String> get _secondarySidebarEntries => _layout
+      .sidebarViews(secondarySidebarViewLocation)
+      .where((view) => !_layout.root.sidebarViewPlacements.containsKey(view));
+
   Widget _buildSecondarySidebar() {
-    final views = _layout
-        .sidebarViews(secondarySidebarViewLocation)
-        .where((view) => !_layout.root.sidebarViewPlacements.containsKey(view));
     return Column(
       children: [
         SizedBox(
@@ -27477,7 +27542,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final view in views) _buildSecondarySidebarEntry(view),
+                    for (final view in _secondarySidebarEntries)
+                      _buildSecondarySidebarEntry(view),
                   ],
                 ),
               ),
@@ -27642,17 +27708,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String location,
     String? view, {
     bool autofocusSearch = true,
+    bool? useLocationFocus,
   }) {
     final title = _sidebarViewLocationLabel(location);
     final groupMember = _layout.root.sidebarViewPlacements.containsKey(view);
     final child = Focus(
-      focusNode: groupMember
-          ? null
-          : switch (location) {
+      focusNode: (useLocationFocus ?? !groupMember)
+          ? switch (location) {
               primarySidebarViewLocation => _primarySidebarFocus,
               secondarySidebarViewLocation => _secondarySidebarFocus,
               _ => null,
-            },
+            }
+          : null,
       key: view == null ? null : ValueKey('builtin-view-focus-$view'),
       onFocusChange: (focused) {
         if (focused) _focusSidebarRegion(location, view);
@@ -33581,6 +33648,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _problemsPanelFocus.requestFocus();
       }
     });
+  }
+
+  void _switchPanelView(int direction) {
+    if (_layout.leafOf('panel')?.collapsed != false) return;
+    _panelTab.index = (_panelTab.index + direction) % _panelTab.length;
+    _focusPanel();
   }
 
   void _focusPanel() {
