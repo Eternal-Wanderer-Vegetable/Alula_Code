@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-28 更新）
 
+- P05.422 / feat-474 完成。辅助窗命令面板可将焦点移到状态栏或从打开面板前的区域切换。F6 与 Shift+F6 关闭选择器并返回本窗编辑器，紧凑模式保持编辑器。Windows 40、Linux 40 个发布构建状态通过。辅助窗专题 39/39、键位 77/77、布局 127/127、专题 471/471，Flutter 2,063 项通过、2 项跳过。产品 d038b52 的 CI 46262990628 四项和 Platform Availability 46262986790 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.422-auxiliary-palette-focus.md。
 - P05.421 / feat-473 完成。常规辅助窗显示实际光标行列并保留滚动锁定状态项。F6 与 Shift+F6 在编辑器和状态栏间切换。紧凑模式隐藏状态栏并保留本窗编辑器焦点。Windows 17、Linux 17 个发布构建状态通过。辅助窗专题 38/38、键位 76/76、布局 126/126、专题 470/470，Flutter 2,062 项通过、2 项跳过。产品 be69d64 的 CI 46259735515 四项和 Platform Availability 46259732050 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.421-auxiliary-focus-cycle.md。
 - P05.420 / feat-472 完成。命令面板、文件快速打开和行列输入打开时，F6 与 Shift+F6 关闭选择器并返回编辑器。行列预览恢复原选区，从状态栏唤出选择器时以编辑器为回焦目标。Windows 21、Linux 21 个发布构建状态通过。键位 75/75、栏组件 34/34、标题栏组合 106/106、布局 125/125、专题 469/469，Flutter 2,061 项通过、2 项跳过。产品 0b17e5c 的 CI 46256714181 四项和 Platform Availability 46256710159 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.420-quick-input-focus-cycle.md。
 - P05.419 / feat-471 完成。主窗 F6 与 Shift+F6 双向移动焦点。命令面板以打开前的区域为起点。隐藏区域跳过，顶部和底部活动栏纳入主侧栏。空次侧栏可见时保留当前焦点，禅模式可回到编辑器。Windows 81、Linux 81 个发布构建状态通过。键位 74/74、栏组件 33/33、标题栏组合 106/106、布局 124/124、专题 468/468，Flutter 2,060 项通过、2 项跳过。产品 f75267d 的 CI 46252897707 四项和 Platform Availability 46252893829 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.419-main-workbench-focus-cycle.md。
@@ -2449,7 +2450,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 辅助窗默认区域切换已通过两端验收。接下来核对辅助窗命令面板焦点入口。
+- 辅助窗命令面板焦点已通过两端验收。接下来核对主窗布局区域关闭命令。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)
