@@ -1548,6 +1548,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'workbench.action.toggleAuxiliaryBar',
       ),
     );
+    reg(
+      'workbench.action.focusPanel',
+      '查看',
+      '将焦点移到面板',
+      () async => _focusPanel(),
+    );
     reg(togglePanelCommandId, '查看', '切换面板', () async => _togglePanel(),
         shortcut: _keybindings.shortcutFor(togglePanelCommandId));
     reg(
@@ -33342,6 +33348,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _problemsPanelFocus.requestFocus();
       }
     });
+  }
+
+  void _focusPanel() {
+    _layout.showRegion('panel');
+    if (_zenMode && _zenPreviousCollapsed['panel'] == true) {
+      _zenPreviousCollapsed = {..._zenPreviousCollapsed, 'panel': false};
+      _scheduleStateSave();
+    }
+
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (!mounted || _disposing || _layout.isCollapsed('panel')) return;
+      final focus = switch (_activePanelHostedView) {
+        'search' when _searchViewFocus.context != null => _searchViewFocus,
+        _ when _problemsViewActive && _problemsResultsFocus.context != null =>
+          _problemsResultsFocus,
+        _ when _problemsViewActive => _problemsPanelFocus,
+        _ => _panelTabFocus,
+      };
+      if (focus.context != null) focus.requestFocus();
+    });
+    binding.ensureVisualUpdate();
   }
 
   void _togglePanel() {
