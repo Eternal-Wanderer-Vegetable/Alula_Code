@@ -1,0 +1,2952 @@
+{
+  "product": "f7c26f57cdf9c535f56cac76ff38142785f77b49",
+  "tree": "3753a744b60ecaccd52b6b5fe231ef76e44b70dd",
+  "fixtureSha256": "3e28d526313ea409041b4c03fa810d7e9db3500b02b6cbd189dcd822e73a656c",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "DPI": 1.25,
+    "captureSha256": "1350e9c5685068f72b9e7620153aa301659a554b97cbf2f32782dd8dc64f60ba",
+    "cases": {
+      "leftPrimaryLeftPanel": {
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "sidebarBounds": [
+          48,
+          35,
+          300,
+          840
+        ],
+        "panelBounds": [
+          352,
+          35,
+          298.32501220703125,
+          840
+        ],
+        "editorBounds": [
+          654.3250122070312,
+          35,
+          489.6625061035156,
+          840
+        ],
+        "secondaryBounds": [
+          1148,
+          35,
+          292,
+          840
+        ]
+      },
+      "leftPrimaryLeftPanelPrimaryHidden": {
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "panelBounds": [
+          52,
+          35,
+          298.32501220703125,
+          840
+        ],
+        "editorBounds": [
+          354.32501220703125,
+          35,
+          789.6625366210938,
+          840
+        ],
+        "secondaryBounds": [
+          1148,
+          35,
+          292,
+          840
+        ]
+      },
+      "leftPrimaryLeftPanelBothHidden": {
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "panelBounds": [
+          52,
+          35,
+          298.32501220703125,
+          840
+        ],
+        "editorBounds": [
+          354.32501220703125,
+          35,
+          1085.6624755859375,
+          840
+        ]
+      },
+      "leftPrimaryRightPanel": {
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "sidebarBounds": [
+          48,
+          35,
+          300,
+          840
+        ],
+        "editorBounds": [
+          352,
+          35,
+          489.6625061035156,
+          840
+        ],
+        "panelBounds": [
+          845.6625366210938,
+          35,
+          298.32501220703125,
+          840
+        ],
+        "secondaryBounds": [
+          1148,
+          35,
+          292,
+          840
+        ]
+      },
+      "leftPrimaryRightPanelPrimaryHidden": {
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "editorBounds": [
+          52,
+          35,
+          789.6625366210938,
+          840
+        ],
+        "panelBounds": [
+          845.6625366210938,
+          35,
+          298.32501220703125,
+          840
+        ],
+        "secondaryBounds": [
+          1148,
+          35,
+          292,
+          840
+        ]
+      },
+      "leftPrimaryRightPanelBothHidden": {
+        "activityBounds": [
+          4,
+          35,
+          44,
+          840
+        ],
+        "editorBounds": [
+          52,
+          35,
+          1089.6624755859375,
+          840
+        ],
+        "panelBounds": [
+          1145.6624755859375,
+          35,
+          294.32501220703125,
+          840
+        ]
+      },
+      "rightPrimaryLeftPanel": {
+        "secondaryBounds": [
+          4,
+          35,
+          296,
+          840
+        ],
+        "panelBounds": [
+          304,
+          35,
+          298,
+          840
+        ],
+        "editorBounds": [
+          606,
+          35,
+          490,
+          840
+        ],
+        "sidebarBounds": [
+          1100,
+          35,
+          296,
+          840
+        ],
+        "activityBounds": [
+          1396,
+          35,
+          44,
+          840
+        ]
+      },
+      "rightPrimaryLeftPanelPrimaryHidden": {
+        "secondaryBounds": [
+          4,
+          35,
+          296,
+          840
+        ],
+        "panelBounds": [
+          304,
+          35,
+          298,
+          840
+        ],
+        "editorBounds": [
+          606,
+          35,
+          786,
+          840
+        ],
+        "activityBounds": [
+          1396,
+          35,
+          44,
+          840
+        ]
+      },
+      "rightPrimaryLeftPanelBothHidden": {
+        "panelBounds": [
+          4,
+          35,
+          298,
+          840
+        ],
+        "editorBounds": [
+          306,
+          35,
+          1086,
+          840
+        ],
+        "activityBounds": [
+          1396,
+          35,
+          44,
+          840
+        ]
+      },
+      "rightPrimaryRightPanel": {
+        "secondaryBounds": [
+          4,
+          35,
+          296,
+          840
+        ],
+        "editorBounds": [
+          304,
+          35,
+          490,
+          840
+        ],
+        "panelBounds": [
+          798,
+          35,
+          298,
+          840
+        ],
+        "sidebarBounds": [
+          1100,
+          35,
+          296,
+          840
+        ],
+        "activityBounds": [
+          1396,
+          35,
+          44,
+          840
+        ]
+      },
+      "rightPrimaryRightPanelPrimaryHidden": {
+        "secondaryBounds": [
+          4,
+          35,
+          296,
+          840
+        ],
+        "editorBounds": [
+          304,
+          35,
+          786,
+          840
+        ],
+        "panelBounds": [
+          1094,
+          35,
+          298,
+          840
+        ],
+        "activityBounds": [
+          1396,
+          35,
+          44,
+          840
+        ]
+      },
+      "rightPrimaryRightPanelBothHidden": {
+        "editorBounds": [
+          4,
+          35,
+          1086,
+          840
+        ],
+        "panelBounds": [
+          1094,
+          35,
+          298,
+          840
+        ],
+        "activityBounds": [
+          1396,
+          35,
+          44,
+          840
+        ]
+      }
+    }
+  },
+  "previousRuntime": {
+    "tree": "9263742efc784bb7fd0d9043479c4616a1777e8c",
+    "digest": "1aba6512a6c34adb49b4e860b7a823eb7da24a9cdc60a00718ad3eb20afc3e0e",
+    "cases": {
+      "leftPrimaryLeftPanel": {
+        "panel": [
+          4.0,
+          35.0,
+          361.5,
+          741.0
+        ],
+        "activitySurface": [
+          369.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "sidebar": [
+          417.5,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "editorBounds": [
+          591.5,
+          35.0,
+          447.5,
+          741.0
+        ],
+        "secondary": [
+          1043.0,
+          35.0,
+          170.0,
+          741.0
+        ]
+      },
+      "leftPrimaryLeftPanelPrimaryHidden": {
+        "panel": [
+          4.0,
+          35.0,
+          361.5,
+          741.0
+        ],
+        "activitySurface": [
+          369.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "editorBounds": [
+          417.5,
+          35.0,
+          589.7450980392157,
+          741.0
+        ],
+        "secondary": [
+          1011.2450980392157,
+          35.0,
+          201.75490196078434,
+          741.0
+        ]
+      },
+      "leftPrimaryLeftPanelBothHidden": {
+        "panel": [
+          4.0,
+          35.0,
+          361.5,
+          741.0
+        ],
+        "activitySurface": [
+          369.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "editorBounds": [
+          417.5,
+          35.0,
+          795.5,
+          741.0
+        ]
+      },
+      "leftPrimaryRightPanel": {
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          450.29999999999995,
+          741.0
+        ],
+        "secondary": [
+          676.3,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "panel": [
+          850.3,
+          35.0,
+          362.7,
+          741.0
+        ]
+      },
+      "leftPrimaryRightPanelPrimaryHidden": {
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "editorBounds": [
+          48.0,
+          35.0,
+          591.8313725490196,
+          741.0
+        ],
+        "secondary": [
+          643.8313725490196,
+          35.0,
+          202.4686274509804,
+          741.0
+        ],
+        "panel": [
+          850.3,
+          35.0,
+          362.7,
+          741.0
+        ]
+      },
+      "leftPrimaryRightPanelBothHidden": {
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "editorBounds": [
+          48.0,
+          35.0,
+          798.3,
+          741.0
+        ],
+        "panel": [
+          850.3,
+          35.0,
+          362.7,
+          741.0
+        ]
+      },
+      "rightPrimaryLeftPanel": {
+        "panel": [
+          4.0,
+          35.0,
+          362.7,
+          741.0
+        ],
+        "secondary": [
+          370.7,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "editorBounds": [
+          544.7,
+          35.0,
+          450.29999999999995,
+          741.0
+        ],
+        "sidebar": [
+          999.0,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ]
+      },
+      "rightPrimaryLeftPanelPrimaryHidden": {
+        "panel": [
+          4.0,
+          35.0,
+          362.7,
+          741.0
+        ],
+        "secondary": [
+          370.7,
+          35.0,
+          202.4686274509804,
+          741.0
+        ],
+        "editorBounds": [
+          577.1686274509804,
+          35.0,
+          591.8313725490196,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ]
+      },
+      "rightPrimaryLeftPanelBothHidden": {
+        "panel": [
+          4.0,
+          35.0,
+          362.7,
+          741.0
+        ],
+        "editorBounds": [
+          370.7,
+          35.0,
+          798.3,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ]
+      },
+      "rightPrimaryRightPanel": {
+        "secondary": [
+          4.0,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "editorBounds": [
+          178.0,
+          35.0,
+          447.5,
+          741.0
+        ],
+        "sidebar": [
+          629.5,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "activitySurface": [
+          799.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "panel": [
+          851.5,
+          35.0,
+          361.5,
+          741.0
+        ]
+      },
+      "rightPrimaryRightPanelPrimaryHidden": {
+        "secondary": [
+          4.0,
+          35.0,
+          201.75490196078434,
+          741.0
+        ],
+        "editorBounds": [
+          209.75490196078434,
+          35.0,
+          589.7450980392157,
+          741.0
+        ],
+        "activitySurface": [
+          799.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "panel": [
+          851.5,
+          35.0,
+          361.5,
+          741.0
+        ]
+      },
+      "rightPrimaryRightPanelBothHidden": {
+        "editorBounds": [
+          4.0,
+          35.0,
+          795.5,
+          741.0
+        ],
+        "activitySurface": [
+          799.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "panel": [
+          851.5,
+          35.0,
+          361.5,
+          741.0
+        ]
+      }
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "3753a744b60ecaccd52b6b5fe231ef76e44b70dd",
+      "build": {
+        "aotSha256": "039dbb7bced014cdfae67bd3cf2ae52a8ec1ff9ba4fc4a81503486d754f4a324",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "fixtureSha256": "3e28d526313ea409041b4c03fa810d7e9db3500b02b6cbd189dcd822e73a656c",
+        "tree": "3753a744b60ecaccd52b6b5fe231ef76e44b70dd",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "abi": 51
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "command service actions, rendered Flutter sash mouse route and owned Win32 close",
+      "profile": "E:\\temp\\alula-p05-411-vertical-panel-docking\\windows-vertical-panel-docking-1795929494235164000",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          327.52,
+          35.0,
+          872.4799999999999,
+          733.8
+        ],
+        "secondEditorBounds": null,
+        "panelSash": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": false,
+          "statusBar": true
+        },
+        "editorIdentity": 1041097543,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": null,
+        "panelMaxTooltip": null,
+        "sidebar": [
+          48.0,
+          35.0,
+          275.52,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "ordering": {
+        "StandardLeftPrimaryLeftPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "secondary": [
+              1030.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "editor": [
+              584.8,
+              35.0,
+              441.19999999999993,
+              733.8
+            ],
+            "panel": [
+              222.0,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardLeftPrimaryLeftPanelPrimaryHidden": {
+          "order": [
+            "activity",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "secondary": [
+              999.8509803921568,
+              35.0,
+              200.14901960784312,
+              733.8
+            ],
+            "editor": [
+              410.8,
+              35.0,
+              585.0509803921568,
+              733.8
+            ],
+            "panel": [
+              48.0,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardLeftPrimaryLeftPanelBothHidden": {
+          "order": [
+            "activity",
+            "panel",
+            "editor"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "editor": [
+              410.8,
+              35.0,
+              789.1999999999999,
+              733.8
+            ],
+            "panel": [
+              48.0,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardLeftPrimaryRightPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "secondary": [
+              1030.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "editor": [
+              222.0,
+              35.0,
+              441.19999999999993,
+              733.8
+            ],
+            "panel": [
+              667.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardLeftPrimaryRightPanelPrimaryHidden": {
+          "order": [
+            "activity",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "secondary": [
+              999.8509803921568,
+              35.0,
+              200.14901960784312,
+              733.8
+            ],
+            "editor": [
+              48.0,
+              35.0,
+              585.0509803921568,
+              733.8
+            ],
+            "panel": [
+              637.0509803921568,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardLeftPrimaryRightPanelBothHidden": {
+          "order": [
+            "activity",
+            "editor",
+            "panel"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "editor": [
+              48.0,
+              35.0,
+              789.1999999999999,
+              733.8
+            ],
+            "panel": [
+              841.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardRightPrimaryLeftPanel": {
+          "order": [
+            "secondary",
+            "panel",
+            "editor",
+            "primary",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1156.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "primary": [
+              985.9999999999999,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "secondary": [
+              4.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "editor": [
+              540.8,
+              35.0,
+              441.19999999999993,
+              733.8
+            ],
+            "panel": [
+              178.0,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardRightPrimaryLeftPanelPrimaryHidden": {
+          "order": [
+            "secondary",
+            "panel",
+            "editor",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1156.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "secondary": [
+              4.0,
+              35.0,
+              200.14901960784312,
+              733.8
+            ],
+            "editor": [
+              570.9490196078432,
+              35.0,
+              585.0509803921568,
+              733.8
+            ],
+            "panel": [
+              208.14901960784312,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardRightPrimaryLeftPanelBothHidden": {
+          "order": [
+            "panel",
+            "editor",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1156.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "editor": [
+              366.8,
+              35.0,
+              789.1999999999999,
+              733.8
+            ],
+            "panel": [
+              4.0,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardRightPrimaryRightPanel": {
+          "order": [
+            "secondary",
+            "editor",
+            "panel",
+            "primary",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1156.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "primary": [
+              986.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "secondary": [
+              4.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "editor": [
+              178.0,
+              35.0,
+              441.19999999999993,
+              733.8
+            ],
+            "panel": [
+              623.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardRightPrimaryRightPanelPrimaryHidden": {
+          "order": [
+            "secondary",
+            "editor",
+            "panel",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1156.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "secondary": [
+              4.0,
+              35.0,
+              200.14901960784312,
+              733.8
+            ],
+            "editor": [
+              208.14901960784312,
+              35.0,
+              585.0509803921568,
+              733.8
+            ],
+            "panel": [
+              797.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "StandardRightPrimaryRightPanelBothHidden": {
+          "order": [
+            "editor",
+            "panel",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1156.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              789.1999999999999,
+              733.8
+            ],
+            "panel": [
+              797.1999999999999,
+              35.0,
+              358.8,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "CompactLeftPrimaryLeftPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "primary": [
+              40.0,
+              35.0,
+              170.0,
+              739.8
+            ],
+            "secondary": [
+              1034.0,
+              35.0,
+              170.0,
+              739.8
+            ],
+            "editor": [
+              571.2,
+              35.0,
+              462.79999999999995,
+              739.8
+            ],
+            "panel": [
+              210.0,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 1041097543
+        },
+        "CompactLeftPrimaryLeftPanelPrimaryHidden": {
+          "order": [
+            "activity",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "secondary": [
+              999.3647058823528,
+              35.0,
+              204.63529411764708,
+              739.8
+            ],
+            "editor": [
+              401.2,
+              35.0,
+              598.1647058823529,
+              739.8
+            ],
+            "panel": [
+              40.0,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 1041097543
+        },
+        "CompactLeftPrimaryLeftPanelBothHidden": {
+          "order": [
+            "activity",
+            "panel",
+            "editor"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "editor": [
+              401.2,
+              35.0,
+              802.7999999999998,
+              739.8
+            ],
+            "panel": [
+              40.0,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 2.2737367544323206e-13,
+          "editorIdentity": 1041097543
+        },
+        "CompactLeftPrimaryRightPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "primary": [
+              40.0,
+              35.0,
+              170.0,
+              739.8
+            ],
+            "secondary": [
+              1034.0,
+              35.0,
+              170.0,
+              739.8
+            ],
+            "editor": [
+              210.0,
+              35.0,
+              462.79999999999995,
+              739.8
+            ],
+            "panel": [
+              672.8,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 1041097543
+        },
+        "CompactLeftPrimaryRightPanelPrimaryHidden": {
+          "order": [
+            "activity",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "secondary": [
+              999.3647058823528,
+              35.0,
+              204.63529411764708,
+              739.8
+            ],
+            "editor": [
+              40.0,
+              35.0,
+              598.1647058823529,
+              739.8
+            ],
+            "panel": [
+              638.1647058823529,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 1041097543
+        },
+        "CompactLeftPrimaryRightPanelBothHidden": {
+          "order": [
+            "activity",
+            "editor",
+            "panel"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "editor": [
+              40.0,
+              35.0,
+              802.7999999999998,
+              739.8
+            ],
+            "panel": [
+              842.7999999999998,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 2.2737367544323206e-13,
+          "editorIdentity": 1041097543
+        },
+        "CompactRightPrimaryLeftPanel": {
+          "order": [
+            "secondary",
+            "panel",
+            "editor",
+            "primary",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1164.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "primary": [
+              994.0,
+              35.0,
+              170.0,
+              739.8
+            ],
+            "secondary": [
+              0.0,
+              35.0,
+              170.0,
+              739.8
+            ],
+            "editor": [
+              531.2,
+              35.0,
+              462.79999999999995,
+              739.8
+            ],
+            "panel": [
+              170.0,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 1041097543
+        },
+        "CompactRightPrimaryLeftPanelPrimaryHidden": {
+          "order": [
+            "secondary",
+            "panel",
+            "editor",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1164.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "secondary": [
+              0.0,
+              35.0,
+              204.63529411764708,
+              739.8
+            ],
+            "editor": [
+              565.8352941176471,
+              35.0,
+              598.1647058823529,
+              739.8
+            ],
+            "panel": [
+              204.63529411764708,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 1041097543
+        },
+        "CompactRightPrimaryLeftPanelBothHidden": {
+          "order": [
+            "panel",
+            "editor",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1163.9999999999998,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "editor": [
+              361.2,
+              35.0,
+              802.7999999999998,
+              739.8
+            ],
+            "panel": [
+              0.0,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 2.2737367544323206e-13,
+          "editorIdentity": 1041097543
+        },
+        "CompactRightPrimaryRightPanel": {
+          "order": [
+            "secondary",
+            "editor",
+            "panel",
+            "primary",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1164.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "primary": [
+              994.0,
+              35.0,
+              170.0,
+              739.8
+            ],
+            "secondary": [
+              0.0,
+              35.0,
+              170.0,
+              739.8
+            ],
+            "editor": [
+              170.0,
+              35.0,
+              462.79999999999995,
+              739.8
+            ],
+            "panel": [
+              632.8,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 1041097543
+        },
+        "CompactRightPrimaryRightPanelPrimaryHidden": {
+          "order": [
+            "secondary",
+            "editor",
+            "panel",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1164.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "secondary": [
+              0.0,
+              35.0,
+              204.63529411764708,
+              739.8
+            ],
+            "editor": [
+              204.63529411764708,
+              35.0,
+              598.1647058823529,
+              739.8
+            ],
+            "panel": [
+              802.8,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 1041097543
+        },
+        "CompactRightPrimaryRightPanelBothHidden": {
+          "order": [
+            "editor",
+            "panel",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1163.9999999999998,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "editor": [
+              0.0,
+              35.0,
+              802.7999999999998,
+              739.8
+            ],
+            "panel": [
+              802.7999999999998,
+              35.0,
+              361.2,
+              739.8
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 2.2737367544323206e-13,
+          "editorIdentity": 1041097543
+        },
+        "StandardRightPanelResized": {
+          "order": [
+            "activity",
+            "primary",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "secondary": [
+              1030.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "editor": [
+              222.0,
+              35.0,
+              397.2000000000002,
+              733.8
+            ],
+            "panel": [
+              623.2000000000003,
+              35.0,
+              402.7999999999998,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543
+        },
+        "SplitEditorsLeftPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "secondary": [
+              1030.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "editor": [
+              582.0,
+              35.0,
+              220.0,
+              733.8
+            ],
+            "panel": [
+              222.0,
+              35.0,
+              356.0,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543,
+          "secondEditor": [
+            806.0,
+            35.0,
+            220.0,
+            733.8
+          ]
+        },
+        "SplitEditorsRightPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              733.8
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "secondary": [
+              1030.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "editor": [
+              222.0,
+              35.0,
+              220.0,
+              733.8
+            ],
+            "panel": [
+              670.0,
+              35.0,
+              356.0,
+              733.8
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 1041097543,
+          "secondEditor": [
+            446.0,
+            35.0,
+            220.0,
+            733.8
+          ]
+        }
+      },
+      "sashDrag": {
+        "beforeWidth": 358.8,
+        "afterWidth": 402.7999999999998,
+        "beforeWeight": 0.3,
+        "afterWeight": 0.3367892976588627
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "3753a744b60ecaccd52b6b5fe231ef76e44b70dd",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-7pqba2lq",
+      "transport": "command service actions, X11 sash drag and close",
+      "fixtureSha256": "3e28d526313ea409041b4c03fa810d7e9db3500b02b6cbd189dcd822e73a656c",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "90c797f168bd6cbe7903e573d16f70f80fb7d603cbc01638eb7d2cc046466188",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          330.64,
+          35.0,
+          882.36,
+          741.0
+        ],
+        "secondEditorBounds": null,
+        "panelSash": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": false,
+          "statusBar": true
+        },
+        "editorIdentity": 627709245,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": null,
+        "panelMaxTooltip": null,
+        "sidebar": [
+          48.0,
+          35.0,
+          278.64,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "ordering": {
+        "StandardLeftPrimaryLeftPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "secondary": [
+              1043.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "editor": [
+              588.7,
+              35.0,
+              450.29999999999995,
+              741.0
+            ],
+            "panel": [
+              222.0,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardLeftPrimaryLeftPanelPrimaryHidden": {
+          "order": [
+            "activity",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "secondary": [
+              1010.5313725490196,
+              35.0,
+              202.4686274509804,
+              741.0
+            ],
+            "editor": [
+              414.7,
+              35.0,
+              591.8313725490196,
+              741.0
+            ],
+            "panel": [
+              48.0,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardLeftPrimaryLeftPanelBothHidden": {
+          "order": [
+            "activity",
+            "panel",
+            "editor"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "editor": [
+              414.7,
+              35.0,
+              798.3,
+              741.0
+            ],
+            "panel": [
+              48.0,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardLeftPrimaryRightPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "secondary": [
+              1043.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "editor": [
+              222.0,
+              35.0,
+              450.29999999999995,
+              741.0
+            ],
+            "panel": [
+              676.3,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardLeftPrimaryRightPanelPrimaryHidden": {
+          "order": [
+            "activity",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "secondary": [
+              1010.5313725490196,
+              35.0,
+              202.4686274509804,
+              741.0
+            ],
+            "editor": [
+              48.0,
+              35.0,
+              591.8313725490196,
+              741.0
+            ],
+            "panel": [
+              643.8313725490196,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardLeftPrimaryRightPanelBothHidden": {
+          "order": [
+            "activity",
+            "editor",
+            "panel"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "editor": [
+              48.0,
+              35.0,
+              798.3,
+              741.0
+            ],
+            "panel": [
+              850.3,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardRightPrimaryLeftPanel": {
+          "order": [
+            "secondary",
+            "panel",
+            "editor",
+            "primary",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1169.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "primary": [
+              999.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "secondary": [
+              4.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "editor": [
+              544.7,
+              35.0,
+              450.29999999999995,
+              741.0
+            ],
+            "panel": [
+              178.0,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardRightPrimaryLeftPanelPrimaryHidden": {
+          "order": [
+            "secondary",
+            "panel",
+            "editor",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1169.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "secondary": [
+              4.0,
+              35.0,
+              202.4686274509804,
+              741.0
+            ],
+            "editor": [
+              577.1686274509804,
+              35.0,
+              591.8313725490196,
+              741.0
+            ],
+            "panel": [
+              210.4686274509804,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardRightPrimaryLeftPanelBothHidden": {
+          "order": [
+            "panel",
+            "editor",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1169.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "editor": [
+              370.7,
+              35.0,
+              798.3,
+              741.0
+            ],
+            "panel": [
+              4.0,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardRightPrimaryRightPanel": {
+          "order": [
+            "secondary",
+            "editor",
+            "panel",
+            "primary",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1169.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "primary": [
+              999.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "secondary": [
+              4.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "editor": [
+              178.0,
+              35.0,
+              450.29999999999995,
+              741.0
+            ],
+            "panel": [
+              632.3,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardRightPrimaryRightPanelPrimaryHidden": {
+          "order": [
+            "secondary",
+            "editor",
+            "panel",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1169.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "secondary": [
+              4.0,
+              35.0,
+              202.4686274509804,
+              741.0
+            ],
+            "editor": [
+              210.4686274509804,
+              35.0,
+              591.8313725490196,
+              741.0
+            ],
+            "panel": [
+              806.3000000000001,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "StandardRightPrimaryRightPanelBothHidden": {
+          "order": [
+            "editor",
+            "panel",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1169.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "editor": [
+              4.0,
+              35.0,
+              798.3,
+              741.0
+            ],
+            "panel": [
+              806.3,
+              35.0,
+              362.7,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "CompactLeftPrimaryLeftPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "primary": [
+              40.0,
+              35.0,
+              170.0,
+              747.0
+            ],
+            "secondary": [
+              1047.0,
+              35.0,
+              170.0,
+              747.0
+            ],
+            "editor": [
+              575.0999999999999,
+              35.0,
+              471.9,
+              747.0
+            ],
+            "panel": [
+              210.0,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactLeftPrimaryLeftPanelPrimaryHidden": {
+          "order": [
+            "activity",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "secondary": [
+              1010.0450980392156,
+              35.0,
+              206.9549019607843,
+              747.0
+            ],
+            "editor": [
+              405.09999999999997,
+              35.0,
+              604.9450980392156,
+              747.0
+            ],
+            "panel": [
+              40.0,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactLeftPrimaryLeftPanelBothHidden": {
+          "order": [
+            "activity",
+            "panel",
+            "editor"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "editor": [
+              405.09999999999997,
+              35.0,
+              811.9,
+              747.0
+            ],
+            "panel": [
+              40.0,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactLeftPrimaryRightPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "primary": [
+              40.0,
+              35.0,
+              170.0,
+              747.0
+            ],
+            "secondary": [
+              1047.0,
+              35.0,
+              170.0,
+              747.0
+            ],
+            "editor": [
+              210.0,
+              35.0,
+              471.9,
+              747.0
+            ],
+            "panel": [
+              681.9,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactLeftPrimaryRightPanelPrimaryHidden": {
+          "order": [
+            "activity",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "secondary": [
+              1010.0450980392156,
+              35.0,
+              206.9549019607843,
+              747.0
+            ],
+            "editor": [
+              40.0,
+              35.0,
+              604.9450980392156,
+              747.0
+            ],
+            "panel": [
+              644.9450980392156,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactLeftPrimaryRightPanelBothHidden": {
+          "order": [
+            "activity",
+            "editor",
+            "panel"
+          ],
+          "rects": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "editor": [
+              40.0,
+              35.0,
+              811.9,
+              747.0
+            ],
+            "panel": [
+              851.9,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactRightPrimaryLeftPanel": {
+          "order": [
+            "secondary",
+            "panel",
+            "editor",
+            "primary",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1177.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "primary": [
+              1006.9999999999999,
+              35.0,
+              170.0,
+              747.0
+            ],
+            "secondary": [
+              0.0,
+              35.0,
+              170.0,
+              747.0
+            ],
+            "editor": [
+              535.0999999999999,
+              35.0,
+              471.9,
+              747.0
+            ],
+            "panel": [
+              170.0,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactRightPrimaryLeftPanelPrimaryHidden": {
+          "order": [
+            "secondary",
+            "panel",
+            "editor",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1177.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "secondary": [
+              0.0,
+              35.0,
+              206.9549019607843,
+              747.0
+            ],
+            "editor": [
+              572.0549019607843,
+              35.0,
+              604.9450980392156,
+              747.0
+            ],
+            "panel": [
+              206.9549019607843,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactRightPrimaryLeftPanelBothHidden": {
+          "order": [
+            "panel",
+            "editor",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1177.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "editor": [
+              365.09999999999997,
+              35.0,
+              811.9,
+              747.0
+            ],
+            "panel": [
+              0.0,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactRightPrimaryRightPanel": {
+          "order": [
+            "secondary",
+            "editor",
+            "panel",
+            "primary",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1177.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "primary": [
+              1007.0,
+              35.0,
+              170.0,
+              747.0
+            ],
+            "secondary": [
+              0.0,
+              35.0,
+              170.0,
+              747.0
+            ],
+            "editor": [
+              170.0,
+              35.0,
+              471.9,
+              747.0
+            ],
+            "panel": [
+              641.9,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "CompactRightPrimaryRightPanelPrimaryHidden": {
+          "order": [
+            "secondary",
+            "editor",
+            "panel",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1176.9999999999998,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "secondary": [
+              0.0,
+              35.0,
+              206.9549019607843,
+              747.0
+            ],
+            "editor": [
+              206.9549019607843,
+              35.0,
+              604.9450980392156,
+              747.0
+            ],
+            "panel": [
+              811.8999999999999,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 2.2737367544323206e-13,
+          "editorIdentity": 627709245
+        },
+        "CompactRightPrimaryRightPanelBothHidden": {
+          "order": [
+            "editor",
+            "panel",
+            "activity"
+          ],
+          "rects": {
+            "activity": [
+              1177.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "editor": [
+              0.0,
+              35.0,
+              811.9,
+              747.0
+            ],
+            "panel": [
+              811.9,
+              35.0,
+              365.09999999999997,
+              747.0
+            ]
+          },
+          "leftGap": 0.0,
+          "rightGap": 0.0,
+          "editorIdentity": 627709245
+        },
+        "StandardRightPanelResized": {
+          "order": [
+            "activity",
+            "primary",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "secondary": [
+              1043.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "editor": [
+              222.0,
+              35.0,
+              406.29999999999995,
+              741.0
+            ],
+            "panel": [
+              632.3,
+              35.0,
+              406.70000000000005,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245
+        },
+        "SplitEditorsLeftPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "panel",
+            "editor",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "secondary": [
+              1043.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "editor": [
+              595.0,
+              35.0,
+              220.0,
+              741.0
+            ],
+            "panel": [
+              222.0,
+              35.0,
+              369.0,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245,
+          "secondEditor": [
+            819.0,
+            35.0,
+            220.0,
+            741.0
+          ]
+        },
+        "SplitEditorsRightPanel": {
+          "order": [
+            "activity",
+            "primary",
+            "editor",
+            "panel",
+            "secondary"
+          ],
+          "rects": {
+            "activity": [
+              4.0,
+              35.0,
+              44.0,
+              741.0
+            ],
+            "primary": [
+              48.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "secondary": [
+              1043.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "editor": [
+              222.0,
+              35.0,
+              220.0,
+              741.0
+            ],
+            "panel": [
+              670.0,
+              35.0,
+              369.0,
+              741.0
+            ]
+          },
+          "leftGap": 4.0,
+          "rightGap": 4.0,
+          "editorIdentity": 627709245,
+          "secondEditor": [
+            446.0,
+            35.0,
+            220.0,
+            741.0
+          ]
+        }
+      },
+      "sashDrag": {
+        "beforeWidth": 362.7,
+        "afterWidth": 406.70000000000005,
+        "beforeWeight": 0.3,
+        "afterWeight": 0.3363937138130687
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "3753a744b60ecaccd52b6b5fe231ef76e44b70dd",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/layout_grid.dart",
+      "app/lib/workbench/layout_model.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  }
+}

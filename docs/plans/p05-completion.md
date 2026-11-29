@@ -100,6 +100,8 @@ P05.409 已登记 LAY-14 主窗两侧间距、活动栏占用和密度。[原生
 
 P05.410 已登记 LAY-05 横向居中面板最大化范围、侧栏保持和编辑器恢复。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.410-horizontal-panel-max.md)。
 
+P05.411 已登记 LAY-05 纵向面板停靠顺序、分隔条和布局保持。[原生与托管证据](../diagnostics/2026-11-29-p05/p05.411-vertical-panel-docking.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

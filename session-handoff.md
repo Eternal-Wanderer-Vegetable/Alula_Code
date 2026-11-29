@@ -8,6 +8,7 @@ Last Updated: 2026-11-29
 
 ## Current State
 
+- P05.411 / feat-463 完成。左右停靠的面板位于编辑区旁，并保持外侧栏位置和已保存的根布局表示。左右换位、侧栏显隐、两种密度、分组和面板分隔条均已复验。Windows/Linux 发布构建每端 27 个状态通过，分隔条 21/21、标题栏组合 106/106、布局 118/118、键位 68/68、专题 458/458，Flutter 2,050 项通过、2 项跳过。产品 f7c26f5 的 CI 46229343869 四项及 Platform Availability 46229340968 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.411-vertical-panel-docking.md。
 - P05.410 / feat-462 完成。最大化居中顶部或底部面板时保留主次侧栏、活动栏和状态栏，面板覆盖编辑区，编辑器状态保持挂载。还原恢复面板尺寸及编辑器选区和滚动位置，最大化保持为临时状态。Windows/Linux 发布构建每端 13 个状态通过，分隔条 20/20、标题栏组合 106/106、布局 117/117、键位 68/68、专题 457/457，Flutter 2,049 项通过、2 项跳过。产品 48b1fde 的 CI 46226742164 四项及 Platform Availability 46226739602 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.410-horizontal-panel-max.md。
 - P05.409 / feat-461 完成。普通密度在主窗左右边缘各保留 4 个逻辑像素，侧边活动栏保留原网格占用。紧凑密度回收留白。主、次侧栏、活动栏位置、面板和禅模式均通过复验。Windows/Linux 发布构建每端 28 个状态通过，分隔条 20/20、标题栏组合 106/106、布局 117/117、键位 68/68、专题 457/457，Flutter 2,049 项通过、2 项跳过。产品 0254a0a 的 CI 46224303636 四项及 Platform Availability 46224301251 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.409-side-gutter.md。
 - P05.408 / feat-460 完成。主窗普通密度在状态栏或窗口底边前保留 4 个逻辑像素，紧凑密度回收这段空间。面板位置、最大化与禅模式均使用同一底部边界。Windows/Linux 发布构建每端 19 个状态通过，分隔条 20/20、标题栏组合 105/105、布局 117/117、键位 68/68、专题 456/456，Flutter 2,048 项通过、2 项跳过。产品 707d66d 的 CI 46220898530 四项及 Platform Availability 46220895918 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.408-bottom-gutter.md。
@@ -480,6 +481,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.408 主窗底部间距与密度](docs/diagnostics/2026-11-29-p05/p05.408-bottom-gutter.md)。
 [P05.409 主窗两侧间距与活动栏](docs/diagnostics/2026-11-29-p05/p05.409-side-gutter.md)。
 [P05.410 横向居中面板最大化范围](docs/diagnostics/2026-11-29-p05/p05.410-horizontal-panel-max.md)。
+[P05.411 纵向面板与编辑区的停靠顺序](docs/diagnostics/2026-11-29-p05/p05.411-vertical-panel-docking.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -745,4 +747,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.410 收尾 CI 和本地基线，继续按 docs/03 核对纵向面板最大化范围与其余 LAY/CMD 状态。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.411 收尾 CI 和本地基线，继续按 docs/03 核对纵向面板最大化范围。PR #3 保持草稿，macOS 实机暂缓。
