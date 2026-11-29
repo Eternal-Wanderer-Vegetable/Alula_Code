@@ -785,6 +785,34 @@ List<double> moveDivider({
   return out;
 }
 
+/// Redistribute extents in place. The target receives space from the
+/// trailing eligible siblings first, without shrinking a view below its
+/// minimum. Returns whether enough room was available to change the target.
+bool redistributeSplitExtent({
+  required List<double> extents,
+  required List<double> minimums,
+  required List<bool> fixed,
+  required int index,
+  required double delta,
+}) {
+  if (index < 0 || index >= extents.length || fixed[index]) return false;
+
+  final smallestDelta = math.min(0.0, minimums[index] - extents[index]);
+  var remaining = math.max(smallestDelta, delta);
+  var applied = 0.0;
+  for (var i = extents.length - 1; i >= 0 && remaining.abs() > 1e-8; i--) {
+    if (i == index || fixed[i]) continue;
+    final available = math.max(0.0, extents[i] - minimums[i]);
+    final adjustment = math.min(available, remaining);
+    extents[i] -= adjustment;
+    remaining -= adjustment;
+    applied += adjustment;
+  }
+  if (applied.abs() <= 1e-8) return false;
+  extents[index] += applied;
+  return true;
+}
+
 /// 把主轴像素列表换算回弹性权重（固定叶子按 0 处理，不参与权重）。
 ///
 /// [fixed] 标记对应位置是否固定叶子。总和归一后写回各叶子。
@@ -946,6 +974,30 @@ extension WbSplitLayout on WbSplit {
       final child = children[i];
       if (!isFlexibleNode(child)) continue;
       child.weight = moved[i] / flexTotal;
+    }
+  }
+
+  /// Resize a child using the currently allocated extent.
+  bool resizeChild(int index, double delta, double totalExtent) {
+    final extents = extentsFor(totalExtent);
+    if (!redistributeSplitExtent(
+      extents: extents,
+      minimums: minsFor(),
+      fixed: [for (final child in children) !isFlexibleNode(child)],
+      index: index,
+      delta: delta,
+    )) {
+      return false;
+    }
+    applyChildExtents(extents);
+    return true;
+  }
+
+  void applyChildExtents(List<double> extents) {
+    final fixed = [for (final child in children) !isFlexibleNode(child)];
+    final weights = extentsToWeights(extents, fixed);
+    for (var i = 0; i < children.length; i++) {
+      if (!fixed[i]) children[i].weight = weights[i];
     }
   }
 

@@ -827,6 +827,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _zenMode = false;
   bool _zenOwnsNotificationDnd = false;
   final _activityBarKey = GlobalKey();
+  final _workbenchGridKey = GlobalKey();
   late bool _statusBarConfiguredVisible;
   late bool _compactMenuBar;
   bool _statusBarVisibleInZen = false;
@@ -1548,6 +1549,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _togglePrimarySidebarVisibility(),
       shortcut: _keybindings.shortcutFor(togglePrimarySideBarVisibilityCommandId),
     );
+    for (final (id, title, delta) in const [
+      ('workbench.action.increaseViewHeight', '增加编辑器高度', 60.0),
+      ('workbench.action.decreaseViewHeight', '减小编辑器高度', -60.0),
+    ]) {
+      reg(
+        id,
+        '查看',
+        title,
+        () => WorkbenchGrid.resizeEditorHeight(
+          _workbenchGridKey,
+          _focused.region,
+          delta,
+        ),
+      );
+    }
     reg(
       focusPrimarySidebarCommandId,
       '查看',
@@ -26555,6 +26571,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     : ListenableBuilder(
                   listenable: _layout,
                   builder: (context, _) => _padWorkbenchGrid(WorkbenchGrid(
+                    key: _workbenchGridKey,
                     layout: _layout,
                     centeredEditorArea: _centeredEditorLayout,
                     builders: {
