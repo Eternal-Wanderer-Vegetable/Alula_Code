@@ -362,59 +362,73 @@ void main() {
     expect(changes, 2);
   });
 
-  testWidgets('最大化面板占满工作区且编辑器和面板状态保持挂载', (tester) async {
+  testWidgets('P05.410 最大化横向面板保留两侧和编辑器挂载', (tester) async {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     final layout = WorkbenchLayout();
     addTearDown(layout.dispose);
+    layout.setRegionCollapsed('secondarySidebar', false);
     final editorMounts = <int>[];
     final panelMounts = <int>[];
-    Widget host() => MaterialApp(
-          home: Scaffold(
-            body: WorkbenchGrid(
-              layout: layout,
-              builders: {
-                'activity': (_) => const SizedBox.expand(),
-                'sidebar': (_) => const SizedBox.expand(),
-                'editor': (_) => _MountProbe(mounts: editorMounts),
-                'panel': (_) => _MountProbe(mounts: panelMounts),
-              },
-            ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkbenchGrid(
+            layout: layout,
+            builders: {
+              for (final side in ['activity', 'sidebar', 'secondarySidebar'])
+                side: (_) => const SizedBox.expand(),
+              'editor': (_) => _MountProbe(mounts: editorMounts),
+              'panel': (_) => _MountProbe(mounts: panelMounts),
+            },
           ),
-        );
-
-    await tester.pumpWidget(host());
+        ),
+      ),
+    );
     await tester.pump();
+
+    Finder region(String id) => find.byKey(ValueKey('wb-region-$id'));
+    Rect rect(String id) => tester.getRect(region(id));
+    const outerRegions = ['activity', 'sidebar', 'secondarySidebar'];
     expect(editorMounts, [1]);
     expect(panelMounts, isEmpty, reason: 'Panel begins collapsed');
 
-    expect(layout.togglePanelMaximization(), isTrue);
-    await tester.pump();
-    final gridRect = tester.getRect(find.byType(WorkbenchGrid));
-    expect(
-        tester.getRect(find.byKey(const ValueKey('wb-region-panel'))), gridRect,
-        reason: 'maximized Panel fills the workbench content area');
-    expect(editorMounts, [1], reason: 'editor subtree stays mounted offstage');
-    expect(panelMounts, [1]);
+    for (final position in [PanelPosition.bottom, PanelPosition.top]) {
+      layout.setPanelPosition(position);
+      await tester.pump();
 
-    expect(layout.togglePanelMaximization(), isTrue);
-    await tester.pump();
-    expect(
-      tester.getRect(find.byKey(const ValueKey('wb-region-panel'))).height,
-      lessThan(gridRect.height),
-    );
-    expect(editorMounts, [1]);
-    expect(panelMounts, [1],
-        reason: 'Panel subtree is reparented, not recreated');
+      final grid = tester.getRect(find.byType(WorkbenchGrid));
+      final editor = rect('editor');
+      final before = {for (final id in outerRegions) id: rect(id)};
+      final panelBefore = region('panel').evaluate().isEmpty
+          ? null
+          : rect('panel');
+      final expectPanel = Rect.fromLTRB(
+        editor.left,
+        grid.top,
+        editor.right,
+        grid.bottom,
+      );
 
-    expect(layout.togglePanelMaximization(), isTrue);
-    await tester.pump();
-    expect(panelMounts, [1],
-        reason: 'Panel state also survives moving from the normal layout');
-    expect(layout.togglePanelMaximization(), isTrue);
-    await tester.pump();
-    expect(panelMounts, [1]);
+      expect(layout.togglePanelMaximization(), isTrue);
+      await tester.pump();
+      expect(rect('panel'), rectMoreOrLessEquals(expectPanel, epsilon: 0.000001));
+      expect(region('editor'), findsNothing);
+      expect(editorMounts, [1]);
+      expect(panelMounts, [1]);
+      for (final entry in before.entries) {
+        expect(rect(entry.key), entry.value, reason: entry.key);
+      }
+
+      expect(layout.togglePanelMaximization(), isTrue);
+      await tester.pump();
+      expect(rect('panel').height, lessThan(grid.height));
+      if (panelBefore != null) expect(rect('panel'), panelBefore);
+      expect(region('editor'), findsOneWidget);
+      expect(editorMounts, [1]);
+      expect(panelMounts, [1]);
+    }
   });
 }

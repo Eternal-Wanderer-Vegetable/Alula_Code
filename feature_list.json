@@ -5887,6 +5887,22 @@
       "evidence": "普通密度在主窗左右边缘各保留 4 个逻辑像素，侧边活动栏保留原网格占用。紧凑密度回收留白。主、次侧栏、活动栏位置、面板和禅模式均通过复验。Windows/Linux 发布构建每端 28 个状态通过，分隔条 20/20、标题栏组合 106/106、布局 117/117、键位 68/68、专题 457/457，Flutter 2,049 项通过、2 项跳过。产品 0254a0a 的 CI 46224303636 四项及 Platform Availability 46224301251 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.409-side-gutter.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-462",
+      "name": "P05.410 LAY-05 横向居中面板最大化范围",
+      "description": "最大化居中顶部或底部面板占用编辑区并保持两侧栏、活动栏和编辑器状态。",
+      "dependencies": [
+        "feat-074",
+        "feat-076",
+        "feat-077",
+        "feat-451",
+        "feat-461"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

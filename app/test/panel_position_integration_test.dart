@@ -267,6 +267,13 @@ void main() {
     Rect panelRect() =>
         tester.getRect(find.byKey(const ValueKey('wb-region-panel')));
     Rect gridRect() => tester.getRect(find.byType(WorkbenchGrid));
+    Rect editorColumnRect() {
+      final editor =
+          tester.getRect(find.byKey(const ValueKey('wb-region-editor')));
+      final grid = gridRect();
+      return Rect.fromLTRB(editor.left, grid.top, editor.right, grid.bottom);
+    }
+
     String panelActionTooltip() => tester
         .widget<IconButton>(
           find.byKey(const ValueKey('panel-maximize-toggle')),
@@ -274,8 +281,9 @@ void main() {
         .tooltip!;
 
     await mountApp();
+    final commandMaximum = editorColumnRect();
     await invokeMaximizeFromPalette();
-    expect(panelRect(), gridRect(),
+    expect(panelRect(), rectMoreOrLessEquals(commandMaximum, epsilon: 0.000001),
         reason: 'Command Palette reveals and maximizes the collapsed Panel');
     expect(panelActionTooltip(), '还原面板');
 
@@ -295,9 +303,10 @@ void main() {
             'a new workbench restores the visible Panel but not maximization');
     expect(panelRect().height, lessThan(gridRect().height));
 
+    final buttonMaximum = editorColumnRect();
     await tester.tap(find.byKey(const ValueKey('panel-maximize-toggle')));
     await tester.pumpAndSettle();
-    expect(panelRect(), gridRect());
+    expect(panelRect(), rectMoreOrLessEquals(buttonMaximum, epsilon: 0.000001));
     expect(panelActionTooltip(), '还原面板');
 
     await tester.tap(find.byKey(const ValueKey('panel-maximize-toggle')));

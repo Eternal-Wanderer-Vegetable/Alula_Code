@@ -280,46 +280,20 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
         _syncRegionKeys();
         final projection = projectPanelAlignment(widget.layout);
         final node = projection?.tree ?? widget.layout.root;
-        final panelBuilder = widget.builders['panel'];
-        final panelKey = _regionKeys['panel'];
-        if (widget.layout.panelMaximized &&
+        final maximizePanel = widget.layout.panelMaximized &&
             !widget.layout.isCollapsed('panel') &&
             widget.layout.canMaximizePanel &&
-            panelBuilder != null &&
-            panelKey != null) {
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Offstage(
-                offstage: true,
-                child: _NodeView(
-                  node: node,
-                  layout: widget.layout,
-                  builders: widget.builders,
-                  regionKeys: _regionKeys,
-                  projection: projection,
-                  omitRegion: 'panel',
-                  centeredEditorArea: widget.centeredEditorArea,
-                ),
-              ),
-              Positioned.fill(
-                child: KeyedSubtree(
-                  key: panelKey,
-                  child: KeyedSubtree(
-                    key: const ValueKey('wb-region-panel'),
-                    child: panelBuilder(context),
-                  ),
-                ),
-              ),
-            ],
-          );
-        }
+            widget.builders.containsKey('panel') &&
+            _regionKeys.containsKey('panel');
+        final maximizedPanelTarget =
+            maximizePanel ? projection?.panelColumn ?? node : null;
         return _NodeView(
           node: node,
           layout: widget.layout,
           builders: widget.builders,
           regionKeys: _regionKeys,
           projection: projection,
+          maximizedPanelTarget: maximizedPanelTarget,
           centeredEditorArea: widget.centeredEditorArea,
         );
       },
@@ -344,6 +318,7 @@ class _NodeView extends StatelessWidget {
     required this.projection,
     this.omitRegion,
     this.centeredEditorArea,
+    this.maximizedPanelTarget,
   });
 
   final WbNode node;
@@ -353,6 +328,7 @@ class _NodeView extends StatelessWidget {
   final PanelAlignmentProjection? projection;
   final String? omitRegion;
   final CenteredEditorLayout? centeredEditorArea;
+  final WbNode? maximizedPanelTarget;
 
   bool get _isEditorArea {
     var hasEditor = false;
@@ -367,6 +343,9 @@ class _NodeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (identical(node, maximizedPanelTarget)) {
+      return _buildMaximizedPanel(context);
+    }
     final centered = centeredEditorArea;
     if (centered == null || !_isEditorArea) {
       return _buildContents(context, centered);
@@ -376,6 +355,32 @@ class _NodeView extends StatelessWidget {
       child: _buildContents(context, null),
     );
   }
+
+  Widget _buildMaximizedPanel(BuildContext context) => Stack(
+        fit: StackFit.expand,
+        children: [
+          Offstage(
+            child: _NodeView(
+              node: node,
+              layout: layout,
+              builders: builders,
+              regionKeys: regionKeys,
+              projection: projection,
+              omitRegion: 'panel',
+              centeredEditorArea: centeredEditorArea,
+            ),
+          ),
+          Positioned.fill(
+            child: KeyedSubtree(
+              key: regionKeys['panel'],
+              child: KeyedSubtree(
+                key: const ValueKey('wb-region-panel'),
+                child: builders['panel']!(context),
+              ),
+            ),
+          ),
+        ],
+      );
 
   Widget _buildContents(
       BuildContext context, CenteredEditorLayout? nestedCentering) {
@@ -502,6 +507,7 @@ class _NodeView extends StatelessWidget {
           projection: projection,
           omitRegion: hidden ? maximized : omitRegion,
           centeredEditorArea: hidden ? null : nestedCentering,
+          maximizedPanelTarget: maximizedPanelTarget,
         );
         items.add(
           SizedBox(
