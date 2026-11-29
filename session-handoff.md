@@ -8,6 +8,7 @@ Last Updated: 2026-11-29
 
 ## Current State
 
+- P05.415 / feat-467 完成。主侧栏焦点命令支持命令面板和平台默认的主修饰键加数字 0。恢复主侧栏时聚焦当前文件树、搜索框或空侧栏，禅模式显式显示后保留可见。Windows 44、Linux 44 个发布构建状态通过。键位 71/71、活动栏 30/30、标题栏组合 106/106、布局 120/120、专题 464/464，Flutter 2,056 项通过、2 项跳过。产品 2fd1df8 的 CI 46241013217 四项和 Platform Availability 46241009971 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.415-focus-primary-sidebar.md。
 - P05.414 / feat-466 完成。顶部和底部活动栏随主侧栏折叠并将原列空间释放给编辑器。恢复保留栏位、当前视图及原几何，侧边活动栏能独立显示。Windows/Linux 发布构建各检查 44 个状态。分隔条 23/23、标题栏组合 106/106、布局 120/120、键位 68/68、专题 461/461，Flutter 2,053 项通过、2 项跳过。产品 d689122 的 CI 46238087191 四项和 Platform Availability 46238080790 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.414-horizontal-activity-visibility.md。
 - P05.413 / feat-465 完成。活动栏焦点命令进入命令面板。可聚焦现有视图并按原位置恢复隐藏栏。主侧栏隐藏时，顶部和底部命令保留编辑器焦点。禅模式可唤出侧边活动栏并在退出时恢复布局。Windows/Linux 发布构建各检查 69 个状态。活动栏 27/27、标题栏组合 106/106、布局 119/119、键位 68/68、专题 460/460，Flutter 2,052 项通过、2 项跳过。产品 39a7f6e 的 CI 46235188980 四项和 Platform Availability 46235184710 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.413-focus-activity-bar.md。
 - P05.412 / feat-464 完成。左、右停靠的面板最大化时覆盖原面板与编辑区，两侧栏、活动栏和状态栏仍可见。还原后恢复原尺寸和编辑器选区、滚动，最大化保持为临时状态。Windows/Linux 发布构建每端 25 个状态通过，分隔条 22/22、标题栏组合 106/106、布局 119/119、键位 68/68、专题 459/459，Flutter 2,051 项通过、2 项跳过。产品 82a53ad 的 CI 46232106753 四项及 Platform Availability 46232103610 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.412-vertical-panel-max.md。
@@ -488,6 +489,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.412 纵向面板最大化范围](docs/diagnostics/2026-11-29-p05/p05.412-vertical-panel-max.md)。
 [P05.413 活动栏焦点命令](docs/diagnostics/2026-11-29-p05/p05.413-focus-activity-bar.md)。
 [P05.414 水平活动栏与主侧栏折叠](docs/diagnostics/2026-11-29-p05/p05.414-horizontal-activity-visibility.md)。
+[P05.415 主侧栏焦点命令](docs/diagnostics/2026-11-29-p05/p05.415-focus-primary-sidebar.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -753,4 +755,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.414 收尾 CI 和本地基线，按 docs/03 继续主侧栏焦点命令。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.415 收尾 CI 和本地基线，按 docs/03 继续工作台区域焦点。PR #3 保持草稿，macOS 实机暂缓。
