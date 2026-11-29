@@ -5852,8 +5852,8 @@
         "feat-457",
         "feat-458"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "紧凑密度下主窗区域贴合，分隔条维持 4 个逻辑像素命中宽度。普通和紧凑模式下拖曳方向跟随鼠标，编辑器组内部布局和分隔条重置可用。Windows/Linux 发布构建每端 13 个状态通过，分隔条 20/20、标题栏组合 104/104、布局 117/117、键位 68/68、专题 455/455，Flutter 2,047 项通过、2 项跳过。产品 bf09168 的 CI 46217678751 四项及 Platform Availability 46217676237 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-29-p05/p05.407-compact-shell-spacing.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

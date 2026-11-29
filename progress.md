@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-28 更新）
 
+- P05.407 / feat-459 完成。紧凑密度下主窗区域贴合，分隔条维持 4 个逻辑像素命中宽度。普通和紧凑模式下拖曳方向跟随鼠标，编辑器组内部布局和分隔条重置可用。Windows/Linux 发布构建每端 13 个状态通过，分隔条 20/20、标题栏组合 104/104、布局 117/117、键位 68/68、专题 455/455，Flutter 2,047 项通过、2 项跳过。产品 bf09168 的 CI 46217678751 四项及 Platform Availability 46217676237 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.407-compact-shell-spacing.md。
 - P05.406 / feat-458 完成。选择器标题可一次恢复活动栏、侧栏、面板对齐、状态栏、菜单栏、快速输入和密度。纵向面板移到底部并显示，Top 运行时位置及隐藏状态保留。Windows/Linux 发布构建每端 19 个状态通过，栏目组件 26/26、标题栏组合 104/104、布局 116/116、键位 68/68、专题 454/454，Flutter 2,046 项通过、2 项跳过。产品 220f62b 的 CI 46214962933 四项及 Platform Availability 46214960230 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.406-restore-layout-defaults.md。
 - P05.405 / feat-457 完成。自定义布局和外观菜单切换默认或紧凑密度，保留独立活动栏大小及布局树。主窗侧边活动栏与状态栏即时收缩，布局密度保存后可重启恢复。Windows/Linux 发布构建每端 13 个状态通过，栏组件 26/26、标题栏组合 102/102、布局 116/116、键位 68/68、专题 452/452，Flutter 2,044 项通过、2 项跳过。产品 d1fc3f8 的 CI 46212277624 四项及 Platform Availability 46212274089 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.405-layout-density.md。
 - P05.404 / feat-456 完成。默认自绘菜单栏可通过命令面板、外观菜单及自定义布局切换。紧凑模式复用既有菜单，跟随活动栏位置，经典模式全屏可用 Alt/Alt+F 临时唤出。Windows/Linux 发布构建通过，活动栏 22/22、标题栏组合 101/101、布局 116/116、键位 68/68、专题 451/451，Flutter 2,043 项通过、2 项跳过。产品 18660a1 的 CI 46209552897 四项及 Platform Availability 46209549840 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.404-menu-bar-visibility.md。
@@ -2434,7 +2435,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 自定义布局恢复默认、短窗标题、禅模式和顶部面板已通过两端验收。继续核对固定版布局区域间距。
+- 紧凑分隔缝、纵向拖曳方向和分隔条命中已通过两端验收。继续核对工作台区域边缘和外观。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)
