@@ -8,6 +8,7 @@ Last Updated: 2026-11-30
 
 ## Current State
 
+- P05.435 / feat-487 完成。编辑器宽度规范命令优先调整活动横向分组，其余可用空间按固定版的停靠范围、面板优先级和侧栏物理顺序分配。覆盖上下四种对齐、左右面板、两侧栏镜像、可恢复的最大化及布局读回。Windows/Linux 发布构建各 168 个状态通过，固定版宽度变化差最大 0.400 逻辑像素。专题 154/154，Flutter 2,073 项通过、2 项跳过。产品 d0f1bdd 的 CI 46306080074 四项和 Platform Availability 46306076598 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.435-editor-width-commands.md。
 - P05.434 / feat-486 完成。编辑器高度规范命令优先调整活动纵向分组，按最小尺寸限位，未发生组尺寸变化时可调整外层停靠尺寸。覆盖上下和右侧面板、隐藏态、并排与嵌套分组、两个最大化场景及布局恢复。Windows/Linux 发布构建各 57 个状态通过，固定版两次命令的高度变化差最大 0.400 逻辑像素。专题 153/153，Flutter 2,072 项通过、2 项跳过。产品 c17a049 的 CI 46302608925 四项和 Platform Availability 46302605217 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.434-editor-height-commands.md。
 - P05.433 / feat-485 完成。主侧栏显隐使用规范命令和平台默认键位，保留旧 ID。左右停靠均复验焦点，禅模式显式展开可在退出后保留。Windows/Linux 发布构建各 26 个状态通过。专题 197/197，Flutter 2,071 项通过、2 项跳过。产品 60d4ac6 的 CI 46299025766 四项和 Platform Availability 46299021315 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.433-primary-sidebar-toggle.md。
 - P05.432 / feat-484 完成。底部通知锚点在状态栏显示时距底边 36 逻辑像素，隐藏或处于默认禅模式时为 32。三处位置完成对照。Windows/Linux 发布构建各 70 个状态通过。专题 212/212，Flutter 2,071 项通过、2 项跳过。产品 e40a320 的 CI 46295050975 四项和 Platform Availability 46295047452 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.432-notification-statusbar-anchors.md。
@@ -528,6 +529,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.432 通知锚点随状态栏显隐](docs/diagnostics/2026-11-30-p05/p05.432-notification-statusbar-anchors.md)。
 [P05.433 主侧栏显隐规范命令](docs/diagnostics/2026-11-30-p05/p05.433-primary-sidebar-toggle.md)。
 [P05.434 编辑器高度命令](docs/diagnostics/2026-11-30-p05/p05.434-editor-height-commands.md)。
+[P05.435 编辑器宽度命令](docs/diagnostics/2026-11-30-p05/p05.435-editor-width-commands.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -793,4 +795,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.434 收尾 CI 和本地基线，再按 docs/03 核对编辑器宽度命令在多个停靠区域中的尺寸分配和焦点。PR #3 保持草稿，macOS 实机暂缓。
+核对 P05.435 收尾 CI 和本地基线，再按 docs/03 核对当前聚焦视图尺寸增减命令。PR #3 保持草稿，macOS 实机暂缓。
