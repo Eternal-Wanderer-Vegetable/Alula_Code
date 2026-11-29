@@ -619,17 +619,22 @@ ActivityBarLocation? _activityBarLocationFromJson(Object? raw) {
 }
 
 extension EditorGroupSpan on WbSplit {
-  /// A contiguous editor area shares its outer allocation with the workbench
-  /// shell. The editor-only children may themselves contain nested splits.
-  ({int first, int last})? get editorGroupSpan {
+  /// The contiguous editor branches, including a single editor area.
+  ({int first, int last})? get editorAreaSpan {
     bool isEditorBranch(WbNode node) => node.leaves.every((leaf) =>
         !leaf.collapsed && !leaf.isFixed && _isEditorGroupRegion(leaf.region));
 
     final first = children.indexWhere(isEditorBranch);
     final last = children.lastIndexWhere(isEditorBranch);
-    if (first < 0 || last <= first) return null;
+    if (first < 0) return null;
     if (!children.getRange(first, last + 1).every(isEditorBranch)) return null;
     return (first: first, last: last);
+  }
+
+  /// Multiple editor branches share outer sizing while retaining inner sashes.
+  ({int first, int last})? get editorGroupSpan {
+    final span = editorAreaSpan;
+    return span != null && span.first < span.last ? span : null;
   }
 }
 

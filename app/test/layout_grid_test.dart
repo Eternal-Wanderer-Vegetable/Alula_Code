@@ -5,6 +5,7 @@ import 'package:alula_app/workbench/layout_grid.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/panel_maximize.dart';
 import 'package:alula_app/workbench/panel_position.dart';
+import 'package:alula_app/workbench/sidebar_position.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -430,5 +431,134 @@ void main() {
       expect(editorMounts, [1]);
       expect(panelMounts, [1]);
     }
+  });
+
+  testWidgets('P05.411 侧面板位于编辑器旁并保留已保存的停靠位置', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final layout = WorkbenchLayout();
+    addTearDown(layout.dispose);
+    layout.setRegionCollapsed('panel', false);
+    layout.setRegionCollapsed('secondarySidebar', false);
+    final editorMounts = <int>[];
+    final panelMounts = <int>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkbenchGrid(
+            layout: layout,
+            builders: {
+              for (final region in ['activity', 'sidebar', 'secondarySidebar'])
+                region: (_) => const SizedBox.expand(),
+              'editor': (_) => _MountProbe(mounts: editorMounts),
+              'panel': (_) => _MountProbe(mounts: panelMounts),
+            },
+          ),
+        ),
+      ),
+    );
+
+    Finder region(String name) => find.byKey(ValueKey('wb-region-$name'));
+    List<String> paintedOrder() {
+      final names = [
+        'activity',
+        'sidebar',
+        'editor',
+        'panel',
+        'secondarySidebar',
+      ].where((id) => region(id).evaluate().isNotEmpty).toList();
+      names.sort(
+        (a, b) => tester
+            .getRect(region(a))
+            .left
+            .compareTo(tester.getRect(region(b)).left),
+      );
+      return names;
+    }
+
+    Future<void> verify(
+      SideBarPosition sidebar,
+      PanelPosition panel,
+      bool showPrimary,
+      bool showSecondary,
+    ) async {
+      final canonical = layout.root.toJson();
+      await tester.pump();
+      final center = [
+        if (panel == PanelPosition.left) 'panel',
+        'editor',
+        if (panel == PanelPosition.right) 'panel',
+      ];
+      final expected = [
+        if (sidebar == SideBarPosition.left) ...[
+          'activity',
+          if (showPrimary) 'sidebar',
+        ] else if (showSecondary)
+          'secondarySidebar',
+        ...center,
+        if (sidebar == SideBarPosition.right) ...[
+          if (showPrimary) 'sidebar',
+          'activity',
+        ] else if (showSecondary)
+          'secondarySidebar',
+      ];
+      expect(paintedOrder(), expected, reason: '$sidebar $panel');
+      expect(layout.root.toJson(), canonical);
+      expect(layout.panelPosition, panel);
+      final stored = panel == PanelPosition.left
+          ? layout.root.children.first
+          : layout.root.children.last;
+      expect(
+        stored,
+        isA<WbLeaf>().having((leaf) => leaf.region, 'region', 'panel'),
+      );
+      expect(editorMounts, [1]);
+      expect(panelMounts, [1]);
+    }
+
+    for (final density in WorkbenchLayoutDensity.values) {
+      layout.setLayoutDensity(density);
+      for (final side in SideBarPosition.values) {
+        layout.setSideBarPosition(side);
+        for (final panel in [PanelPosition.left, PanelPosition.right]) {
+          layout.setPanelPosition(panel);
+          await verify(side, panel, true, true);
+          layout.setRegionCollapsed('sidebar', true);
+          await verify(side, panel, false, true);
+          layout.setRegionCollapsed('secondarySidebar', true);
+          await verify(side, panel, false, false);
+          layout.setRegionCollapsed('sidebar', false);
+          layout.setRegionCollapsed('secondarySidebar', false);
+        }
+      }
+    }
+
+    layout.setLayoutDensity(WorkbenchLayoutDensity.standard);
+    layout.setSideBarPosition(SideBarPosition.left);
+    layout.setPanelPosition(PanelPosition.left);
+    await tester.pump();
+    final sash = find.byKey(const ValueKey('wb-div-panel-main-row'));
+    final beforeDrag = tester.getRect(region('panel'));
+    expect(tester.getCenter(sash).dx, closeTo(beforeDrag.right + 2, 0.01));
+    final savedPanel = layout.root.children.first;
+    final oldWeight = savedPanel.weight;
+    await tester.drag(sash, const Offset(44, 0));
+    await tester.pump();
+    expect(
+      tester.getRect(region('panel')).width,
+      greaterThan(beforeDrag.width),
+    );
+    expect(savedPanel.weight, greaterThan(oldWeight));
+    expect(paintedOrder(), [
+      'activity',
+      'sidebar',
+      'panel',
+      'editor',
+      'secondarySidebar',
+    ]);
+    expect(editorMounts, [1]);
+    expect(panelMounts, [1]);
   });
 }

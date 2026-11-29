@@ -24,6 +24,7 @@ import 'layout_model.dart';
 import 'layout_store.dart';
 import 'panel_alignment.dart';
 import 'panel_maximize.dart';
+import 'panel_position.dart';
 
 /// 分割条主轴占位（含命中区）；视觉线居中 1px。
 const double kDividerThickness = workbenchDividerThickness;
@@ -255,6 +256,129 @@ class WorkbenchGrid extends StatefulWidget {
   State<WorkbenchGrid> createState() => _WorkbenchGridState();
 }
 
+typedef _SidePanelPlacement = ({
+  WbSplit root,
+  WbSplit row,
+  WbLeaf panel,
+  bool leading,
+  int insertion,
+});
+
+_SidePanelPlacement? _sidePanelPlacement(WorkbenchLayout layout) {
+  if (layout.panelMaximized) return null;
+  final position = layout.panelPosition;
+  if (position != PanelPosition.left && position != PanelPosition.right) {
+    return null;
+  }
+
+  final root = layout.root;
+  if (root.children.length != 2) return null;
+  final leading = position == PanelPosition.left;
+  final panel = leading ? root.children.first : root.children.last;
+  final row = leading ? root.children.last : root.children.first;
+  if (panel is! WbLeaf ||
+      panel.collapsed ||
+      panel.isFixed ||
+      row is! WbSplit ||
+      row.axis != Axis.horizontal) {
+    return null;
+  }
+
+  final editors = row.editorAreaSpan;
+  if (editors == null) return null;
+  final adjacent = row.children[leading ? editors.first : editors.last];
+  if (!isFlexibleNode(adjacent)) return null;
+  return (
+    root: root,
+    row: row,
+    panel: panel,
+    leading: leading,
+    insertion: leading ? editors.first : editors.last + 1,
+  );
+}
+
+bool sidePanelSharesEditorRow(WorkbenchLayout layout) =>
+    _sidePanelPlacement(layout) != null;
+
+List<int> _dividerSlots(WbSplit split) => [
+      for (var i = 1; i < split.children.length; i++)
+        if (isFlexibleNode(split.children[i - 1]) &&
+            isFlexibleNode(split.children[i]))
+          i,
+    ];
+
+List<int> _gapSlots(WbSplit split, List<int> dividers, bool compact) {
+  if (!compact) return dividers;
+  final editors = split.editorGroupSpan;
+  return [
+    if (editors != null)
+      for (final slot in dividers)
+        if (slot > editors.first && slot <= editors.last) slot,
+  ];
+}
+
+({double inner, double gap}) _measureSplit(double total, int gaps) {
+  final available = math.max(0.0, total);
+  final gap = gaps == 0 ? 0.0 : math.min(kDividerThickness, available / gaps);
+  return (inner: math.max(0.0, available - gaps * gap), gap: gap);
+}
+
+typedef _SidePanelExtents = ({
+  List<double> extents,
+  double rootInner,
+  double rootGap,
+  double rowInner,
+  double rowGap,
+});
+
+class _SidePanelProjection {
+  _SidePanelProjection(this.placement)
+      : tree = WbSplit(
+          axis: Axis.horizontal,
+          name: 'side-panel-row',
+          children: [
+            ...placement.row.children.take(placement.insertion),
+            placement.panel,
+            ...placement.row.children.skip(placement.insertion),
+          ],
+        );
+
+  final _SidePanelPlacement placement;
+  final WbSplit tree;
+
+  int get panelSash =>
+      placement.leading ? placement.insertion + 1 : placement.insertion;
+
+  _SidePanelExtents measure(double total, bool compact) {
+    // Reuse the saved root and main-row sizing. Only the paint order changes.
+    final root = _measureSplit(total, compact ? 0 : 1);
+    final rootExtents = placement.root.extentsFor(root.inner);
+    final panelIndex = placement.leading ? 0 : 1;
+    final rowDividers = _dividerSlots(placement.row);
+    final rowGaps = _gapSlots(placement.row, rowDividers, compact);
+    final row = _measureSplit(rootExtents[1 - panelIndex], rowGaps.length);
+    return (
+      extents: List<double>.of(placement.row.extentsFor(row.inner))
+        ..insert(placement.insertion, rootExtents[panelIndex]),
+      rootInner: root.inner,
+      rootGap: root.gap,
+      rowInner: row.inner,
+      rowGap: row.gap,
+    );
+  }
+
+  ({WbSplit split, int index, double inner}) divider(
+    int slot,
+    _SidePanelExtents extents,
+  ) {
+    if (slot == panelSash) {
+      return (split: placement.root, index: 0, inner: extents.rootInner);
+    }
+    final rowSlot = slot > placement.insertion ? slot - 1 : slot;
+    return (split: placement.row, index: rowSlot - 1, inner: extents.rowInner);
+  }
+}
+
 class _WorkbenchGridState extends State<WorkbenchGrid> {
   final Map<String, GlobalKey> _regionKeys = {};
 
@@ -279,7 +403,9 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
       builder: (context, _) {
         _syncRegionKeys();
         final projection = projectPanelAlignment(widget.layout);
-        final node = projection?.tree ?? widget.layout.root;
+        final placement = _sidePanelPlacement(widget.layout);
+        final sidePanel = placement == null ? null : _SidePanelProjection(placement);
+        final node = projection?.tree ?? sidePanel?.tree ?? widget.layout.root;
         final maximizePanel = widget.layout.panelMaximized &&
             !widget.layout.isCollapsed('panel') &&
             widget.layout.canMaximizePanel &&
@@ -294,6 +420,7 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
           regionKeys: _regionKeys,
           projection: projection,
           maximizedPanelTarget: maximizedPanelTarget,
+          sidePanel: sidePanel,
           centeredEditorArea: widget.centeredEditorArea,
         );
       },
@@ -319,6 +446,7 @@ class _NodeView extends StatelessWidget {
     this.omitRegion,
     this.centeredEditorArea,
     this.maximizedPanelTarget,
+    this.sidePanel,
   });
 
   final WbNode node;
@@ -329,6 +457,7 @@ class _NodeView extends StatelessWidget {
   final String? omitRegion;
   final CenteredEditorLayout? centeredEditorArea;
   final WbNode? maximizedPanelTarget;
+  final _SidePanelProjection? sidePanel;
 
   bool get _isEditorArea {
     var hasEditor = false;
@@ -413,39 +542,26 @@ class _NodeView extends StatelessWidget {
             .firstOrNull;
     final occupied = expandedLeaf == null ? null : span;
     final compact = layout.layoutDensity == WorkbenchLayoutDensity.compact;
-    final editorGroups = compact ? span ?? split.editorGroupSpan : null;
 
     // 先确定哪些位置有可拖拽分割条，分割条占位要从弹性池里扣除
-    final dividerSlots = <int>[];
-    for (var i = 1; i < split.children.length; i++) {
-      if (isFlexibleNode(split.children[i - 1]) &&
-          isFlexibleNode(split.children[i])) {
-        dividerSlots.add(i);
-      }
-    }
-
-    final gapSlots = compact
-        ? <int>[
-            if (editorGroups != null)
-              for (final slot in dividerSlots)
-                if (slot > editorGroups.first && slot <= editorGroups.last) slot,
-          ]
-        : dividerSlots;
+    final dividerSlots = _dividerSlots(split);
+    final gapSlots = _gapSlots(split, dividerSlots, compact);
 
     return LayoutBuilder(builder: (context, constraints) {
       final total = axis == Axis.horizontal
           ? constraints.maxWidth
           : constraints.maxHeight;
       final nonNegativeTotal = math.max(0.0, total).toDouble();
-      final gapThickness = gapSlots.isEmpty
-          ? 0.0
-          : math.min(kDividerThickness, nonNegativeTotal / gapSlots.length);
-      final inner = math.max(
-        0.0,
-        nonNegativeTotal - gapSlots.length * gapThickness,
-      );
-      final extents = split.extentsFor(inner);
+      final dimensions = _measureSplit(total, gapSlots.length);
+      final docking = sidePanel;
+      final docked = docking?.measure(total, compact);
+      final extents = docked?.extents ?? split.extentsFor(dimensions.inner);
       final hitThickness = math.min(kDividerThickness, nonNegativeTotal);
+
+      double gapAt(int slot) {
+        if (docking == null || docked == null) return dimensions.gap;
+        return slot == docking.panelSash ? docked.rootGap : docked.rowGap;
+      }
 
       final items = <Widget>[];
       final sashOverlays = <Widget>[];
@@ -453,23 +569,27 @@ class _NodeView extends StatelessWidget {
       for (var i = 0; i < split.children.length; i++) {
         if (dividerSlots.contains(i)) {
           final hasGap = gapSlots.contains(i);
+          final gap = gapAt(i);
           if (occupied != null && i > occupied.first && i <= occupied.last) {
             if (hasGap) {
               items.add(SizedBox(
-                width: axis == Axis.horizontal ? gapThickness : null,
-                height: axis == Axis.vertical ? gapThickness : null,
+                width: axis == Axis.horizontal ? gap : null,
+                height: axis == Axis.vertical ? gap : null,
               ));
             }
           } else {
+            final target = docking == null || docked == null
+                ? (split: split, index: i - 1, inner: dimensions.inner)
+                : docking.divider(i, docked);
+            final before = _nodeKey(target.split.children[target.index]);
+            final after = _nodeKey(target.split.children[target.index + 1]);
             final divider = _Divider(
-              key: ValueKey(
-                'wb-div-${_nodeKey(split.children[i - 1])}-${_nodeKey(split.children[i])}',
-              ),
+              key: ValueKey('wb-div-$before-$after'),
               axis: axis,
-              index: i - 1,
-              split: split,
-              thickness: hasGap ? gapThickness : hitThickness,
-              innerExtent: inner,
+              index: target.index,
+              split: target.split,
+              thickness: hasGap ? gap : hitThickness,
+              innerExtent: target.inner,
               layout: layout,
               projection: projection,
             );
@@ -492,7 +612,7 @@ class _NodeView extends StatelessWidget {
               ));
             }
           }
-          if (hasGap) offset += gapThickness;
+          if (hasGap) offset += gap;
         }
         final child = split.children[i];
         final ext = extents[i];
@@ -537,10 +657,13 @@ class _NodeView extends StatelessWidget {
       if (expandedLeaf != null && occupied != null) {
         // Retain hidden groups and their existing shares of the editor area.
         final before = extents.take(occupied.first).fold(0.0, (a, b) => a + b) +
-            gapSlots.where((slot) => slot <= occupied.first).length *
-                gapThickness;
+            gapSlots
+                .where((slot) => slot <= occupied.first)
+                .fold(0.0, (sum, slot) => sum + gapAt(slot));
         final after = extents.skip(occupied.last + 1).fold(0.0, (a, b) => a + b) +
-            gapSlots.where((slot) => slot > occupied.last).length * gapThickness;
+            gapSlots
+                .where((slot) => slot > occupied.last)
+                .fold(0.0, (sum, slot) => sum + gapAt(slot));
         expandedEditor = Positioned.fill(
           left: axis == Axis.horizontal ? before : 0,
           right: axis == Axis.horizontal ? after : 0,

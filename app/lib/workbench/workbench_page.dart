@@ -27507,7 +27507,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ((_layout.panelMaximized &&
                 _layout.canMaximizePanel &&
                 projectPanelAlignment(_layout) == null) ||
-            _layout.panelPosition == panelOnRailSide);
+            (_layout.panelPosition == panelOnRailSide &&
+                !sidePanelSharesEditorRow(_layout)));
     return !_zenMode &&
         !panelOwnsEdge &&
         _layout.activityBarLocation == ActivityBarLocation.side &&

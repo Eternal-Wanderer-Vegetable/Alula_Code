@@ -2684,15 +2684,17 @@ void main() {
     await execute('workbench.actions.view.problems');
     await execute('workbench.action.positionPanelRight');
     expectGutters(4);
-    expect(tester.getRect(panel).right, 1236);
-    expect(tester.getRect(activity).width, 48);
+    expect(tester.getRect(primary).left - tester.getRect(panel).right,
+        closeTo(4, 0.000001));
+    expect(tester.getRect(activity).width, 44);
     await execute(flip);
     expectGutters(4);
     expect(tester.getRect(activity).width, 44);
     await execute('workbench.action.positionPanelLeft');
     expectGutters(4);
-    expect(tester.getRect(panel).left, 4);
-    expect(tester.getRect(activity).width, 48);
+    expect(tester.getRect(panel).left - tester.getRect(primary).right,
+        closeTo(4, 0.000001));
+    expect(tester.getRect(activity).width, 44);
     await execute('workbench.action.positionPanelBottom');
     await execute(flip);
     await execute(maximize);
