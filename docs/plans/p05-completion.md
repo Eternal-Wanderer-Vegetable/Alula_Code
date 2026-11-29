@@ -154,6 +154,8 @@ P05.436 已登记当前视图尺寸命令、原焦点、各停靠区域和编辑
 
 P05.437 已登记活动编辑器组焦点命令，以及主窗、辅助窗和隐藏编辑区路径。[原生与托管证据](../diagnostics/2026-11-30-p05/p05.437-active-editor-group-focus.md)。
 
+P05.438 已登记四向编辑器组焦点命令、共享边界和回绕。[原生与托管证据](../diagnostics/2026-11-30-p05/p05.438-directional-editor-group-focus.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。
