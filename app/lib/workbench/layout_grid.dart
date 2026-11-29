@@ -498,14 +498,16 @@ class _NodeView extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Offstage(
-            child: _NodeView(
-              node: node,
-              layout: layout,
-              builders: builders,
-              regionKeys: regionKeys,
-              projection: projection,
-              omitRegion: 'panel',
-              centeredEditorArea: centeredEditorArea,
+            child: ExcludeFocus(
+              child: _NodeView(
+                node: node,
+                layout: layout,
+                builders: builders,
+                regionKeys: regionKeys,
+                projection: projection,
+                omitRegion: 'panel',
+                centeredEditorArea: centeredEditorArea,
+              ),
             ),
           ),
           Positioned.fill(

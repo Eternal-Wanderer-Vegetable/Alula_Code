@@ -1896,13 +1896,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         () async => _setNotificationPosition(position),
       );
     }
+    Future<void> togglePanelMaximization() async {
+      final part = _workbenchFocusPartFor(FocusManager.instance.primaryFocus);
+      if (_layout.togglePanelMaximization() &&
+          _layout.panelMaximized &&
+          (part == null || part == _WorkbenchFocusPart.editor)) {
+        _focusVisiblePanel();
+      }
+    }
+
     reg(
       'workbench.action.toggleMaximizedPanel',
       '查看',
       '切换面板最大化',
-      () async {
-        _layout.togglePanelMaximization();
-      },
+      togglePanelMaximization,
+      when: 'panelMaximizationSupported',
+    );
+    reg(
+      'workbench.action.toggleEditorVisibility',
+      '查看',
+      '切换编辑器区域可见性',
+      togglePanelMaximization,
       when: 'panelMaximizationSupported',
     );
     reg(
@@ -33712,7 +33726,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _focusPanel() {
     _showLayoutRegionForFocus('panel');
+    _focusVisiblePanel();
+  }
 
+  void _focusVisiblePanel() {
     final binding = WidgetsBinding.instance;
     binding.addPostFrameCallback((_) {
       if (!mounted || _disposing || _layout.isCollapsed('panel')) return;
