@@ -196,6 +196,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   String? _windowStateError;
   late final ScrollController _scrollController;
   final _editorInputKey = GlobalKey<RustTextInputFieldState>();
+  final _statusBarFocus = FocusNode(debugLabel: 'auxiliary status bar');
+  final _caretPosition = ValueNotifier<({int line, int column})>(
+    (line: 1, column: 1),
+  );
   late final FocusNode _editorFocus = FocusNode(
     debugLabel: 'auxiliary editor',
     onKeyEvent: _handleAuxiliaryEditorKey,
@@ -290,6 +294,8 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     }
     _scrollController.dispose();
     _editorFocus.dispose();
+    _statusBarFocus.dispose();
+    _caretPosition.dispose();
     _compactCommands.dispose();
     super.dispose();
   }
@@ -916,6 +922,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     setState(() {
       _doc = pending.document;
       _inputWindow = pending.inputWindow;
+      _caretPosition.value = (line: 1, column: 1);
       _path = pending.payload.path;
       _name = pending.payload.name;
       _dirty = pending.payload.dirty || pending.document.isDirty;
@@ -1118,7 +1125,20 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
 
   void _setCompactMode(bool compact) {
     if (!mounted || _compactMode == compact) return;
+    final restoreEditor = compact && _statusBarFocus.hasFocus;
     setState(() => _compactMode = compact);
+    if (restoreEditor) _editorFocus.requestFocus();
+  }
+
+  void _cycleAuxiliaryFocus() {
+    if (_closing || _pendingTransfer != null || _returningTab) return;
+    if (_editorFocus.hasFocus &&
+        !_compactMode &&
+        _statusBarFocus.context != null) {
+      _statusBarFocus.requestFocus();
+    } else if (_editorFocus.context != null) {
+      _editorFocus.requestFocus();
+    }
   }
 
   void _runCompactLayoutAction() {
@@ -1187,6 +1207,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       setState(() {
         _doc = doc;
         _inputWindow = inputWindow;
+        _caretPosition.value = (line: 1, column: 1);
         _path = payload.path;
         _name = payload.name;
         _dirty = payload.dirty || doc.isDirty;
@@ -1608,6 +1629,13 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       theme: ThemeData.dark(useMaterial3: false),
       builder: (context, child) => CallbackShortcuts(
         bindings: {
+          const SingleActivator(LogicalKeyboardKey.f6, includeRepeats: false):
+              _cycleAuxiliaryFocus,
+          const SingleActivator(
+            LogicalKeyboardKey.f6,
+            shift: true,
+            includeRepeats: false,
+          ): _cycleAuxiliaryFocus,
           const SingleActivator(LogicalKeyboardKey.f1, includeRepeats: false):
               () => unawaited(_showCompactCommandPalette()),
           SingleActivator(
@@ -1751,11 +1779,23 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                                 fontFamily: 'monospace', fontSize: 12),
                             onDelta: (delta) {
                               if (!mounted ||
-                                  delta.operations.isEmpty ||
                                   _pendingTransfer != null ||
                                   !identical(_doc, doc)) {
                                 return;
                               }
+                              final selection = delta.selection;
+                              if (selection != null &&
+                                  (delta.operations.isNotEmpty ||
+                                      delta.previousSelection?.extentOffset !=
+                                          selection.extentOffset)) {
+                                final position =
+                                    doc.positionAt(selection.extentOffset);
+                                _caretPosition.value = (
+                                  line: position.line + 1,
+                                  column: position.character + 1,
+                                );
+                              }
+                              if (delta.operations.isEmpty) return;
                               // The input window has already committed the delta.
                               final dirty = doc.isDirty;
                               if (_dirty != dirty) {
@@ -1772,15 +1812,45 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                       ),
                     ),
             ),
-            if (!_compactMode && _lockedScrolling)
-              Container(
-                height: 24,
-                color: const Color(0xFF1B1E24),
-                alignment: Alignment.centerRight,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: LockedScrollingStatusItem(
-                  onToggle: () =>
-                      unawaited(_requestLockedScrolling(toggle: true)),
+            if (!_compactMode && doc != null)
+              Focus(
+                key: const ValueKey('auxiliary-status-bar-focus'),
+                focusNode: _statusBarFocus,
+                skipTraversal: true,
+                child: ListenableBuilder(
+                  listenable: _statusBarFocus,
+                  builder: (context, _) => Container(
+                    height: 22,
+                    color: const Color(0xFF1B1E24),
+                    foregroundDecoration: _statusBarFocus.hasPrimaryFocus
+                        ? BoxDecoration(
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          )
+                        : null,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        ValueListenableBuilder(
+                          valueListenable: _caretPosition,
+                          builder: (context, position, _) => Text(
+                            '行 ${position.line}，列 ${position.column}',
+                            key: const ValueKey('auxiliary-status-position'),
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                        ),
+                        if (_lockedScrolling) ...[
+                          const SizedBox(width: 8),
+                          LockedScrollingStatusItem(
+                            onToggle: () =>
+                                unawaited(_requestLockedScrolling(toggle: true)),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
           ],
