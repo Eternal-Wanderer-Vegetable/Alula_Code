@@ -75,6 +75,21 @@ enum QuickInputPosition {
 
 /// Activity Bar density. The horizontal Activity Bar keeps its legacy 44 px
 /// height; these dimensions apply when it is placed on the side.
+enum WorkbenchLayoutDensity {
+  standard('default'),
+  compact('compact');
+
+  const WorkbenchLayoutDensity(this.jsonValue);
+
+  final String jsonValue;
+
+  static WorkbenchLayoutDensity? fromJson(Object? raw) => switch (raw) {
+        'default' => WorkbenchLayoutDensity.standard,
+        'compact' => WorkbenchLayoutDensity.compact,
+        _ => null,
+      };
+}
+
 enum ActivityBarSize {
   defaultSize('default', 48, 48, 24),
   compact('compact', 36, 28, 16);
@@ -90,6 +105,16 @@ enum ActivityBarSize {
   final double sideExtent;
   final double itemExtent;
   final double iconSize;
+
+  double sideExtentFor(WorkbenchLayoutDensity density) {
+    if (density != WorkbenchLayoutDensity.compact) return sideExtent;
+    return this == defaultSize ? 40 : 32;
+  }
+
+  double itemExtentFor(WorkbenchLayoutDensity density) =>
+      this == defaultSize && density == WorkbenchLayoutDensity.compact
+          ? 44
+          : itemExtent;
 
   static ActivityBarSize? fromJson(Object? raw) => switch (raw) {
         'default' => ActivityBarSize.defaultSize,
@@ -243,6 +268,7 @@ class WbSplit extends WbNode {
     this.activityBarLocation,
     this.sideBarPosition,
     this.panelAlignment,
+    this.layoutDensity,
     this.activityBarSize,
     this.activityBarAccountsVisible,
     List<String>? activityBarOrder,
@@ -293,6 +319,9 @@ class WbSplit extends WbNode {
   /// Root-only Activity Bar size metadata. Null identifies JSON written before
   /// the size setting was introduced.
   ActivityBarSize? activityBarSize;
+
+  /// The main workbench density. Null keeps the legacy standard presentation.
+  WorkbenchLayoutDensity? layoutDensity;
 
   /// Root-only Accounts global action preference. Null keeps the legacy
   /// default, where Accounts is visible.
@@ -361,6 +390,7 @@ class WbSplit extends WbNode {
           'activityBarLocation': activityBarLocation!.name,
         if (sideBarPosition != null) 'sideBarPosition': sideBarPosition!.name,
         if (panelAlignment != null) 'panelAlignment': panelAlignment!.name,
+        if (layoutDensity != null) 'layoutDensity': layoutDensity!.jsonValue,
         if (activityBarSize != null)
           'activityBarSize': activityBarSize!.jsonValue,
         if (activityBarAccountsVisible != null)
@@ -435,6 +465,7 @@ class WbSplit extends WbNode {
           _activityBarLocationFromJson(json['activityBarLocation']),
       sideBarPosition: SideBarPosition.fromJson(json['sideBarPosition']),
       panelAlignment: PanelAlignment.fromJson(json['panelAlignment']),
+      layoutDensity: WorkbenchLayoutDensity.fromJson(json['layoutDensity']),
       activityBarSize: ActivityBarSize.fromJson(json['activityBarSize']),
       activityBarAccountsVisible: json['activityBarAccountsVisible'] is bool
           ? json['activityBarAccountsVisible'] as bool
@@ -570,7 +601,9 @@ class WbSplit extends WbNode {
       if (split.activityBarLocation == ActivityBarLocation.side) {
         final activity = split.leafOf('activity');
         if (activity != null) {
-          activity.fixedExtent = ActivityBarSize.defaultSize.sideExtent;
+          activity.fixedExtent = ActivityBarSize.defaultSize.sideExtentFor(
+            split.layoutDensity ?? WorkbenchLayoutDensity.standard,
+          );
         }
       }
     }

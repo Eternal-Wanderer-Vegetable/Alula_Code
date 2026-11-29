@@ -3,6 +3,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import 'layout_model.dart';
+
 enum WbSyncState { idle, synced, mismatch, error }
 
 class ProblemsStatusCounts {
@@ -75,6 +77,7 @@ class AlulaStatusBar extends StatelessWidget {
     this.onToggleOvertype,
     this.notificationButton,
     this.notificationAtStart = false,
+    this.layoutDensity = WorkbenchLayoutDensity.standard,
   });
 
   final WbSyncState state;
@@ -103,14 +106,16 @@ class AlulaStatusBar extends StatelessWidget {
 
   final Widget? notificationButton;
   final bool notificationAtStart;
+  final WorkbenchLayoutDensity layoutDensity;
 
   @override
   Widget build(BuildContext context) {
+    final compact = layoutDensity == WorkbenchLayoutDensity.compact;
     final combinedCount =
         onToggleProblems == null ? ' · 诊断 ${problems.total}' : '';
     return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      height: compact ? 22 : 24,
+      padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10),
       decoration: const BoxDecoration(color: Color(0xFF1B1E24)),
       child: Row(
         children: [

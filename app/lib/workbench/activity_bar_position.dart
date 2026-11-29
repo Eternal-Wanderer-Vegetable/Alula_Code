@@ -68,7 +68,7 @@ extension WorkbenchActivityBarPosition on WorkbenchLayout {
     }
     if (target != ActivityBarLocation.hidden) {
       final nextExtent = target == ActivityBarLocation.side
-          ? root.activityBarSize!.sideExtent
+          ? root.activityBarSize!.sideExtentFor(layoutDensity)
           : 44.0;
       if (activity.fixedExtent != nextExtent) {
         activity.fixedExtent = nextExtent;

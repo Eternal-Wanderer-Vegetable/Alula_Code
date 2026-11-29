@@ -36,6 +36,7 @@ class ActivityBar extends StatefulWidget {
     this.applicationMenu,
     this.axis = Axis.vertical,
     this.size = ActivityBarSize.defaultSize,
+    this.layoutDensity = WorkbenchLayoutDensity.standard,
     this.order = activityBarViewOrder,
     this.pinnedViews = activityBarViewOrder,
     this.excludedViews = const [],
@@ -56,6 +57,7 @@ class ActivityBar extends StatefulWidget {
   final bool sidebarCollapsed;
   final Axis axis;
   final ActivityBarSize size;
+  final WorkbenchLayoutDensity layoutDensity;
   final List<String> order;
   final List<String> pinnedViews;
 
@@ -180,7 +182,7 @@ class _ActivityBarState extends State<ActivityBar> {
       badge: badge,
       focusNode: _viewFocusNodes[focusIndex],
       horizontal: widget.axis == Axis.horizontal,
-      itemExtent: widget.size.itemExtent,
+      itemExtent: widget.size.itemExtentFor(widget.layoutDensity),
       iconSize: widget.axis == Axis.vertical ? widget.size.iconSize : 20,
       onFocusChange: (_) => setState(() {}),
       onKeyEvent: (node, event) => _handleViewKey(id, event),
@@ -544,7 +546,7 @@ class _ActivityBarState extends State<ActivityBar> {
         expanded: _accountsMenuController.isOpen,
         focusNode: focusNode,
         horizontal: horizontal,
-        itemExtent: widget.size.itemExtent,
+        itemExtent: widget.size.itemExtentFor(widget.layoutDensity),
         iconSize: horizontal ? 20 : widget.size.iconSize,
         onFocusChange: (_) => setState(() {}),
         onKeyEvent: (node, event) => _handleGlobalActionKey('accounts', event),
@@ -608,7 +610,7 @@ class _ActivityBarState extends State<ActivityBar> {
         expanded: _manageMenuController.isOpen,
         focusNode: focusNode,
         horizontal: horizontal,
-        itemExtent: widget.size.itemExtent,
+        itemExtent: widget.size.itemExtentFor(widget.layoutDensity),
         iconSize: horizontal ? 20 : widget.size.iconSize,
         onFocusChange: (_) => setState(() {}),
         onKeyEvent: (node, event) => _handleGlobalActionKey('manage', event),

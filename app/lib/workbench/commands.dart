@@ -40,6 +40,9 @@ const String toggleFullScreenCommandId = 'workbench.action.toggleFullScreen';
 const customizeLayoutCommandId = 'workbench.action.customizeLayout';
 const alignQuickInputTopCommandId = 'workbench.action.alignQuickInputTop';
 const alignQuickInputCenterCommandId = 'workbench.action.alignQuickInputCenter';
+const defaultLayoutDensityCommandId = 'workbench.action.setLayoutDensity.default';
+const compactLayoutDensityCommandId =
+    'workbench.action.setLayoutDensity.compact';
 const movePrimarySideBarLeftCommandId = 'workbench.action.moveSideBarLeft';
 const movePrimarySideBarRightCommandId = 'workbench.action.moveSideBarRight';
 const keybindingCommandAliases = <String, String>{

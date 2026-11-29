@@ -17,7 +17,8 @@ extension WorkbenchActivityBarSize on WorkbenchLayout {
 
     final isSide = root.activityBarLocation == ActivityBarLocation.side ||
         (root.activityBarLocation == null && !activity.collapsed);
-    final nextExtent = isSide ? target.sideExtent : activity.fixedExtent;
+    final nextExtent =
+        isSide ? target.sideExtentFor(layoutDensity) : activity.fixedExtent;
     final changed = root.activityBarSize != target ||
         (nextExtent != null && activity.fixedExtent != nextExtent);
     if (!changed) return false;

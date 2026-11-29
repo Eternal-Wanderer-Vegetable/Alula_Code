@@ -2221,6 +2221,139 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('P05.405 布局密度即时收缩主窗栏并保留活动栏大小与偏好', (tester) async {
+    mockNativeDragDrop();
+    tester.view.physicalSize = const Size(1240, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+
+    Future<void> mount() async {
+      await tester.pumpWidget(
+        AlulaApp(
+          autoFolder: fixtureRoot,
+          layoutStore: store,
+          sessionStore: session,
+          keybindingsStore: keybindings,
+          windowChromeConfiguration: const WindowChromeConfiguration(
+            mode: WorkbenchTitleBarMode.custom,
+            targetPlatform: TargetPlatform.windows,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 650));
+    }
+
+    const commandPrefix = 'workbench.action.setLayoutDensity';
+    final titleBar = find.byType(AlulaTitleBar);
+    final activity = find.byKey(const ValueKey('wb-region-activity'));
+    final editor = find.byKey(const ValueKey('wb-region-editor'));
+    final statusBar = find.byType(AlulaStatusBar);
+    final customize = find.byKey(
+      const ValueKey('layout-customization-trigger'),
+    );
+    final picker = find.byKey(const ValueKey('layout-customization-picker'));
+    Finder row(String name) =>
+        find.byKey(ValueKey('layout-customization-$commandPrefix.$name'));
+    Finder state(String name) =>
+        find.byKey(ValueKey('layout-customization-state-$commandPrefix.$name'));
+
+    void expectSelected(String name, bool selected) {
+      expect(
+        tester
+            .getSemantics(state(name))
+            .getSemanticsData()
+            .flagsCollection
+            .isSelected,
+        selected ? Tristate.isTrue : Tristate.isFalse,
+      );
+    }
+
+    Future<void> execute(String id) async {
+      final commands = tester.widget<AlulaTitleBar>(titleBar).commands;
+      expect(await commands.execute(id), CommandExecutionStatus.executed);
+      await tester.pumpAndSettle();
+    }
+
+    await mount();
+    final initialActivity = tester.getRect(activity);
+    final initialEditor = tester.getRect(editor);
+    final initialStatus = tester.getRect(statusBar);
+    expect(initialActivity.width, closeTo(48, .01));
+    expect(initialStatus.height, 24);
+    await tester.tap(customize);
+    await tester.pumpAndSettle();
+    expect(picker, findsOneWidget);
+    expect(row('compact'), findsOneWidget);
+    await tester.ensureVisible(row('default'));
+    await tester.pumpAndSettle();
+    expectSelected('default', true);
+    await tester.ensureVisible(row('compact'));
+    await tester.pumpAndSettle();
+    await tester.tap(row('compact'));
+    await tester.pumpAndSettle();
+    expectSelected('compact', true);
+    expect(tester.getRect(activity).width, closeTo(40, .01));
+    expect(tester.getRect(statusBar).height, 22);
+    final compactEditor = tester.getRect(editor);
+    expect(compactEditor.width, greaterThan(initialEditor.width));
+    expect(compactEditor.height - initialEditor.height, closeTo(2, .01));
+    await tester.tap(row('compact'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(editor), compactEditor);
+    await pressChord(tester, LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    await execute('workbench.action.activityBarLocation.top');
+    expect(tester.getRect(activity).height, closeTo(44, .01));
+    await execute('workbench.action.activityBarLocation.bottom');
+    expect(tester.getRect(activity).height, closeTo(44, .01));
+    await execute('workbench.action.activityBarLocation.hide');
+    expect(activity, findsNothing);
+    await execute('workbench.action.activityBarLocation.default');
+    expect(tester.getRect(activity).width, closeTo(40, .01));
+
+    await tester.pump(const Duration(milliseconds: 650));
+    final saved = store.tryLoad()!;
+    expect(saved.toJson()['layoutDensity'], 'compact');
+    expect(saved.activityBarSize?.jsonValue, 'default');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await mount();
+    expect(tester.getRect(activity).width, closeTo(40, .01));
+    expect(tester.getRect(statusBar).height, 22);
+    await tester.tap(find.text('查看(V)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('外观(A)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('布局密度'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('默认').last);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(activity), initialActivity);
+    expect(tester.getRect(statusBar), initialStatus);
+    expect(tester.getRect(editor), initialEditor);
+    await tester.tapAt(
+      tester.getCenter(activity),
+      buttons: kSecondaryMouseButton,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Activity Bar Size'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('activity-bar-size-compact')));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(activity).width, closeTo(36, .01));
+    await execute('$commandPrefix.compact');
+    expect(tester.getRect(activity).width, closeTo(32, .01));
+    await execute('$commandPrefix.default');
+    expect(tester.getRect(activity).width, closeTo(36, .01));
+    await tester.pump(const Duration(milliseconds: 650));
+    expect(store.tryLoad()!.activityBarSize?.jsonValue, 'compact');
+    expect(store.tryLoad()!.toJson()['layoutDensity'], 'default');
+    semantics.dispose();
+  });
+
   testWidgets('P05.9 标题栏布局控制切换侧栏与面板并同步现有入口',
       (tester) async {
     tester.view.devicePixelRatio = 1;

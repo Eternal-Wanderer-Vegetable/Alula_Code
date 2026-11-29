@@ -14,6 +14,23 @@ class WorkbenchLayout extends ChangeNotifier {
 
   WbSplit root;
 
+  WorkbenchLayoutDensity get layoutDensity =>
+      root.layoutDensity ?? WorkbenchLayoutDensity.standard;
+
+  bool setLayoutDensity(WorkbenchLayoutDensity density) {
+    if (layoutDensity == density) return false;
+    root.layoutDensity = density;
+    final activity = root.leafOf('activity');
+    if (activity != null &&
+        root.parentSplitOf('activity')?.axis == Axis.horizontal) {
+      final size = root.activityBarSize ?? ActivityBarSize.defaultSize;
+      activity.fixedExtent = size.sideExtentFor(density);
+    }
+    notifyListeners();
+    return true;
+  }
+
+
   // Runtime-only presentation state. The layout store serializes [root] only.
   bool _panelMaximized = false;
 

@@ -1549,6 +1549,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _setQuickInputPosition(QuickInputPosition.top),
     );
     reg(
+      defaultLayoutDensityCommandId,
+      '查看',
+      '默认布局密度',
+      () async => _layout.setLayoutDensity(WorkbenchLayoutDensity.standard),
+    );
+    reg(
+      compactLayoutDensityCommandId,
+      '查看',
+      '紧凑布局密度',
+      () async => _layout.setLayoutDensity(WorkbenchLayoutDensity.compact),
+    );
+    reg(
       alignQuickInputCenterCommandId,
       '查看',
       '将快速输入移到居中位置',
@@ -4768,6 +4780,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               restorePreviousFocus: false,
             ),
             TitleMenuItem.submenu('外观(&&A)', children: [
+              TitleMenuItem.submenu('布局密度', children: _layoutDensityItems()),
               TitleMenuItem(
                 '菜单栏(&&M)',
                 commandId: toggleMenuBarCommandId,
@@ -5089,6 +5102,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
   }
 
+  List<TitleMenuItem> _layoutDensityItems() => [
+        TitleMenuItem(
+          '默认',
+          commandId: defaultLayoutDensityCommandId,
+          checkedListenable: _layout,
+          checkedBuilder: () =>
+              _layout.layoutDensity == WorkbenchLayoutDensity.standard,
+        ),
+        TitleMenuItem(
+          '紧凑',
+          commandId: compactLayoutDensityCommandId,
+          checkedListenable: _layout,
+          checkedBuilder: () =>
+              _layout.layoutDensity == WorkbenchLayoutDensity.compact,
+        ),
+      ];
+
   List<TitleMenuItem> _layoutModeItems() => [
         TitleMenuItem('全屏',
             commandId: toggleFullScreenCommandId, checked: _nativeFullscreen),
@@ -5162,6 +5192,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             c.id != movePrimarySideBarRightCommandId &&
             c.id != alignQuickInputTopCommandId &&
             c.id != alignQuickInputCenterCommandId &&
+            c.id != defaultLayoutDensityCommandId &&
+            c.id != compactLayoutDensityCommandId &&
             c.id != toggleActivityBarVisibilityCommandId &&
             c.id != _holdLockedScrollingCommandId &&
             !problemsMenuCommands.contains(c.id) &&
@@ -26028,6 +26060,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   ? Axis.vertical
                                   : Axis.horizontal,
                               size: _layout.activityBarSize,
+                              layoutDensity: _layout.layoutDensity,
                               order: _layout.activityBarOrder,
                               pinnedViews: _layout.activityBarPinnedViews,
                               excludedViews: [
@@ -26071,6 +26104,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ListenableBuilder(
                   listenable: _layout,
                   builder: (context, _) => AlulaStatusBar(
+                    layoutDensity: _layout.layoutDensity,
                     state: _state,
                     detail: _statusDetail,
                     lspStatus: _lspStatus,
@@ -26160,6 +26194,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           ],
                           panelAlignmentItems: _panelAlignmentItems(),
                           quickInputPositionItems: _quickInputPositionItems(),
+                          densityItems: _layoutDensityItems(),
                           modeItems: _layoutModeItems(),
                           focusScope: _layoutCustomizationFocus,
                           onClose: _closeLayoutCustomization,
