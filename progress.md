@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-28 更新）
 
+- P05.409 / feat-461 完成。普通密度在主窗左右边缘各保留 4 个逻辑像素，侧边活动栏保留原网格占用。紧凑密度回收留白。主、次侧栏、活动栏位置、面板和禅模式均通过复验。Windows/Linux 发布构建每端 28 个状态通过，分隔条 20/20、标题栏组合 106/106、布局 117/117、键位 68/68、专题 457/457，Flutter 2,049 项通过、2 项跳过。产品 0254a0a 的 CI 46224303636 四项及 Platform Availability 46224301251 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.409-side-gutter.md。
 - P05.408 / feat-460 完成。主窗普通密度在状态栏或窗口底边前保留 4 个逻辑像素，紧凑密度回收这段空间。面板位置、最大化与禅模式均使用同一底部边界。Windows/Linux 发布构建每端 19 个状态通过，分隔条 20/20、标题栏组合 105/105、布局 117/117、键位 68/68、专题 456/456，Flutter 2,048 项通过、2 项跳过。产品 707d66d 的 CI 46220898530 四项及 Platform Availability 46220895918 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.408-bottom-gutter.md。
 - P05.407 / feat-459 完成。紧凑密度下主窗区域贴合，分隔条维持 4 个逻辑像素命中宽度。普通和紧凑模式下拖曳方向跟随鼠标，编辑器组内部布局和分隔条重置可用。Windows/Linux 发布构建每端 13 个状态通过，分隔条 20/20、标题栏组合 104/104、布局 117/117、键位 68/68、专题 455/455，Flutter 2,047 项通过、2 项跳过。产品 bf09168 的 CI 46217678751 四项及 Platform Availability 46217676237 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.407-compact-shell-spacing.md。
 - P05.406 / feat-458 完成。选择器标题可一次恢复活动栏、侧栏、面板对齐、状态栏、菜单栏、快速输入和密度。纵向面板移到底部并显示，Top 运行时位置及隐藏状态保留。Windows/Linux 发布构建每端 19 个状态通过，栏目组件 26/26、标题栏组合 104/104、布局 116/116、键位 68/68、专题 454/454，Flutter 2,046 项通过、2 项跳过。产品 220f62b 的 CI 46214962933 四项及 Platform Availability 46214960230 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-29-p05/p05.406-restore-layout-defaults.md。
@@ -2436,7 +2437,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 主窗底部间距、密度、状态栏、Panel 和 Zen 已通过两端验收。继续核对侧边区域与活动栏边缘。
+- 主窗两侧间距和活动栏占用已通过两端验收。继续核对剩余主窗布局状态和 LAY/CMD 矩阵。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
 - CMD-04 待复验：Windows 系统 Ctrl+Shift+O 仍待在终键可送达的环境复验，应用定向组合键与原生前缀入口已通过。[P05.213 记录](docs/diagnostics/2026-11-23-p05/p05.213-symbol-guidance.md)

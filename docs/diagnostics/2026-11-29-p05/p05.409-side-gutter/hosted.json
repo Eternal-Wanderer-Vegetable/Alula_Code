@@ -1,0 +1,270 @@
+{
+  "product": "0254a0a30eebaff1e167eaa7d4333dd7f1a35d60",
+  "tree": "80c713c6a106e74cd3a04407f49abfae69889542",
+  "ci": {
+    "id": 46224303636,
+    "sha": "0254a0a30eebaff1e167eaa7d4333dd7f1a35d60",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46224303636",
+    "jobs": [
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141225779078,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141225779177,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141225779189,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141225779223,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46224301251,
+    "sha": "0254a0a30eebaff1e167eaa7d4333dd7f1a35d60",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46224301251",
+    "jobs": [
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 141225771904,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 141225772051,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 141225772088,
+        "status": "in_progress",
+        "conclusion": ""
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46222106392,
+    "sha": "fac4380754bbd53c92fdf340a0df54940cfa94e2",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46222106392",
+    "jobs": [
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141218914708,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141218914882,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141218914903,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141218914941,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 9,
+    "affected_count": 0,
+    "changed_files": 5,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "workbench": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 50,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "main.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "relative_file_link_integration_test.dart",
+        "walkthrough_test.dart",
+        "widget_test.dart",
+        "workbench_bulk_edit_review_test.dart",
+        "workbench_clear_command_history_test.dart"
+      ],
+      "processes": []
+    },
+    "workbench-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "pad-grid": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_buildZenGrid",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "workbench-sidebar-drop": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_buildSecondarySidebar",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "activity": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 8,
+        "processes_affected": 1,
+        "modules_affected": 2
+      },
+      "direct": [
+        "workbench_page.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_pin_integration_test.dart",
+        "activity_bar_position_integration_test.dart",
+        "activity_bar_size_integration_test.dart",
+        "activity_bar_test.dart",
+        "_activityBarApp",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "layout": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 45,
+        "processes_affected": 1,
+        "modules_affected": 2
+      },
+      "direct": [
+        "_WorkbenchPageState",
+        "activity_bar_badges.dart",
+        "activity_bar_global_actions.dart",
+        "activity_bar_order.dart",
+        "activity_bar_pins.dart",
+        "activity_bar_position.dart",
+        "activity_bar_size.dart",
+        "layout_grid.dart",
+        "panel_alignment.dart",
+        "panel_maximize.dart",
+        "panel_position.dart",
+        "sidebar_position.dart",
+        "sidebar_view_locations.dart",
+        "title_bar.dart",
+        "workbench_page.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_position_test.dart",
+        "layout_grid_test.dart",
+        "layout_model_test.dart",
+        "layout_store_test.dart",
+        "layout_tree_ops_test.dart",
+        "panel_alignment_test.dart",
+        "panel_maximize_test.dart",
+        "panel_position_test.dart",
+        "secondary_sidebar_layout_test.dart",
+        "sidebar_position_test.dart",
+        "sidebar_view_locations_test.dart",
+        "sidebar_view_move_integration_test.dart",
+        "zen_mode_test.dart",
+        "main",
+        "main",
+        "main"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "widget-test": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    }
+  }
+}

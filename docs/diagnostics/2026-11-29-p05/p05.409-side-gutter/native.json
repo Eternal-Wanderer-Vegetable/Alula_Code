@@ -1,0 +1,5526 @@
+{
+  "product": "0254a0a30eebaff1e167eaa7d4333dd7f1a35d60",
+  "tree": "80c713c6a106e74cd3a04407f49abfae69889542",
+  "fixtureSha256": "995528770517a93b9864baeab435138966ebd5fee2ad9aae963087911cfd36c7",
+  "reference": {
+    "core": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "DPI": 1.25,
+      "exitCode": 0,
+      "captureSha256": "60a699a3ccecb290edae276102cff56c3cbc6b4eb289bf59fa2d1ebea6fbbc1a",
+      "cases": {
+        "standardLeftBothBars": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 44,
+          "visible": {
+            "activityBounds": [
+              4,
+              35,
+              44,
+              840
+            ],
+            "sidebarBounds": [
+              48,
+              35,
+              300,
+              840
+            ],
+            "secondaryBounds": [
+              1148,
+              35,
+              292,
+              840
+            ],
+            "panelBounds": [
+              352,
+              583,
+              792,
+              292
+            ],
+            "editorBounds": [
+              352,
+              35,
+              792,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "activityBounds"
+            ],
+            "right": [
+              "secondaryBounds"
+            ]
+          }
+        },
+        "standardRightBothBars": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 44,
+          "visible": {
+            "activityBounds": [
+              1396,
+              35,
+              44,
+              840
+            ],
+            "sidebarBounds": [
+              1100,
+              35,
+              296,
+              840
+            ],
+            "secondaryBounds": [
+              4,
+              35,
+              296,
+              840
+            ],
+            "panelBounds": [
+              304,
+              583,
+              792,
+              292
+            ],
+            "editorBounds": [
+              304,
+              35,
+              792,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "secondaryBounds"
+            ],
+            "right": [
+              "activityBounds"
+            ]
+          }
+        },
+        "standardRightActivityOnly": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 44,
+          "visible": {
+            "activityBounds": [
+              1396,
+              35,
+              44,
+              840
+            ],
+            "secondaryBounds": [
+              4,
+              35,
+              296,
+              840
+            ],
+            "panelBounds": [
+              304,
+              583,
+              1088,
+              292
+            ],
+            "editorBounds": [
+              304,
+              35,
+              1088,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "secondaryBounds"
+            ],
+            "right": [
+              "activityBounds"
+            ]
+          }
+        },
+        "standardLeftActivityOnly": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 44,
+          "visible": {
+            "activityBounds": [
+              4,
+              35,
+              44,
+              840
+            ],
+            "secondaryBounds": [
+              1148,
+              35,
+              292,
+              840
+            ],
+            "panelBounds": [
+              52,
+              583,
+              1092,
+              292
+            ],
+            "editorBounds": [
+              52,
+              35,
+              1092,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "activityBounds"
+            ],
+            "right": [
+              "secondaryBounds"
+            ]
+          }
+        },
+        "standardNoPrimaryOrActivity": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 0,
+          "visible": {
+            "secondaryBounds": [
+              1148,
+              35,
+              292,
+              840
+            ],
+            "panelBounds": [
+              4,
+              583,
+              1140,
+              292
+            ],
+            "editorBounds": [
+              4,
+              35,
+              1140,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "panelBounds",
+              "editorBounds"
+            ],
+            "right": [
+              "secondaryBounds"
+            ]
+          }
+        },
+        "standardEditorAndBottomPanel": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 0,
+          "visible": {
+            "panelBounds": [
+              4,
+              583,
+              1436,
+              292
+            ],
+            "editorBounds": [
+              4,
+              35,
+              1436,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "panelBounds",
+              "editorBounds"
+            ],
+            "right": [
+              "panelBounds",
+              "editorBounds"
+            ]
+          }
+        },
+        "standardEditorAndRightPanel": {
+          "left": 4,
+          "right": 4.01251220703125,
+          "activitySurfaceWidth": 0,
+          "visible": {
+            "panelBounds": [
+              1145.6624755859375,
+              35,
+              294.32501220703125,
+              840
+            ],
+            "editorBounds": [
+              4,
+              35,
+              1137.6624755859375,
+              840
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "editorBounds"
+            ],
+            "right": [
+              "panelBounds"
+            ]
+          }
+        },
+        "standardEditorOnly": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 0,
+          "visible": {
+            "editorBounds": [
+              4,
+              35,
+              1436,
+              840
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "editorBounds"
+            ],
+            "right": [
+              "editorBounds"
+            ]
+          }
+        },
+        "standardZen": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 0,
+          "visible": {
+            "editorBounds": [
+              4,
+              35,
+              2040,
+              1113
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "editorBounds"
+            ],
+            "right": [
+              "editorBounds"
+            ]
+          }
+        },
+        "compactLeftBothBars": {
+          "left": 0,
+          "right": 0,
+          "activitySurfaceWidth": 40,
+          "visible": {
+            "activityBounds": [
+              0,
+              35,
+              40,
+              846
+            ],
+            "sidebarBounds": [
+              40,
+              35,
+              300,
+              846
+            ],
+            "secondaryBounds": [
+              1144,
+              35,
+              300,
+              846
+            ],
+            "editorBounds": [
+              340,
+              35,
+              804,
+              846
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "activityBounds"
+            ],
+            "right": [
+              "secondaryBounds"
+            ]
+          }
+        },
+        "compactRightBothBars": {
+          "left": 0,
+          "right": 0,
+          "activitySurfaceWidth": 40,
+          "visible": {
+            "activityBounds": [
+              1404,
+              35,
+              40,
+              846
+            ],
+            "sidebarBounds": [
+              1104,
+              35,
+              300,
+              846
+            ],
+            "secondaryBounds": [
+              0,
+              35,
+              300,
+              846
+            ],
+            "editorBounds": [
+              300,
+              35,
+              804,
+              846
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "secondaryBounds"
+            ],
+            "right": [
+              "activityBounds"
+            ]
+          }
+        },
+        "compactRightActivityOnly": {
+          "left": 0,
+          "right": 0,
+          "activitySurfaceWidth": 40,
+          "visible": {
+            "activityBounds": [
+              1404,
+              35,
+              40,
+              846
+            ],
+            "secondaryBounds": [
+              0,
+              35,
+              300,
+              846
+            ],
+            "editorBounds": [
+              300,
+              35,
+              1104,
+              846
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "secondaryBounds"
+            ],
+            "right": [
+              "activityBounds"
+            ]
+          }
+        }
+      }
+    },
+    "supplement": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "DPI": 1.25,
+      "exitCode": 0,
+      "captureSha256": "445fbf5d8d70a65ce4c4d284aa24f0a90b4a6b624d082859dc80fc8efc53217f",
+      "cases": {
+        "standardLeftBothBars": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 44,
+          "visible": {
+            "activityBounds": [
+              4,
+              35,
+              44,
+              840
+            ],
+            "sidebarBounds": [
+              48,
+              35,
+              300,
+              840
+            ],
+            "secondaryBounds": [
+              1148,
+              35,
+              292,
+              840
+            ],
+            "panelBounds": [
+              352,
+              583,
+              792,
+              292
+            ],
+            "editorBounds": [
+              352,
+              35,
+              792,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "activityBounds"
+            ],
+            "right": [
+              "secondaryBounds"
+            ]
+          }
+        },
+        "standardMaximizedPanel": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 44,
+          "visible": {
+            "activityBounds": [
+              4,
+              35,
+              44,
+              840
+            ],
+            "sidebarBounds": [
+              48,
+              35,
+              300,
+              840
+            ],
+            "secondaryBounds": [
+              1148,
+              35,
+              292,
+              840
+            ],
+            "panelBounds": [
+              352,
+              35,
+              792,
+              840
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "activityBounds"
+            ],
+            "right": [
+              "secondaryBounds"
+            ]
+          }
+        },
+        "standardRestoredPanel": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 44,
+          "visible": {
+            "activityBounds": [
+              4,
+              35,
+              44,
+              840
+            ],
+            "sidebarBounds": [
+              48,
+              35,
+              300,
+              840
+            ],
+            "secondaryBounds": [
+              1148,
+              35,
+              292,
+              840
+            ],
+            "panelBounds": [
+              352,
+              583,
+              792,
+              292
+            ],
+            "editorBounds": [
+              352,
+              35,
+              792,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "activityBounds"
+            ],
+            "right": [
+              "secondaryBounds"
+            ]
+          }
+        },
+        "standardTopActivity": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 0,
+          "visible": {
+            "sidebarBounds": [
+              4,
+              35,
+              296,
+              840
+            ],
+            "secondaryBounds": [
+              1148,
+              35,
+              292,
+              840
+            ],
+            "panelBounds": [
+              304,
+              583,
+              840,
+              292
+            ],
+            "editorBounds": [
+              304,
+              35,
+              840,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "sidebarBounds"
+            ],
+            "right": [
+              "secondaryBounds"
+            ]
+          }
+        },
+        "standardBottomActivity": {
+          "left": 4,
+          "right": 4,
+          "activitySurfaceWidth": 0,
+          "visible": {
+            "sidebarBounds": [
+              4,
+              35,
+              296,
+              840
+            ],
+            "secondaryBounds": [
+              1148,
+              35,
+              292,
+              840
+            ],
+            "panelBounds": [
+              304,
+              583,
+              840,
+              292
+            ],
+            "editorBounds": [
+              304,
+              35,
+              840,
+              544
+            ]
+          },
+          "outerOwners": {
+            "left": [
+              "sidebarBounds"
+            ],
+            "right": [
+              "secondaryBounds"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "previousRuntime": {
+    "windows": {
+      "tree": "1ceb5b34a99631ffdb3da2038f378b68209cd2c7",
+      "nativeReceiptSha256": "f78f6daad859b41d51085675c4e5fdd6637cb5170908939564a8fc81944848e2",
+      "states": {
+        "defaultWithStatus": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "sidebar": [
+              48.0,
+              35.0,
+              276.48,
+              733.8
+            ],
+            "editorBounds": [
+              328.48,
+              35.0,
+              875.5200000000001,
+              733.8
+            ]
+          },
+          "viewportWidth": 1204.0
+        },
+        "defaultWithoutStatus": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              757.8
+            ],
+            "sidebar": [
+              48.0,
+              35.0,
+              276.48,
+              757.8
+            ],
+            "editorBounds": [
+              328.48,
+              35.0,
+              875.5200000000001,
+              757.8
+            ]
+          },
+          "viewportWidth": 1204.0
+        },
+        "defaultPanelRight": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "sidebar": [
+              48.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "secondary": [
+              670.0,
+              35.0,
+              170.0,
+              733.8
+            ],
+            "panel": [
+              844.0,
+              35.0,
+              360.0,
+              733.8
+            ],
+            "editorBounds": [
+              222.0,
+              35.0,
+              444.0,
+              733.8
+            ]
+          },
+          "viewportWidth": 1204.0
+        },
+        "defaultPanelBottom": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              733.8
+            ],
+            "sidebar": [
+              48.0,
+              35.0,
+              218.66666666666666,
+              733.8
+            ],
+            "secondary": [
+              967.1111111111111,
+              35.0,
+              236.8888888888889,
+              733.8
+            ],
+            "panel": [
+              270.66666666666663,
+              549.8599999999999,
+              692.4444444444445,
+              218.93999999999997
+            ],
+            "editorBounds": [
+              270.66666666666663,
+              35.0,
+              692.4444444444446,
+              510.85999999999996
+            ]
+          },
+          "viewportWidth": 1204.0
+        },
+        "defaultPanelMaximized": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "panel": [
+              0.0,
+              35.0,
+              1204.0,
+              733.8
+            ]
+          },
+          "viewportWidth": 1204.0
+        },
+        "compactPickerClosed": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              739.8
+            ],
+            "sidebar": [
+              40.0,
+              35.0,
+              221.71428571428572,
+              739.8
+            ],
+            "secondary": [
+              963.8095238095239,
+              35.0,
+              240.19047619047618,
+              739.8
+            ],
+            "panel": [
+              261.7142857142857,
+              552.8599999999999,
+              702.0952380952381,
+              221.93999999999997
+            ],
+            "editorBounds": [
+              261.7142857142857,
+              35.0,
+              702.0952380952381,
+              517.8599999999999
+            ]
+          },
+          "viewportWidth": 1204.0
+        },
+        "compactNoStatus": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              761.8
+            ],
+            "sidebar": [
+              40.0,
+              35.0,
+              221.71428571428572,
+              761.8
+            ],
+            "secondary": [
+              963.8095238095239,
+              35.0,
+              240.19047619047618,
+              761.8
+            ],
+            "panel": [
+              261.7142857142857,
+              568.26,
+              702.0952380952381,
+              228.54
+            ],
+            "editorBounds": [
+              261.7142857142857,
+              35.0,
+              702.0952380952381,
+              533.26
+            ]
+          },
+          "viewportWidth": 1204.0
+        }
+      }
+    },
+    "linux": {
+      "tree": "1ceb5b34a99631ffdb3da2038f378b68209cd2c7",
+      "nativeReceiptSha256": "36b0c8c82685ce77d4281f0f7b4edb3877ecd61fc63386ad6d6144d3f5d1d258",
+      "states": {
+        "defaultWithStatus": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "sidebar": [
+              48.0,
+              35.0,
+              279.59999999999997,
+              741.0
+            ],
+            "editorBounds": [
+              331.59999999999997,
+              35.0,
+              885.4,
+              741.0
+            ]
+          },
+          "viewportWidth": 1217.0
+        },
+        "defaultWithoutStatus": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              765.0
+            ],
+            "sidebar": [
+              48.0,
+              35.0,
+              279.59999999999997,
+              765.0
+            ],
+            "editorBounds": [
+              331.59999999999997,
+              35.0,
+              885.4,
+              765.0
+            ]
+          },
+          "viewportWidth": 1217.0
+        },
+        "defaultPanelRight": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "sidebar": [
+              48.0,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "secondary": [
+              679.0999999999999,
+              35.0,
+              170.0,
+              741.0
+            ],
+            "panel": [
+              853.0999999999999,
+              35.0,
+              363.9,
+              741.0
+            ],
+            "editorBounds": [
+              222.0,
+              35.0,
+              453.0999999999999,
+              741.0
+            ]
+          },
+          "viewportWidth": 1217.0
+        },
+        "defaultPanelBottom": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              48.0,
+              741.0
+            ],
+            "sidebar": [
+              48.0,
+              35.0,
+              221.14285714285714,
+              741.0
+            ],
+            "secondary": [
+              977.4285714285714,
+              35.0,
+              239.57142857142858,
+              741.0
+            ],
+            "panel": [
+              273.1428571428571,
+              554.9,
+              700.2857142857143,
+              221.1
+            ],
+            "editorBounds": [
+              273.1428571428571,
+              35.0,
+              700.2857142857143,
+              515.9
+            ]
+          },
+          "viewportWidth": 1217.0
+        },
+        "defaultPanelMaximized": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "panel": [
+              0.0,
+              35.0,
+              1217.0,
+              741.0
+            ]
+          },
+          "viewportWidth": 1217.0
+        },
+        "compactPickerClosed": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              747.0
+            ],
+            "sidebar": [
+              40.0,
+              35.0,
+              224.19047619047615,
+              747.0
+            ],
+            "secondary": [
+              974.1269841269841,
+              35.0,
+              242.8730158730159,
+              747.0
+            ],
+            "panel": [
+              264.19047619047615,
+              557.9,
+              709.936507936508,
+              224.1
+            ],
+            "editorBounds": [
+              264.19047619047615,
+              35.0,
+              709.936507936508,
+              522.9
+            ]
+          },
+          "viewportWidth": 1217.0
+        },
+        "compactNoStatus": {
+          "left": 0.0,
+          "right": 0.0,
+          "regions": {
+            "activity": [
+              0.0,
+              35.0,
+              40.0,
+              769.0
+            ],
+            "sidebar": [
+              40.0,
+              35.0,
+              224.19047619047615,
+              769.0
+            ],
+            "secondary": [
+              974.1269841269841,
+              35.0,
+              242.8730158730159,
+              769.0
+            ],
+            "panel": [
+              264.19047619047615,
+              573.3,
+              709.936507936508,
+              230.7
+            ],
+            "editorBounds": [
+              264.19047619047615,
+              35.0,
+              709.936507936508,
+              538.3
+            ]
+          },
+          "viewportWidth": 1217.0
+        }
+      }
+    },
+    "measurementNote": "Zen requires the shell editor region, while the bottom probe reports the centered inner editor."
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "80c713c6a106e74cd3a04407f49abfae69889542",
+      "build": {
+        "tree": "80c713c6a106e74cd3a04407f49abfae69889542",
+        "abi": 51,
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "fixtureSha256": "995528770517a93b9864baeab435138966ebd5fee2ad9aae963087911cfd36c7",
+        "aotSha256": "7faa097d51ba2ffd0d4f272102c8543a395a8ef4059555558eeadccf114dd467",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "rendered density picker actions, owned Win32 Escape and close",
+      "profile": "E:\\temp\\alula-p05-409-side-gutter\\windows-side-gutter-1795925324224351800",
+      "standardLeft": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          327.52,
+          35.0,
+          872.4799999999999,
+          733.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          275.52,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "sideGaps": {
+        "standardLeft": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardLeftBoth": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardRightBoth": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardRightRailOnly": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardWithoutPrimaryOrRail": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardEditorOnly": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardSecondaryRestored": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardPrimaryRestored": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardHorizontalTop": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardHorizontalBottom": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardSideRestored": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardPanelVisible": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardVerticalPanel": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardVerticalOppositeRail": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardVerticalPanelLeft": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardBottomPanel": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardRightPrimaryRestored": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardPanelMaximized": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardPanelRestored": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardZen": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardAfterZen": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardPicker": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "compactPicker": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "compactRightBoth": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "compactLeftBoth": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "compactPrimaryHidden": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "compactBothRestored": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "standardFinal": {
+          "left": 4.0,
+          "right": 4.0
+        }
+      },
+      "standardLeftBoth": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          35.0,
+          690.0317460317459,
+          733.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardRightBoth": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          244.06349206349205,
+          35.0,
+          690.0317460317459,
+          733.8
+        ],
+        "activity": [
+          1156.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          1156.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          938.0952380952381,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardRightRailOnly": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          292.62745098039215,
+          733.8
+        ],
+        "editorBounds": [
+          300.62745098039215,
+          35.0,
+          855.3725490196078,
+          733.8
+        ],
+        "activity": [
+          1156.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          1156.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardWithoutPrimaryOrRail": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          303.843137254902,
+          733.8
+        ],
+        "editorBounds": [
+          311.843137254902,
+          35.0,
+          888.156862745098,
+          733.8
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardEditorOnly": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardSecondaryRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          303.843137254902,
+          733.8
+        ],
+        "editorBounds": [
+          311.843137254902,
+          35.0,
+          888.156862745098,
+          733.8
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardPrimaryRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          245.14285714285714,
+          733.8
+        ],
+        "editorBounds": [
+          253.14285714285714,
+          35.0,
+          716.5714285714284,
+          733.8
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "sidebar": [
+          973.7142857142857,
+          35.0,
+          226.28571428571428,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardHorizontalTop": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          245.14285714285714,
+          733.8
+        ],
+        "editorBounds": [
+          253.14285714285714,
+          35.0,
+          716.5714285714284,
+          733.8
+        ],
+        "activity": [
+          973.7142857142857,
+          35.0,
+          226.28571428571428,
+          44.0
+        ],
+        "activitySurface": [
+          973.7142857142857,
+          35.0,
+          226.28571428571428,
+          44.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "sidebar": [
+          973.7142857142857,
+          79.0,
+          226.28571428571428,
+          689.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardHorizontalBottom": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          245.14285714285714,
+          733.8
+        ],
+        "editorBounds": [
+          253.14285714285714,
+          35.0,
+          716.5714285714284,
+          733.8
+        ],
+        "activity": [
+          973.7142857142857,
+          724.8,
+          226.28571428571428,
+          44.0
+        ],
+        "activitySurface": [
+          973.7142857142857,
+          724.8,
+          226.28571428571428,
+          44.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "sidebar": [
+          973.7142857142857,
+          35.0,
+          226.28571428571428,
+          689.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardSideRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          244.06349206349205,
+          35.0,
+          690.0317460317459,
+          733.8
+        ],
+        "activity": [
+          1156.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          1156.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          938.0952380952381,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardPanelVisible": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          244.06349206349205,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          244.06349206349205,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          1156.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          1156.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          938.0952380952381,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "standardVerticalPanel": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          842.4,
+          35.0,
+          357.59999999999997,
+          733.8
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          170.0,
+          733.8
+        ],
+        "editorBounds": [
+          178.0,
+          35.0,
+          438.4,
+          733.8
+        ],
+        "activity": [
+          790.4,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          790.4,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "sidebar": [
+          620.4,
+          35.0,
+          170.0,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "standardVerticalOppositeRail": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          841.1999999999999,
+          35.0,
+          358.8,
+          733.8
+        ],
+        "secondary": [
+          667.1999999999999,
+          35.0,
+          170.0,
+          733.8
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          441.19999999999993,
+          733.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "standardVerticalPanelLeft": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          4.0,
+          35.0,
+          357.59999999999997,
+          733.8
+        ],
+        "secondary": [
+          1030.0,
+          35.0,
+          170.0,
+          733.8
+        ],
+        "editorBounds": [
+          587.5999999999999,
+          35.0,
+          438.4,
+          733.8
+        ],
+        "activity": [
+          365.59999999999997,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          365.59999999999997,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "sidebar": [
+          413.59999999999997,
+          35.0,
+          170.0,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "standardBottomPanel": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "standardRightPrimaryRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          244.06349206349205,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          244.06349206349205,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          1156.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          1156.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          938.0952380952381,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "standardPanelMaximized": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          235.23809523809527,
+          733.8
+        ],
+        "editorBounds": [
+          243.23809523809527,
+          35.0,
+          687.6190476190475,
+          510.85999999999996
+        ],
+        "activity": [
+          1152.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          1152.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1196.0,
+          733.8
+        ],
+        "sidebar": [
+          934.8571428571429,
+          35.0,
+          217.1428571428571,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "standardPanelRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          244.06349206349205,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          244.06349206349205,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          1156.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          1156.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          938.0952380952381,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "standardZen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          2048.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1948.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": null,
+        "viewportHeight": 1152.0,
+        "viewportWidth": 2048.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          393.0,
+          35.0,
+          1262.0,
+          1113.0
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          2040.0,
+          1113.0
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          2048.0,
+          1152.0
+        ],
+        "editorFocused": true
+      },
+      "standardAfterZen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          244.06349206349205,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          244.06349206349205,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          1156.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          1156.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          938.0952380952381,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardPicker": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          790.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": [
+          302.0,
+          631.0,
+          600.0,
+          32.0
+        ],
+        "densityDefaultSelected": true,
+        "densityCompact": [
+          302.0,
+          663.0,
+          600.0,
+          32.0
+        ],
+        "densityCompactSelected": false,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          244.06349206349205,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          244.06349206349205,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          1156.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          1156.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          938.0952380952381,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "compactPicker": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": [
+          302.0,
+          6.0,
+          600.0,
+          790.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": [
+          302.0,
+          631.0,
+          600.0,
+          32.0
+        ],
+        "densityDefaultSelected": false,
+        "densityCompact": [
+          302.0,
+          663.0,
+          600.0,
+          32.0
+        ],
+        "densityCompactSelected": true,
+        "statusBar": [
+          0.0,
+          774.8,
+          1204.0,
+          22.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          240.19047619047618,
+          552.8599999999999,
+          702.0952380952381,
+          221.93999999999997
+        ],
+        "secondary": [
+          0.0,
+          35.0,
+          240.19047619047618,
+          739.8
+        ],
+        "editorBounds": [
+          240.19047619047618,
+          35.0,
+          702.0952380952381,
+          517.8599999999999
+        ],
+        "activity": [
+          1164.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "activitySurface": [
+          1164.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1204.0,
+          739.8
+        ],
+        "sidebar": [
+          942.2857142857142,
+          35.0,
+          221.71428571428572,
+          739.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "compactRightBoth": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          774.8,
+          1204.0,
+          22.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          240.19047619047618,
+          552.8599999999999,
+          702.0952380952381,
+          221.93999999999997
+        ],
+        "secondary": [
+          0.0,
+          35.0,
+          240.19047619047618,
+          739.8
+        ],
+        "editorBounds": [
+          240.19047619047618,
+          35.0,
+          702.0952380952381,
+          517.8599999999999
+        ],
+        "activity": [
+          1164.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "activitySurface": [
+          1164.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1204.0,
+          739.8
+        ],
+        "sidebar": [
+          942.2857142857142,
+          35.0,
+          221.71428571428572,
+          739.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "compactLeftBoth": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          774.8,
+          1204.0,
+          22.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          261.7142857142857,
+          552.8599999999999,
+          702.0952380952381,
+          221.93999999999997
+        ],
+        "secondary": [
+          963.8095238095239,
+          35.0,
+          240.19047619047618,
+          739.8
+        ],
+        "editorBounds": [
+          261.7142857142857,
+          35.0,
+          702.0952380952381,
+          517.8599999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "activitySurface": [
+          0.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1204.0,
+          739.8
+        ],
+        "sidebar": [
+          40.0,
+          35.0,
+          221.71428571428572,
+          739.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "compactPrimaryHidden": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          774.8,
+          1204.0,
+          22.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          40.0,
+          552.8599999999999,
+          867.2941176470588,
+          221.93999999999997
+        ],
+        "secondary": [
+          907.2941176470588,
+          35.0,
+          296.70588235294116,
+          739.8
+        ],
+        "editorBounds": [
+          40.0,
+          35.0,
+          867.2941176470588,
+          517.8599999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "activitySurface": [
+          0.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1204.0,
+          739.8
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "compactBothRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          774.8,
+          1204.0,
+          22.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          261.7142857142857,
+          552.8599999999999,
+          702.0952380952381,
+          221.93999999999997
+        ],
+        "secondary": [
+          963.8095238095239,
+          35.0,
+          240.19047619047618,
+          739.8
+        ],
+        "editorBounds": [
+          261.7142857142857,
+          35.0,
+          702.0952380952381,
+          517.8599999999999
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "activitySurface": [
+          0.0,
+          35.0,
+          40.0,
+          739.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1204.0,
+          739.8
+        ],
+        "sidebar": [
+          40.0,
+          35.0,
+          221.71428571428572,
+          739.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "standardFinal": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "savedDensity": "default",
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "80c713c6a106e74cd3a04407f49abfae69889542",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-5wwbninw",
+      "transport": "X11 pointer, scroll, Escape and close",
+      "fixtureSha256": "995528770517a93b9864baeab435138966ebd5fee2ad9aae963087911cfd36c7",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "35c7083c306507ada3c2648dc95ef12ee9ed3cf34b48e1e2ec534e668d6e6582",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "standardLeft": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          330.64,
+          35.0,
+          882.36,
+          741.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          278.64,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "sideGaps": {
+        "standardLeft": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardLeftBoth": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardRightBoth": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardRightRailOnly": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardWithoutPrimaryOrRail": {
+          "left": 4.0,
+          "right": 4.000000000000227
+        },
+        "standardEditorOnly": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardSecondaryRestored": {
+          "left": 4.0,
+          "right": 4.000000000000227
+        },
+        "standardPrimaryRestored": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardHorizontalTop": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardHorizontalBottom": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardSideRestored": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardPanelVisible": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardVerticalPanel": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardVerticalOppositeRail": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardVerticalPanelLeft": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardBottomPanel": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardRightPrimaryRestored": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardPanelMaximized": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardPanelRestored": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardZen": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardAfterZen": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "standardPicker": {
+          "left": 4.0,
+          "right": 4.0
+        },
+        "compactPicker": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "compactRightBoth": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "compactLeftBoth": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "compactPrimaryHidden": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "compactBothRestored": {
+          "left": 0.0,
+          "right": 0.0
+        },
+        "standardFinal": {
+          "left": 4.0,
+          "right": 4.0
+        }
+      },
+      "standardLeftBoth": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          741.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardRightBoth": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          246.74603174603175,
+          35.0,
+          697.8730158730159,
+          741.0
+        ],
+        "activity": [
+          1169.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          948.6190476190477,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardRightRailOnly": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          295.94117647058823,
+          741.0
+        ],
+        "editorBounds": [
+          303.94117647058823,
+          35.0,
+          865.0588235294117,
+          741.0
+        ],
+        "activity": [
+          1169.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardWithoutPrimaryOrRail": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          307.15686274509807,
+          741.0
+        ],
+        "editorBounds": [
+          315.15686274509807,
+          35.0,
+          897.8431372549018,
+          741.0
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardEditorOnly": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardSecondaryRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          307.15686274509807,
+          741.0
+        ],
+        "editorBounds": [
+          315.15686274509807,
+          35.0,
+          897.8431372549018,
+          741.0
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardPrimaryRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          247.8253968253968,
+          741.0
+        ],
+        "editorBounds": [
+          255.8253968253968,
+          35.0,
+          724.4126984126984,
+          741.0
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "sidebar": [
+          984.2380952380952,
+          35.0,
+          228.76190476190476,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardHorizontalTop": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          247.8253968253968,
+          741.0
+        ],
+        "editorBounds": [
+          255.8253968253968,
+          35.0,
+          724.4126984126984,
+          741.0
+        ],
+        "activity": [
+          984.2380952380952,
+          35.0,
+          228.76190476190476,
+          44.0
+        ],
+        "activitySurface": [
+          984.2380952380952,
+          35.0,
+          228.76190476190476,
+          44.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "sidebar": [
+          984.2380952380952,
+          79.0,
+          228.76190476190476,
+          697.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardHorizontalBottom": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          247.8253968253968,
+          741.0
+        ],
+        "editorBounds": [
+          255.8253968253968,
+          35.0,
+          724.4126984126984,
+          741.0
+        ],
+        "activity": [
+          984.2380952380952,
+          732.0,
+          228.76190476190476,
+          44.0
+        ],
+        "activitySurface": [
+          984.2380952380952,
+          732.0,
+          228.76190476190476,
+          44.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "sidebar": [
+          984.2380952380952,
+          35.0,
+          228.76190476190476,
+          697.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardSideRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          4.0,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          246.74603174603175,
+          35.0,
+          697.8730158730159,
+          741.0
+        ],
+        "activity": [
+          1169.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          948.6190476190477,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardPanelVisible": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          246.74603174603175,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          246.74603174603175,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          1169.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          948.6190476190477,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "standardVerticalPanel": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          851.5,
+          35.0,
+          361.5,
+          741.0
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "editorBounds": [
+          178.0,
+          35.0,
+          447.5,
+          741.0
+        ],
+        "activity": [
+          799.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          799.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "sidebar": [
+          629.5,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "standardVerticalOppositeRail": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          850.3,
+          35.0,
+          362.7,
+          741.0
+        ],
+        "secondary": [
+          676.3,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "editorBounds": [
+          222.0,
+          35.0,
+          450.29999999999995,
+          741.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "standardVerticalPanelLeft": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          4.0,
+          35.0,
+          361.5,
+          741.0
+        ],
+        "secondary": [
+          1043.0,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "editorBounds": [
+          591.5,
+          35.0,
+          447.5,
+          741.0
+        ],
+        "activity": [
+          369.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          369.5,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "sidebar": [
+          417.5,
+          35.0,
+          170.0,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "standardBottomPanel": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "standardRightPrimaryRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          246.74603174603175,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          246.74603174603175,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          1169.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          948.6190476190477,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "standardPanelMaximized": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          237.92063492063494,
+          741.0
+        ],
+        "editorBounds": [
+          245.92063492063494,
+          35.0,
+          695.4603174603175,
+          515.9
+        ],
+        "activity": [
+          1165.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          1165.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "sidebar": [
+          945.3809523809524,
+          35.0,
+          219.6190476190476,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "standardPanelRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          246.74603174603175,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          246.74603174603175,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          1169.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          948.6190476190477,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "standardZen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1920.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1700.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": null,
+        "viewportHeight": 960.0,
+        "viewportWidth": 1920.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          369.0,
+          35.0,
+          1182.0,
+          921.0
+        ],
+        "activity": null,
+        "activitySurface": null,
+        "grid": [
+          4.0,
+          35.0,
+          1912.0,
+          921.0
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": true,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1920.0,
+          960.0
+        ],
+        "editorFocused": true
+      },
+      "standardAfterZen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          246.74603174603175,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          246.74603174603175,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          1169.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          948.6190476190477,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardPicker": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          798.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": [
+          308.5,
+          631.0,
+          600.0,
+          32.0
+        ],
+        "densityDefaultSelected": true,
+        "densityCompact": [
+          308.5,
+          663.0,
+          600.0,
+          32.0
+        ],
+        "densityCompactSelected": false,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          246.74603174603175,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          4.0,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          246.74603174603175,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          1169.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          1169.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          948.6190476190477,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "compactPicker": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": [
+          308.5,
+          6.0,
+          600.0,
+          798.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": [
+          308.5,
+          631.0,
+          600.0,
+          32.0
+        ],
+        "densityDefaultSelected": false,
+        "densityCompact": [
+          308.5,
+          663.0,
+          600.0,
+          32.0
+        ],
+        "densityCompactSelected": true,
+        "statusBar": [
+          0.0,
+          782.0,
+          1217.0,
+          22.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          242.8730158730159,
+          557.9,
+          709.936507936508,
+          224.1
+        ],
+        "secondary": [
+          0.0,
+          35.0,
+          242.8730158730159,
+          747.0
+        ],
+        "editorBounds": [
+          242.8730158730159,
+          35.0,
+          709.936507936508,
+          522.9
+        ],
+        "activity": [
+          1177.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "activitySurface": [
+          1177.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1217.0,
+          747.0
+        ],
+        "sidebar": [
+          952.8095238095239,
+          35.0,
+          224.19047619047615,
+          747.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "compactRightBoth": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          782.0,
+          1217.0,
+          22.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          242.8730158730159,
+          557.9,
+          709.936507936508,
+          224.1
+        ],
+        "secondary": [
+          0.0,
+          35.0,
+          242.8730158730159,
+          747.0
+        ],
+        "editorBounds": [
+          242.8730158730159,
+          35.0,
+          709.936507936508,
+          522.9
+        ],
+        "activity": [
+          1177.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "activitySurface": [
+          1177.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1217.0,
+          747.0
+        ],
+        "sidebar": [
+          952.8095238095239,
+          35.0,
+          224.19047619047615,
+          747.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "compactLeftBoth": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          782.0,
+          1217.0,
+          22.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          264.19047619047615,
+          557.9,
+          709.936507936508,
+          224.1
+        ],
+        "secondary": [
+          974.1269841269841,
+          35.0,
+          242.8730158730159,
+          747.0
+        ],
+        "editorBounds": [
+          264.19047619047615,
+          35.0,
+          709.936507936508,
+          522.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "activitySurface": [
+          0.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1217.0,
+          747.0
+        ],
+        "sidebar": [
+          40.0,
+          35.0,
+          224.19047619047615,
+          747.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "compactPrimaryHidden": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          782.0,
+          1217.0,
+          22.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          40.0,
+          557.9,
+          876.9803921568628,
+          224.1
+        ],
+        "secondary": [
+          916.9803921568628,
+          35.0,
+          300.0196078431373,
+          747.0
+        ],
+        "editorBounds": [
+          40.0,
+          35.0,
+          876.9803921568628,
+          522.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "activitySurface": [
+          0.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1217.0,
+          747.0
+        ],
+        "sidebar": null,
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "compactBothRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          782.0,
+          1217.0,
+          22.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          264.19047619047615,
+          557.9,
+          709.936507936508,
+          224.1
+        ],
+        "secondary": [
+          974.1269841269841,
+          35.0,
+          242.8730158730159,
+          747.0
+        ],
+        "editorBounds": [
+          264.19047619047615,
+          35.0,
+          709.936507936508,
+          522.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "activitySurface": [
+          0.0,
+          35.0,
+          40.0,
+          747.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1217.0,
+          747.0
+        ],
+        "sidebar": [
+          40.0,
+          35.0,
+          224.19047619047615,
+          747.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "standardFinal": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "savedDensity": "default",
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "80c713c6a106e74cd3a04407f49abfae69889542",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  }
+}
