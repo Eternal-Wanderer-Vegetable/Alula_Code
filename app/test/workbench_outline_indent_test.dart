@@ -552,4 +552,84 @@ void main() {
     await mouse.removePointer();
     await _finish(tester, fixture.file, fixture.bytes);
   });
+  testWidgets('P05.466 Outline symbol hover shows a delayed kind tooltip', (
+    tester,
+  ) async {
+    final fixture = await _mount(tester, _sample);
+    final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
+    final sourcePoint = tester.getTopLeft(_editor) + const Offset(75, 24);
+    await mouse.addPointer(location: sourcePoint);
+    await tester.pump();
+    final rootTip = find.text('outer (module)');
+    final leafTip = find.text('deepLeaf (function)');
+
+    Offset labelPoint(String name) {
+      final row = _rowNamed(name);
+      final title = find.byWidget(tester.widget<ListTile>(row).title!);
+      final bounds = tester.getRect(title);
+      return Offset(bounds.left + 8, bounds.center.dy);
+    }
+
+    Future<void> move(Offset point) async {
+      await mouse.moveTo(point);
+      await tester.pump();
+    }
+
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    final caret = _editorState(tester).editingValue.selection;
+    expect(rootTip, findsNothing);
+    await move(labelPoint('outer'));
+    await tester.pump(const Duration(milliseconds: 440));
+    expect(rootTip, findsNothing);
+    await tester.pump(const Duration(milliseconds: 220));
+    await tester.pumpAndSettle();
+    expect(rootTip, findsOneWidget);
+    expect(_editorState(tester).editingValue.selection, caret);
+    await move(sourcePoint);
+    await tester.pumpAndSettle();
+    expect(rootTip, findsNothing);
+
+    final leaf = tester.getRect(_rowNamed('deepLeaf'));
+    await move(Offset(leaf.left + 54, leaf.center.dy));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(leafTip, findsNothing);
+    await move(Offset(leaf.right - 24, leaf.center.dy));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(leafTip, findsNothing);
+
+    final leafLabel = labelPoint('deepLeaf');
+    await move(leafLabel);
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(leafTip, findsOneWidget);
+    await mouse.down(leafLabel);
+    await mouse.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(leafTip, findsNothing);
+    expect(tester.widget<ListTile>(_rowNamed('deepLeaf')).selected, isTrue);
+    final selectedCaret = _editorState(tester).editingValue.selection;
+    await move(sourcePoint);
+    await move(leafLabel);
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(leafTip, findsOneWidget);
+    await move(sourcePoint);
+    await tester.pumpAndSettle();
+    expect(leafTip, findsNothing);
+    expect(_editorState(tester).editingValue.selection, selectedCaret);
+
+    await _press(tester, LogicalKeyboardKey.f3);
+    await tester.enterText(find.byKey(_findInput), 'deepLeaf');
+    await tester.pumpAndSettle();
+    await move(labelPoint('deepLeaf'));
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    expect(leafTip, findsOneWidget);
+    expect(_editorState(tester).editingValue.selection, selectedCaret);
+    await move(sourcePoint);
+    await mouse.removePointer();
+    await _finish(tester, fixture.file, fixture.bytes);
+  });
 }

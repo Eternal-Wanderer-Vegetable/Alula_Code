@@ -28622,6 +28622,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                           : Icons.expand_more),
                                     );
                               final selected = _outlineActiveSymbol == sym.id;
+                              final kindTitle = switch (sym.kind) {
+                                'mod' => 'module',
+                                'macro' => 'function',
+                                'trait' => 'interface',
+                                'impl' => 'class',
+                                'const' => 'constant',
+                                'static' || 'type' => 'variable',
+                                _ => sym.kind,
+                              };
+                              final symbolTitle = '${sym.name} ($kindTitle)';
                               final problem = problems[sym];
                               final problemColor = switch (problem?.severity) {
                                 null => null,
@@ -28691,20 +28701,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     ),
                                     trailing: problemBadge,
                                     title: query.isEmpty
-                                        ? Text(sym.name,
+                                        ? _OutlineSymbolText(
+                                            sym.name,
+                                            tooltip: symbolTitle,
                                             style: labelStyle,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis)
-                                        : Text.rich(
+                                          )
+                                        : _OutlineSymbolText.rich(
                                             treeFindLabel(
                                               query,
                                               sym.name,
                                               fuzzy: _outlineFindFuzzy,
                                               matchColor: problemColor,
                                             ),
+                                            tooltip: symbolTitle,
                                             style: labelStyle,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
                                           ),
                                     onTap: sticky ? revealSymbol : null,
                                     mouseCursor: SystemMouseCursors.click,
@@ -37428,6 +37438,56 @@ typedef _OutlineRowLayout = ({
 });
 typedef _OutlineStickyRow = ({int index, double top, double extent});
 
+class _OutlineSymbolText extends Text {
+  const _OutlineSymbolText(
+    super.data, {
+    required this.tooltip,
+    required TextStyle style,
+  }) : super(style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
+
+  const _OutlineSymbolText.rich(
+    super.textSpan, {
+    required this.tooltip,
+    required TextStyle style,
+  }) : super.rich(style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
+
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = context.findAncestorStateOfType<_OutlineRowHoverState>();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: MouseRegion(
+        onExit: row?._enableSymbolTooltip,
+        child: Listener(
+          onPointerDown: row?._dismissSymbolTooltip,
+          child: Tooltip(
+            message: tooltip,
+            triggerMode: TooltipTriggerMode.manual,
+            waitDuration: Duration(
+              milliseconds: Theme.of(context).platform == TargetPlatform.macOS
+                  ? 1500
+                  : 500,
+            ),
+            exitDuration: Duration.zero,
+            preferBelow: true,
+            verticalOffset: 12,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            textStyle: const TextStyle(color: Color(0xFFBFBFBF), fontSize: 13),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1F1F20),
+              border: Border.all(color: const Color(0xFF2A2B2C)),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: super.build(context),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _OutlineRowHover extends StatefulWidget {
   const _OutlineRowHover({
     required this.canHighlight,
@@ -37443,16 +37503,36 @@ class _OutlineRowHover extends StatefulWidget {
 
 class _OutlineRowHoverState extends State<_OutlineRowHover> {
   bool _hovered = false;
+  // Keep a clicked tooltip dismissed when focus rebuilds the label under the pointer.
+  bool _symbolTooltipDismissed = false;
+
+  void _dismissSymbolTooltip(PointerDownEvent event) {
+    if (event.kind == PointerDeviceKind.mouse && !_symbolTooltipDismissed) {
+      setState(() => _symbolTooltipDismissed = true);
+    }
+  }
+
+  void _enableSymbolTooltip(PointerExitEvent _) {
+    if (_symbolTooltipDismissed) {
+      setState(() => _symbolTooltipDismissed = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: ColoredBox(
-          color: _hovered && widget.canHighlight
-              ? const Color(0xFF2B2C2D)
-              : Colors.transparent,
-          child: widget.child,
+        onExit: (_) => setState(() {
+          _hovered = false;
+          _symbolTooltipDismissed = false;
+        }),
+        child: TooltipVisibility(
+          visible: !_symbolTooltipDismissed,
+          child: ColoredBox(
+            color: _hovered && widget.canHighlight
+                ? const Color(0xFF2B2C2D)
+                : Colors.transparent,
+            child: widget.child,
+          ),
         ),
       );
 }
