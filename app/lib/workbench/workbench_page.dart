@@ -370,6 +370,13 @@ const _problemsShowSingleLineCommandId = 'problems.action.showSinglelineMessage'
 const _problemsShowMultiLineCommandId = 'problems.action.showMultilineMessage';
 const _outlineCollapseAllCommandId = 'outline.collapse';
 const _outlineExpandAllCommandId = 'outline.expand';
+const _outlineFollowCursorCommandId = 'outline.followCursor';
+typedef _OutlineRevealRequest = ({
+  String documentKey,
+  int offset,
+  DocumentSymbolNode symbol,
+});
+
 const _outlineSortActions = {
   DocumentSymbolSort.position: (id: 'outline.sortByPosition', title: '按位置排序'),
   DocumentSymbolSort.name: (id: 'outline.sortByName', title: '按名称排序'),
@@ -791,7 +798,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _outlineHasShownDocument = false;
   DocumentSymbolSort _outlineSort = DocumentSymbolSort.position;
   final Set<String> _outlineCollapsed = {};
-  bool _outlineFollowCursor = true;
+  bool _outlineFollowCursor = false;
+  ({String documentKey, int offset})? _outlineFollowedCaret;
+  _OutlineRevealRequest? _outlineReveal;
   String? _outlineActiveSymbol;
   String? _outlineError;
   String _outlineDocKey = '';
@@ -2777,6 +2786,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '大纲',
       '展开全部符号',
       () async => _setAllOutlineBranchesCollapsed(false),
+    );
+    reg(
+      _outlineFollowCursorCommandId,
+      '大纲',
+      '跟随光标',
+      () async => _toggleOutlineFollowCursor(),
     );
     for (final MapEntry(key: sort, value: action) in _outlineSortActions.entries) {
       reg(action.id, '大纲', action.title, () async => _setOutlineSort(sort));
@@ -5602,6 +5617,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             !numberedEditorGroupCommands.containsKey(c.id) &&
             c.id != _outlineCollapseAllCommandId &&
             c.id != _outlineExpandAllCommandId &&
+            c.id != _outlineFollowCursorCommandId &&
             !_outlineSortActions.values.any((action) => action.id == c.id) &&
             (c.id != 'editor.showCallHierarchy' || callHierarchyAvailable) &&
             (c.id != 'editor.showTypeHierarchy' || typeHierarchyAvailable))
@@ -7135,6 +7151,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _restoreSession(core);
       _centeredLayout = widget.layoutStore.loadCenteredLayout(_workspaceRoot);
       _outlineSort = widget.layoutStore.loadOutlineSort(_workspaceRoot);
+      _outlineFollowCursor =
+          widget.layoutStore.loadOutlineFollowCursor(_workspaceRoot);
       if (_zenMode) _zenOwnsCentering ??= !_centeredLayout;
       _syncCenteredLayoutContext();
       _loadFindHistoryForWorkspace(_workspaceRoot);
@@ -15577,6 +15595,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final outlineSort = centeredWorkspaceChanged
           ? widget.layoutStore.loadOutlineSort(path)
           : _outlineSort;
+      final outlineFollowCursor = centeredWorkspaceChanged
+          ? widget.layoutStore.loadOutlineFollowCursor(path)
+          : _outlineFollowCursor;
       final historyWorkspaceChanged = _findHistoryWorkspaceIdentity !=
           FindReplaceHistoryStore.workspaceIdentity(path);
       if (historyWorkspaceChanged) _flushFindHistory();
@@ -15617,6 +15638,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _workspaceRoot = path;
         _centeredLayout = centered;
         _outlineSort = outlineSort;
+        _outlineFollowCursor = outlineFollowCursor;
+        if (centeredWorkspaceChanged) _clearOutlineFollowSelection();
         if (centeredWorkspaceChanged && _zenMode) {
           _zenLayoutCentered = true;
           _zenOwnsCentering = !centered;
@@ -23655,6 +23678,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _outlineSymbols.clear();
       _outlineDocKey = '';
       _outlineRequestKey = '';
+      _clearOutlineFollowSelection();
       return;
     }
     if (_outlinePaneKey.currentContext?.mounted == true ||
@@ -23667,7 +23691,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (r == null || r.version != active.doc.version) {
       _outlineSymbols = [];
       _outlineDocKey = '';
-      _outlineActiveSymbol = null;
+      _clearOutlineFollowSelection();
       _clearBreadcrumbSymbolPaths(active.id);
       return;
     }
@@ -23678,6 +23702,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _outlineDocKey = key;
     _outlineCollapsed.clear();
+    _clearOutlineFollowSelection();
     _outlineError = null;
     try {
       _outlineSymbols = buildDocumentSymbolTree(r.symbols);
@@ -23764,17 +23789,55 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _clearOutlineFollowSelection() {
+    _outlineFollowedCaret = null;
+    _outlineReveal = null;
+    _outlineActiveSymbol = null;
+  }
+
   void _updateOutlineCursor() {
     final active = _active;
-    if (!_outlineFollowCursor || active == null || _outlineSymbols.isEmpty ||
+    if (!_outlineFollowCursor ||
+        active == null ||
+        _outlineSymbols.isEmpty ||
         _outlineDocKey != '${active.id}#${active.doc.version}') {
       return;
     }
+    final offset = active.selection.extentOffset;
+    final caret = (documentKey: _outlineDocKey, offset: offset);
+    if (caret == _outlineFollowedCaret) return;
+    _outlineFollowedCaret = caret;
     try {
-      final line = active.doc.lineBoundary(active.selection.extentOffset).line + 1;
-      _outlineActiveSymbol = documentSymbolAtLine(_outlineSymbols, line)?.id;
+      final line = active.doc.lineBoundary(offset).line + 1;
+      final path = documentSymbolPathAtLine(_outlineSymbols, line);
+      if (path.isEmpty) return;
+      for (final ancestor in path.take(path.length - 1)) {
+        _outlineCollapsed.remove(ancestor.id);
+      }
+      var target = path.last;
+      final query = _outlineFilter.text;
+      if (query.trim().isNotEmpty) {
+        final visible = {
+          for (final row in projectDocumentSymbols(
+            _outlineSymbols,
+            query: query,
+            sort: _outlineSort,
+            collapsed: _outlineCollapsed,
+          ))
+            row.symbol,
+        };
+        final match = path.reversed.where(visible.contains).firstOrNull;
+        if (match == null) return;
+        target = match;
+      }
+      _outlineActiveSymbol = target.id;
+      _outlineReveal = (
+        documentKey: _outlineDocKey,
+        offset: offset,
+        symbol: target,
+      );
     } on AlulaException catch (_) {
-      _outlineActiveSymbol = null;
+      _clearOutlineFollowSelection();
     }
   }
 
@@ -27719,6 +27782,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 侧栏：大纲 ----------
 
+  void _toggleOutlineFollowCursor() {
+    if (_outlinePaneKey.currentContext?.mounted != true) return;
+    final enabled = !_outlineFollowCursor;
+    final active = _active;
+    final hasSymbolTree = active != null &&
+        _outlineSymbols.isNotEmpty &&
+        _outlineDocKey.startsWith('${active.id}#');
+    if (hasSymbolTree &&
+        !widget.layoutStore.saveOutlineFollowCursor(_workspaceRoot, enabled)) {
+      setState(() => _statusDetail = '大纲跟随光标保存失败');
+      return;
+    }
+    setState(() {
+      _outlineFollowCursor = enabled;
+      _outlineFollowedCaret = null;
+      _outlineReveal = null;
+      if (enabled) _updateOutlineCursor();
+    });
+  }
+
   void _setOutlineSort(DocumentSymbolSort sort) {
     if (_outlinePaneKey.currentContext?.mounted != true || _outlineSort == sort) {
       return;
@@ -27759,6 +27842,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             symbol.children.isEmpty || _outlineCollapsed.contains(symbol.id));
     final rows = projectDocumentSymbols(_outlineSymbols,
         query: _outlineFilter.text, sort: _outlineSort, collapsed: _outlineCollapsed);
+    final reveal = _outlineReveal;
+    final revealIndex = reveal == null
+        ? -1
+        : rows.indexWhere((row) => identical(row.symbol, reveal.symbol));
     return Container(
       key: _outlinePaneKey,
       color: const Color(0xFF181B20),
@@ -27785,11 +27872,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       : _outlineCollapseAllCommandId),
                 ),
               ),
-              IconButton(key: const ValueKey('outline-follow-cursor'),
-                tooltip: '跟随光标', iconSize: 16,
-                color: _outlineFollowCursor ? Colors.lightBlueAccent : null,
-                onPressed: () => setState(() { _outlineFollowCursor = !_outlineFollowCursor; _updateOutlineCursor(); }),
-                icon: const Icon(Icons.my_location)),
+              TextFieldTapRegion(
+                child: IconButton(
+                  key: const ValueKey('outline-follow-cursor'),
+                  tooltip: '跟随光标',
+                  iconSize: 16,
+                  isSelected: _outlineFollowCursor,
+                  onPressed: () => _runCommand(_outlineFollowCursorCommandId),
+                  icon: const Icon(Icons.my_location),
+                  selectedIcon:
+                      const Icon(Icons.my_location, color: Colors.lightBlueAccent),
+                ),
+              ),
               TextFieldTapRegion(
                 child: PopupMenuButton<DocumentSymbolSort>(
                   key: const ValueKey('outline-sort'), tooltip: '大纲排序',
@@ -27830,8 +27924,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     key: const ValueKey('outline-symbols-focus'),
                     focusNode: _outlineSymbolsFocus,
                     skipTraversal: true,
-                    child: ListView.builder(
+                    child: _OutlineSymbolList(
                       itemCount: rows.length,
+                      reveal: reveal,
+                      revealIndex: revealIndex,
                       itemBuilder: (context, i) {
                         final sym = rows[i].symbol;
                         return Material(
@@ -27868,8 +27964,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             ),
                             title: Text(sym.name,
                                 style: const TextStyle(fontSize: 12),
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis),
                             subtitle: Text('行 ${sym.line}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     fontSize: 10, color: Colors.grey.shade500)),
                             onTap: () {
@@ -36506,6 +36605,102 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 }
 
 /// 打开的文档（有路径的文件，或未命名草稿）。
+class _OutlineSymbolList extends StatefulWidget {
+  const _OutlineSymbolList({
+    required this.itemCount,
+    required this.itemBuilder,
+    required this.reveal,
+    required this.revealIndex,
+  });
+
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  final _OutlineRevealRequest? reveal;
+  final int revealIndex;
+
+  @override
+  State<_OutlineSymbolList> createState() => _OutlineSymbolListState();
+}
+
+class _OutlineSymbolListState extends State<_OutlineSymbolList> {
+  final _listKey = GlobalKey();
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleReveal();
+  }
+
+  @override
+  void didUpdateWidget(covariant _OutlineSymbolList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reveal != oldWidget.reveal) _scheduleReveal();
+  }
+
+  void _scheduleReveal() {
+    final request = widget.reveal;
+    if (request == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          widget.reveal != request ||
+          widget.revealIndex < 0 ||
+          _scroll.positions.length != 1) {
+        return;
+      }
+      final position = _scroll.position;
+      final root = _listKey.currentContext?.findRenderObject();
+      if (root == null || !position.hasContentDimensions) return;
+      RenderSliverList? list;
+      void findList(RenderObject node) {
+        if (list != null) return;
+        if (node is RenderSliverList) {
+          list = node;
+          return;
+        }
+        node.visitChildren(findList);
+      }
+
+      findList(root);
+      final sliver = list;
+      final first = sliver?.firstChild;
+      if (sliver == null || first == null || !first.hasSize) return;
+      final viewport = RenderAbstractViewport.maybeOf(first);
+      final extent = first.size.height;
+      if (viewport == null || extent <= 0) return;
+
+      // Rows have one title line and one subtitle line. Align an unbuilt row
+      // using the actual laid-out extent, including the current text scale.
+      final top = viewport.getOffsetToReveal(first, 0).offset +
+          (widget.revealIndex - sliver.indexOf(first)) * extent;
+      if (top >= position.pixels &&
+          top + extent <= position.pixels + position.viewportDimension) {
+        return;
+      }
+      final offset = top - (position.viewportDimension - extent) / 2;
+      _scroll.jumpTo(
+        offset
+            .clamp(position.minScrollExtent, position.maxScrollExtent)
+            .toDouble(),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+        key: _listKey,
+        controller: _scroll,
+        itemCount: widget.itemCount,
+        itemBuilder: widget.itemBuilder,
+      );
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+}
+
 class _SelectionEditOffset {
   const _SelectionEditOffset(
     this.start,

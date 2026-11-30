@@ -254,6 +254,23 @@ class LayoutStore {
     return _writePreference(path, {'workspace': identity, 'sort': sort.name});
   }
 
+  String _outlineFollowCursorPath(String identity) =>
+      '${resolvePath()}.outline-follow-cursor/${workspaceStateFileKey(identity)}.json';
+
+  bool loadOutlineFollowCursor(String? workspaceRoot) {
+    final identity = workspaceStateIdentity(workspaceRoot);
+    final value = _readBoundedLayoutPreference(_outlineFollowCursorPath(identity));
+    return value?['workspace'] == identity && value?['enabled'] == true;
+  }
+
+  bool saveOutlineFollowCursor(String? workspaceRoot, bool enabled) {
+    final identity = workspaceStateIdentity(workspaceRoot);
+    final path = _outlineFollowCursorPath(identity);
+    final owner = _readBoundedLayoutPreference(path)?['workspace'];
+    if (owner != null && owner != identity) return false;
+    return _writePreference(path, {'workspace': identity, 'enabled': enabled});
+  }
+
   /// 读取已保存布局；不存在或损坏返回 null（调用方回退 defaultLayout）。
   WbSplit? tryLoad() {
     try {
