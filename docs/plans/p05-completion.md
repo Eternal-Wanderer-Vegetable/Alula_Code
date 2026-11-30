@@ -186,6 +186,8 @@ P05.452 已登记大纲查找历史、草稿恢复、F3 重选及到结果树的
 
 P05.453 已登记大纲树分页、视口边缘、首尾及筛选导航。[原生与托管证据](../diagnostics/2026-11-30-p05/p05.453-outline-page-navigation.md)。
 
+P05.454 已登记大纲树键入前缀、回绕、超时及查找结果。[原生与托管证据](../diagnostics/2026-11-30-p05/p05.454-outline-type-navigation.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。
