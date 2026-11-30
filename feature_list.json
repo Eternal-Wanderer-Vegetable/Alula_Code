@@ -6764,8 +6764,8 @@
         "feat-521",
         "feat-522"
       ],
-      "status": "in-progress",
-      "evidence": "固定 Code OSS 的组内列表、排序、激活和关闭已对照。Windows/Linux 原生及准确托管结果待登记。",
+      "status": "done",
+      "evidence": "欢迎页与引导在所属组显示列表行，并可用鼠标和键盘激活。两种关闭入口保留原有文本编辑及另组副本。三种排序继续使用同一套标签顺序与排序规则。固定版 15 个状态，Windows/Linux 发布构建各 21 个状态，专题 243 项通过，Flutter 2,127 项通过、2 项跳过。产品 49281b1 的 CI 46522922868 四项及 Platform Availability 46522914325 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.471-welcome-open-editors.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }
