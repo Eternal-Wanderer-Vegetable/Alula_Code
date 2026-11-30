@@ -377,6 +377,7 @@ class RustTextInputField extends StatefulWidget {
     this.style,
     this.fontFamilyFallback,
     this.decoration,
+    this.fitTextViewport = false,
     this.showLineNumbers = true,
     this.showIndentGuides = true,
     this.wordWrap = false,
@@ -420,6 +421,10 @@ class RustTextInputField extends StatefulWidget {
   final TextStyle? style;
   final List<String>? fontFamilyFallback;
   final InputDecoration? decoration;
+
+  /// Fit the input and line-number insets inside a short viewport.
+  final bool fitTextViewport;
+  static const double minimumViewportContentHeight = 16;
   final bool showLineNumbers;
   final bool showIndentGuides;
   final bool wordWrap;
@@ -2887,8 +2892,39 @@ class RustTextInputFieldState extends State<RustTextInputField> {
             ))
         .copyWith(visualDensity: VisualDensity.standard);
     final textStyle = inputBaseStyle.merge(editorStyle);
-    Widget buildField(StrutStyle? inlineStrut, bool linkHovered) {
+    Widget buildField(
+      StrutStyle? inlineStrut,
+      bool linkHovered,
+      InputDecoration? fieldDecoration,
+      EdgeInsets inputPadding,
+    ) {
       final hoverEnabled = widget.canHoverFileLink != null;
+      final input = TextField(
+        key: const ValueKey<String>('rust-bounded-text-input'),
+        controller: _controller,
+        focusNode: _focusNode,
+        mouseCursor: linkHovered ? SystemMouseCursors.click : null,
+        scrollController: widget.scrollController,
+        inputFormatters: widget.inputFormatter == null
+            ? null
+            : [widget.inputFormatter!],
+        autofocus: widget.autofocus,
+        contextMenuBuilder:
+            widget.contextMenuBuilder ??
+            (_, state) => AdaptiveTextSelectionToolbar.editableText(
+              editableTextState: state,
+            ),
+        onTap: widget.onTap,
+        keyboardType: TextInputType.multiline,
+        maxLines: null,
+        expands: true,
+        textAlignVertical: TextAlignVertical.top,
+        style: editorStyle,
+        strutStyle: _controller.hasVisibleFoldedRanges
+            ? StrutStyle.disabled
+            : inlineStrut,
+        decoration: fieldDecoration,
+      );
       final field = Listener(
         onPointerDown: hoverEnabled
             ? (event) {
@@ -2899,32 +2935,12 @@ class RustTextInputFieldState extends State<RustTextInputField> {
         onPointerMove: _handlePointerMove,
         onPointerUp: _handlePointerUp,
         onPointerCancel: _handlePointerCancel,
-        child: TextField(
-          key: const ValueKey<String>('rust-bounded-text-input'),
-          controller: _controller,
-          focusNode: _focusNode,
-          mouseCursor: linkHovered ? SystemMouseCursors.click : null,
-          scrollController: widget.scrollController,
-          inputFormatters: widget.inputFormatter == null
-              ? null
-              : [widget.inputFormatter!],
-          autofocus: widget.autofocus,
-          contextMenuBuilder:
-              widget.contextMenuBuilder ??
-              (_, state) => AdaptiveTextSelectionToolbar.editableText(
-                editableTextState: state,
-              ),
-          onTap: widget.onTap,
-          keyboardType: TextInputType.multiline,
-          maxLines: null,
-          expands: true,
-          textAlignVertical: TextAlignVertical.top,
-          style: editorStyle,
-          strutStyle: _controller.hasVisibleFoldedRanges
-              ? StrutStyle.disabled
-              : inlineStrut,
-          decoration: decoration,
-        ),
+        child: widget.fitTextViewport
+            ? Padding(
+                padding: fieldDecoration == null ? inputPadding : EdgeInsets.zero,
+                child: input,
+              )
+            : input,
       );
       if (!hoverEnabled) return field;
       return MouseRegion(
@@ -2935,7 +2951,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     }
 
     final gutterStyle = textStyle.copyWith(fontSize: 11);
-    final padding = (decoration.contentPadding ?? EdgeInsets.zero)
+    final normalPadding = (decoration.contentPadding ?? EdgeInsets.zero)
         .resolve(Directionality.of(context));
     final textDirection = Directionality.of(context);
     final textScaler = MediaQuery.textScalerOf(context);
@@ -2962,6 +2978,26 @@ class RustTextInputFieldState extends State<RustTextInputField> {
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
+              final availableInsets = (constraints.maxHeight -
+                      RustTextInputField.minimumViewportContentHeight)
+                  .clamp(0.0, normalPadding.vertical)
+                  .toDouble();
+              final padding = widget.fitTextViewport &&
+                      availableInsets < normalPadding.vertical
+                  ? normalPadding.copyWith(
+                      top: normalPadding.top *
+                          availableInsets / normalPadding.vertical,
+                      bottom: normalPadding.bottom *
+                          availableInsets / normalPadding.vertical,
+                    )
+                  : normalPadding;
+              final fittedDecoration = padding == normalPadding
+                  ? decoration
+                  : decoration.copyWith(contentPadding: padding);
+              final needsBareInput = widget.fitTextViewport &&
+                  constraints.maxHeight <
+                      RustTextInputField.minimumViewportContentHeight;
+              final fieldDecoration = needsBareInput ? null : fittedDecoration;
               final editorWidth = (constraints.maxWidth - gutterWidth)
                   .clamp(1.0, double.infinity)
                   .toDouble();
@@ -3121,7 +3157,12 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                         label: widget.semanticsLabel,
                         value: editingValue.text,
                         textField: true,
-                        child: buildField(inlineStrut, linkHovered),
+                        child: buildField(
+                          inlineStrut,
+                          linkHovered,
+                          fieldDecoration,
+                          padding,
+                        ),
                       ),
                       if (widget.showIndentGuides ||
                           widget.whitespaceMode != EditorWhitespaceMode.none)

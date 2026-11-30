@@ -534,6 +534,30 @@ enum _ToastFocusMovement {
   final String label;
 }
 
+class _EditorViewportPadding extends StatelessWidget {
+  const _EditorViewportPadding({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const inset = 8.0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final vertical = ((constraints.maxHeight -
+                    RustTextInputField.minimumViewportContentHeight) /
+                2)
+            .clamp(0.0, inset)
+            .toDouble();
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: inset, vertical: vertical),
+          child: child,
+        );
+      },
+    );
+  }
+}
+
 class _EditorGroupBounds {
   const _EditorGroupBounds(this.left, this.top, this.right, this.bottom);
 
@@ -32163,8 +32187,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _buildCallHierarchy(active) ??
         choiceOverlay ??
         _buildDiagnosticNavigation(active);
-    return Padding(
-      padding: const EdgeInsets.all(8),
+    return _EditorViewportPadding(
       child: Column(
         children: [
           if (_journalRecoveryNotice != null)
@@ -32512,6 +32535,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     fontFamily: 'monospace',
                                     fontSize: 14,
                                     height: 1.5),
+                                fitTextViewport: true,
                                 decoration: const InputDecoration(
                                   border: OutlineInputBorder(),
                                   contentPadding: EdgeInsets.all(12),
