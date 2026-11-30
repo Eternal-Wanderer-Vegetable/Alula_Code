@@ -88,7 +88,8 @@ Future<void> _finish(WidgetTester tester, File file, List<int> bytes) async {
 }
 
 const _findInput = ValueKey('outline-filter');
-const _sample = 'mod outer {\r\n'
+const _sample =
+    'mod outer {\r\n'
     '  mod inner {\r\n'
     '    fn deepLeaf() {}\r\n'
     '  }\r\n'
@@ -98,13 +99,13 @@ const _sample = 'mod outer {\r\n'
     'fn unrelated() {}\r\n';
 
 Finder _rowNamed(String name) => find.descendant(
-      of: find.byKey(_symbols),
-      matching: find.byWidgetPredicate((widget) {
-        if (widget is! ListTile || widget.title is! Text) return false;
-        final title = widget.title! as Text;
-        return (title.data ?? title.textSpan?.toPlainText()) == name;
-      }),
-    );
+  of: find.byKey(_symbols),
+  matching: find.byWidgetPredicate((widget) {
+    if (widget is! ListTile || widget.title is! Text) return false;
+    final title = widget.title! as Text;
+    return (title.data ?? title.textSpan?.toPlainText()) == name;
+  }),
+);
 
 Future<List<List<int>>> _guidePixels(WidgetTester tester, String name) async {
   final painting = find.ancestor(
@@ -141,6 +142,21 @@ Future<List<List<int>>> _guidePixels(WidgetTester tester, String name) async {
   }
 }
 
+const _symbolKindsSample =
+    '// 🦀 Outline symbol types\r\n'
+    'mod outer {\r\n'
+    '  fn deepLeaf() {}\r\n'
+    '  struct Shape;\r\n'
+    '  enum Mode { First }\r\n'
+    '  trait Trait {}\r\n'
+    '  impl Trait for Shape {}\r\n'
+    '  const COUNT: usize = 1;\r\n'
+    '  static ACTIVE: bool = true;\r\n'
+    '  type Alias = Shape;\r\n'
+    '  macro_rules! trace { () => {} }\r\n'
+    '}\r\n'
+    'fn unrelated() {}\r\n';
+
 void main() {
   testWidgets(
     'P05.459 Outline labels follow 8px hierarchy and leading folding',
@@ -159,9 +175,9 @@ void main() {
       }
 
       Finder toggle(String name) => find.descendant(
-            of: _rowNamed(name),
-            matching: find.byType(IconButton),
-          );
+        of: _rowNamed(name),
+        matching: find.byType(IconButton),
+      );
 
       void shape(Map<String, double> expected) {
         for (final label in expected.entries) {
@@ -239,15 +255,12 @@ void main() {
       List<int> first,
       List<int> second,
     ) async {
-      expect(
-          await _guidePixels(tester, name),
-          [
-            first,
-            hidden,
-            second,
-            hidden,
-          ],
-          reason: name);
+      expect(await _guidePixels(tester, name), [
+        first,
+        hidden,
+        second,
+        hidden,
+      ], reason: name);
     }
 
     await expectGuides('deepLeaf', hidden, hidden);
@@ -287,6 +300,67 @@ void main() {
     await expectGuides('deepLeaf', active, active);
     expect(_editorState(tester).editingValue.selection, selected);
     await mouse.removePointer();
+    await _finish(tester, fixture.file, fixture.bytes);
+  });
+  testWidgets('P05.461 Outline renders the default symbol kind glyphs', (
+    tester,
+  ) async {
+    final fixture = await _mount(tester, _symbolKindsSample);
+    const expected = {
+      'outer': (0xea8b, Color(0xffbfbfbf)),
+      'deepLeaf': (0xea8c, Color(0xffb180d7)),
+      'Shape': (0xea91, Color(0xffbfbfbf)),
+      'Mode': (0xea95, Color(0xffee9d28)),
+      'Trait': (0xeb61, Color(0xff75beff)),
+      'Trait for Shape': (0xeb5b, Color(0xffee9d28)),
+      'COUNT': (0xeb5d, Color(0xffbfbfbf)),
+      'ACTIVE': (0xea88, Color(0xff75beff)),
+      'Alias': (0xea88, Color(0xff75beff)),
+      'trace': (0xea8c, Color(0xffb180d7)),
+      'unrelated': (0xea8c, Color(0xffb180d7)),
+    };
+
+    void verifyGlyph(String name, double labelX) {
+      final row = _rowNamed(name);
+      final tile = tester.widget<ListTile>(row);
+      final lane = find.byWidget((tile.leading! as Row).children.last);
+      final glyph = find.descendant(
+        of: lane,
+        matching: find.byWidgetPredicate((widget) {
+          return widget is Icon && widget.icon?.fontFamily == 'AlulaCodicon';
+        }),
+      );
+      expect(glyph, findsOneWidget, reason: 'Outline glyph for $name');
+      final icon = tester.widget<Icon>(glyph);
+      final (codePoint, color) = expected[name]!;
+      expect(icon.icon!.codePoint, codePoint);
+      expect(icon.color, color);
+      expect(icon.size, 16);
+      expect(tester.getSize(lane).width, 22);
+      final label = find.byWidget(tile.title!);
+      expect(tester.getTopLeft(label).dx - tester.getTopLeft(row).dx, labelX);
+    }
+
+    for (final name in expected.keys) {
+      verifyGlyph(name, name == 'outer' || name == 'unrelated' ? 52 : 60);
+    }
+    await tester.tap(_rowNamed('deepLeaf'));
+    await tester.pumpAndSettle();
+    final selected = _editorState(tester).editingValue.selection;
+    verifyGlyph('deepLeaf', 60);
+    await _press(tester, LogicalKeyboardKey.f3);
+    await tester.enterText(find.byKey(_findInput), 'Mode');
+    await tester.pumpAndSettle();
+    expect(_rowNamed('deepLeaf'), findsNothing);
+    verifyGlyph('outer', 52);
+    verifyGlyph('Mode', 60);
+    expect(_editorState(tester).editingValue.selection, selected);
+    await _press(tester, LogicalKeyboardKey.escape);
+    verifyGlyph('deepLeaf', 60);
+    final font = await tester.runAsync(
+      () => rootBundle.load('assets/outline_symbols/outline-symbols.ttf'),
+    );
+    expect(font!.lengthInBytes, greaterThan(0));
     await _finish(tester, fixture.file, fixture.bytes);
   });
 }

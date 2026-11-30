@@ -28573,24 +28573,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                         SizedBox.square(
                                           dimension: rowHeight,
                                           child: Center(
-                                            child: Container(
-                                              width: 16,
-                                              height: 16,
-                                              alignment: Alignment.center,
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFF2F3542),
-                                                borderRadius:
-                                                    BorderRadius.circular(3),
-                                              ),
-                                              child: Text(
-                                                _outlineKindBadge(sym.kind),
-                                                style: TextStyle(
-                                                  fontSize: 9,
-                                                  color: Colors.lightBlueAccent
-                                                      .withValues(alpha: 0.9),
-                                                ),
-                                              ),
-                                            ),
+                                            child: _outlineKindIcon(sym.kind),
                                           ),
                                         ),
                                       ],
@@ -28635,6 +28618,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ],
       ),
     );
+  }
+
+  static Widget _outlineKindIcon(String kind) {
+    const neutral = Color(0xFFBFBFBF);
+    const orange = Color(0xFFEE9D28);
+    const blue = Color(0xFF75BEFF);
+    const purple = Color(0xFFB180D7);
+    const font = 'AlulaCodicon';
+    final (glyph, color) = switch (kind) {
+      'mod' => (const IconData(0xea8b, fontFamily: font), neutral),
+      'function' || 'macro' => (const IconData(0xea8c, fontFamily: font), purple),
+      'struct' => (const IconData(0xea91, fontFamily: font), neutral),
+      'enum' => (const IconData(0xea95, fontFamily: font), orange),
+      'trait' => (const IconData(0xeb61, fontFamily: font), blue),
+      'impl' => (const IconData(0xeb5b, fontFamily: font), orange),
+      'const' => (const IconData(0xeb5d, fontFamily: font), neutral),
+      'static' || 'type' => (const IconData(0xea88, fontFamily: font), blue),
+      _ => (const IconData(0xea88, fontFamily: font), neutral),
+    };
+    return Icon(glyph, color: color, size: 16);
   }
 
   static String _outlineKindBadge(String kind) => switch (kind) {

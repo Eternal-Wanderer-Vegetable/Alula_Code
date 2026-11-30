@@ -45,6 +45,8 @@ flutter:
   assets:
     - assets/seti/vs-seti-icon-theme.json
     - assets/seti/LICENSE-SETI.md
+    - assets/outline_symbols/LICENSE-CC-BY-4.0.txt
+    - assets/outline_symbols/NOTICE.md
   fonts:
     - family: AlulaSeti
       fonts:
@@ -52,3 +54,6 @@ flutter:
     - family: AlulaEditorLineGap
       fonts:
         - asset: assets/editor/line_gap.ttf
+    - family: AlulaCodicon
+      fonts:
+        - asset: assets/outline_symbols/outline-symbols.ttf
