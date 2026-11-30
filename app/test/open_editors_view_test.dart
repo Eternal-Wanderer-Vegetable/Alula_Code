@@ -751,6 +751,41 @@ void main() {
             .document
             .id,
         10);
+
+    final openEditorsList = find.descendant(
+      of: find.byKey(const ValueKey('open-editors-list-focus')),
+      matching: find.byType(ListView),
+    );
+    final scroll = tester.widget<ListView>(openEditorsList).controller!;
+    final editor = tester.state<RustTextInputFieldState>(
+      find.byType(RustTextInputField),
+    );
+    final caret = editor.editingValue.selection;
+    expect(scroll.position.viewportDimension, 220);
+    scroll.jumpTo(11);
+    await tester.pumpAndSettle();
+
+    Future<void> page(LogicalKeyboardKey key, int rowId, double offset) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      final row = _openEditorsDoc('editor', rowId);
+      expect(row.hitTestable(), findsOneWidget);
+      expect(focused(row), isTrue);
+      expect(scroll.offset, offset);
+      expect(editor.editingValue.selection, caret);
+      expect(editor.widget.inputWindow.document.id, 10);
+    }
+
+    await page(LogicalKeyboardKey.pageDown, 18, 11);
+    await page(LogicalKeyboardKey.pageDown, 28, 231);
+    await page(LogicalKeyboardKey.pageUp, 20, 231);
+    await page(LogicalKeyboardKey.pageUp, 10, 11);
+    await page(LogicalKeyboardKey.pageUp, 10, 0);
+    await page(LogicalKeyboardKey.pageUp, 10, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    final endOffset = scroll.offset;
+    await page(LogicalKeyboardKey.pageDown, lastId, endOffset);
   });
 
   testWidgets('Open Editors palette focus follows a newly opened Welcome',

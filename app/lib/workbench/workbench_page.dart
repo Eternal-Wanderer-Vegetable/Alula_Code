@@ -29829,6 +29829,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       focusRow(index);
     }
 
+    int pageRow(int current, int first, int last, {required bool down}) {
+      if (down && current == last) return last;
+      if (!_openEditorsScroll.hasClients) return current.clamp(first, last);
+      final position = _openEditorsScroll.position;
+      if (!position.hasContentDimensions) return current.clamp(first, last);
+      final height = position.viewportDimension;
+
+      int visibleEdge(double offset) {
+        final edge = down
+            ? ((offset + height) / rowExtent).floor() - 1
+            : (offset / rowExtent).ceil();
+        return edge.clamp(first, last);
+      }
+
+      final offset = position.pixels;
+      final edge = visibleEdge(offset);
+      // Focus the fully visible edge before scrolling to another page.
+      if (current < first || (down ? current < edge : current > edge)) {
+        return edge;
+      }
+      final next = (offset + (down ? height : -height))
+          .clamp(position.minScrollExtent, position.maxScrollExtent);
+      if (next == offset) return current;
+      position.jumpTo(next);
+      return visibleEdge(next);
+    }
+
     KeyEventResult onListKey(FocusNode _, KeyEvent event) {
       if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
         return KeyEventResult.ignored;
@@ -29851,6 +29878,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         LogicalKeyboardKey.arrowDown => (current + 1).clamp(first, last),
         LogicalKeyboardKey.home => first,
         LogicalKeyboardKey.end => last,
+        LogicalKeyboardKey.pageUp => pageRow(current, first, last, down: false),
+        LogicalKeyboardKey.pageDown => pageRow(current, first, last, down: true),
         _ => null,
       };
       if (index == null) return KeyEventResult.ignored;
