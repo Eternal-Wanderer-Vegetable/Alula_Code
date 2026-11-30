@@ -1,0 +1,402 @@
+{
+  "product": "14761a0ede63a38fb72857af36cec66fc9689da0",
+  "tree": "ecdbfe71876090d6bf3f3e6c489ed041a0a5101a",
+  "ci": {
+    "id": 46532147534,
+    "sha": "14761a0ede63a38fb72857af36cec66fc9689da0",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46532147534",
+    "jobs": [
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142248575200,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142248575609,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142248575661,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142248575739,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46532141830,
+    "sha": "14761a0ede63a38fb72857af36cec66fc9689da0",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46532141830",
+    "jobs": [
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 142248556294,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 142248556690,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 142248556719,
+        "status": "in_progress",
+        "conclusion": ""
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46526387444,
+    "sha": "29d320a8c036c2008747c469151ea6623bb20557",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46526387444",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142228413647,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142228413914,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142228414037,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142228414120,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 14,
+    "affected_count": 0,
+    "changed_files": 5,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "_WorkbenchPageState": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 88,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Class:app/lib/workbench/workbench_page.dart:_WorkbenchPageState",
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": []
+    },
+    "_buildOpenEditorsSection": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 0,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildOpenEditorsSection#0",
+      "direct": [
+        "_buildSidebar"
+      ],
+      "processes": []
+    },
+    "_registerCommands": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._registerCommands#0",
+      "direct": [
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "_selectSidebarView": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 3,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._selectSidebarView#2",
+      "direct": [
+        "_buildSecondarySidebarEntry",
+        "_focusOutlineView",
+        "_registerCommands",
+        "_revealSearchView"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands",
+        "build"
+      ]
+    },
+    "_activateOpenEditorsRow": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._activateOpenEditorsRow#2",
+      "direct": [
+        "_buildOpenEditorsSection",
+        "_openDiagnostic",
+        "_openFirstDirtyOpenEditorsEditor"
+      ],
+      "processes": [
+        "_registerCommands"
+      ]
+    },
+    "_activateWelcomeTab": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 6,
+        "processes_affected": 3,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._activateWelcomeTab#3",
+      "direct": [
+        "_backToWelcomeFromWalkthrough",
+        "_buildEditor",
+        "_buildOpenEditorsSection",
+        "_buildTab",
+        "_openWelcomeEditor",
+        "_showWalkthrough"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands",
+        "build"
+      ]
+    },
+    "_syncCommandContext": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 108,
+        "processes_affected": 6,
+        "modules_affected": 4
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._syncCommandContext#0",
+      "direct": [
+        "_acceptAllMergeCombinations",
+        "_acceptAllMergeConflicts",
+        "_acceptMergeConflict",
+        "_acceptMergeResult",
+        "_activateEditorFromOverflow",
+        "_activateOpenEditorsRow",
+        "_activateSplitEditorView",
+        "_activateWelcomeTab",
+        "_addAuxiliaryTransferReturnDocument",
+        "_adjustEmmetNumber",
+        "_adoptAuxiliaryTab",
+        "_applyColumnSelectionDrag",
+        "_applyCrossWindowSelectionReplacement",
+        "_applyIndentation",
+        "_applyPasteAsOption",
+        "_applyProgrammaticEdit",
+        "_applyRustBracketBackspace",
+        "_applyRustBracketInput",
+        "_buildBreadcrumb",
+        "_buildEditor",
+        "_buildSidebar",
+        "_changeCallHierarchyDirection",
+        "_checkExternalChanges",
+        "_closeActiveEditorFromKeyboard",
+        "_closeCallHierarchy",
+        "_closeDocNow",
+        "_closeOpenEditorsGroup",
+        "_closeWelcomeTab",
+        "_convertIndentation",
+        "_copyDocAcrossGroups",
+        "_copyLines",
+        "_cursorRedo"
+      ],
+      "processes": [
+        "applyWorkspaceEdit",
+        "reviewWorkspaceEdit",
+        "initState",
+        "_registerCommands",
+        "build",
+        "dispose"
+      ]
+    },
+    "workbench-dispose": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState.dispose#0",
+      "direct": [],
+      "processes": []
+    },
+    "open-editors-main": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Function:app/test/open_editors_view_test.dart:main",
+      "direct": [],
+      "processes": []
+    },
+    "KeybindingSet": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 157,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Class:app/lib/workbench/keybindings.dart:KeybindingSet",
+      "direct": [
+        "main.dart",
+        "auxiliary_window.dart",
+        "title_bar.dart",
+        "workbench_page.dart",
+        "activity_bar_focus_test.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_pin_integration_test.dart",
+        "activity_bar_position_integration_test.dart",
+        "activity_bar_size_integration_test.dart",
+        "activity_bar_visibility_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "call_hierarchy_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_indentation_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_mode_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "editor_tab_wrap_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart"
+      ],
+      "processes": []
+    },
+    "defaultsFor": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 0,
+        "modules_affected": 3
+      },
+      "target": "Method:app/lib/workbench/keybindings.dart:KeybindingSet.defaultsFor#1",
+      "direct": [
+        "KeybindingSet",
+        "main",
+        "main",
+        "main"
+      ],
+      "processes": []
+    },
+    "workbench-build": {
+      "target": {
+        "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState.build#1",
+        "name": "build",
+        "type": "Method",
+        "filePath": "app/lib/workbench/workbench_page.dart"
+      },
+      "direction": "upstream",
+      "impactedCount": 0,
+      "risk": "UNKNOWN",
+      "riskSharedAxes": "UNKNOWN",
+      "riskScale": {
+        "comparableAcrossKinds": true,
+        "unusedAxes": []
+      },
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "epistemic": "exact",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "byDepthCounts": {},
+      "affected_processes": [],
+      "affected_modules": [],
+      "byDepth": {}
+    }
+  }
+}

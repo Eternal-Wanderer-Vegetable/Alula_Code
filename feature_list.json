@@ -6779,8 +6779,8 @@
         "feat-469",
         "feat-523"
       ],
-      "status": "in-progress",
-      "evidence": "固定 Code OSS 的首次聚焦、重新显示、外部活动编辑器变化与分组导航已对照。双平台原生与准确托管结果待登记。",
+      "status": "done",
+      "evidence": "规范命令和 Ctrl/Cmd+K 后按 E 公开列表并聚焦。上下方向键与 Home/End 在组和行中移动并揭示视口外目标，Enter 激活目标。同一编辑器状态下重开列表恢复上一行。外部切换活动编辑器后自动以新活动行为目标。固定版两组记录 25 个状态，Windows/Linux 发布构建各 26 个状态，专题 297 项通过，Flutter 2,130 项通过、2 项跳过。产品 14761a0 的 CI 46532147534 四项及 Platform Availability 46532141830 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.472-open-editors-keyboard.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }
