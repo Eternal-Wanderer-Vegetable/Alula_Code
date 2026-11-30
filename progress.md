@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-30 更新）
 
+- P05.444 / feat-496 完成。默认单行多标签区的标签行及分隔线共 32 逻辑像素，面包屑 22，标题区共 54。70 像素高的组为正文保留 16 像素，复验活动组、非活动组、面板和标题菜单。固定版 4 个组状态，Windows/Linux 发布构建各 6 个状态通过。专题 359/359，Flutter 2,092 项通过、2 项跳过。产品 00613d4 的 CI 46342227885 四项和 Platform Availability 46342223234 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.444-default-tab-header.md。
 - P05.443 / feat-495 完成。编辑器组达到 70 逻辑像素时，按可用高度收缩正文上下留白，保留代码和行号视口。扩高后验证正常留白、行号与正文对齐和选区保持。固定版 14 个状态，Windows/Linux 发布构建各 4 个状态通过。专题 342/342，Flutter 2,091 项通过、2 项跳过。产品 d2ea210 的 CI 46338545584 四项和 Platform Availability 46338541544 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.443-short-editor-viewport.md。
 - P05.442 / feat-494 完成。第 2 至 8 组支持平台默认主修饰键和数字键。按组序聚焦主窗与所属辅助窗的现存组，末组在主窗时可创建紧邻下一组。覆盖跳号、跨窗和关闭后的组序，以及面板隐藏行为。范围内固定版 56 个状态，Windows/Linux 发布构建各 35 个状态通过。专题 252/252，Flutter 2,090 项通过、2 项跳过。产品 3f4dcaf 的 CI 46334071339 四项和 Platform Availability 46334063571 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.442-numbered-editor-group.md。
 - P05.441 / feat-493 完成。主窗四向命令创建并选择空编辑器组，保留原文档、选区和外部区域焦点。覆盖已有空组、最大化、标准隐藏和顶部面板四种对齐。主窗固定版 28 个状态，Windows/Linux 发布构建各 124 个状态通过。专题 243/243，Flutter 2,086 项通过、2 项跳过。产品 3262aa2 的 CI 46329849642 四项和 Platform Availability 46329844471 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.441-new-editor-group.md。
@@ -2472,7 +2473,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
 - 编号键位、现存组跨窗和主窗顺序建组均已在两端验收。辅助窗内创建下一组仍需 LAY-12 的同窗多组，方向配置归 P07。
-- 70 逻辑像素高的组已保留可操作正文和行号。固定版对应标题、面包屑与正文高度的差值保留在布局视觉核对中。
+- 默认单行多标签标题已对齐固定版高度，70 像素组的正文达到 16 像素。其他标签模式的高度继续按各自固定版状态验收。
 - Linux Xfwm4 隔离复验中，关闭辅助窗后有一处命令面板 Enter 未被接受，同项原生点击已验证回绕。后续独立复验输入事件与焦点。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)

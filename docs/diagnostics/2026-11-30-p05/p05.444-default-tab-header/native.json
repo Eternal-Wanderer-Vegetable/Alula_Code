@@ -1,0 +1,2939 @@
+{
+  "product": "00613d402261683dfa75089eaa431d759cb9da25",
+  "tree": "9ba91eb2bb95b1414f3846430950ebeb92f4ac13",
+  "fixtureSha256": "181424685aab698f828a2593bd8a7cf53fa39cd9bb1a1798259fb63df5f26e43",
+  "reference": {
+    "sha256": "94a8b7c514d600192afbf7f8ccca48dcfd20b9d821641e50d0c1d15eafa12e21",
+    "receipt": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Default Multi-tab Header Height",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.activityBar.location": "default",
+        "workbench.sideBar.location": "left",
+        "workbench.statusBar.visible": true,
+        "workbench.panel.defaultLocation": "bottom",
+        "window.menuBarVisibility": "compact",
+        "workbench.editor.enablePreview": false,
+        "workbench.editor.showTabs": "multiple",
+        "workbench.editor.pinnedTabsOnSeparateRow": false,
+        "zenMode.fullScreen": false,
+        "zenMode.hideStatusBar": true,
+        "zenMode.silentNotifications": true,
+        "zenMode.centerLayout": false
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "states": {
+        "normalThreeTabs": [
+          {
+            "group": {
+              "x": 352.8000183105469,
+              "y": 35.79999923706055,
+              "width": 790.4000244140625,
+              "height": 838.4000244140625
+            },
+            "title": {
+              "x": 352.8000183105469,
+              "y": 35.79999923706055,
+              "width": 790.4000244140625,
+              "height": 54
+            },
+            "wrapper": {
+              "x": 352.8000183105469,
+              "y": 35.79999923706055,
+              "width": 790.4000244140625,
+              "height": 32
+            },
+            "crumbs": {
+              "x": 352.8000183105469,
+              "y": 67.80000305175781,
+              "width": 790.4000244140625,
+              "height": 22
+            },
+            "editor": {
+              "x": 352.8000183105469,
+              "y": 89.80000305175781,
+              "width": 790,
+              "height": 784
+            },
+            "actions": {
+              "x": 1087.2000732421875,
+              "y": 35.79999923706055,
+              "width": 56,
+              "height": 31
+            },
+            "toolbar": [
+              {
+                "rect": {
+                  "x": 1091.2000732421875,
+                  "y": 40.29999923706055,
+                  "width": 22,
+                  "height": 22
+                },
+                "label": "Split Editor Right (Ctrl+\\)\n[Alt] Split Editor Down"
+              },
+              {
+                "rect": {
+                  "x": 1117.2000732421875,
+                  "y": 40.29999923706055,
+                  "width": 22,
+                  "height": 22
+                },
+                "label": "More Actions..."
+              }
+            ],
+            "tabs": [
+              {
+                "rect": {
+                  "x": 352.8000183105469,
+                  "y": 35.79999923706055,
+                  "width": 97.76250457763672,
+                  "height": 31
+                },
+                "label": "first.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+                "borderSize": "0px"
+              },
+              {
+                "rect": {
+                  "x": 450.5625,
+                  "y": 35.79999923706055,
+                  "width": 117.05000305175781,
+                  "height": 31
+                },
+                "label": "second.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+                "borderSize": "0px"
+              },
+              {
+                "rect": {
+                  "x": 567.6124877929688,
+                  "y": 35.79999923706055,
+                  "width": 103.1875,
+                  "height": 31
+                },
+                "label": "third.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top last-tab connected-tab-last connected-tab-top-row",
+                "borderSize": "0px"
+              }
+            ],
+            "active": true,
+            "modern": true,
+            "connected": false
+          }
+        ],
+        "normalPanelOpen": [
+          {
+            "group": {
+              "x": 352.8000183105469,
+              "y": 35.79999923706055,
+              "width": 790.4000244140625,
+              "height": 540.0625
+            },
+            "title": {
+              "x": 352.8000183105469,
+              "y": 35.79999923706055,
+              "width": 790.4000244140625,
+              "height": 54
+            },
+            "wrapper": {
+              "x": 352.8000183105469,
+              "y": 35.79999923706055,
+              "width": 790.4000244140625,
+              "height": 32
+            },
+            "crumbs": {
+              "x": 352.8000183105469,
+              "y": 67.80000305175781,
+              "width": 790.4000244140625,
+              "height": 22
+            },
+            "editor": {
+              "x": 352.8000183105469,
+              "y": 89.80000305175781,
+              "width": 790,
+              "height": 486
+            },
+            "actions": {
+              "x": 1087.2000732421875,
+              "y": 35.79999923706055,
+              "width": 56,
+              "height": 31
+            },
+            "toolbar": [
+              {
+                "rect": {
+                  "x": 1091.2000732421875,
+                  "y": 40.29999923706055,
+                  "width": 22,
+                  "height": 22
+                },
+                "label": "Split Editor Right (Ctrl+\\)\n[Alt] Split Editor Down"
+              },
+              {
+                "rect": {
+                  "x": 1117.2000732421875,
+                  "y": 40.29999923706055,
+                  "width": 22,
+                  "height": 22
+                },
+                "label": "More Actions..."
+              }
+            ],
+            "tabs": [
+              {
+                "rect": {
+                  "x": 352.8000183105469,
+                  "y": 35.79999923706055,
+                  "width": 97.76250457763672,
+                  "height": 31
+                },
+                "label": "first.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+                "borderSize": "0px"
+              },
+              {
+                "rect": {
+                  "x": 450.5625,
+                  "y": 35.79999923706055,
+                  "width": 117.05000305175781,
+                  "height": 31
+                },
+                "label": "second.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+                "borderSize": "0px"
+              },
+              {
+                "rect": {
+                  "x": 567.6124877929688,
+                  "y": 35.79999923706055,
+                  "width": 103.1875,
+                  "height": 31
+                },
+                "label": "third.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top last-tab connected-tab-last connected-tab-top-row",
+                "borderSize": "0px"
+              }
+            ],
+            "active": true,
+            "modern": true,
+            "connected": false
+          }
+        ],
+        "splitActiveInactive": [
+          {
+            "group": {
+              "x": 352.8000183105469,
+              "y": 35.79999923706055,
+              "width": 395,
+              "height": 540.0625
+            },
+            "title": {
+              "x": 352.8000183105469,
+              "y": 35.79999923706055,
+              "width": 395,
+              "height": 54
+            },
+            "wrapper": {
+              "x": 352.8000183105469,
+              "y": 35.79999923706055,
+              "width": 395,
+              "height": 32
+            },
+            "crumbs": {
+              "x": 352.8000183105469,
+              "y": 67.80000305175781,
+              "width": 395,
+              "height": 22
+            },
+            "editor": {
+              "x": 352.8000183105469,
+              "y": 89.80000305175781,
+              "width": 395,
+              "height": 486
+            },
+            "actions": {
+              "x": 717.7999877929688,
+              "y": 35.79999923706055,
+              "width": 30,
+              "height": 31
+            },
+            "toolbar": [
+              {
+                "rect": {
+                  "x": 721.7999877929688,
+                  "y": 40.29999923706055,
+                  "width": 22,
+                  "height": 22
+                },
+                "label": "More Actions..."
+              }
+            ],
+            "tabs": [
+              {
+                "rect": {
+                  "x": 352.8000183105469,
+                  "y": 35.79999923706055,
+                  "width": 97.76250457763672,
+                  "height": 31
+                },
+                "label": "first.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+                "borderSize": "0px"
+              },
+              {
+                "rect": {
+                  "x": 450.5625,
+                  "y": 35.79999923706055,
+                  "width": 117.05000305175781,
+                  "height": 31
+                },
+                "label": "second.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+                "borderSize": "0px"
+              },
+              {
+                "rect": {
+                  "x": 567.6124877929688,
+                  "y": 35.79999923706055,
+                  "width": 103.1875,
+                  "height": 31
+                },
+                "label": "third.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top last-tab connected-tab-last connected-tab-top-row",
+                "borderSize": "0px"
+              }
+            ],
+            "active": false,
+            "modern": true,
+            "connected": false
+          },
+          {
+            "group": {
+              "x": 747.7999877929688,
+              "y": 35.79999923706055,
+              "width": 395.3999938964844,
+              "height": 540.0625
+            },
+            "title": {
+              "x": 747.7999877929688,
+              "y": 35.79999923706055,
+              "width": 395.3999938964844,
+              "height": 54
+            },
+            "wrapper": {
+              "x": 747.7999877929688,
+              "y": 35.79999923706055,
+              "width": 395.3999938964844,
+              "height": 32
+            },
+            "crumbs": {
+              "x": 747.7999877929688,
+              "y": 67.80000305175781,
+              "width": 395.3999938964844,
+              "height": 22
+            },
+            "editor": {
+              "x": 747.7999877929688,
+              "y": 89.80000305175781,
+              "width": 395,
+              "height": 486
+            },
+            "actions": {
+              "x": 1087.2000732421875,
+              "y": 35.79999923706055,
+              "width": 56,
+              "height": 31
+            },
+            "toolbar": [
+              {
+                "rect": {
+                  "x": 1091.2000732421875,
+                  "y": 40.29999923706055,
+                  "width": 22,
+                  "height": 22
+                },
+                "label": "Split Editor Right (Ctrl+\\)\n[Alt] Split Editor Down"
+              },
+              {
+                "rect": {
+                  "x": 1117.2000732421875,
+                  "y": 40.29999923706055,
+                  "width": 22,
+                  "height": 22
+                },
+                "label": "More Actions..."
+              }
+            ],
+            "tabs": [
+              {
+                "rect": {
+                  "x": 747.7999877929688,
+                  "y": 35.79999923706055,
+                  "width": 117.05000305175781,
+                  "height": 31
+                },
+                "label": "second.txt",
+                "classname": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top last-tab connected-tab-last connected-tab-top-row connected-tab-left-edge",
+                "borderSize": "0px"
+              }
+            ],
+            "active": true,
+            "modern": true,
+            "connected": false
+          }
+        ]
+      },
+      "sampleBytesStable": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    }
+  },
+  "baseline": {
+    "windows": {
+      "sourceTree": "8f09b0fabcdeff40001eb505a5617cbdc65a3377",
+      "rawSha256": "fa32d19e40596416c92f6ac0cb33022c6b1432ab9979e34e01cf65d11071163b",
+      "title": 59.0,
+      "viewport": 11.0
+    },
+    "linux": {
+      "sourceTree": "8f09b0fabcdeff40001eb505a5617cbdc65a3377",
+      "rawSha256": "fa8fac6c5ba798d86d1a05fffb516147907b294151472359b374e704eff23791",
+      "title": 59.0,
+      "viewport": 11.0
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "9ba91eb2bb95b1414f3846430950ebeb92f4ac13",
+      "build": {
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "fixtureSha256": "181424685aab698f828a2593bd8a7cf53fa39cd9bb1a1798259fb63df5f26e43",
+        "aotSha256": "735f688664fbd1355e05f630a5f5d47cf4570f5a1843351d8823a4305a63f45b",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "tree": "9ba91eb2bb95b1414f3846430950ebeb92f4ac13",
+        "abi": 51,
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b"
+      },
+      "desktop": "inactive owned WinSta0",
+      "transport": "owned main and Flutter child HWND F1, Return and End",
+      "originalWindows": 1,
+      "windowRoutes": {},
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "sourceSha256": {
+        "document.txt": "3236bee32700c8817f06653989642e5bc76af37d04a28d63e320914d3cd5643f",
+        "peer.txt": "5abdf19e2127a1a8523e9a8a6f08ca4802ff11e3d47a4faf86a0f29936c715ee"
+      },
+      "inputDesktopStayedOutsideFixture": true,
+      "cases": {
+        "ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              804.8
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              391.488,
+              804.8
+            ],
+            "wb-region-editor": [
+              395.488,
+              35.0,
+              1483.2,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              395.488,
+              35.0,
+              1483.2,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              395.488,
+              35.0,
+              1483.2,
+              66.0
+            ],
+            "tab-2": [
+              395.488,
+              39.5,
+              543.630578125,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              429.488,
+              43.0,
+              502.630578125,
+              60.0
+            ],
+            "tab-1": [
+              543.630578125,
+              39.5,
+              657.630578125,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              577.630578125,
+              43.0,
+              614.380578125,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1445.2,
+              35.0,
+              1477.2,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              395.488,
+              67.0,
+              1483.2,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              395.488,
+              89.0,
+              1483.2,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              395.488,
+              109.0,
+              1483.2,
+              804.8
+            ],
+            "editor-drop-area-editor-2": [
+              395.488,
+              109.0,
+              1483.2,
+              804.8
+            ],
+            "editor-tab-strip-editor-2": [
+              395.488,
+              109.0,
+              1483.2,
+              140.0
+            ],
+            "tab-3": [
+              395.488,
+              113.5,
+              513.50753125,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              429.488,
+              117.0,
+              471.50753125,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1445.2,
+              109.0,
+              1477.2,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              395.488,
+              141.0,
+              1483.2,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              395.488,
+              163.0,
+              1483.2,
+              804.8
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                403.488,
+                89.0,
+                1387.2,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                403.488,
+                171.0,
+                1387.2,
+                796.8
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.30000000000001,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 625.8,
+              "codeCenter": 193.70000000000002,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "originalFocus": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              724.8
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              379.392,
+              724.8
+            ],
+            "wb-region-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              66.0
+            ],
+            "tab-2": [
+              383.392,
+              39.5,
+              531.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              417.392,
+              43.0,
+              490.534578125,
+              60.0
+            ],
+            "tab-1": [
+              531.534578125,
+              39.5,
+              645.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              565.534578125,
+              43.0,
+              602.284578125,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1394.8,
+              35.0,
+              1426.8,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              383.392,
+              67.0,
+              1432.8,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              383.392,
+              89.0,
+              1432.8,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              724.8
+            ],
+            "editor-drop-area-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              724.8
+            ],
+            "editor-tab-strip-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              140.0
+            ],
+            "tab-3": [
+              383.392,
+              113.5,
+              501.41153125,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              417.392,
+              117.0,
+              459.41153125,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1394.8,
+              109.0,
+              1426.8,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              383.392,
+              141.0,
+              1432.8,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              383.392,
+              163.0,
+              1432.8,
+              724.8
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                89.0,
+                1336.8,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                391.392,
+                171.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.30000000000001,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 545.8,
+              "codeCenter": 193.70000000000002,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "moreMenuOpen": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              724.8
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              379.392,
+              724.8
+            ],
+            "wb-region-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              66.0
+            ],
+            "tab-2": [
+              383.392,
+              39.5,
+              531.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              417.392,
+              43.0,
+              490.534578125,
+              60.0
+            ],
+            "tab-1": [
+              531.534578125,
+              39.5,
+              645.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              565.534578125,
+              43.0,
+              602.284578125,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1394.8,
+              35.0,
+              1426.8,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              383.392,
+              67.0,
+              1432.8,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              383.392,
+              89.0,
+              1432.8,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              724.8
+            ],
+            "editor-drop-area-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              724.8
+            ],
+            "editor-tab-strip-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              140.0
+            ],
+            "tab-3": [
+              383.392,
+              113.5,
+              501.41153125,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              417.392,
+              117.0,
+              459.41153125,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1394.8,
+              109.0,
+              1426.8,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              383.392,
+              141.0,
+              1432.8,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              383.392,
+              163.0,
+              1432.8,
+              724.8
+            ],
+            "editor-group-more-show-opened": [
+              1258.8,
+              43.0,
+              1426.8,
+              91.0
+            ],
+            "editor-group-more-close-all": [
+              1258.8,
+              107.0,
+              1426.8,
+              155.0
+            ],
+            "editor-group-more-close-saved": [
+              1258.8,
+              155.0,
+              1426.8,
+              203.0
+            ],
+            "editor-group-more-maximize-group": [
+              1258.8,
+              219.0,
+              1426.8,
+              267.0
+            ],
+            "editor-group-more-lock-group": [
+              1258.8,
+              267.0,
+              1426.8,
+              315.0
+            ],
+            "editor-group-more-start-lsp": [
+              1258.8,
+              331.0,
+              1426.8,
+              379.0
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                89.0,
+                1336.8,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                391.392,
+                171.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.30000000000001,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 545.8,
+              "codeCenter": 193.70000000000002,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "moreMenuClosed": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              724.8
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              379.392,
+              724.8
+            ],
+            "wb-region-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              66.0
+            ],
+            "tab-2": [
+              383.392,
+              39.5,
+              531.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              417.392,
+              43.0,
+              490.534578125,
+              60.0
+            ],
+            "tab-1": [
+              531.534578125,
+              39.5,
+              645.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              565.534578125,
+              43.0,
+              602.284578125,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1394.8,
+              35.0,
+              1426.8,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              383.392,
+              67.0,
+              1432.8,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              383.392,
+              89.0,
+              1432.8,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              724.8
+            ],
+            "editor-drop-area-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              724.8
+            ],
+            "editor-tab-strip-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              140.0
+            ],
+            "tab-3": [
+              383.392,
+              113.5,
+              501.41153125,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              417.392,
+              117.0,
+              459.41153125,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1394.8,
+              109.0,
+              1426.8,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              383.392,
+              141.0,
+              1432.8,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              383.392,
+              163.0,
+              1432.8,
+              724.8
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                89.0,
+                1336.8,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                391.392,
+                171.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.30000000000001,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 545.8,
+              "codeCenter": 193.70000000000002,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "otherGroupActive": {
+          "focusedPart": "editor-2",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              724.8
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              379.392,
+              724.8
+            ],
+            "wb-region-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              66.0
+            ],
+            "tab-2": [
+              383.392,
+              39.5,
+              531.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              417.392,
+              43.0,
+              490.534578125,
+              60.0
+            ],
+            "tab-1": [
+              531.534578125,
+              39.5,
+              645.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              565.534578125,
+              43.0,
+              602.284578125,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1394.8,
+              35.0,
+              1426.8,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              383.392,
+              67.0,
+              1432.8,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              383.392,
+              89.0,
+              1432.8,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              724.8
+            ],
+            "editor-drop-area-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              724.8
+            ],
+            "editor-tab-strip-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              140.0
+            ],
+            "tab-3": [
+              383.392,
+              113.5,
+              501.41153125,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              417.392,
+              117.0,
+              459.41153125,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1394.8,
+              109.0,
+              1426.8,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              383.392,
+              141.0,
+              1432.8,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              383.392,
+              163.0,
+              1432.8,
+              724.8
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                89.0,
+                1336.8,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                391.392,
+                171.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.30000000000001,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 545.8,
+              "codeCenter": 193.70000000000002,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "panelOpen": {
+          "focusedPart": "panel",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              724.8
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              379.392,
+              724.8
+            ],
+            "wb-region-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              383.392,
+              35.0,
+              1432.8,
+              66.0
+            ],
+            "tab-2": [
+              383.392,
+              39.5,
+              531.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              417.392,
+              43.0,
+              490.534578125,
+              60.0
+            ],
+            "tab-1": [
+              531.534578125,
+              39.5,
+              645.534578125,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              565.534578125,
+              43.0,
+              602.284578125,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1394.8,
+              35.0,
+              1426.8,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              383.392,
+              67.0,
+              1432.8,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              383.392,
+              89.0,
+              1432.8,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              515.06
+            ],
+            "editor-drop-area-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              515.06
+            ],
+            "editor-tab-strip-editor-2": [
+              383.392,
+              109.0,
+              1432.8,
+              140.0
+            ],
+            "tab-3": [
+              383.392,
+              113.5,
+              501.41153125,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              417.392,
+              117.0,
+              459.41153125,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1394.8,
+              109.0,
+              1426.8,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              383.392,
+              141.0,
+              1432.8,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              383.392,
+              163.0,
+              1432.8,
+              515.06
+            ],
+            "wb-region-panel": [
+              383.392,
+              519.06,
+              1432.8,
+              724.8
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                89.0,
+                1336.8,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                391.392,
+                171.0,
+                1336.8,
+                507.05999999999995
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.30000000000001,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 336.05999999999995,
+              "codeCenter": 193.70000000000002,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "E:\\temp\\alula-p05-444-default-tab-header\\windows-default-tab-header-1796005785636134500",
+          "caseCount": 6,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 6,
+      "rawSha256": "af7bdb0cc89bbbbcf62ac2e84effc941cbe31f202c271be177060b41ae365223"
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "9ba91eb2bb95b1414f3846430950ebeb92f4ac13",
+      "display": "isolated Xvfb and Xfwm4",
+      "transport": "owned native X11 main window F1, Return and End",
+      "fixtureSha256": "181424685aab698f828a2593bd8a7cf53fa39cd9bb1a1798259fb63df5f26e43",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "441bf6083d26fa47276edd92db60dfba89c7afc26313a4fadcadf61a732ddc56",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "windowRoutes": {},
+      "closeTransport": "owned _NET_CLOSE_WINDOW X11 client message",
+      "exitCode": 0,
+      "sourceSha256": {
+        "peer.txt": "5abdf19e2127a1a8523e9a8a6f08ca4802ff11e3d47a4faf86a0f29936c715ee",
+        "document.txt": "3236bee32700c8817f06653989642e5bc76af37d04a28d63e320914d3cd5643f"
+      },
+      "diskBytesStable": true,
+      "cases": {
+        "ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              812.0
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              394.56,
+              812.0
+            ],
+            "wb-region-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              66.0
+            ],
+            "tab-2": [
+              398.56,
+              39.5,
+              550.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              432.56,
+              43.0,
+              509.3725305175781,
+              60.0
+            ],
+            "tab-1": [
+              550.3725305175781,
+              39.5,
+              664.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              584.3725305175781,
+              43.0,
+              621.1225305175781,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1458.0,
+              35.0,
+              1490.0,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              398.56,
+              67.0,
+              1496.0,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              398.56,
+              89.0,
+              1496.0,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-drop-area-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-tab-strip-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              140.0
+            ],
+            "tab-3": [
+              398.56,
+              113.5,
+              519.4723229980468,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              432.56,
+              117.0,
+              477.4723229980469,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1458.0,
+              109.0,
+              1490.0,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              398.56,
+              141.0,
+              1496.0,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              398.56,
+              163.0,
+              1496.0,
+              812.0
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                89.0,
+                1400.0,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                406.56,
+                171.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.5,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 633.0,
+              "codeCenter": 193.5,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "originalFocus": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              812.0
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              394.56,
+              812.0
+            ],
+            "wb-region-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              66.0
+            ],
+            "tab-2": [
+              398.56,
+              39.5,
+              550.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              432.56,
+              43.0,
+              509.3725305175781,
+              60.0
+            ],
+            "tab-1": [
+              550.3725305175781,
+              39.5,
+              664.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              584.3725305175781,
+              43.0,
+              621.1225305175781,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1458.0,
+              35.0,
+              1490.0,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              398.56,
+              67.0,
+              1496.0,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              398.56,
+              89.0,
+              1496.0,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-drop-area-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-tab-strip-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              140.0
+            ],
+            "tab-3": [
+              398.56,
+              113.5,
+              519.4723229980468,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              432.56,
+              117.0,
+              477.4723229980469,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1458.0,
+              109.0,
+              1490.0,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              398.56,
+              141.0,
+              1496.0,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              398.56,
+              163.0,
+              1496.0,
+              812.0
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                89.0,
+                1400.0,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                406.56,
+                171.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.5,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 633.0,
+              "codeCenter": 193.5,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "moreMenuOpen": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              812.0
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              394.56,
+              812.0
+            ],
+            "wb-region-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              66.0
+            ],
+            "tab-2": [
+              398.56,
+              39.5,
+              550.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              432.56,
+              43.0,
+              509.3725305175781,
+              60.0
+            ],
+            "tab-1": [
+              550.3725305175781,
+              39.5,
+              664.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              584.3725305175781,
+              43.0,
+              621.1225305175781,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1458.0,
+              35.0,
+              1490.0,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              398.56,
+              67.0,
+              1496.0,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              398.56,
+              89.0,
+              1496.0,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-drop-area-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-tab-strip-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              140.0
+            ],
+            "tab-3": [
+              398.56,
+              113.5,
+              519.4723229980468,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              432.56,
+              117.0,
+              477.4723229980469,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1458.0,
+              109.0,
+              1490.0,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              398.56,
+              141.0,
+              1496.0,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              398.56,
+              163.0,
+              1496.0,
+              812.0
+            ],
+            "editor-group-more-show-opened": [
+              1322.0,
+              43.0,
+              1490.0,
+              91.0
+            ],
+            "editor-group-more-close-all": [
+              1322.0,
+              107.0,
+              1490.0,
+              155.0
+            ],
+            "editor-group-more-close-saved": [
+              1322.0,
+              155.0,
+              1490.0,
+              203.0
+            ],
+            "editor-group-more-maximize-group": [
+              1322.0,
+              219.0,
+              1490.0,
+              267.0
+            ],
+            "editor-group-more-lock-group": [
+              1322.0,
+              267.0,
+              1490.0,
+              315.0
+            ],
+            "editor-group-more-start-lsp": [
+              1322.0,
+              331.0,
+              1490.0,
+              379.0
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                89.0,
+                1400.0,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                406.56,
+                171.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.5,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 633.0,
+              "codeCenter": 193.5,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "moreMenuClosed": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              812.0
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              394.56,
+              812.0
+            ],
+            "wb-region-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              66.0
+            ],
+            "tab-2": [
+              398.56,
+              39.5,
+              550.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              432.56,
+              43.0,
+              509.3725305175781,
+              60.0
+            ],
+            "tab-1": [
+              550.3725305175781,
+              39.5,
+              664.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              584.3725305175781,
+              43.0,
+              621.1225305175781,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1458.0,
+              35.0,
+              1490.0,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              398.56,
+              67.0,
+              1496.0,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              398.56,
+              89.0,
+              1496.0,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-drop-area-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-tab-strip-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              140.0
+            ],
+            "tab-3": [
+              398.56,
+              113.5,
+              519.4723229980468,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              432.56,
+              117.0,
+              477.4723229980469,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1458.0,
+              109.0,
+              1490.0,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              398.56,
+              141.0,
+              1496.0,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              398.56,
+              163.0,
+              1496.0,
+              812.0
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                89.0,
+                1400.0,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                406.56,
+                171.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.5,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 633.0,
+              "codeCenter": 193.5,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "otherGroupActive": {
+          "focusedPart": "editor-2",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              812.0
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              394.56,
+              812.0
+            ],
+            "wb-region-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              66.0
+            ],
+            "tab-2": [
+              398.56,
+              39.5,
+              550.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              432.56,
+              43.0,
+              509.3725305175781,
+              60.0
+            ],
+            "tab-1": [
+              550.3725305175781,
+              39.5,
+              664.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              584.3725305175781,
+              43.0,
+              621.1225305175781,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1458.0,
+              35.0,
+              1490.0,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              398.56,
+              67.0,
+              1496.0,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              398.56,
+              89.0,
+              1496.0,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-drop-area-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              812.0
+            ],
+            "editor-tab-strip-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              140.0
+            ],
+            "tab-3": [
+              398.56,
+              113.5,
+              519.4723229980468,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              432.56,
+              117.0,
+              477.4723229980469,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1458.0,
+              109.0,
+              1490.0,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              398.56,
+              141.0,
+              1496.0,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              398.56,
+              163.0,
+              1496.0,
+              812.0
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                89.0,
+                1400.0,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                406.56,
+                171.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.5,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 633.0,
+              "codeCenter": 193.5,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        },
+        "panelOpen": {
+          "focusedPart": "panel",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "boxes": {
+            "wb-region-activity": [
+              0.0,
+              35.0,
+              48.0,
+              812.0
+            ],
+            "wb-region-sidebar": [
+              48.0,
+              35.0,
+              394.56,
+              812.0
+            ],
+            "wb-region-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-drop-area-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              105.0
+            ],
+            "editor-tab-strip-editor": [
+              398.56,
+              35.0,
+              1496.0,
+              66.0
+            ],
+            "tab-2": [
+              398.56,
+              39.5,
+              550.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-2": [
+              432.56,
+              43.0,
+              509.3725305175781,
+              60.0
+            ],
+            "tab-1": [
+              550.3725305175781,
+              39.5,
+              664.3725305175781,
+              61.5
+            ],
+            "editor-tab-label-editor-1": [
+              584.3725305175781,
+              43.0,
+              621.1225305175781,
+              60.0
+            ],
+            "editor-group-more-actions-editor": [
+              1458.0,
+              35.0,
+              1490.0,
+              66.0
+            ],
+            "breadcrumb-editor": [
+              398.56,
+              67.0,
+              1496.0,
+              89.0
+            ],
+            "editor-body-drop-editor": [
+              398.56,
+              89.0,
+              1496.0,
+              105.0
+            ],
+            "wb-region-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              576.0999999999999
+            ],
+            "editor-drop-area-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              576.0999999999999
+            ],
+            "editor-tab-strip-editor-2": [
+              398.56,
+              109.0,
+              1496.0,
+              140.0
+            ],
+            "tab-3": [
+              398.56,
+              113.5,
+              519.4723229980468,
+              135.5
+            ],
+            "editor-tab-label-editor-2-3": [
+              432.56,
+              117.0,
+              477.4723229980469,
+              134.0
+            ],
+            "editor-group-more-actions-editor-2": [
+              1458.0,
+              109.0,
+              1490.0,
+              140.0
+            ],
+            "breadcrumb-editor-2": [
+              398.56,
+              141.0,
+              1496.0,
+              163.0
+            ],
+            "editor-body-drop-editor-2": [
+              398.56,
+              163.0,
+              1496.0,
+              576.0999999999999
+            ],
+            "wb-region-panel": [
+              398.56,
+              580.0999999999999,
+              1496.0,
+              811.9999999999999
+            ]
+          },
+          "editors": [
+            {
+              "label": "document.txt 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                89.0,
+                1400.0,
+                105.0
+              ],
+              "rust": "Main group anchor 😀\nSecond line 中文\n",
+              "mirror": "Main group anchor 😀\nSecond line 中文\n",
+              "totalUtf16": 36,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "peer.txt 编辑器 2",
+              "documentId": 3,
+              "box": [
+                406.56,
+                171.0,
+                1400.0,
+                568.0999999999999
+              ],
+              "rust": "Second editor group\n",
+              "mirror": "Second editor group\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "viewportRows": [
+            {
+              "renderTop": 89.0,
+              "height": 16.0,
+              "gutterHeight": 16.0,
+              "codeCenter": 99.5,
+              "numberCenter": 99.5,
+              "rowHeight": 21.0,
+              "documentId": 2,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            },
+            {
+              "renderTop": 183.0,
+              "height": 42.0,
+              "gutterHeight": 397.0999999999999,
+              "codeCenter": 193.5,
+              "numberCenter": 193.5,
+              "rowHeight": 21.0,
+              "documentId": 3,
+              "firstNumber": 1,
+              "gutterTextMatches": true
+            }
+          ]
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "/tmp/alula-p05-177-xvfb-6i5usozf",
+          "caseCount": 6,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 6,
+      "rawSha256": "5229b40c230381a2a57863e4c27b2101168be3e8215bc7a3bef61dba82f13658"
+    }
+  },
+  "overlay": {
+    "sourceTree": "9ba91eb2bb95b1414f3846430950ebeb92f4ac13",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  }
+}
