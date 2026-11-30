@@ -1,0 +1,1131 @@
+{
+  "product": "3262aa25d597f0384b3ab920c247d67fa0444746",
+  "tree": "507d4851d94fb62188442bb8400fb606c63f63ab",
+  "ci": {
+    "id": 46329849642,
+    "sha": "3262aa25d597f0384b3ab920c247d67fa0444746",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46329849642",
+    "jobs": [
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141556902924,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141556903048,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141556903082,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141556903093,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46329844471,
+    "sha": "3262aa25d597f0384b3ab920c247d67fa0444746",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46329844471",
+    "jobs": [
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 141556886442,
+        "status": "in_progress",
+        "conclusion": ""
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 141556886686,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 141556886704,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46327098531,
+    "sha": "2f5c3f8ce470ee7d159426131827a69fabb6e0a7",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46327098531",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141548311870,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141548312049,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141548312107,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141548312151,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 24,
+    "affected_count": 0,
+    "changed_files": 5,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "page": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 69,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": []
+    },
+    "registration": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "palette": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_quickAccessEntries",
+        "_registerCommands"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "focus-part": {
+      "risk": "MEDIUM",
+      "summary": {
+        "direct": 5,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_focusAdjacentWorkbenchPart",
+        "_registerCommands",
+        "_resizeFocusedWorkbenchView",
+        "_showCommandPalette",
+        "_togglePrimarySidebarVisibility"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "group-target": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_focusAdjacentEditorGroup",
+        "_focusMainEditorGroup"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "main-target": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_cycleEditorGroup",
+        "_focusEditorGroupEnd"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "editor-group": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 74,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "allocate-empty": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_adoptAuxiliaryTab",
+        "_handleBodyAreaDrop"
+      ],
+      "processes": [
+        "build",
+        "initState"
+      ]
+    },
+    "ensure-groups": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_moveFocusedEditorToGroup",
+        "_splitEditorGroupForDrop",
+        "_splitFocusedGroup",
+        "initState"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "layout-controller": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 63,
+        "processes_affected": 1,
+        "modules_affected": 2
+      },
+      "direct": [
+        "_WorkbenchPageState",
+        "activity_bar_badges.dart",
+        "activity_bar_global_actions.dart",
+        "activity_bar_order.dart",
+        "activity_bar_pins.dart",
+        "activity_bar_position.dart",
+        "activity_bar_size.dart",
+        "layout_grid.dart",
+        "panel_alignment.dart",
+        "panel_maximize.dart",
+        "panel_position.dart",
+        "sidebar_position.dart",
+        "sidebar_view_locations.dart",
+        "title_bar.dart",
+        "workbench_page.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_position_test.dart",
+        "layout_grid_test.dart",
+        "layout_model_test.dart",
+        "layout_store_test.dart",
+        "layout_tree_ops_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "panel_alignment_test.dart",
+        "panel_maximize_test.dart",
+        "panel_position_test.dart",
+        "secondary_sidebar_focus_test.dart",
+        "secondary_sidebar_layout_test.dart",
+        "sidebar_position_test.dart",
+        "sidebar_view_locations_test.dart",
+        "sidebar_view_move_integration_test.dart",
+        "workbench_close_layout_regions_test.dart",
+        "workbench_current_view_size_test.dart"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "split": {
+      "risk": "MEDIUM",
+      "summary": {
+        "direct": 12,
+        "processes_affected": 2,
+        "modules_affected": 2
+      },
+      "direct": [
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "_duplicateEditorGroup",
+        "_editorGroupForImplicitOpen",
+        "_moveFocusedEditorToGroup",
+        "_quickAccessSideGroup",
+        "_splitEditorGroupForDrop",
+        "_splitFocusedGroup"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "group-max": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 2,
+        "modules_affected": 2
+      },
+      "direct": [
+        "main",
+        "_focusMainEditorGroup",
+        "_toggleMaximizeEditorGroup"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "panel-max": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_registerCommands"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "watermark": {
+      "target": {
+        "id": "Class:app/lib/workbench/welcome_page.dart:EmptyEditorGroupWatermark",
+        "name": "EmptyEditorGroupWatermark",
+        "type": "Class",
+        "filePath": "app/lib/workbench/welcome_page.dart"
+      },
+      "direction": "upstream",
+      "impactedCount": 164,
+      "risk": "HIGH",
+      "riskSharedAxes": "HIGH",
+      "riskScale": {
+        "comparableAcrossKinds": true,
+        "unusedAxes": []
+      },
+      "epistemic": "exact",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "byDepthCounts": {
+        "1": 2,
+        "2": 71,
+        "3": 91
+      },
+      "affected_processes": [
+        {
+          "name": "build",
+          "type": "Function",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "affected_process_count": 2,
+          "total_hits": 2,
+          "earliest_broken_step": 1
+        }
+      ],
+      "affected_modules": [
+        {
+          "name": "Workbench",
+          "hits": 4,
+          "impact": "direct"
+        }
+      ],
+      "pagination": {
+        "limit": 32,
+        "offset": 0,
+        "truncated": true
+      },
+      "byDepth": {
+        "1": [
+          {
+            "depth": 1,
+            "id": "File:app/lib/workbench/workbench_page.dart",
+            "name": "workbench_page.dart",
+            "filePath": "app/lib/workbench/workbench_page.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 1,
+            "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildEditor#2",
+            "name": "_buildEditor",
+            "filePath": "app/lib/workbench/workbench_page.dart",
+            "relationType": "CALLS",
+            "confidence": 0.85,
+            "processes": []
+          }
+        ],
+        "2": [
+          {
+            "depth": 2,
+            "id": "File:app/lib/main.dart",
+            "name": "main.dart",
+            "filePath": "app/lib/main.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/activity_bar_focus_test.dart",
+            "name": "activity_bar_focus_test.dart",
+            "filePath": "app/test/activity_bar_focus_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/auxiliary_tab_split_drop_test.dart",
+            "name": "auxiliary_tab_split_drop_test.dart",
+            "filePath": "app/test/auxiliary_tab_split_drop_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/auxiliary_window_test.dart",
+            "name": "auxiliary_window_test.dart",
+            "filePath": "app/test/auxiliary_window_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/breadcrumb_keyboard_test.dart",
+            "name": "breadcrumb_keyboard_test.dart",
+            "filePath": "app/test/breadcrumb_keyboard_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/breadcrumb_overflow_test.dart",
+            "name": "breadcrumb_overflow_test.dart",
+            "filePath": "app/test/breadcrumb_overflow_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/breadcrumb_picker_test.dart",
+            "name": "breadcrumb_picker_test.dart",
+            "filePath": "app/test/breadcrumb_picker_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/breadcrumb_reveal_test.dart",
+            "name": "breadcrumb_reveal_test.dart",
+            "filePath": "app/test/breadcrumb_reveal_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/editor_group_area_drop_test.dart",
+            "name": "editor_group_area_drop_test.dart",
+            "filePath": "app/test/editor_group_area_drop_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/editor_group_close_lifetime_test.dart",
+            "name": "editor_group_close_lifetime_test.dart",
+            "filePath": "app/test/editor_group_close_lifetime_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/editor_group_mru_close_test.dart",
+            "name": "editor_group_mru_close_test.dart",
+            "filePath": "app/test/editor_group_mru_close_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/editor_split_drop_test.dart",
+            "name": "editor_split_drop_test.dart",
+            "filePath": "app/test/editor_split_drop_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/editor_tab_cross_group_copy_test.dart",
+            "name": "editor_tab_cross_group_copy_test.dart",
+            "filePath": "app/test/editor_tab_cross_group_copy_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/editor_tab_cross_group_move_test.dart",
+            "name": "editor_tab_cross_group_move_test.dart",
+            "filePath": "app/test/editor_tab_cross_group_move_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/editor_tab_overflow_test.dart",
+            "name": "editor_tab_overflow_test.dart",
+            "filePath": "app/test/editor_tab_overflow_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/editor_tab_preview_test.dart",
+            "name": "editor_tab_preview_test.dart",
+            "filePath": "app/test/editor_tab_preview_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/editor_tab_tear_out_test.dart",
+            "name": "editor_tab_tear_out_test.dart",
+            "filePath": "app/test/editor_tab_tear_out_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/explorer_type_ahead_test.dart",
+            "name": "explorer_type_ahead_test.dart",
+            "filePath": "app/test/explorer_type_ahead_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/file_link_command_test.dart",
+            "name": "file_link_command_test.dart",
+            "filePath": "app/test/file_link_command_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/file_link_hint_test.dart",
+            "name": "file_link_hint_test.dart",
+            "filePath": "app/test/file_link_hint_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/file_link_hover_test.dart",
+            "name": "file_link_hover_test.dart",
+            "filePath": "app/test/file_link_hover_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/file_link_location_integration_test.dart",
+            "name": "file_link_location_integration_test.dart",
+            "filePath": "app/test/file_link_location_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/file_link_pointer_test.dart",
+            "name": "file_link_pointer_test.dart",
+            "filePath": "app/test/file_link_pointer_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/locked_scrolling_test.dart",
+            "name": "locked_scrolling_test.dart",
+            "filePath": "app/test/locked_scrolling_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/main_workbench_focus_cycle_test.dart",
+            "name": "main_workbench_focus_cycle_test.dart",
+            "filePath": "app/test/main_workbench_focus_cycle_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/modal_editor_test.dart",
+            "name": "modal_editor_test.dart",
+            "filePath": "app/test/modal_editor_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/open_editors_close_group_test.dart",
+            "name": "open_editors_close_group_test.dart",
+            "filePath": "app/test/open_editors_close_group_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/open_editors_group_close_test.dart",
+            "name": "open_editors_group_close_test.dart",
+            "filePath": "app/test/open_editors_group_close_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/open_editors_view_test.dart",
+            "name": "open_editors_view_test.dart",
+            "filePath": "app/test/open_editors_view_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/primary_sidebar_focus_test.dart",
+            "name": "primary_sidebar_focus_test.dart",
+            "filePath": "app/test/primary_sidebar_focus_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/quick_input_focus_cycle_test.dart",
+            "name": "quick_input_focus_cycle_test.dart",
+            "filePath": "app/test/quick_input_focus_cycle_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 2,
+            "id": "File:app/test/relative_file_link_integration_test.dart",
+            "name": "relative_file_link_integration_test.dart",
+            "filePath": "app/test/relative_file_link_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          }
+        ],
+        "3": [
+          {
+            "depth": 3,
+            "id": "File:app/test/activity_bar_order_integration_test.dart",
+            "name": "activity_bar_order_integration_test.dart",
+            "filePath": "app/test/activity_bar_order_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/activity_bar_pin_integration_test.dart",
+            "name": "activity_bar_pin_integration_test.dart",
+            "filePath": "app/test/activity_bar_pin_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/activity_bar_position_integration_test.dart",
+            "name": "activity_bar_position_integration_test.dart",
+            "filePath": "app/test/activity_bar_position_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/activity_bar_size_integration_test.dart",
+            "name": "activity_bar_size_integration_test.dart",
+            "filePath": "app/test/activity_bar_size_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/activity_bar_visibility_test.dart",
+            "name": "activity_bar_visibility_test.dart",
+            "filePath": "app/test/activity_bar_visibility_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/auxiliary_scroll_hold_test.dart",
+            "name": "auxiliary_scroll_hold_test.dart",
+            "filePath": "app/test/auxiliary_scroll_hold_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/call_hierarchy_test.dart",
+            "name": "call_hierarchy_test.dart",
+            "filePath": "app/test/call_hierarchy_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/editor_tab_action_location_test.dart",
+            "name": "editor_tab_action_location_test.dart",
+            "filePath": "app/test/editor_tab_action_location_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/editor_tab_action_reserve_space_test.dart",
+            "name": "editor_tab_action_reserve_space_test.dart",
+            "filePath": "app/test/editor_tab_action_reserve_space_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/editor_tab_close_action_visibility_test.dart",
+            "name": "editor_tab_close_action_visibility_test.dart",
+            "filePath": "app/test/editor_tab_close_action_visibility_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/editor_tab_mode_test.dart",
+            "name": "editor_tab_mode_test.dart",
+            "filePath": "app/test/editor_tab_mode_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/editor_tab_path_disambiguation_test.dart",
+            "name": "editor_tab_path_disambiguation_test.dart",
+            "filePath": "app/test/editor_tab_path_disambiguation_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/editor_tab_sizing_test.dart",
+            "name": "editor_tab_sizing_test.dart",
+            "filePath": "app/test/editor_tab_sizing_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/editor_tab_wrap_test.dart",
+            "name": "editor_tab_wrap_test.dart",
+            "filePath": "app/test/editor_tab_wrap_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/find_history_widget_test.dart",
+            "name": "find_history_widget_test.dart",
+            "filePath": "app/test/find_history_widget_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/notification_keyboard_test.dart",
+            "name": "notification_keyboard_test.dart",
+            "filePath": "app/test/notification_keyboard_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/notification_progress_ui_test.dart",
+            "name": "notification_progress_ui_test.dart",
+            "filePath": "app/test/notification_progress_ui_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/notification_ui_test.dart",
+            "name": "notification_ui_test.dart",
+            "filePath": "app/test/notification_ui_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/notification_wiring_test.dart",
+            "name": "notification_wiring_test.dart",
+            "filePath": "app/test/notification_wiring_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/p00_risk_fixtures_test.dart",
+            "name": "p00_risk_fixtures_test.dart",
+            "filePath": "app/test/p00_risk_fixtures_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/p02_savepoint_test.dart",
+            "name": "p02_savepoint_test.dart",
+            "filePath": "app/test/p02_savepoint_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/panel_alignment_integration_test.dart",
+            "name": "panel_alignment_integration_test.dart",
+            "filePath": "app/test/panel_alignment_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/panel_position_integration_test.dart",
+            "name": "panel_position_integration_test.dart",
+            "filePath": "app/test/panel_position_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/quick_input_history_test.dart",
+            "name": "quick_input_history_test.dart",
+            "filePath": "app/test/quick_input_history_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/quick_input_steps_test.dart",
+            "name": "quick_input_steps_test.dart",
+            "filePath": "app/test/quick_input_steps_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/secondary_sidebar_integration_test.dart",
+            "name": "secondary_sidebar_integration_test.dart",
+            "filePath": "app/test/secondary_sidebar_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/sidebar_view_move_integration_test.dart",
+            "name": "sidebar_view_move_integration_test.dart",
+            "filePath": "app/test/sidebar_view_move_integration_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/welcome_page_test.dart",
+            "name": "welcome_page_test.dart",
+            "filePath": "app/test/welcome_page_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/workbench_auto_indent_test.dart",
+            "name": "workbench_auto_indent_test.dart",
+            "filePath": "app/test/workbench_auto_indent_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/workbench_block_comment_test.dart",
+            "name": "workbench_block_comment_test.dart",
+            "filePath": "app/test/workbench_block_comment_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/workbench_bounded_input_test.dart",
+            "name": "workbench_bounded_input_test.dart",
+            "filePath": "app/test/workbench_bounded_input_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          },
+          {
+            "depth": 3,
+            "id": "File:app/test/workbench_bracket_delete_test.dart",
+            "name": "workbench_bracket_delete_test.dart",
+            "filePath": "app/test/workbench_bracket_delete_test.dart",
+            "relationType": "IMPORTS",
+            "confidence": 1,
+            "processes": []
+          }
+        ]
+      }
+    },
+    "watermark-build": {
+      "target": {
+        "id": "Method:app/lib/workbench/welcome_page.dart:EmptyEditorGroupWatermark.build#1",
+        "name": "build",
+        "type": "Method",
+        "filePath": "app/lib/workbench/welcome_page.dart"
+      },
+      "direction": "upstream",
+      "impactedCount": 0,
+      "risk": "UNKNOWN",
+      "riskSharedAxes": "UNKNOWN",
+      "riskScale": {
+        "comparableAcrossKinds": true,
+        "unusedAxes": []
+      },
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "epistemic": "exact",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "byDepthCounts": {},
+      "affected_processes": [],
+      "affected_modules": [],
+      "byDepth": {}
+    }
+  },
+  "renames": {
+    "_splitEditorGroupForDrop": {
+      "status": "success",
+      "old_name": "_splitEditorGroupForDrop",
+      "new_name": "_splitEmptyEditorGroup",
+      "files_affected": 1,
+      "total_edits": 3,
+      "graph_edits": 3,
+      "text_search_edits": 0,
+      "changes": [
+        {
+          "file_path": "app/lib/workbench/workbench_page.dart",
+          "edits": [
+            {
+              "line": 18013,
+              "old_text": "final target = split == null ? group : _splitEditorGroupForDrop(group, split);",
+              "new_text": "final target = split == null ? group : _splitEmptyEditorGroup(group, split);",
+              "confidence": "graph"
+            },
+            {
+              "line": 31707,
+              "old_text": "final target = _splitEditorGroupForDrop(g, zone);",
+              "new_text": "final target = _splitEmptyEditorGroup(g, zone);",
+              "confidence": "graph"
+            },
+            {
+              "line": 31719,
+              "old_text": "EditorGroup? _splitEditorGroupForDrop(",
+              "new_text": "EditorGroup? _splitEmptyEditorGroup(",
+              "confidence": "graph"
+            }
+          ]
+        }
+      ],
+      "applied": true
+    }
+  }
+}
