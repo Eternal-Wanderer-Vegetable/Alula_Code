@@ -6733,8 +6733,8 @@
         "feat-114",
         "feat-520"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "同组 Welcome 与引导共用常规编辑器标签，打开文件与切换时保留标签。重启恢复标签位置和活动态，关闭后恢复文本编辑器焦点。固定版 14 个状态，Windows/Linux 发布构建各 20 个状态，专题 282/282，Flutter 2,123 项通过、2 项跳过。产品 1c32fd8 的 CI 46507082336 四项及 Platform Availability 46507070136 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.469-welcome-editor-tab.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

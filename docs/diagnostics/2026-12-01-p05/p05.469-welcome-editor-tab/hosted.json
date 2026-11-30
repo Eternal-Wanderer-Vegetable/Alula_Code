@@ -1,0 +1,947 @@
+{
+  "product": "1c32fd87df42a800d15506b035178fbfdb320219",
+  "tree": "b3d0511d677c9914e421ba002cf26083578994dd",
+  "ci": {
+    "id": 46507082336,
+    "sha": "1c32fd87df42a800d15506b035178fbfdb320219",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46507082336",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142160111580,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142160112176,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142160112215,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142160112305,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46507070136,
+    "sha": "1c32fd87df42a800d15506b035178fbfdb320219",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46507070136",
+    "jobs": [
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 142160069279,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 142160069673,
+        "status": "in_progress",
+        "conclusion": ""
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 142160069847,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46501045523,
+    "sha": "dd14e1a2a1fdf65de5e4d007e06f6d61f436afb2",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46501045523",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142138828555,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142138829158,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142138829195,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142138837619,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 44,
+    "affected_count": 0,
+    "changed_files": 7,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "_WorkbenchPageState": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 88,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Class:app/lib/workbench/workbench_page.dart:_WorkbenchPageState",
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": []
+    },
+    "EditorGroup": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 93,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "target": "Class:app/lib/workbench/workbench_page.dart:EditorGroup",
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "OpenDoc": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 112,
+        "processes_affected": 4,
+        "modules_affected": 3
+      },
+      "target": "Class:app/lib/workbench/workbench_page.dart:OpenDoc",
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": [
+        "initState",
+        "applyWorkspaceEdit",
+        "_registerCommands",
+        "build"
+      ]
+    },
+    "_registerCommands": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._registerCommands#0",
+      "direct": [
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "_syncCommandContext": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 106,
+        "processes_affected": 6,
+        "modules_affected": 4
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._syncCommandContext#0",
+      "direct": [
+        "_acceptAllMergeCombinations",
+        "_acceptAllMergeConflicts",
+        "_acceptMergeConflict",
+        "_acceptMergeResult",
+        "_activateEditorFromOverflow",
+        "_activateOpenEditorsRow",
+        "_activateSplitEditorView",
+        "_addAuxiliaryTransferReturnDocument",
+        "_adjustEmmetNumber",
+        "_adoptAuxiliaryTab",
+        "_applyColumnSelectionDrag",
+        "_applyCrossWindowSelectionReplacement",
+        "_applyIndentation",
+        "_applyPasteAsOption",
+        "_applyProgrammaticEdit",
+        "_applyRustBracketBackspace",
+        "_applyRustBracketInput",
+        "_buildBreadcrumb",
+        "_buildEditor",
+        "_buildSidebar",
+        "_changeCallHierarchyDirection",
+        "_checkExternalChanges",
+        "_closeActiveEditorFromKeyboard",
+        "_closeCallHierarchy",
+        "_closeDocNow",
+        "_closeOpenEditorsGroup",
+        "_convertIndentation",
+        "_copyDocAcrossGroups",
+        "_copyLines",
+        "_cursorRedo",
+        "_cursorUndo",
+        "_cutMultiSelections"
+      ],
+      "processes": [
+        "applyWorkspaceEdit",
+        "reviewWorkspaceEdit",
+        "initState",
+        "_registerCommands",
+        "build",
+        "dispose"
+      ]
+    },
+    "_encodeSession": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._encodeSession#0",
+      "direct": [
+        "_saveWindowState",
+        "dispose"
+      ],
+      "processes": [
+        "dispose"
+      ]
+    },
+    "_initCore": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._initCore#0",
+      "direct": [
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "_restoreSession": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._restoreSession#1",
+      "direct": [
+        "_initCore"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "_openWalkthroughFromArguments": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._openWalkthroughFromArguments#1",
+      "direct": [
+        "_registerCommands"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "_showWalkthrough": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._showWalkthrough#2",
+      "direct": [
+        "_openDefaultWalkthrough",
+        "_openWalkthroughFromArguments"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "_selectWalkthroughStep": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._selectWalkthroughStep#1",
+      "direct": [],
+      "processes": []
+    },
+    "_backToWelcomeFromWalkthrough": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._backToWelcomeFromWalkthrough#0",
+      "direct": [],
+      "processes": []
+    },
+    "_closeWalkthrough": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._closeWalkthrough#0",
+      "direct": [],
+      "processes": []
+    },
+    "_runWalkthroughCommand": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._runWalkthroughCommand#1",
+      "direct": [],
+      "processes": []
+    },
+    "_setWelcomeVisible": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 7,
+        "processes_affected": 3,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._setWelcomeVisible#1",
+      "direct": [
+        "_backToWelcomeFromWalkthrough",
+        "_buildEditor",
+        "_openWalkthroughFromArguments",
+        "_registerCommands",
+        "_runWelcomeCommand",
+        "_showWalkthrough",
+        "build"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands",
+        "build"
+      ]
+    },
+    "_runWelcomeCommand": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._runWelcomeCommand#1",
+      "direct": [],
+      "processes": []
+    },
+    "_dismissWelcomeForOpen": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 6,
+        "processes_affected": 3,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._dismissWelcomeForOpen#0",
+      "direct": [
+        "_newUntitledFile",
+        "_openFileByPath",
+        "_openRecentEntry",
+        "_openTreeFile",
+        "_runWalkthroughCommand",
+        "_showOpenFolderDialog"
+      ],
+      "processes": [
+        "_registerCommands",
+        "build",
+        "initState"
+      ]
+    },
+    "_newUntitledFile": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._newUntitledFile#0",
+      "direct": [],
+      "processes": []
+    },
+    "_showOpenFolderDialog": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._showOpenFolderDialog#0",
+      "direct": [],
+      "processes": []
+    },
+    "_openTreeFile": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 0,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._openTreeFile#1",
+      "direct": [
+        "_buildNode",
+        "_onTreeTypeAheadKeyEvent"
+      ],
+      "processes": []
+    },
+    "_openFileByPath": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 15,
+        "processes_affected": 3,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._openFileByPath#7",
+      "direct": [
+        "_compareSelectedExplorerFile",
+        "_confirmAuxiliaryCloseReturn",
+        "_navigateToDefinition",
+        "_openEditorFileLink",
+        "_openExplorerPreview",
+        "_openMergeEditorFromArguments",
+        "_openRecentEntry",
+        "_openSearchHit",
+        "_openTreeFile",
+        "_openUnopenedDiagnostic",
+        "_openUnopenedProblem",
+        "_restoreNavigationLocation",
+        "_showBreadcrumbFolderPicker",
+        "_showQuickOpen",
+        "_showWorkspaceSymbols"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands",
+        "build"
+      ]
+    },
+    "_openRecentEntry": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._openRecentEntry#1",
+      "direct": [
+        "_openRecentFromArguments",
+        "_showOpenRecentPicker",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "_closeActiveEditorFromKeyboard": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._closeActiveEditorFromKeyboard#0",
+      "direct": [
+        "_registerCommands"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "_closeDocNow": {
+      "risk": "MEDIUM",
+      "summary": {
+        "direct": 8,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._closeDocNow#3",
+      "direct": [
+        "_acceptMergeResult",
+        "_closeMergeResultDocument",
+        "_moveDocAcrossGroups",
+        "_moveEditorToExistingAuxiliaryWindow",
+        "_moveEditorToNewWindow",
+        "_moveFocusedEditorToGroup",
+        "_replaceCleanPreviewBeforeOpen",
+        "_requestCloseEditorViews"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "_focusEmptyEditorGroup": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._focusEmptyEditorGroup#1",
+      "direct": [
+        "_focusActiveEditorGroup",
+        "_focusEditorGroupTarget"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "_buildEditorArea": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildEditorArea#1",
+      "direct": [
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "_buildEditor": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildEditor#2",
+      "direct": [
+        "_buildEditorArea",
+        "_buildSplitEditor"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "_buildTabStrip": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildTabStrip#1",
+      "direct": [
+        "_buildEditorArea"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "_buildTab": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildTab#3",
+      "direct": [
+        "_buildTabStrip"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "_tabCloseActionReservesSpace": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._tabCloseActionReservesSpace#2",
+      "direct": [
+        "_buildTab",
+        "_buildTabStrip",
+        "_tabFixedMinimumWidth"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "_tabFixedMinimumWidth": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._tabFixedMinimumWidth#2",
+      "direct": [
+        "_buildTabStrip"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "_tabContentWidth": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._tabContentWidth#5",
+      "direct": [
+        "_buildTabStrip"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "_isTabSelected": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:EditorGroup._isTabSelected#1",
+      "direct": [
+        "_buildTab",
+        "_closeEditorTabSelection",
+        "_selectEditorTab",
+        "_startEditorTabDrag"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "workbench-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState.build#1",
+      "direct": [],
+      "processes": []
+    },
+    "walkthrough-main": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Function:app/test/walkthrough_test.dart:main",
+      "direct": [],
+      "processes": []
+    },
+    "welcome_page-main": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Function:app/test/welcome_page_test.dart:main",
+      "direct": [],
+      "processes": []
+    },
+    "EditorGroup.activeDocId": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Property:app/lib/workbench/workbench_page.dart:EditorGroup.activeDocId",
+      "direct": [],
+      "processes": []
+    },
+    "EditorGroup._activeDocId": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Property:app/lib/workbench/workbench_page.dart:EditorGroup._activeDocId",
+      "direct": [],
+      "processes": []
+    },
+    "OpenDoc.id": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Property:app/lib/workbench/workbench_page.dart:OpenDoc.id",
+      "direct": [],
+      "processes": []
+    },
+    "OpenDoc.name": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Property:app/lib/workbench/workbench_page.dart:OpenDoc.name",
+      "direct": [],
+      "processes": []
+    },
+    "OpenDoc.path": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Property:app/lib/workbench/workbench_page.dart:OpenDoc.path",
+      "direct": [],
+      "processes": []
+    },
+    "OpenDoc.isDirty": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Property:app/lib/workbench/workbench_page.dart:OpenDoc.isDirty",
+      "direct": [],
+      "processes": []
+    },
+    "OpenDoc.diskState": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Property:app/lib/workbench/workbench_page.dart:OpenDoc.diskState",
+      "direct": [],
+      "processes": []
+    },
+    "Class:app/lib/workbench/welcome_page.dart:WelcomePage": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Class:app/lib/workbench/welcome_page.dart:WelcomePage",
+      "direct": [
+        "workbench_page.dart",
+        "workbench_new_editor_group_test.dart",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "Method:app/lib/workbench/welcome_page.dart:WelcomePage.build#1": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/welcome_page.dart:WelcomePage.build#1",
+      "direct": [],
+      "processes": []
+    },
+    "Class:app/lib/workbench/walkthrough.dart:WalkthroughPage": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Class:app/lib/workbench/walkthrough.dart:WalkthroughPage",
+      "direct": [
+        "workbench_page.dart",
+        "walkthrough_progress_store_test.dart",
+        "walkthrough_test.dart",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "Method:app/lib/workbench/walkthrough.dart:WalkthroughPage.build#1": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/walkthrough.dart:WalkthroughPage.build#1",
+      "direct": [],
+      "processes": []
+    }
+  }
+}

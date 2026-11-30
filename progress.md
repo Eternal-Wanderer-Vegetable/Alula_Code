@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-12-01 更新）
 
+- P05.469 / feat-521 完成。同组 Welcome 与引导共用常规编辑器标签，打开文件与切换时保留标签。重启恢复标签位置和活动态，关闭后恢复文本编辑器焦点。固定版 14 个状态，Windows/Linux 发布构建各 20 个状态，专题 282/282，Flutter 2,123 项通过、2 项跳过。产品 1c32fd8 的 CI 46507082336 四项及 Platform Availability 46507070136 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.469-welcome-editor-tab.md。
 - P05.468 / feat-520 完成。F1 与帮助菜单经规范命令打开欢迎页，重复调用保留欢迎页或已有引导步骤。独立引导选择器与旧自定义键位通过复验。固定版 9 个状态，Windows/Linux 发布构建各 23 个状态，专题 241/241，Flutter 2,121 项通过、2 项跳过。产品 b32c7f8 的 CI 46497673910 四项及 Platform Availability 46497661243 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.468-welcome-route.md。
 - P05.467 / feat-519 完成。普通大纲标签提示按鼠标横坐标定位，距指针 10 逻辑像素，窗口边缘有边界约束。验证模块和函数两组悬停位置、行尾空白和退出。固定版 3 个位置状态，Windows/Linux 发布构建各 22 个状态，专题 514/514，Flutter 2,120 项通过、2 项跳过。产品 4cd4a2b 的 CI 46491579284 四项及 Platform Availability 46491568360 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.467-outline-tooltip-anchor.md。
 - P05.466 / feat-518 完成。悬停大纲符号标签会显示名称和标准类型。Windows/Linux 默认延迟 500 毫秒，键盘焦点、图标和行尾空白不触发。点击后关闭，离开标签并重新进入后可以再次显示。固定版 11 个标签状态，Windows/Linux 发布构建各 22 个状态，专题 513/513，Flutter 2,119 项通过、2 项跳过。产品 f6662b5 的 CI 46485096984 四项及 Platform Availability 46485084904 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.466-outline-symbol-tooltip.md。
