@@ -8,6 +8,7 @@ Last Updated: 2026-11-30
 
 ## Current State
 
+- P05.461 / feat-513 完成。大纲现有十种 Rust 符号改用固定版图标字体，保留 22 像素槽位和 16 像素图标。固定版 16 个符号，Windows 和 Linux 发布构建分别通过 13 和 13 个状态。专题 507/507，Flutter 2,113 项通过、2 项跳过。产品 2dedace 的 CI 46443501163 四项及 Platform Availability 46443489876 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.461-outline-symbol-icons.md。
 - P05.460 / feat-512 完成。默认大纲树悬停时显示分支引导线，移出后保留焦点与选中分支。展开分支跟随自身，折叠分支与叶子跟随所属父级。固定版 11 个状态，Windows 发布构建 19 个状态、Linux 发布构建 19 个状态通过。专题 506/506，Flutter 2,112 项通过、2 项跳过。产品 419fd7a 的 CI 46433274661 四项及 Platform Availability 46433266485 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.460-outline-indent-guides.md。
 - P05.459 / feat-511 完成。大纲层级按 8 逻辑像素缩进，折叠按钮移到行首。三级标签在 52、60、68 逻辑像素处起排，点击折叠后焦点仍在该符号。Windows 发布构建 18 个状态，Linux 发布构建 18 个状态通过。专题 505/505，Flutter 2,111 项通过、2 项跳过。产品 8afc6f8 的 CI 46425996187 四项及 Platform Availability 46425985528 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.459-outline-indent-and-toggle.md。
 - P05.458 / feat-510 完成。大纲默认行高由 56 调为 22 逻辑像素，标签调整为单行 13。普通、焦点、折叠和筛选四种状态的几何与固定版吻合。Windows 发布构建 17 个状态，Linux 发布构建 17 个状态通过。专题 504/504，Flutter 2,110 项通过、2 项跳过。产品 80395fa 的 CI 46416897717 四项及 Platform Availability 46416889714 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.458-outline-default-row-density.md。
@@ -580,6 +581,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.458 大纲默认单行密度](docs/diagnostics/2026-11-30-p05/p05.458-outline-default-row-density.md)。
 [P05.459 大纲层级缩进与行首折叠](docs/diagnostics/2026-11-30-p05/p05.459-outline-indent-and-toggle.md)。
 [P05.460 大纲默认分支引导线](docs/diagnostics/2026-11-30-p05/p05.460-outline-indent-guides.md)。
+[P05.461 大纲默认符号类型图标](docs/diagnostics/2026-11-30-p05/p05.461-outline-symbol-icons.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -845,4 +847,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.460 收尾 CI 和本地基线，再从 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。
+核对 P05.461 收尾 CI 和本地基线，再从 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。

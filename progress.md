@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-30 更新）
 
+- P05.461 / feat-513 完成。大纲现有十种 Rust 符号改用固定版图标字体，保留 22 像素槽位和 16 像素图标。固定版 16 个符号，Windows 和 Linux 发布构建分别通过 13 和 13 个状态。专题 507/507，Flutter 2,113 项通过、2 项跳过。产品 2dedace 的 CI 46443501163 四项及 Platform Availability 46443489876 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.461-outline-symbol-icons.md。
 - P05.460 / feat-512 完成。默认大纲树悬停时显示分支引导线，移出后保留焦点与选中分支。展开分支跟随自身，折叠分支与叶子跟随所属父级。固定版 11 个状态，Windows 发布构建 19 个状态、Linux 发布构建 19 个状态通过。专题 506/506，Flutter 2,112 项通过、2 项跳过。产品 419fd7a 的 CI 46433274661 四项及 Platform Availability 46433266485 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.460-outline-indent-guides.md。
 - P05.459 / feat-511 完成。大纲层级按 8 逻辑像素缩进，折叠按钮移到行首。三级标签在 52、60、68 逻辑像素处起排，点击折叠后焦点仍在该符号。Windows 发布构建 18 个状态，Linux 发布构建 18 个状态通过。专题 505/505，Flutter 2,111 项通过、2 项跳过。产品 8afc6f8 的 CI 46425996187 四项及 Platform Availability 46425985528 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.459-outline-indent-and-toggle.md。
 - P05.458 / feat-510 完成。大纲默认行高由 56 调为 22 逻辑像素，标签调整为单行 13。普通、焦点、折叠和筛选四种状态的几何与固定版吻合。Windows 发布构建 17 个状态，Linux 发布构建 17 个状态通过。专题 504/504，Flutter 2,110 项通过、2 项跳过。产品 80395fa 的 CI 46416897717 四项及 Platform Availability 46416889714 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.458-outline-default-row-density.md。
@@ -2506,6 +2507,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 - 大纲默认单行行高与字号已在普通、聚焦、折叠和筛选状态验收。
 - 大纲的三级缩进、行首折叠和筛选对齐已完成双平台验收。
 - 大纲的默认分支引导线已完成悬停、焦点、选中、折叠及筛选的双平台像素对照。
+- 大纲默认符号图标已按十种 Rust 类型验证，并核对 Windows 和 Linux 的字体与许可证打包。
 - Linux Xfwm4 隔离复验中，关闭辅助窗后有一处命令面板 Enter 未被接受，同项原生点击已验证回绕。后续独立复验输入事件与焦点。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
