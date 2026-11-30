@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-30 更新）
 
+- P05.447 / feat-499 完成。三种规范命令由大纲排序菜单触发，勾选与实际排序同步。名称按本机数字排序规则比较，类别优先采用标准符号类别顺序，子级在各自父级内排序。同工作区重启恢复选项，不同工作区独立采用默认位置排序。固定版 13 个树状态，Windows/Linux 发布构建各 33 个状态通过。专题 439/439，Flutter 2,096 项通过、2 项跳过。产品 58a4981 的 CI 46356307468 四项和 Platform Availability 46356302470 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.447-outline-settings.md。
 - P05.446 / feat-498 完成。标题动作按根分支状态切换折叠全部和展开全部，递归覆盖嵌套分支。两个规范命令用于标题条，F1 中不列出。首次显示空工作区、叶节点与关闭编辑器后的空态均已核对。固定版 17 个状态，Windows/Linux 发布构建各 30 个状态通过。专题 419/419，Flutter 2,095 项通过、2 项跳过。产品 8f340ea 的 CI 46350405097 四项和 Platform Availability 46350401204 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.446-outline-tree-actions.md。
 - P05.445 / feat-497 完成。outline.focus 首次展开大纲并保留来源焦点。符号树就绪后可反复聚焦，隐藏侧栏重新显示时恢复树焦点。无符号和无编辑器时继续保留来源焦点。既有大纲显示入口继续切换。固定版 10 个状态，Windows/Linux 发布构建各 22 个状态通过。专题 417/417，Flutter 2,093 项通过、2 项跳过。产品 a90f93e 的 CI 46345801935 四项和 Platform Availability 46345797040 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.445-outline-focus.md。
 - P05.444 / feat-496 完成。默认单行多标签区的标签行及分隔线共 32 逻辑像素，面包屑 22，标题区共 54。70 像素高的组为正文保留 16 像素，复验活动组、非活动组、面板和标题菜单。固定版 4 个组状态，Windows/Linux 发布构建各 6 个状态通过。专题 359/359，Flutter 2,092 项通过、2 项跳过。产品 00613d4 的 CI 46342227885 四项和 Platform Availability 46342223234 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.444-default-tab-header.md。
@@ -2478,6 +2479,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 - 默认单行多标签标题已对齐固定版高度，70 像素组的正文达到 16 像素。其他标签模式的高度继续按各自固定版状态验收。
 - 大纲聚焦命令已在默认主侧栏验收。接下来按 docs/03 核对标题动作和树操作。
 - 大纲标题的递归折叠和展开已验收。接下来按 docs/03 核对视图设置菜单与树操作。
+- 大纲排序与工作区恢复已验收。接下来按 docs/03 核对跟随光标和列表揭示。
 - Linux Xfwm4 隔离复验中，关闭辅助窗后有一处命令面板 Enter 未被接受，同项原生点击已验证回绕。后续独立复验输入事件与焦点。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
