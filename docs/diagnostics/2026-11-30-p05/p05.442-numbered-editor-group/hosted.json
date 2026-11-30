@@ -1,0 +1,462 @@
+{
+  "product": "3f4dcafbd87d89c625df9cb3477e5a221afe6608",
+  "tree": "264adcde54b2719a15904ff98c78afd67d372c76",
+  "ci": {
+    "id": 46334071339,
+    "sha": "3f4dcafbd87d89c625df9cb3477e5a221afe6608",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46334071339",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141570236854,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141570237178,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141570237235,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141570237416,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46334063571,
+    "sha": "3f4dcafbd87d89c625df9cb3477e5a221afe6608",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46334063571",
+    "jobs": [
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 141570213414,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 141570213730,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 141570213867,
+        "status": "in_progress",
+        "conclusion": ""
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46331585295,
+    "sha": "598dd3998dffeda8b35ea528ec3bb185694526ed",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46331585295",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141562413809,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141562414005,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141562414091,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141562414210,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 31,
+    "affected_count": 0,
+    "changed_files": 8,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "page": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 70,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": []
+    },
+    "registration": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "palette": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_quickAccessEntries",
+        "_registerCommands"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "handler": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "visual-order": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_cycleEditorGroup",
+        "_focusEditorGroupEnd"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "windows-in-order": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_cycleEditorGroup",
+        "_focusEditorGroupEnd"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "main-target": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_createEditorGroup",
+        "_cycleEditorGroup",
+        "_focusEditorGroupEnd"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "aux-target": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_cycleEditorGroup",
+        "_focusEditorGroupEnd"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "editor-group": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 75,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "allocate-empty": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 3,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_adoptAuxiliaryTab",
+        "_createEditorGroup",
+        "_handleBodyAreaDrop"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands",
+        "build"
+      ]
+    },
+    "aux-state": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 15,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "main.dart",
+        "workbench_page.dart",
+        "auxiliary_compact_mode_test.dart",
+        "auxiliary_focus_context_test.dart",
+        "auxiliary_focus_cycle_test.dart",
+        "auxiliary_palette_focus_test.dart",
+        "auxiliary_scroll_hold_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "workbench_cycle_editor_group_focus_test.dart",
+        "workbench_directional_editor_group_focus_test.dart",
+        "workbench_endpoint_editor_group_focus_test.dart",
+        "workbench_focus_active_editor_group_test.dart",
+        "auxiliary_focus_native_smoke.dart"
+      ],
+      "processes": []
+    },
+    "aux-init": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "aux-key": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "aux-request": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_focusEditorGroupEnd",
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "local-aux-focus": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_activateAuxiliaryEditorGroup",
+        "_requestEditorGroupFocus",
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "keybindings": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 139,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "main.dart",
+        "auxiliary_window.dart",
+        "title_bar.dart",
+        "workbench_page.dart",
+        "activity_bar_focus_test.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_pin_integration_test.dart",
+        "activity_bar_position_integration_test.dart",
+        "activity_bar_size_integration_test.dart",
+        "activity_bar_visibility_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "call_hierarchy_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_indentation_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_mode_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "editor_tab_wrap_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart"
+      ],
+      "processes": []
+    },
+    "default-platform-keys": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 0,
+        "modules_affected": 3
+      },
+      "direct": [
+        "KeybindingSet",
+        "main",
+        "main",
+        "main"
+      ],
+      "processes": []
+    }
+  }
+}

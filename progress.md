@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-30 更新）
 
+- P05.442 / feat-494 完成。第 2 至 8 组支持平台默认主修饰键和数字键。按组序聚焦主窗与所属辅助窗的现存组，末组在主窗时可创建紧邻下一组。覆盖跳号、跨窗和关闭后的组序，以及面板隐藏行为。范围内固定版 56 个状态，Windows/Linux 发布构建各 35 个状态通过。专题 252/252，Flutter 2,090 项通过、2 项跳过。产品 3f4dcaf 的 CI 46334071339 四项和 Platform Availability 46334063571 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.442-numbered-editor-group.md。
 - P05.441 / feat-493 完成。主窗四向命令创建并选择空编辑器组，保留原文档、选区和外部区域焦点。覆盖已有空组、最大化、标准隐藏和顶部面板四种对齐。主窗固定版 28 个状态，Windows/Linux 发布构建各 124 个状态通过。专题 243/243，Flutter 2,086 项通过、2 项跳过。产品 3262aa2 的 CI 46329849642 四项和 Platform Availability 46329844471 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.441-new-editor-group.md。
 - P05.440 / feat-492 完成。前后编辑器组命令按主窗视觉顺序和辅助窗创建顺序双向循环。覆盖空组、最大化、编辑区隐藏、两个辅助窗、关闭及回绕。固定版 70 个状态，Windows/Linux 发布构建各 115 个状态通过。专题 227/227，Flutter 2,084 项通过、2 项跳过。产品 30ac1ce 的 CI 46325553652 四项和 Platform Availability 46325550090 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.440-cycle-editor-group-focus.md。
 - P05.439 / feat-491 完成。首尾编辑器组命令按实际组序路由，首组支持平台默认主修饰键加数字 1。主窗及两个辅助窗、空组、隐藏与最大化路径均已复验。固定版 62 个状态，Windows/Linux 发布构建各 73 个状态通过。专题 225/225，Flutter 2,082 项通过、2 项跳过。产品 301ac9c 的 CI 46321152896 四项和 Platform Availability 46321144673 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.439-edge-editor-group-focus.md。
@@ -2469,7 +2470,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
-- 主窗四向新建空组已在两端验收。按编号聚焦编辑器组可以复用组序和空组创建，辅助窗内新增组仍需要 LAY-12 同窗多组模型。
+- 编号键位、现存组跨窗和主窗顺序建组均已在两端验收。辅助窗内创建下一组仍需 LAY-12 的同窗多组，方向配置归 P07。
 - 八组与面板同时可见的累积布局将原编辑器正文压到 11 逻辑像素。文档仍保存在所属组，待与固定版最小高度和正文呈现复验。
 - Linux Xfwm4 隔离复验中，关闭辅助窗后有一处命令面板 Enter 未被接受，同项原生点击已验证回绕。后续独立复验输入事件与焦点。
 

@@ -6356,9 +6356,10 @@
         "feat-492",
         "feat-493"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
-      "phase": "P05"
+      "phase": "P05",
+      "evidence": "第 2 至 8 组支持平台默认主修饰键和数字键。按组序聚焦主窗与所属辅助窗的现存组，末组在主窗时可创建紧邻下一组。覆盖跳号、跨窗和关闭后的组序，以及面板隐藏行为。范围内固定版 56 个状态，Windows/Linux 发布构建各 35 个状态通过。专题 252/252，Flutter 2,090 项通过、2 项跳过。产品 3f4dcaf 的 CI 46334071339 四项和 Platform Availability 46334063571 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.442-numbered-editor-group.md"
     }
   ],
   "active_track": "vscode-builtin-parity",
