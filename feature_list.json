@@ -6370,9 +6370,10 @@
         "feat-493",
         "feat-494"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
-      "phase": "P05"
+      "phase": "P05",
+      "evidence": "编辑器组达到 70 逻辑像素时，按可用高度收缩正文上下留白，保留代码和行号视口。扩高后验证正常留白、行号与正文对齐和选区保持。固定版 14 个状态，Windows/Linux 发布构建各 4 个状态通过。专题 342/342，Flutter 2,091 项通过、2 项跳过。产品 d2ea210 的 CI 46338545584 四项和 Platform Availability 46338541544 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.443-short-editor-viewport.md"
     }
   ],
   "active_track": "vscode-builtin-parity",
