@@ -795,6 +795,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 大纲视图（feat-outline） ----------
   List<DocumentSymbolNode> _outlineSymbols = [];
   final _outlineSymbolsFocus = FocusNode(debugLabel: 'outline symbols');
+  final _outlineListState = GlobalKey<_OutlineSymbolListState>();
   final TextEditingController _outlineFilter = TextEditingController();
   final _outlineFindHistory = FindReplaceHistoryNavigator();
   final _outlineFindFocus = FocusNode(debugLabel: 'outline find');
@@ -28231,6 +28232,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     late final matches = _matchingOutlineRowIndices(rows);
     int next;
     switch (key) {
+      case LogicalKeyboardKey.pageUp:
+      case LogicalKeyboardKey.pageDown:
+        final page = _outlineListState.currentState?._movePage(
+          current,
+          forward: key == LogicalKeyboardKey.pageDown,
+          matches: matches.length > 1 ? matches : const [],
+        );
+        if (page == null) return KeyEventResult.handled;
+        next = page;
       case LogicalKeyboardKey.home:
         next = matches.length > 1 ? matches.first : 0;
       case LogicalKeyboardKey.end:
@@ -28385,6 +28395,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     child: rows.isEmpty
                         ? empty
                         : _OutlineSymbolList(
+                            key: _outlineListState,
                             itemCount: rows.length,
                             reveal: reveal,
                             revealIndex: revealIndex,
@@ -37108,6 +37119,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 /// 打开的文档（有路径的文件，或未命名草稿）。
 class _OutlineSymbolList extends StatefulWidget {
   const _OutlineSymbolList({
+    super.key,
     required this.itemCount,
     required this.itemBuilder,
     required this.reveal,
@@ -37139,41 +37151,93 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
     if (widget.reveal != oldWidget.reveal) _scheduleReveal();
   }
 
+  ({ScrollPosition position, double top, int index, double extent})?
+      _rowLayout() {
+    if (_scroll.positions.length != 1) return null;
+    final position = _scroll.position;
+    final root = _listKey.currentContext?.findRenderObject();
+    if (root == null || !position.hasContentDimensions) return null;
+    RenderSliverList? list;
+    void findList(RenderObject node) {
+      if (list != null) return;
+      if (node is RenderSliverList) {
+        list = node;
+        return;
+      }
+      node.visitChildren(findList);
+    }
+
+    findList(root);
+    final sliver = list;
+    final first = sliver?.firstChild;
+    if (sliver == null || first == null || !first.hasSize) return null;
+    final viewport = RenderAbstractViewport.maybeOf(first);
+    final extent = first.size.height;
+    if (viewport == null || extent <= 0) return null;
+
+    // Every symbol row has two single-line labels, so the measured row height
+    // also locates rows outside the list's currently built range.
+    return (
+      position: position,
+      top: viewport.getOffsetToReveal(first, 0).offset,
+      index: sliver.indexOf(first),
+      extent: extent,
+    );
+  }
+
+  int? _movePage(
+    int current, {
+    required bool forward,
+    required List<int> matches,
+  }) {
+    final layout = _rowLayout();
+    if (layout == null || widget.itemCount == 0) return null;
+    final position = layout.position;
+    final height = position.viewportDimension;
+    if (height <= 0) return null;
+
+    int edgeAt(double scrollOffset) {
+      final edgeOffset = scrollOffset + (forward ? height : 0);
+      final edge = (edgeOffset - layout.top) / layout.extent + layout.index;
+      final row = forward ? edge.floor() - 1 : edge.ceil();
+      return row.clamp(0, widget.itemCount - 1).toInt();
+    }
+
+    int targetAt(int edge, int focused) {
+      final ordered = forward ? matches.reversed : matches;
+      final match = ordered
+          .where((index) => forward ? index <= edge : index >= edge)
+          .firstOrNull;
+      return match == null || match == focused ? edge : match;
+    }
+
+    final before = position.pixels;
+    final edge = edgeAt(before);
+    if (current < 0 || (forward ? current < edge : current > edge)) {
+      return targetAt(edge, current);
+    }
+
+    final offset = (before + (forward ? height : -height))
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if (offset == before) return current;
+
+    position.jumpTo(offset);
+    return targetAt(edgeAt(position.pixels), -1);
+  }
+
   void _scheduleReveal() {
     final request = widget.reveal;
     if (request == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted ||
-          widget.reveal != request ||
-          widget.revealIndex < 0 ||
-          _scroll.positions.length != 1) {
+      if (!mounted || widget.reveal != request || widget.revealIndex < 0) {
         return;
       }
-      final position = _scroll.position;
-      final root = _listKey.currentContext?.findRenderObject();
-      if (root == null || !position.hasContentDimensions) return;
-      RenderSliverList? list;
-      void findList(RenderObject node) {
-        if (list != null) return;
-        if (node is RenderSliverList) {
-          list = node;
-          return;
-        }
-        node.visitChildren(findList);
-      }
-
-      findList(root);
-      final sliver = list;
-      final first = sliver?.firstChild;
-      if (sliver == null || first == null || !first.hasSize) return;
-      final viewport = RenderAbstractViewport.maybeOf(first);
-      final extent = first.size.height;
-      if (viewport == null || extent <= 0) return;
-
-      // Rows have one title line and one subtitle line. Align an unbuilt row
-      // using the actual laid-out extent, including the current text scale.
-      final top = viewport.getOffsetToReveal(first, 0).offset +
-          (widget.revealIndex - sliver.indexOf(first)) * extent;
+      final layout = _rowLayout();
+      if (layout == null) return;
+      final position = layout.position;
+      final extent = layout.extent;
+      final top = layout.top + (widget.revealIndex - layout.index) * extent;
       if (top >= position.pixels &&
           top + extent <= position.pixels + position.viewportDimension) {
         return;
