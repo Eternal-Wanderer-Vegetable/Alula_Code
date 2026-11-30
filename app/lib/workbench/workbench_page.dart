@@ -368,6 +368,8 @@ const _decreaseViewSizeCommandId = 'workbench.action.decreaseViewSize';
 const _toggleProblemsCommandId = 'workbench.actions.view.toggleProblems';
 const _problemsShowSingleLineCommandId = 'problems.action.showSinglelineMessage';
 const _problemsShowMultiLineCommandId = 'problems.action.showMultilineMessage';
+const _outlineCollapseAllCommandId = 'outline.collapse';
+const _outlineExpandAllCommandId = 'outline.expand';
 const _problemsCollapseAllCommandId =
     'workbench.actions.treeView.workbench.panel.markers.view.collapseAll';
 const _problemsViewAsTreeCommandId =
@@ -780,6 +782,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<DocumentSymbolNode> _outlineSymbols = [];
   final _outlineSymbolsFocus = FocusNode(debugLabel: 'outline symbols');
   final TextEditingController _outlineFilter = TextEditingController();
+  final GlobalKey _outlinePaneKey = GlobalKey();
+  bool _outlineHasShownDocument = false;
   DocumentSymbolSort _outlineSort = DocumentSymbolSort.position;
   final Set<String> _outlineCollapsed = {};
   bool _outlineFollowCursor = true;
@@ -2756,6 +2760,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '资源管理器',
       '将焦点移到大纲视图',
       () async => _focusOutlineView(),
+    );
+    reg(
+      _outlineCollapseAllCommandId,
+      '大纲',
+      '折叠全部符号',
+      () async => _setAllOutlineBranchesCollapsed(true),
+    );
+    reg(
+      _outlineExpandAllCommandId,
+      '大纲',
+      '展开全部符号',
+      () async => _setAllOutlineBranchesCollapsed(false),
     );
     reg(
       showMultipleEditorTabsCommandId,
@@ -5576,6 +5592,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             !_isCurrentActivityBarLocationCommand(c.id, currentLocation) &&
             c.id != currentEditorTabModeCommand &&
             !numberedEditorGroupCommands.containsKey(c.id) &&
+            c.id != _outlineCollapseAllCommandId &&
+            c.id != _outlineExpandAllCommandId &&
             (c.id != 'editor.showCallHierarchy' || callHierarchyAvailable) &&
             (c.id != 'editor.showTypeHierarchy' || typeHierarchyAvailable))
           c,
@@ -23625,6 +23643,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _outlineRequestKey = '';
       return;
     }
+    if (_outlinePaneKey.currentContext?.mounted == true ||
+        _focusedSidebarView == 'outline') {
+      _outlineHasShownDocument = true;
+    }
     final currentKey = '${active.id}#${active.doc.version}';
     _outlineRequestKey = currentKey;
     final r = active.doc.core.lsp.symbols(active.id);
@@ -27683,11 +27705,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 侧栏：大纲 ----------
 
+  void _setAllOutlineBranchesCollapsed(bool collapsed) {
+    final active = _active;
+    if (active == null ||
+        _outlinePaneKey.currentContext?.mounted != true ||
+        _outlineDocKey != '${active.id}#${active.doc.version}' ||
+        _outlineSymbols.isEmpty) {
+      return;
+    }
+    setState(() {
+      _outlineCollapsed.clear();
+      if (!collapsed) return;
+      final pending = _outlineSymbols.toList();
+      while (pending.isNotEmpty) {
+        final symbol = pending.removeLast();
+        if (symbol.children.isEmpty) continue;
+        _outlineCollapsed.add(symbol.id);
+        pending.addAll(symbol.children);
+      }
+    });
+  }
+
   Widget _buildOutlinePanel() {
     final active = _active;
+    final allCollapsed = active == null
+        ? _outlineHasShownDocument
+        : _outlineSymbols.every((symbol) =>
+            symbol.children.isEmpty || _outlineCollapsed.contains(symbol.id));
     final rows = projectDocumentSymbols(_outlineSymbols,
         query: _outlineFilter.text, sort: _outlineSort, collapsed: _outlineCollapsed);
     return Container(
+      key: _outlinePaneKey,
       color: const Color(0xFF181B20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -27698,6 +27746,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               Expanded(child: Text(active == null ? '大纲' : '大纲 · ${active.name}',
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                 overflow: TextOverflow.ellipsis)),
+              TextFieldTapRegion(
+                child: IconButton(
+                  key: const ValueKey('outline-tree-toggle'),
+                  tooltip: allCollapsed ? '展开全部符号' : '折叠全部符号',
+                  icon: Icon(
+                    allCollapsed ? Icons.unfold_more : Icons.unfold_less,
+                    size: 16,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _runCommand(allCollapsed
+                      ? _outlineExpandAllCommandId
+                      : _outlineCollapseAllCommandId),
+                ),
+              ),
               IconButton(key: const ValueKey('outline-follow-cursor'),
                 tooltip: '跟随光标', iconSize: 16,
                 color: _outlineFollowCursor ? Colors.lightBlueAccent : null,
