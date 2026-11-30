@@ -1,0 +1,6748 @@
+{
+  "product": "1b9e901274ade9a19d8d4cfb734cfc827c9e21fe",
+  "tree": "a3fe50e551df65e5153c546994a51796af818868",
+  "fixtureSha256": "70bd7e60bc7c739d71252d043d6f50a4dde05090674d863287fb931902f2d252",
+  "reference": {
+    "follow-reveal": {
+      "sha256": "80fc263985fe0064b2b47083cb07adc298f30d67c5c7e62e529bb935bf937fdf",
+      "exitCode": 0,
+      "pin": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "dpi": 1.25,
+      "states": {
+        "offTargetOutside": {
+          "rows": [
+            {
+              "text": "root",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "item0000",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item0011",
+              "aria": null,
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item0022",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item0033",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item0044",
+              "aria": null,
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "onRevealsExistingCursor": {
+          "rows": [
+            {
+              "text": "item07373",
+              "aria": null,
+              "id": "74",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item07474",
+              "aria": null,
+              "id": "75",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item07575",
+              "aria": null,
+              "id": "76",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item07676",
+              "aria": null,
+              "id": "77",
+              "selected": true,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item07777",
+              "aria": null,
+              "id": "78",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item07878",
+              "aria": null,
+              "id": "79",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "root",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "onRevealsNewCursor": {
+          "rows": [
+            {
+              "text": "item07979",
+              "aria": null,
+              "id": "80",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item08080",
+              "aria": null,
+              "id": "81",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item08181",
+              "aria": null,
+              "id": "82",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item08282",
+              "aria": null,
+              "id": "83",
+              "selected": true,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item08383",
+              "aria": null,
+              "id": "84",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item08484",
+              "aria": null,
+              "id": "85",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "root",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "foldedBeforeNextCaret": {
+          "rows": [
+            {
+              "text": "root",
+              "aria": "false",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "onRevealsCollapsedChild": {
+          "rows": [
+            {
+              "text": "item09393",
+              "aria": null,
+              "id": "94",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09494",
+              "aria": null,
+              "id": "95",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09595",
+              "aria": null,
+              "id": "96",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09696",
+              "aria": null,
+              "id": "97",
+              "selected": true,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09797",
+              "aria": null,
+              "id": "98",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09898",
+              "aria": null,
+              "id": "99",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "root",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "onRevealsLastRow": {
+          "rows": [
+            {
+              "text": "item09494",
+              "aria": null,
+              "id": "95",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09595",
+              "aria": null,
+              "id": "96",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09696",
+              "aria": null,
+              "id": "97",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09797",
+              "aria": null,
+              "id": "98",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09898",
+              "aria": null,
+              "id": "99",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09999",
+              "aria": null,
+              "id": "100",
+              "selected": true,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "root",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "offPreservesTarget": {
+          "rows": [
+            {
+              "text": "item09494",
+              "aria": null,
+              "id": "95",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09595",
+              "aria": null,
+              "id": "96",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09696",
+              "aria": null,
+              "id": "97",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09797",
+              "aria": null,
+              "id": "98",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09898",
+              "aria": null,
+              "id": "99",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "item09999",
+              "aria": null,
+              "id": "100",
+              "selected": true,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "root",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        }
+      },
+      "menus": {
+        "defaultFollow": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        },
+        "followChecked": {
+          "Follow Cursor": true,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        }
+      },
+      "sampleBytesStable": true
+    },
+    "same-workspace": {
+      "sha256": "87db6024e33fb082c40f69251e7df9cf0a2c37d65680fca8219986a5884c6c10",
+      "exitCode": 0,
+      "pin": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "dpi": 1.25,
+      "states": {
+        "same-workspace": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "0",
+              "aria": null,
+              "id": "6",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "1",
+              "aria": null,
+              "id": "7",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            }
+          ],
+          "editor": "symbols.json"
+        }
+      },
+      "menus": {
+        "same-workspace": {
+          "Follow Cursor": true,
+          "Filter on Type": true,
+          "Sort By: Position": false,
+          "Sort By: Name": false,
+          "Sort By: Category": true
+        }
+      },
+      "sampleBytesStable": true
+    },
+    "different-workspace": {
+      "sha256": "b7306ad8980ba009bbf7423de9e84a54348a221526e853713f3e46e02fe35eea",
+      "exitCode": 0,
+      "pin": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "dpi": 1.25,
+      "states": {
+        "different-workspace": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        }
+      },
+      "menus": {
+        "different-workspace": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        }
+      },
+      "sampleBytesStable": true
+    },
+    "follow-no-editor": {
+      "sha256": "bd8cdcc7c458a4bdccc7a7750c689dd998f085ca700d11b715e5790b22e7ed8e",
+      "exitCode": 0,
+      "pin": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "dpi": 1.25,
+      "states": {
+        "noEditor": {
+          "rows": [],
+          "editor": null
+        }
+      },
+      "menus": {
+        "before": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        },
+        "after": {
+          "Follow Cursor": true,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        }
+      },
+      "sampleBytesStable": true
+    },
+    "follow-no-editor-after-restart": {
+      "sha256": "f62a46e479a55fcd10b75b41f60b6b2e6d1b8c1bbc745cb6b10b6ba43f977fcd",
+      "exitCode": 0,
+      "pin": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "dpi": 1.25,
+      "states": {
+        "same-workspace": {
+          "rows": [],
+          "editor": null
+        }
+      },
+      "menus": {
+        "same-workspace": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        }
+      },
+      "sampleBytesStable": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "a3fe50e551df65e5153c546994a51796af818868",
+      "build": {
+        "fixtureSha256": "70bd7e60bc7c739d71252d043d6f50a4dde05090674d863287fb931902f2d252",
+        "aotSha256": "e9aac9f6a4171208fa185980c0b31010a0b208977acc2be1fd21299ce6be9a6b",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "tree": "a3fe50e551df65e5153c546994a51796af818868",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "abi": 51,
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+      },
+      "desktop": "inactive owned WinSta0",
+      "transport": "owned main and Flutter child HWND key and pointer messages",
+      "originalWindows": 1,
+      "windowRoutes": {},
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "sourceSha256": {
+        "lib.rs": "7a9c803350659af684f778518fbdc61ed0f5c6514f8ba706a2706269d768d7f1"
+      },
+      "persistedFollowCursor": {
+        "file": "5e5cee736e6b5024.json",
+        "sha256": "33673618b44ba9987a588f8eff7ebd2ca32a476d2bcb7a8ead4cbcd1b3dcd376",
+        "workspace": "workspace:e:/temp/alula-p05-448-outline-follow-cursor/windows-follow-state-618b95604a5d41bfb83a6d6a577ab5b2/workspace-a",
+        "enabled": true
+      },
+      "inputDesktopStayedOutsideFixture": true,
+      "cases": {
+        "default:ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": null,
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:source": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": null,
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": null,
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": null,
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:showOutline": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:editorAfterReveal": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:offCaret76Opened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:offCaret76Input": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1538,
+                1538
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:offCaret76": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1538,
+                1538
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:enableAtCaret": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item066",
+            "item067",
+            "item068",
+            "item069",
+            "item070",
+            "item071",
+            "item072",
+            "item073",
+            "item074",
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086"
+          ],
+          "outlineSelected": {
+            "item076": [
+              48.0,
+              391.4000000000001,
+              379.392,
+              447.4000000000001
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1538,
+                1538
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:onCaret82Opened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item066",
+            "item067",
+            "item068",
+            "item069",
+            "item070",
+            "item071",
+            "item072",
+            "item073",
+            "item074",
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086"
+          ],
+          "outlineSelected": {
+            "item076": [
+              48.0,
+              391.4000000000001,
+              379.392,
+              447.4000000000001
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1538,
+                1538
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:onCaret82Input": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item072",
+            "item073",
+            "item074",
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092"
+          ],
+          "outlineSelected": {
+            "item082": [
+              48.0,
+              391.39999999999964,
+              379.392,
+              447.39999999999964
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1658,
+                1658
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:onCaret82": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item072",
+            "item073",
+            "item074",
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092"
+          ],
+          "outlineSelected": {
+            "item082": [
+              48.0,
+              391.39999999999964,
+              379.392,
+              447.39999999999964
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1658,
+                1658
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:collapseAncestor": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1658,
+                1658
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:reopenForCaret96Opened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1658,
+                1658
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:reopenForCaret96Input": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              500.8000000000002,
+              379.392,
+              556.8000000000002
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1938,
+                1938
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:reopenForCaret96": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              500.8000000000002,
+              379.392,
+              556.8000000000002
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1938,
+                1938
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:blankKeepsSelectedOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              500.8000000000002,
+              379.392,
+              556.8000000000002
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1938,
+                1938
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:blankKeepsSelectedInput": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              500.8000000000002,
+              379.392,
+              556.8000000000002
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                2013,
+                2013
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:blankKeepsSelected": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              500.8000000000002,
+              379.392,
+              556.8000000000002
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                2013,
+                2013
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:disableFollow": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              500.8000000000002,
+              379.392,
+              556.8000000000002
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                2013,
+                2013
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:offCaret03Opened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              500.8000000000002,
+              379.392,
+              556.8000000000002
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                2013,
+                2013
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:offCaret03Input": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              500.8000000000002,
+              379.392,
+              556.8000000000002
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:offCaret03": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              500.8000000000002,
+              379.392,
+              556.8000000000002
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:reenableAtCaret": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "item003": [
+              48.0,
+              338.0,
+              379.392,
+              394.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:followCommandPalette": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "item003": [
+              48.0,
+              338.0,
+              379.392,
+              394.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:followCommandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "item003": [
+              48.0,
+              338.0,
+              379.392,
+              394.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:closePalette": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "item003": [
+              48.0,
+              338.0,
+              379.392,
+              394.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              391.488,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            391.488,
+            804.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:source": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              379.392,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              379.392,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              379.392,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:showOutline": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              379.392,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:editorAfterReveal": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              379.392,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:reopenedCaretOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              379.392,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:reopenedCaretInput": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096"
+          ],
+          "outlineSelected": {
+            "item086": [
+              48.0,
+              391.39999999999964,
+              379.392,
+              447.39999999999964
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1738,
+                1738
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:reopenedCaret": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096"
+          ],
+          "outlineSelected": {
+            "item086": [
+              48.0,
+              391.39999999999964,
+              379.392,
+              447.39999999999964
+            ]
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1738,
+                1738
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            391.488,
+            804.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:source": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:showOutline": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:editorAfterReveal": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:reopenedCaretOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:reopenedCaretInput": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1738,
+                1738
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:reopenedCaret": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            379.392,
+            724.8
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1738,
+                1738
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "cold-empty:ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "未命名 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "cold-empty:closeStartupDraft": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty:emptyOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty:emptyOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty:emptyOutline": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty:emptyToggle": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty-restart:ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "未命名 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "cold-empty-restart:closeStartupDraft": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty-restart:emptyOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty-restart:emptyOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty-restart:emptyOutline": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "E:\\temp\\alula-p05-448-outline-follow-cursor\\windows-outline-follow-cursor-1796016571499416800",
+          "caseCount": 28,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "same-workspace",
+          "profile": "E:\\temp\\alula-p05-448-outline-follow-cursor\\windows-outline-follow-cursor-1796016587336655800",
+          "caseCount": 9,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "different-workspace",
+          "profile": "E:\\temp\\alula-p05-448-outline-follow-cursor\\windows-outline-follow-cursor-1796016593434140100",
+          "caseCount": 9,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "cold-empty",
+          "profile": "E:\\temp\\alula-p05-448-outline-follow-cursor\\windows-outline-follow-cursor-1796016599614215100",
+          "caseCount": 6,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "cold-empty-restart",
+          "profile": "E:\\temp\\alula-p05-448-outline-follow-cursor\\windows-outline-follow-cursor-1796016604369768600",
+          "caseCount": 5,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "nativeClicks": [
+        {
+          "case": "default:enableAtCaret",
+          "key": "outline-follow-cursor",
+          "logicalPoint": [
+            311.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 311.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 311.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:collapseAncestor",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            275.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:reenableAtCaret",
+          "key": "outline-follow-cursor",
+          "logicalPoint": [
+            311.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 311.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 311.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "cold-empty:emptyToggle",
+          "key": "outline-follow-cursor",
+          "logicalPoint": [
+            311.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 311.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 311.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "goToLineReturnRetries": [],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 57,
+      "rawReceiptSha256": "62a9938fddcf553187374ef6331d6f0cbcbfedb6e68c3d88e584c0e26ffb36da"
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "a3fe50e551df65e5153c546994a51796af818868",
+      "display": "isolated Xvfb and Xfwm4",
+      "transport": "owned native X11 main window key and pointer input",
+      "fixtureSha256": "70bd7e60bc7c739d71252d043d6f50a4dde05090674d863287fb931902f2d252",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "140ce2def66c36ff915168d13cd470199970a68a1e81ec5fcb7d9a16dea65628",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "windowRoutes": {},
+      "memory": {
+        "off": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 310222848,
+                "pss": 334347264,
+                "working_set": 391745536
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 310222848,
+            "total_private_mib": 295.9,
+            "total_working_set_bytes": 391745536
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 305262592,
+                "pss": 331905024,
+                "working_set": 391827456
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 305262592,
+            "total_private_mib": 291.1,
+            "total_working_set_bytes": 391827456
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 310423552,
+                "pss": 334547968,
+                "working_set": 391946240
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 310423552,
+            "total_private_mib": 296.0,
+            "total_working_set_bytes": 391946240
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 310489088,
+                "pss": 334613504,
+                "working_set": 392011776
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 310489088,
+            "total_private_mib": 296.1,
+            "total_working_set_bytes": 392011776
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 310591488,
+                "pss": 334714880,
+                "working_set": 392114176
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 310591488,
+            "total_private_mib": 296.2,
+            "total_working_set_bytes": 392114176
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 310657024,
+                "pss": 334780416,
+                "working_set": 392179712
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 310657024,
+            "total_private_mib": 296.3,
+            "total_working_set_bytes": 392179712
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 310755328,
+                "pss": 334878720,
+                "working_set": 392278016
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 310755328,
+            "total_private_mib": 296.4,
+            "total_working_set_bytes": 392278016
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 299188224,
+                "pss": 323310592,
+                "working_set": 380973056
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 299188224,
+            "total_private_mib": 285.3,
+            "total_working_set_bytes": 380973056
+          }
+        ],
+        "on": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 308068352,
+                "pss": 332190720,
+                "working_set": 389591040
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 308068352,
+            "total_private_mib": 293.8,
+            "total_working_set_bytes": 389591040
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 308203520,
+                "pss": 332326912,
+                "working_set": 389726208
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 308203520,
+            "total_private_mib": 293.9,
+            "total_working_set_bytes": 389726208
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 308264960,
+                "pss": 332388352,
+                "working_set": 389787648
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 308264960,
+            "total_private_mib": 294.0,
+            "total_working_set_bytes": 389787648
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 308350976,
+                "pss": 332474368,
+                "working_set": 389873664
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 308350976,
+            "total_private_mib": 294.1,
+            "total_working_set_bytes": 389873664
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 308432896,
+                "pss": 332556288,
+                "working_set": 389955584
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 308432896,
+            "total_private_mib": 294.1,
+            "total_working_set_bytes": 389955584
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 308514816,
+                "pss": 332639232,
+                "working_set": 390037504
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 308514816,
+            "total_private_mib": 294.2,
+            "total_working_set_bytes": 390037504
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 308596736,
+                "pss": 332721152,
+                "working_set": 390119424
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 308596736,
+            "total_private_mib": 294.3,
+            "total_working_set_bytes": 390119424
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1204803,
+                "ppid": 1204801,
+                "private": 303149056,
+                "pss": 327273472,
+                "working_set": 390201344
+              }
+            ],
+            "root_pid": 1204803,
+            "total_private_bytes": 303149056,
+            "total_private_mib": 289.1,
+            "total_working_set_bytes": 390201344
+          }
+        ]
+      },
+      "closeTransport": "owned _NET_CLOSE_WINDOW X11 client message",
+      "exitCode": 0,
+      "sourceSha256": {
+        "lib.rs": "7a9c803350659af684f778518fbdc61ed0f5c6514f8ba706a2706269d768d7f1"
+      },
+      "persistedFollowCursor": {
+        "file": "92a601b614f56b25.json",
+        "sha256": "6be3150f513dcc4554f1e7ee9c804b16508c4b23cb18ec08ffb17b7d12861184",
+        "workspace": "workspace:/tmp/alula-p05-448-outline-follow-45clkaqa/workspace-a",
+        "enabled": true
+      },
+      "diskBytesStable": true,
+      "cases": {
+        "default:ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": null,
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:source": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": null,
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": null,
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": null,
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:showOutline": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:editorAfterReveal": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:offCaret76Opened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:offCaret76Input": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1538,
+                1538
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:offCaret76": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1538,
+                1538
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:enableAtCaret": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item065",
+            "item066",
+            "item067",
+            "item068",
+            "item069",
+            "item070",
+            "item071",
+            "item072",
+            "item073",
+            "item074",
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087"
+          ],
+          "outlineSelected": {
+            "item076": [
+              48.0,
+              435.0,
+              394.56,
+              491.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1538,
+                1538
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:onCaret82Opened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item065",
+            "item066",
+            "item067",
+            "item068",
+            "item069",
+            "item070",
+            "item071",
+            "item072",
+            "item073",
+            "item074",
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087"
+          ],
+          "outlineSelected": {
+            "item076": [
+              48.0,
+              435.0,
+              394.56,
+              491.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1538,
+                1538
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:onCaret82Input": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item071",
+            "item072",
+            "item073",
+            "item074",
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093"
+          ],
+          "outlineSelected": {
+            "item082": [
+              48.0,
+              435.0,
+              394.56,
+              491.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1658,
+                1658
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:onCaret82": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item071",
+            "item072",
+            "item073",
+            "item074",
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093"
+          ],
+          "outlineSelected": {
+            "item082": [
+              48.0,
+              435.0,
+              394.56,
+              491.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1658,
+                1658
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:collapseAncestor": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1658,
+                1658
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:reopenForCaret96Opened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1658,
+                1658
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:reopenForCaret96Input": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              588.0,
+              394.56,
+              644.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1938,
+                1938
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:reopenForCaret96": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              588.0,
+              394.56,
+              644.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1938,
+                1938
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:blankKeepsSelectedOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              588.0,
+              394.56,
+              644.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1938,
+                1938
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:blankKeepsSelectedInput": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              588.0,
+              394.56,
+              644.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                2013,
+                2013
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:blankKeepsSelected": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              588.0,
+              394.56,
+              644.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                2013,
+                2013
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:disableFollow": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              588.0,
+              394.56,
+              644.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                2013,
+                2013
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:offCaret03Opened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              588.0,
+              394.56,
+              644.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                2013,
+                2013
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:offCaret03Input": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              588.0,
+              394.56,
+              644.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:offCaret03": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097",
+            "item098",
+            "item099"
+          ],
+          "outlineSelected": {
+            "item096": [
+              48.0,
+              588.0,
+              394.56,
+              644.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:reenableAtCaret": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "item003": [
+              48.0,
+              338.0,
+              394.56,
+              394.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:followCommandPalette": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "item003": [
+              48.0,
+              338.0,
+              394.56,
+              394.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:followCommandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "item003": [
+              48.0,
+              338.0,
+              394.56,
+              394.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:closePalette": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "item003": [
+              48.0,
+              338.0,
+              394.56,
+              394.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                78,
+                78
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              394.56,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:source": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              394.56,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              394.56,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              394.56,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:showOutline": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              394.56,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:editorAfterReveal": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              394.56,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:reopenedCaretOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {
+            "root": [
+              48.0,
+              114.0,
+              394.56,
+              170.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:reopenedCaretInput": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097"
+          ],
+          "outlineSelected": {
+            "item086": [
+              48.0,
+              435.0,
+              394.56,
+              491.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1738,
+                1738
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:reopenedCaret": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "item075",
+            "item076",
+            "item077",
+            "item078",
+            "item079",
+            "item080",
+            "item081",
+            "item082",
+            "item083",
+            "item084",
+            "item085",
+            "item086",
+            "item087",
+            "item088",
+            "item089",
+            "item090",
+            "item091",
+            "item092",
+            "item093",
+            "item094",
+            "item095",
+            "item096",
+            "item097"
+          ],
+          "outlineSelected": {
+            "item086": [
+              48.0,
+              435.0,
+              394.56,
+              491.0
+            ]
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1738,
+                1738
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:source": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:showOutline": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:editorAfterReveal": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:reopenedCaretOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:reopenedCaretInput": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1738,
+                1738
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:reopenedCaret": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "root",
+            "item000",
+            "item001",
+            "item002",
+            "item003",
+            "item004",
+            "item005",
+            "item006",
+            "item007",
+            "item008",
+            "item009",
+            "item010",
+            "item011",
+            "item012",
+            "item013",
+            "item014",
+            "item015"
+          ],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": [
+            48.0,
+            114.0,
+            394.56,
+            812.0
+          ],
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1738,
+                1738
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "cold-empty:ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "未命名 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "cold-empty:closeStartupDraft": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty:emptyOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty:emptyOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty:emptyOutline": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty:emptyToggle": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": true
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty-restart:ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": [
+            {
+              "label": "未命名 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "cold-empty-restart:closeStartupDraft": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty-restart:emptyOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty-restart:emptyOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        },
+        "cold-empty-restart:emptyOutline": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineSelected": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.followCursor"
+          ],
+          "follow": {
+            "tooltip": "跟随光标",
+            "enabled": true,
+            "selected": false
+          },
+          "outlineViewport": null,
+          "editors": []
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "/tmp/alula-p05-177-xvfb-x3_6d9h4",
+          "caseCount": 28,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "same-workspace",
+          "profile": "/tmp/alula-p05-177-xvfb-n26ny8qg",
+          "caseCount": 9,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "different-workspace",
+          "profile": "/tmp/alula-p05-177-xvfb-ckp3o2v9",
+          "caseCount": 9,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "cold-empty",
+          "profile": "/tmp/alula-p05-177-xvfb-eumjlkos",
+          "caseCount": 6,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "cold-empty-restart",
+          "profile": "/tmp/alula-p05-177-xvfb-6a5jo6tc",
+          "caseCount": 5,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "nativeClicks": [
+        {
+          "case": "default:enableAtCaret",
+          "key": "outline-follow-cursor",
+          "logicalPoint": [
+            326.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 327.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 327.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:collapseAncestor",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            290.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:reenableAtCaret",
+          "key": "outline-follow-cursor",
+          "logicalPoint": [
+            326.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 327.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 327.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "cold-empty:emptyToggle",
+          "key": "outline-follow-cursor",
+          "logicalPoint": [
+            326.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 327.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 327.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "goToLineReturnRetries": [],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 57,
+      "rawReceiptSha256": "4089897451d022efde2a9581a213f485decbfe2dae640c2ee53d00f3f6adcc78"
+    }
+  },
+  "overlay": {
+    "sourceTree": "a3fe50e551df65e5153c546994a51796af818868",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/layout_store.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "memoryStatistics": {
+    "off": {
+      "privateMiB": 296.265625,
+      "pssMiB": 319.271484375,
+      "workingSetMiB": 374.01171875
+    },
+    "on": {
+      "privateMiB": 294.22265625,
+      "pssMiB": 317.2294921875,
+      "workingSetMiB": 372.046875
+    }
+  },
+  "historicalBaseline": "docs/baselines/2026-10-26/alula-w2-empty.md",
+  "priorFixedAttempts": {
+    "follow-ancestor-assumption": "690d46d4b31bbad99b943d1cc0789ac3b54199ef94aa6903b031c7d831da96eb",
+    "follow-no-editor-provider-timeout": "a66f5d4d2308b4f3ef2b617728f0d799854dd81ace639eb617dd09aac333d9d1"
+  }
+}
