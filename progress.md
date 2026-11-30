@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-12-01 更新）
 
+- P05.468 / feat-520 完成。F1 与帮助菜单经规范命令打开欢迎页，重复调用保留欢迎页或已有引导步骤。独立引导选择器与旧自定义键位通过复验。固定版 9 个状态，Windows/Linux 发布构建各 23 个状态，专题 241/241，Flutter 2,121 项通过、2 项跳过。产品 b32c7f8 的 CI 46497673910 四项及 Platform Availability 46497661243 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.468-welcome-route.md。
 - P05.467 / feat-519 完成。普通大纲标签提示按鼠标横坐标定位，距指针 10 逻辑像素，窗口边缘有边界约束。验证模块和函数两组悬停位置、行尾空白和退出。固定版 3 个位置状态，Windows/Linux 发布构建各 22 个状态，专题 514/514，Flutter 2,120 项通过、2 项跳过。产品 4cd4a2b 的 CI 46491579284 四项及 Platform Availability 46491568360 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.467-outline-tooltip-anchor.md。
 - P05.466 / feat-518 完成。悬停大纲符号标签会显示名称和标准类型。Windows/Linux 默认延迟 500 毫秒，键盘焦点、图标和行尾空白不触发。点击后关闭，离开标签并重新进入后可以再次显示。固定版 11 个标签状态，Windows/Linux 发布构建各 22 个状态，专题 513/513，Flutter 2,119 项通过、2 项跳过。产品 f6662b5 的 CI 46485096984 四项及 Platform Availability 46485084904 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.466-outline-symbol-tooltip.md。
 - P05.465 / feat-517 完成。普通大纲行悬停使用 #2B2C2D。活动键盘焦点和选中配色优先，编辑器获焦时保留失焦选中色。指针移到行间留白或离开后清除悬停底色。固定版 10 个状态，Windows/Linux 发布构建各 27 个状态，专题 512/512，Flutter 2,118 项通过、2 项跳过。产品 ea69830 的 CI 46476359220 四项及 Platform Availability 46476339167 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.465-outline-row-hover.md。

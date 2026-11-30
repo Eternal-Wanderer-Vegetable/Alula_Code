@@ -6719,8 +6719,8 @@
         "feat-114",
         "feat-235"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "F1 与帮助菜单经规范命令打开欢迎页，重复调用保留欢迎页或已有引导步骤。独立引导选择器与旧自定义键位通过复验。固定版 9 个状态，Windows/Linux 发布构建各 23 个状态，专题 241/241，Flutter 2,121 项通过、2 项跳过。产品 b32c7f8 的 CI 46497673910 四项及 Platform Availability 46497661243 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.468-welcome-route.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }
