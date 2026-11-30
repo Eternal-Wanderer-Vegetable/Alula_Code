@@ -19,6 +19,8 @@ import 'package:flutter/foundation.dart'
     show compute, TargetPlatform, defaultTargetPlatform, listEquals, mapEquals;
 import 'package:flutter/gestures.dart'
     show
+        kDoubleTapSlop,
+        kDoubleTapTimeout,
         kMiddleMouseButton,
         kPrimaryButton,
         kTouchSlop,
@@ -23902,12 +23904,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
   }
 
-  void _jumpToSymbol(int startUtf16) {
+  void _jumpToSymbol(int startUtf16, {int? endUtf16}) {
     final active = _active;
     if (active == null) return;
     _setDocSelection(
       active,
-      TextSelection.collapsed(offset: startUtf16),
+      TextSelection(
+        baseOffset: startUtf16,
+        extentOffset: endUtf16 ?? startUtf16,
+      ),
     );
     setState(() {});
   }
@@ -28472,7 +28477,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 _outlineSymbolsFocus.requestFocus();
                               }
 
-                              return Semantics(
+                              void revealSymbol({bool selectRange = false}) {
+                                if (_outlineDocKey !=
+                                    '${active.id}#${active.doc.version}') {
+                                  return;
+                                }
+                                if (sticky) {
+                                  setState(selectSymbol);
+                                  return;
+                                }
+                                selectSymbol();
+                                _jumpToSymbol(
+                                  sym.startUtf16,
+                                  endUtf16: selectRange ? sym.endUtf16 : null,
+                                );
+                                if (selectRange) {
+                                  _focusEditorAfterLayout(_focused, active);
+                                }
+                              }
+
+                              final tile = Semantics(
                                 key: keyboardFocused
                                     ? const ValueKey(
                                         'outline-keyboard-focused-row')
@@ -28481,6 +28505,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                         _outlineSymbolsFocus.hasPrimaryFocus
                                     ? true
                                     : null,
+                                onTap: sticky ? null : revealSymbol,
                                 child: Material(
                                   type: MaterialType.transparency,
                                   child: ListTile(
@@ -28557,19 +28582,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                         style: TextStyle(
                                             fontSize: 10,
                                             color: Colors.grey.shade500)),
-                                    onTap: () {
-                                      if (_outlineDocKey ==
-                                          '${active.id}#${active.doc.version}') {
-                                        if (sticky) {
-                                          setState(selectSymbol);
-                                        } else {
-                                          selectSymbol();
-                                          _jumpToSymbol(sym.startUtf16);
-                                        }
-                                      }
-                                    },
+                                    onTap: sticky ? revealSymbol : null,
+                                    mouseCursor: SystemMouseCursors.click,
                                   ),
                                 ),
+                              );
+                              if (sticky) return tile;
+                              return RawGestureDetector(
+                                key: ValueKey((_outlineDocKey, sym.id)),
+                                gestures: {
+                                  _OutlineSymbolTapRecognizer:
+                                      GestureRecognizerFactoryWithHandlers<
+                                          _OutlineSymbolTapRecognizer>(
+                                    _OutlineSymbolTapRecognizer.new,
+                                    (recognizer) {
+                                      recognizer.onTap = () => revealSymbol(
+                                          selectRange: recognizer.isDoubleTap);
+                                    },
+                                  ),
+                                },
+                                child: tile,
                               );
                             },
                           ),
@@ -37193,6 +37225,36 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ),
     );
+  }
+}
+
+class _OutlineSymbolTapRecognizer extends TapGestureRecognizer {
+  PointerUpEvent? _previous;
+  bool isDoubleTap = false;
+
+  @override
+  void handleTapUp({
+    required PointerDownEvent down,
+    required PointerUpEvent up,
+  }) {
+    final previous = _previous;
+    if (previous == null || previous.device != up.device) {
+      isDoubleTap = false;
+    } else {
+      final gap = up.timeStamp - previous.timeStamp;
+      isDoubleTap = gap >= Duration.zero &&
+          gap <= kDoubleTapTimeout &&
+          (up.position - previous.position).distanceSquared <=
+              kDoubleTapSlop * kDoubleTapSlop;
+    }
+    _previous = isDoubleTap ? null : up;
+    super.handleTapUp(down: down, up: up);
+  }
+
+  @override
+  void rejectGesture(int pointer) {
+    _previous = null;
+    super.rejectGesture(pointer);
   }
 }
 

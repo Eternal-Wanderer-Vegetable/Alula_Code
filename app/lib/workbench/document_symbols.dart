@@ -10,12 +10,15 @@ class DocumentSymbolNode {
     required this.startUtf16,
     required this.line,
     required this.endLine,
+    this.endUtf16,
     List<DocumentSymbolNode> children = const [],
   }) : children = List.unmodifiable(children);
 
   final String kind;
   final String name;
   final int startUtf16;
+  // Older symbol payloads contain only a start and line range.
+  final int? endUtf16;
   final int line;
   final int endLine;
   final List<DocumentSymbolNode> children;
@@ -47,6 +50,7 @@ List<DocumentSymbolNode> buildDocumentSymbolTree(
     final kind = row['kind'];
     final name = row['name'];
     final start = row['start_utf16'];
+    final end = row['end_utf16'];
     final line = row['line'];
     final endLine = row['end_line'];
     if (kind is! String ||
@@ -65,6 +69,7 @@ List<DocumentSymbolNode> buildDocumentSymbolTree(
       kind: kind,
       name: name,
       startUtf16: start,
+      endUtf16: end is int && end >= start ? end : null,
       line: line,
       endLine: endLine,
     ));
@@ -99,6 +104,7 @@ List<DocumentSymbolNode> buildDocumentSymbolTree(
       kind: symbol.kind,
       name: symbol.name,
       startUtf16: symbol.startUtf16,
+      endUtf16: symbol.endUtf16,
       line: symbol.line,
       endLine: symbol.endLine,
       children: [for (final child in childIndices[index]) built[child]!],
