@@ -1,0 +1,188 @@
+{
+  "product": "80395faec56d4c47f9388cba8e5a001c44bbc225",
+  "tree": "137b79faaeec4a7b8776599b1135971f0d2adb56",
+  "ci": {
+    "id": 46416897717,
+    "sha": "80395faec56d4c47f9388cba8e5a001c44bbc225",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46416897717",
+    "jobs": [
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141841771250,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141841771816,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141841771943,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141841772141,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46416889714,
+    "sha": "80395faec56d4c47f9388cba8e5a001c44bbc225",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46416889714",
+    "jobs": [
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 141841745136,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 141841745553,
+        "status": "in_progress",
+        "conclusion": ""
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 141841745842,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "firstPlatformAttempt": null,
+  "previousEvidenceCi": {
+    "id": 46413498524,
+    "sha": "3fa8cc0de12bded88a7671e29a75beb5572fb152",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46413498524",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141830189608,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141830189964,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141830189981,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141830189982,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 15,
+    "affected_count": 0,
+    "changed_files": 4,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "page": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 86,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Class:app/lib/workbench/workbench_page.dart:_WorkbenchPageState",
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": []
+    },
+    "outline-panel": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildOutlinePanel#0",
+      "direct": [
+        "_buildSidebarViewRegion"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "outline-list-reader": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_OutlineSymbolListState._rowLayout#0",
+      "direct": [
+        "_movePage",
+        "_revealStickySource",
+        "_scheduleReveal",
+        "_scheduleStickyUpdate"
+      ],
+      "processes": [
+        "build",
+        "initState"
+      ]
+    }
+  }
+}

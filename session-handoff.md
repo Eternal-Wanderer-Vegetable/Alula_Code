@@ -8,6 +8,7 @@ Last Updated: 2026-11-30
 
 ## Current State
 
+- P05.458 / feat-510 完成。大纲默认行高由 56 调为 22 逻辑像素，标签调整为单行 13。普通、焦点、折叠和筛选四种状态的几何与固定版吻合。Windows 发布构建 17 个状态，Linux 发布构建 17 个状态通过。专题 504/504，Flutter 2,110 项通过、2 项跳过。产品 80395fa 的 CI 46416897717 四项及 Platform Availability 46416889714 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.458-outline-default-row-density.md。
 - P05.457 / feat-509 完成。双击普通大纲行选中 Rust 提供的完整 UTF-16 符号范围并聚焦编辑器，覆盖分支和查找结果。固定版 8 个状态，Windows 发布构建 12 个状态，Linux 发布构建 12 个状态通过。专题 503/503，Flutter 2,109 项通过、2 项跳过。产品 3e67d32 的 CI 46411034384 四项及 Platform Availability 46411027209 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.457-outline-double-reveal.md。
 - P05.456 / feat-508 完成。单击大纲普通行会选择该行并定位源符号，大纲继续接收键盘输入，退出筛选恢复此前列表选择和焦点。固定版 9 个状态，Windows 发布构建 13 个状态，Linux 发布构建 13 个状态通过。专题 502/502，Flutter 2,108 项通过、2 项跳过。产品 e6321ad 的 CI 46403844389 四项及 Platform Availability 46405829892 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.456-outline-pointer-reveal.md。
 - P05.455 / feat-507 完成。滚动大纲时固定当前展开分支的祖先行，支持分支末端推离、点击揭示原行和 PageUp 可见边界。固定版 12 个状态，Windows 发布构建 27 个状态，Linux 发布构建 24 个状态通过。专题 501/501，Flutter 2,107 项通过、2 项跳过。产品 7d7ff5d 的 CI 46398306629 四项及 Platform Availability 46398299161 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.455-outline-sticky-scroll.md。
@@ -574,6 +575,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.455 大纲树滚动固定祖先](docs/diagnostics/2026-11-30-p05/p05.455-outline-sticky-scroll.md)。
 [P05.456 大纲单击选择与定位](docs/diagnostics/2026-11-30-p05/p05.456-outline-pointer-reveal.md)。
 [P05.457 大纲双击选择符号范围](docs/diagnostics/2026-11-30-p05/p05.457-outline-double-reveal.md)。
+[P05.458 大纲默认单行密度](docs/diagnostics/2026-11-30-p05/p05.458-outline-default-row-density.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -839,4 +841,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.457 收尾 CI 和本地基线，再从 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。
+核对 P05.458 收尾 CI 和本地基线，再从 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。

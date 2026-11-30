@@ -1,0 +1,2765 @@
+{
+  "product": "80395faec56d4c47f9388cba8e5a001c44bbc225",
+  "tree": "137b79faaeec4a7b8776599b1135971f0d2adb56",
+  "fixtureSha256": "cd4731bd4ab452c21e3d82c13668c01229cdfc37ef57200b6a929094e1f40a20",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "separateDesktop": true,
+    "operatingSystemKeyboardOrPointerEvents": 0,
+    "case": "Outline default row density",
+    "referenceSettings": {
+      "chat.agentsControl.enabled": "hidden",
+      "chat.disableAIFeatures": true,
+      "workbench.activityBar.location": "default",
+      "workbench.sideBar.location": "left",
+      "workbench.statusBar.visible": true,
+      "workbench.panel.defaultLocation": "bottom",
+      "window.menuBarVisibility": "compact",
+      "workbench.editor.enablePreview": false,
+      "workbench.editor.showTabs": "multiple",
+      "workbench.editor.pinnedTabsOnSeparateRow": false,
+      "zenMode.fullScreen": false,
+      "zenMode.hideStatusBar": true,
+      "zenMode.silentNotifications": true,
+      "zenMode.centerLayout": false
+    },
+    "normalBounds": [
+      297,
+      126,
+      1755,
+      1040
+    ],
+    "monitorBounds": [
+      0,
+      0,
+      2048,
+      1152
+    ],
+    "DPI": 1.25,
+    "states": {
+      "initialWarmFocus": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "focus-first-row": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "focus-nested-row": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_1",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "focus-branch": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "collapse-branch": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "false",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Expand All",
+            "title": null,
+            "classes": "action-label codicon codicon-expand-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "expand-branch": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "open-find": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "",
+        "findSelection": [
+          0,
+          0
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "filtered-rows": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "wanted",
+        "findSelection": [
+          6,
+          6
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "close-find": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      }
+    },
+    "geometry": {
+      "default-rows": {
+        "dpr": 1.25,
+        "tree": {
+          "x": 48.79999923706055,
+          "y": 721.2000122070312,
+          "width": 297.3999938964844,
+          "height": 120,
+          "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "fontSize": "13px",
+          "lineHeight": "18.2px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "rows": [
+          {
+            "text": "outer",
+            "ariaLabel": "outer (module)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 721.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 104.80000305175781,
+              "y": 722.7999877929688,
+              "width": 30.700000762939453,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 82.80000305175781,
+              "y": 724.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 721.2000122070312,
+              "width": 30,
+              "height": 22,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(140, 140, 140)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 721.2000122070312,
+              "width": 0,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "wantedAlpha1",
+            "ariaLabel": "wantedAlpha (number)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 743.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 112.80000305175781,
+              "y": 744.4000244140625,
+              "width": 75.375,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 90.80000305175781,
+              "y": 746.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 743.2000122070312,
+              "width": 38,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 743.2000122070312,
+              "width": 8,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "other2",
+            "ariaLabel": "other (number)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 765.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 112.80000305175781,
+              "y": 766.4000244140625,
+              "width": 30.700000762939453,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 90.80000305175781,
+              "y": 768.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 765.2000122070312,
+              "width": 38,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 765.2000122070312,
+              "width": 8,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "wantedBeta4",
+            "ariaLabel": "wantedBeta (number)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 787.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 112.80000305175781,
+              "y": 788.4000244140625,
+              "width": 67.5,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 90.80000305175781,
+              "y": 790.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 787.2000122070312,
+              "width": 38,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 787.2000122070312,
+              "width": 8,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "unrelated3",
+            "ariaLabel": "unrelated (number)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 809.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 104.80000305175781,
+              "y": 810.4000244140625,
+              "width": 54.66250228881836,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 82.80000305175781,
+              "y": 812.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 809.2000122070312,
+              "width": 30,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 809.2000122070312,
+              "width": 0,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          }
+        ]
+      },
+      "keyboard-focus": {
+        "dpr": 1.25,
+        "tree": {
+          "x": 48.79999923706055,
+          "y": 721.2000122070312,
+          "width": 297.3999938964844,
+          "height": 120,
+          "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "fontSize": "13px",
+          "lineHeight": "18.2px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "rows": [
+          {
+            "text": "outer",
+            "ariaLabel": "outer (module)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 721.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 104.80000305175781,
+              "y": 722.7999877929688,
+              "width": 30.700000762939453,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 82.80000305175781,
+              "y": 724.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 721.2000122070312,
+              "width": 30,
+              "height": 22,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(140, 140, 140)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 721.2000122070312,
+              "width": 0,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "wantedAlpha1",
+            "ariaLabel": "wantedAlpha (number)",
+            "className": "monaco-list-row focused",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 743.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(255, 255, 255, 0.13)"
+            },
+            "label": {
+              "x": 112.80000305175781,
+              "y": 744.4000244140625,
+              "width": 75.375,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 90.80000305175781,
+              "y": 746.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 743.2000122070312,
+              "width": 38,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 743.2000122070312,
+              "width": 8,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "other2",
+            "ariaLabel": "other (number)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 765.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 112.80000305175781,
+              "y": 766.4000244140625,
+              "width": 30.700000762939453,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 90.80000305175781,
+              "y": 768.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 765.2000122070312,
+              "width": 38,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 765.2000122070312,
+              "width": 8,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "wantedBeta4",
+            "ariaLabel": "wantedBeta (number)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 787.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 112.80000305175781,
+              "y": 788.4000244140625,
+              "width": 67.5,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 90.80000305175781,
+              "y": 790.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 787.2000122070312,
+              "width": 38,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 787.2000122070312,
+              "width": 8,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "unrelated3",
+            "ariaLabel": "unrelated (number)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 809.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 104.80000305175781,
+              "y": 810.4000244140625,
+              "width": 54.66250228881836,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 82.80000305175781,
+              "y": 812.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 809.2000122070312,
+              "width": 30,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 809.2000122070312,
+              "width": 0,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          }
+        ]
+      },
+      "collapsed-branch": {
+        "dpr": 1.25,
+        "tree": {
+          "x": 48.79999923706055,
+          "y": 721.2000122070312,
+          "width": 297.3999938964844,
+          "height": 120,
+          "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "fontSize": "13px",
+          "lineHeight": "18.2px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "rows": [
+          {
+            "text": "outer",
+            "ariaLabel": "outer (module)",
+            "className": "monaco-list-row focused",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 721.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(255, 255, 255, 0.13)"
+            },
+            "label": {
+              "x": 104.80000305175781,
+              "y": 722.7999877929688,
+              "width": 30.700000762939453,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 82.80000305175781,
+              "y": 724.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 721.2000122070312,
+              "width": 30,
+              "height": 22,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 721.2000122070312,
+              "width": 0,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "unrelated3",
+            "ariaLabel": "unrelated (number)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 743.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 104.80000305175781,
+              "y": 744.4000244140625,
+              "width": 54.66250228881836,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 82.80000305175781,
+              "y": 746.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 743.2000122070312,
+              "width": 30,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 743.2000122070312,
+              "width": 0,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          }
+        ]
+      },
+      "filtered-rows": {
+        "dpr": 1.25,
+        "tree": {
+          "x": 48.79999923706055,
+          "y": 721.2000122070312,
+          "width": 297.3999938964844,
+          "height": 120,
+          "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "fontSize": "13px",
+          "lineHeight": "18.2px",
+          "color": "rgb(191, 191, 191)",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "rows": [
+          {
+            "text": "outer",
+            "ariaLabel": "outer (module)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 751.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 104.80000305175781,
+              "y": 752.4000244140625,
+              "width": 30.700000762939453,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 82.80000305175781,
+              "y": 754.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 751.2000122070312,
+              "width": 30,
+              "height": 22,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(140, 140, 140)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 751.2000122070312,
+              "width": 0,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "wantedAlpha1",
+            "ariaLabel": "wantedAlpha (number)",
+            "className": "monaco-list-row focused",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 773.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 112.80000305175781,
+              "y": 774.4000244140625,
+              "width": 75.375,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 90.80000305175781,
+              "y": 776.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 773.2000122070312,
+              "width": 38,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 773.2000122070312,
+              "width": 8,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          },
+          {
+            "text": "wantedBeta4",
+            "ariaLabel": "wantedBeta (number)",
+            "className": "monaco-list-row",
+            "line": {
+              "x": 52.79999923706055,
+              "y": 795.2000122070312,
+              "width": 289.3999938964844,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "label": {
+              "x": 112.80000305175781,
+              "y": 796.4000244140625,
+              "width": 67.5,
+              "height": 17.600000381469727,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "symbol": {
+              "x": 90.80000305175781,
+              "y": 798.2000122070312,
+              "width": 22,
+              "height": 16,
+              "font": "codicon",
+              "fontSize": "16px",
+              "lineHeight": "16px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "twistie": {
+              "x": 55.79999923706055,
+              "y": 795.2000122070312,
+              "width": 38,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "10px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            "indent": {
+              "x": 68.80000305175781,
+              "y": 795.2000122070312,
+              "width": 8,
+              "height": 22,
+              "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+              "fontSize": "13px",
+              "lineHeight": "22px",
+              "color": "rgb(191, 191, 191)",
+              "background": "rgba(0, 0, 0, 0)"
+            }
+          }
+        ]
+      }
+    },
+    "sampleBytesStable": true,
+    "normalExit": true,
+    "exitCode": 0,
+    "inputDesktopStayedOutsideFixture": true,
+    "rawReceiptSha256": "9c62134a802c6341bfe7061231371f2e5588d0d69611ae23f1c3d9264b36d61e"
+  },
+  "native": {
+    "windows": {
+      "sourceTree": "137b79faaeec4a7b8776599b1135971f0d2adb56",
+      "fixtureSha256": "cd4731bd4ab452c21e3d82c13668c01229cdfc37ef57200b6a929094e1f40a20",
+      "rawReceiptSha256": "30ca9bdf42726ce02515e188e20ed2c17a9234940e10d5403c7a4f5b00f28690",
+      "caseCount": 17,
+      "nativeClickCount": 1,
+      "instance": {
+        "platform": "windows",
+        "sourceTree": "137b79faaeec4a7b8776599b1135971f0d2adb56",
+        "build": {
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "tree": "137b79faaeec4a7b8776599b1135971f0d2adb56",
+          "abi": 51,
+          "aotSha256": "f245b56060a3755308e57403061417e1a2c2ade57ef19f2583f7169150f17251",
+          "fixtureSha256": "cd4731bd4ab452c21e3d82c13668c01229cdfc37ef57200b6a929094e1f40a20",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7"
+        },
+        "profile": "E:\\temp\\alula-p05-458-outline-default-row-density\\windows-outline-default-row-density-1796040330210447100",
+        "desktop": "inactive owned WinSta0",
+        "fixtureSha256": "cd4731bd4ab452c21e3d82c13668c01229cdfc37ef57200b6a929094e1f40a20",
+        "transport": "owned main and Flutter child HWND key and pointer messages",
+        "originalWindows": 1,
+        "nativeClickCount": 1,
+        "windowOwnership": {
+          "window": "main",
+          "ownedWindowCount": 1,
+          "isTopOfOwnedPrivateDesktop": true,
+          "foregroundMatches": false
+        },
+        "caseCount": 17,
+        "screenshots": {
+          "default-rows": {
+            "file": "windows-default-rows.png",
+            "sha256": "6679773780fc86353d1f4d124728508962e18b2c843a3687acdf360f3c294e2d",
+            "width": 415,
+            "height": 138
+          },
+          "keyboard-focus": {
+            "file": "windows-keyboard-focus.png",
+            "sha256": "9af10488a6e8e0ba50e3bc1e431e200a5df2ee5b87f059b7fa34afa041b7bac3",
+            "width": 415,
+            "height": 138
+          },
+          "collapsed-branch": {
+            "file": "windows-collapsed-branch.png",
+            "sha256": "7c0b0999a6af63d8b0024d164c4a89bafc58d543ee01821d40caa1a34e4c9e04",
+            "width": 415,
+            "height": 55
+          },
+          "filtered-rows": {
+            "file": "windows-filtered-rows.png",
+            "sha256": "36db5c0a9f2aadaf16db72000a96bb59b5b4a38a010bec962c13ddb24e11cb77",
+            "width": 415,
+            "height": 84
+          }
+        },
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "sourceSha256": {
+          "lib.rs": "7ead053de8c4a4eb48ae498f20c501514e51c4ce3f907a81bd304e8990fa6c0e"
+        },
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "measuredRows": {
+        "default-rows": {
+          "outer": {
+            "bounds": [
+              48.0,
+              88.0,
+              379.392,
+              110.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedAlpha": {
+            "bounds": [
+              48.0,
+              110.0,
+              379.392,
+              132.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "other": {
+            "bounds": [
+              48.0,
+              132.0,
+              379.392,
+              154.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedBeta": {
+            "bounds": [
+              48.0,
+              154.0,
+              379.392,
+              176.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "unrelated": {
+            "bounds": [
+              48.0,
+              176.0,
+              379.392,
+              198.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          }
+        },
+        "keyboard-focus": {
+          "outer": {
+            "bounds": [
+              48.0,
+              88.0,
+              379.392,
+              110.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedAlpha": {
+            "bounds": [
+              48.0,
+              110.0,
+              379.392,
+              132.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "other": {
+            "bounds": [
+              48.0,
+              132.0,
+              379.392,
+              154.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedBeta": {
+            "bounds": [
+              48.0,
+              154.0,
+              379.392,
+              176.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "unrelated": {
+            "bounds": [
+              48.0,
+              176.0,
+              379.392,
+              198.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          }
+        },
+        "collapsed-branch": {
+          "outer": {
+            "bounds": [
+              48.0,
+              88.0,
+              379.392,
+              110.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "unrelated": {
+            "bounds": [
+              48.0,
+              110.0,
+              379.392,
+              132.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          }
+        },
+        "filtered-rows": {
+          "outer": {
+            "bounds": [
+              48.0,
+              119.0,
+              379.392,
+              141.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedAlpha": {
+            "bounds": [
+              48.0,
+              141.0,
+              379.392,
+              163.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedBeta": {
+            "bounds": [
+              48.0,
+              163.0,
+              379.392,
+              185.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          }
+        }
+      }
+    },
+    "linux": {
+      "sourceTree": "137b79faaeec4a7b8776599b1135971f0d2adb56",
+      "fixtureSha256": "cd4731bd4ab452c21e3d82c13668c01229cdfc37ef57200b6a929094e1f40a20",
+      "rawReceiptSha256": "6e994b6403c508058584cf03050985497780b75c436e4b67437d5452317031be",
+      "caseCount": 17,
+      "nativeClickCount": 1,
+      "instance": {
+        "platform": "linux",
+        "sourceTree": "137b79faaeec4a7b8776599b1135971f0d2adb56",
+        "display": "isolated Xvfb and Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-xje440rl",
+        "transport": "owned native X11 main window key and pointer input",
+        "fixtureSha256": "cd4731bd4ab452c21e3d82c13668c01229cdfc37ef57200b6a929094e1f40a20",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "bf7ed909ea41857b53f5dc8b6d410adeab6a5c0342255e0ea4fc93ac025f202d",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d",
+        "nativeClickCount": 1,
+        "windowOwnership": {
+          "activeXid": 6291459,
+          "targetXid": 6291459,
+          "confirmed": true
+        },
+        "caseCount": 17,
+        "memoryReadings": {
+          "warm": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 251838464,
+                  "pss": 275891200,
+                  "working_set": 333258752
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 251838464,
+              "total_private_mib": 240.2,
+              "total_working_set_bytes": 333258752
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 251842560,
+                  "pss": 275895296,
+                  "working_set": 333262848
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 251842560,
+              "total_private_mib": 240.2,
+              "total_working_set_bytes": 333262848
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 251850752,
+                  "pss": 275903488,
+                  "working_set": 333271040
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 251850752,
+              "total_private_mib": 240.2,
+              "total_working_set_bytes": 333271040
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 251858944,
+                  "pss": 275913728,
+                  "working_set": 333279232
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 251858944,
+              "total_private_mib": 240.2,
+              "total_working_set_bytes": 333279232
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 251863040,
+                  "pss": 275917824,
+                  "working_set": 333283328
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 251863040,
+              "total_private_mib": 240.2,
+              "total_working_set_bytes": 333283328
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 251867136,
+                  "pss": 275921920,
+                  "working_set": 333287424
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 251867136,
+              "total_private_mib": 240.2,
+              "total_working_set_bytes": 333287424
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 251875328,
+                  "pss": 275929088,
+                  "working_set": 333295616
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 251875328,
+              "total_private_mib": 240.2,
+              "total_working_set_bytes": 333295616
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 251879424,
+                  "pss": 275933184,
+                  "working_set": 333299712
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 251879424,
+              "total_private_mib": 240.2,
+              "total_working_set_bytes": 333299712
+            }
+          ],
+          "afterCapture": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 282394624,
+                  "pss": 306535424,
+                  "working_set": 363991040
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 282394624,
+              "total_private_mib": 269.3,
+              "total_working_set_bytes": 363991040
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 282398720,
+                  "pss": 306539520,
+                  "working_set": 363995136
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 282398720,
+              "total_private_mib": 269.3,
+              "total_working_set_bytes": 363995136
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 282406912,
+                  "pss": 306547712,
+                  "working_set": 364003328
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 282406912,
+              "total_private_mib": 269.3,
+              "total_working_set_bytes": 364003328
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 282411008,
+                  "pss": 306551808,
+                  "working_set": 364007424
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 282411008,
+              "total_private_mib": 269.3,
+              "total_working_set_bytes": 364007424
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 282419200,
+                  "pss": 306560000,
+                  "working_set": 364015616
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 282419200,
+              "total_private_mib": 269.3,
+              "total_working_set_bytes": 364015616
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 282423296,
+                  "pss": 306564096,
+                  "working_set": 364019712
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 282423296,
+              "total_private_mib": 269.3,
+              "total_working_set_bytes": 364019712
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 282431488,
+                  "pss": 306572288,
+                  "working_set": 364027904
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 282431488,
+              "total_private_mib": 269.3,
+              "total_working_set_bytes": 364027904
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1358729,
+                  "ppid": 1358727,
+                  "private": 282435584,
+                  "pss": 306576384,
+                  "working_set": 364032000
+                }
+              ],
+              "root_pid": 1358729,
+              "total_private_bytes": 282435584,
+              "total_private_mib": 269.4,
+              "total_working_set_bytes": 364032000
+            }
+          ]
+        },
+        "screenshots": {
+          "default-rows": {
+            "file": "linux-default-rows.png",
+            "sha256": "c50356d18d23da3c4719ed06d4eb3c539ccc52a2990dcc2d6dcbaa16f927869f",
+            "width": 347,
+            "height": 110
+          },
+          "keyboard-focus": {
+            "file": "linux-keyboard-focus.png",
+            "sha256": "4255d1ef10bb1aadc28f9512c9ef9907212a724f8b79a196f2c9f70ee9922ed4",
+            "width": 347,
+            "height": 110
+          },
+          "collapsed-branch": {
+            "file": "linux-collapsed-branch.png",
+            "sha256": "7e57d0330f7efff732cc0e3b013027540d78bef4b105dbe9124a85b06982430a",
+            "width": 347,
+            "height": 44
+          },
+          "filtered-rows": {
+            "file": "linux-filtered-rows.png",
+            "sha256": "201eff2a399278b721dbeea0b6ffd9c78b3fc185e0be29c94170cc0aa3b25d08",
+            "width": 347,
+            "height": 66
+          }
+        },
+        "closeTransport": "owned _NET_CLOSE_WINDOW X11 client message",
+        "exitCode": 0,
+        "sourceSha256": {
+          "lib.rs": "7ead053de8c4a4eb48ae498f20c501514e51c4ce3f907a81bd304e8990fa6c0e"
+        },
+        "diskBytesStable": true
+      },
+      "measuredRows": {
+        "default-rows": {
+          "outer": {
+            "bounds": [
+              48.0,
+              88.0,
+              394.56,
+              110.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedAlpha": {
+            "bounds": [
+              48.0,
+              110.0,
+              394.56,
+              132.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "other": {
+            "bounds": [
+              48.0,
+              132.0,
+              394.56,
+              154.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedBeta": {
+            "bounds": [
+              48.0,
+              154.0,
+              394.56,
+              176.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "unrelated": {
+            "bounds": [
+              48.0,
+              176.0,
+              394.56,
+              198.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          }
+        },
+        "keyboard-focus": {
+          "outer": {
+            "bounds": [
+              48.0,
+              88.0,
+              394.56,
+              110.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedAlpha": {
+            "bounds": [
+              48.0,
+              110.0,
+              394.56,
+              132.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "other": {
+            "bounds": [
+              48.0,
+              132.0,
+              394.56,
+              154.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedBeta": {
+            "bounds": [
+              48.0,
+              154.0,
+              394.56,
+              176.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "unrelated": {
+            "bounds": [
+              48.0,
+              176.0,
+              394.56,
+              198.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          }
+        },
+        "collapsed-branch": {
+          "outer": {
+            "bounds": [
+              48.0,
+              88.0,
+              394.56,
+              110.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "unrelated": {
+            "bounds": [
+              48.0,
+              110.0,
+              394.56,
+              132.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          }
+        },
+        "filtered-rows": {
+          "outer": {
+            "bounds": [
+              48.0,
+              119.0,
+              394.56,
+              141.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedAlpha": {
+            "bounds": [
+              48.0,
+              141.0,
+              394.56,
+              163.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          },
+          "wantedBeta": {
+            "bounds": [
+              48.0,
+              163.0,
+              394.56,
+              185.0
+            ],
+            "fontSize": 13.0,
+            "subtitlePresent": false
+          }
+        }
+      }
+    }
+  },
+  "overlay": {
+    "sourceTree": "137b79faaeec4a7b8776599b1135971f0d2adb56",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "memoryStatistics": {
+    "warm": {
+      "privateMiB": 240.20703125,
+      "pssMiB": 263.146484375,
+      "workingSetMiB": 317.85546875
+    },
+    "afterCapture": {
+      "privateMiB": 269.34765625,
+      "pssMiB": 292.3701171875,
+      "workingSetMiB": 347.1640625
+    }
+  },
+  "historicalBaseline": "docs/baselines/2026-10-26/alula-w2-empty.md",
+  "priorNativeAttempts": {},
+  "beforeWindows": {
+    "product": "3e67d323308efbc22b53494f3b7adadb63d7a5f9",
+    "sourceTree": "e81e651abbe17d6ac3ee339102c78323aa37b9c8",
+    "rawReceiptSha256": "f30ad863f56ba8db6dee81d6f6cf73ce0c8765c3184ee8d8b20589959dc61870",
+    "measuredRows": {
+      "default-rows": {
+        "outer": {
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            144.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "wantedAlpha": {
+          "bounds": [
+            48.0,
+            144.0,
+            379.392,
+            200.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "other": {
+          "bounds": [
+            48.0,
+            200.0,
+            379.392,
+            256.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "wantedBeta": {
+          "bounds": [
+            48.0,
+            256.0,
+            379.392,
+            312.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "unrelated": {
+          "bounds": [
+            48.0,
+            312.0,
+            379.392,
+            368.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        }
+      },
+      "keyboard-focus": {
+        "outer": {
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            144.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "wantedAlpha": {
+          "bounds": [
+            48.0,
+            144.0,
+            379.392,
+            200.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "other": {
+          "bounds": [
+            48.0,
+            200.0,
+            379.392,
+            256.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "wantedBeta": {
+          "bounds": [
+            48.0,
+            256.0,
+            379.392,
+            312.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "unrelated": {
+          "bounds": [
+            48.0,
+            312.0,
+            379.392,
+            368.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        }
+      },
+      "collapsed-branch": {
+        "outer": {
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            144.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "unrelated": {
+          "bounds": [
+            48.0,
+            144.0,
+            379.392,
+            200.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        }
+      },
+      "filtered-rows": {
+        "outer": {
+          "bounds": [
+            48.0,
+            119.0,
+            379.392,
+            175.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "wantedAlpha": {
+          "bounds": [
+            48.0,
+            175.0,
+            379.392,
+            231.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        },
+        "wantedBeta": {
+          "bounds": [
+            48.0,
+            231.0,
+            379.392,
+            287.0
+          ],
+          "fontSize": 12.0,
+          "subtitlePresent": true
+        }
+      }
+    },
+    "screenshots": {
+      "default-rows": {
+        "file": "windows-default-rows.png",
+        "sha256": "4486aa83c2799929c9159f8ce0e596915c6ad5d21e774f11294bc9c81e086d6b",
+        "width": 415,
+        "height": 350
+      },
+      "keyboard-focus": {
+        "file": "windows-keyboard-focus.png",
+        "sha256": "e65e90b0014b7b04155e0cc53d3298e0ce9720978b7eea3b8185aefd474f1f6c",
+        "width": 415,
+        "height": 350
+      },
+      "collapsed-branch": {
+        "file": "windows-collapsed-branch.png",
+        "sha256": "a4db33a93bc9509345fb4980f8c9f669f20e2ad72bb52386718ded4833be134e",
+        "width": 415,
+        "height": 140
+      },
+      "filtered-rows": {
+        "file": "windows-filtered-rows.png",
+        "sha256": "8b292bd647f749d8a8312531148ae13000214fd340e72119da7d61171f5054e5",
+        "width": 415,
+        "height": 211
+      }
+    }
+  },
+  "visualEvidence": {
+    "rawDirectory": "E:/Temp/alula-p05-458-outline-default-row-density/evidence-visual",
+    "rawSha256": {
+      "before-windows-default-rows.png": "4486aa83c2799929c9159f8ce0e596915c6ad5d21e774f11294bc9c81e086d6b",
+      "before-windows-keyboard-focus.png": "e65e90b0014b7b04155e0cc53d3298e0ce9720978b7eea3b8185aefd474f1f6c",
+      "before-windows-collapsed-branch.png": "a4db33a93bc9509345fb4980f8c9f669f20e2ad72bb52386718ded4833be134e",
+      "before-windows-filtered-rows.png": "8b292bd647f749d8a8312531148ae13000214fd340e72119da7d61171f5054e5",
+      "after-windows-default-rows.png": "6679773780fc86353d1f4d124728508962e18b2c843a3687acdf360f3c294e2d",
+      "after-windows-keyboard-focus.png": "9af10488a6e8e0ba50e3bc1e431e200a5df2ee5b87f059b7fa34afa041b7bac3",
+      "after-windows-collapsed-branch.png": "7c0b0999a6af63d8b0024d164c4a89bafc58d543ee01821d40caa1a34e4c9e04",
+      "after-windows-filtered-rows.png": "36db5c0a9f2aadaf16db72000a96bb59b5b4a38a010bec962c13ddb24e11cb77",
+      "after-linux-default-rows.png": "c50356d18d23da3c4719ed06d4eb3c539ccc52a2990dcc2d6dcbaa16f927869f",
+      "after-linux-keyboard-focus.png": "4255d1ef10bb1aadc28f9512c9ef9907212a724f8b79a196f2c9f70ee9922ed4",
+      "after-linux-collapsed-branch.png": "7e57d0330f7efff732cc0e3b013027540d78bef4b105dbe9124a85b06982430a",
+      "after-linux-filtered-rows.png": "201eff2a399278b721dbeea0b6ffd9c78b3fc185e0be29c94170cc0aa3b25d08",
+      "fixed-collapsed-branch.png": "4583478622f5626000f86dbf5e296beb4943f891469d461423621c3e474315a5",
+      "fixed-default-rows.png": "0c78706e5cf0db14fa00994a502bb47ca337e148d30872e0745f1dc52891c49e",
+      "fixed-filtered-rows.png": "5843d566e1a2a8e6c2727d7af63b7ebddef91e2def16c750f4ee9c63a7803f7a",
+      "fixed-keyboard-focus.png": "49be27cf80324e1310492316fe7aed6ad06cf7d0dab9d94e4b41ee56ff5b3fff"
+    },
+    "comparison": "visual/comparison.png",
+    "comparisonSha256": "0df142c37275d46cbc7519cd56e3a96c8d67207928a6917d194fedee337f803a"
+  }
+}
