@@ -8,6 +8,7 @@ Last Updated: 2026-12-01
 
 ## Current State
 
+- P05.470 / feat-522 完成。Welcome 与引导支持四向拆分。规范入口按资源复用原有输入，移动到目标组并收拢拆分副本。锁定组可复用已打开输入，其余情况沿用可用组规则。固定版 33 个记录状态，Windows/Linux 发布构建各 44 个状态，专题 303/303，Flutter 2,125 项通过、2 项跳过。产品 56cacbb 的 CI 46514266023 四项及 Platform Availability 46514251281 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.470-welcome-group-routing.md。
 - P05.469 / feat-521 完成。同组 Welcome 与引导共用常规编辑器标签，打开文件与切换时保留标签。重启恢复标签位置和活动态，关闭后恢复文本编辑器焦点。固定版 14 个状态，Windows/Linux 发布构建各 20 个状态，专题 282/282，Flutter 2,123 项通过、2 项跳过。产品 1c32fd8 的 CI 46507082336 四项及 Platform Availability 46507070136 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.469-welcome-editor-tab.md。
 - P05.468 / feat-520 完成。F1 与帮助菜单经规范命令打开欢迎页，重复调用保留欢迎页或已有引导步骤。独立引导选择器与旧自定义键位通过复验。固定版 9 个状态，Windows/Linux 发布构建各 23 个状态，专题 241/241，Flutter 2,121 项通过、2 项跳过。产品 b32c7f8 的 CI 46497673910 四项及 Platform Availability 46497661243 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.468-welcome-route.md。
 - P05.467 / feat-519 完成。普通大纲标签提示按鼠标横坐标定位，距指针 10 逻辑像素，窗口边缘有边界约束。验证模块和函数两组悬停位置、行尾空白和退出。固定版 3 个位置状态，Windows/Linux 发布构建各 22 个状态，专题 514/514，Flutter 2,120 项通过、2 项跳过。产品 4cd4a2b 的 CI 46491579284 四项及 Platform Availability 46491568360 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.467-outline-tooltip-anchor.md。
@@ -598,6 +599,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.467 大纲标签提示鼠标锚定](docs/diagnostics/2026-12-01-p05/p05.467-outline-tooltip-anchor.md)。
 [P05.468 帮助菜单与欢迎页规范命令](docs/diagnostics/2026-12-01-p05/p05.468-welcome-route.md)。
 [P05.469 Welcome 与引导常规编辑器标签](docs/diagnostics/2026-12-01-p05/p05.469-welcome-editor-tab.md)。
+[P05.470 Welcome 跨组打开与四向拆分](docs/diagnostics/2026-12-01-p05/p05.470-welcome-group-routing.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -863,4 +865,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.469 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。
+核对 P05.470 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。

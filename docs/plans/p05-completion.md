@@ -218,6 +218,8 @@ P05.468 已登记欢迎页的规范入口、独立引导选择器、重复调用
 
 P05.469 已登记 Welcome 与引导的同组普通标签生命周期、焦点和重启恢复。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.469-welcome-editor-tab.md)。
 
+P05.470 已登记 Welcome 与引导的四向拆分、单资源复用及锁定组路由。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.470-welcome-group-routing.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

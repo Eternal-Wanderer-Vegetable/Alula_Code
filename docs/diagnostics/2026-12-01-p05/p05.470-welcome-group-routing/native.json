@@ -1,0 +1,6478 @@
+{
+  "product": "56cacbb8f098190267dccac51257a8051b318c2a",
+  "sourceTree": "159af1f76b3ea5bfe41641171462f64a19230a5c",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "groups": {
+      "receiptSha256": "ed2ae9d7d54e917653d587ed2065aa4a03ade5b3bbad661480b82b243dc8d6f3",
+      "states": {
+        "file-left": [
+          {
+            "classes": "editor-group-container active",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": true
+          }
+        ],
+        "welcome-left": [
+          {
+            "classes": "editor-group-container active",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "split-welcome": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          },
+          {
+            "classes": "editor-group-container active",
+            "selected": "Welcome",
+            "tabs": [
+              "Welcome"
+            ],
+            "focused": false
+          }
+        ],
+        "canonical-with-split-copies": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container active",
+            "selected": "Welcome",
+            "tabs": [
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "close-active-welcome-copy": [
+          {
+            "classes": "editor-group-container active",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": true
+          }
+        ],
+        "new-empty-right": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container empty active",
+            "selected": null,
+            "tabs": [],
+            "focused": true
+          }
+        ],
+        "target-has-file": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container active",
+            "selected": "leaf.json",
+            "tabs": [
+              "leaf.json"
+            ],
+            "focused": true
+          }
+        ],
+        "reveal-with-file-in-target": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container active",
+            "selected": "Welcome",
+            "tabs": [
+              "leaf.json",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ]
+      }
+    },
+    "move": {
+      "receiptSha256": "70e93badd19260ff6e4f0af95cfc53848641bb2f571500841375005347d77e41",
+      "states": {
+        "file-left": [
+          {
+            "classes": "editor-group-container active",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": true
+          }
+        ],
+        "welcome-left": [
+          {
+            "classes": "editor-group-container active",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "left-welcome-right-empty": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container empty active",
+            "selected": null,
+            "tabs": [],
+            "focused": true
+          }
+        ],
+        "left-welcome-right-file": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container active",
+            "selected": "leaf.json",
+            "tabs": [
+              "leaf.json"
+            ],
+            "focused": true
+          }
+        ],
+        "relocated-to-nonempty-right": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container active",
+            "selected": "Welcome",
+            "tabs": [
+              "leaf.json",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ]
+      }
+    },
+    "lock": {
+      "receiptSha256": "fc80ac8e0affb3984066b7f70fe9f677a48196b2544366709730c3fc86b59f64",
+      "states": {
+        "file-left": [
+          {
+            "classes": "editor-group-container active",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": true
+          }
+        ],
+        "welcome-left": [
+          {
+            "classes": "editor-group-container active",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "left-welcome-right-empty": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container empty active",
+            "selected": null,
+            "tabs": [],
+            "focused": true
+          }
+        ],
+        "left-welcome-right-file": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container active",
+            "selected": "leaf.json",
+            "tabs": [
+              "leaf.json"
+            ],
+            "focused": true
+          }
+        ],
+        "locked-right": [
+          {
+            "classes": "editor-group-container inactive",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container active locked",
+            "selected": "leaf.json",
+            "tabs": [
+              "leaf.json"
+            ],
+            "focused": true
+          }
+        ],
+        "locked-target-reveals-left": [
+          {
+            "classes": "editor-group-container active",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container locked inactive",
+            "selected": "leaf.json",
+            "tabs": [
+              "leaf.json"
+            ],
+            "focused": true
+          }
+        ],
+        "locked-left-with-welcome": [
+          {
+            "classes": "editor-group-container active locked",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          },
+          {
+            "classes": "editor-group-container locked inactive",
+            "selected": "leaf.json",
+            "tabs": [
+              "leaf.json"
+            ],
+            "focused": false
+          }
+        ],
+        "already-in-locked-left": [
+          {
+            "classes": "editor-group-container active locked",
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          },
+          {
+            "classes": "editor-group-container locked inactive",
+            "selected": "leaf.json",
+            "tabs": [
+              "leaf.json"
+            ],
+            "focused": false
+          }
+        ],
+        "all-locked-without-welcome": [
+          {
+            "classes": "editor-group-container active locked",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": true
+          },
+          {
+            "classes": "editor-group-container locked inactive",
+            "selected": "leaf.json",
+            "tabs": [
+              "leaf.json"
+            ],
+            "focused": false
+          }
+        ],
+        "all-locked-opens-new-group": [
+          {
+            "classes": "editor-group-container locked inactive",
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": true
+          },
+          {
+            "classes": "editor-group-container active",
+            "selected": "Welcome",
+            "tabs": [
+              "Welcome"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container locked inactive",
+            "selected": "leaf.json",
+            "tabs": [
+              "leaf.json"
+            ],
+            "focused": false
+          }
+        ]
+      }
+    },
+    "direction": {
+      "receiptSha256": "1e9ec06d5d0ba3c27c20e80e4363f18ea3e519184dd99302a443c725bc2e1bef",
+      "states": {
+        "file-left": [
+          {
+            "classes": "editor-group-container active",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              790.4000244140625,
+              838.4000244140625
+            ],
+            "selected": "plain.txt",
+            "tabs": [
+              "plain.txt"
+            ],
+            "focused": true
+          }
+        ],
+        "welcome-left": [
+          {
+            "classes": "editor-group-container active",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              790.4000244140625,
+              838.4000244140625
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "split-right": [
+          {
+            "classes": "editor-group-container inactive",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              395,
+              838.4000244140625
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          },
+          {
+            "classes": "editor-group-container active",
+            "bounds": [
+              747.7999877929688,
+              35.79999923706055,
+              395.3999938964844,
+              838.4000244140625
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "Welcome"
+            ],
+            "focused": false
+          }
+        ],
+        "close-right-copy": [
+          {
+            "classes": "editor-group-container active",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              790.4000244140625,
+              838.4000244140625
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "split-down": [
+          {
+            "classes": "editor-group-container max-height-478px inactive",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              790.4000244140625,
+              419
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          },
+          {
+            "classes": "editor-group-container max-height-478px active",
+            "bounds": [
+              352.8000183105469,
+              454.8000183105469,
+              790.4000244140625,
+              419.3999938964844
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "Welcome"
+            ],
+            "focused": false
+          }
+        ],
+        "close-down-copy": [
+          {
+            "classes": "editor-group-container active",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              790.4000244140625,
+              838.4000244140625
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "split-left": [
+          {
+            "classes": "editor-group-container active",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              395,
+              838.4000244140625
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "Welcome"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container inactive",
+            "bounds": [
+              747.7999877929688,
+              35.79999923706055,
+              395.3999938964844,
+              838.4000244140625
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "close-left-copy": [
+          {
+            "classes": "editor-group-container active",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              790.4000244140625,
+              838.4000244140625
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "split-up": [
+          {
+            "classes": "editor-group-container max-height-478px active",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              790.4000244140625,
+              419
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "Welcome"
+            ],
+            "focused": false
+          },
+          {
+            "classes": "editor-group-container max-height-478px inactive",
+            "bounds": [
+              352.8000183105469,
+              454.8000183105469,
+              790.4000244140625,
+              419.3999938964844
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ],
+        "close-up-copy": [
+          {
+            "classes": "editor-group-container active",
+            "bounds": [
+              352.8000183105469,
+              35.79999923706055,
+              790.4000244140625,
+              838.4000244140625
+            ],
+            "selected": "Welcome",
+            "tabs": [
+              "plain.txt",
+              "Welcome"
+            ],
+            "focused": true
+          }
+        ]
+      }
+    }
+  },
+  "fixtureSha256": "d48e7719f296bc21c5661532633c5312e4f8a709afd223c7ca2ca3366c0fd14a",
+  "native": {
+    "windows": {
+      "sourceTree": "159af1f76b3ea5bfe41641171462f64a19230a5c",
+      "caseCount": 44,
+      "clicks": [
+        {
+          "target": "splitButton",
+          "client": [
+            1352,
+            63
+          ]
+        },
+        {
+          "target": "rightUntitledTab",
+          "client": [
+            1034,
+            64
+          ]
+        },
+        {
+          "target": "rightUntitledTab",
+          "client": [
+            1034,
+            64
+          ]
+        },
+        {
+          "target": "sourceEditorTab",
+          "client": [
+            637,
+            64
+          ]
+        }
+      ],
+      "rawReceiptSha256": "21715b2ec6623b4f4286f71857b4d36fa898099cfec35799bf49ce6ffb50c397",
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "nativeInput": "owned inactive Win32 F1, Return, End, F8 custom close, and tab clicks",
+      "baseline": {
+        "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+        "rawReceiptSha256": "d816764184bac03c8fef24ff3a2da2822bfc25ebab27ea8b109110f9eaad3b46",
+        "cases": {
+          "before": {
+            "active": "editor",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": null
+              }
+            ]
+          },
+          "left-welcome": {
+            "active": "editor",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": {
+                  "index": 2,
+                  "active": true
+                }
+              }
+            ]
+          },
+          "split-welcome-right-gap": {
+            "active": "editor",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": {
+                  "index": 2,
+                  "active": true
+                }
+              }
+            ]
+          },
+          "create-right": {
+            "active": "editor-2",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": {
+                  "index": 2,
+                  "active": true
+                }
+              },
+              {
+                "region": "editor-2",
+                "active": null,
+                "docs": [],
+                "welcome": null
+              }
+            ]
+          },
+          "right-canonical-duplicate-gap": {
+            "active": "editor-2",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": {
+                  "index": 2,
+                  "active": true
+                }
+              },
+              {
+                "region": "editor-2",
+                "active": null,
+                "docs": [],
+                "welcome": {
+                  "index": 0,
+                  "active": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      "results": {
+        "ready": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "source-welcome-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "source-welcome": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "split-right-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "编辑器: 向右拆分编辑器"
+          ]
+        },
+        "split-right": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                765.76,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-right-copy": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "split-down-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "编辑器: 向下拆分编辑器"
+          ]
+        },
+        "split-down": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                364.9
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                327.52,
+                403.9,
+                872.4799999999999,
+                364.9
+              ],
+              "welcomeTab": [
+                327.52,
+                408.4,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-down-copy": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "split-left-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "编辑器: 向左拆分编辑器"
+          ]
+        },
+        "split-left": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                1009.1115625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                327.52,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-left-copy": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "split-up-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "编辑器: 向上拆分编辑器"
+          ]
+        },
+        "split-up": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                403.9,
+                872.4799999999999,
+                364.9
+              ],
+              "welcomeTab": [
+                570.8715625,
+                408.4,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                364.9
+              ],
+              "welcomeTab": [
+                327.52,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-up-copy": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "source-walkthrough": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "toolbar-copy-of-walkthrough": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                765.76,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "canonical-collapses-copies-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                765.76,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "canonical-collapses-copies": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                765.76,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-many-reveals-source": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "open-left-for-move-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "open-left-for-move": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "create-right-target-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "查看: 在右侧新建编辑器组"
+          ]
+        },
+        "create-right-target": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "file-in-right-target-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "文件: 新建文本文件"
+          ]
+        },
+        "file-in-right-target": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "focus-right-file": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "right-locked-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "视图: 锁定编辑器组"
+          ]
+        },
+        "right-locked": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "locked-right-routes-left-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "locked-right-routes-left": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "refocus-right-file": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "right-unlocked-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "视图: 解锁编辑器组"
+          ]
+        },
+        "right-unlocked": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "move-to-right-file-group-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "move-to-right-file-group": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": [
+                897.496328125,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 1,
+                "active": true
+              },
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-moved-welcome": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "lock-right-again-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "视图: 锁定编辑器组"
+          ]
+        },
+        "lock-right-again": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "focus-left-file": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "lock-left-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "视图: 锁定编辑器组"
+          ]
+        },
+        "lock-left": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "all-locked-new-group-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                765.76,
+                35.0,
+                434.23999999999995,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "all-locked-new-group": {
+          "focusedRegion": "editor-3",
+          "regions": {
+            "editor": {
+              "bounds": [
+                327.52,
+                35.0,
+                220.0,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                775.52,
+                35.0,
+                424.4799999999999,
+                733.8
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-3": {
+              "bounds": [
+                551.52,
+                35.0,
+                220.0,
+                733.8
+              ],
+              "welcomeTab": [
+                535.52,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        }
+      },
+      "inputDesktopStayedOutsideFixture": true,
+      "buildProvenance": {
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+        "fixtureSha256": "d48e7719f296bc21c5661532633c5312e4f8a709afd223c7ca2ca3366c0fd14a",
+        "tree": "159af1f76b3ea5bfe41641171462f64a19230a5c",
+        "abi": 51,
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "aotSha256": "c8c42707f669f6ade2b31c544016d9bb166068fc7c865365a07c27636c36ce45"
+      }
+    },
+    "linux": {
+      "sourceTree": "159af1f76b3ea5bfe41641171462f64a19230a5c",
+      "caseCount": 44,
+      "clicks": [
+        {
+          "target": "splitButton",
+          "client": [
+            1095.0,
+            50.5
+          ]
+        },
+        {
+          "target": "rightUntitledTab",
+          "client": [
+            835.0720599365234,
+            51.5
+          ]
+        },
+        {
+          "target": "rightUntitledTab",
+          "client": [
+            835.0720599365234,
+            51.5
+          ]
+        },
+        {
+          "target": "sourceEditorTab",
+          "client": [
+            517.747437133789,
+            51.5
+          ]
+        }
+      ],
+      "rawReceiptSha256": "25b870b50294ef221bef7939e24c69480dc766da844ee6dafbdca8b7e01f2ed3",
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "nativeInput": "native X11 F1, Return, End, Ctrl+W, tab clicks and close",
+      "baseline": {
+        "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+        "rawReceiptSha256": "43ba435311017c90f35601becf67b5c8c701ddbe94f5bb580dd812f81606549f",
+        "cases": {
+          "before": {
+            "active": "editor",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": null
+              }
+            ]
+          },
+          "left-welcome": {
+            "active": "editor",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": {
+                  "index": 2,
+                  "active": true
+                }
+              }
+            ]
+          },
+          "split-welcome-right-gap": {
+            "active": "editor",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": {
+                  "index": 2,
+                  "active": true
+                }
+              }
+            ]
+          },
+          "create-right": {
+            "active": "editor-2",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": {
+                  "index": 2,
+                  "active": true
+                }
+              },
+              {
+                "region": "editor-2",
+                "active": null,
+                "docs": [],
+                "welcome": null
+              }
+            ]
+          },
+          "right-canonical-duplicate-gap": {
+            "active": "editor-2",
+            "groups": [
+              {
+                "region": "editor",
+                "active": 10,
+                "docs": [
+                  11,
+                  10,
+                  12
+                ],
+                "welcome": {
+                  "index": 2,
+                  "active": true
+                }
+              },
+              {
+                "region": "editor-2",
+                "active": null,
+                "docs": [],
+                "welcome": {
+                  "index": 0,
+                  "active": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      "results": {
+        "ready": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "source-welcome-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "source-welcome": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "split-right-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "编辑器: 向右拆分编辑器"
+          ]
+        },
+        "split-right": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                773.8199999999999,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-right-copy": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "split-down-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "编辑器: 向下拆分编辑器"
+          ]
+        },
+        "split-down": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                368.5
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                330.64,
+                407.5,
+                882.36,
+                368.5
+              ],
+              "welcomeTab": [
+                330.64,
+                412.0,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-down-copy": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "split-left-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "编辑器: 向左拆分编辑器"
+          ]
+        },
+        "split-left": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                1023.6245806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                330.64,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-left-copy": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "split-up-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "编辑器: 向上拆分编辑器"
+          ]
+        },
+        "split-up": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                407.5,
+                882.36,
+                368.5
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                412.0,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                368.5
+              ],
+              "welcomeTab": [
+                330.64,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-up-copy": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "source-walkthrough": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "toolbar-copy-of-walkthrough": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                773.8199999999999,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "canonical-collapses-copies-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                773.8199999999999,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "canonical-collapses-copies": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                773.8199999999999,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true,
+                "step": "quick-open"
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-many-reveals-source": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "open-left-for-move-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "open-left-for-move": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "create-right-target-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "查看: 在右侧新建编辑器组"
+          ]
+        },
+        "create-right-target": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "file-in-right-target-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "文件: 新建文本文件"
+          ]
+        },
+        "file-in-right-target": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "focus-right-file": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "right-locked-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "视图: 锁定编辑器组"
+          ]
+        },
+        "right-locked": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "locked-right-routes-left-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "locked-right-routes-left": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "refocus-right-file": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "right-unlocked-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "视图: 解锁编辑器组"
+          ]
+        },
+        "right-unlocked": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "move-to-right-file-group-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 2,
+                "active": true
+              },
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "move-to-right-file-group": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": [
+                904.8241198730468,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 1,
+                "active": true
+              },
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "close-moved-welcome": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "lock-right-again-selection": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "视图: 锁定编辑器组"
+          ]
+        },
+        "lock-right-again": {
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "focus-left-file": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": true,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "lock-left-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": false,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "视图: 锁定编辑器组"
+          ]
+        },
+        "lock-left": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        },
+        "all-locked-new-group-selection": {
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                773.8199999999999,
+                35.0,
+                439.18,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            }
+          },
+          "palette": true,
+          "paletteLabels": [
+            "帮助: 欢迎"
+          ]
+        },
+        "all-locked-new-group": {
+          "focusedRegion": "editor-3",
+          "regions": {
+            "editor": {
+              "bounds": [
+                330.64,
+                35.0,
+                220.0,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                11,
+                10,
+                12
+              ],
+              "activeDoc": 10,
+              "locked": true,
+              "editorFocused": true,
+              "rustEqual": true
+            },
+            "editor-2": {
+              "bounds": [
+                778.64,
+                35.0,
+                434.36,
+                741.0
+              ],
+              "welcomeTab": null,
+              "welcome": null,
+              "docs": [
+                13
+              ],
+              "activeDoc": 13,
+              "locked": true,
+              "editorFocused": false,
+              "rustEqual": true
+            },
+            "editor-3": {
+              "bounds": [
+                554.64,
+                35.0,
+                220.0,
+                741.0
+              ],
+              "welcomeTab": [
+                538.64,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcome": {
+                "index": 0,
+                "active": true
+              },
+              "docs": [],
+              "activeDoc": null,
+              "locked": false,
+              "editorFocused": null,
+              "rustEqual": null
+            }
+          },
+          "palette": false,
+          "paletteLabels": []
+        }
+      },
+      "buildProvenance": {
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "32eaf97747e7140af71d915cd7b842617f728d54d933a9c68db3bc04ab4cbbb1",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+      }
+    }
+  },
+  "firstPaletteFocusFailure": {
+    "windows": {
+      "sourceTree": "db86ccc7fb1af7753410d11f98a3f10c44e7b4d0",
+      "rawReceiptSha256": "08d04ff1de7b804a9562bbca5d6f5e2d09c9b8dedac037114e989216658e053b",
+      "observed": "editor"
+    },
+    "linux": {
+      "sourceTree": "db86ccc7fb1af7753410d11f98a3f10c44e7b4d0",
+      "rawReceiptSha256": "ccdfa7ba4a1d4c06ae46e2fd54ac697452f597a7bd705e604cc8a76d7da665c9",
+      "observed": "editor"
+    }
+  },
+  "windowsMemory": {
+    "tool": "mem-probe tree",
+    "rawReceiptSha256": "0e86cc9c48ed886fe898a29a16b13fe9df52afd2b06fb39563ae085c1a19cc8f",
+    "normalExit": true,
+    "sourceTree": "159af1f76b3ea5bfe41641171462f64a19230a5c",
+    "cases": 23,
+    "samples": {
+      "ready": {
+        "medianMiB": 282.7,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 312270848,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 301207552,
+                "pss": 301207552,
+                "working_set": 198467584
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 301207552,
+            "total_private_mib": 287.3,
+            "total_working_set_bytes": 198467584
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 312270848,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 305401856,
+                "pss": 305401856,
+                "working_set": 202887168
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 305401856,
+            "total_private_mib": 291.3,
+            "total_working_set_bytes": 202887168
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 312270848,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 295964672,
+                "pss": 295964672,
+                "working_set": 193253376
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 295964672,
+            "total_private_mib": 282.3,
+            "total_working_set_bytes": 193253376
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 312270848,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 292245504,
+                "pss": 292245504,
+                "working_set": 196919296
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 292245504,
+            "total_private_mib": 278.7,
+            "total_working_set_bytes": 196919296
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 312270848,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 296443904,
+                "pss": 296443904,
+                "working_set": 200925184
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 296443904,
+            "total_private_mib": 282.7,
+            "total_working_set_bytes": 200925184
+          }
+        ]
+      },
+      "active-1": {
+        "medianMiB": 319.0,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 344408064,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 334491648,
+                "pss": 334491648,
+                "working_set": 204988416
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 334491648,
+            "total_private_mib": 319.0,
+            "total_working_set_bytes": 204988416
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 344408064,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 338165760,
+                "pss": 338165760,
+                "working_set": 208658432
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 338165760,
+            "total_private_mib": 322.5,
+            "total_working_set_bytes": 208658432
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 344457216,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 327659520,
+                "pss": 327659520,
+                "working_set": 198565888
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 327659520,
+            "total_private_mib": 312.5,
+            "total_working_set_bytes": 198565888
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 344457216,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 331337728,
+                "pss": 331337728,
+                "working_set": 202240000
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 331337728,
+            "total_private_mib": 316.0,
+            "total_working_set_bytes": 202240000
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 344457216,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 334962688,
+                "pss": 334962688,
+                "working_set": 205910016
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 334962688,
+            "total_private_mib": 319.4,
+            "total_working_set_bytes": 205910016
+          }
+        ]
+      },
+      "closed-1": {
+        "medianMiB": 325.2,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 349425664,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 341032960,
+                "pss": 341032960,
+                "working_set": 212037632
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 341032960,
+            "total_private_mib": 325.2,
+            "total_working_set_bytes": 212037632
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 349425664,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 341032960,
+                "pss": 341032960,
+                "working_set": 212103168
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 341032960,
+            "total_private_mib": 325.2,
+            "total_working_set_bytes": 212103168
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 349425664,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 341032960,
+                "pss": 341032960,
+                "working_set": 212168704
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 341032960,
+            "total_private_mib": 325.2,
+            "total_working_set_bytes": 212168704
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 349425664,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 341032960,
+                "pss": 341032960,
+                "working_set": 212234240
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 341032960,
+            "total_private_mib": 325.2,
+            "total_working_set_bytes": 212234240
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 349425664,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 341032960,
+                "pss": 341032960,
+                "working_set": 212234240
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 341032960,
+            "total_private_mib": 325.2,
+            "total_working_set_bytes": 212234240
+          }
+        ]
+      },
+      "active-6": {
+        "medianMiB": 385.8,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 416321536,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 403984384,
+                "pss": 403984384,
+                "working_set": 204075008
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 403984384,
+            "total_private_mib": 385.3,
+            "total_working_set_bytes": 204075008
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 416321536,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 404512768,
+                "pss": 404512768,
+                "working_set": 204083200
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 404512768,
+            "total_private_mib": 385.8,
+            "total_working_set_bytes": 204083200
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 416321536,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 404512768,
+                "pss": 404512768,
+                "working_set": 204099584
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 404512768,
+            "total_private_mib": 385.8,
+            "total_working_set_bytes": 204099584
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 416321536,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 404512768,
+                "pss": 404512768,
+                "working_set": 204115968
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 404512768,
+            "total_private_mib": 385.8,
+            "total_working_set_bytes": 204115968
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 416321536,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 404512768,
+                "pss": 404512768,
+                "working_set": 204132352
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 404512768,
+            "total_private_mib": 385.8,
+            "total_working_set_bytes": 204132352
+          }
+        ]
+      },
+      "closed-6": {
+        "medianMiB": 393.5,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 419418112,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 412598272,
+                "pss": 412598272,
+                "working_set": 213016576
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 412598272,
+            "total_private_mib": 393.5,
+            "total_working_set_bytes": 213016576
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 419418112,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 413122560,
+                "pss": 413122560,
+                "working_set": 213045248
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 413122560,
+            "total_private_mib": 394.0,
+            "total_working_set_bytes": 213045248
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 419418112,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 413122560,
+                "pss": 413122560,
+                "working_set": 213147648
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 413122560,
+            "total_private_mib": 394.0,
+            "total_working_set_bytes": 213147648
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 419418112,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 412065792,
+                "pss": 412065792,
+                "working_set": 213131264
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 412065792,
+            "total_private_mib": 393.0,
+            "total_working_set_bytes": 213131264
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 419418112,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 412065792,
+                "pss": 412065792,
+                "working_set": 213196800
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 412065792,
+            "total_private_mib": 393.0,
+            "total_working_set_bytes": 213196800
+          }
+        ]
+      },
+      "before-splits": {
+        "medianMiB": 404.9,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 430706688,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 424583168,
+                "pss": 424583168,
+                "working_set": 211595264
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 424583168,
+            "total_private_mib": 404.9,
+            "total_working_set_bytes": 211595264
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 430706688,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 424583168,
+                "pss": 424583168,
+                "working_set": 211611648
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 424583168,
+            "total_private_mib": 404.9,
+            "total_working_set_bytes": 211611648
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 430706688,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 428224512,
+                "pss": 428224512,
+                "working_set": 215343104
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 428224512,
+            "total_private_mib": 408.4,
+            "total_working_set_bytes": 215343104
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 430706688,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 414068736,
+                "pss": 414068736,
+                "working_set": 201146368
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 414068736,
+            "total_private_mib": 394.9,
+            "total_working_set_bytes": 201146368
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 430706688,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 414068736,
+                "pss": 414068736,
+                "working_set": 201162752
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 414068736,
+            "total_private_mib": 394.9,
+            "total_working_set_bytes": 201162752
+          }
+        ]
+      },
+      "split-Right": {
+        "medianMiB": 415.1,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 435273728,
+                "pss": 435273728,
+                "working_set": 210849792
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 435273728,
+            "total_private_mib": 415.1,
+            "total_working_set_bytes": 210849792
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 435273728,
+                "pss": 435273728,
+                "working_set": 210915328
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 435273728,
+            "total_private_mib": 415.1,
+            "total_working_set_bytes": 210915328
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 435273728,
+                "pss": 435273728,
+                "working_set": 210915328
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 435273728,
+            "total_private_mib": 415.1,
+            "total_working_set_bytes": 210915328
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 435273728,
+                "pss": 435273728,
+                "working_set": 210915328
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 435273728,
+            "total_private_mib": 415.1,
+            "total_working_set_bytes": 210915328
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 435273728,
+                "pss": 435273728,
+                "working_set": 210915328
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 435273728,
+            "total_private_mib": 415.1,
+            "total_working_set_bytes": 210915328
+          }
+        ]
+      },
+      "collapsed-Right": {
+        "medianMiB": 415.7,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 435933184,
+                "pss": 435933184,
+                "working_set": 211910656
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 435933184,
+            "total_private_mib": 415.7,
+            "total_working_set_bytes": 211910656
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 435933184,
+                "pss": 435933184,
+                "working_set": 211910656
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 435933184,
+            "total_private_mib": 415.7,
+            "total_working_set_bytes": 211910656
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 436457472,
+                "pss": 436457472,
+                "working_set": 211922944
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 436457472,
+            "total_private_mib": 416.2,
+            "total_working_set_bytes": 211922944
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 435400704,
+                "pss": 435400704,
+                "working_set": 211927040
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 435400704,
+            "total_private_mib": 415.2,
+            "total_working_set_bytes": 211927040
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 445239296,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 435400704,
+                "pss": 435400704,
+                "working_set": 211943424
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 435400704,
+            "total_private_mib": 415.2,
+            "total_working_set_bytes": 211943424
+          }
+        ]
+      },
+      "split-Up": {
+        "medianMiB": 450.2,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 472084480,
+                "pss": 472084480,
+                "working_set": 207269888
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 472084480,
+            "total_private_mib": 450.2,
+            "total_working_set_bytes": 207269888
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 472084480,
+                "pss": 472084480,
+                "working_set": 207335424
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 472084480,
+            "total_private_mib": 450.2,
+            "total_working_set_bytes": 207335424
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 472084480,
+                "pss": 472084480,
+                "working_set": 207335424
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 472084480,
+            "total_private_mib": 450.2,
+            "total_working_set_bytes": 207335424
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 472084480,
+                "pss": 472084480,
+                "working_set": 207335424
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 472084480,
+            "total_private_mib": 450.2,
+            "total_working_set_bytes": 207335424
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 472084480,
+                "pss": 472084480,
+                "working_set": 207335424
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 472084480,
+            "total_private_mib": 450.2,
+            "total_working_set_bytes": 207335424
+          }
+        ]
+      },
+      "collapsed-Up": {
+        "medianMiB": 455.3,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 477462528,
+                "pss": 477462528,
+                "working_set": 212430848
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 477462528,
+            "total_private_mib": 455.3,
+            "total_working_set_bytes": 212430848
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 477462528,
+                "pss": 477462528,
+                "working_set": 212447232
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 477462528,
+            "total_private_mib": 455.3,
+            "total_working_set_bytes": 212447232
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 477462528,
+                "pss": 477462528,
+                "working_set": 212512768
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 477462528,
+            "total_private_mib": 455.3,
+            "total_working_set_bytes": 212512768
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 477462528,
+                "pss": 477462528,
+                "working_set": 212512768
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 477462528,
+            "total_private_mib": 455.3,
+            "total_working_set_bytes": 212512768
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 485658624,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 476405760,
+                "pss": 476405760,
+                "working_set": 212496384
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 476405760,
+            "total_private_mib": 454.3,
+            "total_working_set_bytes": 212496384
+          }
+        ]
+      },
+      "after-splits": {
+        "medianMiB": 459.6,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 488787968,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 481972224,
+                "pss": 481972224,
+                "working_set": 218189824
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 481972224,
+            "total_private_mib": 459.6,
+            "total_working_set_bytes": 218189824
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 488787968,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 481972224,
+                "pss": 481972224,
+                "working_set": 218189824
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 481972224,
+            "total_private_mib": 459.6,
+            "total_working_set_bytes": 218189824
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 488787968,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 481972224,
+                "pss": 481972224,
+                "working_set": 218255360
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 481972224,
+            "total_private_mib": 459.6,
+            "total_working_set_bytes": 218255360
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 488787968,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 481972224,
+                "pss": 481972224,
+                "working_set": 218320896
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 481972224,
+            "total_private_mib": 459.6,
+            "total_working_set_bytes": 218320896
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 488787968,
+                "pid": 32724,
+                "ppid": 29760,
+                "private": 481972224,
+                "pss": 481972224,
+                "working_set": 218386432
+              }
+            ],
+            "root_pid": 32724,
+            "total_private_bytes": 481972224,
+            "total_private_mib": 459.6,
+            "total_working_set_bytes": 218386432
+          }
+        ]
+      }
+    },
+    "previous": {
+      "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+      "rawReceiptSha256": "10b42ca0b4979e0c7e5f4792b0aa011be9a163e2d569d0d4ae5c9e8b1aaa3b4e",
+      "samples": {
+        "ready": {
+          "medianMiB": 284.8,
+          "samples": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 313454592,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 302432256,
+                  "pss": 302432256,
+                  "working_set": 199352320
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 302432256,
+              "total_private_mib": 288.4,
+              "total_working_set_bytes": 199352320
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 313454592,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 306626560,
+                  "pss": 306626560,
+                  "working_set": 203350016
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 306626560,
+              "total_private_mib": 292.4,
+              "total_working_set_bytes": 203350016
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 313454592,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 297914368,
+                  "pss": 297914368,
+                  "working_set": 194248704
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 297914368,
+              "total_private_mib": 284.1,
+              "total_working_set_bytes": 194248704
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 313454592,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 294436864,
+                  "pss": 294436864,
+                  "working_set": 198381568
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 294436864,
+              "total_private_mib": 280.8,
+              "total_working_set_bytes": 198381568
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 313454592,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 298635264,
+                  "pss": 298635264,
+                  "working_set": 202379264
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 298635264,
+              "total_private_mib": 284.8,
+              "total_working_set_bytes": 202379264
+            }
+          ]
+        },
+        "active-1": {
+          "medianMiB": 319.4,
+          "samples": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 344956928,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 334942208,
+                  "pss": 334942208,
+                  "working_set": 206573568
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 334942208,
+              "total_private_mib": 319.4,
+              "total_working_set_bytes": 206573568
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 344956928,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 338616320,
+                  "pss": 338616320,
+                  "working_set": 210243584
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 338616320,
+              "total_private_mib": 322.9,
+              "total_working_set_bytes": 210243584
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 345432064,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 329158656,
+                  "pss": 329158656,
+                  "working_set": 200445952
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 329158656,
+              "total_private_mib": 313.9,
+              "total_working_set_bytes": 200445952
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 345432064,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 332836864,
+                  "pss": 332836864,
+                  "working_set": 204115968
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 332836864,
+              "total_private_mib": 317.4,
+              "total_working_set_bytes": 204115968
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 345432064,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 336510976,
+                  "pss": 336510976,
+                  "working_set": 207785984
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 336510976,
+              "total_private_mib": 320.9,
+              "total_working_set_bytes": 207785984
+            }
+          ]
+        },
+        "closed-1": {
+          "medianMiB": 326.8,
+          "samples": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 350982144,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 342724608,
+                  "pss": 342724608,
+                  "working_set": 213917696
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 342724608,
+              "total_private_mib": 326.8,
+              "total_working_set_bytes": 213917696
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 350982144,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 342724608,
+                  "pss": 342724608,
+                  "working_set": 213983232
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 342724608,
+              "total_private_mib": 326.8,
+              "total_working_set_bytes": 213983232
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 350982144,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 342724608,
+                  "pss": 342724608,
+                  "working_set": 214048768
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 342724608,
+              "total_private_mib": 326.8,
+              "total_working_set_bytes": 214048768
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 350982144,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 342724608,
+                  "pss": 342724608,
+                  "working_set": 214114304
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 342724608,
+              "total_private_mib": 326.8,
+              "total_working_set_bytes": 214114304
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 350982144,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 342724608,
+                  "pss": 342724608,
+                  "working_set": 214114304
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 342724608,
+              "total_private_mib": 326.8,
+              "total_working_set_bytes": 214114304
+            }
+          ]
+        },
+        "active-6": {
+          "medianMiB": 383.9,
+          "samples": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 414638080,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 402571264,
+                  "pss": 402571264,
+                  "working_set": 206655488
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 402571264,
+              "total_private_mib": 383.9,
+              "total_working_set_bytes": 206655488
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 414638080,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 402571264,
+                  "pss": 402571264,
+                  "working_set": 206725120
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 402571264,
+              "total_private_mib": 383.9,
+              "total_working_set_bytes": 206725120
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 414638080,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 402571264,
+                  "pss": 402571264,
+                  "working_set": 206725120
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 402571264,
+              "total_private_mib": 383.9,
+              "total_working_set_bytes": 206725120
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 414638080,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 402571264,
+                  "pss": 402571264,
+                  "working_set": 206725120
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 402571264,
+              "total_private_mib": 383.9,
+              "total_working_set_bytes": 206725120
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 414638080,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 402571264,
+                  "pss": 402571264,
+                  "working_set": 206725120
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 402571264,
+              "total_private_mib": 383.9,
+              "total_working_set_bytes": 206725120
+            }
+          ]
+        },
+        "closed-6": {
+          "medianMiB": 389.5,
+          "samples": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 416800768,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 408412160,
+                  "pss": 408412160,
+                  "working_set": 212262912
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 408412160,
+              "total_private_mib": 389.5,
+              "total_working_set_bytes": 212262912
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 416800768,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 408412160,
+                  "pss": 408412160,
+                  "working_set": 212348928
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 408412160,
+              "total_private_mib": 389.5,
+              "total_working_set_bytes": 212348928
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 416800768,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 408412160,
+                  "pss": 408412160,
+                  "working_set": 212414464
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 408412160,
+              "total_private_mib": 389.5,
+              "total_working_set_bytes": 212414464
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 416800768,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 407351296,
+                  "pss": 407351296,
+                  "working_set": 212398080
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 407351296,
+              "total_private_mib": 388.5,
+              "total_working_set_bytes": 212398080
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app.exe",
+                  "peak_private": 416800768,
+                  "pid": 49264,
+                  "ppid": 46500,
+                  "private": 407351296,
+                  "pss": 407351296,
+                  "working_set": 212463616
+                }
+              ],
+              "root_pid": 49264,
+              "total_private_bytes": 407351296,
+              "total_private_mib": 388.5,
+              "total_working_set_bytes": 212463616
+            }
+          ]
+        }
+      }
+    },
+    "historicalBaseline": "docs/baselines/2026-10-26/alula-w2-empty.md"
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "159af1f76b3ea5bfe41641171462f64a19230a5c",
+    "exactTrackedRuntimeFiles": 279,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "artifacts": {
+    "rawDirectory": "E:/Temp/alula-p05-470-welcome-groups",
+    "fixedScreenshotSha256": {
+      "groups-file-left.png": "ed5c2464fbe2206b949692e239fdbf8b07f63da621dc0c9e786d92cbc53125f0",
+      "groups-welcome-left.png": "52e99addb71d7c7097ed2988d3b78138e4ac652d6247b49eeaa1118c5e3ae756",
+      "groups-split-welcome.png": "28b2cf0a27905eb6d2ec8c0d55cb384e8cded6c9c4f6f8268c1ff7efaca39eda",
+      "groups-canonical-with-split-copies.png": "322f58922917d3f29c0bc7e526807f4e23e7758ac915f68902ace59d17b80dd6",
+      "groups-close-active-welcome-copy.png": "b29f90f3d9d8570f9b3de94ac5928bcf6de33e37aa3664ca7a0daf5096817176",
+      "groups-new-empty-right.png": "fbd8f5d3ddd7e1445023e991d5b94a844c8a321b81c7fd68fb3f31c3f45a4fa9",
+      "groups-target-has-file.png": "d1d810ded4ec7ff90ff41bb003b542d07c2c51601359f968ad05d57edb7c2d38",
+      "groups-reveal-with-file-in-target.png": "0c4c34f458845142b69629c9c6357978f2f5fd2664a8929ddbefbb9e9a5a99f5",
+      "move-file-left.png": "ed5c2464fbe2206b949692e239fdbf8b07f63da621dc0c9e786d92cbc53125f0",
+      "move-welcome-left.png": "66d0cae1c2241d2967c80387097b347600ccf07cdeee3010c3117c9c33d91a2a",
+      "move-left-welcome-right-empty.png": "f228fab2e998f6f4a31d283f08f2db66944ea6b91087dad2850785334121ecdb",
+      "move-left-welcome-right-file.png": "92cbf3f9020186d6897cb9a2ff247ffcf169c5e4923c63218a46e863b4f97d8f",
+      "move-relocated-to-nonempty-right.png": "1ecbe4366bd7a2b98b93501bb187036356f08104a1df13875782aa8fd9eab66c",
+      "locked-file-left.png": "ed5c2464fbe2206b949692e239fdbf8b07f63da621dc0c9e786d92cbc53125f0",
+      "locked-welcome-left.png": "749c7a9df8c5d9690a991107c59639da9dc6cc4adb6991995a62f1ef4b6bff13",
+      "locked-left-welcome-right-empty.png": "33054f5040147fd96cf183e1f88ff100678dc5033b56d22faf2b332a49626834",
+      "locked-left-welcome-right-file.png": "31c0c2271f460c64f6693517324805c661759b3ec138ca87a489b84799b5dcae",
+      "locked-locked-right.png": "4b5d24e2719b0d58628729c837d26b8486a907779286ffd1d1fd5f5c63e1d11a",
+      "locked-locked-target-reveals-left.png": "c8f2be612327afd3cdbd6175c8ed026553c0565cb5f0ea00ef677f3be8933372",
+      "locked-locked-left-with-welcome.png": "9c06f2d5323ace86951563873ebb33c4180f99c5e81c99ad0b0c645462ba695b",
+      "locked-already-in-locked-left.png": "9c06f2d5323ace86951563873ebb33c4180f99c5e81c99ad0b0c645462ba695b",
+      "locked-all-locked-without-welcome.png": "73838a9381d0ba952de2651c1cf9748b863d540c2df7bbad229adcba9d1d4395",
+      "locked-all-locked-opens-new-group.png": "bb1d3c975b2293b0b413b7b2f4452022221b68cefda6bff871b8050a33f252d6",
+      "direction-file-left.png": "ed5c2464fbe2206b949692e239fdbf8b07f63da621dc0c9e786d92cbc53125f0",
+      "direction-welcome-left.png": "54c1a9fd0db4b44f86d442216d922fda157c4e3c6cef44bb208e4a0d161e16c6",
+      "direction-split-right.png": "c323e8745e3922b82f45298c0094b3cc9045fff86b213b3ca8f22ef14e972c0d",
+      "direction-close-right-copy.png": "980b8ae76159abcd8b2fbbea82486540bfb40998fc1412180b85a9c907d1ba9c",
+      "direction-split-down.png": "975fc1c8efa393a43f895b140eb93652298452acfc4a473bf029305d510b63b1",
+      "direction-close-down-copy.png": "980b8ae76159abcd8b2fbbea82486540bfb40998fc1412180b85a9c907d1ba9c",
+      "direction-split-left.png": "d139e5e7b9292b13d6ada03d7ef245667c8def72330d813c01f5146c64dfdf09",
+      "direction-close-left-copy.png": "deccd708b2c4e3ae3079da804b1e93fa10962a7e177ac2d9be66718c5645e9f6",
+      "direction-split-up.png": "bb7591a5b0f1b7d59b7eecce78f616703d8162a20c0b72757f869fa0f17abb28",
+      "direction-close-up-copy.png": "dd4afd1a20b041176257adba5591756023a8aa6bf7fe20a13bef22d817c45983"
+    }
+  }
+}
