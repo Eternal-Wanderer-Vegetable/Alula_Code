@@ -235,6 +235,136 @@ void main() {
     }
   });
 
+  testWidgets('P05.470 Welcome splits in all four directions and closes a copy',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 840));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    CommandService? commands;
+    await _mount(
+      tester,
+      layoutStore: layoutStore,
+      sessionStore: sessionStore,
+      keybindingsStore: keybindingsStore,
+      onCommands: (service) => commands = service,
+    );
+
+    final origin = find.byKey(const ValueKey('wb-region-editor'));
+    final copy = find.byKey(const ValueKey('wb-region-editor-2'));
+    final welcome = find.byKey(const ValueKey('welcome-page'));
+    try {
+      await commands!.execute('workbench.action.openWalkthrough');
+      await tester.pumpAndSettle();
+      for (final direction in ['Left', 'Right', 'Up', 'Down']) {
+        final split = commands!.byId('workbench.action.splitEditor$direction')!;
+        await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const ValueKey('quick-input')),
+            matching: find.byType(TextField),
+          ),
+          split.title,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(ValueKey('qi-${split.label}')), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 700));
+        expect(sessionStore.tryLoad()?['focused'], 'editor-2');
+        expect(find.descendant(of: origin, matching: welcome), findsOneWidget);
+        expect(find.descendant(of: copy, matching: welcome), findsOneWidget);
+        final from = tester.getCenter(origin);
+        final to = tester.getCenter(copy);
+        switch (direction) {
+          case 'Left':
+            expect(to.dx, lessThan(from.dx));
+          case 'Right':
+            expect(to.dx, greaterThan(from.dx));
+          case 'Up':
+            expect(to.dy, lessThan(from.dy));
+          case 'Down':
+            expect(to.dy, greaterThan(from.dy));
+        }
+
+        await commands!.execute('workbench.action.closeActiveEditor');
+        await tester.pumpAndSettle();
+        expect(copy, findsNothing);
+        expect(welcome, findsOneWidget);
+        expect(find.byKey(const ValueKey('tab-1')), findsOneWidget);
+      }
+    } finally {
+      await _unmount(tester);
+    }
+  });
+
+  testWidgets('P05.470 canonical Welcome moves the resource to eligible groups',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 840));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    CommandService? commands;
+    await _mount(
+      tester,
+      layoutStore: layoutStore,
+      sessionStore: sessionStore,
+      keybindingsStore: keybindingsStore,
+      onCommands: (service) => commands = service,
+    );
+    Future<void> run(String id) async {
+      expect(await commands!.execute(id), CommandExecutionStatus.executed);
+      await tester.pumpAndSettle();
+    }
+
+    const open = 'workbench.action.openWalkthrough';
+    const lock = 'workbench.action.lockEditorGroup';
+    final left = find.byKey(const ValueKey('welcome-editor-tab-editor'));
+    final right = find.byKey(const ValueKey('welcome-editor-tab-editor-2'));
+    final rightText =
+        find.byKey(const ValueKey('editor-tab-label-editor-2-2'));
+    final leftText = find.byKey(const ValueKey('editor-tab-label-editor-1'));
+    try {
+      await run(open);
+      await run('workbench.action.newGroupRight');
+      await run('workbench.action.files.newUntitledFile');
+      expect(rightText, findsOneWidget);
+      await run(lock);
+      await run(open);
+      expect(left, findsOneWidget);
+      expect(right, findsNothing);
+      await tester.tap(find.byKey(const ValueKey('unlock-editor-group-editor-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(rightText);
+      await tester.pumpAndSettle();
+      await run(open);
+      expect(left, findsNothing);
+      expect(right, findsOneWidget);
+      expect(leftText, findsOneWidget);
+      expect(rightText, findsOneWidget);
+
+      final copy = find.byKey(const ValueKey('welcome-editor-tab-editor-3'));
+      await run('workbench.action.splitEditorLeft');
+      expect(right, findsOneWidget);
+      expect(copy, findsOneWidget);
+      await run(open);
+      expect(right, findsNothing);
+      expect(copy, findsOneWidget);
+      await run('workbench.action.closeActiveEditor');
+      expect(copy, findsNothing);
+      await run(lock);
+      await tester.tap(leftText);
+      await tester.pumpAndSettle();
+      await run(lock);
+      await run(open);
+      expect(find.byKey(const ValueKey('welcome-editor-tab-editor-3')),
+          findsOneWidget);
+      expect(left, findsNothing);
+      expect(right, findsNothing);
+      expect(leftText, findsOneWidget);
+      expect(rightText, findsOneWidget);
+    } finally {
+      await _unmount(tester);
+    }
+  });
+
   testWidgets('argument routing, QuickInput selection, and checkbox semantics',
       (tester) async {
     CommandService? commands;

@@ -15602,10 +15602,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// Implicit opens may reuse an existing view in a locked group. A new
   /// view uses the most recently active eligible group or a new side group.
-  EditorGroup? _editorGroupForImplicitOpen({OpenDoc? existing}) {
+  EditorGroup? _editorGroupForImplicitOpen({
+    OpenDoc? existing,
+    bool forWelcome = false,
+  }) {
     bool eligible(EditorGroup group) =>
         !group.locked ||
-        (existing != null && group.docs.any(existing.sameDocumentAs));
+        (existing != null && group.docs.any(existing.sameDocumentAs)) ||
+        (forWelcome && group._welcomeInput != null);
 
     final current = _focused;
     if (eligible(current)) return current;
@@ -17227,7 +17231,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _openWalkthroughFromArguments(Object? arguments) async {
     if (arguments == null) {
-      _activateWelcomeTab(_focused);
+      _openWelcomeEditor();
       return;
     }
     var walkthroughId = alulaGettingStartedWalkthroughId;
@@ -17256,12 +17260,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _showWalkthrough(
     WalkthroughDefinition walkthrough, {
     String? stepId,
+    EditorGroup? group,
   }) {
     final selectedStep = walkthrough.steps.any((step) => step.id == stepId)
         ? stepId!
         : walkthrough.steps.first.id;
     _lastWalkthroughStepId = selectedStep;
-    _activateWelcomeTab(_focused, stepId: selectedStep);
+    final current = _focused._activeWelcomeInput;
+    if (group != null || (stepId != null && current?.stepId != null)) {
+      _activateWelcomeTab(group ?? _focused, stepId: selectedStep);
+    } else {
+      _openWelcomeEditor(stepId: selectedStep);
+    }
   }
 
   Future<void> _showWalkthroughPicker() async {
@@ -17349,10 +17359,48 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _activateWelcomeTab(group);
   }
 
-  _WelcomeEditorInput _newWelcomeInput(EditorGroup group) {
-    final index =
-        group.docs.indexWhere((doc) => doc.id == group._activeDocId) + 1;
-    return _WelcomeEditorInput(--_nextWelcomeInputId, index);
+  int _welcomeTabInsertionIndex(EditorGroup group) =>
+      group.docs.indexWhere((doc) => doc.id == group._activeDocId) + 1;
+
+  _WelcomeEditorInput _newWelcomeInput(EditorGroup group) =>
+      _WelcomeEditorInput(
+        --_nextWelcomeInputId,
+        _welcomeTabInsertionIndex(group),
+      );
+
+  void _openWelcomeEditor({String? stepId}) {
+    final requestedGroup = _focused;
+    final destination = _editorGroupForImplicitOpen(forWelcome: true);
+    if (destination == null) return;
+
+    final owners = _groups.values
+        .where((group) => group._welcomeInput != null)
+        .toList(growable: false);
+    final input = owners.firstOrNull?._welcomeInput;
+    if (input != null &&
+        (owners.length > 1 || !identical(owners.first, destination))) {
+      setState(() {
+        for (final owner in owners) {
+          if (identical(owner, destination) &&
+              identical(owner._welcomeInput, input)) {
+            continue;
+          }
+          _removeWelcomeFromGroup(
+            owner,
+            keepEmptyGroup: identical(owner, destination),
+          );
+        }
+        if (!identical(destination._welcomeInput, input)) {
+          input.index = _welcomeTabInsertionIndex(destination);
+          destination._welcomeInput = input;
+        }
+      });
+    }
+    _activateWelcomeTab(
+      destination,
+      stepId: stepId,
+      preserveKeyboardFocus: !identical(destination, requestedGroup),
+    );
   }
 
   void _restoreLegacyWelcome(EditorGroup group) {
@@ -17360,7 +17408,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     group._activateWelcomeInput();
   }
 
-  void _activateWelcomeTab(EditorGroup group, {String? stepId}) {
+  void _activateWelcomeTab(
+    EditorGroup group, {
+    String? stepId,
+    bool preserveKeyboardFocus = false,
+  }) {
     if (!identical(_groups[group.region], group)) return;
     final previous = _active;
     if (previous != null) _flushInput(previous, commitComposition: true);
@@ -17374,37 +17426,47 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
     _syncCommandContext();
     _scheduleStateSave();
-    _focusEmptyEditorGroup(group);
+    if (!preserveKeyboardFocus) _focusEmptyEditorGroup(group);
   }
 
   void _closeWelcomeTab(EditorGroup group) {
-    final input = group._welcomeInput;
-    if (input == null || !identical(_groups[group.region], group)) return;
-    final wasActive = group._activeWelcomeInput != null;
+    if (group._welcomeInput == null ||
+        !identical(_groups[group.region], group)) {
+      return;
+    }
     final wasFocused = _focusedRegion == group.region;
-    setState(() {
-      group._welcomeInput = null;
-      group.recentDocIds.remove(input.id);
-      _editorTabLastWidths[group.region]?.remove(input.id);
-      _editorTabHeldWidths[group.region]?.remove(input.id);
-      if (wasActive) {
-        final next = _mostRecentDocument(group)?.id;
-        group.activeDocId = next;
-        _noteActiveDocument(group, next);
-      }
-      if (group.docs.isEmpty && _groups.length > 1) {
-        _layout.removeRegion(group.region);
-        _groups.remove(group.region);
-        if (wasFocused) {
-          _focusedRegion =
-              _mostRecentlyActiveRegion(excluding: group.region) ??
-                  _groups.keys.first;
-        }
-      }
-    });
+    setState(() => _removeWelcomeFromGroup(group));
     _syncCommandContext();
     _scheduleStateSave();
     if (wasFocused) _focusActiveEditorGroup();
+  }
+
+  void _removeWelcomeFromGroup(
+    EditorGroup group, {
+    bool keepEmptyGroup = false,
+  }) {
+    final input = group._welcomeInput;
+    if (input == null) return;
+    final wasActive = group._activeWelcomeInput != null;
+    group._welcomeInput = null;
+    group.recentDocIds.remove(input.id);
+    _editorTabLastWidths[group.region]?.remove(input.id);
+    _editorTabHeldWidths[group.region]?.remove(input.id);
+    if (wasActive) {
+      final next = _mostRecentDocument(group)?.id;
+      group.activeDocId = next;
+      _noteActiveDocument(group, next);
+    }
+    if (!keepEmptyGroup &&
+        group.docs.isEmpty &&
+        _groups.length > 1 &&
+        _layout.removeRegion(group.region)) {
+      _groups.remove(group.region);
+      if (_focusedRegion == group.region) {
+        _focusedRegion = _mostRecentlyActiveRegion(excluding: group.region) ??
+            _groups.keys.first;
+      }
+    }
   }
 
   Future<void> _refreshRecentHistory() async {
@@ -19722,8 +19784,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool insertBefore = false,
   }) {
     final active = _active;
-    if (active == null) return;
-    _flushInput(active, commitComposition: true);
+    final welcome = _focused._activeWelcomeInput;
+    if (active == null && welcome == null) return;
+    if (active != null) _flushInput(active, commitComposition: true);
     final region = _focusedRegion;
     var i = 2;
     while (_groups.containsKey('editor-$i')) {
@@ -19739,26 +19802,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() => _statusDetail = '拆分失败：区域 $region 不可拆分');
       return;
     }
-    final freshView = active._copyTab();
+    final freshView = active?._copyTab();
     setState(() {
       _ensureGroupsFromLayout();
       final group = _groups[fresh]!;
-      group.docs.add(freshView);
-      if (_groups[region]?.stickyDocIds.contains(active.id) == true) {
-        group.stickyDocIds.add(freshView.id);
-        _normalizeStickyOrder(group);
-      }
-      group.activeDocId = freshView.id;
-      _noteActiveDocument(group, freshView.id);
-      if (_groups[region]?.previewDocId == active.id && !active.isDirty) {
-        group.previewDocId = freshView.id;
+      if (active != null && freshView != null) {
+        group.docs.add(freshView);
+        if (_groups[region]?.stickyDocIds.contains(active.id) == true) {
+          group.stickyDocIds.add(freshView.id);
+          _normalizeStickyOrder(group);
+        }
+        group.activeDocId = freshView.id;
+        _noteActiveDocument(group, freshView.id);
+        if (_groups[region]?.previewDocId == active.id && !active.isDirty) {
+          group.previewDocId = freshView.id;
+        }
+      } else if (welcome != null) {
+        final copy =
+            _WelcomeEditorInput(--_nextWelcomeInputId, 0, stepId: welcome.stepId);
+        group._welcomeInput = copy;
+        group._activateWelcomeInput();
+        _noteActiveDocument(group, copy.id);
       }
       _focusedRegion = fresh; // 新组获焦（对标 VS Code 拆分行为）
       _statusDetail = '已拆分编辑器：$region → $fresh';
       _scheduleStateSave();
     });
     _syncCommandContext();
-    _scheduleSyntaxRefresh(freshView.id);
+    if (freshView != null) _scheduleSyntaxRefresh(freshView.id);
   }
 
   // ---------- LSP ----------
@@ -33221,52 +33292,51 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final step = input.stepId;
+    final page = step == null
+        ? WelcomePage(
+            isCommandVisible: _commands.isVisible,
+            onRunCommand: runCommand,
+            recentFiles: _recentHistory.files,
+            recentWorkspaces: _recentHistory.workspaces,
+            onOpenRecent: (entry) async {
+              focusGroup();
+              await _openRecentEntry(entry);
+              if (!mounted || entry.kind != RecentHistoryKind.file) return;
+              final path = _active?.path;
+              if (path != null &&
+                  _canonicalPath(path) == _canonicalPath(entry.path)) {
+                _focusWorkbenchEditor();
+              }
+            },
+            walkthroughCompletedSteps: alulaGettingStartedWalkthrough
+                .completedCount(_completedWalkthroughSteps),
+            walkthroughStepCount: alulaGettingStartedWalkthrough.steps.length,
+            onOpenWalkthrough: () =>
+                _showWalkthrough(alulaGettingStartedWalkthrough, group: group),
+            onClose: () => _closeWelcomeTab(group),
+          )
+        : WalkthroughPage(
+            walkthrough: alulaGettingStartedWalkthrough,
+            completedStepIds: _completedWalkthroughSteps,
+            selectedStepId: step,
+            isCommandVisible: _commands.isVisible,
+            onSelectStep: (stepId) => _selectWalkthroughStep(group, stepId),
+            onToggleStep: (stepId, completed) => unawaited(
+              _setWalkthroughStepCompleted(completed, stepId: stepId),
+            ),
+            onRunCommand: runCommand,
+            onBackToWelcome: () => _backToWelcomeFromWalkthrough(group),
+            onClose: () => _closeWelcomeTab(group),
+          );
     return Focus(
       debugLabel: 'welcome editor group ${group.region}',
       skipTraversal: true,
-      onFocusChange: (hasFocus) {
-        if (hasFocus && _focusedRegion != group.region) focusGroup();
-      },
-      child: KeyedSubtree(
-        key: group.emptyEditorContentKey,
-        child: step == null
-            ? WelcomePage(
-                isCommandVisible: _commands.isVisible,
-                onRunCommand: runCommand,
-                recentFiles: _recentHistory.files,
-                recentWorkspaces: _recentHistory.workspaces,
-                onOpenRecent: (entry) async {
-                  focusGroup();
-                  await _openRecentEntry(entry);
-                  if (!mounted || entry.kind != RecentHistoryKind.file) return;
-                  final path = _active?.path;
-                  if (path != null &&
-                      _canonicalPath(path) == _canonicalPath(entry.path)) {
-                    _focusWorkbenchEditor();
-                  }
-                },
-                walkthroughCompletedSteps: alulaGettingStartedWalkthrough
-                    .completedCount(_completedWalkthroughSteps),
-                walkthroughStepCount: alulaGettingStartedWalkthrough.steps.length,
-                onOpenWalkthrough: () {
-                  focusGroup();
-                  unawaited(_openDefaultWalkthrough());
-                },
-                onClose: () => _closeWelcomeTab(group),
-              )
-            : WalkthroughPage(
-                walkthrough: alulaGettingStartedWalkthrough,
-                completedStepIds: _completedWalkthroughSteps,
-                selectedStepId: step,
-                isCommandVisible: _commands.isVisible,
-                onSelectStep: (stepId) => _selectWalkthroughStep(group, stepId),
-                onToggleStep: (stepId, completed) => unawaited(
-                  _setWalkthroughStepCompleted(completed, stepId: stepId),
-                ),
-                onRunCommand: runCommand,
-                onBackToWelcome: () => _backToWelcomeFromWalkthrough(group),
-                onClose: () => _closeWelcomeTab(group),
-              ),
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) {
+          if (_focusedRegion != group.region) focusGroup();
+        },
+        child: KeyedSubtree(key: group.emptyEditorContentKey, child: page),
       ),
     );
   }
