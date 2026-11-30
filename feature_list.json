@@ -6331,6 +6331,20 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "前后编辑器组命令按主窗视觉顺序和辅助窗创建顺序双向循环。覆盖空组、最大化、编辑区隐藏、两个辅助窗、关闭及回绕。固定版 70 个状态，Windows/Linux 发布构建各 115 个状态通过。专题 227/227，Flutter 2,084 项通过、2 项跳过。产品 30ac1ce 的 CI 46325553652 四项和 Platform Availability 46325550090 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.440-cycle-editor-group-focus.md"
+    },
+    {
+      "id": "feat-493",
+      "name": "P05.441 LAY-07 / LAY-20 / CMD-01 主窗四向新建空编辑器组",
+      "description": "实现主窗四向新建空编辑器组命令，保留原文档、选区及外部区域的焦点。",
+      "dependencies": [
+        "feat-080",
+        "feat-479",
+        "feat-488",
+        "feat-492"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

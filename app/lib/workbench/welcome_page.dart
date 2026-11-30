@@ -379,43 +379,46 @@ class EmptyEditorGroupWatermark extends StatelessWidget {
       child: Semantics(
         container: true,
         label: '空编辑器组',
-        child: Column(
-          key: const ValueKey('empty-group-watermark'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.description_outlined,
-                size: 34, color: Colors.grey.shade700),
-            const SizedBox(height: 10),
-            Text(
-              '此编辑器组没有打开的文件',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              children: [
-                if (canNew)
+        child: SingleChildScrollView(
+          primary: false,
+          child: Column(
+            key: const ValueKey('empty-group-watermark'),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.description_outlined,
+                  size: 34, color: Colors.grey.shade700),
+              const SizedBox(height: 10),
+              Text(
+                '此编辑器组没有打开的文件',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (canNew)
+                    TextButton(
+                      key: const ValueKey(
+                          'watermark-action-workbench.action.files.newUntitledFile'),
+                      onPressed: () => onRunCommand(
+                          'workbench.action.files.newUntitledFile'),
+                      child: const Text('新建文件'),
+                    ),
+                  if (canOpen)
+                    TextButton(
+                      key: const ValueKey('watermark-action-file.openFolder'),
+                      onPressed: () => onRunCommand('file.openFolder'),
+                      child: const Text('打开文件夹…'),
+                    ),
                   TextButton(
-                    key: const ValueKey(
-                        'watermark-action-workbench.action.files.newUntitledFile'),
-                    onPressed: () =>
-                        onRunCommand('workbench.action.files.newUntitledFile'),
-                    child: const Text('新建文件'),
+                    key: const ValueKey('watermark-show-welcome'),
+                    onPressed: onShowWelcome,
+                    child: const Text('显示欢迎页'),
                   ),
-                if (canOpen)
-                  TextButton(
-                    key: const ValueKey('watermark-action-file.openFolder'),
-                    onPressed: () => onRunCommand('file.openFolder'),
-                    child: const Text('打开文件夹…'),
-                  ),
-                TextButton(
-                  key: const ValueKey('watermark-show-welcome'),
-                  onPressed: onShowWelcome,
-                  child: const Text('显示欢迎页'),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

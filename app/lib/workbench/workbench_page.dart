@@ -511,6 +511,17 @@ enum _EditorGroupMoveDirection {
   final bool insertBefore;
 }
 
+const _newEditorGroupCommands = {
+  'workbench.action.newGroupLeft':
+      (direction: _EditorGroupMoveDirection.left, title: '在左侧新建编辑器组'),
+  'workbench.action.newGroupRight':
+      (direction: _EditorGroupMoveDirection.right, title: '在右侧新建编辑器组'),
+  'workbench.action.newGroupAbove':
+      (direction: _EditorGroupMoveDirection.up, title: '在上方新建编辑器组'),
+  'workbench.action.newGroupBelow':
+      (direction: _EditorGroupMoveDirection.down, title: '在下方新建编辑器组'),
+};
+
 enum _ToastFocusMovement {
   next('notifications.focusNextToast', '下一条通知弹窗'),
   previous('notifications.focusPreviousToast', '上一条通知弹窗'),
@@ -1626,6 +1637,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         directionalEditorGroupFocusTitles[value]!,
         () async => _focusAdjacentEditorGroup(key),
         shortcut: _keybindings.shortcutFor(value),
+      );
+    }
+    for (final MapEntry(:key, :value) in _newEditorGroupCommands.entries) {
+      reg(
+        key,
+        '查看',
+        value.title,
+        () => _createEditorGroup(value.direction),
+        runWithArguments: (origin) =>
+            _createEditorGroup(value.direction, origin),
       );
     }
     reg(
@@ -5529,6 +5550,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
         _increaseViewSizeCommandId || _decreaseViewSizeCommandId =>
           (part: sourcePart),
+        _ when _newEditorGroupCommands.containsKey(id) => (part: sourcePart),
         _ => null,
       },
     );
@@ -18010,7 +18032,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     // Finish document validation before making a layout change. A rejected
     // transfer must leave both the source window and the destination intact.
-    final target = split == null ? group : _splitEditorGroupForDrop(group, split);
+    final target = split == null ? group : _splitEmptyEditorGroup(group, split);
     if (target == null) {
       doc.disposeView();
       return null;
@@ -26236,9 +26258,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return false;
   }
 
+  Future<void> _createEditorGroup(
+    _EditorGroupMoveDirection direction, [
+    Object? origin,
+  ]) async {
+    final part = origin is ({_WorkbenchFocusPart? part})
+        ? origin.part
+        : _workbenchFocusPartFor(QuickInput.externalFocus());
+    final group = _splitEmptyEditorGroup(_focused, direction);
+    if (group == null) return;
+    await _focusMainEditorGroup(
+      group,
+      raiseWindow: false,
+      preserveKeyboardFocus: part != null && part != _WorkbenchFocusPart.editor,
+    );
+  }
+
   Future<bool> _focusMainEditorGroup(
     EditorGroup destination, {
     required bool raiseWindow,
+    bool preserveKeyboardFocus = false,
   }) async {
     if (!mounted || _disposing) return false;
     if (raiseWindow) {
@@ -26263,7 +26302,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _focusEditorGroupTarget(
       destination,
-      preserveKeyboardFocus: explicitlyHidden || restoreEditorArea,
+      preserveKeyboardFocus:
+          preserveKeyboardFocus || explicitlyHidden || restoreEditorArea,
     );
     if (restoreEditorArea) _layout.togglePanelMaximization();
     return true;
@@ -31704,7 +31744,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     // 边缘带：以目标组为基准按方向建相邻新组。
-    final target = _splitEditorGroupForDrop(g, zone);
+    final target = _splitEmptyEditorGroup(g, zone);
     if (target == null) return;
     _dropTabAcrossGroups(
       source,
@@ -31716,7 +31756,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  EditorGroup? _splitEditorGroupForDrop(
+  EditorGroup? _splitEmptyEditorGroup(
     EditorGroup group,
     _EditorGroupMoveDirection zone,
   ) {
