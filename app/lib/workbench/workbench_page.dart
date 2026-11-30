@@ -3268,8 +3268,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg(
       'workbench.action.openWalkthrough',
       '帮助',
-      '打开引导',
-      _openDefaultWalkthrough,
+      '欢迎',
+      () => _openWalkthroughFromArguments(null),
       runWithArguments: _openWalkthroughFromArguments,
     );
     reg(
@@ -5441,7 +5441,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           '帮助(&&H)',
           [
             const TitleMenuItem('欢迎(&&W)',
-                commandId: 'workbench.action.welcome'),
+                commandId: 'workbench.action.openWalkthrough'),
             const TitleMenuItem('Open Walkthrough...',
                 commandId: 'welcome.showAllWalkthroughs'),
             const TitleMenuItem('重置引导进度',
@@ -5654,6 +5654,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             c.id != compactLayoutDensityCommandId &&
             c.id != toggleActivityBarVisibilityCommandId &&
             c.id != _holdLockedScrollingCommandId &&
+            c.id != 'workbench.action.welcome' &&
             !problemsMenuCommands.contains(c.id) &&
             (showProblemsMessageCommands ||
                 c.id != _problemsShowSingleLineCommandId &&
@@ -17191,6 +17192,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _openWalkthroughFromArguments(Object? arguments) async {
+    if (arguments == null) {
+      if (_activeWalkthroughId == null) _setWelcomeVisible(true);
+      return;
+    }
     var walkthroughId = alulaGettingStartedWalkthroughId;
     String? stepId;
     if (arguments is String) {

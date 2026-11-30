@@ -8,6 +8,7 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/walkthrough.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -111,6 +112,76 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('walkthrough-back-welcome')));
       await tester.pumpAndSettle();
       expect(find.text('0 / 5 个步骤已完成'), findsOneWidget);
+    } finally {
+      await _unmount(tester);
+    }
+  });
+
+  testWidgets('P05.468 canonical Welcome opens and reveals the current page',
+      (tester) async {
+    CommandService? commands;
+    await _mount(
+      tester,
+      layoutStore: layoutStore,
+      sessionStore: sessionStore,
+      keybindingsStore: keybindingsStore,
+      onCommands: (service) => commands = service,
+    );
+    try {
+      const canonical = 'workbench.action.openWalkthrough';
+      const legacy = 'workbench.action.welcome';
+      final welcome = find.byKey(const ValueKey('welcome-page'));
+      final walkthrough = find.byKey(const ValueKey('walkthrough-page'));
+      final step = find.byKey(const ValueKey('walkthrough-current-quick-open'));
+      final palette = find.byKey(const ValueKey('quick-input'));
+
+      expect(
+        await commands!.execute(canonical),
+        CommandExecutionStatus.executed,
+      );
+      await tester.pumpAndSettle();
+      expect(welcome, findsOneWidget);
+      expect(walkthrough, findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(of: palette, matching: find.byType(TextField)),
+        '欢迎',
+      );
+      await tester.pumpAndSettle();
+      final item = find.byKey(const ValueKey('qi-帮助: 欢迎'));
+      expect(item, findsOneWidget);
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+      expect(welcome, findsOneWidget);
+
+      await tester.tap(find.text('帮助(H)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('欢迎(W)'));
+      await tester.pumpAndSettle();
+      expect(welcome, findsOneWidget);
+
+      await commands!.execute(legacy);
+      await tester.pumpAndSettle();
+      expect(welcome, findsNothing);
+      await commands!.execute(legacy);
+      await tester.pumpAndSettle();
+      expect(welcome, findsOneWidget);
+
+      await commands!.execute(canonical, arguments: <String, Object?>{
+        'category': alulaGettingStartedWalkthroughId,
+        'step': 'quick-open',
+      });
+      await tester.pumpAndSettle();
+      expect(welcome, findsNothing);
+      expect(walkthrough, findsOneWidget);
+      expect(step, findsOneWidget);
+
+      await commands!.execute(canonical);
+      await tester.pumpAndSettle();
+      expect(walkthrough, findsOneWidget);
+      expect(step, findsOneWidget);
     } finally {
       await _unmount(tester);
     }
