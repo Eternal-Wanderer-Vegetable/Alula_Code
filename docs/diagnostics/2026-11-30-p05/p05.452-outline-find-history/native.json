@@ -1,0 +1,4453 @@
+{
+  "product": "3d850970e6e6bdcc2b2bb56b931430c96be4c33c",
+  "tree": "3331fd761df75e630f1e5f0e229844bb8ce30acf",
+  "fixtureSha256": "b65ee6814ec69a158e7f20d284ce1b20a488897b84cef10f72daa8733eba194c",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "separateDesktop": true,
+    "operatingSystemKeyboardOrPointerEvents": 0,
+    "case": "Outline Find query history",
+    "referenceSettings": {
+      "chat.agentsControl.enabled": "hidden",
+      "chat.disableAIFeatures": true,
+      "workbench.activityBar.location": "default",
+      "workbench.sideBar.location": "left",
+      "workbench.statusBar.visible": true,
+      "workbench.panel.defaultLocation": "bottom",
+      "window.menuBarVisibility": "compact",
+      "workbench.editor.enablePreview": false,
+      "workbench.editor.showTabs": "multiple",
+      "workbench.editor.pinnedTabsOnSeparateRow": false,
+      "zenMode.fullScreen": false,
+      "zenMode.hideStatusBar": true,
+      "zenMode.silentNotifications": true,
+      "zenMode.centerLayout": false
+    },
+    "normalBounds": [
+      297,
+      126,
+      1755,
+      1040
+    ],
+    "monitorBounds": [
+      0,
+      0,
+      2048,
+      1152
+    ],
+    "DPI": 1.25,
+    "states": {
+      "initialWarmFocus": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "source-tree-anchor": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "open-blank-find": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "",
+        "findSelection": [
+          0,
+          0
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "empty-history-up": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "",
+        "findSelection": [
+          0,
+          0
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "first-typed-query": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "wanted",
+        "findSelection": [
+          6,
+          6
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "accept-first-query": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "wanted",
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_1",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "close-first-query": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "reopen-first-query": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "wanted",
+        "findSelection": [
+          0,
+          6
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "second-typed-query": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": [
+          5,
+          5
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "accept-second-query-by-down": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_1",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "close-second-query": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "reopen-second-query": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": [
+          0,
+          5
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "previous-accepted-query": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "wanted",
+        "findSelection": [
+          6,
+          6
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "oldest-boundary": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "wanted",
+        "findSelection": [
+          6,
+          6
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "return-to-newest": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": [
+          5,
+          5
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "newest-down-returns-tree": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_1",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "close-after-browsing": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "reopen-for-draft": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": [
+          0,
+          5
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "typed-draft": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "draftNoMatch",
+        "findSelection": [
+          12,
+          12
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "draft-up-to-most-recent": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": [
+          5,
+          5
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "draft-up-to-older": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "wanted",
+        "findSelection": [
+          6,
+          6
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "draft-down-to-middle": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": [
+          5,
+          5
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "draft-restored": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "draftNoMatch",
+        "findSelection": [
+          12,
+          12
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "enter-accepts-draft-from-input": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "draftNoMatch",
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "close-empty-tree": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "reopen-draft": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "draftNoMatch",
+        "findSelection": [
+          0,
+          12
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "draft-history-back": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": [
+          5,
+          5
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "F3-open-state-reselect": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "other",
+        "findSelection": [
+          0,
+          5
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "other2",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "other"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "up-after-reselect": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "draftNoMatch",
+        "findSelection": [
+          12,
+          12
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "close-final-search": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      }
+    },
+    "sampleBytesStable": true,
+    "normalExit": true,
+    "exitCode": 0,
+    "inputDesktopStayedOutsideFixture": true,
+    "rawReceiptSha256": "b2e54682664398d48ff62818cad3dd411fa9a4827fa6ca1afec40dbd4693fc8e"
+  },
+  "native": {
+    "windows": {
+      "sourceTree": "3331fd761df75e630f1e5f0e229844bb8ce30acf",
+      "fixtureSha256": "b65ee6814ec69a158e7f20d284ce1b20a488897b84cef10f72daa8733eba194c",
+      "rawReceiptSha256": "b487847328a2d883735ad01ec986cd4fcbf81325035810e70c9aed890621211e",
+      "caseCount": 34,
+      "nativeClickCount": 1,
+      "instance": {
+        "platform": "windows",
+        "sourceTree": "3331fd761df75e630f1e5f0e229844bb8ce30acf",
+        "build": {
+          "tree": "3331fd761df75e630f1e5f0e229844bb8ce30acf",
+          "aotSha256": "c7abad5f6210302c222ea30b0660ed5648f6a097ac110716a06545039eb74bf1",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "abi": 51,
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "fixtureSha256": "b65ee6814ec69a158e7f20d284ce1b20a488897b84cef10f72daa8733eba194c"
+        },
+        "profile": "E:\\temp\\alula-p05-452-outline-find-history\\windows-outline-find-history-1796026437939369100",
+        "desktop": "inactive owned WinSta0",
+        "fixtureSha256": "b65ee6814ec69a158e7f20d284ce1b20a488897b84cef10f72daa8733eba194c",
+        "transport": "owned main and Flutter child HWND key and pointer messages",
+        "originalWindows": 1,
+        "nativeClickCount": 1,
+        "windowOwnership": {
+          "window": "main",
+          "ownedWindowCount": 1,
+          "isTopOfOwnedPrivateDesktop": true,
+          "foregroundMatches": false
+        },
+        "caseCount": 34,
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "sourceSha256": {
+          "lib.rs": "9acadf13fb009e4c0ed47bbf0180a6c7e86f379eb9e09a4fa6fa08f0abda0a7b"
+        },
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "cases": {
+        "start-with-source": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": false,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 0,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "focus-origin-editor": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": false,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "invoke-main:outline.focus": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": false,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "visible-outline": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": false,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "invoke-main:outline.focus/2": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "source-tree-anchor": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "open-blank-find": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "",
+          "selection": [
+            0,
+            0
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "empty-history-up": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "",
+          "selection": [
+            0,
+            0
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "first-typed-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "accept-first-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-first-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "reopen-first-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            0,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "second-typed-query": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "accept-second-query-by-down": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-second-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "reopen-second-query": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            0,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "previous-accepted-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "oldest-boundary": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "return-to-newest": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "newest-down-returns-tree": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-after-browsing": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "reopen-for-draft": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            0,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "typed-draft": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "draftNoMatch",
+          "selection": [
+            12,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-up-to-most-recent": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-up-to-older": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-down-to-middle": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-restored": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "draftNoMatch",
+          "selection": [
+            12,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "enter-accepts-draft-from-input": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": "draftNoMatch",
+          "selection": [
+            12,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-empty-tree": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "reopen-draft": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "draftNoMatch",
+          "selection": [
+            0,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-history-back": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "F3-open-state-reselect": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            0,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "up-after-reselect": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "draftNoMatch",
+          "selection": [
+            12,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-final-search": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.25,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        }
+      }
+    },
+    "linux": {
+      "sourceTree": "3331fd761df75e630f1e5f0e229844bb8ce30acf",
+      "fixtureSha256": "b65ee6814ec69a158e7f20d284ce1b20a488897b84cef10f72daa8733eba194c",
+      "rawReceiptSha256": "330e366e9d3202b588cbb434da18de5d7bb33f806adfa55ca1e3f18c385574e6",
+      "caseCount": 34,
+      "nativeClickCount": 1,
+      "instance": {
+        "platform": "linux",
+        "sourceTree": "3331fd761df75e630f1e5f0e229844bb8ce30acf",
+        "display": "isolated Xvfb and Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-ddbr2gow",
+        "transport": "owned native X11 main window key and pointer input",
+        "fixtureSha256": "b65ee6814ec69a158e7f20d284ce1b20a488897b84cef10f72daa8733eba194c",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "40a7fafcdc7b406dc3991c1acfe372c1af2c147047a0859f99681305d4d572db",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "nativeClickCount": 1,
+        "windowOwnership": {
+          "activeXid": 6291459,
+          "targetXid": 6291459,
+          "confirmed": true
+        },
+        "caseCount": 34,
+        "memoryReadings": {
+          "initial": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 247201792,
+                  "pss": 271220736,
+                  "working_set": 328585216
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 247201792,
+              "total_private_mib": 235.8,
+              "total_working_set_bytes": 328585216
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 247209984,
+                  "pss": 271232000,
+                  "working_set": 328593408
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 247209984,
+              "total_private_mib": 235.8,
+              "total_working_set_bytes": 328593408
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 247214080,
+                  "pss": 271232000,
+                  "working_set": 328597504
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 247214080,
+              "total_private_mib": 235.8,
+              "total_working_set_bytes": 328597504
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 247222272,
+                  "pss": 271245312,
+                  "working_set": 328605696
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 247222272,
+              "total_private_mib": 235.8,
+              "total_working_set_bytes": 328605696
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 247226368,
+                  "pss": 271245312,
+                  "working_set": 328609792
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 247226368,
+              "total_private_mib": 235.8,
+              "total_working_set_bytes": 328609792
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 247234560,
+                  "pss": 271252480,
+                  "working_set": 328617984
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 247234560,
+              "total_private_mib": 235.8,
+              "total_working_set_bytes": 328617984
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 247238656,
+                  "pss": 271258624,
+                  "working_set": 328622080
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 247238656,
+              "total_private_mib": 235.8,
+              "total_working_set_bytes": 328622080
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 247246848,
+                  "pss": 271269888,
+                  "working_set": 328630272
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 247246848,
+              "total_private_mib": 235.8,
+              "total_working_set_bytes": 328630272
+            }
+          ],
+          "recorded": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 252973056,
+                  "pss": 277058560,
+                  "working_set": 334524416
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 252973056,
+              "total_private_mib": 241.3,
+              "total_working_set_bytes": 334524416
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 252977152,
+                  "pss": 277061632,
+                  "working_set": 334528512
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 252977152,
+              "total_private_mib": 241.3,
+              "total_working_set_bytes": 334528512
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 252985344,
+                  "pss": 277073920,
+                  "working_set": 334536704
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 252985344,
+              "total_private_mib": 241.3,
+              "total_working_set_bytes": 334536704
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 256393216,
+                  "pss": 282997760,
+                  "working_set": 342986752
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 256393216,
+              "total_private_mib": 244.5,
+              "total_working_set_bytes": 342986752
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 249884672,
+                  "pss": 273967104,
+                  "working_set": 331436032
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 249884672,
+              "total_private_mib": 238.3,
+              "total_working_set_bytes": 331436032
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 249888768,
+                  "pss": 273971200,
+                  "working_set": 331440128
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 249888768,
+              "total_private_mib": 238.3,
+              "total_working_set_bytes": 331440128
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 249896960,
+                  "pss": 273979392,
+                  "working_set": 331448320
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 249896960,
+              "total_private_mib": 238.3,
+              "total_working_set_bytes": 331448320
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1266557,
+                  "ppid": 1266552,
+                  "private": 249901056,
+                  "pss": 273970176,
+                  "working_set": 331452416
+                }
+              ],
+              "root_pid": 1266557,
+              "total_private_bytes": 249901056,
+              "total_private_mib": 238.3,
+              "total_working_set_bytes": 331452416
+            }
+          ]
+        },
+        "closeTransport": "owned _NET_CLOSE_WINDOW X11 client message",
+        "exitCode": 0,
+        "sourceSha256": {
+          "lib.rs": "9acadf13fb009e4c0ed47bbf0180a6c7e86f379eb9e09a4fa6fa08f0abda0a7b"
+        },
+        "diskBytesStable": true
+      },
+      "cases": {
+        "start-with-source": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": false,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 0,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "focus-origin-editor": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": false,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "invoke-main:outline.focus": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": false,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "visible-outline": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": false,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "invoke-main:outline.focus/2": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "source-tree-anchor": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "open-blank-find": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "",
+          "selection": [
+            0,
+            0
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "empty-history-up": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "",
+          "selection": [
+            0,
+            0
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "first-typed-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "accept-first-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-first-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "reopen-first-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            0,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "second-typed-query": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "accept-second-query-by-down": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-second-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "reopen-second-query": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            0,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "previous-accepted-query": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "oldest-boundary": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "return-to-newest": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "newest-down-returns-tree": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-after-browsing": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "reopen-for-draft": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            0,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "typed-draft": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "draftNoMatch",
+          "selection": [
+            12,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-up-to-most-recent": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-up-to-older": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "selection": [
+            6,
+            6
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-down-to-middle": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-restored": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "draftNoMatch",
+          "selection": [
+            12,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "enter-accepts-draft-from-input": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": "draftNoMatch",
+          "selection": [
+            12,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-empty-tree": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "reopen-draft": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "draftNoMatch",
+          "selection": [
+            0,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "draft-history-back": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            5,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "F3-open-state-reselect": {
+          "rows": [
+            "outer",
+            "other"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "other",
+          "selection": [
+            0,
+            5
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "up-after-reselect": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "draftNoMatch",
+          "selection": [
+            12,
+            12
+          ],
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": true
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "close-final-search": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "selection": null,
+          "listContext": {
+            "listFocus": true,
+            "listSupportsFind": true,
+            "treeFindOpen": false
+          },
+          "devicePixelRatio": 1.0,
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 2,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  "overlay": {
+    "sourceTree": "3331fd761df75e630f1e5f0e229844bb8ce30acf",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "memoryStatistics": {
+    "initial": {
+      "privateMiB": 235.78515625,
+      "pssMiB": 258.6923828125,
+      "workingSetMiB": 313.3984375
+    },
+    "recorded": {
+      "privateMiB": 238.3203125,
+      "pssMiB": 261.279296875,
+      "workingSetMiB": 316.09375
+    }
+  },
+  "historicalBaseline": "docs/baselines/2026-10-26/alula-w2-empty.md",
+  "readOnlyReplayedInputs": 28
+}

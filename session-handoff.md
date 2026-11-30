@@ -8,6 +8,7 @@ Last Updated: 2026-11-30
 
 ## Current State
 
+- P05.452 / feat-504 完成。大纲查找支持 Up/Down 浏览、恢复草稿、F3 重选并提升当前查询，Enter 或最新项处 Down 交接结果树。复用 100 条有界去重历史。固定版 30 个状态，Windows/Linux 发布构建各 34 个状态通过。专题 494/494，Flutter 2,104 项通过、2 项跳过。产品 3d85097 的 CI 46381213634 四项及 Platform Availability 46381206433 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.452-outline-find-history.md。
 - P05.451 / feat-503 完成。大纲查找定位匹配行。输入框用 Down 或 Enter 交接结果树焦点，查找继续打开，空结果同样可接收焦点。筛选关闭恢复原行，高亮关闭保留当前行，运行中切换模式的焦点恢复已验证。固定版 32 个适用状态，Windows/Linux 发布构建各 39 个状态通过。专题 478/478，Flutter 2,103 项通过、2 项跳过。产品 2e116b3 的 CI 46375995489 四项及 Platform Availability 46375989736 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.451-outline-find-focus.md。
 - P05.450 / feat-502 完成。大纲方向键和 Home/End 移动行焦点，左右方向遵循树层级和折叠状态。Space 定位并保留树焦点，Enter 定位并聚焦编辑器。长列表可揭示此前未构建的行。固定版 24 个适用状态，Windows/Linux 发布构建各 28 个状态通过。专题 476/476，Flutter 2,101 项通过、2 项跳过。产品 dbca9e5 的 CI 46371182768 四项及 Platform Availability 46371177795 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.450-outline-keyboard.md。
 - P05.449 / feat-501 完成。大纲获得焦点后可用 F3 或 Ctrl+Alt+F 查找。默认筛选，支持高亮、模糊或连续匹配、关闭后恢复折叠与焦点，以及按工作区恢复模式。固定版 30 个树或输入状态及 7 个菜单快照，Windows/Linux 发布构建各 39 个状态通过。专题 474/474，Flutter 2,099 项通过、2 项跳过。产品 e059455 的 CI 46366797439 四项及 Platform Availability 46366787722 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.449-outline-find.md。
@@ -562,6 +563,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.449 大纲树内查找与筛选模式](docs/diagnostics/2026-11-30-p05/p05.449-outline-find.md)。
 [P05.450 大纲树键盘导航与定位](docs/diagnostics/2026-11-30-p05/p05.450-outline-keyboard.md)。
 [P05.451 大纲查找栏与结果树焦点交接](docs/diagnostics/2026-11-30-p05/p05.451-outline-find-focus.md)。
+[P05.452 大纲查找历史](docs/diagnostics/2026-11-30-p05/p05.452-outline-find-history.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -827,4 +829,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.451 收尾 CI 和本地基线，再按 docs/03 核对大纲查找历史的依赖。PR #3 保持草稿。macOS 实机暂缓。
+核对 P05.452 收尾 CI 和本地基线，再按 docs/03 核对大纲树分页导航的依赖。PR #3 保持草稿。macOS 实机暂缓。
