@@ -6652,6 +6652,19 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "大纲键盘焦点用灰底和一物理像素内描边。活动树的选中行保留灰底，切到查找或编辑器时使用失焦选中底色。焦点和选中可落在不同行，恢复焦点不移动源光标。固定版 8 个状态，Windows/Linux 发布构建各 18 个状态，专题 510/510，Flutter 2,116 项通过、2 项跳过。产品 eeca055 的 CI 46462036791 四项及 Platform Availability 46462021363 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.463-outline-row-focus.md"
+    },
+    {
+      "id": "feat-516",
+      "name": "P05.464 CMD-07 / LAY-16 大纲默认行留白和圆角",
+      "description": "对照默认行的左右留白、圆角和列表底色，保持行高和相对列位置。",
+      "dependencies": [
+        "feat-511",
+        "feat-512",
+        "feat-515"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

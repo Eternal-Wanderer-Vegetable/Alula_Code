@@ -28729,6 +28729,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   position: DecorationPosition.foreground,
                                   decoration: showFocus
                                       ? BoxDecoration(
+                                          borderRadius: _outlineRowRadius,
                                           border: Border.all(
                                             color: const Color(0xFF387995),
                                             width: 1 /
@@ -37424,6 +37425,9 @@ typedef _OutlineRowLayout = ({
 });
 typedef _OutlineStickyRow = ({int index, double top, double extent});
 
+const _outlineRowRadius = BorderRadius.all(Radius.circular(4));
+const _outlineListBackground = Color(0xFF191A1B);
+
 /// 打开的文档（有路径的文件，或未命名草稿）。
 class _OutlineSymbolList extends StatefulWidget {
   const _OutlineSymbolList({
@@ -37713,24 +37717,32 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
     final strokeWidth = math.max(1, scale.floor()) / scale;
 
     Widget row(BuildContext context, int index, [VoidCallback? revealSticky]) {
-      final child = widget.itemBuilder(context, index, revealSticky);
+      var child = widget.itemBuilder(context, index, revealSticky);
       final depth = widget.rows[index].depth;
-      if (depth == 0) return child;
-      int activeDepth(int branch) {
-        return branch >= 0 && branch < index && index < _subtreeEnds[branch]
-            ? widget.rows[branch].depth
-            : -1;
-      }
+      if (depth > 0) {
+        int activeDepth(int branch) {
+          return branch >= 0 && branch < index && index < _subtreeEnds[branch]
+              ? widget.rows[branch].depth
+              : -1;
+        }
 
-      return CustomPaint(
-        foregroundPainter: _OutlineIndentGuidesPainter(
-          depth: depth,
-          focusedDepth: activeDepth(focused),
-          selectedDepth: activeDepth(selected),
-          showInactive: _hovered,
-          strokeWidth: strokeWidth,
+        child = CustomPaint(
+          foregroundPainter: _OutlineIndentGuidesPainter(
+            depth: depth,
+            focusedDepth: activeDepth(focused),
+            selectedDepth: activeDepth(selected),
+            showInactive: _hovered,
+            strokeWidth: strokeWidth,
+          ),
+          child: child,
+        );
+      }
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: ClipRRect(
+          borderRadius: _outlineRowRadius,
+          child: child,
         ),
-        child: child,
       );
     }
 
@@ -37745,11 +37757,14 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ListView.builder(
-              key: _listKey,
-              controller: _scroll,
-              itemCount: widget.rows.length,
-              itemBuilder: row,
+            ColoredBox(
+              color: _outlineListBackground,
+              child: ListView.builder(
+                key: _listKey,
+                controller: _scroll,
+                itemCount: widget.rows.length,
+                itemBuilder: row,
+              ),
             ),
             for (final sticky in _stickyRows.reversed)
               Positioned(
@@ -37761,7 +37776,7 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
                   behavior: HitTestBehavior.opaque,
                   onPointerSignal: _scrollOverSticky,
                   child: Material(
-                    color: const Color(0xFF181B20),
+                    color: _outlineListBackground,
                     child: row(
                       context,
                       sticky.index,

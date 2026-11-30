@@ -448,4 +448,49 @@ void main() {
     expectStroke('wantedAlpha');
     await _finish(tester, fixture.file, fixture.bytes);
   });
+  testWidgets('P05.464 Outline row surfaces inset without reflowing labels', (
+    tester,
+  ) async {
+    final fixture = await _mount(tester, _sample);
+    final viewport = tester.getRect(find.byKey(_symbols));
+    final caret = _editorState(tester).editingValue.selection;
+
+    void expectSurface(String name, double labelInset) {
+      final row = _rowNamed(name);
+      final bounds = tester.getRect(row);
+      final title = find.byWidget(tester.widget<ListTile>(row).title!);
+      expect(bounds.left - viewport.left, closeTo(4, .001), reason: name);
+      expect(viewport.right - bounds.right, closeTo(4, .001), reason: name);
+      expect(bounds.height, closeTo(22, .001), reason: name);
+      expect(
+        tester.getTopLeft(title).dx - bounds.left,
+        closeTo(labelInset, .001),
+      );
+      final rounding = find.ancestor(
+        of: row,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is ClipRRect &&
+              widget.borderRadius == BorderRadius.circular(4),
+        ),
+      );
+      expect(rounding, findsOneWidget);
+      expect(tester.getRect(rounding), bounds);
+    }
+
+    expectSurface('outer', 52);
+    expectSurface('inner', 60);
+    expectSurface('deepLeaf', 68);
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    expectSurface('outer', 52);
+    await _press(tester, LogicalKeyboardKey.f3);
+    await tester.enterText(find.byKey(_findInput), 'deepLeaf');
+    await tester.pumpAndSettle();
+    expectSurface('deepLeaf', 68);
+    expect(_editorState(tester).editingValue.selection, caret);
+    await _press(tester, LogicalKeyboardKey.escape);
+    expectSurface('inner', 60);
+    expect(_editorState(tester).editingValue.selection, caret);
+    await _finish(tester, fixture.file, fixture.bytes);
+  });
 }
