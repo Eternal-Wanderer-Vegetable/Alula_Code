@@ -28498,6 +28498,32 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 }
                               }
 
+                              final collapsed =
+                                  _outlineCollapsed.contains(sym.id);
+                              final toggle = sym.children.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      padding: EdgeInsets.zero,
+                                      key: ValueKey(sticky
+                                          ? 'outline-sticky-toggle-${sym.id}'
+                                          : 'outline-toggle-${sym.id}'),
+                                      iconSize: 16,
+                                      tooltip: collapsed ? '展开符号' : '折叠符号',
+                                      onPressed: () => setState(() {
+                                        if (sticky) {
+                                          selectSymbol();
+                                        } else {
+                                          _rememberOutlineKeyboardRow(sym);
+                                          _outlineSymbolsFocus.requestFocus();
+                                        }
+                                        if (!_outlineCollapsed.remove(sym.id)) {
+                                          _outlineCollapsed.add(sym.id);
+                                        }
+                                      }),
+                                      icon: Icon(collapsed
+                                          ? Icons.chevron_right
+                                          : Icons.expand_more),
+                                    );
                               final tile = Semantics(
                                 key: keyboardFocused
                                     ? const ValueKey(
@@ -28524,50 +28550,48 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     selected: _outlineActiveSymbol == sym.id,
                                     selectedTileColor: const Color(0xFF24476D),
                                     contentPadding: EdgeInsets.only(
-                                        left: 8 + rows[i].depth * 12.0,
-                                        right: 8),
-                                    trailing: sym.children.isEmpty
-                                        ? null
-                                        : SizedBox(
-                                            height: rowHeight,
-                                            child: IconButton(
-                                              padding: EdgeInsets.zero,
-                                              key: ValueKey(
-                                                sticky ? 'outline-sticky-toggle-${sym.id}' : 'outline-toggle-${sym.id}',
+                                        left: rows[i].depth * 8.0, right: 8),
+                                    visualDensity: VisualDensity.standard,
+                                    minLeadingWidth: 0,
+                                    horizontalTitleGap: 0,
+                                    leading: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
+                                          width: 30,
+                                          height: rowHeight,
+                                          child: Align(
+                                            alignment: Alignment.centerRight,
+                                            child: SizedBox.square(
+                                              dimension: rowHeight,
+                                              child: toggle,
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox.square(
+                                          dimension: rowHeight,
+                                          child: Center(
+                                            child: Container(
+                                              width: 16,
+                                              height: 16,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFF2F3542),
+                                                borderRadius:
+                                                    BorderRadius.circular(3),
                                               ),
-                                              iconSize: 14,
-                                              tooltip: _outlineCollapsed.contains(sym.id) ? '展开符号' : '折叠符号',
-                                              onPressed: () => setState(() {
-                                                if (sticky) {
-                                                  selectSymbol();
-                                                }
-                                                if (!_outlineCollapsed.remove(sym.id)) {
-                                                  _outlineCollapsed.add(sym.id);
-                                                }
-                                              }),
-                                              icon: Icon(
-                                                _outlineCollapsed.contains(sym.id)
-                                                    ? Icons.chevron_right
-                                                    : Icons.expand_more,
+                                              child: Text(
+                                                _outlineKindBadge(sym.kind),
+                                                style: TextStyle(
+                                                  fontSize: 9,
+                                                  color: Colors.lightBlueAccent
+                                                      .withValues(alpha: 0.9),
+                                                ),
                                               ),
                                             ),
                                           ),
-                                    leading: Container(
-                                      width: 30,
-                                      height: 16,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF2F3542),
-                                        borderRadius: BorderRadius.circular(3),
-                                      ),
-                                      child: Text(
-                                        _outlineKindBadge(sym.kind),
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          color: Colors.lightBlueAccent
-                                              .withValues(alpha: 0.9),
                                         ),
-                                      ),
+                                      ],
                                     ),
                                     title: query.isEmpty
                                         ? Text(sym.name,
