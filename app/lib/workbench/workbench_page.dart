@@ -13,6 +13,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data' show Uint16List;
 
 import 'package:flutter/foundation.dart'
     show compute, TargetPlatform, defaultTargetPlatform, listEquals, mapEquals;
@@ -21,9 +22,12 @@ import 'package:flutter/gestures.dart'
         kMiddleMouseButton,
         kPrimaryButton,
         kTouchSlop,
+        GestureBinding,
         PointerCancelEvent,
         PointerDownEvent,
         PointerDeviceKind,
+        PointerScrollEvent,
+        PointerSignalEvent,
         PointerUpEvent,
         SerialTapGestureRecognizer,
         TapGestureRecognizer;
@@ -28439,13 +28443,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         ? empty
                         : _OutlineSymbolList(
                             key: _outlineListState,
-                            itemCount: rows.length,
+                            rows: rows,
                             reveal: reveal,
                             revealIndex: revealIndex,
-                            itemBuilder: (context, i) {
+                            itemBuilder: (context, i, revealSticky) {
                               final sym = rows[i].symbol;
+                              final sticky = revealSticky != null;
                               final keyboardFocused =
-                                  sym.id == keyboardSymbolId;
+                                  !sticky && sym.id == keyboardSymbolId;
+
+                              void selectStickySource() {
+                                revealSticky?.call();
+                                _outlineActiveSymbol = sym.id;
+                                _outlineKeyboardFocus = (
+                                  documentKey: _outlineDocKey,
+                                  symbolId: sym.id,
+                                );
+                                _outlineReveal = null;
+                                _outlineSymbolsFocus.requestFocus();
+                              }
+
                               return Semantics(
                                 key: keyboardFocused
                                     ? const ValueKey(
@@ -28458,7 +28475,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 child: Material(
                                   type: MaterialType.transparency,
                                   child: ListTile(
-                                    key: ValueKey('outline-$i'),
+                                    key: ValueKey(sticky
+                                        ? 'outline-sticky-$i'
+                                        : 'outline-$i'),
                                     dense: true,
                                     tileColor: keyboardFocused
                                         ? const Color(0xFF2C3848)
@@ -28471,14 +28490,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     trailing: sym.children.isEmpty
                                         ? null
                                         : IconButton(
-                                            key: ValueKey(
-                                                'outline-toggle-${sym.id}'),
+                                            key: ValueKey(sticky
+                                                ? 'outline-sticky-toggle-${sym.id}'
+                                                : 'outline-toggle-${sym.id}'),
                                             iconSize: 14,
                                             tooltip: _outlineCollapsed
                                                     .contains(sym.id)
                                                 ? '展开符号'
                                                 : '折叠符号',
                                             onPressed: () => setState(() {
+                                                  if (sticky) {
+                                                    selectStickySource();
+                                                  }
                                                   if (!_outlineCollapsed
                                                       .remove(sym.id)) {
                                                     _outlineCollapsed
@@ -28528,9 +28551,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     onTap: () {
                                       if (_outlineDocKey ==
                                           '${active.id}#${active.doc.version}') {
-                                        _jumpToSymbol(sym.startUtf16);
-                                        _focusEditorAfterLayout(
-                                            _focused, active);
+                                        if (sticky) {
+                                          setState(selectStickySource);
+                                        } else {
+                                          _jumpToSymbol(sym.startUtf16);
+                                          _focusEditorAfterLayout(
+                                              _focused, active);
+                                        }
                                       }
                                     },
                                   ),
@@ -28543,7 +28570,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ],
       ),
     );
-  }  static String _outlineKindBadge(String kind) => switch (kind) {
+  }
+
+  static String _outlineKindBadge(String kind) => switch (kind) {
         'function' => 'fn',
         'struct' => 'st',
         'enum' => 'en',
@@ -37159,18 +37188,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 }
 
+typedef _OutlineRowLayout = ({
+  ScrollPosition position,
+  double top,
+  int index,
+  double extent,
+});
+typedef _OutlineStickyRow = ({int index, double top, double extent});
+
 /// 打开的文档（有路径的文件，或未命名草稿）。
 class _OutlineSymbolList extends StatefulWidget {
   const _OutlineSymbolList({
     super.key,
-    required this.itemCount,
+    required this.rows,
     required this.itemBuilder,
     required this.reveal,
     required this.revealIndex,
   });
 
-  final int itemCount;
-  final IndexedWidgetBuilder itemBuilder;
+  final List<({DocumentSymbolNode symbol, int depth})> rows;
+  final Widget Function(BuildContext, int, VoidCallback?) itemBuilder;
   final _OutlineRevealRequest? reveal;
   final int revealIndex;
 
@@ -37179,23 +37216,37 @@ class _OutlineSymbolList extends StatefulWidget {
 }
 
 class _OutlineSymbolListState extends State<_OutlineSymbolList> {
+  static const _maximumStickyRows = 7;
+  static const _stickyViewportFraction = .4;
+
   final _listKey = GlobalKey();
   final _scroll = ScrollController();
+  late Uint16List _ancestorRows;
+  late Uint16List _subtreeEnds;
+  List<_OutlineStickyRow> _stickyRows = const [];
+  bool _stickyUpdateScheduled = false;
 
   @override
   void initState() {
     super.initState();
+    _indexOutlineRows();
+    _scroll.addListener(_scheduleStickyUpdate);
+    _scheduleStickyUpdate();
     _scheduleReveal();
   }
 
   @override
   void didUpdateWidget(covariant _OutlineSymbolList oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!listEquals(widget.rows, oldWidget.rows)) {
+      _indexOutlineRows();
+      _stickyRows = const [];
+      _scheduleStickyUpdate();
+    }
     if (widget.reveal != oldWidget.reveal) _scheduleReveal();
   }
 
-  ({ScrollPosition position, double top, int index, double extent})?
-      _rowLayout() {
+  _OutlineRowLayout? _rowLayout() {
     if (_scroll.positions.length != 1) return null;
     final position = _scroll.position;
     final root = _listKey.currentContext?.findRenderObject();
@@ -37228,22 +37279,128 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
     );
   }
 
+  void _indexOutlineRows() {
+    // The symbol provider caps the projection at 10,000 rows. The first
+    // seven ancestors and each subtree bound need at most 160 KiB.
+    final rows = widget.rows;
+    _ancestorRows = Uint16List(rows.length * _maximumStickyRows);
+    _subtreeEnds = Uint16List(rows.length);
+    final path = <int>[];
+    for (var index = 0; index < rows.length; index++) {
+      final depth = rows[index].depth;
+      while (path.length > depth) {
+        _subtreeEnds[path.removeLast()] = index;
+      }
+      path.add(index);
+      for (var slot = 0;
+          slot < math.min(path.length, _maximumStickyRows);
+          slot++) {
+        // Zero indicates that the row has no ancestor at this depth.
+        _ancestorRows[index * _maximumStickyRows + slot] = path[slot] + 1;
+      }
+    }
+    for (final index in path) {
+      _subtreeEnds[index] = rows.length;
+    }
+  }
+
+  List<_OutlineStickyRow> _stickyRowsAt(
+    _OutlineRowLayout layout,
+    double pixels,
+  ) {
+    if (pixels <= layout.position.minScrollExtent) return const [];
+    final extent = layout.extent;
+    final rowTop = layout.top - layout.index * extent;
+    final maximumHeight =
+        layout.position.viewportDimension * _stickyViewportFraction;
+    final sticky = <_OutlineStickyRow>[];
+    var probeBelow = 0.0;
+    var previous = -1;
+    for (var depth = 0; depth < _maximumStickyRows; depth++) {
+      final visibleIndex = ((pixels + probeBelow - rowTop) / extent).floor();
+      if (visibleIndex < 0 || visibleIndex >= widget.rows.length) break;
+      final slot = visibleIndex * _maximumStickyRows + depth;
+      final ancestor = _ancestorRows[slot] - 1;
+      if (ancestor < 0 || _subtreeEnds[ancestor] <= ancestor + 1) break;
+      if (depth > 0 && _ancestorRows[slot - 1] != previous + 1) break;
+
+      final nominalTop = depth * extent;
+      final sourceTop = rowTop + ancestor * extent;
+      if (pixels + nominalTop <= sourceTop + .001) break;
+      final subtreeBottom = rowTop + _subtreeEnds[ancestor] * extent - pixels;
+      if (subtreeBottom <= nominalTop) break;
+      final top = math.min(nominalTop, subtreeBottom - extent);
+      final bottom = top + extent;
+      if (bottom > maximumHeight) break;
+      sticky.add((index: ancestor, top: top, extent: extent));
+      probeBelow = bottom;
+      previous = ancestor;
+    }
+    return sticky;
+  }
+
+  double _stickyHeightAt(_OutlineRowLayout layout, double pixels) {
+    final last = _stickyRowsAt(layout, pixels).lastOrNull;
+    return last == null ? 0 : last.top + last.extent;
+  }
+
+  void _scheduleStickyUpdate() {
+    if (_stickyUpdateScheduled) return;
+    _stickyUpdateScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _stickyUpdateScheduled = false;
+      if (!mounted) return;
+      final layout = _rowLayout();
+      final next = layout == null
+          ? const <_OutlineStickyRow>[]
+          : _stickyRowsAt(layout, layout.position.pixels);
+      if (listEquals(next, _stickyRows)) return;
+      setState(() => _stickyRows = next);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _revealStickySource(int index) {
+    final layout = _rowLayout();
+    if (layout == null) return;
+    final position = layout.position;
+    final sourceTop = layout.top + (index - layout.index) * layout.extent;
+    final ancestorHeight = widget.rows[index].depth * layout.extent;
+    _scroll.jumpTo((sourceTop - ancestorHeight)
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble());
+  }
+
+  void _scrollOverSticky(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent ||
+        !_scroll.hasClients ||
+        event.scrollDelta.dy == 0) {
+      return;
+    }
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+      if (_scroll.hasClients) {
+        _scroll.position.pointerScroll(event.scrollDelta.dy);
+      }
+    });
+  }
+
   int? _movePage(
     int current, {
     required bool forward,
     required List<int> matches,
   }) {
     final layout = _rowLayout();
-    if (layout == null || widget.itemCount == 0) return null;
+    if (layout == null || widget.rows.isEmpty) return null;
     final position = layout.position;
     final height = position.viewportDimension;
     if (height <= 0) return null;
 
     int edgeAt(double scrollOffset) {
-      final edgeOffset = scrollOffset + (forward ? height : 0);
+      final inset = forward ? height : _stickyHeightAt(layout, scrollOffset);
+      final edgeOffset = scrollOffset + inset;
       final edge = (edgeOffset - layout.top) / layout.extent + layout.index;
       final row = forward ? edge.floor() - 1 : edge.ceil();
-      return row.clamp(0, widget.itemCount - 1).toInt();
+      return row.clamp(0, widget.rows.length - 1).toInt();
     }
 
     int targetAt(int edge, int focused) {
@@ -37281,7 +37438,9 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
       final position = layout.position;
       final extent = layout.extent;
       final top = layout.top + (widget.revealIndex - layout.index) * extent;
-      if (top >= position.pixels &&
+      final visibleTop =
+          position.pixels + _stickyHeightAt(layout, position.pixels);
+      if (top >= visibleTop &&
           top + extent <= position.pixels + position.viewportDimension) {
         return;
       }
@@ -37295,11 +37454,43 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView.builder(
-        key: _listKey,
-        controller: _scroll,
-        itemCount: widget.itemCount,
-        itemBuilder: widget.itemBuilder,
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (_) {
+          _scheduleStickyUpdate();
+          return false;
+        },
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ListView.builder(
+              key: _listKey,
+              controller: _scroll,
+              itemCount: widget.rows.length,
+              itemBuilder: (context, index) =>
+                  widget.itemBuilder(context, index, null),
+            ),
+            for (final sticky in _stickyRows.reversed)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: sticky.top,
+                height: sticky.extent,
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerSignal: _scrollOverSticky,
+                  child: Material(
+                    color: const Color(0xFF181B20),
+                    child: widget.itemBuilder(
+                      context,
+                      sticky.index,
+                      () => _revealStickySource(sticky.index),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       );
 
   @override

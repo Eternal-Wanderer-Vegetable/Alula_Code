@@ -122,14 +122,28 @@ void main() {
 
     List<String> fullyVisibleRows() {
       final bounds = tester.getRect(viewport);
-      final tiles = find.descendant(
+      final overlays = find.descendant(
         of: find.byKey(_symbols),
+        matching: find.byWidgetPredicate((widget) {
+          final key = widget.key;
+          return widget is ListTile &&
+              key is ValueKey<String> &&
+              key.value.startsWith('outline-sticky-');
+        }),
+      );
+      var visibleTop = bounds.top;
+      for (final element in overlays.evaluate()) {
+        final bottom = tester.getBottomLeft(find.byWidget(element.widget)).dy;
+        if (bottom > visibleTop) visibleTop = bottom;
+      }
+      final tiles = find.descendant(
+        of: viewport,
         matching: find.byType(ListTile),
       );
       return [
         for (final element in tiles.evaluate())
           if (tester.getTopLeft(find.byWidget(element.widget)).dy >=
-                  bounds.top - .5 &&
+                  visibleTop - .5 &&
               tester.getBottomLeft(find.byWidget(element.widget)).dy <=
                   bounds.bottom + .5)
             (element.widget as ListTile).title! as Text,
