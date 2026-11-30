@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-12-01 更新）
 
+- P05.465 / feat-517 完成。普通大纲行悬停使用 #2B2C2D。活动键盘焦点和选中配色优先，编辑器获焦时保留失焦选中色。指针移到行间留白或离开后清除悬停底色。固定版 10 个状态，Windows/Linux 发布构建各 27 个状态，专题 512/512，Flutter 2,118 项通过、2 项跳过。产品 ea69830 的 CI 46476359220 四项及 Platform Availability 46476339167 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.465-outline-row-hover.md。
 - P05.464 / feat-516 完成。大纲普通行两侧各留 4 逻辑像素，圆角半径为 4。列表背景使用 #191A1B。焦点、选中、失焦与查找保持对应的行轮廓，保留 22 像素行高和相对列位置。固定版 8 个状态，Windows/Linux 发布构建各 18 个状态，专题 511/511，Flutter 2,117 项通过、2 项跳过。产品 384f3da 的 CI 46469426980 四项及 Platform Availability 46469414902 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.464-outline-row-surface.md。
 - P05.463 / feat-515 完成。大纲键盘焦点用灰底和一物理像素内描边。活动树的选中行保留灰底，切到查找或编辑器时使用失焦选中底色。焦点和选中可落在不同行，恢复焦点不移动源光标。固定版 8 个状态，Windows/Linux 发布构建各 18 个状态，专题 510/510，Flutter 2,116 项通过、2 项跳过。产品 eeca055 的 CI 46462036791 四项及 Platform Availability 46462021363 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.463-outline-row-focus.md。
 - P05.462 / feat-514 完成。大纲按当前文档版本和 UTF-16 范围显示直接错误、警告数量及祖先聚合标记。十条直接诊断显示 +9，提示保留准确数量。折叠、筛选与选中继承已复验。固定版 6 个状态，Windows 和 Linux 发布构建分别通过 15 和 15 个状态。专题 509/509，Flutter 2,115 项通过、2 项跳过。产品 ac2af4c 的 CI 46454272575 四项及 Platform Availability 46454258604 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.462-outline-problems.md。
@@ -2490,6 +2491,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 ## Next（下一步，按 docs/03）
 
+- 固定版大纲行悬停可显示符号名与类型提示，差异见 P05.465 固定版图，作为 CMD-07 / LAY-16 后续对照。
+
 
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
@@ -2515,6 +2518,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 - 大纲默认诊断标记已在真实 Rust 快照上验收。Linux 最终构建带读取日志直连复验收到完整快照，早期部分发布记录已保留。
 - 大纲默认行焦点和选中配色已验收，查找输入与编辑器切换已保留原生对照。
 - 大纲行已按固定版调整左右留白、圆角和列表底色，双平台原图与原生输入记录已登记。
+- 大纲普通行悬停及焦点和选中优先级已通过固定版和双平台原生验收。
 - Linux Xfwm4 隔离复验中，关闭辅助窗后有一处命令面板 Enter 未被接受，同项原生点击已验证回绕。后续独立复验输入事件与焦点。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)

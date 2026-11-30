@@ -8,6 +8,7 @@ Last Updated: 2026-12-01
 
 ## Current State
 
+- P05.465 / feat-517 完成。普通大纲行悬停使用 #2B2C2D。活动键盘焦点和选中配色优先，编辑器获焦时保留失焦选中色。指针移到行间留白或离开后清除悬停底色。固定版 10 个状态，Windows/Linux 发布构建各 27 个状态，专题 512/512，Flutter 2,118 项通过、2 项跳过。产品 ea69830 的 CI 46476359220 四项及 Platform Availability 46476339167 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.465-outline-row-hover.md。
 - P05.464 / feat-516 完成。大纲普通行两侧各留 4 逻辑像素，圆角半径为 4。列表背景使用 #191A1B。焦点、选中、失焦与查找保持对应的行轮廓，保留 22 像素行高和相对列位置。固定版 8 个状态，Windows/Linux 发布构建各 18 个状态，专题 511/511，Flutter 2,117 项通过、2 项跳过。产品 384f3da 的 CI 46469426980 四项及 Platform Availability 46469414902 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.464-outline-row-surface.md。
 - P05.463 / feat-515 完成。大纲键盘焦点用灰底和一物理像素内描边。活动树的选中行保留灰底，切到查找或编辑器时使用失焦选中底色。焦点和选中可落在不同行，恢复焦点不移动源光标。固定版 8 个状态，Windows/Linux 发布构建各 18 个状态，专题 510/510，Flutter 2,116 项通过、2 项跳过。产品 eeca055 的 CI 46462036791 四项及 Platform Availability 46462021363 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.463-outline-row-focus.md。
 - P05.462 / feat-514 完成。大纲按当前文档版本和 UTF-16 范围显示直接错误、警告数量及祖先聚合标记。十条直接诊断显示 +9，提示保留准确数量。折叠、筛选与选中继承已复验。固定版 6 个状态，Windows 和 Linux 发布构建分别通过 15 和 15 个状态。专题 509/509，Flutter 2,115 项通过、2 项跳过。产品 ac2af4c 的 CI 46454272575 四项及 Platform Availability 46454258604 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.462-outline-problems.md。
@@ -588,6 +589,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.462 大纲默认诊断标记](docs/diagnostics/2026-11-30-p05/p05.462-outline-problems.md)。
 [P05.463 大纲默认行焦点和选中](docs/diagnostics/2026-12-01-p05/p05.463-outline-row-focus.md)。
 [P05.464 大纲默认行留白和圆角](docs/diagnostics/2026-12-01-p05/p05.464-outline-row-surface.md)。
+[P05.465 大纲普通行默认悬停配色](docs/diagnostics/2026-12-01-p05/p05.465-outline-row-hover.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -853,4 +855,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.464 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。
+核对 P05.465 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。

@@ -6677,9 +6677,10 @@
         "feat-515",
         "feat-516"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
-      "phase": "P05"
+      "phase": "P05",
+      "evidence": "普通大纲行悬停使用 #2B2C2D。活动键盘焦点和选中配色优先，编辑器获焦时保留失焦选中色。指针移到行间留白或离开后清除悬停底色。固定版 10 个状态，Windows/Linux 发布构建各 27 个状态，专题 512/512，Flutter 2,118 项通过、2 项跳过。产品 ea69830 的 CI 46476359220 四项及 Platform Availability 46476339167 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.465-outline-row-hover.md"
     }
   ],
   "active_track": "vscode-builtin-parity",
