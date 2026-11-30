@@ -363,4 +363,89 @@ void main() {
     expect(font!.lengthInBytes, greaterThan(0));
     await _finish(tester, fixture.file, fixture.bytes);
   });
+  testWidgets('P05.463 Outline paints focus and selection independently', (
+    tester,
+  ) async {
+    final fixture = await _mount(tester, _sample);
+    tester.view.devicePixelRatio = 1.25;
+    await tester.pumpAndSettle();
+    const active = Color(0xFF373839);
+    const inactive = Color(0xFF2C2D2E);
+    const outline = Color(0xFF387995);
+
+    ListTile tile(String name) => tester.widget<ListTile>(_rowNamed(name));
+
+    BorderSide? stroke(String name) {
+      final decorations = find.ancestor(
+        of: _rowNamed(name),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.position == DecorationPosition.foreground &&
+              widget.decoration is BoxDecoration,
+        ),
+      );
+      return tester
+          .widgetList<DecoratedBox>(decorations)
+          .map((widget) => (widget.decoration as BoxDecoration).border)
+          .whereType<Border>()
+          .firstOrNull
+          ?.top;
+    }
+
+    void expectStroke(String name) {
+      final side = stroke(name);
+      expect(side?.color, outline, reason: name);
+      expect(side!.width * tester.view.devicePixelRatio, closeTo(1, .001));
+    }
+
+    Color? foreground(String name) => (tile(name).title! as Text).style?.color;
+
+    final caret = _editorState(tester).editingValue.selection;
+    expect(stroke('outer'), isNull);
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    expect(tile('outer').tileColor, active);
+    expectStroke('outer');
+    expect(foreground('outer'), const Color(0xFFBFBFBF));
+    expect(_editorState(tester).editingValue.selection, caret);
+
+    await tester.tap(_rowNamed('deepLeaf'));
+    await tester.pumpAndSettle();
+    final revealed = _editorState(tester).editingValue.selection;
+    expect(revealed, isNot(caret));
+    expect(tile('deepLeaf').selected, isTrue);
+    expect(tile('deepLeaf').selectedTileColor, active);
+    expect(foreground('deepLeaf'), const Color(0xFFEDEDED));
+    expectStroke('deepLeaf');
+
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    expect(tile('deepLeaf').selected, isTrue);
+    expect(stroke('deepLeaf'), isNull);
+    expect(tile('wantedAlpha').selected, isFalse);
+    expect(tile('wantedAlpha').tileColor, active);
+    expectStroke('wantedAlpha');
+
+    await _press(tester, LogicalKeyboardKey.f3);
+    expect(_treeFocus(tester).hasPrimaryFocus, isFalse);
+    expect(tile('deepLeaf').selectedTileColor, inactive);
+    expect(tile('wantedAlpha').tileColor, isNull);
+    expect(stroke('wantedAlpha'), isNull);
+    expect(_editorState(tester).editingValue.selection, revealed);
+
+    await _press(tester, LogicalKeyboardKey.escape);
+    expect(tile('deepLeaf').selectedTileColor, active);
+    expectStroke('wantedAlpha');
+    await tester.tapAt(tester.getTopLeft(_editor) + const Offset(75, 24));
+    await tester.pumpAndSettle();
+    expect(tile('deepLeaf').selectedTileColor, inactive);
+    expect(tile('wantedAlpha').tileColor, isNull);
+    expect(stroke('wantedAlpha'), isNull);
+    expect(_treeFocus(tester).hasPrimaryFocus, isFalse);
+
+    await fixture.commands.execute('outline.focus');
+    await tester.pumpAndSettle();
+    expect(tile('deepLeaf').selectedTileColor, active);
+    expectStroke('wantedAlpha');
+    await _finish(tester, fixture.file, fixture.bytes);
+  });
 }

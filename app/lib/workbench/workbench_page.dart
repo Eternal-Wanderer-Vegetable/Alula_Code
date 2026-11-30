@@ -28209,7 +28209,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _onOutlineSymbolFocusChanged(bool focused) {
     if (!mounted || _disposing) return;
     _syncListFindFocus(focused);
-    if (_outlineKeyboardSymbolId != null) setState(() {});
+    if (_outlineKeyboardSymbolId != null || _outlineActiveSymbol != null) {
+      setState(() {});
+    }
   }
 
   void _typeNavigateOutline(
@@ -28433,6 +28435,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildOutlinePanel() {
     const rowHeight = 22.0;
     const symbolLabelStyle = TextStyle(fontSize: 13);
+    const activeRowColor = Color(0xFF373839);
+    const inactiveSelectionColor = Color(0xFF2C2D2E);
+    final treeHasFocus = _outlineSymbolsFocus.hasPrimaryFocus;
     final active = _active;
     final problems = active == null || !_hasCurrentOutlineSymbols
         ? const <DocumentSymbolNode, DocumentSymbolProblem>{}
@@ -28554,6 +28559,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                               final sticky = revealSticky != null;
                               final keyboardFocused =
                                   !sticky && sym.id == keyboardSymbolId;
+                              final showFocus = keyboardFocused && treeHasFocus;
 
                               void selectSymbol() {
                                 _outlineActiveSymbol = sym.id;
@@ -28624,11 +28630,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 1 => const Color(0xFFF48771),
                                 _ => const Color(0xFFE5BA7D),
                               };
-                              final labelStyle = problemColor == null
-                                  ? symbolLabelStyle
-                                  : symbolLabelStyle.copyWith(
-                                      color: problemColor,
-                                    );
+                              final labelStyle = symbolLabelStyle.copyWith(
+                                color: problemColor ??
+                                    (selected
+                                        ? const Color(0xFFEDEDED)
+                                        : const Color(0xFFBFBFBF)),
+                              );
                               final problemBadge = problem == null
                                   ? null
                                   : _outlineProblemBadge(problem, problemColor!);
@@ -28637,10 +28644,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     ? const ValueKey(
                                         'outline-keyboard-focused-row')
                                     : null,
-                                focused: keyboardFocused &&
-                                        _outlineSymbolsFocus.hasPrimaryFocus
-                                    ? true
-                                    : null,
+                                focused: showFocus ? true : null,
                                 hint: '第 ${sym.line} 行',
                                 onTap: sticky ? null : revealSymbol,
                                 child: Material(
@@ -28652,11 +28656,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     dense: true,
                                     minTileHeight: rowHeight,
                                     minVerticalPadding: 0,
-                                    tileColor: keyboardFocused
-                                        ? const Color(0xFF2C3848)
-                                        : null,
+                                    tileColor:
+                                        showFocus ? activeRowColor : null,
                                     selected: selected,
-                                    selectedTileColor: const Color(0xFF24476D),
+                                    selectedTileColor: treeHasFocus
+                                        ? activeRowColor
+                                        : inactiveSelectionColor,
                                     contentPadding: EdgeInsets.only(
                                         left: rows[i].depth * 8.0, right: 8),
                                     visualDensity: VisualDensity.standard,
@@ -28720,7 +28725,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     },
                                   ),
                                 },
-                                child: tile,
+                                child: DecoratedBox(
+                                  position: DecorationPosition.foreground,
+                                  decoration: showFocus
+                                      ? BoxDecoration(
+                                          border: Border.all(
+                                            color: const Color(0xFF387995),
+                                            width: 1 /
+                                                MediaQuery.devicePixelRatioOf(
+                                                  context,
+                                                ),
+                                          ),
+                                        )
+                                      : const BoxDecoration(),
+                                  child: tile,
+                                ),
                               );
                             },
                           ),
