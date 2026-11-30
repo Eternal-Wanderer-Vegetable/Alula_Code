@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-12-01 更新）
 
+- P05.463 / feat-515 完成。大纲键盘焦点用灰底和一物理像素内描边。活动树的选中行保留灰底，切到查找或编辑器时使用失焦选中底色。焦点和选中可落在不同行，恢复焦点不移动源光标。固定版 8 个状态，Windows/Linux 发布构建各 18 个状态，专题 510/510，Flutter 2,116 项通过、2 项跳过。产品 eeca055 的 CI 46462036791 四项及 Platform Availability 46462021363 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.463-outline-row-focus.md。
 - P05.462 / feat-514 完成。大纲按当前文档版本和 UTF-16 范围显示直接错误、警告数量及祖先聚合标记。十条直接诊断显示 +9，提示保留准确数量。折叠、筛选与选中继承已复验。固定版 6 个状态，Windows 和 Linux 发布构建分别通过 15 和 15 个状态。专题 509/509，Flutter 2,115 项通过、2 项跳过。产品 ac2af4c 的 CI 46454272575 四项及 Platform Availability 46454258604 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.462-outline-problems.md。
 - P05.461 / feat-513 完成。大纲现有十种 Rust 符号改用固定版图标字体，保留 22 像素槽位和 16 像素图标。固定版 16 个符号，Windows 和 Linux 发布构建分别通过 13 和 13 个状态。专题 507/507，Flutter 2,113 项通过、2 项跳过。产品 2dedace 的 CI 46443501163 四项及 Platform Availability 46443489876 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.461-outline-symbol-icons.md。
 - P05.460 / feat-512 完成。默认大纲树悬停时显示分支引导线，移出后保留焦点与选中分支。展开分支跟随自身，折叠分支与叶子跟随所属父级。固定版 11 个状态，Windows 发布构建 19 个状态、Linux 发布构建 19 个状态通过。专题 506/506，Flutter 2,112 项通过、2 项跳过。产品 419fd7a 的 CI 46433274661 四项及 Platform Availability 46433266485 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.460-outline-indent-guides.md。
@@ -2488,6 +2489,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 
 ## Next（下一步，按 docs/03）
 
+- 大纲行状态的固定版圆角、左右留白与底色差异已从 P05.463 原图确认，按 CMD-07 / LAY-16 续验。
+
 - P05.366 已复验长文件行号与正文对齐和输入窗口切换。
 - LAY-15 Windows 和 X11 共用 Hold 键的切窗恢复、继续按住和真实重新按下均通过。
 - 编号键位、现存组跨窗和主窗顺序建组均已在两端验收。辅助窗内创建下一组仍需 LAY-12 的同窗多组，方向配置归 P07。
@@ -2510,6 +2513,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 - 大纲的默认分支引导线已完成悬停、焦点、选中、折叠及筛选的双平台像素对照。
 - 大纲默认符号图标已按十种 Rust 类型验证，并核对 Windows 和 Linux 的字体与许可证打包。
 - 大纲默认诊断标记已在真实 Rust 快照上验收。Linux 最终构建带读取日志直连复验收到完整快照，早期部分发布记录已保留。
+- 大纲默认行焦点和选中配色已验收，查找输入与编辑器切换已保留原生对照。
 - Linux Xfwm4 隔离复验中，关闭辅助窗后有一处命令面板 Enter 未被接受，同项原生点击已验证回绕。后续独立复验输入事件与焦点。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
