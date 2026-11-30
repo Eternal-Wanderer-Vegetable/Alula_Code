@@ -196,6 +196,8 @@ P05.457 已登记大纲双击的完整符号选区、源编辑器焦点与实际
 
 P05.458 已登记大纲默认行高、字体和四组视觉证据。[原生与托管证据](../diagnostics/2026-11-30-p05/p05.458-outline-default-row-density.md)。
 
+P05.459 已登记大纲层级缩进、行首折叠与六组视觉证据。[原生与托管证据](../diagnostics/2026-11-30-p05/p05.459-outline-indent-and-toggle.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。
