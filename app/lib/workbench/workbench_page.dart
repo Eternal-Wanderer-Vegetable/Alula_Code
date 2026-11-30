@@ -30526,9 +30526,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       const SizedBox(width: 6),
     ];
+    final defaultSingleRow = defaultTabMode &&
+        _layout.layoutDensity == WorkbenchLayoutDensity.standard &&
+        visibleDocs.isNotEmpty &&
+        !_editorTabWrap.value &&
+        !separatePinnedRows;
     return Container(
       key: ValueKey('editor-tab-strip-${g.region}'),
-      constraints: const BoxConstraints(minHeight: 36),
+      constraints: defaultSingleRow
+          ? const BoxConstraints.tightFor(height: 31)
+          : const BoxConstraints(minHeight: 36),
       color: const Color(0xFF181B20),
       child: LayoutBuilder(
         builder: (context, bounds) {
