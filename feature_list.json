@@ -6388,6 +6388,19 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "默认单行多标签区的标签行及分隔线共 32 逻辑像素，面包屑 22，标题区共 54。70 像素高的组为正文保留 16 像素，复验活动组、非活动组、面板和标题菜单。固定版 4 个组状态，Windows/Linux 发布构建各 6 个状态通过。专题 359/359，Flutter 2,092 项通过、2 项跳过。产品 00613d4 的 CI 46342227885 四项和 Platform Availability 46342223234 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.444-default-tab-header.md"
+    },
+    {
+      "id": "feat-497",
+      "name": "P05.445 CMD-07 / LAY-04 / CMD-01 大纲聚焦命令",
+      "description": "补齐 outline.focus，覆盖首次展开、已有符号树、隐藏恢复和无符号焦点。",
+      "dependencies": [
+        "feat-127",
+        "feat-218",
+        "feat-235"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

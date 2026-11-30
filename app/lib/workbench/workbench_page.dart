@@ -778,6 +778,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 大纲视图（feat-outline） ----------
   List<DocumentSymbolNode> _outlineSymbols = [];
+  final _outlineSymbolsFocus = FocusNode(debugLabel: 'outline symbols');
   final TextEditingController _outlineFilter = TextEditingController();
   DocumentSymbolSort _outlineSort = DocumentSymbolSort.position;
   final Set<String> _outlineCollapsed = {};
@@ -2750,6 +2751,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('workbench.action.navigateToLastEditLocation', '导航', '转到上次编辑位置',
         _navigateToLastEdit);
     reg('view.outline', '查看', '大纲', () async => _selectSidebarView('outline'));
+    reg(
+      'outline.focus',
+      '资源管理器',
+      '将焦点移到大纲视图',
+      () async => _focusOutlineView(),
+    );
     reg(
       showMultipleEditorTabsCommandId,
       '查看',
@@ -25831,7 +25838,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  void _selectSidebarView(String view) {
+  void _focusOutlineView() {
+    final alreadyRevealed = _focusedSidebarView == 'outline' ||
+        _outlineSymbolsFocus.context?.mounted == true;
+    _selectSidebarView('outline', toggleIfVisible: false);
+    if (!alreadyRevealed) return;
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (mounted &&
+          !_disposing &&
+          _focusedSidebarView == 'outline' &&
+          _outlineSymbolsFocus.context?.mounted == true) {
+        _outlineSymbolsFocus.requestFocus();
+      }
+    });
+    binding.ensureVisualUpdate();
+  }
+
+  void _selectSidebarView(String view, {bool toggleIfVisible = true}) {
     final location = _layout.sidebarViewLocation(view);
     if (location == panelSidebarViewLocation) {
       _showPanelHostedView(view);
@@ -25842,7 +25866,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : secondarySidebarRegion;
     final selected = _layout.sidebarSelection(location);
     if (view == 'outline') _refreshOutline();
-    if (selected == view && !_layout.isCollapsed(region)) {
+    if (toggleIfVisible && selected == view && !_layout.isCollapsed(region)) {
       _focusedSidebarView = view;
       _layout.toggleRegion(region);
       return;
@@ -26710,6 +26734,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _findQuery.dispose();
     _replaceInput.dispose();
     _outlineTimer?.cancel();
+    _outlineSymbolsFocus.dispose();
     _outlineFilter.dispose();
     _stopWorkspaceWatcher();
     for (final timer in _syntaxRefreshTimers.values) {
@@ -27708,57 +27733,62 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           TextStyle(color: Colors.grey.shade500, fontSize: 12),
                     ),
                   )
-                : ListView.builder(
-                    itemCount: rows.length,
-                    itemBuilder: (context, i) {
-                      final sym = rows[i].symbol;
-                      return Material(
-                        type: MaterialType.transparency,
-                        child: ListTile(
-                          key: ValueKey('outline-$i'),
-                          dense: true,
-                          selected: _outlineActiveSymbol == sym.id,
-                          selectedTileColor: const Color(0xFF24476D),
-                          contentPadding: EdgeInsets.only(left: 8 + rows[i].depth * 12.0, right: 8),
-                          trailing: sym.children.isEmpty ? null : IconButton(
-                            key: ValueKey('outline-toggle-${sym.id}'),
-                            iconSize: 14,
-                            tooltip: _outlineCollapsed.contains(sym.id) ? '展开符号' : '折叠符号',
-                            onPressed: () => setState(() {
-                              if (!_outlineCollapsed.remove(sym.id)) _outlineCollapsed.add(sym.id);
-                            }),
-                            icon: Icon(_outlineCollapsed.contains(sym.id) ? Icons.chevron_right : Icons.expand_more)),
-                          leading: Container(
-                            width: 30,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF2F3542),
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                            child: Text(
-                              _outlineKindBadge(sym.kind),
-                              style: TextStyle(
-                                fontSize: 9,
-                                color: Colors.lightBlueAccent
-                                    .withValues(alpha: 0.9),
+                : Focus(
+                    key: const ValueKey('outline-symbols-focus'),
+                    focusNode: _outlineSymbolsFocus,
+                    skipTraversal: true,
+                    child: ListView.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (context, i) {
+                        final sym = rows[i].symbol;
+                        return Material(
+                          type: MaterialType.transparency,
+                          child: ListTile(
+                            key: ValueKey('outline-$i'),
+                            dense: true,
+                            selected: _outlineActiveSymbol == sym.id,
+                            selectedTileColor: const Color(0xFF24476D),
+                            contentPadding: EdgeInsets.only(left: 8 + rows[i].depth * 12.0, right: 8),
+                            trailing: sym.children.isEmpty ? null : IconButton(
+                              key: ValueKey('outline-toggle-${sym.id}'),
+                              iconSize: 14,
+                              tooltip: _outlineCollapsed.contains(sym.id) ? '展开符号' : '折叠符号',
+                              onPressed: () => setState(() {
+                                if (!_outlineCollapsed.remove(sym.id)) _outlineCollapsed.add(sym.id);
+                              }),
+                              icon: Icon(_outlineCollapsed.contains(sym.id) ? Icons.chevron_right : Icons.expand_more)),
+                            leading: Container(
+                              width: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2F3542),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                              child: Text(
+                                _outlineKindBadge(sym.kind),
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  color: Colors.lightBlueAccent
+                                      .withValues(alpha: 0.9),
+                                ),
                               ),
                             ),
+                            title: Text(sym.name,
+                                style: const TextStyle(fontSize: 12),
+                                overflow: TextOverflow.ellipsis),
+                            subtitle: Text('行 ${sym.line}',
+                                style: TextStyle(
+                                    fontSize: 10, color: Colors.grey.shade500)),
+                            onTap: () {
+                              if (_outlineDocKey == '${active.id}#${active.doc.version}') {
+                                _jumpToSymbol(sym.startUtf16);
+                                _focusEditorAfterLayout(_focused, active);
+                              }
+                            },
                           ),
-                          title: Text(sym.name,
-                              style: const TextStyle(fontSize: 12),
-                              overflow: TextOverflow.ellipsis),
-                          subtitle: Text('行 ${sym.line}',
-                              style: TextStyle(
-                                  fontSize: 10, color: Colors.grey.shade500)),
-                          onTap: () {
-                            if (_outlineDocKey == '${active.id}#${active.doc.version}') {
-                              _jumpToSymbol(sym.startUtf16);
-                              _focusEditorAfterLayout(_focused, active);
-                            }
-                          },
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
           ),
         ],
