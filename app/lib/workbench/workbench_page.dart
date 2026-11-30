@@ -817,6 +817,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String _outlineDocKey = '';
   String _outlineRequestKey = '';
   Timer? _outlineTimer;
+  Timer? _outlineTypeTimer;
+  String _outlineTypePrefix = '';
+  ({String? workspace, String documentKey})? _outlineTypeOwner;
   bool _breadcrumbRebuildPending = false;
 
   // ---------- Git 面板（feat-git，CLI 封装） ----------
@@ -26869,6 +26872,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _findQuery.dispose();
     _replaceInput.dispose();
     _outlineTimer?.cancel();
+    _outlineTypeTimer?.cancel();
     _outlineSymbolsFocus.dispose();
     _outlineFindFocus.dispose();
     _outlineFindInputFocus.dispose();
@@ -28193,6 +28197,36 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_outlineKeyboardSymbolId != null) setState(() {});
   }
 
+  void _typeNavigateOutline(
+    String character,
+    List<({DocumentSymbolNode symbol, int depth})> rows,
+    int current,
+  ) {
+    final owner = (workspace: _workspaceRoot, documentKey: _outlineDocKey);
+    if (owner != _outlineTypeOwner) {
+      _outlineTypeOwner = owner;
+      _outlineTypePrefix = '';
+    }
+    final start = math.max(current, 0) + (_outlineTypePrefix.isEmpty ? 1 : 0);
+    final lower = character.toLowerCase();
+    if (_outlineTypePrefix.length + lower.length <=
+        TreeFindController.maxQueryLength) {
+      _outlineTypePrefix += lower;
+    }
+    _outlineTypeTimer?.cancel();
+    _outlineTypeTimer = Timer(const Duration(milliseconds: 800), () {
+      _outlineTypePrefix = '';
+    });
+
+    for (var offset = 0; offset < rows.length; offset++) {
+      final symbol = rows[(start + offset) % rows.length].symbol;
+      if (symbol.name.toLowerCase().startsWith(_outlineTypePrefix)) {
+        setState(() => _rememberOutlineKeyboardRow(symbol));
+        return;
+      }
+    }
+  }
+
   KeyEventResult _onOutlineSymbolKeyEvent(
     KeyEvent event,
     List<({DocumentSymbolNode symbol, int depth})> rows,
@@ -28206,7 +28240,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isControlPressed ||
         keyboard.isAltPressed ||
-        keyboard.isShiftPressed ||
         keyboard.isMetaPressed) {
       return KeyEventResult.ignored;
     }
@@ -28214,6 +28247,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     late final current =
         id == null ? -1 : rows.indexWhere((row) => row.symbol.id == id);
     final key = event.logicalKey;
+    final character = event.character;
+    if (character != null &&
+        character.trim().isNotEmpty &&
+        character.runes.length == 1 &&
+        character.codeUnitAt(0) >= 0x20 &&
+        (character.codeUnitAt(0) < 0x7f || character.codeUnitAt(0) > 0x9f)) {
+      _typeNavigateOutline(character, rows, current);
+      return KeyEventResult.handled;
+    }
+    if (keyboard.isShiftPressed) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.space ||
         key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter) {
