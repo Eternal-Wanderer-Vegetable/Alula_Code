@@ -17429,7 +17429,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!preserveKeyboardFocus) _focusEmptyEditorGroup(group);
   }
 
-  void _closeWelcomeTab(EditorGroup group) {
+  void _closeWelcomeTab(
+    EditorGroup group, {
+    bool preserveKeyboardFocus = false,
+  }) {
     if (group._welcomeInput == null ||
         !identical(_groups[group.region], group)) {
       return;
@@ -17438,7 +17441,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     setState(() => _removeWelcomeFromGroup(group));
     _syncCommandContext();
     _scheduleStateSave();
-    if (wasFocused) _focusActiveEditorGroup();
+    if (wasFocused && !preserveKeyboardFocus) _focusActiveEditorGroup();
   }
 
   void _removeWelcomeFromGroup(
@@ -29759,91 +29762,157 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
         ),
       ));
-      for (final doc in sortOpenEditors(group.docs, _openEditorsSortOrder,
-          uriOf: (doc) => doc.path == null
-              ? doc.uri
-              : Uri.file(doc.path!, windows: Platform.isWindows).toString(),
-          nameOf: (doc) => doc.name,
-          compareNames: compareOpenEditorsNames)) {
-        final active = group.activeDocId == doc.id;
-        rows.add(Listener(
-          onPointerDown: (event) {
-            if (event.buttons == kMiddleMouseButton) {
-              _closeDoc(doc.id, group: group);
-            }
-          },
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.enter): () =>
-                  _activateOpenEditorsRow(group, doc),
-              const SingleActivator(LogicalKeyboardKey.space): () =>
-                  _activateOpenEditorsRow(group, doc),
+      for (final input in sortOpenEditors(
+        group._tabInputs,
+        _openEditorsSortOrder,
+        uriOf: (input) => switch (input) {
+          _WelcomeEditorInput() => 'walkThrough://vscode_getting_started_page',
+          OpenDoc(:final path, :final uri) =>
+            path == null
+                ? uri
+                : Uri.file(path, windows: Platform.isWindows).toString(),
+          _ => null,
+        },
+        nameOf: (input) => input.name,
+        compareNames: compareOpenEditorsNames,
+      )) {
+        final doc = input is OpenDoc ? input : null;
+        final welcome = input is _WelcomeEditorInput ? input : null;
+        final active = group._activeInputId == input.id;
+        final focusId = '${group.region}:${input.id}';
+
+        void activate() {
+          if (doc != null) {
+            _activateOpenEditorsRow(group, doc);
+          } else if (welcome != null &&
+              identical(group._welcomeInput, welcome)) {
+            _activateWelcomeTab(group, preserveKeyboardFocus: true);
+          }
+        }
+
+        void close({bool middleClick = false}) {
+          if (doc != null) {
+            _closeDoc(doc.id, group: group);
+          } else if (welcome != null &&
+              identical(group._welcomeInput, welcome)) {
+            _closeWelcomeTab(
+              group,
+              preserveKeyboardFocus:
+                  middleClick || !identical(group._activeWelcomeInput, welcome),
+            );
+          }
+        }
+
+        rows.add(
+          Listener(
+            key: ValueKey('open-editors-item-$focusId'),
+            onPointerDown: (event) {
+              if (event.buttons == kMiddleMouseButton) close(middleClick: true);
             },
-            child: Focus(
-              key: ValueKey('open-editors-focus-${group.region}-${doc.id}'),
-              focusNode: _openEditorsRowFocus.putIfAbsent(
-                  '${group.region}:${doc.id}',
-                  () => FocusNode(debugLabel: 'open-editors-row')),
-              child: InkWell(
-                key: ValueKey('open-editors-doc-${group.region}-${doc.id}'),
-                canRequestFocus: false,
-                onTap: () => _activateOpenEditorsRow(group, doc),
-                onSecondaryTapUp: (details) =>
-                    _showOpenEditorsContextMenu(details, group, doc),
-                child: Container(
-                  color: active ? const Color(0xFF22262D) : Colors.transparent,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 12),
-                      Icon(
-                        doc.path == null
-                            ? Icons.description_outlined
-                            : Icons.insert_drive_file_outlined,
-                        size: 12,
-                        color: Colors.grey.shade500,
+            child: CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.enter): activate,
+                const SingleActivator(LogicalKeyboardKey.space): activate,
+              },
+              child: Focus(
+                key: ValueKey('open-editors-focus-${group.region}-${input.id}'),
+                focusNode: doc == null
+                    ? null
+                    : _openEditorsRowFocus.putIfAbsent(
+                        focusId,
+                        () => FocusNode(debugLabel: 'open-editors-row'),
                       ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        // RichText：行标签不参与既有 find.text 计数断言
-                        // （侧栏/标签/面包屑共存的计数由原测试持有）。
-                        child: RichText(
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          text: TextSpan(
-                            text: '${doc.name}${doc.isDirty ? " •" : ""}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontStyle: group.previewDocId == doc.id
-                                  ? FontStyle.italic
-                                  : FontStyle.normal,
-                              color: active
-                                  ? Colors.white
-                                  : Colors.grey.shade400,
+                child: Builder(
+                  builder: (rowContext) {
+                    return InkWell(
+                      key: ValueKey(
+                        welcome != null
+                            ? 'open-editors-welcome-${group.region}'
+                            : 'open-editors-doc-${group.region}-${input.id}',
+                      ),
+                      canRequestFocus: false,
+                      onTap: () {
+                        if (welcome != null) {
+                          Focus.of(rowContext).requestFocus();
+                        }
+                        activate();
+                      },
+                      onSecondaryTapUp: doc == null
+                          ? null
+                          : (details) => _showOpenEditorsContextMenu(
+                              details,
+                              group,
+                              doc,
                             ),
-                          ),
+                      child: Container(
+                        color: active
+                            ? const Color(0xFF22262D)
+                            : Colors.transparent,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        child: Row(
+                          children: [
+                            const SizedBox(width: 12),
+                            Icon(
+                              welcome != null
+                                  ? Icons.rocket_launch_outlined
+                                  : input.path == null
+                                  ? Icons.description_outlined
+                                  : Icons.insert_drive_file_outlined,
+                              size: 12,
+                              color: Colors.grey.shade500,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              // RichText keeps row labels independent of the
+                              // matching tab, breadcrumbs, and Explorer widgets.
+                              child: RichText(
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                text: TextSpan(
+                                  text:
+                                      '${input.name}${input.isDirty ? " •" : ""}',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontStyle: group.previewDocId == input.id
+                                        ? FontStyle.italic
+                                        : FontStyle.normal,
+                                    color: active
+                                        ? Colors.white
+                                        : Colors.grey.shade400,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              key: ValueKey(
+                                welcome != null
+                                    ? 'open-editors-close-welcome-${group.region}'
+                                    : 'open-editors-close-${group.region}-${input.id}',
+                              ),
+                              tooltip: '关闭编辑器',
+                              onPressed: close,
+                              icon: const Icon(Icons.close, size: 12),
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints(
+                                minWidth: 20,
+                                minHeight: 20,
+                              ),
+                              padding: EdgeInsets.zero,
+                              color: Colors.grey.shade500,
+                            ),
+                          ],
                         ),
                       ),
-                      IconButton(
-                        key: ValueKey(
-                            'open-editors-close-${group.region}-${doc.id}'),
-                        tooltip: '关闭编辑器',
-                        onPressed: () => _closeDoc(doc.id, group: group),
-                        icon: const Icon(Icons.close, size: 12),
-                        visualDensity: VisualDensity.compact,
-                        constraints:
-                            const BoxConstraints(minWidth: 20, minHeight: 20),
-                        padding: EdgeInsets.zero,
-                        color: Colors.grey.shade500,
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
             ),
           ),
-        ));
+        );
       }
     }
     return Container(

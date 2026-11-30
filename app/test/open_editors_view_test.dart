@@ -619,6 +619,137 @@ void main() {
     expect(sessionStore.tryLoad()?['focused'], 'editor-2');
   });
 
+  testWidgets('Welcome row opens its saved step and closes through its group',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final saved = sessionStore.tryLoad()!;
+    final groups = saved['groups'] as List;
+    (groups.first as Map)['welcomeEditor'] = {
+      'index': 1,
+      'active': false,
+      'step': 'quick-open',
+    };
+    (groups.last as Map)['welcomeEditor'] = {
+      'index': 1,
+      'active': false,
+    };
+    sessionStore.save(saved);
+    await mountPage(tester);
+    await tester.pumpAndSettle();
+
+    final left = find.byKey(const ValueKey('open-editors-welcome-editor'));
+    final right = find.byKey(const ValueKey('open-editors-welcome-editor-2'));
+    final leftClose =
+        find.byKey(const ValueKey('open-editors-close-welcome-editor'));
+    final beta = _openEditorsDoc('editor-2', 11);
+    expect(left, findsOneWidget);
+    expect(right, findsOneWidget);
+
+    final betaFocus = Focus.of(tester.element(beta));
+    betaFocus.requestFocus();
+    await tester.pump();
+    await tester.tap(right, buttons: kMiddleMouseButton);
+    await tester.pumpAndSettle();
+    expect(right, findsNothing);
+    expect(left, findsOneWidget);
+    expect(betaFocus.hasPrimaryFocus, isTrue);
+    expect(find.byKey(const ValueKey('wb-region-editor-2')), findsOneWidget);
+
+    await tester.tap(left);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('walkthrough-current-quick-open')),
+        findsOneWidget);
+    final leftFocus = Focus.of(tester.element(left));
+    expect(leftFocus.hasPrimaryFocus, isTrue);
+    expect(_openEditorsDirtyAction(), findsNothing);
+
+    await tester.tap(_openEditorsDoc('editor', 10));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('walkthrough-page')), findsNothing);
+    leftFocus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('walkthrough-current-quick-open')),
+        findsOneWidget);
+    expect(leftFocus.hasPrimaryFocus, isTrue);
+
+    await tester.tap(leftClose);
+    await tester.pumpAndSettle();
+    expect(left, findsNothing);
+    final editor = tester
+        .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+        .firstWhere((field) => field.inputWindow.document.id == 10);
+    expect(editor.focusNode?.hasPrimaryFocus, isTrue);
+    expect(editor.inputWindow.document.resync().content, 'fn alpha() {}\n');
+    expect(
+        File('${workspace.path}/beta.rs').readAsStringSync(), 'fn beta() {}\n');
+  });
+
+  testWidgets('Welcome row follows tab order and non-file resource sorting',
+      (tester) async {
+    await prepareWorkspace(tester);
+    final zeta = File('${workspace.path}/zeta.rs')..writeAsStringSync('zeta\n');
+    final alpha = File('${workspace.path}/alpha.rs')
+      ..writeAsStringSync('alpha\n');
+    sessionStore.save({
+      'v': 1,
+      'editorTabMode': 'multiple',
+      'focused': 'editor',
+      'groups': [
+        {
+          'region': 'editor',
+          'active': 10,
+          'docs': [
+            {'id': 10, 'path': zeta.path},
+            {'id': 11, 'path': alpha.path},
+            {'id': 12, 'text': ''},
+          ],
+          'welcomeEditor': {'index': 1, 'active': false},
+        },
+      ],
+    });
+    await mountPage(tester);
+    await tester.pumpAndSettle();
+
+    final welcome = find.byKey(const ValueKey('open-editors-welcome-editor'));
+    final zetaRow = _openEditorsDoc('editor', 10);
+    final alphaRow = _openEditorsDoc('editor', 11);
+    final untitled = _openEditorsDoc('editor', 12);
+    expect(welcome, findsOneWidget);
+    double y(Finder row) => tester.getTopLeft(row).dy;
+    expect(y(zetaRow), lessThan(y(welcome)));
+    expect(y(welcome), lessThan(y(alphaRow)));
+
+    final tabZeta = tester.getTopLeft(_tabIn('editor', 10));
+    final tabAlpha = tester.getTopLeft(_tabIn('editor', 11));
+    await tester.tap(find.byKey(const ValueKey('open-editors-sort')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-editors-sort-fullPath')));
+    await tester.pumpAndSettle();
+    expect(y(untitled), lessThan(y(welcome)));
+    expect(y(welcome), lessThan(y(alphaRow)));
+    expect(y(alphaRow), lessThan(y(zetaRow)));
+    expect(tester.getTopLeft(_tabIn('editor', 10)), tabZeta);
+    expect(tester.getTopLeft(_tabIn('editor', 11)), tabAlpha);
+    await tester.tap(find.byKey(const ValueKey('open-editors-sort')));
+    await tester.pumpAndSettle();
+    await tester
+        .tap(find.byKey(const ValueKey('open-editors-sort-alphabetical')));
+    await tester.pumpAndSettle();
+    expect(welcome, findsOneWidget);
+    expect(y(alphaRow), lessThan(y(zetaRow)));
+    final close =
+        find.byKey(const ValueKey('open-editors-close-welcome-editor'));
+    expect(close, findsOneWidget);
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+    expect(welcome, findsNothing);
+    expect(alphaRow, findsOneWidget);
+    expect(zetaRow, findsOneWidget);
+  });
+
   testWidgets(
     'the collapse toggle persists across a session restore',
     (tester) async {
