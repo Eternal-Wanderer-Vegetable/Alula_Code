@@ -838,6 +838,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _openEditorsCollapsed = false;
   OpenEditorsSortOrder _openEditorsSortOrder = OpenEditorsSortOrder.editorOrder;
   final Map<String, FocusNode> _openEditorsRowFocus = {};
+  final FocusNode _openEditorsListFocus =
+      FocusNode(debugLabel: 'open-editors-list');
+  final ScrollController _openEditorsScroll = ScrollController();
+  String? _openEditorsFocusedRow;
+  ({int workspaceGeneration, String focusId})? _openEditorsActiveRow;
   final FocusNode _openEditorsDirtyCountFocus =
       FocusNode(debugLabel: 'open-editors-dirty-count');
   final BreadcrumbNavigationController _breadcrumbs = BreadcrumbNavigationController();
@@ -1730,6 +1735,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _createEditorGroup(value.direction, origin),
       );
     }
+    reg(
+      focusOpenEditorsViewCommandId,
+      '查看',
+      '将焦点移到“打开的编辑器”视图',
+      () async => _focusOpenEditorsView(),
+      shortcut: _keybindings.shortcutFor(focusOpenEditorsViewCommandId),
+    );
     reg(
       focusPrimarySidebarCommandId,
       '查看',
@@ -27087,6 +27099,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _notificationSurfaceFocus.dispose();
     _layout.dispose();
     _openEditorsDirtyCountFocus.dispose();
+    _openEditorsListFocus.dispose();
+    _openEditorsScroll.dispose();
+    for (final node in _openEditorsRowFocus.values) {
+      node.dispose();
+    }
     super.dispose();
   }
 
@@ -27303,6 +27320,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               event,
               permittedCommands: const {
                 exitZenModeCommandId,
+                focusOpenEditorsViewCommandId,
                 'notifications.showList',
                 focusLeftEditorGroupCommandId,
                 focusRightEditorGroupCommandId,
@@ -29715,35 +29733,182 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   /// Open Editors 侧栏区段（上游 openEditorsView.ts）：按编辑器组分组的
+  void _focusOpenEditorsView() {
+    _selectSidebarView('explorer', toggleIfVisible: false);
+    if (_openEditorsCollapsed) {
+      setState(() => _openEditorsCollapsed = false);
+      _scheduleStateSave();
+    }
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (mounted && !_disposing && _openEditorsListFocus.context != null) {
+        _openEditorsListFocus.requestFocus();
+      }
+    });
+    binding.ensureVisualUpdate();
+  }
+
+  BoxDecoration _openEditorsFocusOutline(BuildContext context) {
+    return BoxDecoration(
+      border: Focus.of(context).hasPrimaryFocus
+          ? Border.all(color: Theme.of(context).colorScheme.primary)
+          : null,
+    );
+  }
+
   /// 打开文档树，支持点击/键盘激活、每行脏安全关闭、右键复制路径、脏计数
   /// 徽章与折叠态持久化。
   Widget _buildOpenEditorsSection() {
-    final dirtyCount =
-        _allDocs.where((doc) => doc.isDirty).length;
-    final rows = <Widget>[];
-    for (final leaf in _layout.root.leaves.where((leaf) => _isEditorRegion(leaf.region))) {
+    final dirtyCount = _allDocs.where((doc) => doc.isDirty).length;
+    final rows = <({String? focusId, Widget child})>[];
+    const rowExtent = 22.0;
+    ({int workspaceGeneration, String focusId}) activeIdentity() => (
+      workspaceGeneration: _quickOpenWorkspaceGeneration,
+      focusId: '${_focused.region}:${_focused._activeInputId ?? 'group'}',
+    );
+    final activeRow = activeIdentity();
+    if (_openEditorsActiveRow != activeRow) {
+      _openEditorsFocusedRow = activeRow.focusId;
+      _openEditorsActiveRow = activeRow;
+    }
+
+    void rememberListActivation(String id) {
+      _openEditorsActiveRow = activeIdentity();
+      _openEditorsFocusedRow = id;
+    }
+
+    void focusRow(int index) {
+      if (index < 0) return;
+      final focusId = rows[index].focusId!;
+      final target = _openEditorsRowFocus[focusId]!;
+      _openEditorsFocusedRow = focusId;
+
+      if (_openEditorsScroll.hasClients) {
+        final position = _openEditorsScroll.position;
+        final top = index * rowExtent;
+        final bottom = top + rowExtent;
+        final offset = position.pixels;
+        final viewportEnd = offset + position.viewportDimension;
+        final reveal = top < offset
+            ? top
+            : bottom > viewportEnd
+            ? bottom - position.viewportDimension
+            : offset;
+        if (reveal != offset) {
+          position.jumpTo(reveal.clamp(0.0, position.maxScrollExtent));
+        }
+      }
+
+      if (target.context != null) {
+        target.requestFocus();
+        return;
+      }
+      final binding = WidgetsBinding.instance;
+      binding.addPostFrameCallback((_) {
+        if (mounted &&
+            !_disposing &&
+            _openEditorsListFocus.hasFocus &&
+            _openEditorsFocusedRow == focusId &&
+            identical(_openEditorsRowFocus[focusId], target) &&
+            target.context != null) {
+          target.requestFocus();
+        }
+      });
+      binding.ensureVisualUpdate();
+    }
+
+    void restoreListFocus(bool focused) {
+      if (!focused || !_openEditorsListFocus.hasPrimaryFocus) return;
+      var index = rows.indexWhere(
+        (row) => row.focusId == _openEditorsFocusedRow && row.focusId != null,
+      );
+      if (index < 0) {
+        index = rows.indexWhere((row) => row.focusId == activeRow.focusId);
+      }
+      if (index < 0) index = rows.indexWhere((row) => row.focusId != null);
+      focusRow(index);
+    }
+
+    KeyEventResult onListKey(FocusNode _, KeyEvent event) {
+      if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+        return KeyEventResult.ignored;
+      }
+      final keyboard = HardwareKeyboard.instance;
+      if (keyboard.isControlPressed ||
+          keyboard.isMetaPressed ||
+          keyboard.isAltPressed ||
+          keyboard.isShiftPressed) {
+        return KeyEventResult.ignored;
+      }
+      final first = rows.indexWhere((row) => row.focusId != null);
+      if (first < 0) return KeyEventResult.ignored;
+      final last = rows.lastIndexWhere((row) => row.focusId != null);
+      final current = rows.indexWhere(
+        (row) => row.focusId != null && row.focusId == _openEditorsFocusedRow,
+      );
+      final index = switch (event.logicalKey) {
+        LogicalKeyboardKey.arrowUp => (current - 1).clamp(first, last),
+        LogicalKeyboardKey.arrowDown => (current + 1).clamp(first, last),
+        LogicalKeyboardKey.home => first,
+        LogicalKeyboardKey.end => last,
+        _ => null,
+      };
+      if (index == null) return KeyEventResult.ignored;
+      focusRow(index);
+      return KeyEventResult.handled;
+    }
+
+    FocusNode focusNode(String id) => _openEditorsRowFocus.putIfAbsent(
+      id,
+      () => FocusNode(debugLabel: 'open-editors-row'),
+    );
+
+    void rememberRow(String id, bool focused) {
+      if (focused) _openEditorsFocusedRow = id;
+    }
+
+    for (final leaf in _layout.root.leaves.where(
+      (leaf) => _isEditorRegion(leaf.region),
+    )) {
       final group = _groups[leaf.region];
       if (group == null) continue;
       final label = group.region == 'editor'
           ? '主编辑器组'
           : '编辑器组 ${group.region.substring('editor-'.length)}';
-      rows.add(GestureDetector(
+      final groupFocusId = _groups.length > 1 ? '${group.region}:group' : null;
+      final groupFocus = groupFocusId == null ? null : focusNode(groupFocusId);
+      void activateGroup() {
+        if (identical(_groups[group.region], group)) {
+          _focusEditorGroupTarget(group, preserveKeyboardFocus: true);
+          rememberListActivation(groupFocusId!);
+        }
+      }
+
+      Widget groupRow = GestureDetector(
         key: ValueKey('open-editors-group-${group.region}'),
+        onTap: groupFocus == null
+            ? null
+            : () {
+                groupFocus.requestFocus();
+                activateGroup();
+              },
         behavior: HitTestBehavior.opaque,
-        onSecondaryTapUp: (details) => unawaited(
-            _showOpenEditorsGroupContextMenu(details, group)),
+        onSecondaryTapUp: (details) =>
+            unawaited(_showOpenEditorsGroupContextMenu(details, group)),
         child: Container(
           padding: const EdgeInsets.only(left: 8, top: 3, bottom: 2),
           child: Row(
             children: [
-              Expanded(child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey.shade500,
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.shade500,
+                  ),
                 ),
-              )),
+              ),
               if (_groups.length > 1)
                 IconButton(
                   key: ValueKey('open-editors-close-group-${group.region}'),
@@ -29754,14 +29919,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                  icon: Icon(Icons.close, size: 13, color: Colors.grey.shade400),
+                  constraints: const BoxConstraints(
+                    minWidth: 18,
+                    minHeight: 18,
+                  ),
+                  icon: Icon(
+                    Icons.close,
+                    size: 13,
+                    color: Colors.grey.shade400,
+                  ),
                   onPressed: () => unawaited(_closeOpenEditorsGroup(group)),
                 ),
             ],
           ),
         ),
-      ));
+      );
+      if (groupFocus != null) {
+        final body = groupRow;
+        groupRow = CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.enter): activateGroup,
+            const SingleActivator(LogicalKeyboardKey.space): activateGroup,
+          },
+          child: Focus(
+            focusNode: groupFocus,
+            onFocusChange: (focused) => rememberRow(groupFocusId!, focused),
+            child: Builder(
+              builder: (context) {
+                return DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: _openEditorsFocusOutline(context),
+                  child: body,
+                );
+              },
+            ),
+          ),
+        );
+      }
+      rows.add((focusId: groupFocusId, child: groupRow));
       for (final input in sortOpenEditors(
         group._tabInputs,
         _openEditorsSortOrder,
@@ -29784,9 +29979,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         void activate() {
           if (doc != null) {
             _activateOpenEditorsRow(group, doc);
+            rememberListActivation(focusId);
           } else if (welcome != null &&
               identical(group._welcomeInput, welcome)) {
             _activateWelcomeTab(group, preserveKeyboardFocus: true);
+            rememberListActivation(focusId);
           }
         }
 
@@ -29803,8 +30000,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
         }
 
-        rows.add(
-          Listener(
+        rows.add((
+          focusId: focusId,
+          child: Listener(
             key: ValueKey('open-editors-item-$focusId'),
             onPointerDown: (event) {
               if (event.buttons == kMiddleMouseButton) close(middleClick: true);
@@ -29816,12 +30014,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               },
               child: Focus(
                 key: ValueKey('open-editors-focus-${group.region}-${input.id}'),
-                focusNode: doc == null
-                    ? null
-                    : _openEditorsRowFocus.putIfAbsent(
-                        focusId,
-                        () => FocusNode(debugLabel: 'open-editors-row'),
-                      ),
+                focusNode: focusNode(focusId),
+                onFocusChange: (focused) => rememberRow(focusId, focused),
                 child: Builder(
                   builder: (rowContext) {
                     return InkWell(
@@ -29832,9 +30026,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       ),
                       canRequestFocus: false,
                       onTap: () {
-                        if (welcome != null) {
-                          Focus.of(rowContext).requestFocus();
-                        }
+                        Focus.of(rowContext).requestFocus();
                         activate();
                       },
                       onSecondaryTapUp: doc == null
@@ -29845,6 +30037,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                               doc,
                             ),
                       child: Container(
+                        foregroundDecoration: _openEditorsFocusOutline(
+                          rowContext,
+                        ),
                         color: active
                             ? const Color(0xFF22262D)
                             : Colors.transparent,
@@ -29912,8 +30107,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ),
             ),
           ),
-        );
+        ));
       }
+    }
+    final liveFocusIds = rows.map((row) => row.focusId).nonNulls.toSet();
+    final detached = [
+      for (final id in _openEditorsRowFocus.keys.toList(growable: false))
+        if (!liveFocusIds.contains(id)) _openEditorsRowFocus.remove(id)!,
+    ];
+    if (detached.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final node in detached) {
+          node.dispose();
+        }
+      });
     }
     return Container(
       key: const ValueKey('open-editors-section'),
@@ -29944,15 +30151,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.bold),
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   PopupMenuButton<OpenEditorsSortOrder>(
                     key: const ValueKey('open-editors-sort'),
                     tooltip: '打开的编辑器排序',
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-                    icon: Icon(Icons.sort, size: 14, color: Colors.grey.shade400),
+                    constraints: const BoxConstraints(
+                      minWidth: 24,
+                      minHeight: 24,
+                    ),
+                    icon: Icon(
+                      Icons.sort,
+                      size: 14,
+                      color: Colors.grey.shade400,
+                    ),
                     onSelected: (order) {
                       setState(() => _openEditorsSortOrder = order);
                       _scheduleStateSave();
@@ -29979,13 +30195,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         label: '打开未保存的编辑器，$dirtyCount 个未保存文档',
                         child: InkWell(
                           key: const ValueKey(
-                              'open-editors-dirty-count-action'),
+                            'open-editors-dirty-count-action',
+                          ),
                           focusNode: _openEditorsDirtyCountFocus,
                           onTap: _openFirstDirtyOpenEditorsEditor,
                           child: Container(
                             key: const ValueKey('open-editors-dirty-count'),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 1),
+                              horizontal: 5,
+                              vertical: 1,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF4D5760),
                               borderRadius: BorderRadius.circular(9),
@@ -30005,10 +30224,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (!_openEditorsCollapsed)
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 220),
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.only(bottom: 4),
-                children: rows,
+              child: Focus(
+                key: const ValueKey('open-editors-list-focus'),
+                focusNode: _openEditorsListFocus,
+                skipTraversal: true,
+                onFocusChange: restoreListFocus,
+                onKeyEvent: onListKey,
+                child: ListView(
+                  controller: _openEditorsScroll,
+                  itemExtent: rowExtent,
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.only(bottom: 4),
+                  children: [for (final row in rows) row.child],
+                ),
               ),
             ),
         ],

@@ -619,6 +619,171 @@ void main() {
     expect(sessionStore.tryLoad()?['focused'], 'editor-2');
   });
 
+  Future<void> pressOpenEditorsChord(WidgetTester tester) async {
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> toggleSidebar(WidgetTester tester) async {
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Open Editors chord restores focused rows and navigates groups',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final saved = sessionStore.tryLoad()!;
+    final groups = saved['groups'] as List;
+    (groups.last as Map)['welcomeEditor'] = {'index': 0, 'active': false};
+    sessionStore.save(saved);
+    await mountPage(tester);
+    await tester.pumpAndSettle();
+    final startupTab = _openEditorsClose('editor-2', 1);
+    if (startupTab.evaluate().isNotEmpty) {
+      await tester.tap(startupTab);
+      await tester.pumpAndSettle();
+    }
+
+    final list = find.byKey(const ValueKey('open-editors-section'));
+    final beta = _openEditorsDoc('editor-2', 11);
+    final welcome = find.byKey(const ValueKey('open-editors-welcome-editor-2'));
+    final firstHeader = find.byKey(const ValueKey('open-editors-group-editor'));
+    final secondHeader =
+        find.byKey(const ValueKey('open-editors-group-editor-2'));
+    bool focused(Finder row) => Focus.of(tester.element(row)).hasPrimaryFocus;
+    Future<void> key(LogicalKeyboardKey shortcut) async {
+      await tester.sendKeyEvent(shortcut);
+      await tester.pumpAndSettle();
+    }
+
+    await toggleSidebar(tester);
+    expect(list, findsNothing);
+    await pressOpenEditorsChord(tester);
+    expect(list, findsOneWidget);
+    expect(focused(beta), isTrue);
+
+    await key(LogicalKeyboardKey.arrowDown);
+    expect(focused(beta), isTrue);
+    await key(LogicalKeyboardKey.arrowUp);
+    expect(focused(welcome), isTrue);
+    expect(find.byKey(const ValueKey('welcome-page')), findsNothing);
+    await key(LogicalKeyboardKey.arrowUp);
+    expect(focused(secondHeader), isTrue);
+
+    await key(LogicalKeyboardKey.home);
+    expect(focused(firstHeader), isTrue);
+    await key(LogicalKeyboardKey.arrowUp);
+    expect(focused(firstHeader), isTrue);
+    await key(LogicalKeyboardKey.enter);
+    expect(focused(firstHeader), isTrue);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(sessionStore.tryLoad()?['focused'], 'editor');
+
+    await key(LogicalKeyboardKey.end);
+    expect(focused(beta), isTrue);
+    await toggleSidebar(tester);
+    expect(list, findsNothing);
+    await pressOpenEditorsChord(tester);
+    expect(focused(beta), isTrue);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(sessionStore.tryLoad()?['focused'], 'editor',
+        reason: 'restoring list focus preserves the active editor group');
+    await toggleSidebar(tester);
+    await tester.tap(
+      find.byKey(const ValueKey('welcome-editor-tab-editor-2')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('welcome-page')), findsOneWidget);
+    await pressOpenEditorsChord(tester);
+    expect(focused(welcome), isTrue);
+
+    expect(
+        File('${workspace.path}/beta.rs').readAsStringSync(), 'fn beta() {}\n');
+  });
+
+  testWidgets('Open Editors keyboard reveals offscreen rows without activating',
+      (tester) async {
+    await prepareWorkspace(tester);
+    final docs = <Map<String, Object?>>[];
+    for (var i = 0; i < 32; i++) {
+      final file = File('${workspace.path}/line-$i.txt')
+        ..writeAsStringSync('sample $i\n');
+      docs.add({'id': i + 10, 'path': file.path});
+    }
+    sessionStore.save({
+      'v': 1,
+      'editorTabMode': 'multiple',
+      'focused': 'editor',
+      'groups': [
+        {'region': 'editor', 'active': 10, 'docs': docs},
+      ],
+    });
+    await mountPage(tester);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 700));
+    final sessionGroups = sessionStore.tryLoad()!['groups'] as List;
+    final ordered = (sessionGroups.single as Map)['docs'] as List;
+    final lastId = (ordered.last as Map)['id'] as int;
+
+    bool focused(Finder row) => Focus.of(tester.element(row)).hasPrimaryFocus;
+    final first = _openEditorsDoc('editor', 10);
+    final last = _openEditorsDoc('editor', lastId);
+    await pressOpenEditorsChord(tester);
+    expect(focused(first), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(last.hitTestable(), findsOneWidget);
+    expect(focused(last), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    await tester.pumpAndSettle();
+    expect(first.hitTestable(), findsOneWidget);
+    expect(focused(first), isTrue);
+    expect(
+        tester
+            .widget<RustTextInputField>(find.byType(RustTextInputField))
+            .inputWindow
+            .document
+            .id,
+        10);
+  });
+
+  testWidgets('Open Editors palette focus follows a newly opened Welcome',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    await mountPage(tester);
+    await tester.pumpAndSettle();
+
+    Future<void> runPaletteCommand(String label) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      final input = find.descendant(
+        of: find.byKey(const ValueKey('quick-input')),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(input, '>$label');
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('qi-$label')), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+    }
+
+    await pressOpenEditorsChord(tester);
+    final beta = _openEditorsDoc('editor-2', 11);
+    expect(Focus.of(tester.element(beta)).hasPrimaryFocus, isTrue);
+    await runPaletteCommand('帮助: 欢迎');
+    expect(find.byKey(const ValueKey('welcome-page')), findsOneWidget);
+    await runPaletteCommand('查看: 将焦点移到“打开的编辑器”视图');
+    final welcome = find.byKey(const ValueKey('open-editors-welcome-editor-2'));
+    expect(Focus.of(tester.element(welcome)).hasPrimaryFocus, isTrue);
+  });
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);

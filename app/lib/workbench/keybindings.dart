@@ -247,6 +247,8 @@ KeyChordSequence? parseChordSequence(String spec) {
 const problemsClearFilterTextCommandId = 'problems.action.clearFilterText';
 const closeMarkersNavigationCommandId = 'closeMarkersNavigation';
 const focusPrimarySidebarCommandId = 'workbench.action.focusSideBar';
+const focusOpenEditorsViewCommandId =
+    'workbench.files.action.focusOpenEditorsView';
 const focusNextPartCommandId = 'workbench.action.focusNextPart';
 const focusPreviousPartCommandId = 'workbench.action.focusPreviousPart';
 
@@ -266,6 +268,7 @@ class KeybindingSet {
     'view.search': 'ctrl+shift+f',
     togglePrimarySideBarVisibilityCommandId: 'ctrl+b',
     focusPrimarySidebarCommandId: 'ctrl+0',
+    focusOpenEditorsViewCommandId: 'ctrl+k e',
     focusNextPartCommandId: 'f6',
     focusPreviousPartCommandId: 'shift+f6',
     'workbench.action.toggleAuxiliaryBar': 'ctrl+alt+b',
@@ -557,6 +560,7 @@ class KeybindingSet {
         result['editor.action.pasteAs'] = 'cmd+shift+v';
         result[togglePrimarySideBarVisibilityCommandId] = 'cmd+b';
         result[focusPrimarySidebarCommandId] = 'cmd+0';
+        result[focusOpenEditorsViewCommandId] = 'cmd+k e';
         result['workbench.action.toggleAuxiliaryBar'] = 'cmd+alt+b';
         result['editor.action.commentLine'] = 'cmd+/';
         result[togglePanelCommandId] = 'cmd+j';
