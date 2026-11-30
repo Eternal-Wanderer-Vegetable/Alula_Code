@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _command = 'outline.focus';
 const _focusLabel = '将焦点移到大纲视图';
-const _filter = ValueKey('outline-filter');
+const _outline = ValueKey('outline-view');
 const _symbols = ValueKey('outline-symbols-focus');
 
 Future<void> _chooseOutline(WidgetTester tester) async {
@@ -108,7 +108,7 @@ void main() {
       expect(source.focusNode?.hasPrimaryFocus, isTrue);
 
       await _chooseOutline(tester);
-      expect(find.byKey(_filter), findsOneWidget);
+      expect(find.byKey(_outline), findsOneWidget);
       expect(
         find.descendant(of: find.byKey(_symbols), matching: find.text('outer')),
         findsOneWidget,
@@ -125,7 +125,7 @@ void main() {
         CommandExecutionStatus.executed,
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(_filter), findsNothing);
+      expect(find.byKey(_outline), findsNothing);
       await _chooseOutline(tester);
       _expectOutlineFocused(tester);
 
@@ -134,7 +134,7 @@ void main() {
       final plain = tester.widget<RustTextInputField>(editor);
       expect(plain.focusNode?.hasPrimaryFocus, isTrue);
       await _chooseOutline(tester);
-      expect(find.byKey(_filter), findsOneWidget);
+      expect(find.byKey(_outline), findsOneWidget);
       expect(find.byKey(_symbols), findsNothing);
       expect(plain.focusNode?.hasPrimaryFocus, isTrue);
       expect(
@@ -142,7 +142,7 @@ void main() {
         CommandExecutionStatus.executed,
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(_filter), findsNothing);
+      expect(find.byKey(_outline), findsNothing);
       expect(rust.readAsBytesSync(), orderedEquals(rustBytes));
       expect(text.readAsBytesSync(), orderedEquals(plainBytes));
 

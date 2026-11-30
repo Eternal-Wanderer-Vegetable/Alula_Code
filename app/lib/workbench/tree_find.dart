@@ -266,7 +266,7 @@ List<TextRange>? treeFindMatchRanges(String query, String name,
   if (pattern.isEmpty) return const [];
   if (fuzzy) {
     return treeFuzzyScore(query, name)
-        ?.matches
+        ?.matchesInSource(name)
         .map((match) => TextRange(start: match.start, end: match.end))
         .toList();
   }

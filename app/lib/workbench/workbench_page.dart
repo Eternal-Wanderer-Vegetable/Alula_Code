@@ -371,6 +371,7 @@ const _problemsShowMultiLineCommandId = 'problems.action.showMultilineMessage';
 const _outlineCollapseAllCommandId = 'outline.collapse';
 const _outlineExpandAllCommandId = 'outline.expand';
 const _outlineFollowCursorCommandId = 'outline.followCursor';
+const _outlineFilterOnTypeCommandId = 'outline.filterOnType';
 typedef _OutlineRevealRequest = ({
   String documentKey,
   int offset,
@@ -794,6 +795,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<DocumentSymbolNode> _outlineSymbols = [];
   final _outlineSymbolsFocus = FocusNode(debugLabel: 'outline symbols');
   final TextEditingController _outlineFilter = TextEditingController();
+  final _outlineFindFocus = FocusNode(debugLabel: 'outline find');
+  final _outlineFindInputFocus = FocusNode(debugLabel: 'outline find input');
+  bool _outlineFindOpen = false;
+  bool _outlineFilterOnType = true;
+  bool _outlineFindFuzzy = true;
   final GlobalKey _outlinePaneKey = GlobalKey();
   bool _outlineHasShownDocument = false;
   DocumentSymbolSort _outlineSort = DocumentSymbolSort.position;
@@ -2793,6 +2799,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '跟随光标',
       () async => _toggleOutlineFollowCursor(),
     );
+    reg(
+      _outlineFilterOnTypeCommandId,
+      '大纲',
+      '键入时筛选',
+      () async => _toggleOutlineFindMode(),
+    );
     for (final MapEntry(key: sort, value: action) in _outlineSortActions.entries) {
       reg(action.id, '大纲', action.title, () async => _setOutlineSort(sort));
     }
@@ -3282,14 +3294,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('workbench.action.gotoOffset', '转到', '转到字符偏移…',
         () => _showGotoPosition(initialValue: '::'),
         shortcut: _keybindings.shortcutFor('workbench.action.gotoOffset'));
-    reg('list.find', '列表', '查找', () async => _openTreeFind(),
-        when: 'listFocus', enablement: 'workspaceOpen');
-    reg('list.closeFind', '列表', '关闭查找', () async => _closeTreeFind(),
-        when: 'listFocus && treeFindOpen');
-    reg('list.toggleFindMode', '列表', '切换树筛选', () async => _treeFind.toggleFilter(),
-        when: 'listFocus && treeFindOpen');
-    reg('list.toggleFindMatchType', '列表', '切换树模糊匹配', () async => _treeFind.toggleFuzzy(),
-        when: 'listFocus && treeFindOpen');
+    reg('list.find', '列表', '查找',
+        () async => _outlineOwnsListFocus ? _openOutlineFind() : _openTreeFind(),
+        when: 'listFocus', enablement: 'listSupportsFind');
+    reg(
+      'list.closeFind',
+      '列表',
+      '关闭查找',
+      () async => _outlineOwnsListFocus ? _closeOutlineFind() : _closeTreeFind(),
+      when: 'listFocus && treeFindOpen',
+    );
+    reg(
+      'list.toggleFindMode',
+      '列表',
+      '切换树筛选',
+      () async => _outlineOwnsListFocus
+          ? _toggleOutlineFindMode()
+          : _treeFind.toggleFilter(),
+      when: 'listFocus && treeFindOpen',
+    );
+    reg(
+      'list.toggleFindMatchType',
+      '列表',
+      '切换树模糊匹配',
+      () async => _outlineOwnsListFocus
+          ? _toggleOutlineFindFuzzy()
+          : _treeFind.toggleFuzzy(),
+      when: 'listFocus && treeFindOpen',
+    );
     registerGitDiffNavigationCommands(_commands, _gitDiffNavigation);
   }
 
@@ -4750,9 +4782,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'breadcrumbsActive': _breadcrumbsEnabled && _breadcrumbs.isActive,
       'breadcrumbsPickerOpen': _breadcrumbPickerOpen,
       'breadcrumbsPickerFocused': _breadcrumbPickerFocused,
-      'listFocus': _treeFocusNode.hasFocus || _treeFind.inputFocus.hasFocus,
-      'listSupportsFind': _workspaceRoot != null,
-      'treeFindOpen': _treeFind.isOpen,
+      ..._listFindContext,
       'activityBarLocation': _layout.activityBarLocation.name,
       'panelMaximizationSupported': _layout.canMaximizePanel,
       'lspStarting': _lspStarting,
@@ -5618,6 +5648,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             c.id != _outlineCollapseAllCommandId &&
             c.id != _outlineExpandAllCommandId &&
             c.id != _outlineFollowCursorCommandId &&
+            c.id != _outlineFilterOnTypeCommandId &&
             !_outlineSortActions.values.any((action) => action.id == c.id) &&
             (c.id != 'editor.showCallHierarchy' || callHierarchyAvailable) &&
             (c.id != 'editor.showTypeHierarchy' || typeHierarchyAvailable))
@@ -7153,6 +7184,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _outlineSort = widget.layoutStore.loadOutlineSort(_workspaceRoot);
       _outlineFollowCursor =
           widget.layoutStore.loadOutlineFollowCursor(_workspaceRoot);
+      _outlineFilterOnType =
+          widget.layoutStore.loadOutlineFilterOnType(_workspaceRoot);
       if (_zenMode) _zenOwnsCentering ??= !_centeredLayout;
       _syncCenteredLayoutContext();
       _loadFindHistoryForWorkspace(_workspaceRoot);
@@ -15598,6 +15631,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final outlineFollowCursor = centeredWorkspaceChanged
           ? widget.layoutStore.loadOutlineFollowCursor(path)
           : _outlineFollowCursor;
+      final outlineFilterOnType = centeredWorkspaceChanged
+          ? widget.layoutStore.loadOutlineFilterOnType(path)
+          : _outlineFilterOnType;
       final historyWorkspaceChanged = _findHistoryWorkspaceIdentity !=
           FindReplaceHistoryStore.workspaceIdentity(path);
       if (historyWorkspaceChanged) _flushFindHistory();
@@ -15639,7 +15675,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _centeredLayout = centered;
         _outlineSort = outlineSort;
         _outlineFollowCursor = outlineFollowCursor;
-        if (centeredWorkspaceChanged) _clearOutlineFollowSelection();
+        _outlineFilterOnType = outlineFilterOnType;
+        if (centeredWorkspaceChanged) {
+          _outlineFindOpen = false;
+          _outlineFilter.clear();
+          _outlineFindFuzzy = true;
+          _clearOutlineFollowSelection();
+        }
         if (centeredWorkspaceChanged && _zenMode) {
           _zenLayoutCentered = true;
           _zenOwnsCentering = !centered;
@@ -23815,17 +23857,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _outlineCollapsed.remove(ancestor.id);
       }
       var target = path.last;
-      final query = _outlineFilter.text;
-      if (query.trim().isNotEmpty) {
-        final visible = {
-          for (final row in projectDocumentSymbols(
-            _outlineSymbols,
-            query: query,
-            sort: _outlineSort,
-            collapsed: _outlineCollapsed,
-          ))
-            row.symbol,
-        };
+      if (_outlineFilterOnType && _outlineFindQuery.isNotEmpty) {
+        final visible = {for (final row in _outlineRows) row.symbol};
         final match = path.reversed.where(visible.contains).firstOrNull;
         if (match == null) return;
         target = match;
@@ -26834,6 +26867,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _replaceInput.dispose();
     _outlineTimer?.cancel();
     _outlineSymbolsFocus.dispose();
+    _outlineFindFocus.dispose();
+    _outlineFindInputFocus.dispose();
     _outlineFilter.dispose();
     _stopWorkspaceWatcher();
     for (final timer in _syntaxRefreshTimers.values) {
@@ -27782,6 +27817,195 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 侧栏：大纲 ----------
 
+  bool get _outlineOwnsListFocus =>
+      _outlineSymbolsFocus.hasFocus || _outlineFindFocus.hasFocus;
+
+  bool get _hasCurrentOutlineSymbols {
+    final active = _active;
+    return active != null &&
+        _outlineSymbols.isNotEmpty &&
+        _outlineDocKey == '${active.id}#${active.doc.version}';
+  }
+
+  Map<String, Object?> get _listFindContext {
+    final outline = _outlineOwnsListFocus;
+    return {
+      'listFocus':
+          outline || _treeFocusNode.hasFocus || _treeFind.inputFocus.hasFocus,
+      'listSupportsFind':
+          outline ? _hasCurrentOutlineSymbols : _workspaceRoot != null,
+      'treeFindOpen': outline ? _outlineFindOpen : _treeFind.isOpen,
+    };
+  }
+
+  void _syncListFindFocus(bool _) {
+    if (mounted && !_disposing) {
+      _commands.context.setValues(_listFindContext);
+    }
+  }
+
+  String get _outlineFindQuery =>
+      _outlineFindOpen ? _outlineFilter.text.trim() : '';
+
+  List<({DocumentSymbolNode symbol, int depth})> get _outlineRows {
+    final query = _outlineFindQuery;
+    return projectDocumentSymbols(
+      _outlineSymbols,
+      sort: _outlineSort,
+      collapsed: _outlineCollapsed,
+      matchesName: _outlineFilterOnType && query.isNotEmpty
+          ? (name) => matchesTreeFind(query, name, fuzzy: _outlineFindFuzzy)
+          : null,
+    );
+  }
+
+  void _openOutlineFind() {
+    if (!_hasCurrentOutlineSymbols ||
+        _outlinePaneKey.currentContext?.mounted != true) {
+      return;
+    }
+    if (!_outlineFindOpen) setState(() => _outlineFindOpen = true);
+    _outlineFilter.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _outlineFilter.text.length,
+    );
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (mounted &&
+          !_disposing &&
+          _outlineFindOpen &&
+          _outlineFindInputFocus.context?.mounted == true) {
+        _outlineFindInputFocus.requestFocus();
+      }
+    });
+    binding.ensureVisualUpdate();
+  }
+
+  void _closeOutlineFind() {
+    if (!_outlineFindOpen) return;
+    setState(() => _outlineFindOpen = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          !_disposing &&
+          !_outlineFindOpen &&
+          _outlineSymbolsFocus.context?.mounted == true) {
+        _outlineSymbolsFocus.requestFocus();
+      }
+    });
+  }
+
+  void _toggleOutlineFindMode() {
+    if (_outlinePaneKey.currentContext?.mounted != true) return;
+    final filter = !_outlineFilterOnType;
+    if (!widget.layoutStore.saveOutlineFilterOnType(_workspaceRoot, filter)) {
+      setState(() => _statusDetail = '大纲筛选模式保存失败');
+      return;
+    }
+    setState(() => _outlineFilterOnType = filter);
+  }
+
+  void _toggleOutlineFindFuzzy() {
+    if (_outlineFindOpen) {
+      setState(() => _outlineFindFuzzy = !_outlineFindFuzzy);
+    }
+  }
+
+  Widget _buildOutlineFindBar() => Focus(
+        focusNode: _outlineFindFocus,
+        canRequestFocus: false,
+        onFocusChange: _syncListFindFocus,
+        child: TextFieldTapRegion(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              key: const ValueKey('outline-find-bar'),
+              constraints: const BoxConstraints(maxWidth: 208),
+              margin: const EdgeInsets.only(left: 6, right: 10),
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: const Color(0xFF252526),
+                border: Border.all(color: const Color(0xFF454545)),
+                borderRadius:
+                    const BorderRadius.vertical(bottom: Radius.circular(4)),
+              ),
+              child: SizedBox(
+                height: 23,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        key: const ValueKey('outline-filter'),
+                        controller: _outlineFilter,
+                        focusNode: _outlineFindInputFocus,
+                        inputFormatters: [
+                          TextInputFormatter.withFunction((oldValue, value) =>
+                              value.text.length <=
+                                      TreeFindController.maxQueryLength
+                                  ? value
+                                  : oldValue),
+                        ],
+                        style: const TextStyle(fontSize: 13),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          border: const OutlineInputBorder(
+                              borderRadius: BorderRadius.zero),
+                          hintText: _outlineFilterOnType ? '键入以筛选' : '键入以查找',
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 4, vertical: 2),
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 24,
+                      height: 20,
+                      child: IconButton(
+                        key: const ValueKey('outline-find-filter'),
+                        padding: EdgeInsets.zero,
+                        tooltip: '筛选',
+                        iconSize: 16,
+                        isSelected: _outlineFilterOnType,
+                        onPressed: _toggleOutlineFindMode,
+                        icon: const Icon(Icons.filter_alt_outlined),
+                        selectedIcon: const Icon(Icons.filter_alt,
+                            color: Colors.lightBlueAccent),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 24,
+                      height: 20,
+                      child: IconButton(
+                        key: const ValueKey('outline-find-fuzzy'),
+                        padding: EdgeInsets.zero,
+                        tooltip: '模糊匹配',
+                        iconSize: 16,
+                        isSelected: _outlineFindFuzzy,
+                        onPressed: _toggleOutlineFindFuzzy,
+                        icon: const Icon(Icons.text_fields),
+                        selectedIcon: const Icon(Icons.text_fields,
+                            color: Colors.lightBlueAccent),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 24,
+                      height: 20,
+                      child: IconButton(
+                        key: const ValueKey('outline-find-close'),
+                        padding: EdgeInsets.zero,
+                        tooltip: '关闭查找',
+                        iconSize: 16,
+                        onPressed: _closeOutlineFind,
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
   void _toggleOutlineFollowCursor() {
     if (_outlinePaneKey.currentContext?.mounted != true) return;
     final enabled = !_outlineFollowCursor;
@@ -27840,8 +28064,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ? _outlineHasShownDocument
         : _outlineSymbols.every((symbol) =>
             symbol.children.isEmpty || _outlineCollapsed.contains(symbol.id));
-    final rows = projectDocumentSymbols(_outlineSymbols,
-        query: _outlineFilter.text, sort: _outlineSort, collapsed: _outlineCollapsed);
+    final rows = _outlineRows;
+    final query = _outlineFindQuery;
     final reveal = _outlineReveal;
     final revealIndex = reveal == null
         ? -1
@@ -27850,14 +28074,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       key: _outlinePaneKey,
       color: const Color(0xFF181B20),
       child: Column(
+        key: const ValueKey('outline-view'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
             child: Row(children: [
-              Expanded(child: Text(active == null ? '大纲' : '大纲 · ${active.name}',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis)),
+              Expanded(
+                  child: Text(active == null ? '大纲' : '大纲 · ${active.name}',
+                      style: const TextStyle(
+                          fontSize: 11, fontWeight: FontWeight.bold),
+                      overflow: TextOverflow.ellipsis)),
               TextFieldTapRegion(
                 child: IconButton(
                   key: const ValueKey('outline-tree-toggle'),
@@ -27880,41 +28107,50 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   isSelected: _outlineFollowCursor,
                   onPressed: () => _runCommand(_outlineFollowCursorCommandId),
                   icon: const Icon(Icons.my_location),
-                  selectedIcon:
-                      const Icon(Icons.my_location, color: Colors.lightBlueAccent),
+                  selectedIcon: const Icon(Icons.my_location,
+                      color: Colors.lightBlueAccent),
                 ),
               ),
               TextFieldTapRegion(
-                child: PopupMenuButton<DocumentSymbolSort>(
-                  key: const ValueKey('outline-sort'), tooltip: '大纲排序',
-                  icon: const Icon(Icons.sort, size: 16),
-                  onSelected: (sort) => _runCommand(_outlineSortActions[sort]!.id),
+                child: PopupMenuButton<Object>(
+                  key: const ValueKey('outline-sort'),
+                  tooltip: '大纲更多操作',
+                  icon: const Icon(Icons.more_horiz, size: 16),
+                  onSelected: (action) => _runCommand(
+                      action is DocumentSymbolSort
+                          ? _outlineSortActions[action]!.id
+                          : _outlineFilterOnTypeCommandId),
                   itemBuilder: (_) => [
                     for (final MapEntry(key: sort, value: action)
                         in _outlineSortActions.entries)
-                      CheckedPopupMenuItem(
+                      CheckedPopupMenuItem<DocumentSymbolSort>(
                         value: sort,
                         checked: _outlineSort == sort,
                         child: Text(action.title),
                       ),
+                    const PopupMenuDivider(),
+                    CheckedPopupMenuItem<String>(
+                      value: _outlineFilterOnTypeCommandId,
+                      checked: _outlineFilterOnType,
+                      child: const Text('键入时筛选'),
+                    ),
                   ],
                 ),
               ),
             ]),
           ),
           const Divider(height: 1),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: TextField(key: const ValueKey('outline-filter'), controller: _outlineFilter,
-              style: const TextStyle(fontSize: 12),
-              decoration: const InputDecoration(isDense: true, hintText: '筛选符号'),
-              onChanged: (_) => setState(() {}))),
+          if (_outlineFindOpen) _buildOutlineFindBar(),
           Expanded(
             child: active == null || rows.isEmpty
                 ? Center(
                     child: Text(
                       active == null
                           ? '无打开文档'
-                          : (_outlineError ?? (_outlineSymbols.isEmpty ? '未发现符号（仅支持 Rust）' : '无匹配符号')),
+                          : (_outlineError ??
+                              (_outlineSymbols.isEmpty
+                                  ? '未发现符号（仅支持 Rust）'
+                                  : '无匹配符号')),
                       textAlign: TextAlign.center,
                       style:
                           TextStyle(color: Colors.grey.shade500, fontSize: 12),
@@ -27924,6 +28160,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     key: const ValueKey('outline-symbols-focus'),
                     focusNode: _outlineSymbolsFocus,
                     skipTraversal: true,
+                    onFocusChange: _syncListFindFocus,
                     child: _OutlineSymbolList(
                       itemCount: rows.length,
                       reveal: reveal,
@@ -27937,15 +28174,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             dense: true,
                             selected: _outlineActiveSymbol == sym.id,
                             selectedTileColor: const Color(0xFF24476D),
-                            contentPadding: EdgeInsets.only(left: 8 + rows[i].depth * 12.0, right: 8),
-                            trailing: sym.children.isEmpty ? null : IconButton(
-                              key: ValueKey('outline-toggle-${sym.id}'),
-                              iconSize: 14,
-                              tooltip: _outlineCollapsed.contains(sym.id) ? '展开符号' : '折叠符号',
-                              onPressed: () => setState(() {
-                                if (!_outlineCollapsed.remove(sym.id)) _outlineCollapsed.add(sym.id);
-                              }),
-                              icon: Icon(_outlineCollapsed.contains(sym.id) ? Icons.chevron_right : Icons.expand_more)),
+                            contentPadding: EdgeInsets.only(
+                                left: 8 + rows[i].depth * 12.0, right: 8),
+                            trailing: sym.children.isEmpty
+                                ? null
+                                : IconButton(
+                                    key: ValueKey('outline-toggle-${sym.id}'),
+                                    iconSize: 14,
+                                    tooltip: _outlineCollapsed.contains(sym.id)
+                                        ? '展开符号'
+                                        : '折叠符号',
+                                    onPressed: () => setState(() {
+                                          if (!_outlineCollapsed.remove(sym.id)) {
+                                            _outlineCollapsed.add(sym.id);
+                                          }
+                                        }),
+                                    icon: Icon(
+                                        _outlineCollapsed.contains(sym.id)
+                                            ? Icons.chevron_right
+                                            : Icons.expand_more)),
                             leading: Container(
                               width: 30,
                               alignment: Alignment.center,
@@ -27962,17 +28209,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 ),
                               ),
                             ),
-                            title: Text(sym.name,
-                                style: const TextStyle(fontSize: 12),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis),
+                            title: query.isEmpty
+                                ? Text(sym.name,
+                                    style: const TextStyle(fontSize: 12),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis)
+                                : Text.rich(
+                                    treeFindLabel(query, sym.name,
+                                        fuzzy: _outlineFindFuzzy),
+                                    style: const TextStyle(fontSize: 12),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                             subtitle: Text('行 ${sym.line}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     fontSize: 10, color: Colors.grey.shade500)),
                             onTap: () {
-                              if (_outlineDocKey == '${active.id}#${active.doc.version}') {
+                              if (_outlineDocKey ==
+                                  '${active.id}#${active.doc.version}') {
                                 _jumpToSymbol(sym.startUtf16);
                                 _focusEditorAfterLayout(_focused, active);
                               }

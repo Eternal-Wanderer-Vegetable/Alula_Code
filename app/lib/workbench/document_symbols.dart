@@ -109,17 +109,18 @@ List<DocumentSymbolNode> buildDocumentSymbolTree(
 
 /// Preorder display rows, sorting each sibling group independently.
 ///
-/// A case-insensitive name substring query retains matches and their ancestors,
-/// but no unrelated descendants. While querying, collapse state is ignored.
+/// A name query retains matches and their ancestors and ignores collapse state.
+/// [matchesName] supplies an alternate matcher to the default substring query.
 List<({DocumentSymbolNode symbol, int depth})> projectDocumentSymbols(
   List<DocumentSymbolNode> roots, {
   String query = '',
+  bool Function(String)? matchesName,
   DocumentSymbolSort sort = DocumentSymbolSort.position,
   Set<String> collapsed = const {},
 }) {
   final needle = query.trim().toLowerCase();
   Set<DocumentSymbolNode>? included;
-  if (needle.isNotEmpty) {
+  if (matchesName != null || needle.isNotEmpty) {
     included = <DocumentSymbolNode>{};
     final pending = <({DocumentSymbolNode symbol, DocumentSymbolNode? parent})>[
       for (final root in roots) (symbol: root, parent: null),
@@ -135,8 +136,9 @@ List<({DocumentSymbolNode symbol, int depth})> projectDocumentSymbols(
     }
     // Reverse preorder visits every descendant before its ancestors.
     for (final entry in visited.reversed) {
-      if (entry.symbol.name.toLowerCase().contains(needle) ||
-          included.contains(entry.symbol)) {
+      if (included.contains(entry.symbol) ||
+          (matchesName?.call(entry.symbol.name) ??
+              entry.symbol.name.toLowerCase().contains(needle))) {
         included.add(entry.symbol);
         if (entry.parent != null) included.add(entry.parent!);
       }
@@ -158,7 +160,7 @@ List<({DocumentSymbolNode symbol, int depth})> projectDocumentSymbols(
   while (pending.isNotEmpty) {
     final entry = pending.removeLast();
     output.add(entry);
-    if (needle.isNotEmpty || !collapsed.contains(entry.symbol.id)) {
+    if (included != null || !collapsed.contains(entry.symbol.id)) {
       pushSiblings(entry.symbol.children, entry.depth + 1);
     }
   }

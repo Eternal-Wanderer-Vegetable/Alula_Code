@@ -184,12 +184,17 @@ void main() {
     _expectAction(tester, _collapseTitle);
     expect(_row('inner'), findsOneWidget);
 
+    expect(await commands.execute('outline.focus'),
+        CommandExecutionStatus.executed);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.f3);
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(_filter), 'inner');
     await tester.pumpAndSettle();
     expect(await commands.execute(_collapse), CommandExecutionStatus.executed);
     await tester.pumpAndSettle();
     expect(_row('inner'), findsOneWidget);
-    await tester.enterText(find.byKey(_filter), '');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(_row('inner'), findsNothing);
     _expectAction(tester, _expandTitle);

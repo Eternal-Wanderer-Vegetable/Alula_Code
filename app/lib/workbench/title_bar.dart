@@ -282,11 +282,15 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     final isAlt = event.logicalKey == LogicalKeyboardKey.alt ||
         event.logicalKey == LogicalKeyboardKey.altLeft ||
         event.logicalKey == LogicalKeyboardKey.altRight;
+    final keyboard = HardwareKeyboard.instance;
+    final hasOtherModifier = keyboard.isControlPressed ||
+        keyboard.isShiftPressed ||
+        keyboard.isMetaPressed;
     if (event is KeyDownEvent && isAlt) {
       // A window can gain focus while Alt is already held for a native drag.
       if (!_altKeyDown && !event.synthesized) {
         _altKeyDown = true;
-        _altChordHasKey = false;
+        _altChordHasKey = hasOtherModifier;
         _altPointerActivity = false;
         if (!_mnemonicsVisible &&
             !_menuControllers.any((controller) => controller.isOpen)) {
@@ -295,7 +299,9 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       }
     } else if (event is KeyDownEvent && _altKeyDown) {
       _altChordHasKey = true;
-      if (widget.enableMenuBarMnemonics && !_isModifierKey(event.logicalKey)) {
+      if (widget.enableMenuBarMnemonics &&
+          !hasOtherModifier &&
+          !_isModifierKey(event.logicalKey)) {
         final pressedKey = event.logicalKey.keyLabel.toLowerCase();
         if (_activateMenuMnemonic(pressedKey)) return true;
       }

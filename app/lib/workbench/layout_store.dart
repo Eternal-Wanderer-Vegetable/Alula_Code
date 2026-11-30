@@ -271,6 +271,24 @@ class LayoutStore {
     return _writePreference(path, {'workspace': identity, 'enabled': enabled});
   }
 
+  String _outlineFilterOnTypePath(String identity) =>
+      '${resolvePath()}.outline-filter-on-type/${workspaceStateFileKey(identity)}.json';
+
+  bool loadOutlineFilterOnType(String? workspaceRoot) {
+    final identity = workspaceStateIdentity(workspaceRoot);
+    final value =
+        _readBoundedLayoutPreference(_outlineFilterOnTypePath(identity));
+    return value?['workspace'] != identity || value?['enabled'] != false;
+  }
+
+  bool saveOutlineFilterOnType(String? workspaceRoot, bool enabled) {
+    final identity = workspaceStateIdentity(workspaceRoot);
+    final path = _outlineFilterOnTypePath(identity);
+    final owner = _readBoundedLayoutPreference(path)?['workspace'];
+    if (owner != null && owner != identity) return false;
+    return _writePreference(path, {'workspace': identity, 'enabled': enabled});
+  }
+
   /// 读取已保存布局；不存在或损坏返回 null（调用方回退 defaultLayout）。
   WbSplit? tryLoad() {
     try {
