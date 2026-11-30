@@ -37459,6 +37459,8 @@ class _OutlineSymbolText extends Text {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: MouseRegion(
+        onEnter: row?._recordTooltipPointer,
+        onHover: row?._recordTooltipPointer,
         onExit: row?._enableSymbolTooltip,
         child: Listener(
           onPointerDown: row?._dismissSymbolTooltip,
@@ -37473,6 +37475,7 @@ class _OutlineSymbolText extends Text {
             exitDuration: Duration.zero,
             preferBelow: true,
             verticalOffset: 12,
+            positionDelegate: row?._positionSymbolTooltip,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             textStyle: const TextStyle(color: Color(0xFFBFBFBF), fontSize: 13),
             decoration: BoxDecoration(
@@ -37505,6 +37508,27 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
   bool _hovered = false;
   // Keep a clicked tooltip dismissed when focus rebuilds the label under the pointer.
   bool _symbolTooltipDismissed = false;
+  double? _symbolTooltipPointerX;
+
+  void _recordTooltipPointer(PointerEvent event) {
+    _symbolTooltipPointerX = event.position.dx;
+  }
+
+  Offset _positionSymbolTooltip(TooltipPositionContext context) {
+    final baseline = positionDependentBox(
+      size: context.overlaySize,
+      childSize: context.tooltipSize,
+      target: context.target,
+      preferBelow: context.preferBelow,
+      verticalOffset: context.verticalOffset,
+    );
+    final pointerX = _symbolTooltipPointerX;
+    if (pointerX == null) return baseline;
+    final maxLeft =
+        math.max(0.0, context.overlaySize.width - context.tooltipSize.width);
+    final left = (pointerX.floorToDouble() + 10).clamp(0.0, maxLeft);
+    return Offset(left.toDouble(), baseline.dy);
+  }
 
   void _dismissSymbolTooltip(PointerDownEvent event) {
     if (event.kind == PointerDeviceKind.mouse && !_symbolTooltipDismissed) {
@@ -37513,6 +37537,7 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
   }
 
   void _enableSymbolTooltip(PointerExitEvent _) {
+    _symbolTooltipPointerX = null;
     if (_symbolTooltipDismissed) {
       setState(() => _symbolTooltipDismissed = false);
     }
@@ -37524,6 +37549,7 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
         onExit: (_) => setState(() {
           _hovered = false;
           _symbolTooltipDismissed = false;
+          _symbolTooltipPointerX = null;
         }),
         child: TooltipVisibility(
           visible: !_symbolTooltipDismissed,

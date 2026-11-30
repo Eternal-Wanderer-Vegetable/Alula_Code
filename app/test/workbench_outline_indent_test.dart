@@ -632,4 +632,60 @@ void main() {
     await mouse.removePointer();
     await _finish(tester, fixture.file, fixture.bytes);
   });
+  testWidgets('P05.467 Outline tooltip follows the horizontal mouse anchor', (
+    tester,
+  ) async {
+    final fixture = await _mount(tester, _sample);
+    final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
+    final sourcePoint = tester.getTopLeft(_editor) + const Offset(75, 24);
+    await mouse.addPointer(location: sourcePoint);
+    await tester.pump();
+
+    const message = 'deepLeaf (function)';
+    final leaf = _rowNamed('deepLeaf');
+    final title = find.byWidget(tester.widget<ListTile>(leaf).title!);
+    final bounds = tester.getRect(title);
+    final leftPoint = Offset(bounds.left + 6, bounds.center.dy);
+    final rightPoint = Offset(bounds.left + 34, bounds.center.dy);
+    final text = find.text(message);
+    final caret = _editorState(tester).editingValue.selection;
+
+    Future<Offset> tipAt(Offset point) async {
+      await mouse.moveTo(sourcePoint);
+      await tester.pumpAndSettle();
+      expect(text, findsNothing);
+      await mouse.moveTo(point);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+      expect(text, findsOneWidget);
+      return tester.getTopLeft(text);
+    }
+
+    final left = await tipAt(leftPoint);
+    final right = await tipAt(rightPoint);
+    expect(right.dx - left.dx,
+        closeTo(rightPoint.dx.floor() - leftPoint.dx.floor(), .01));
+    expect(right.dy, left.dy);
+    final tooltip = tester.widget<Tooltip>(find.byWidgetPredicate(
+      (widget) => widget is Tooltip && widget.message == message,
+    ));
+    final nearEdge = tooltip.positionDelegate!(const TooltipPositionContext(
+      target: Offset(130, 70),
+      targetSize: Size(52, 17),
+      tooltipSize: Size(120, 25),
+      overlaySize: Size(140, 220),
+      verticalOffset: 12,
+      preferBelow: true,
+    ));
+    expect(nearEdge.dx, 20);
+    expect(nearEdge.dy, 82);
+    expect(_editorState(tester).editingValue.selection, caret);
+    expect(_treeFocus(tester).hasPrimaryFocus, isTrue);
+    await mouse.moveTo(sourcePoint);
+    await tester.pumpAndSettle();
+    expect(text, findsNothing);
+    await mouse.removePointer();
+    await _finish(tester, fixture.file, fixture.bytes);
+  });
 }
