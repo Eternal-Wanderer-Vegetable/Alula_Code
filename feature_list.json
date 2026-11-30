@@ -6415,6 +6415,18 @@
       "track": "vscode-builtin-parity",
       "phase": "P05",
       "evidence": "标题动作按根分支状态切换折叠全部和展开全部，递归覆盖嵌套分支。两个规范命令用于标题条，F1 中不列出。首次显示空工作区、叶节点与关闭编辑器后的空态均已核对。固定版 17 个状态，Windows/Linux 发布构建各 30 个状态通过。专题 419/419，Flutter 2,095 项通过、2 项跳过。产品 8f340ea 的 CI 46350405097 四项和 Platform Availability 46350401204 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.446-outline-tree-actions.md"
+    },
+    {
+      "id": "feat-499",
+      "name": "P05.447 CMD-07 / LAY-04 / CMD-01 大纲排序和工作区恢复",
+      "description": "补齐三种规范排序命令、标题选择状态、自然名称和类别顺序及工作区恢复。",
+      "dependencies": [
+        "feat-127",
+        "feat-498"
+      ],
+      "status": "in-progress",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

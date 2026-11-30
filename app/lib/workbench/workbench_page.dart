@@ -370,6 +370,11 @@ const _problemsShowSingleLineCommandId = 'problems.action.showSinglelineMessage'
 const _problemsShowMultiLineCommandId = 'problems.action.showMultilineMessage';
 const _outlineCollapseAllCommandId = 'outline.collapse';
 const _outlineExpandAllCommandId = 'outline.expand';
+const _outlineSortActions = {
+  DocumentSymbolSort.position: (id: 'outline.sortByPosition', title: '按位置排序'),
+  DocumentSymbolSort.name: (id: 'outline.sortByName', title: '按名称排序'),
+  DocumentSymbolSort.kind: (id: 'outline.sortByKind', title: '按类别排序'),
+};
 const _problemsCollapseAllCommandId =
     'workbench.actions.treeView.workbench.panel.markers.view.collapseAll';
 const _problemsViewAsTreeCommandId =
@@ -2773,6 +2778,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '展开全部符号',
       () async => _setAllOutlineBranchesCollapsed(false),
     );
+    for (final MapEntry(key: sort, value: action) in _outlineSortActions.entries) {
+      reg(action.id, '大纲', action.title, () async => _setOutlineSort(sort));
+    }
     reg(
       showMultipleEditorTabsCommandId,
       '查看',
@@ -5594,6 +5602,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             !numberedEditorGroupCommands.containsKey(c.id) &&
             c.id != _outlineCollapseAllCommandId &&
             c.id != _outlineExpandAllCommandId &&
+            !_outlineSortActions.values.any((action) => action.id == c.id) &&
             (c.id != 'editor.showCallHierarchy' || callHierarchyAvailable) &&
             (c.id != 'editor.showTypeHierarchy' || typeHierarchyAvailable))
           c,
@@ -7125,6 +7134,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _abiVersion = core.abiVersion;
       _restoreSession(core);
       _centeredLayout = widget.layoutStore.loadCenteredLayout(_workspaceRoot);
+      _outlineSort = widget.layoutStore.loadOutlineSort(_workspaceRoot);
       if (_zenMode) _zenOwnsCentering ??= !_centeredLayout;
       _syncCenteredLayoutContext();
       _loadFindHistoryForWorkspace(_workspaceRoot);
@@ -15564,6 +15574,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final centered = centeredWorkspaceChanged
           ? widget.layoutStore.loadCenteredLayout(path)
           : _centeredLayout;
+      final outlineSort = centeredWorkspaceChanged
+          ? widget.layoutStore.loadOutlineSort(path)
+          : _outlineSort;
       final historyWorkspaceChanged = _findHistoryWorkspaceIdentity !=
           FindReplaceHistoryStore.workspaceIdentity(path);
       if (historyWorkspaceChanged) _flushFindHistory();
@@ -15603,6 +15616,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _treeFind.workspaceChanged(path);
         _workspaceRoot = path;
         _centeredLayout = centered;
+        _outlineSort = outlineSort;
         if (centeredWorkspaceChanged && _zenMode) {
           _zenLayoutCentered = true;
           _zenOwnsCentering = !centered;
@@ -27705,6 +27719,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 侧栏：大纲 ----------
 
+  void _setOutlineSort(DocumentSymbolSort sort) {
+    if (_outlinePaneKey.currentContext?.mounted != true || _outlineSort == sort) {
+      return;
+    }
+    if (!widget.layoutStore.saveOutlineSort(_workspaceRoot, sort)) {
+      setState(() => _statusDetail = '大纲排序保存失败');
+      return;
+    }
+    setState(() => _outlineSort = sort);
+  }
+
   void _setAllOutlineBranchesCollapsed(bool collapsed) {
     final active = _active;
     if (active == null ||
@@ -27765,15 +27790,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 color: _outlineFollowCursor ? Colors.lightBlueAccent : null,
                 onPressed: () => setState(() { _outlineFollowCursor = !_outlineFollowCursor; _updateOutlineCursor(); }),
                 icon: const Icon(Icons.my_location)),
-              PopupMenuButton<DocumentSymbolSort>(
-                key: const ValueKey('outline-sort'), tooltip: '大纲排序',
-                icon: const Icon(Icons.sort, size: 16),
-                onSelected: (sort) => setState(() => _outlineSort = sort),
-                itemBuilder: (_) => [
-                  for (final sort in DocumentSymbolSort.values) CheckedPopupMenuItem(
-                    value: sort, checked: _outlineSort == sort,
-                    child: Text(switch (sort) { DocumentSymbolSort.position => '按位置排序', DocumentSymbolSort.name => '按名称排序', DocumentSymbolSort.kind => '按类别排序' })),
-                ],
+              TextFieldTapRegion(
+                child: PopupMenuButton<DocumentSymbolSort>(
+                  key: const ValueKey('outline-sort'), tooltip: '大纲排序',
+                  icon: const Icon(Icons.sort, size: 16),
+                  onSelected: (sort) => _runCommand(_outlineSortActions[sort]!.id),
+                  itemBuilder: (_) => [
+                    for (final MapEntry(key: sort, value: action)
+                        in _outlineSortActions.entries)
+                      CheckedPopupMenuItem(
+                        value: sort,
+                        checked: _outlineSort == sort,
+                        child: Text(action.title),
+                      ),
+                  ],
+                ),
               ),
             ]),
           ),

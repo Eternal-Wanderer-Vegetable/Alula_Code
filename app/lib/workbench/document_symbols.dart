@@ -1,3 +1,5 @@
+import 'package:intl4x/collation.dart';
+
 import 'tree_fuzzy_score.dart';
 
 /// A document symbol with a UTF-16 offset and one-based, inclusive line range.
@@ -251,20 +253,66 @@ int _comparePosition(DocumentSymbolNode a, DocumentSymbolNode b) {
   return result != 0 ? result : a.name.compareTo(b.name);
 }
 
+// Matches the numeric locale collation used for the reference symbol labels.
+final Collation _documentSymbolNameCollation = Collation(numeric: true);
+
+const _documentSymbolKindOrder = {
+  'file': 0,
+  'module': 1,
+  'mod': 1,
+  'namespace': 2,
+  'package': 3,
+  'class': 4,
+  'method': 5,
+  'property': 6,
+  'field': 7,
+  'constructor': 8,
+  'enum': 9,
+  'interface': 10,
+  'trait': 10,
+  'function': 11,
+  'variable': 12,
+  'static': 12,
+  'constant': 13,
+  'const': 13,
+  'string': 14,
+  'number': 15,
+  'boolean': 16,
+  'array': 17,
+  'object': 18,
+  'key': 19,
+  'null': 20,
+  'enummember': 21,
+  'struct': 22,
+  'event': 23,
+  'operator': 24,
+  'typeparameter': 25,
+};
+
 int _compare(
   DocumentSymbolNode a,
   DocumentSymbolNode b,
   DocumentSymbolSort sort,
 ) {
+  if (sort == DocumentSymbolSort.position) {
+    final position = a.startUtf16.compareTo(b.startUtf16);
+    if (position != 0) return position;
+  }
   if (sort == DocumentSymbolSort.kind) {
-    final kind = a.kind.toLowerCase().compareTo(b.kind.toLowerCase());
-    if (kind != 0) return kind;
+    const unrecognizedKind = 26;
+    final firstKind = a.kind.toLowerCase();
+    final secondKind = b.kind.toLowerCase();
+    final first = _documentSymbolKindOrder[firstKind] ?? unrecognizedKind;
+    final second = _documentSymbolKindOrder[secondKind] ?? unrecognizedKind;
+    final rank = first.compareTo(second);
+    if (rank != 0) return rank;
+    if (first == unrecognizedKind) {
+      final kind = firstKind.compareTo(secondKind);
+      if (kind != 0) return kind;
+    }
   }
-  if (sort != DocumentSymbolSort.position) {
-    final name = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-    if (name != 0) return name;
-  }
-  return _comparePosition(a, b);
+  final name = _documentSymbolNameCollation.compare(a.name, b.name);
+  return name != 0 ? name : _comparePosition(a, b);
 }
 
 typedef DocumentSymbolMatch = ({

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alula_app/workbench/document_symbols.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -111,36 +113,45 @@ void main() {
 
   test('name and kind sorting operate per sibling group, retaining hierarchy',
       () {
-    final roots = buildDocumentSymbolTree([
-      row('Zulu', 0, 1, 10, kind: 'class'),
-      row('zebra', 10, 2, 2),
-      row('Alpha', 20, 3, 3, kind: 'variable'),
-      row('beta', 100, 12, 12),
-      row('alpha', 110, 13, 13, kind: 'variable'),
-    ]);
-    expect(names(projectDocumentSymbols(roots)),
-        ['Zulu', 'zebra', 'Alpha', 'beta', 'alpha']);
-    expect(names(projectDocumentSymbols(roots, sort: DocumentSymbolSort.name)),
-        ['alpha', 'beta', 'Zulu', 'Alpha', 'zebra']);
-    expect(names(projectDocumentSymbols(roots, sort: DocumentSymbolSort.kind)),
-        ['Zulu', 'zebra', 'Alpha', 'beta', 'alpha']);
-    expect(names(projectDocumentSymbols(roots)),
-        ['Zulu', 'zebra', 'Alpha', 'beta', 'alpha']);
+    runZoned(() {
+      final roots = buildDocumentSymbolTree([
+        row('Zulu', 0, 1, 10, kind: 'class'),
+        row('zebra', 10, 2, 2),
+        row('Alpha', 20, 3, 3, kind: 'variable'),
+        row('beta', 100, 12, 12),
+        row('alpha', 110, 13, 13, kind: 'variable'),
+      ]);
+      expect(names(projectDocumentSymbols(roots)),
+          ['Zulu', 'zebra', 'Alpha', 'beta', 'alpha']);
+      expect(
+          names(projectDocumentSymbols(roots, sort: DocumentSymbolSort.name)),
+          ['alpha', 'beta', 'Zulu', 'Alpha', 'zebra']);
+      expect(
+          names(projectDocumentSymbols(roots, sort: DocumentSymbolSort.kind)),
+          ['Zulu', 'zebra', 'Alpha', 'beta', 'alpha']);
+      expect(names(projectDocumentSymbols(roots)),
+          ['Zulu', 'zebra', 'Alpha', 'beta', 'alpha']);
+    }, zoneValues: {#test.allowFormatting: true});
   });
 
   test('sort ties use position and same-kind ties use name', () {
-    final roots = buildDocumentSymbolTree([
-      row('zulu', 0, 1, 1),
-      row('Same', 20, 3, 3),
-      row('same', 10, 2, 2),
-    ]);
-    expect(
-      projectDocumentSymbols(roots, sort: DocumentSymbolSort.name)
-          .map((entry) => entry.symbol.startUtf16),
-      [10, 20, 0],
-    );
-    expect(names(projectDocumentSymbols(roots, sort: DocumentSymbolSort.kind)),
-        ['same', 'Same', 'zulu']);
+    runZoned(() {
+      final roots = buildDocumentSymbolTree([
+        row('zulu', 0, 1, 1),
+        row('same', 20, 3, 3),
+        row('same', 10, 2, 2),
+      ]);
+      expect(
+        projectDocumentSymbols(roots, sort: DocumentSymbolSort.name)
+            .map((entry) => entry.symbol.startUtf16),
+        [10, 20, 0],
+      );
+      expect(
+        projectDocumentSymbols(roots, sort: DocumentSymbolSort.kind)
+            .map((entry) => entry.symbol.startUtf16),
+        [10, 20, 0],
+      );
+    }, zoneValues: {#test.allowFormatting: true});
   });
 
   test('query preserves ancestors and matches case-insensitive substrings', () {

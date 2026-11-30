@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../bridge/alula_core.dart' show HierarchyDirection, HierarchyKind;
+import 'document_symbols.dart' show DocumentSymbolSort;
 import 'layout_model.dart';
 import 'secondary_sidebar_layout.dart';
 import 'workspace_state.dart';
@@ -171,17 +172,16 @@ class LayoutStore {
     }
   }
 
-  static const _centeredLayoutMaxBytes = 256 * 1024;
-
   String _centeredLayoutPath(String identity) =>
       '${resolvePath()}.centered/${workspaceStateFileKey(identity)}.json';
 
-  Map<String, Object?>? _readCenteredLayout(String path) {
+  Map<String, Object?>? _readBoundedLayoutPreference(String path) {
+    const maxPreferenceBytes = 256 * 1024;
     try {
       final file = File(path).openSync();
       try {
         final length = file.lengthSync();
-        if (length > _centeredLayoutMaxBytes) return null;
+        if (length > maxPreferenceBytes) return null;
         final bytes = file.readSync(length);
         final decoded = jsonDecode(utf8.decode(bytes));
         return decoded is Map<String, Object?> ? decoded : null;
@@ -198,7 +198,7 @@ class LayoutStore {
   String get _centeredMarginsPath => '${resolvePath()}.centered-margins.json';
 
   CenteredMargins loadCenteredMargins() {
-    final data = _readCenteredLayout(_centeredMarginsPath);
+    final data = _readBoundedLayoutPreference(_centeredMarginsPath);
     final left = data?['left'];
     final right = data?['right'];
     if (left is num &&
@@ -220,16 +220,38 @@ class LayoutStore {
 
   bool loadCenteredLayout(String? workspaceRoot) {
     final identity = workspaceStateIdentity(workspaceRoot);
-    final value = _readCenteredLayout(_centeredLayoutPath(identity));
+    final value = _readBoundedLayoutPreference(_centeredLayoutPath(identity));
     return value?['workspace'] == identity && value?['centered'] == true;
   }
 
   bool saveCenteredLayout(String? workspaceRoot, bool centered) {
     final identity = workspaceStateIdentity(workspaceRoot);
     final path = _centeredLayoutPath(identity);
-    final owner = _readCenteredLayout(path)?['workspace'];
+    final owner = _readBoundedLayoutPreference(path)?['workspace'];
     if (owner != null && owner != identity) return false;
     return _writePreference(path, {'workspace': identity, 'centered': centered});
+  }
+
+  String _outlineSortPath(String identity) =>
+      '${resolvePath()}.outline-sort/${workspaceStateFileKey(identity)}.json';
+
+  DocumentSymbolSort loadOutlineSort(String? workspaceRoot) {
+    final identity = workspaceStateIdentity(workspaceRoot);
+    final value = _readBoundedLayoutPreference(_outlineSortPath(identity));
+    if (value?['workspace'] != identity) return DocumentSymbolSort.position;
+    return switch (value?['sort']) {
+      'name' => DocumentSymbolSort.name,
+      'kind' => DocumentSymbolSort.kind,
+      _ => DocumentSymbolSort.position,
+    };
+  }
+
+  bool saveOutlineSort(String? workspaceRoot, DocumentSymbolSort sort) {
+    final identity = workspaceStateIdentity(workspaceRoot);
+    final path = _outlineSortPath(identity);
+    final owner = _readBoundedLayoutPreference(path)?['workspace'];
+    if (owner != null && owner != identity) return false;
+    return _writePreference(path, {'workspace': identity, 'sort': sort.name});
   }
 
   /// 读取已保存布局；不存在或损坏返回 null（调用方回退 defaultLayout）。
