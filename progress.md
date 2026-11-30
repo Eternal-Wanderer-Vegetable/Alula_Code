@@ -3,8 +3,9 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-11-30 更新）
+## Current State（当前状态，2026-12-01 更新）
 
+- P05.462 / feat-514 完成。大纲按当前文档版本和 UTF-16 范围显示直接错误、警告数量及祖先聚合标记。十条直接诊断显示 +9，提示保留准确数量。折叠、筛选与选中继承已复验。固定版 6 个状态，Windows 和 Linux 发布构建分别通过 15 和 15 个状态。专题 509/509，Flutter 2,115 项通过、2 项跳过。产品 ac2af4c 的 CI 46454272575 四项及 Platform Availability 46454258604 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.462-outline-problems.md。
 - P05.461 / feat-513 完成。大纲现有十种 Rust 符号改用固定版图标字体，保留 22 像素槽位和 16 像素图标。固定版 16 个符号，Windows 和 Linux 发布构建分别通过 13 和 13 个状态。专题 507/507，Flutter 2,113 项通过、2 项跳过。产品 2dedace 的 CI 46443501163 四项及 Platform Availability 46443489876 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.461-outline-symbol-icons.md。
 - P05.460 / feat-512 完成。默认大纲树悬停时显示分支引导线，移出后保留焦点与选中分支。展开分支跟随自身，折叠分支与叶子跟随所属父级。固定版 11 个状态，Windows 发布构建 19 个状态、Linux 发布构建 19 个状态通过。专题 506/506，Flutter 2,112 项通过、2 项跳过。产品 419fd7a 的 CI 46433274661 四项及 Platform Availability 46433266485 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.460-outline-indent-guides.md。
 - P05.459 / feat-511 完成。大纲层级按 8 逻辑像素缩进，折叠按钮移到行首。三级标签在 52、60、68 逻辑像素处起排，点击折叠后焦点仍在该符号。Windows 发布构建 18 个状态，Linux 发布构建 18 个状态通过。专题 505/505，Flutter 2,111 项通过、2 项跳过。产品 8afc6f8 的 CI 46425996187 四项及 Platform Availability 46425985528 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.459-outline-indent-and-toggle.md。
@@ -2508,6 +2509,7 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 - 大纲的三级缩进、行首折叠和筛选对齐已完成双平台验收。
 - 大纲的默认分支引导线已完成悬停、焦点、选中、折叠及筛选的双平台像素对照。
 - 大纲默认符号图标已按十种 Rust 类型验证，并核对 Windows 和 Linux 的字体与许可证打包。
+- 大纲默认诊断标记已在真实 Rust 快照上验收。Linux 最终构建带读取日志直连复验收到完整快照，早期部分发布记录已保留。
 - Linux Xfwm4 隔离复验中，关闭辅助窗后有一处命令面板 Enter 未被接受，同项原生点击已验证回绕。后续独立复验输入事件与焦点。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
