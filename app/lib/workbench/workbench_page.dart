@@ -809,6 +809,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ({String documentKey, int offset})? _outlineFollowedCaret;
   _OutlineRevealRequest? _outlineReveal;
   ({String documentKey, String symbolId})? _outlineKeyboardFocus;
+  ({String documentKey, String? symbolId})? _outlineFocusBeforeFiltering;
   String? _outlineActiveSymbol;
   String? _outlineError;
   String _outlineDocKey = '';
@@ -15680,6 +15681,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _outlineFilterOnType = outlineFilterOnType;
         if (centeredWorkspaceChanged) {
           _outlineFindOpen = false;
+          _outlineFocusBeforeFiltering = null;
           _outlineFilter.clear();
           _outlineFindFuzzy = true;
           _clearOutlineFollowSelection();
@@ -27857,12 +27859,102 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  List<int> _matchingOutlineRowIndices(
+    List<({DocumentSymbolNode symbol, int depth})> rows,
+  ) {
+    final query = _outlineFindQuery;
+    if (query.isEmpty) return const [];
+    return [
+      for (var i = 0; i < rows.length; i++)
+        if (matchesTreeFind(query, rows[i].symbol.name,
+            fuzzy: _outlineFindFuzzy))
+          i,
+    ];
+  }
+
+  void _rememberOutlineKeyboardRow(DocumentSymbolNode symbol) {
+    _outlineKeyboardFocus = (documentKey: _outlineDocKey, symbolId: symbol.id);
+    _outlineReveal = _OutlineRevealRequest(symbol);
+  }
+
+  void _updateOutlineFindFocus() {
+    if (_outlineFindQuery.isEmpty) {
+      if (!_outlineFilterOnType) return;
+      final previous = _outlineFocusBeforeFiltering;
+      _outlineFocusBeforeFiltering = null;
+      if (previous == null || previous.documentKey != _outlineDocKey) return;
+      final row = _outlineRows
+          .where((row) => row.symbol.id == previous.symbolId)
+          .firstOrNull;
+      if (row == null) {
+        _outlineKeyboardFocus = null;
+        _outlineReveal = null;
+      } else {
+        _rememberOutlineKeyboardRow(row.symbol);
+      }
+      return;
+    }
+    if (!_hasCurrentOutlineSymbols) return;
+    final current = _outlineKeyboardSymbolId;
+    // Clearing a filter restores the previous row even if Highlight was
+    // enabled in the meantime.
+    if (_outlineFilterOnType &&
+        _outlineFocusBeforeFiltering?.documentKey != _outlineDocKey) {
+      _outlineFocusBeforeFiltering =
+          (documentKey: _outlineDocKey, symbolId: current);
+    }
+
+    final rows = _outlineRows;
+    final matches = _matchingOutlineRowIndices(rows);
+    if (matches.isEmpty) {
+      if (_outlineFilterOnType) {
+        _outlineKeyboardFocus = null;
+        _outlineReveal = null;
+      }
+      return;
+    }
+    final from = current == null
+        ? 0
+        : rows.indexWhere((row) => row.symbol.id == current);
+    final index = matches.firstWhere((index) => index >= from,
+        orElse: () => matches.first);
+    _rememberOutlineKeyboardRow(rows[index].symbol);
+  }
+
+  KeyEventResult _onOutlineFindInputKey(FocusNode _, KeyEvent event) {
+    if (!_outlineFindInputFocus.hasPrimaryFocus ||
+        event is! KeyDownEvent ||
+        !_hasCurrentOutlineSymbols ||
+        _outlineSymbolsFocus.context?.mounted != true) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final movesToTree = key == LogicalKeyboardKey.arrowDown ||
+        key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter;
+    final keyboard = HardwareKeyboard.instance;
+    if (!movesToTree ||
+        keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isShiftPressed ||
+        keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    _outlineSymbolsFocus.requestFocus();
+    return KeyEventResult.handled;
+  }
+
   void _openOutlineFind() {
     if (!_hasCurrentOutlineSymbols ||
         _outlinePaneKey.currentContext?.mounted != true) {
       return;
     }
-    if (!_outlineFindOpen) setState(() => _outlineFindOpen = true);
+    if (!_outlineFindOpen) {
+      setState(() {
+        _outlineFindOpen = true;
+        _updateOutlineFindFocus();
+      });
+    }
     _outlineFilter.selection = TextSelection(
       baseOffset: 0,
       extentOffset: _outlineFilter.text.length,
@@ -27881,7 +27973,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _closeOutlineFind() {
     if (!_outlineFindOpen) return;
-    setState(() => _outlineFindOpen = false);
+    setState(() {
+      _outlineFindOpen = false;
+      _updateOutlineFindFocus();
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           !_disposing &&
@@ -27911,7 +28006,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildOutlineFindBar() => Focus(
         focusNode: _outlineFindFocus,
         canRequestFocus: false,
-        onFocusChange: _syncListFindFocus,
+        onFocusChange: _onOutlineSymbolFocusChanged,
+        onKeyEvent: _onOutlineFindInputKey,
         child: TextFieldTapRegion(
           child: Align(
             alignment: Alignment.centerRight,
@@ -27951,7 +28047,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 4, vertical: 2),
                         ),
-                        onChanged: (_) => setState(() {}),
+                        onChanged: (_) => setState(_updateOutlineFindFocus),
                       ),
                     ),
                     SizedBox(
@@ -28025,7 +28121,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _setOutlineSort(DocumentSymbolSort sort) {
-    if (_outlinePaneKey.currentContext?.mounted != true || _outlineSort == sort) {
+    if (_outlinePaneKey.currentContext?.mounted != true ||
+        _outlineSort == sort) {
       return;
     }
     if (!widget.layoutStore.saveOutlineSort(_workspaceRoot, sort)) {
@@ -28103,16 +28200,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return KeyEventResult.handled;
     }
 
+    late final matches = _matchingOutlineRowIndices(rows);
     int next;
     switch (key) {
       case LogicalKeyboardKey.home:
-        next = 0;
+        next = matches.length > 1 ? matches.first : 0;
       case LogicalKeyboardKey.end:
-        next = rows.length - 1;
+        next = matches.length > 1 ? matches.last : rows.length - 1;
       case LogicalKeyboardKey.arrowDown:
-        next = current < rows.length - 1 ? current + 1 : current;
+        next = matches.length > 1
+            ? matches.firstWhere((index) => index > current,
+                orElse: () => current)
+            : (current < rows.length - 1 ? current + 1 : current);
       case LogicalKeyboardKey.arrowUp:
-        next = current > 0 ? current - 1 : 0;
+        next = matches.length > 1
+            ? matches.reversed.firstWhere((index) => index < current,
+                orElse: () => current < 0 ? matches.first : current)
+            : (current > 0 ? current - 1 : 0);
       case LogicalKeyboardKey.arrowLeft:
       case LogicalKeyboardKey.arrowRight:
         if (current < 0) return KeyEventResult.handled;
@@ -28141,12 +28245,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return KeyEventResult.ignored;
     }
 
-    final symbol = rows[next].symbol;
-    setState(() {
-      _outlineKeyboardFocus =
-          (documentKey: _outlineDocKey, symbolId: symbol.id);
-      _outlineReveal = _OutlineRevealRequest(symbol);
-    });
+    setState(() => _rememberOutlineKeyboardRow(rows[next].symbol));
     return KeyEventResult.handled;
   }
 
@@ -28159,7 +28258,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final rows = _outlineRows;
     final query = _outlineFindQuery;
     final keyboardSymbolId =
-        _outlineSymbolsFocus.hasFocus ? _outlineKeyboardSymbolId : null;
+        _outlineOwnsListFocus ? _outlineKeyboardSymbolId : null;
+    final empty = Center(
+      child: Text(
+        active == null
+            ? '无打开文档'
+            : (_outlineError ??
+                (_outlineSymbols.isEmpty ? '未发现符号（仅支持 Rust）' : '无匹配符号')),
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+      ),
+    );
     final reveal = _outlineReveal;
     final revealIndex = reveal == null
         ? -1
@@ -28236,20 +28345,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           const Divider(height: 1),
           if (_outlineFindOpen) _buildOutlineFindBar(),
           Expanded(
-            child: active == null || rows.isEmpty
-                ? Center(
-                    child: Text(
-                      active == null
-                          ? '无打开文档'
-                          : (_outlineError ??
-                              (_outlineSymbols.isEmpty
-                                  ? '未发现符号（仅支持 Rust）'
-                                  : '无匹配符号')),
-                      textAlign: TextAlign.center,
-                      style:
-                          TextStyle(color: Colors.grey.shade500, fontSize: 12),
-                    ),
-                  )
+            child: active == null || _outlineSymbols.isEmpty
+                ? empty
                 : Focus(
                     key: const ValueKey('outline-symbols-focus'),
                     focusNode: _outlineSymbolsFocus,
@@ -28257,95 +28354,108 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     onFocusChange: _onOutlineSymbolFocusChanged,
                     onKeyEvent: (_, event) =>
                         _onOutlineSymbolKeyEvent(event, rows),
-                    child: _OutlineSymbolList(
-                      itemCount: rows.length,
-                      reveal: reveal,
-                      revealIndex: revealIndex,
-                      itemBuilder: (context, i) {
-                        final sym = rows[i].symbol;
-                        final keyboardFocused = sym.id == keyboardSymbolId;
-                        return Semantics(
-                          key: keyboardFocused
-                              ? const ValueKey('outline-keyboard-focused-row')
-                              : null,
-                          focused: keyboardFocused ? true : null,
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: ListTile(
-                              key: ValueKey('outline-$i'),
-                              dense: true,
-                              tileColor: keyboardFocused
-                                  ? const Color(0xFF2C3848)
-                                  : null,
-                              selected: _outlineActiveSymbol == sym.id,
-                              selectedTileColor: const Color(0xFF24476D),
-                              contentPadding: EdgeInsets.only(
-                                  left: 8 + rows[i].depth * 12.0, right: 8),
-                              trailing: sym.children.isEmpty
-                                  ? null
-                                  : IconButton(
-                                      key: ValueKey('outline-toggle-${sym.id}'),
-                                      iconSize: 14,
-                                      tooltip:
-                                          _outlineCollapsed.contains(sym.id)
-                                              ? '展开符号'
-                                              : '折叠符号',
-                                      onPressed: () => setState(() {
-                                            if (!_outlineCollapsed
-                                                .remove(sym.id)) {
-                                              _outlineCollapsed.add(sym.id);
-                                            }
-                                          }),
-                                      icon: Icon(
-                                          _outlineCollapsed.contains(sym.id)
-                                              ? Icons.chevron_right
-                                              : Icons.expand_more)),
-                              leading: Container(
-                                width: 30,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF2F3542),
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                                child: Text(
-                                  _outlineKindBadge(sym.kind),
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    color: Colors.lightBlueAccent
-                                        .withValues(alpha: 0.9),
+                    child: rows.isEmpty
+                        ? empty
+                        : _OutlineSymbolList(
+                            itemCount: rows.length,
+                            reveal: reveal,
+                            revealIndex: revealIndex,
+                            itemBuilder: (context, i) {
+                              final sym = rows[i].symbol;
+                              final keyboardFocused =
+                                  sym.id == keyboardSymbolId;
+                              return Semantics(
+                                key: keyboardFocused
+                                    ? const ValueKey(
+                                        'outline-keyboard-focused-row')
+                                    : null,
+                                focused: keyboardFocused &&
+                                        _outlineSymbolsFocus.hasPrimaryFocus
+                                    ? true
+                                    : null,
+                                child: Material(
+                                  type: MaterialType.transparency,
+                                  child: ListTile(
+                                    key: ValueKey('outline-$i'),
+                                    dense: true,
+                                    tileColor: keyboardFocused
+                                        ? const Color(0xFF2C3848)
+                                        : null,
+                                    selected: _outlineActiveSymbol == sym.id,
+                                    selectedTileColor: const Color(0xFF24476D),
+                                    contentPadding: EdgeInsets.only(
+                                        left: 8 + rows[i].depth * 12.0,
+                                        right: 8),
+                                    trailing: sym.children.isEmpty
+                                        ? null
+                                        : IconButton(
+                                            key: ValueKey(
+                                                'outline-toggle-${sym.id}'),
+                                            iconSize: 14,
+                                            tooltip: _outlineCollapsed
+                                                    .contains(sym.id)
+                                                ? '展开符号'
+                                                : '折叠符号',
+                                            onPressed: () => setState(() {
+                                                  if (!_outlineCollapsed
+                                                      .remove(sym.id)) {
+                                                    _outlineCollapsed
+                                                        .add(sym.id);
+                                                  }
+                                                }),
+                                            icon: Icon(_outlineCollapsed
+                                                    .contains(sym.id)
+                                                ? Icons.chevron_right
+                                                : Icons.expand_more)),
+                                    leading: Container(
+                                      width: 30,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF2F3542),
+                                        borderRadius: BorderRadius.circular(3),
+                                      ),
+                                      child: Text(
+                                        _outlineKindBadge(sym.kind),
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          color: Colors.lightBlueAccent
+                                              .withValues(alpha: 0.9),
+                                        ),
+                                      ),
+                                    ),
+                                    title: query.isEmpty
+                                        ? Text(sym.name,
+                                            style:
+                                                const TextStyle(fontSize: 12),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis)
+                                        : Text.rich(
+                                            treeFindLabel(query, sym.name,
+                                                fuzzy: _outlineFindFuzzy),
+                                            style:
+                                                const TextStyle(fontSize: 12),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                    subtitle: Text('行 ${sym.line}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            fontSize: 10,
+                                            color: Colors.grey.shade500)),
+                                    onTap: () {
+                                      if (_outlineDocKey ==
+                                          '${active.id}#${active.doc.version}') {
+                                        _jumpToSymbol(sym.startUtf16);
+                                        _focusEditorAfterLayout(
+                                            _focused, active);
+                                      }
+                                    },
                                   ),
                                 ),
-                              ),
-                              title: query.isEmpty
-                                  ? Text(sym.name,
-                                      style: const TextStyle(fontSize: 12),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis)
-                                  : Text.rich(
-                                      treeFindLabel(query, sym.name,
-                                          fuzzy: _outlineFindFuzzy),
-                                      style: const TextStyle(fontSize: 12),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                              subtitle: Text('行 ${sym.line}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.grey.shade500)),
-                              onTap: () {
-                                if (_outlineDocKey ==
-                                    '${active.id}#${active.doc.version}') {
-                                  _jumpToSymbol(sym.startUtf16);
-                                  _focusEditorAfterLayout(_focused, active);
-                                }
-                              },
-                            ),
+                              );
+                            },
                           ),
-                        );
-                      },
-                    ),
                   ),
           ),
         ],
