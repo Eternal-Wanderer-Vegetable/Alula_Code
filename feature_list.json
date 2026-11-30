@@ -6398,9 +6398,10 @@
         "feat-218",
         "feat-235"
       ],
-      "status": "in-progress",
+      "status": "done",
       "track": "vscode-builtin-parity",
-      "phase": "P05"
+      "phase": "P05",
+      "evidence": "outline.focus 首次展开大纲并保留来源焦点。符号树就绪后可反复聚焦，隐藏侧栏重新显示时恢复树焦点。无符号和无编辑器时继续保留来源焦点。既有大纲显示入口继续切换。固定版 10 个状态，Windows/Linux 发布构建各 22 个状态通过。专题 417/417，Flutter 2,093 项通过、2 项跳过。产品 a90f93e 的 CI 46345801935 四项和 Platform Availability 46345797040 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.445-outline-focus.md"
     }
   ],
   "active_track": "vscode-builtin-parity",
