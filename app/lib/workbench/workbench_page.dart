@@ -796,6 +796,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<DocumentSymbolNode> _outlineSymbols = [];
   final _outlineSymbolsFocus = FocusNode(debugLabel: 'outline symbols');
   final TextEditingController _outlineFilter = TextEditingController();
+  final _outlineFindHistory = FindReplaceHistoryNavigator();
   final _outlineFindFocus = FocusNode(debugLabel: 'outline find');
   final _outlineFindInputFocus = FocusNode(debugLabel: 'outline find input');
   bool _outlineFindOpen = false;
@@ -15683,6 +15684,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _outlineFindOpen = false;
           _outlineFocusBeforeFiltering = null;
           _outlineFilter.clear();
+          _outlineFindHistory.replaceEntries(const []);
           _outlineFindFuzzy = true;
           _clearOutlineFollowSelection();
         }
@@ -27929,18 +27931,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return KeyEventResult.ignored;
     }
     final key = event.logicalKey;
-    final movesToTree = key == LogicalKeyboardKey.arrowDown ||
+    final handlesKey = key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowDown ||
         key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter;
     final keyboard = HardwareKeyboard.instance;
-    if (!movesToTree ||
+    if (!handlesKey ||
         keyboard.isControlPressed ||
         keyboard.isAltPressed ||
         keyboard.isShiftPressed ||
         keyboard.isMetaPressed) {
       return KeyEventResult.ignored;
     }
-    _outlineSymbolsFocus.requestFocus();
+    final query = _outlineFilter.text;
+    String? recalled;
+    if (key == LogicalKeyboardKey.arrowUp) {
+      if (!_outlineFindHistory.entries.contains(query)) {
+        _outlineFindHistory.record(query);
+      }
+      recalled = _outlineFindHistory.previous(query);
+      // A reopened field already shows its newest query.
+      if (recalled == query) recalled = _outlineFindHistory.previous(query);
+    } else if (key == LogicalKeyboardKey.arrowDown) {
+      recalled = _outlineFindHistory.next();
+    }
+    if (recalled != null && recalled != query) {
+      _outlineFilter.value = TextEditingValue(
+        text: recalled,
+        selection: TextSelection.collapsed(offset: recalled.length),
+      );
+      setState(_updateOutlineFindFocus);
+    } else if (key != LogicalKeyboardKey.arrowUp) {
+      _outlineFindHistory.record(query);
+      _outlineSymbolsFocus.requestFocus();
+    }
     return KeyEventResult.handled;
   }
 
@@ -27955,6 +27979,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _updateOutlineFindFocus();
       });
     }
+    _outlineFindHistory.record(_outlineFilter.text);
     _outlineFilter.selection = TextSelection(
       baseOffset: 0,
       extentOffset: _outlineFilter.text.length,
@@ -28047,7 +28072,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 4, vertical: 2),
                         ),
-                        onChanged: (_) => setState(_updateOutlineFindFocus),
+                        onChanged: (value) {
+                          _outlineFindHistory.noteEdit(value);
+                          setState(_updateOutlineFindFocus);
+                        },
                       ),
                     ),
                     SizedBox(
