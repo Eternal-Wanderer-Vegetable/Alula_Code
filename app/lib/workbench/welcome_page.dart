@@ -79,16 +79,6 @@ class WelcomePage extends StatelessWidget {
       color: const Color(0xFF14161A),
       child: Stack(
         children: [
-          Positioned(
-            top: 6,
-            right: 10,
-            child: IconButton(
-              key: const ValueKey('welcome-close'),
-              tooltip: '关闭欢迎页',
-              onPressed: onClose,
-              icon: Icon(Icons.close, size: 16, color: Colors.grey.shade400),
-            ),
-          ),
           Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -148,6 +138,16 @@ class WelcomePage extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+          ),
+          Positioned(
+            top: 6,
+            right: 10,
+            child: IconButton(
+              key: const ValueKey('welcome-close'),
+              tooltip: '关闭欢迎页',
+              onPressed: onClose,
+              icon: Icon(Icons.close, size: 16, color: Colors.grey.shade400),
             ),
           ),
         ],

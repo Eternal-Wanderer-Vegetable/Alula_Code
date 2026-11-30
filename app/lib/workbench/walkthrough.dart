@@ -222,198 +222,238 @@ class WalkthroughPage extends StatelessWidget {
             height: 42,
             child: Row(
               children: [
-                TextButton.icon(
-                  key: const ValueKey('walkthrough-back-welcome'),
-                  onPressed: onBackToWelcome,
-                  icon: const Icon(Icons.arrow_back, size: 16),
-                  label: const Text('返回欢迎页'),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const ValueKey('walkthrough-back-welcome'),
+                      onPressed: onBackToWelcome,
+                      icon: const Icon(Icons.arrow_back, size: 16),
+                      label: const Text(
+                        '返回欢迎页',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
                 ),
-                const Spacer(),
                 IconButton(
                   key: const ValueKey('walkthrough-close'),
                   tooltip: '关闭引导',
                   onPressed: onClose,
-                  icon:
-                      Icon(Icons.close, size: 16, color: Colors.grey.shade400),
+                  icon: Icon(
+                    Icons.close,
+                    size: 16,
+                    color: Colors.grey.shade400,
+                  ),
                 ),
               ],
             ),
           ),
           const Divider(height: 1),
           Expanded(
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 260,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 22, 14, 6),
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            walkthrough.title,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 0, 14, 16),
-                        child: Semantics(
-                          label:
-                              '已完成 $completedCount 项，共 ${walkthrough.steps.length} 项',
-                          child: LinearProgressIndicator(
-                            value: walkthrough.steps.isEmpty
-                                ? 0
-                                : completedCount / walkthrough.steps.length,
-                            minHeight: 3,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: ListView.builder(
-                          itemCount: walkthrough.steps.length,
-                          itemBuilder: (context, itemIndex) {
-                            final item = walkthrough.steps[itemIndex];
-                            final selected = item.id == step.id;
-                            final done = completedStepIds.contains(item.id);
-                            return Material(
-                              type: MaterialType.transparency,
-                              child: ListTile(
-                                key: ValueKey('walkthrough-step-${item.id}'),
-                                selected: selected,
-                                leading: Icon(
-                                  done
-                                      ? Icons.check_circle_outline
-                                      : Icons.radio_button_unchecked,
-                                  size: 18,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final stacked = constraints.maxWidth < 520;
+                return Flex(
+                  direction: stacked ? Axis.vertical : Axis.horizontal,
+                  children: [
+                    SizedBox(
+                      width: stacked ? double.infinity : 260,
+                      height: stacked ? constraints.maxHeight * 0.42 : null,
+                      child: CustomScrollView(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(18, 22, 14, 6),
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  walkthrough.title,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                                title: Text(
-                                  item.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                                onTap: () => onSelectStep(item.id),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const VerticalDivider(width: 1),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(42, 38, 42, 30),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 720),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '步骤 ${index + 1} / ${walkthrough.steps.length}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade400,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              step.title,
-                              key: ValueKey('walkthrough-current-${step.id}'),
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 18),
-                          Text(
-                            step.description,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey.shade300,
-                              height: 1.55,
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(18, 0, 14, 16),
+                              child: Semantics(
+                                label:
+                                    '已完成 $completedCount 项，共 ${walkthrough.steps.length} 项',
+                                child: LinearProgressIndicator(
+                                  value: walkthrough.steps.isEmpty
+                                      ? 0
+                                      : completedCount /
+                                            walkthrough.steps.length,
+                                  minHeight: 3,
+                                ),
+                              ),
                             ),
                           ),
-                          if (canRunCommand) ...[
-                            const SizedBox(height: 22),
-                            OutlinedButton.icon(
-                              key: ValueKey('walkthrough-command-${step.id}'),
-                              onPressed: () => onRunCommand(commandId),
-                              icon: const Icon(Icons.open_in_new, size: 16),
-                              label: Text(step.commandLabel ?? '运行命令'),
-                            ),
-                          ],
-                          const SizedBox(height: 26),
-                          Semantics(
-                            key: ValueKey(
-                                'walkthrough-checkbox-semantics-${step.id}'),
-                            container: true,
-                            label: '标记为已完成：${step.title}',
-                            checked: isCompleted,
-                            onTap: () => onToggleStep(step.id, !isCompleted),
-                            child: ExcludeSemantics(
-                              child: Material(
+                          SliverList.builder(
+                            itemCount: walkthrough.steps.length,
+                            itemBuilder: (context, itemIndex) {
+                              final item = walkthrough.steps[itemIndex];
+                              final selected = item.id == step.id;
+                              final done = completedStepIds.contains(item.id);
+                              return Material(
                                 type: MaterialType.transparency,
-                                child: CheckboxListTile(
-                                  key: ValueKey(
-                                      'walkthrough-complete-${step.id}'),
-                                  contentPadding: EdgeInsets.zero,
-                                  controlAffinity:
-                                      ListTileControlAffinity.leading,
-                                  title: const Text('标记为已完成'),
-                                  value: isCompleted,
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      onToggleStep(step.id, value);
-                                    }
-                                  },
+                                child: ListTile(
+                                  key: ValueKey('walkthrough-step-${item.id}'),
+                                  selected: selected,
+                                  leading: Icon(
+                                    done
+                                        ? Icons.check_circle_outline
+                                        : Icons.radio_button_unchecked,
+                                    size: 18,
+                                  ),
+                                  title: Text(
+                                    item.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                  onTap: () => onSelectStep(item.id),
                                 ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 22),
-                          Row(
-                            children: [
-                              OutlinedButton.icon(
-                                key: const ValueKey('walkthrough-previous'),
-                                onPressed: index == 0
-                                    ? null
-                                    : () => onSelectStep(
-                                          walkthrough.steps[index - 1].id,
-                                        ),
-                                icon: const Icon(Icons.arrow_back, size: 16),
-                                label: const Text('上一步'),
-                              ),
-                              const SizedBox(width: 10),
-                              OutlinedButton.icon(
-                                key: const ValueKey('walkthrough-next'),
-                                onPressed: index + 1 == walkthrough.steps.length
-                                    ? null
-                                    : () => onSelectStep(
-                                          walkthrough.steps[index + 1].id,
-                                        ),
-                                icon: const Icon(Icons.arrow_forward, size: 16),
-                                label: const Text('下一步'),
-                                iconAlignment: IconAlignment.end,
-                              ),
-                            ],
+                              );
+                            },
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ),
-              ],
+                    if (stacked)
+                      const Divider(height: 1)
+                    else
+                      const VerticalDivider(width: 1),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: stacked
+                            ? const EdgeInsets.all(16)
+                            : const EdgeInsets.fromLTRB(42, 38, 42, 30),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 720),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '步骤 ${index + 1} / ${walkthrough.steps.length}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade400,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  step.title,
+                                  key: ValueKey(
+                                    'walkthrough-current-${step.id}',
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              Text(
+                                step.description,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.grey.shade300,
+                                  height: 1.55,
+                                ),
+                              ),
+                              if (canRunCommand) ...[
+                                const SizedBox(height: 22),
+                                OutlinedButton.icon(
+                                  key: ValueKey(
+                                    'walkthrough-command-${step.id}',
+                                  ),
+                                  onPressed: () => onRunCommand(commandId),
+                                  icon: const Icon(Icons.open_in_new, size: 16),
+                                  label: Text(step.commandLabel ?? '运行命令'),
+                                ),
+                              ],
+                              const SizedBox(height: 26),
+                              Semantics(
+                                key: ValueKey(
+                                  'walkthrough-checkbox-semantics-${step.id}',
+                                ),
+                                container: true,
+                                label: '标记为已完成：${step.title}',
+                                checked: isCompleted,
+                                onTap: () =>
+                                    onToggleStep(step.id, !isCompleted),
+                                child: ExcludeSemantics(
+                                  child: Material(
+                                    type: MaterialType.transparency,
+                                    child: CheckboxListTile(
+                                      key: ValueKey(
+                                        'walkthrough-complete-${step.id}',
+                                      ),
+                                      contentPadding: EdgeInsets.zero,
+                                      controlAffinity:
+                                          ListTileControlAffinity.leading,
+                                      title: const Text('标记为已完成'),
+                                      value: isCompleted,
+                                      onChanged: (value) {
+                                        if (value != null) {
+                                          onToggleStep(step.id, value);
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 22),
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 8,
+                                children: [
+                                  OutlinedButton.icon(
+                                    key: const ValueKey('walkthrough-previous'),
+                                    onPressed: index == 0
+                                        ? null
+                                        : () => onSelectStep(
+                                            walkthrough.steps[index - 1].id,
+                                          ),
+                                    icon: const Icon(
+                                      Icons.arrow_back,
+                                      size: 16,
+                                    ),
+                                    label: const Text('上一步'),
+                                  ),
+                                  OutlinedButton.icon(
+                                    key: const ValueKey('walkthrough-next'),
+                                    onPressed:
+                                        index + 1 == walkthrough.steps.length
+                                        ? null
+                                        : () => onSelectStep(
+                                            walkthrough.steps[index + 1].id,
+                                          ),
+                                    icon: const Icon(
+                                      Icons.arrow_forward,
+                                      size: 16,
+                                    ),
+                                    label: const Text('下一步'),
+                                    iconAlignment: IconAlignment.end,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],

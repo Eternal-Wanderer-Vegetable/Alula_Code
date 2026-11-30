@@ -187,6 +187,54 @@ void main() {
     }
   });
 
+  testWidgets('P05.469 walkthrough works inside a narrow editor group',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(700, 680));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    CommandService? commands;
+    await _mount(
+      tester,
+      layoutStore: layoutStore,
+      sessionStore: sessionStore,
+      keybindingsStore: keybindingsStore,
+      onCommands: (service) => commands = service,
+    );
+    try {
+      await commands!.execute(
+        'workbench.action.openWalkthrough',
+        arguments: alulaGettingStartedWalkthroughId,
+      );
+      await tester.pumpAndSettle();
+      final step = find.byKey(const ValueKey('walkthrough-step-quick-open'));
+      final steps = find.descendant(
+        of: find.byKey(const ValueKey('walkthrough-page')),
+        matching: find.byType(CustomScrollView),
+      );
+      await tester.scrollUntilVisible(
+        step,
+        72,
+        scrollable: find.descendant(
+          of: steps,
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(step);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('walkthrough-current-quick-open')),
+          findsOneWidget);
+
+      final next = find.byKey(const ValueKey('walkthrough-next'));
+      await tester.ensureVisible(next);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('walkthrough-current-quick-open')),
+          findsNothing);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await _unmount(tester);
+    }
+  });
+
   testWidgets('argument routing, QuickInput selection, and checkbox semantics',
       (tester) async {
     CommandService? commands;

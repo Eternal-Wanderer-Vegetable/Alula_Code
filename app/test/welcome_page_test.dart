@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/main.dart';
+import 'package:alula_app/workbench/editor_tab_close_action.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/recent_history_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
@@ -35,8 +37,7 @@ void main() {
       await _runPaletteCommand(tester, '欢迎', '帮助: 欢迎');
 
       expect(find.byKey(const ValueKey('welcome-page')), findsOneWidget);
-      expect(find.byKey(const ValueKey('wb-region-editor')), findsNothing,
-          reason: '欢迎页替代编辑器网格');
+      expect(find.byKey(const ValueKey('wb-region-editor')), findsOneWidget);
       expect(find.byKey(const ValueKey('welcome-section-开始')), findsOneWidget);
       expect(find.byKey(const ValueKey('welcome-section-帮助')), findsOneWidget);
 
@@ -49,7 +50,128 @@ void main() {
     }
   });
 
-  testWidgets('welcome actions run their command and hide the page',
+  testWidgets(
+      'P05.469 Welcome tab keeps its position and restores an inactive tab',
+      (tester) async {
+    final source = File('${temp.path}/source.txt')
+      ..writeAsStringSync('\uFEFFfirst 🐙\r\nsecond\r\n');
+    final other = File('${temp.path}/other.txt')
+      ..writeAsStringSync('third 🧪\r\n');
+    final original = source.readAsBytesSync();
+    final recent = RecentHistoryStore(
+      path: '${sessionStore.resolvePath()}.recent-history',
+    );
+    expect(recent.recordFile(other.path), isTrue);
+    expect(
+      sessionStore.save({
+        'v': 1,
+        'focused': 'editor',
+        'groups': [
+          {
+            'region': 'editor',
+            'active': 10,
+            'docs': [
+              {'id': 10, 'path': source.path},
+            ],
+          },
+        ],
+      }),
+      isTrue,
+    );
+
+    final welcomePage = find.byKey(const ValueKey('welcome-page'));
+    final welcomeTab = find.byKey(const ValueKey('welcome-editor-tab-editor'));
+    final sourceTab = find.byKey(const ValueKey('tab-10'));
+    final sourceLabel =
+        find.byKey(const ValueKey('editor-tab-label-editor-10'));
+    final editorGroup = find.byKey(const ValueKey('wb-region-editor'));
+    await _mountApp(tester);
+    try {
+      expect(sourceTab, findsOneWidget);
+      await _runPaletteCommand(tester, '欢迎', '帮助: 欢迎');
+      expect(welcomeTab, findsOneWidget);
+      expect(welcomePage, findsOneWidget);
+      expect(editorGroup, findsOneWidget);
+      expect(tester.getTopLeft(welcomeTab).dx,
+          greaterThan(tester.getTopLeft(sourceTab).dx));
+
+      await tester.ensureVisible(sourceLabel);
+      await tester.tap(sourceLabel);
+      await tester.pumpAndSettle();
+      expect(welcomePage, findsNothing);
+      expect(welcomeTab, findsOneWidget);
+      await tester.tap(welcomeTab);
+      await tester.pumpAndSettle();
+      expect(welcomePage, findsOneWidget);
+
+      await tester.tap(find.text('other.txt'));
+      await tester.pumpAndSettle();
+      expect(welcomePage, findsNothing);
+      expect(
+        tester
+            .widget<RustTextInputField>(find.byType(RustTextInputField))
+            .focusNode
+            ?.hasPrimaryFocus,
+        isTrue,
+      );
+      expect(welcomeTab, findsOneWidget);
+      expect(tester.getTopLeft(welcomeTab).dx,
+          lessThan(tester.getTopLeft(find.byKey(
+            const ValueKey('editor-tab-label-editor-11'),
+          )).dx));
+      expect(source.readAsBytesSync(), original);
+
+      await tester.ensureVisible(sourceLabel);
+      await tester.tap(sourceLabel);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 700));
+    } finally {
+      await _unmountApp(tester);
+    }
+
+    await _mountApp(tester);
+    try {
+      expect(sourceTab, findsOneWidget);
+      expect(welcomeTab, findsOneWidget);
+      expect(welcomePage, findsNothing);
+      expect(
+        (sessionStore.tryLoad()!['groups'] as List).first['active'],
+        10,
+      );
+      final close = tester.widget<EditorTabCloseAction>(find.descendant(
+        of: welcomeTab,
+        matching: find.byType(EditorTabCloseAction),
+      ));
+      await tester.tap(find.byKey(close.actionKey));
+      await tester.pumpAndSettle();
+      expect(welcomeTab, findsNothing);
+      expect(sourceTab, findsOneWidget);
+      expect(
+        tester
+            .widget<RustTextInputField>(find.byType(RustTextInputField))
+            .focusNode
+            ?.hasPrimaryFocus,
+        isTrue,
+      );
+
+      await _runPaletteCommand(tester, '欢迎', '帮助: 欢迎');
+      expect(welcomeTab, findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(welcomePage, findsOneWidget);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyW);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(welcomeTab, findsNothing);
+      expect(welcomePage, findsNothing);
+      expect(sourceTab, findsOneWidget);
+      expect(source.readAsBytesSync(), original);
+    } finally {
+      await _unmountApp(tester);
+    }
+  });
+
+  testWidgets('welcome actions stay open until an editor is selected',
       (tester) async {
     await _mountApp(tester);
     try {
@@ -57,8 +179,7 @@ void main() {
       await tester.tap(
           find.byKey(const ValueKey('welcome-action-view.commandPalette')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('welcome-page')), findsNothing,
-          reason: '选择欢迎条目后收回欢迎页');
+      expect(find.byKey(const ValueKey('welcome-page')), findsOneWidget);
       expect(find.byKey(const ValueKey('quick-input')), findsOneWidget,
           reason: '欢迎条目执行的是真实命令（命令面板）');
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

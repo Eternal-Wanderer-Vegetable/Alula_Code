@@ -922,11 +922,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // LAY-13a：当前模态编辑器的脱离视图（不在任何组内）。
   final _detachedModalDocuments = <String, OpenDoc>{};
 
-  // LAY-19a：欢迎页（编辑器区整页视图；上游为编辑器标签页，差异登记）。
-  bool _welcomeVisible = false;
-  String? _activeWalkthroughId;
-  String _activeWalkthroughStepId =
-      alulaGettingStartedWalkthrough.steps.first.id;
+  int _nextWelcomeInputId = 0;
+  String _lastWalkthroughStepId = alulaGettingStartedWalkthrough.steps.first.id;
+
+  bool get _welcomeVisible {
+    final welcome = _focused._activeWelcomeInput;
+    return welcome != null && welcome.stepId == null;
+  }
+
+  String get _activeWalkthroughStepId =>
+      _focused._activeWelcomeInput?.stepId ?? _lastWalkthroughStepId;
   ModalEditorUseMode _modalEditorUseMode = ModalEditorUseMode.some;
   GitCli? _git;
   bool _gitReady = false;
@@ -1384,8 +1389,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       shortcut: _keybindings.shortcutFor(
         'workbench.action.closeActiveEditor',
       ),
-      when: 'editorActive',
-      enablement: 'editorActive',
+      when: 'editorInputActive',
+      enablement: 'editorInputActive',
     );
     reg(
       'workbench.action.closeActivePinnedEditor',
@@ -3263,8 +3268,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('lsp.start', '语言服务', '启动 rust-analyzer', _startLsp,
         enablement: 'workspaceOpen && !lspStarting && !lspReady');
     reg('help.about', '帮助', '关于 Alula Code', () async => _showAbout());
-    reg('workbench.action.welcome', '帮助', '欢迎',
-        () async => _setWelcomeVisible(!_welcomeVisible));
+    reg('workbench.action.welcome', '帮助', '欢迎', () async {
+      if (_welcomeVisible) {
+        _closeWelcomeTab(_focused);
+      } else {
+        _backToWelcomeFromWalkthrough(_focused);
+      }
+    });
     reg(
       'workbench.action.openWalkthrough',
       '帮助',
@@ -4764,6 +4774,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : _mergeConflictAtSelection(active);
     _commands.context.setValues({
       'editorActive': active != null,
+      'editorInputActive': _focused._activeInputId != null,
       'referenceSearchVisible': peekVisible,
       'markersNavigationVisible':
           _diagnosticNavigation != null || _pendingDiagnosticNavigation != null,
@@ -7159,8 +7170,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             {
               'region': g.region,
               'active': g.region == _focusedRegion
-                  ? _modalDraftsForRecovery.lastOrNull?.id ?? g.activeDocId
-                  : g.activeDocId,
+                  ? _modalDraftsForRecovery.lastOrNull?.id ?? g._activeDocId
+                  : g._activeDocId,
+              if (g._welcomeInput case final welcome?)
+                'welcomeEditor': {
+                  'index': welcome.index,
+                  'active': g._activeWelcomeInput != null,
+                  if (welcome.stepId case final step?) 'step': step,
+                },
               if (g.locked) 'locked': true,
               'sticky': [
                 for (final doc in g.docs)
@@ -7220,7 +7237,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         g.docs.add(untitled);
         _scheduleStateSave();
       }
-      if (g.activeDocId == null && g.docs.isNotEmpty) {
+      if (g._activeInputId == null && g.docs.isNotEmpty) {
         g.activeDocId = g.docs.last.id;
         _noteActiveDocument(g, g.activeDocId);
       }
@@ -7330,14 +7347,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
     _commands.context.setValue('inZenMode', _zenMode);
-    _welcomeVisible = data['welcomeVisible'] == true;
+    final legacyWelcomeVisible = data['welcomeVisible'] == true;
     _lockedScrolling = data['lockedScrolling'] == true;
     _splitInGroupVertical = data['splitInGroupVertical'] == true;
     _breadcrumbsEnabled = data['breadcrumbs.enabled'] != false;
     _gotoZeroBasedOffset = data['gotoLine.useZeroBasedOffset'] == true;
     try {
       final groupsRaw = data['groups'];
-      if (groupsRaw is! List) return;
+      if (groupsRaw is! List) {
+        if (legacyWelcomeVisible) _restoreLegacyWelcome(_focused);
+        return;
+      }
       var maxId = 1;
       final restoredDocuments = <int, OpenDoc>{};
       for (final gr in groupsRaw) {
@@ -7521,10 +7541,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             !target.stickyDocIds.contains(restoredPreview.id)) {
           target.previewDocId = restoredPreview.id;
         }
+        if (gr['welcomeEditor'] case final Map welcome) {
+          final index = welcome['index'];
+          if (index is int) {
+            final step = welcome['step'];
+            target._welcomeInput = _WelcomeEditorInput(
+              --_nextWelcomeInputId,
+              index.clamp(0, target.docs.length),
+              stepId: step is String &&
+                      alulaGettingStartedWalkthrough.steps
+                          .any((item) => item.id == step)
+                  ? step
+                  : null,
+            );
+            if (welcome['active'] == true) target._activateWelcomeInput();
+          }
+        }
       }
       final focused = data['focused'];
       if (focused is String && _groups.containsKey(focused)) {
         _focusedRegion = focused;
+      }
+      if (legacyWelcomeVisible && _focused._welcomeInput == null) {
+        _restoreLegacyWelcome(_focused);
       }
       final workspace = data['workspace'];
       if (workspace is String && Directory(workspace).existsSync()) {
@@ -15597,7 +15636,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _newUntitledFile() async {
     final core = _core;
     if (core == null) return;
-    _dismissWelcomeForOpen();
     final previous = _active;
     if (previous != null) _flushInput(previous, commitComposition: true);
 
@@ -15802,7 +15840,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
     );
     if (result != null && result.isNotEmpty) {
-      _dismissWelcomeForOpen();
       _openFolder(result);
       if (widget.autoLsp || _lspReady) _startLsp();
     }
@@ -15841,7 +15878,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _openTreeFile(TreeNode node) {
-    _dismissWelcomeForOpen();
     final previousClickClock = _lastExplorerClickClock;
     final isDoubleClick =
         _lastExplorerClickPath == node.path &&
@@ -16599,8 +16635,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ? _editorGroupForImplicitOpen(existing: existing)
         : targetForOpen(existing);
 
-
-    _dismissWelcomeForOpen();
     if (!asPreview && !pinPreview) {
       _lastExplorerClickPath = null;
       _lastExplorerClickClock = null;
@@ -17193,7 +17227,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _openWalkthroughFromArguments(Object? arguments) async {
     if (arguments == null) {
-      if (_activeWalkthroughId == null) _setWelcomeVisible(true);
+      _activateWelcomeTab(_focused);
       return;
     }
     var walkthroughId = alulaGettingStartedWalkthroughId;
@@ -17223,14 +17257,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     WalkthroughDefinition walkthrough, {
     String? stepId,
   }) {
-    _setWelcomeVisible(false);
     final selectedStep = walkthrough.steps.any((step) => step.id == stepId)
         ? stepId!
         : walkthrough.steps.first.id;
-    setState(() {
-      _activeWalkthroughId = walkthrough.id;
-      _activeWalkthroughStepId = selectedStep;
-    });
+    _lastWalkthroughStepId = selectedStep;
+    _activateWelcomeTab(_focused, stepId: selectedStep);
   }
 
   Future<void> _showWalkthroughPicker() async {
@@ -17300,48 +17331,80 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     setState(() => _completedWalkthroughSteps = <String>{});
   }
 
-  void _selectWalkthroughStep(String stepId) {
-    if (!alulaGettingStartedWalkthrough.steps.any((step) => step.id == stepId)) {
+  void _selectWalkthroughStep(EditorGroup group, String stepId) {
+    final input = group._activeWelcomeInput;
+    if (input == null ||
+        !alulaGettingStartedWalkthrough.steps.any((step) => step.id == stepId)) {
       return;
     }
-    setState(() => _activeWalkthroughStepId = stepId);
-  }
-
-  void _backToWelcomeFromWalkthrough() {
-    setState(() => _activeWalkthroughId = null);
-    _setWelcomeVisible(true);
-  }
-
-  void _closeWalkthrough() {
-    setState(() => _activeWalkthroughId = null);
-  }
-
-  void _runWalkthroughCommand(String commandId) {
-    _dismissWelcomeForOpen();
-    _runCommand(commandId);
-  }
-
-  void _setWelcomeVisible(bool visible) {
-    if (_welcomeVisible == visible) return;
-    setState(() => _welcomeVisible = visible);
+    setState(() {
+      input.stepId = stepId;
+      _lastWalkthroughStepId = stepId;
+    });
     _scheduleStateSave();
   }
 
-  /// 欢迎页条目：先隐藏欢迎页再执行命令（打开文件/文件夹等不应停在欢迎页）。
-  void _runWelcomeCommand(String commandId) {
-    _setWelcomeVisible(false);
-    _runCommand(commandId);
+  void _backToWelcomeFromWalkthrough(EditorGroup group) {
+    if (group._welcomeInput case final input?) input.stepId = null;
+    _activateWelcomeTab(group);
   }
 
-  /// 其它入口（文件树、快速打开、新建、打开文件夹）拿到文档后收起欢迎页。
-  void _dismissWelcomeForOpen() {
-    if (!_welcomeVisible && _activeWalkthroughId == null) return;
-    final wasWelcomeVisible = _welcomeVisible;
+  _WelcomeEditorInput _newWelcomeInput(EditorGroup group) {
+    final index =
+        group.docs.indexWhere((doc) => doc.id == group._activeDocId) + 1;
+    return _WelcomeEditorInput(--_nextWelcomeInputId, index);
+  }
+
+  void _restoreLegacyWelcome(EditorGroup group) {
+    group._welcomeInput = _newWelcomeInput(group);
+    group._activateWelcomeInput();
+  }
+
+  void _activateWelcomeTab(EditorGroup group, {String? stepId}) {
+    if (!identical(_groups[group.region], group)) return;
+    final previous = _active;
+    if (previous != null) _flushInput(previous, commitComposition: true);
+    final input = group._welcomeInput ?? _newWelcomeInput(group);
     setState(() {
-      _welcomeVisible = false;
-      _activeWalkthroughId = null;
+      group._welcomeInput = input;
+      if (stepId != null) input.stepId = stepId;
+      group._activateWelcomeInput();
+      _focusedRegion = group.region;
+      _noteActiveDocument(group, input.id);
     });
-    if (wasWelcomeVisible) _scheduleStateSave();
+    _syncCommandContext();
+    _scheduleStateSave();
+    _focusEmptyEditorGroup(group);
+  }
+
+  void _closeWelcomeTab(EditorGroup group) {
+    final input = group._welcomeInput;
+    if (input == null || !identical(_groups[group.region], group)) return;
+    final wasActive = group._activeWelcomeInput != null;
+    final wasFocused = _focusedRegion == group.region;
+    setState(() {
+      group._welcomeInput = null;
+      group.recentDocIds.remove(input.id);
+      _editorTabLastWidths[group.region]?.remove(input.id);
+      _editorTabHeldWidths[group.region]?.remove(input.id);
+      if (wasActive) {
+        final next = _mostRecentDocument(group)?.id;
+        group.activeDocId = next;
+        _noteActiveDocument(group, next);
+      }
+      if (group.docs.isEmpty && _groups.length > 1) {
+        _layout.removeRegion(group.region);
+        _groups.remove(group.region);
+        if (wasFocused) {
+          _focusedRegion =
+              _mostRecentlyActiveRegion(excluding: group.region) ??
+                  _groups.keys.first;
+        }
+      }
+    });
+    _syncCommandContext();
+    _scheduleStateSave();
+    if (wasFocused) _focusActiveEditorGroup();
   }
 
   Future<void> _refreshRecentHistory() async {
@@ -17457,7 +17520,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     if (entry.kind == RecentHistoryKind.workspace) {
-      _dismissWelcomeForOpen();
       _openFolder(entry.path);
     } else {
       await _openFileByPath(entry.path);
@@ -18605,6 +18667,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _closeActiveEditorFromKeyboard() {
     final group = _focused;
+    if (group._activeWelcomeInput != null) {
+      _closeWelcomeTab(group);
+      return;
+    }
     final active = group.active;
     if (active == null) return;
     final keepSticky = _pinnedEditorCloseProtection.value.protectsKeyboard;
@@ -19116,9 +19182,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     owner.recentDocIds.remove(id);
     owner._inactiveSelectedTabIds.remove(id);
     if (owner._tabSelectionAnchorId == id) owner._tabSelectionAnchorId = null;
+    final welcome = owner._welcomeInput;
+    if (welcome != null && owner.docs.indexOf(doc) < welcome.index) {
+      welcome.index--;
+    }
     owner.docs.remove(doc);
+    final recentInput = wasActive ? owner.recentDocIds.firstOrNull : null;
+    final nextWelcome = wasActive && welcome != null &&
+            (recentInput == welcome.id || owner.docs.isEmpty)
+        ? welcome
+        : null;
     final nextActiveId = wasActive ? _mostRecentDocument(owner)?.id : null;
-    if (owner.docs.isEmpty) {
+    if (owner.docs.isEmpty && welcome == null) {
       _editorTabLastWidths.remove(owner.region);
       _editorTabHeldWidths.remove(owner.region);
     }
@@ -19129,12 +19204,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _syntaxVersionByDoc = nextSyntaxVersion;
       _semanticTokensByDoc = nextSemanticTokens;
       _semanticTokensVersionByDoc = nextSemanticTokensVersion;
-      if (wasActive) {
+      if (nextWelcome != null) {
+        owner._activateWelcomeInput();
+        _noteActiveDocument(owner, nextWelcome.id);
+      } else if (wasActive) {
         owner.activeDocId = nextActiveId;
         _noteActiveDocument(owner, nextActiveId);
       }
       // 组空且不是唯一的组 → 摘除该组（布局树自动折叠）
-      if (owner.docs.isEmpty && _groups.length > 1 && !keepEmptyGroup) {
+      if (owner.docs.isEmpty &&
+          welcome == null &&
+          _groups.length > 1 &&
+          !keepEmptyGroup) {
         _layout.removeRegion(owner.region);
         _groups.remove(owner.region);
         if (_focusedRegion == owner.region) {
@@ -19147,6 +19228,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
     _updateLanguageServicePolling();
     _syncCommandContext();
+    if (nextWelcome != null && _focusedRegion == owner.region) {
+      _focusEmptyEditorGroup(owner);
+    }
   }
 
   void _onEditorFoldRangesChanged(
@@ -27073,7 +27157,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : p.basename(p.normalize(workspaceRoot));
     final windowTitle = WorkbenchWindowTitle.compose(
       platform: defaultTargetPlatform,
-      activeEditorName: activeDocument?.name,
+      activeEditorName:
+          _focused._activeWelcomeInput?.name ?? activeDocument?.name,
       dirty: activeDocument?.isDirty ?? false,
       workspaceName: workspaceName == null || workspaceName.isEmpty
           ? workspaceRoot
@@ -27197,40 +27282,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   onDismiss: _notifications.dismiss,
                 ),
               Expanded(
-                child: _welcomeVisible
-                    ? WelcomePage(
-                        isCommandVisible: _commands.isVisible,
-                        onRunCommand: _runWelcomeCommand,
-                        recentFiles: _recentHistory.files,
-                        recentWorkspaces: _recentHistory.workspaces,
-                        onOpenRecent: (entry) =>
-                            unawaited(_openRecentEntry(entry)),
-                        walkthroughCompletedSteps:
-                            alulaGettingStartedWalkthrough
-                                .completedCount(_completedWalkthroughSteps),
-                        walkthroughStepCount:
-                            alulaGettingStartedWalkthrough.steps.length,
-                        onOpenWalkthrough: _openDefaultWalkthrough,
-                        onClose: () => _setWelcomeVisible(false),
-                      )
-                    : _activeWalkthroughId ==
-                            alulaGettingStartedWalkthroughId
-                        ? WalkthroughPage(
-                            walkthrough: alulaGettingStartedWalkthrough,
-                            completedStepIds: _completedWalkthroughSteps,
-                            selectedStepId: _activeWalkthroughStepId,
-                            isCommandVisible: _commands.isVisible,
-                            onSelectStep: _selectWalkthroughStep,
-                            onToggleStep: (stepId, completed) =>
-                                unawaited(_setWalkthroughStepCompleted(
-                                  completed,
-                                  stepId: stepId,
-                                )),
-                            onRunCommand: _runWalkthroughCommand,
-                            onBackToWelcome: _backToWelcomeFromWalkthrough,
-                            onClose: _closeWalkthrough,
-                          )
-                    : ListenableBuilder(
+                child: ListenableBuilder(
                   listenable: _layout,
                   builder: (context, _) => _padWorkbenchGrid(WorkbenchGrid(
                     key: _workbenchGridKey,
@@ -30141,7 +30193,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (mergeSession == null)
+                  if (g._activeWelcomeInput case final welcome?)
+                    _buildWelcomeEditor(g, welcome)
+                  else if (mergeSession == null)
                     if (activeDoc?._splitEditor case final split?)
                       _buildSplitEditor(g, split)
                     else
@@ -30857,12 +30911,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  bool _tabCloseActionReservesSpace(EditorGroup group, OpenDoc doc) =>
+  bool _tabCloseActionReservesSpace(EditorGroup group, _EditorTabInput doc) =>
       _editorTabActionReserveSpace.value ||
       (_editorTabCloseActionVisibility.value &&
-          (doc.id == group.activeDocId || doc.isDirty));
+          (doc.id == group._activeInputId || doc.isDirty));
 
-  double _tabFixedMinimumWidth(EditorGroup group, List<OpenDoc> docs) {
+  double _tabFixedMinimumWidth(EditorGroup group, List<_EditorTabInput> docs) {
     final leftAction =
         _editorTabActionLocation.value == EditorTabActionLocation.left;
     var minimum = leftAction ? 80.0 : EditorTabWidthPolicy.fixedMinWidth;
@@ -30884,7 +30938,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   double _tabContentWidth(
     BuildContext context,
     EditorGroup group,
-    OpenDoc doc, {
+    _EditorTabInput doc, {
     required String displayLabel,
     required bool reserveActionSpace,
   }) {
@@ -31150,19 +31204,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildTabStrip(EditorGroup g) {
+    final inputs = g._tabInputs;
     final groupLabels = EditorTabLabelPolicy.labelsFor([
-      for (final doc in g.docs)
+      for (final doc in inputs)
         EditorTabLabelInput(name: doc.name, path: doc.path),
     ]);
     final labelsById = <int, String>{
-      for (var index = 0; index < g.docs.length; index++)
-        g.docs[index].id: groupLabels[index],
+      for (var index = 0; index < inputs.length; index++)
+        inputs[index].id: groupLabels[index],
     };
-    final visibleDocs = switch (_visibleEditorTabMode.value) {
-      EditorTabMode.multiple => g.docs,
-      EditorTabMode.single =>
-        g.active == null ? const <OpenDoc>[] : [g.active!],
-      EditorTabMode.none => const <OpenDoc>[],
+    final List<_EditorTabInput> visibleDocs = switch (_visibleEditorTabMode.value) {
+      EditorTabMode.multiple => inputs,
+      EditorTabMode.single => [if (g._activeInput case final input?) input],
+      EditorTabMode.none => const [],
     };
     final hasStickyTabs =
         visibleDocs.any((doc) => g.stickyDocIds.contains(doc.id));
@@ -31177,10 +31231,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : visibleDocs;
     final ordinaryDocs = separatePinnedRows
         ? visibleDocs.where((doc) => !g.stickyDocIds.contains(doc.id)).toList()
-        : const <OpenDoc>[];
+        : const <_EditorTabInput>[];
 
     Widget buildTabRow(
-      List<OpenDoc> rowDocs, {
+      List<_EditorTabInput> rowDocs, {
       required String rowName,
       required double availableWidth,
     }) {
@@ -31239,7 +31293,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
         currentWidths[doc.id] = width;
         tabs.add(SizedBox(
-          key: doc.id == g.activeDocId ? g.activeTabVisibilityKey : null,
+          key: doc.id == g._activeInputId ? g.activeTabVisibilityKey : null,
           width: width,
           child: _buildTab(
             g,
@@ -31252,10 +31306,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
       if (_editorTabWrap.value || visibleDocs.isEmpty) {
         g.lastAutoRevealedTabId = null;
-      } else if (rowDocs.any((doc) => doc.id == g.activeDocId) &&
-          g.lastAutoRevealedTabId != g.activeDocId) {
-        g.lastAutoRevealedTabId = g.activeDocId;
-        if (!docked || !g.stickyDocIds.contains(g.activeDocId)) {
+      } else if (rowDocs.any((doc) => doc.id == g._activeInputId) &&
+          g.lastAutoRevealedTabId != g._activeInputId) {
+        g.lastAutoRevealedTabId = g._activeInputId;
+        if (!docked || !g.stickyDocIds.contains(g._activeInputId)) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted || _editorTabWrap.value) return;
             final activeTabContext = g.activeTabVisibilityKey.currentContext;
@@ -31312,7 +31366,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final defaultTabMode = _visibleEditorTabMode.value == EditorTabMode.multiple;
-    final showGroupMenu = defaultTabMode && g.docs.isNotEmpty;
+    final showGroupMenu = defaultTabMode && inputs.isNotEmpty;
     final lspLabel = _lspReady
         ? 'LSP 运行中'
         : (_workspaceRoot == null ? '启动 LSP（需先打开文件夹）' : '启动 LSP');
@@ -31682,16 +31736,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   /// 单个标签（W2-1）：点击激活 / 中键关闭 / 拖动排序。
   Widget _buildTab(
     EditorGroup g,
-    OpenDoc d, {
+    _EditorTabInput d, {
     required String displayLabel,
   }) {
     final actionLocation = _editorTabActionLocation.value;
     final reserveActionSpace = _tabCloseActionReservesSpace(g, d);
-    final fileIcon = EditorTabFileIcon(
-      key: ValueKey('editor-tab-file-icon-${g.region}-${d.id}'),
-      fileName: d.name,
-      languageId: d.path == null ? null : _languageIdOf(d.path!),
-    );
+    final doc = d is OpenDoc ? d : null;
+    final fileIcon = doc == null
+        ? const SizedBox(
+            width: EditorTabFileIcon.slotWidth,
+            child: Icon(Icons.rocket_launch_outlined, size: 16),
+          )
+        : EditorTabFileIcon(
+            key: ValueKey('editor-tab-file-icon-${g.region}-${d.id}'),
+            fileName: d.name,
+            languageId: d.path == null ? null : _languageIdOf(d.path!),
+          );
     final isSticky = g.stickyDocIds.contains(d.id);
     final pinnedSizing =
         isSticky && _visibleEditorTabMode.value == EditorTabMode.multiple
@@ -31699,7 +31759,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             : EditorPinnedTabSizing.normal;
     final compact = pinnedSizing == EditorPinnedTabSizing.compact;
     final shrink = pinnedSizing == EditorPinnedTabSizing.shrink;
-    final isActive = d.id == g.activeDocId;
+    final isActive = d.id == g._activeInputId;
     final isSelected = g._isTabSelected(d.id);
     final label = Tooltip(
       message: isSticky ? '$displayLabel（已固定）' : displayLabel,
@@ -31725,17 +31785,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         key: ValueKey('editor-tab-close-action-${g.region}-${d.id}'),
         actionKey: ValueKey('close-tab-${g.region}-${d.id}'),
         enabled: _editorTabCloseActionVisibility.value,
-        emphasized: d.id == g.activeDocId ||
+        emphasized: isActive ||
             d.isDirty ||
             hoveredTarget == (region: g.region, docId: d.id),
-        onPressed: () => unawaited(_closeEditorTabSelection(g, d)),
+        onPressed: () {
+          if (doc == null) {
+            _closeWelcomeTab(g);
+          } else {
+            unawaited(_closeEditorTabSelection(g, doc));
+          }
+        },
       ),
     );
     final tab = InkWell(
-      onSecondaryTapUp: (details) => _showEditorTabContextMenu(details, g, d),
-      onTap: () => _selectEditorTab(g, d),
+      onSecondaryTapUp: doc == null
+          ? null
+          : (details) => _showEditorTabContextMenu(details, g, doc),
+      onTap: () {
+        if (doc == null) {
+          _activateWelcomeTab(g);
+        } else {
+          _selectEditorTab(g, doc);
+        }
+      },
       child: Container(
-        key: ValueKey('tab-${d.id}'),
+        key: doc == null
+            ? ValueKey('welcome-editor-tab-${g.region}')
+            : ValueKey('tab-${d.id}'),
         padding: compact
             ? EdgeInsets.zero
             : shrink
@@ -31853,10 +31929,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         label: compact ? '$displayLabel，已固定${d.isDirty ? '，未保存' : ''}' : null,
         selected: isSelected,
         customSemanticsActions: {
-          CustomSemanticsAction(label: isSticky ? '取消固定编辑器' : '固定编辑器'): () =>
-              _setEditorSticky(g, d, !isSticky),
+          if (doc != null)
+            CustomSemanticsAction(label: isSticky ? '取消固定编辑器' : '固定编辑器'):
+                () => _setEditorSticky(g, doc, !isSticky),
         },
-        child: Builder(
+        child: doc == null ? tab : Builder(
           builder: (tabContext) => DragTarget<int>(
             // 同组禁止落到自身；跨组放行同文档 id（激活目标既有视图）。
             onWillAcceptWithDetails: (details) =>
@@ -31913,7 +31990,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               onDragEnd: (details) {
                 _endEditorTabDrag();
                 if (!details.wasAccepted) {
-                  unawaited(_tearOutEditorTabIfOutside(g, d));
+                  unawaited(_tearOutEditorTabIfOutside(g, doc));
                 }
               },
               onDraggableCanceled: (_, __) => _endEditorTabDrag(),
@@ -31946,7 +32023,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     if (e.buttons == kMiddleMouseButton &&
                         !(isSticky &&
                             _pinnedEditorCloseProtection.value.protectsMouse)) {
-                      unawaited(_closeEditorTabSelection(g, d));
+                      unawaited(_closeEditorTabSelection(g, doc));
                     }
                   },
                   child: TextFieldTapRegion(child: tab),
@@ -31957,7 +32034,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ),
     );
-    return _auxiliaryTabDropTarget(g, target, anchor: d);
+    return doc == null
+        ? target
+        : _auxiliaryTabDropTarget(g, target, anchor: doc);
   }
 
   void _moveSelectedTabsInGroup(
@@ -33133,6 +33212,65 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  Widget _buildWelcomeEditor(EditorGroup group, _WelcomeEditorInput input) {
+    void focusGroup() =>
+        _focusEditorGroupTarget(group, preserveKeyboardFocus: true);
+    void runCommand(String commandId) {
+      focusGroup();
+      _runCommand(commandId);
+    }
+
+    final step = input.stepId;
+    return Focus(
+      debugLabel: 'welcome editor group ${group.region}',
+      skipTraversal: true,
+      onFocusChange: (hasFocus) {
+        if (hasFocus && _focusedRegion != group.region) focusGroup();
+      },
+      child: KeyedSubtree(
+        key: group.emptyEditorContentKey,
+        child: step == null
+            ? WelcomePage(
+                isCommandVisible: _commands.isVisible,
+                onRunCommand: runCommand,
+                recentFiles: _recentHistory.files,
+                recentWorkspaces: _recentHistory.workspaces,
+                onOpenRecent: (entry) async {
+                  focusGroup();
+                  await _openRecentEntry(entry);
+                  if (!mounted || entry.kind != RecentHistoryKind.file) return;
+                  final path = _active?.path;
+                  if (path != null &&
+                      _canonicalPath(path) == _canonicalPath(entry.path)) {
+                    _focusWorkbenchEditor();
+                  }
+                },
+                walkthroughCompletedSteps: alulaGettingStartedWalkthrough
+                    .completedCount(_completedWalkthroughSteps),
+                walkthroughStepCount: alulaGettingStartedWalkthrough.steps.length,
+                onOpenWalkthrough: () {
+                  focusGroup();
+                  unawaited(_openDefaultWalkthrough());
+                },
+                onClose: () => _closeWelcomeTab(group),
+              )
+            : WalkthroughPage(
+                walkthrough: alulaGettingStartedWalkthrough,
+                completedStepIds: _completedWalkthroughSteps,
+                selectedStepId: step,
+                isCommandVisible: _commands.isVisible,
+                onSelectStep: (stepId) => _selectWalkthroughStep(group, stepId),
+                onToggleStep: (stepId, completed) => unawaited(
+                  _setWalkthroughStepCompleted(completed, stepId: stepId),
+                ),
+                onRunCommand: runCommand,
+                onBackToWelcome: () => _backToWelcomeFromWalkthrough(group),
+                onClose: () => _closeWelcomeTab(group),
+              ),
+      ),
+    );
+  }
+
   Widget _buildEditor(EditorGroup g, {OpenDoc? view}) {
     // 为当前编辑视图补挂同步监听，回调依据有效锁定状态处理。
     _ensureScrollSyncListeners();
@@ -33145,8 +33283,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           key: g.emptyEditorContentKey,
           child: EmptyEditorGroupWatermark(
             isCommandVisible: _commands.isVisible,
-            onRunCommand: _runWelcomeCommand,
-            onShowWelcome: () => _setWelcomeVisible(true),
+            onRunCommand: _runCommand,
+            onShowWelcome: () => _activateWelcomeTab(g),
           ),
         ),
       );
@@ -38246,7 +38384,37 @@ class _SplitEditorViews {
   }
 }
 
-class OpenDoc {
+abstract interface class _EditorTabInput {
+  int get id;
+  String get name;
+  String? get path;
+  bool get isDirty;
+  DiskDocumentState get diskState;
+}
+
+final class _WelcomeEditorInput implements _EditorTabInput {
+  _WelcomeEditorInput(this.id, this.index, {this.stepId});
+
+  @override
+  final int id;
+
+  int index;
+  String? stepId;
+
+  @override
+  String get name => '欢迎';
+
+  @override
+  String? get path => null;
+
+  @override
+  bool get isDirty => false;
+
+  @override
+  DiskDocumentState get diskState => DiskDocumentState.current;
+}
+
+class OpenDoc implements _EditorTabInput {
   OpenDoc({
     required int id,
     required String name,
@@ -38351,11 +38519,14 @@ class OpenDoc {
     }
   }
 
+  @override
   int get id => _shared.id;
+  @override
   String? get path => _shared.path;
   set path(String? value) => _shared.path = value;
   String? get uri => _shared.uri;
   set uri(String? value) => _shared.uri = value;
+  @override
   String get name => _shared.name;
   set name(String value) => _shared.name = value;
   AlulaDoc get doc => _shared.doc;
@@ -38368,6 +38539,7 @@ class OpenDoc {
   set lspAttached(bool value) => _shared.lspAttached = value;
   bool get dirtyDisk => _shared.dirtyDisk;
   set dirtyDisk(bool value) => _shared.dirtyDisk = value;
+  @override
   DiskDocumentState get diskState => _shared.diskState;
   set diskState(DiskDocumentState value) => _shared.diskState = value;
   bool get conflictBaselineKnown => _shared.conflictBaselineKnown;
@@ -38506,6 +38678,7 @@ class OpenDoc {
     );
   }
 
+  @override
   bool get isDirty => dirtyDisk;
   bool get isUntitled => path == null;
 
@@ -38573,22 +38746,47 @@ class EditorGroup {
   int lastActivationOrder = 0;
   bool locked = false;
   int? _activeDocId;
+  _WelcomeEditorInput? _welcomeInput;
+  bool _welcomeInputActive = false;
   final Set<int> _inactiveSelectedTabIds = <int>{};
   int? _tabSelectionAnchorId;
   int? previewDocId;
   List<BreadcrumbSymbolPathEntry> breadcrumbSymbolPath = const [];
   String breadcrumbSymbolDocumentKey = '';
 
-  int? get activeDocId => _activeDocId;
+  int? get activeDocId => _welcomeInputActive ? null : _activeDocId;
 
   set activeDocId(int? value) {
+    _welcomeInputActive = false;
     _activeDocId = value;
     _inactiveSelectedTabIds.clear();
     _tabSelectionAnchorId = null;
   }
 
+  _WelcomeEditorInput? get _activeWelcomeInput =>
+      _welcomeInputActive ? _welcomeInput : null;
+
+  _EditorTabInput? get _activeInput => _activeWelcomeInput ?? active;
+
+  int? get _activeInputId => _activeWelcomeInput?.id ?? activeDocId;
+
+  void _activateWelcomeInput() {
+    _welcomeInputActive = true;
+    _inactiveSelectedTabIds.clear();
+    _tabSelectionAnchorId = null;
+  }
+
+  List<_EditorTabInput> get _tabInputs {
+    final welcome = _welcomeInput;
+    if (welcome == null) return docs;
+    final pinnedCount =
+        docs.takeWhile((doc) => stickyDocIds.contains(doc.id)).length;
+    final index = welcome.index.clamp(pinnedCount, docs.length);
+    return <_EditorTabInput>[...docs]..insert(index, welcome);
+  }
+
   bool _isTabSelected(int id) =>
-      id == _activeDocId || _inactiveSelectedTabIds.contains(id);
+      id == _activeInputId || _inactiveSelectedTabIds.contains(id);
 
   OpenDoc? get active {
     for (final d in docs) {
