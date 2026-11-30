@@ -815,7 +815,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ({String documentKey, int offset})? _outlineFollowedCaret;
   _OutlineRevealRequest? _outlineReveal;
   ({String documentKey, String symbolId})? _outlineKeyboardFocus;
-  ({String documentKey, String? symbolId})? _outlineFocusBeforeFiltering;
+  ({String documentKey, String? symbolId, String? selectedId})?
+      _outlineFocusBeforeFiltering;
   String? _outlineActiveSymbol;
   String? _outlineError;
   String _outlineDocKey = '';
@@ -27894,6 +27895,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final previous = _outlineFocusBeforeFiltering;
       _outlineFocusBeforeFiltering = null;
       if (previous == null || previous.documentKey != _outlineDocKey) return;
+      _outlineActiveSymbol = previous.selectedId;
       final row = _outlineRows
           .where((row) => row.symbol.id == previous.symbolId)
           .firstOrNull;
@@ -27911,8 +27913,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // enabled in the meantime.
     if (_outlineFilterOnType &&
         _outlineFocusBeforeFiltering?.documentKey != _outlineDocKey) {
-      _outlineFocusBeforeFiltering =
-          (documentKey: _outlineDocKey, symbolId: current);
+      _outlineFocusBeforeFiltering = (
+        documentKey: _outlineDocKey,
+        symbolId: current,
+        selectedId: _outlineActiveSymbol,
+      );
     }
 
     final rows = _outlineRows;
@@ -28452,14 +28457,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                               final keyboardFocused =
                                   !sticky && sym.id == keyboardSymbolId;
 
-                              void selectStickySource() {
-                                revealSticky?.call();
+                              void selectSymbol() {
                                 _outlineActiveSymbol = sym.id;
-                                _outlineKeyboardFocus = (
-                                  documentKey: _outlineDocKey,
-                                  symbolId: sym.id,
-                                );
-                                _outlineReveal = null;
+                                if (revealSticky == null) {
+                                  _rememberOutlineKeyboardRow(sym);
+                                } else {
+                                  revealSticky();
+                                  _outlineKeyboardFocus = (
+                                    documentKey: _outlineDocKey,
+                                    symbolId: sym.id,
+                                  );
+                                  _outlineReveal = null;
+                                }
                                 _outlineSymbolsFocus.requestFocus();
                               }
 
@@ -28500,7 +28509,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                                 : '折叠符号',
                                             onPressed: () => setState(() {
                                                   if (sticky) {
-                                                    selectStickySource();
+                                                    selectSymbol();
                                                   }
                                                   if (!_outlineCollapsed
                                                       .remove(sym.id)) {
@@ -28552,11 +28561,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                       if (_outlineDocKey ==
                                           '${active.id}#${active.doc.version}') {
                                         if (sticky) {
-                                          setState(selectStickySource);
+                                          setState(selectSymbol);
                                         } else {
+                                          selectSymbol();
                                           _jumpToSymbol(sym.startUtf16);
-                                          _focusEditorAfterLayout(
-                                              _focused, active);
                                         }
                                       }
                                     },
