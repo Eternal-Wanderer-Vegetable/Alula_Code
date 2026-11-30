@@ -28345,6 +28345,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildOutlinePanel() {
+    const rowHeight = 22.0;
+    const symbolLabelStyle = TextStyle(fontSize: 13);
     final active = _active;
     final allCollapsed = active == null
         ? _outlineHasShownDocument
@@ -28505,6 +28507,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                         _outlineSymbolsFocus.hasPrimaryFocus
                                     ? true
                                     : null,
+                                hint: '第 ${sym.line} 行',
                                 onTap: sticky ? null : revealSymbol,
                                 child: Material(
                                   type: MaterialType.transparency,
@@ -28513,6 +28516,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                         ? 'outline-sticky-$i'
                                         : 'outline-$i'),
                                     dense: true,
+                                    minTileHeight: rowHeight,
+                                    minVerticalPadding: 0,
                                     tileColor: keyboardFocused
                                         ? const Color(0xFF2C3848)
                                         : null,
@@ -28523,31 +28528,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                         right: 8),
                                     trailing: sym.children.isEmpty
                                         ? null
-                                        : IconButton(
-                                            key: ValueKey(sticky
-                                                ? 'outline-sticky-toggle-${sym.id}'
-                                                : 'outline-toggle-${sym.id}'),
-                                            iconSize: 14,
-                                            tooltip: _outlineCollapsed
-                                                    .contains(sym.id)
-                                                ? '展开符号'
-                                                : '折叠符号',
-                                            onPressed: () => setState(() {
-                                                  if (sticky) {
-                                                    selectSymbol();
-                                                  }
-                                                  if (!_outlineCollapsed
-                                                      .remove(sym.id)) {
-                                                    _outlineCollapsed
-                                                        .add(sym.id);
-                                                  }
-                                                }),
-                                            icon: Icon(_outlineCollapsed
-                                                    .contains(sym.id)
-                                                ? Icons.chevron_right
-                                                : Icons.expand_more)),
+                                        : SizedBox(
+                                            height: rowHeight,
+                                            child: IconButton(
+                                              padding: EdgeInsets.zero,
+                                              key: ValueKey(
+                                                sticky ? 'outline-sticky-toggle-${sym.id}' : 'outline-toggle-${sym.id}',
+                                              ),
+                                              iconSize: 14,
+                                              tooltip: _outlineCollapsed.contains(sym.id) ? '展开符号' : '折叠符号',
+                                              onPressed: () => setState(() {
+                                                if (sticky) {
+                                                  selectSymbol();
+                                                }
+                                                if (!_outlineCollapsed.remove(sym.id)) {
+                                                  _outlineCollapsed.add(sym.id);
+                                                }
+                                              }),
+                                              icon: Icon(
+                                                _outlineCollapsed.contains(sym.id)
+                                                    ? Icons.chevron_right
+                                                    : Icons.expand_more,
+                                              ),
+                                            ),
+                                          ),
                                     leading: Container(
                                       width: 30,
+                                      height: 16,
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF2F3542),
@@ -28564,24 +28571,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     ),
                                     title: query.isEmpty
                                         ? Text(sym.name,
-                                            style:
-                                                const TextStyle(fontSize: 12),
+                                            style: symbolLabelStyle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis)
                                         : Text.rich(
                                             treeFindLabel(query, sym.name,
                                                 fuzzy: _outlineFindFuzzy),
-                                            style:
-                                                const TextStyle(fontSize: 12),
+                                            style: symbolLabelStyle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
-                                    subtitle: Text('行 ${sym.line}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                            fontSize: 10,
-                                            color: Colors.grey.shade500)),
                                     onTap: sticky ? revealSymbol : null,
                                     mouseCursor: SystemMouseCursors.click,
                                   ),
