@@ -1624,6 +1624,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         shortcut: _keybindings.shortcutFor(key),
       );
     }
+    for (final MapEntry(:key, :value) in numberedEditorGroupCommands.entries) {
+      reg(
+        key,
+        '查看',
+        value.title,
+        () async {
+          await _focusNumberedEditorGroup(value.ordinal);
+        },
+        shortcut: _keybindings.shortcutFor(key),
+      );
+    }
     const directionalGroupCommands = {
       _EditorGroupMoveDirection.left: focusLeftEditorGroupCommandId,
       _EditorGroupMoveDirection.right: focusRightEditorGroupCommandId,
@@ -5533,6 +5544,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     c.id != _problemsShowMultiLineCommandId) &&
             !_isCurrentActivityBarLocationCommand(c.id, currentLocation) &&
             c.id != currentEditorTabModeCommand &&
+            !numberedEditorGroupCommands.containsKey(c.id) &&
             (c.id != 'editor.showCallHierarchy' || callHierarchyAvailable) &&
             (c.id != 'editor.showTypeHierarchy' || typeHierarchyAvailable))
           c,
@@ -17700,6 +17712,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (call.method == auxiliaryWindowCloseReturnMethod) {
           return _confirmAuxiliaryCloseReturn(call.arguments);
         }
+        if (call.method == auxiliaryEditorGroupOrdinalMethod) {
+          final arguments = call.arguments;
+          if (arguments is! Map) return null;
+          final windowId = arguments['windowId'];
+          final ordinal = arguments['ordinal'];
+          if (windowId is! String ||
+              ordinal is! int ||
+              !_auxiliaryWindowIds.contains(windowId) ||
+              _auxiliaryCloseReceipts.containsKey(windowId)) {
+            return null;
+          }
+          final result = await _focusNumberedEditorGroup(
+            ordinal,
+            sourceWindowId: windowId,
+          );
+          return result.name;
+        }
         if (call.method == auxiliaryEditorGroupEndMethod ||
             call.method == auxiliaryEditorGroupCycleMethod) {
           final arguments = call.arguments;
@@ -26256,6 +26285,45 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
     return false;
+  }
+
+  Future<AuxiliaryEditorGroupOrdinalResult> _focusNumberedEditorGroup(
+    int ordinal, {
+    String? sourceWindowId,
+  }) async {
+    const unavailable = AuxiliaryEditorGroupOrdinalResult.unavailable;
+    const focused = AuxiliaryEditorGroupOrdinalResult.focused;
+    if (!mounted || _disposing || ordinal < 2 || ordinal > 8) {
+      return unavailable;
+    }
+
+    final groups = _editorGroupsInVisualOrder().toList(growable: false);
+    final windows = _liveAuxiliaryWindowsInOrder();
+    final index = ordinal - 1;
+    if (index >= groups.length && index < groups.length + windows.length) {
+      final windowId = windows[index - groups.length];
+      // The requester's own engine can focus without a nested IPC call.
+      if (windowId == sourceWindowId) {
+        return AuxiliaryEditorGroupOrdinalResult.local;
+      }
+      return await _focusAuxiliaryEditorGroup(windowId) ? focused : unavailable;
+    }
+
+    EditorGroup? destination;
+    if (index < groups.length) {
+      destination = groups[index];
+    } else if (windows.isEmpty && index == groups.length && groups.isNotEmpty) {
+      destination = _splitEmptyEditorGroup(
+        groups.last,
+        _EditorGroupMoveDirection.right,
+      );
+    }
+    if (destination == null) return unavailable;
+    final admitted = await _focusMainEditorGroup(
+      destination,
+      raiseWindow: sourceWindowId != null,
+    );
+    return admitted ? focused : unavailable;
   }
 
   Future<void> _createEditorGroup(

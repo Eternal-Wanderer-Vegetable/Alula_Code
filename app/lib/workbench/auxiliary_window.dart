@@ -206,6 +206,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     onKeyEvent: _handleAuxiliaryEditorKey,
   );
   KeybindingSet? _holdKeybindings;
+  late final _defaultGroupFocusBindings = KeybindingSet.load();
   KeyChord? _holdChordPrefix;
   Timer? _holdChordTimeout;
   late final _auxiliaryHoldInput = LockedScrollHoldInput(
@@ -325,6 +326,14 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           auxiliaryEditorGroupCycleMethod,
           {'forward': key == focusNextEditorGroupCommandId},
         ),
+      ));
+    }
+    for (final MapEntry(:key, :value) in numberedEditorGroupCommands.entries) {
+      _compactCommands.register(Command(
+        id: key,
+        title: value.title,
+        category: '查看',
+        run: () => _focusNumberedEditorGroup(value.ordinal),
       ));
     }
     for (final MapEntry(:key, :value)
@@ -1287,6 +1296,24 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     _focusAuxiliaryEditor();
   }
 
+  Future<void> _focusNumberedEditorGroup(int ordinal) async {
+    final owner = _mainWindowController;
+    final windowId = _windowController?.windowId;
+    if (!_canFocusEditorGroup || owner == null || windowId == null) return;
+    try {
+      final result = await owner.invokeMethod<String>(
+        auxiliaryEditorGroupOrdinalMethod,
+        {'windowId': windowId, 'ordinal': ordinal},
+      );
+      if (result == AuxiliaryEditorGroupOrdinalResult.local.name &&
+          _canFocusEditorGroup) {
+        _focusAuxiliaryEditor();
+      }
+    } on Object {
+      // The auxiliary can outlive its main window.
+    }
+  }
+
   KeyEventResult _handleEditorGroupOrderKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent || !_canFocusEditorGroup) {
       return KeyEventResult.ignored;
@@ -1299,31 +1326,21 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       alt: keyboard.isAltPressed,
       meta: keyboard.isMetaPressed,
     );
-    final bindings = _holdKeybindings;
-    final String? id;
-    if (bindings == null) {
-      final macOS = defaultTargetPlatform == TargetPlatform.macOS;
-      final first = KeyChord(
-        key: LogicalKeyboardKey.digit1,
-        control: !macOS,
-        meta: macOS,
-      );
-      id = chord == first ? focusFirstEditorGroupCommandId : null;
-    } else {
-      id = bindings.bindingForChord(chord, matchesWhen: (condition) {
-        if (condition == null) return true;
-        final context = _compactCommands.context;
-        context.setValues({
-          'editorFocus': _editorFocus.hasFocus,
-          'editorTextFocus': _editorFocus.hasPrimaryFocus,
-          'isAuxiliaryWindow': true,
-        });
-        return context.matches(condition);
-      })?.commandId;
-    }
+    final bindings = _holdKeybindings ?? _defaultGroupFocusBindings;
+    final id = bindings.bindingForChord(chord, matchesWhen: (condition) {
+      if (condition == null) return true;
+      final context = _compactCommands.context;
+      context.setValues({
+        'editorFocus': _editorFocus.hasFocus,
+        'editorTextFocus': _editorFocus.hasPrimaryFocus,
+        'isAuxiliaryWindow': true,
+      });
+      return context.matches(condition);
+    })?.commandId;
     if (id == null ||
         (!editorGroupEndTitles.containsKey(id) &&
-            !editorGroupCycleTitles.containsKey(id))) {
+            !editorGroupCycleTitles.containsKey(id) &&
+            !numberedEditorGroupCommands.containsKey(id))) {
       return KeyEventResult.ignored;
     }
     unawaited(_compactCommands.execute(id));

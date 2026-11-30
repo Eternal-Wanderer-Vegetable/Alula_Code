@@ -22,6 +22,36 @@ const editorGroupEndTitles = {
   focusFirstEditorGroupCommandId: '将焦点移到第一个编辑器组',
   focusLastEditorGroupCommandId: '将焦点移到最后一个编辑器组',
 };
+const focusSecondEditorGroupCommandId =
+    'workbench.action.focusSecondEditorGroup';
+const focusThirdEditorGroupCommandId =
+    'workbench.action.focusThirdEditorGroup';
+const focusFourthEditorGroupCommandId =
+    'workbench.action.focusFourthEditorGroup';
+const focusFifthEditorGroupCommandId =
+    'workbench.action.focusFifthEditorGroup';
+const focusSixthEditorGroupCommandId =
+    'workbench.action.focusSixthEditorGroup';
+const focusSeventhEditorGroupCommandId =
+    'workbench.action.focusSeventhEditorGroup';
+const focusEighthEditorGroupCommandId =
+    'workbench.action.focusEighthEditorGroup';
+const numberedEditorGroupCommands = {
+  focusSecondEditorGroupCommandId:
+      (ordinal: 2, title: '将焦点移到第二个编辑器组'),
+  focusThirdEditorGroupCommandId:
+      (ordinal: 3, title: '将焦点移到第三个编辑器组'),
+  focusFourthEditorGroupCommandId:
+      (ordinal: 4, title: '将焦点移到第四个编辑器组'),
+  focusFifthEditorGroupCommandId:
+      (ordinal: 5, title: '将焦点移到第五个编辑器组'),
+  focusSixthEditorGroupCommandId:
+      (ordinal: 6, title: '将焦点移到第六个编辑器组'),
+  focusSeventhEditorGroupCommandId:
+      (ordinal: 7, title: '将焦点移到第七个编辑器组'),
+  focusEighthEditorGroupCommandId:
+      (ordinal: 8, title: '将焦点移到第八个编辑器组'),
+};
 const focusNextEditorGroupCommandId = 'workbench.action.focusNextGroup';
 const focusPreviousEditorGroupCommandId = 'workbench.action.focusPreviousGroup';
 const editorGroupCycleTitles = {
