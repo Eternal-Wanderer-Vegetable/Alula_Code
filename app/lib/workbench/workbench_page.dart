@@ -107,6 +107,7 @@ import 'goto_position.dart';
 import 'problems_path_filter.dart';
 import 'problems_table.dart';
 import 'quick_open_query.dart';
+import 'document_symbol_problems.dart';
 import 'document_symbols.dart';
 import 'open_editors_sort_order.dart';
 import 'breadcrumb_navigation.dart';
@@ -28344,10 +28345,98 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return KeyEventResult.handled;
   }
 
+  Map<DocumentSymbolNode, DocumentSymbolProblem> _outlineProblemsFor(
+    OpenDoc active,
+  ) {
+    final version = active.doc.version;
+    if (_diagnostics.isEmpty || active.inputWindow.pendingText != null) {
+      return const {};
+    }
+    final positions = <(int, int), DocumentPosition?>{};
+    DocumentPosition? position(int line, int character) {
+      if (line < 0 || character < 0) return null;
+      return positions.putIfAbsent((line, character), () {
+        try {
+          final resolved = active.doc.positionOffset(line, character);
+          return resolved.version == version &&
+                  resolved.line == line &&
+                  resolved.character == character
+              ? resolved
+              : null;
+        } on AlulaException {
+          return null;
+        }
+      });
+    }
+
+    final ranges = <DocumentSymbolProblemRange>[];
+    for (final diagnostic in _diagnostics) {
+      if (diagnostic['_documentId'] != active.id ||
+          diagnostic['documentVersion'] != version) {
+        continue;
+      }
+      final severity = diagnostic['severity'];
+      final line = diagnostic['line'];
+      final character = diagnostic['character'];
+      final endLine = diagnostic['endLine'];
+      final endCharacter = diagnostic['endCharacter'];
+      if (severity is! int ||
+          (severity != 1 && severity != 2) ||
+          line is! int ||
+          character is! int ||
+          endLine is! int ||
+          endCharacter is! int) {
+        continue;
+      }
+      final start = position(line, character);
+      final end = position(endLine, endCharacter);
+      if (start == null || end == null) continue;
+      ranges.add((
+        startUtf16: start.offsetUtf16,
+        endUtf16: end.offsetUtf16,
+        severity: severity,
+      ));
+    }
+    if (ranges.isEmpty || active.doc.version != version) return const {};
+    return buildDocumentSymbolProblems(_outlineSymbols, ranges);
+  }
+
+  static Widget _outlineProblemBadge(
+    DocumentSymbolProblem problem,
+    Color color,
+  ) {
+    final label = problem.countLabel;
+    return Tooltip(
+      message: label == null
+          ? '包含有问题的子符号'
+          : '此符号有 ${problem.directCount} 个问题',
+      child: Padding(
+        padding: EdgeInsets.only(left: 5, right: label == null ? 0 : 4),
+        child: label == null
+            ? Icon(
+                const IconData(0xea71, fontFamily: 'AlulaCodicon'),
+                size: 14,
+                color: color.withValues(alpha: 0.4),
+              )
+            : Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11.7,
+                  fontWeight: FontWeight.w600,
+                  color: color.withValues(alpha: 0.75),
+                ),
+              ),
+      ),
+    );
+  }
+
   Widget _buildOutlinePanel() {
     const rowHeight = 22.0;
     const symbolLabelStyle = TextStyle(fontSize: 13);
     final active = _active;
+    final problems = active == null || !_hasCurrentOutlineSymbols
+        ? const <DocumentSymbolNode, DocumentSymbolProblem>{}
+        : _outlineProblemsFor(active);
     final allCollapsed = active == null
         ? _outlineHasShownDocument
         : _outlineSymbols.every((symbol) =>
@@ -28526,6 +28615,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                           ? Icons.chevron_right
                                           : Icons.expand_more),
                                     );
+                              final selected = _outlineActiveSymbol == sym.id;
+                              final problem = problems[sym];
+                              final problemColor = switch (problem?.severity) {
+                                null => null,
+                                _ when keyboardFocused && selected =>
+                                  const Color(0xFFEDEDED),
+                                1 => const Color(0xFFF48771),
+                                _ => const Color(0xFFE5BA7D),
+                              };
+                              final labelStyle = problemColor == null
+                                  ? symbolLabelStyle
+                                  : symbolLabelStyle.copyWith(
+                                      color: problemColor,
+                                    );
+                              final problemBadge = problem == null
+                                  ? null
+                                  : _outlineProblemBadge(problem, problemColor!);
                               final tile = Semantics(
                                 key: keyboardFocused
                                     ? const ValueKey(
@@ -28549,7 +28655,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     tileColor: keyboardFocused
                                         ? const Color(0xFF2C3848)
                                         : null,
-                                    selected: _outlineActiveSymbol == sym.id,
+                                    selected: selected,
                                     selectedTileColor: const Color(0xFF24476D),
                                     contentPadding: EdgeInsets.only(
                                         left: rows[i].depth * 8.0, right: 8),
@@ -28578,15 +28684,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                         ),
                                       ],
                                     ),
+                                    trailing: problemBadge,
                                     title: query.isEmpty
                                         ? Text(sym.name,
-                                            style: symbolLabelStyle,
+                                            style: labelStyle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis)
                                         : Text.rich(
-                                            treeFindLabel(query, sym.name,
-                                                fuzzy: _outlineFindFuzzy),
-                                            style: symbolLabelStyle,
+                                            treeFindLabel(
+                                              query,
+                                              sym.name,
+                                              fuzzy: _outlineFindFuzzy,
+                                              matchColor: problemColor,
+                                            ),
+                                            style: labelStyle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),

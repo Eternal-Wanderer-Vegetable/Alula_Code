@@ -292,7 +292,12 @@ List<TextRange>? treeFindMatchRanges(String query, String name,
   ];
 }
 
-TextSpan treeFindLabel(String query, String name, {required bool fuzzy}) {
+TextSpan treeFindLabel(
+  String query,
+  String name, {
+  required bool fuzzy,
+  Color? matchColor,
+}) {
   final matches = treeFindMatchRanges(query, name, fuzzy: fuzzy);
   if (matches == null || matches.isEmpty) return TextSpan(text: name);
   final spans = <TextSpan>[];
@@ -303,8 +308,10 @@ TextSpan treeFindLabel(String query, String name, {required bool fuzzy}) {
     }
     spans.add(TextSpan(
         text: name.substring(match.start, match.end),
-        style: const TextStyle(
-            color: Color(0xFF2AAFFF), fontWeight: FontWeight.bold)));
+        style: TextStyle(
+          color: matchColor ?? const Color(0xFF2AAFFF),
+          fontWeight: FontWeight.bold,
+        )));
     offset = match.end;
   }
   if (offset < name.length) spans.add(TextSpan(text: name.substring(offset)));
