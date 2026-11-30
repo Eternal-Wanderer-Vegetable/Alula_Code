@@ -28725,21 +28725,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     },
                                   ),
                                 },
-                                child: DecoratedBox(
-                                  position: DecorationPosition.foreground,
-                                  decoration: showFocus
-                                      ? BoxDecoration(
-                                          borderRadius: _outlineRowRadius,
-                                          border: Border.all(
-                                            color: const Color(0xFF387995),
-                                            width: 1 /
-                                                MediaQuery.devicePixelRatioOf(
-                                                  context,
-                                                ),
-                                          ),
-                                        )
-                                      : const BoxDecoration(),
-                                  child: tile,
+                                child: _OutlineRowHover(
+                                  canHighlight: !selected && !showFocus,
+                                  child: DecoratedBox(
+                                    position: DecorationPosition.foreground,
+                                    decoration: showFocus
+                                        ? BoxDecoration(
+                                            borderRadius: _outlineRowRadius,
+                                            border: Border.all(
+                                              color: const Color(0xFF387995),
+                                              width: 1 /
+                                                  MediaQuery.devicePixelRatioOf(
+                                                    context,
+                                                  ),
+                                            ),
+                                          )
+                                        : const BoxDecoration(),
+                                    child: tile,
+                                  ),
                                 ),
                               );
                             },
@@ -37424,6 +37427,35 @@ typedef _OutlineRowLayout = ({
   double extent,
 });
 typedef _OutlineStickyRow = ({int index, double top, double extent});
+
+class _OutlineRowHover extends StatefulWidget {
+  const _OutlineRowHover({
+    required this.canHighlight,
+    required this.child,
+  });
+
+  final bool canHighlight;
+  final Widget child;
+
+  @override
+  State<_OutlineRowHover> createState() => _OutlineRowHoverState();
+}
+
+class _OutlineRowHoverState extends State<_OutlineRowHover> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: ColoredBox(
+          color: _hovered && widget.canHighlight
+              ? const Color(0xFF2B2C2D)
+              : Colors.transparent,
+          child: widget.child,
+        ),
+      );
+}
 
 const _outlineRowRadius = BorderRadius.all(Radius.circular(4));
 const _outlineListBackground = Color(0xFF191A1B);

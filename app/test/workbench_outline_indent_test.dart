@@ -493,4 +493,63 @@ void main() {
     expect(_editorState(tester).editingValue.selection, caret);
     await _finish(tester, fixture.file, fixture.bytes);
   });
+  testWidgets('P05.465 hover paint preserves Outline focus and selection', (
+    tester,
+  ) async {
+    final fixture = await _mount(tester, _sample);
+    final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
+    final sourcePoint = tester.getTopLeft(_editor) + const Offset(75, 24);
+    await mouse.addPointer(location: sourcePoint);
+    await tester.pumpAndSettle();
+    const hoverColor = Color(0xFF2B2C2D);
+
+    Finder highlight(String name) => find.ancestor(
+      of: _rowNamed(name),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.color == hoverColor,
+      ),
+    );
+    Future<void> hover(String name) async {
+      await mouse.moveTo(tester.getCenter(_rowNamed(name)));
+      await tester.pumpAndSettle();
+    }
+
+    final entry = _editorState(tester).editingValue.selection;
+    await hover('deepLeaf');
+    expect(highlight('deepLeaf'), findsOneWidget);
+    expect(highlight('outer'), findsNothing);
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    expect(highlight('deepLeaf'), findsOneWidget);
+    await hover('outer');
+    expect(highlight('outer'), findsNothing);
+    expect(highlight('deepLeaf'), findsNothing);
+    expect(_editorState(tester).editingValue.selection, entry);
+
+    await hover('deepLeaf');
+    await mouse.down(tester.getCenter(_rowNamed('deepLeaf')));
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(highlight('deepLeaf'), findsNothing);
+    expect(tester.widget<ListTile>(_rowNamed('deepLeaf')).selected, isTrue);
+
+    await tester.tapAt(sourcePoint);
+    await tester.pumpAndSettle();
+    final afterBlur = _editorState(tester).editingValue.selection;
+    await hover('deepLeaf');
+    expect(highlight('deepLeaf'), findsNothing);
+    await hover('wantedAlpha');
+    expect(highlight('wantedAlpha'), findsOneWidget);
+    final outer = tester.getRect(_rowNamed('outer'));
+    await mouse.moveTo(Offset(outer.left - 2, outer.center.dy));
+    await tester.pumpAndSettle();
+    expect(highlight('outer'), findsNothing);
+    expect(highlight('wantedAlpha'), findsNothing);
+
+    await mouse.moveTo(sourcePoint);
+    await tester.pumpAndSettle();
+    expect(_editorState(tester).editingValue.selection, afterBlur);
+    expect(_treeFocus(tester).hasPrimaryFocus, isFalse);
+    await mouse.removePointer();
+    await _finish(tester, fixture.file, fixture.bytes);
+  });
 }
