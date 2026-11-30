@@ -1,0 +1,4042 @@
+{
+  "product": "7d7ff5d80c0837ef179c56dae3b6525a32795c09",
+  "tree": "4b1f1ec5466fd4f1686bacecb073a4e479d66be3",
+  "fixtureSha256": "04218306adcd18a2a8a1c9b5b65e75e0b6e947be8f40baf335a0b5ab9ef8dbd5",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "separateDesktop": true,
+    "operatingSystemKeyboardOrPointerEvents": 0,
+    "case": "Outline ancestor sticky scroll",
+    "referenceSettings": {
+      "chat.agentsControl.enabled": "hidden",
+      "chat.disableAIFeatures": true,
+      "workbench.activityBar.location": "default",
+      "workbench.sideBar.location": "left",
+      "workbench.statusBar.visible": true,
+      "workbench.panel.defaultLocation": "bottom",
+      "window.menuBarVisibility": "compact",
+      "workbench.editor.enablePreview": false,
+      "workbench.editor.showTabs": "multiple",
+      "workbench.editor.pinnedTabsOnSeparateRow": false,
+      "zenMode.fullScreen": false,
+      "zenMode.hideStatusBar": true,
+      "zenMode.silentNotifications": true,
+      "zenMode.centerLayout": false
+    },
+    "normalBounds": [
+      297,
+      126,
+      1755,
+      1040
+    ],
+    "monitorBounds": [
+      0,
+      0,
+      2048,
+      1152
+    ],
+    "DPI": 1.25,
+    "states": {
+      "initialWarmFocus": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "0px",
+        "stickyHeight": 0,
+        "sticky": [],
+        "visibleRows": [
+          "outer",
+          "intro0",
+          "inner",
+          "item0000",
+          "item0011"
+        ],
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "intro0",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "inner",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": "true",
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "item0000",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0011",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0022",
+            "focused": false,
+            "domId": "list_id_5_5",
+            "aria": null,
+            "id": "5",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "outer-and-inner-sticky": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "-400px",
+        "stickyHeight": 44,
+        "sticky": [
+          {
+            "text": "outer",
+            "top": 0,
+            "height": 22
+          },
+          {
+            "text": "inner",
+            "top": 22,
+            "height": 22
+          }
+        ],
+        "visibleRows": [
+          "item01616",
+          "item01717",
+          "item01818",
+          "item01919"
+        ],
+        "rows": [
+          {
+            "text": "item01515",
+            "focused": false,
+            "domId": "list_id_5_18",
+            "aria": null,
+            "id": "18",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01616",
+            "focused": false,
+            "domId": "list_id_5_19",
+            "aria": null,
+            "id": "19",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01717",
+            "focused": false,
+            "domId": "list_id_5_20",
+            "aria": null,
+            "id": "20",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01818",
+            "focused": false,
+            "domId": "list_id_5_21",
+            "aria": null,
+            "id": "21",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01919",
+            "focused": false,
+            "domId": "list_id_5_22",
+            "aria": null,
+            "id": "22",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item02020",
+            "focused": false,
+            "domId": "list_id_5_23",
+            "aria": null,
+            "id": "23",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "both-ancestors-later-in-inner": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "-1100px",
+        "stickyHeight": 44,
+        "sticky": [
+          {
+            "text": "outer",
+            "top": 0,
+            "height": 22
+          },
+          {
+            "text": "inner",
+            "top": 22,
+            "height": 22
+          }
+        ],
+        "visibleRows": [
+          "item04747",
+          "item04848",
+          "item04949",
+          "item05050",
+          "item05151"
+        ],
+        "rows": [
+          {
+            "text": "item04747",
+            "focused": false,
+            "domId": "list_id_5_50",
+            "aria": null,
+            "id": "50",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item04848",
+            "focused": false,
+            "domId": "list_id_5_51",
+            "aria": null,
+            "id": "51",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item04949",
+            "focused": false,
+            "domId": "list_id_5_52",
+            "aria": null,
+            "id": "52",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item05050",
+            "focused": false,
+            "domId": "list_id_5_53",
+            "aria": null,
+            "id": "53",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item05151",
+            "focused": false,
+            "domId": "list_id_5_54",
+            "aria": null,
+            "id": "54",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item05252",
+            "focused": false,
+            "domId": "list_id_5_55",
+            "aria": null,
+            "id": "55",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "sticky-inner-reveal": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_2",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "-22px",
+        "stickyHeight": 22,
+        "sticky": [
+          {
+            "text": "outer",
+            "top": 0,
+            "height": 22
+          }
+        ],
+        "visibleRows": [
+          "intro0",
+          "inner",
+          "item0000",
+          "item0011",
+          "item0022"
+        ],
+        "rows": [
+          {
+            "text": "intro0",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "inner",
+            "focused": true,
+            "domId": "list_id_5_2",
+            "aria": "true",
+            "id": "2",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "item0000",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0011",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0022",
+            "focused": false,
+            "domId": "list_id_5_5",
+            "aria": null,
+            "id": "5",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0033",
+            "focused": false,
+            "domId": "list_id_5_6",
+            "aria": null,
+            "id": "6",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "reenter-inner": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "-322px",
+        "stickyHeight": 44,
+        "sticky": [
+          {
+            "text": "outer",
+            "top": 0,
+            "height": 22
+          },
+          {
+            "text": "inner",
+            "top": 22,
+            "height": 22
+          }
+        ],
+        "visibleRows": [
+          "item01212",
+          "item01313",
+          "item01414",
+          "item01515",
+          "item01616"
+        ],
+        "rows": [
+          {
+            "text": "item01111",
+            "focused": false,
+            "domId": "list_id_5_14",
+            "aria": null,
+            "id": "14",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01212",
+            "focused": false,
+            "domId": "list_id_5_15",
+            "aria": null,
+            "id": "15",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01313",
+            "focused": false,
+            "domId": "list_id_5_16",
+            "aria": null,
+            "id": "16",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01414",
+            "focused": false,
+            "domId": "list_id_5_17",
+            "aria": null,
+            "id": "17",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01515",
+            "focused": false,
+            "domId": "list_id_5_18",
+            "aria": null,
+            "id": "18",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01616",
+            "focused": false,
+            "domId": "list_id_5_19",
+            "aria": null,
+            "id": "19",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01717",
+            "focused": false,
+            "domId": "list_id_5_20",
+            "aria": null,
+            "id": "20",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "near-inner-bottom": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "-2122px",
+        "stickyHeight": 34,
+        "sticky": [
+          {
+            "text": "outer",
+            "top": 0,
+            "height": 22
+          },
+          {
+            "text": "inner",
+            "top": 12,
+            "height": 22
+          }
+        ],
+        "visibleRows": [
+          "item09494",
+          "after0000",
+          "after0011",
+          "after0022"
+        ],
+        "rows": [
+          {
+            "text": "item09393",
+            "focused": false,
+            "domId": "list_id_5_96",
+            "aria": null,
+            "id": "96",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item09494",
+            "focused": false,
+            "domId": "list_id_5_97",
+            "aria": null,
+            "id": "97",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "after0000",
+            "focused": false,
+            "domId": "list_id_5_98",
+            "aria": null,
+            "id": "98",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "after0011",
+            "focused": false,
+            "domId": "list_id_5_99",
+            "aria": null,
+            "id": "99",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "after0022",
+            "focused": false,
+            "domId": "list_id_5_100",
+            "aria": null,
+            "id": "100",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "after0033",
+            "focused": false,
+            "domId": "list_id_5_101",
+            "aria": null,
+            "id": "101",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "past-inner-showing-outer": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "-2272px",
+        "stickyHeight": 22,
+        "sticky": [
+          {
+            "text": "outer",
+            "top": 0,
+            "height": 22
+          }
+        ],
+        "visibleRows": [
+          "after0066",
+          "after0077",
+          "after0088",
+          "after0099"
+        ],
+        "rows": [
+          {
+            "text": "after0055",
+            "focused": false,
+            "domId": "list_id_5_103",
+            "aria": null,
+            "id": "103",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "after0066",
+            "focused": false,
+            "domId": "list_id_5_104",
+            "aria": null,
+            "id": "104",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "after0077",
+            "focused": false,
+            "domId": "list_id_5_105",
+            "aria": null,
+            "id": "105",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "after0088",
+            "focused": false,
+            "domId": "list_id_5_106",
+            "aria": null,
+            "id": "106",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "after0099",
+            "focused": false,
+            "domId": "list_id_5_107",
+            "aria": null,
+            "id": "107",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "after01010",
+            "focused": false,
+            "domId": "list_id_5_108",
+            "aria": null,
+            "id": "108",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "next-root-sticky": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "-3172px",
+        "stickyHeight": 22,
+        "sticky": [
+          {
+            "text": "later",
+            "top": 0,
+            "height": 22
+          }
+        ],
+        "visibleRows": [
+          "next0066",
+          "next0077",
+          "next0088",
+          "next0099"
+        ],
+        "rows": [
+          {
+            "text": "next0055",
+            "focused": false,
+            "domId": "list_id_5_144",
+            "aria": null,
+            "id": "144",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "next0066",
+            "focused": false,
+            "domId": "list_id_5_145",
+            "aria": null,
+            "id": "145",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "next0077",
+            "focused": false,
+            "domId": "list_id_5_146",
+            "aria": null,
+            "id": "146",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "next0088",
+            "focused": false,
+            "domId": "list_id_5_147",
+            "aria": null,
+            "id": "147",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "next0099",
+            "focused": false,
+            "domId": "list_id_5_148",
+            "aria": null,
+            "id": "148",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "next01010",
+            "focused": false,
+            "domId": "list_id_5_149",
+            "aria": null,
+            "id": "149",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "home-hides-sticky-elements": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "0px",
+        "stickyHeight": 0,
+        "sticky": [],
+        "visibleRows": [
+          "outer",
+          "intro0",
+          "inner",
+          "item0000",
+          "item0011"
+        ],
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "intro0",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "inner",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": "true",
+            "id": "2",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "item0000",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0011",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0022",
+            "focused": false,
+            "domId": "list_id_5_5",
+            "aria": null,
+            "id": "5",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "open-find": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "",
+        "findSelection": [
+          0,
+          0
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "-30px",
+        "stickyHeight": 0,
+        "sticky": [],
+        "visibleRows": [
+          "outer",
+          "intro0",
+          "inner",
+          "item0000",
+          "item0011"
+        ],
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "intro0",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "inner",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": "true",
+            "id": "2",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "item0000",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0011",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0022",
+            "focused": false,
+            "domId": "list_id_5_5",
+            "aria": null,
+            "id": "5",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "find-fits-without-sticky": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "item09",
+        "findSelection": [
+          6,
+          6
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "-30px",
+        "stickyHeight": 0,
+        "sticky": [],
+        "visibleRows": [
+          "outer",
+          "inner",
+          "item0099",
+          "item01919",
+          "item02929"
+        ],
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "inner",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": "true",
+            "id": "1",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "item0099",
+            "focused": true,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "item0",
+              "9"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item01919",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "item0",
+              "9"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item02929",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "item0",
+              "9"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item03939",
+            "focused": false,
+            "domId": "list_id_5_5",
+            "aria": null,
+            "id": "5",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "item0",
+              "9"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      },
+      "filter-dismiss": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollStyle": "0px",
+        "stickyHeight": 0,
+        "sticky": [],
+        "visibleRows": [
+          "outer",
+          "intro0",
+          "inner",
+          "item0000",
+          "item0011"
+        ],
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "intro0",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "inner",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": "true",
+            "id": "2",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "item0000",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0011",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "item0022",
+            "focused": false,
+            "domId": "list_id_5_5",
+            "aria": null,
+            "id": "5",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "The active editor cannot provide outline information.",
+        "editor": "symbols.json"
+      }
+    },
+    "sampleBytesStable": true,
+    "normalExit": true,
+    "exitCode": 0,
+    "inputDesktopStayedOutsideFixture": true,
+    "rawReceiptSha256": "6957892a72b01e7713cfdc029d6b5c0392292b93dc1e4ba717b609f29d7d375a"
+  },
+  "native": {
+    "windows": {
+      "sourceTree": "4b1f1ec5466fd4f1686bacecb073a4e479d66be3",
+      "fixtureSha256": "04218306adcd18a2a8a1c9b5b65e75e0b6e947be8f40baf335a0b5ab9ef8dbd5",
+      "rawReceiptSha256": "019d54e8d172cee5dd45a0d73e02a7ce3d10402342a6dde47102ca82f876e7b2",
+      "caseCount": 27,
+      "nativeClickCount": 2,
+      "instance": {
+        "platform": "windows",
+        "sourceTree": "4b1f1ec5466fd4f1686bacecb073a4e479d66be3",
+        "build": {
+          "abi": 51,
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "aotSha256": "264ddea2e1a28f98605653f1d97367c1d579b661fc6b5bd5f201e362a1dc9bee",
+          "fixtureSha256": "04218306adcd18a2a8a1c9b5b65e75e0b6e947be8f40baf335a0b5ab9ef8dbd5",
+          "tree": "4b1f1ec5466fd4f1686bacecb073a4e479d66be3",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        },
+        "profile": "E:\\temp\\alula-p05-455-outline-sticky-scroll\\windows-outline-sticky-scroll-1796033273528239900",
+        "desktop": "inactive owned WinSta0",
+        "fixtureSha256": "04218306adcd18a2a8a1c9b5b65e75e0b6e947be8f40baf335a0b5ab9ef8dbd5",
+        "transport": "owned main and Flutter child HWND key and pointer messages",
+        "originalWindows": 1,
+        "nativeClickCount": 2,
+        "windowOwnership": {
+          "window": "main",
+          "ownedWindowCount": 1,
+          "isTopOfOwnedPrivateDesktop": true,
+          "foregroundMatches": false
+        },
+        "caseCount": 27,
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "sourceSha256": {
+          "lib.rs": "0623c5364d2334366b8fdddf1d708cbba69aba20d160978028758df939da91f3"
+        },
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "cases": {
+        "start-with-source": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "viewport": null,
+          "devicePixelRatio": 1.25,
+          "bounds": null,
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 0,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "focus-origin-editor": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "viewport": null,
+          "devicePixelRatio": 1.25,
+          "bounds": null,
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "invoke-main:outline.focus": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "revealed-view": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "invoke-main:outline.focus/2": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "page-down-first-edge": {
+          "keyboardRow": "item007",
+          "keyboardBounds": [
+            48.0,
+            648.0,
+            379.392,
+            704.0
+          ],
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "page-down-into-nested": {
+          "keyboardRow": "item018",
+          "keyboardBounds": [
+            48.0,
+            627.2,
+            379.392,
+            683.2
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 636.8,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "page-up-below-sticky": {
+          "keyboardRow": "item011",
+          "keyboardBounds": [
+            48.0,
+            235.20000000000005,
+            379.392,
+            291.20000000000005
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 636.8,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "click-sticky-inner": {
+          "keyboardRow": "inner",
+          "keyboardBounds": [
+            48.0,
+            144.0,
+            379.392,
+            200.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 56.0,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary": {
+          "keyboardRow": "item008",
+          "keyboardBounds": [
+            48.0,
+            648.0,
+            379.392,
+            704.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 56.0,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-1": {
+          "keyboardRow": "item019",
+          "keyboardBounds": [
+            48.0,
+            627.2,
+            379.392,
+            683.2
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 692.8,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-2": {
+          "keyboardRow": "item031",
+          "keyboardBounds": [
+            48.0,
+            662.4000000000001,
+            379.392,
+            718.4000000000001
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 1329.6,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-3": {
+          "keyboardRow": "item042",
+          "keyboardBounds": [
+            48.0,
+            641.6000000000001,
+            379.392,
+            697.6000000000001
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 1966.3999999999999,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-4": {
+          "keyboardRow": "item053",
+          "keyboardBounds": [
+            48.0,
+            620.8000000000002,
+            379.392,
+            676.8000000000002
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 2603.2,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-5": {
+          "keyboardRow": "item065",
+          "keyboardBounds": [
+            48.0,
+            656.0,
+            379.392,
+            712.0
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 3240.0,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-6": {
+          "keyboardRow": "item076",
+          "keyboardBounds": [
+            48.0,
+            635.1999999999998,
+            379.392,
+            691.1999999999998
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 3876.8,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-7": {
+          "keyboardRow": "item087",
+          "keyboardBounds": [
+            48.0,
+            614.3999999999996,
+            379.392,
+            670.3999999999996
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 4513.6,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-8": {
+          "keyboardRow": "after004",
+          "keyboardBounds": [
+            48.0,
+            649.5999999999995,
+            379.392,
+            705.5999999999995
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              379.392,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 5150.400000000001,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "inner-offscreen-after-boundary": {
+          "keyboardRow": "after015",
+          "keyboardBounds": [
+            48.0,
+            628.7999999999993,
+            379.392,
+            684.7999999999993
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 5787.200000000001,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "next-root-ancestor": {
+          "keyboardRow": "after027",
+          "keyboardBounds": [
+            48.0,
+            663.9999999999991,
+            379.392,
+            719.9999999999991
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 6424.000000000001,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "next-root-ancestor-1": {
+          "keyboardRow": "after038",
+          "keyboardBounds": [
+            48.0,
+            643.1999999999989,
+            379.392,
+            699.1999999999989
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 7060.800000000001,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "next-root-ancestor-2": {
+          "keyboardRow": "next008",
+          "keyboardBounds": [
+            48.0,
+            622.3999999999987,
+            379.392,
+            678.3999999999987
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              62.39999999999873,
+              379.392,
+              118.39999999999873
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 7697.600000000001,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "next-root-ancestor-3": {
+          "keyboardRow": "next020",
+          "keyboardBounds": [
+            48.0,
+            657.5999999999985,
+            379.392,
+            713.5999999999985
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "later": [
+              48.0,
+              88.0,
+              379.392,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 8334.400000000001,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "home-hides-sticky-elements": {
+          "keyboardRow": "outer",
+          "keyboardBounds": [
+            48.0,
+            88.0,
+            379.392,
+            144.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {},
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "open-find": {
+          "keyboardRow": "outer",
+          "keyboardBounds": [
+            48.0,
+            119.0,
+            379.392,
+            175.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "",
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 605.8,
+            "min": 0.0,
+            "max": 12274.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            119.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "short-find-results-fit": {
+          "keyboardRow": "item094",
+          "keyboardBounds": [
+            48.0,
+            231.0,
+            379.392,
+            287.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "item094",
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 605.8,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            119.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "filter-close-restores-row": {
+          "keyboardRow": "outer",
+          "keyboardBounds": [
+            48.0,
+            88.0,
+            379.392,
+            144.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {},
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 636.8,
+            "min": 0.0,
+            "max": 12243.2
+          },
+          "devicePixelRatio": 1.25,
+          "bounds": [
+            48.0,
+            88.0,
+            379.392,
+            724.8
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        }
+      }
+    },
+    "linux": {
+      "sourceTree": "4b1f1ec5466fd4f1686bacecb073a4e479d66be3",
+      "fixtureSha256": "04218306adcd18a2a8a1c9b5b65e75e0b6e947be8f40baf335a0b5ab9ef8dbd5",
+      "rawReceiptSha256": "3dc830881cfb698f576bcb4d3162c4c3845b81806220fa177e4bc9d58c94fa30",
+      "caseCount": 24,
+      "nativeClickCount": 2,
+      "instance": {
+        "platform": "linux",
+        "sourceTree": "4b1f1ec5466fd4f1686bacecb073a4e479d66be3",
+        "display": "isolated Xvfb and Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-pjad6wb7",
+        "transport": "owned native X11 main window key and pointer input",
+        "fixtureSha256": "04218306adcd18a2a8a1c9b5b65e75e0b6e947be8f40baf335a0b5ab9ef8dbd5",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "e400a1e1cc919c01595ebee2bf38ab42fe5ce8d0c65849420831863515d3ac49",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "nativeClickCount": 2,
+        "windowOwnership": {
+          "activeXid": 6291459,
+          "targetXid": 6291459,
+          "confirmed": true
+        },
+        "caseCount": 24,
+        "memoryReadings": {
+          "top": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 303890432,
+                  "pss": 327962624,
+                  "working_set": 385458176
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 303890432,
+              "total_private_mib": 289.8,
+              "total_working_set_bytes": 385458176
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 303898624,
+                  "pss": 327970816,
+                  "working_set": 385466368
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 303898624,
+              "total_private_mib": 289.8,
+              "total_working_set_bytes": 385466368
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 303902720,
+                  "pss": 327974912,
+                  "working_set": 385470464
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 303902720,
+              "total_private_mib": 289.8,
+              "total_working_set_bytes": 385470464
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 303910912,
+                  "pss": 327983104,
+                  "working_set": 385478656
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 303910912,
+              "total_private_mib": 289.8,
+              "total_working_set_bytes": 385478656
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 303915008,
+                  "pss": 327987200,
+                  "working_set": 385482752
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 303915008,
+              "total_private_mib": 289.8,
+              "total_working_set_bytes": 385482752
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 303923200,
+                  "pss": 327995392,
+                  "working_set": 385490944
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 303923200,
+              "total_private_mib": 289.8,
+              "total_working_set_bytes": 385490944
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 303927296,
+                  "pss": 327999488,
+                  "working_set": 385495040
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 303927296,
+              "total_private_mib": 289.8,
+              "total_working_set_bytes": 385495040
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 303935488,
+                  "pss": 328006656,
+                  "working_set": 385503232
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 303935488,
+              "total_private_mib": 289.9,
+              "total_working_set_bytes": 385503232
+            }
+          ],
+          "nested": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 307687424,
+                  "pss": 331757568,
+                  "working_set": 389255168
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 307687424,
+              "total_private_mib": 293.4,
+              "total_working_set_bytes": 389255168
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 307695616,
+                  "pss": 331765760,
+                  "working_set": 389263360
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 307695616,
+              "total_private_mib": 293.4,
+              "total_working_set_bytes": 389263360
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 307699712,
+                  "pss": 331770880,
+                  "working_set": 389267456
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 307699712,
+              "total_private_mib": 293.4,
+              "total_working_set_bytes": 389267456
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 307707904,
+                  "pss": 331778048,
+                  "working_set": 389275648
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 307707904,
+              "total_private_mib": 293.5,
+              "total_working_set_bytes": 389275648
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 307712000,
+                  "pss": 331782144,
+                  "working_set": 389279744
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 307712000,
+              "total_private_mib": 293.5,
+              "total_working_set_bytes": 389279744
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 307716096,
+                  "pss": 331786240,
+                  "working_set": 389283840
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 307716096,
+              "total_private_mib": 293.5,
+              "total_working_set_bytes": 389283840
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 307724288,
+                  "pss": 331794432,
+                  "working_set": 389292032
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 307724288,
+              "total_private_mib": 293.5,
+              "total_working_set_bytes": 389292032
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1318520,
+                  "ppid": 1318519,
+                  "private": 307728384,
+                  "pss": 331796480,
+                  "working_set": 389296128
+                }
+              ],
+              "root_pid": 1318520,
+              "total_private_bytes": 307728384,
+              "total_private_mib": 293.5,
+              "total_working_set_bytes": 389296128
+            }
+          ]
+        },
+        "nativeScrollCount": 165,
+        "closeTransport": "owned _NET_CLOSE_WINDOW X11 client message",
+        "exitCode": 0,
+        "sourceSha256": {
+          "lib.rs": "0623c5364d2334366b8fdddf1d708cbba69aba20d160978028758df939da91f3"
+        },
+        "diskBytesStable": true
+      },
+      "cases": {
+        "start-with-source": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "viewport": null,
+          "devicePixelRatio": 1.0,
+          "bounds": null,
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 0,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "focus-origin-editor": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "viewport": null,
+          "devicePixelRatio": 1.0,
+          "bounds": null,
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "invoke-main:outline.focus": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "revealed-view": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": true,
+              "dirty": false
+            }
+          ]
+        },
+        "invoke-main:outline.focus/2": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {},
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "first-wheel": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 53.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 1,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "wheel-inside-nested-branch": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              394.56,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 583.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 11,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "wheel-over-sticky": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              394.56,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 636.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 12,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 100.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "page-down-still-uses-bottom": {
+          "keyboardRow": "item020",
+          "keyboardBounds": [
+            48.0,
+            740.0,
+            394.56,
+            796.0
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              394.56,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 636.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 12,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 100.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "page-up-below-sticky": {
+          "keyboardRow": "item011",
+          "keyboardBounds": [
+            48.0,
+            236.0,
+            394.56,
+            292.0
+          ],
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              394.56,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 636.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 12,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 100.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "click-sticky-inner": {
+          "keyboardRow": "inner",
+          "keyboardBounds": [
+            48.0,
+            144.0,
+            394.56,
+            200.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 56.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 12,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 100.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              394.56,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 1116.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 32,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-1": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              394.56,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 2176.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 52,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-2": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              394.56,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 3236.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 72,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-3": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              394.56,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 4296.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 92,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "approaching-inner-boundary-4": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "inner": [
+              48.0,
+              144.0,
+              394.56,
+              200.0
+            ],
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 4614.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 98,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "inner-offscreen-after-boundary": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 5674.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 118,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "next-root-ancestor": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "outer": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 6734.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 138,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "next-root-ancestor-1": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "later": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 7794.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 158,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "next-root-ancestor-2": {
+          "keyboardRow": null,
+          "keyboardBounds": null,
+          "selectedRows": [],
+          "stickyRows": {
+            "later": [
+              48.0,
+              88.0,
+              394.56,
+              144.0
+            ]
+          },
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 8165.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 165,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "home-hides-sticky-elements": {
+          "keyboardRow": "outer",
+          "keyboardBounds": [
+            48.0,
+            88.0,
+            394.56,
+            144.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {},
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 165,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "open-find": {
+          "keyboardRow": "outer",
+          "keyboardBounds": [
+            48.0,
+            119.0,
+            394.56,
+            175.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "",
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 693.0,
+            "min": 0.0,
+            "max": 12187.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            119.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 165,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "short-find-results-fit": {
+          "keyboardRow": "item094",
+          "keyboardBounds": [
+            48.0,
+            231.0,
+            394.56,
+            287.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {},
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "item094",
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 693.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            119.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 165,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        },
+        "filter-close-restores-row": {
+          "keyboardRow": "outer",
+          "keyboardBounds": [
+            48.0,
+            88.0,
+            394.56,
+            144.0
+          ],
+          "selectedRows": [
+            "inner"
+          ],
+          "stickyRows": {},
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "viewport": {
+            "pixels": 0.0,
+            "extent": 724.0,
+            "min": 0.0,
+            "max": 12156.0
+          },
+          "devicePixelRatio": 1.0,
+          "bounds": [
+            48.0,
+            88.0,
+            394.56,
+            812.0
+          ],
+          "wheel": [
+            {
+              "count": 165,
+              "dy": 53.0,
+              "x": 194.0,
+              "y": 559.0
+            }
+          ],
+          "source": [
+            {
+              "label": "lib.rs 主编辑器",
+              "caret": 1,
+              "focused": false,
+              "dirty": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  "overlay": {
+    "sourceTree": "4b1f1ec5466fd4f1686bacecb073a4e479d66be3",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  },
+  "memoryStatistics": {
+    "top": {
+      "privateMiB": 289.84765625,
+      "pssMiB": 312.8046875,
+      "workingSetMiB": 367.63671875
+    },
+    "nested": {
+      "privateMiB": 293.46875,
+      "pssMiB": 316.423828125,
+      "workingSetMiB": 371.2578125
+    }
+  },
+  "initialReferenceAttemptSha256": "071bd1c678c920347324c0713119f882052e0e31d00b993366eba49adddd67fe",
+  "historicalBaseline": "docs/baselines/2026-10-26/alula-w2-empty.md",
+  "priorNativeAttempts": {
+    "first-linux-native-outline-sticky-scroll-long.json": "f5bd902bfa05becadac9d27b8feaf162637b16b2883dad09c83e475327b96584",
+    "first-windows-native-outline-sticky-scroll-long.json": "2d76afcdf05e07b1c5d40b07d77826eb30bc1c9c162a03318de78e1df891f932",
+    "second-windows-native-outline-sticky-scroll-long.json": "7fa0d7255e1bbf14e61e7a1fb0c9e925708077239d7870a033a40a5d5c531d25"
+  }
+}
