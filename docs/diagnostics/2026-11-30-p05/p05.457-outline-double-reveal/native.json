@@ -1,0 +1,2294 @@
+{
+  "product": "3e67d323308efbc22b53494f3b7adadb63d7a5f9",
+  "tree": "e81e651abbe17d6ac3ee339102c78323aa37b9c8",
+  "fixtureSha256": "16852753a6d2f872337d569137ce70cc8f716dc41cef943bbe0f8cee880d6276",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "separateDesktop": true,
+    "operatingSystemKeyboardOrPointerEvents": 0,
+    "case": "Outline double click range",
+    "referenceSettings": {
+      "chat.agentsControl.enabled": "hidden",
+      "chat.disableAIFeatures": true,
+      "workbench.activityBar.location": "default",
+      "workbench.sideBar.location": "left",
+      "workbench.statusBar.visible": true,
+      "workbench.panel.defaultLocation": "bottom",
+      "window.menuBarVisibility": "compact",
+      "workbench.editor.enablePreview": false,
+      "workbench.editor.showTabs": "multiple",
+      "workbench.editor.pinnedTabsOnSeparateRow": false,
+      "zenMode.fullScreen": false,
+      "zenMode.hideStatusBar": true,
+      "zenMode.silentNotifications": true,
+      "zenMode.centerLayout": false
+    },
+    "normalBounds": [
+      297,
+      126,
+      1755,
+      1040
+    ],
+    "monitorBounds": [
+      0,
+      0,
+      2048,
+      1152
+    ],
+    "DPI": 1.25,
+    "states": {
+      "initialWarmFocus": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 1, Col 1"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "double-leaf-selects-range": {
+        "part": "workbench.parts.editor",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": true,
+        "editorPosition": [
+          "Ln 3, Col 21 (16 selected)"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "back-to-tree": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_1",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 3, Col 21 (16 selected)"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "double-branch-selects-range": {
+        "part": "workbench.parts.editor",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": true,
+        "editorPosition": [
+          "Ln 6, Col 4 (76 selected)"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "back-from-branch": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": null,
+        "findToggle": null,
+        "findValue": null,
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": true,
+        "activeDescendant": "list_id_5_0",
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 6, Col 4 (76 selected)"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "find-before-double": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "",
+        "findSelection": [
+          0,
+          0
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 6, Col 4 (76 selected)"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": true,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "other2",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_3",
+            "aria": null,
+            "id": "3",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "unrelated3",
+            "focused": false,
+            "domId": "list_id_5_4",
+            "aria": null,
+            "id": "4",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "find-result-list": {
+        "part": "workbench.parts.sidebar",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "wanted",
+        "findSelection": [
+          6,
+          6
+        ],
+        "focusInFind": true,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": false,
+        "editorPosition": [
+          "Ln 6, Col 4 (76 selected)"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": true,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": false,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      },
+      "double-filtered-leaf": {
+        "part": "workbench.parts.editor",
+        "findPlaceholder": "Type to search",
+        "findToggle": "<div class=\"monaco-custom-toggle codicon codicon-list-filter checked\" tabindex=\"0\" role=\"checkbox\" aria-checked=\"true\" aria-label=\"Filter\" style=\"--monaco-custom-toggle-border-color: var(--vscode-inputOption-activeBorder); color: var(--vscode-inputOption-activeForeground); background-color: var(--vscode-inputOption-activeBackground);\"></div>",
+        "findValue": "wanted",
+        "findSelection": null,
+        "focusInFind": false,
+        "focusOnTree": false,
+        "activeDescendant": null,
+        "editorFocused": true,
+        "editorPosition": [
+          "Ln 5, Col 20 (15 selected)"
+        ],
+        "scrollTop": 0,
+        "rows": [
+          {
+            "text": "outer",
+            "focused": false,
+            "domId": "list_id_5_0",
+            "aria": "true",
+            "id": "0",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+            "highlights": [],
+            "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+          },
+          {
+            "text": "wantedAlpha1",
+            "focused": false,
+            "domId": "list_id_5_1",
+            "aria": null,
+            "id": "1",
+            "selected": false,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          },
+          {
+            "text": "wantedBeta4",
+            "focused": true,
+            "domId": "list_id_5_2",
+            "aria": null,
+            "id": "2",
+            "selected": true,
+            "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+            "highlights": [
+              "wanted"
+            ],
+            "twistie": "monaco-tl-twistie"
+          }
+        ],
+        "actions": [
+          {
+            "role": "button",
+            "label": "Collapse All",
+            "title": null,
+            "classes": "action-label codicon codicon-collapse-all",
+            "visible": true
+          },
+          {
+            "role": "button",
+            "label": "More Actions...",
+            "title": null,
+            "classes": "action-label codicon codicon-toolbar-more",
+            "visible": true
+          }
+        ],
+        "message": "No symbols found in document 'symbols.json'",
+        "editor": "symbols.json"
+      }
+    },
+    "sampleBytesStable": true,
+    "normalExit": true,
+    "exitCode": 0,
+    "inputDesktopStayedOutsideFixture": true,
+    "rawReceiptSha256": "1228a2a67c55a9e9b3bebf9f6adb75af89445c2b9890e22aa6971250b5827b03"
+  },
+  "native": {
+    "windows": {
+      "sourceTree": "e81e651abbe17d6ac3ee339102c78323aa37b9c8",
+      "fixtureSha256": "16852753a6d2f872337d569137ce70cc8f716dc41cef943bbe0f8cee880d6276",
+      "rawReceiptSha256": "ab8e54089c71098b455207ea936d865725a59cdac991945ef09ff3192615786f",
+      "caseCount": 12,
+      "nativeClickCount": 8,
+      "nativeDoubleCount": 3,
+      "instance": {
+        "platform": "windows",
+        "sourceTree": "e81e651abbe17d6ac3ee339102c78323aa37b9c8",
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "abi": 51,
+          "tree": "e81e651abbe17d6ac3ee339102c78323aa37b9c8",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "fixtureSha256": "16852753a6d2f872337d569137ce70cc8f716dc41cef943bbe0f8cee880d6276",
+          "aotSha256": "38db0e55014ed2b7664ee45b6d8e049538ac15739b513e06f0261c7da30fe53b",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb"
+        },
+        "profile": "E:\\temp\\alula-p05-457-outline-double-reveal\\windows-outline-double-reveal-1796038102351510900",
+        "desktop": "inactive owned WinSta0",
+        "fixtureSha256": "16852753a6d2f872337d569137ce70cc8f716dc41cef943bbe0f8cee880d6276",
+        "transport": "owned main and Flutter child HWND key and pointer messages",
+        "originalWindows": 1,
+        "nativeClickCount": 8,
+        "windowOwnership": {
+          "window": "main",
+          "ownedWindowCount": 1,
+          "isTopOfOwnedPrivateDesktop": true,
+          "foregroundMatches": false
+        },
+        "caseCount": 12,
+        "nativeDoubleCount": 3,
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "sourceSha256": {
+          "lib.rs": "87172e89ce17a34585fbd37b4533508b4f95177d0f59251d521f1b852994c2e2"
+        },
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "cases": {
+        "start-with-source": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.25,
+          "pointer": [],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 0,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "focus-origin-editor": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 2,
+            "selection": [
+              2,
+              2
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "invoke-main:outline.focus": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 2,
+            "selection": [
+              2,
+              2
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "revealed-view": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 2,
+            "selection": [
+              2,
+              2
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "invoke-main:outline.focus/2": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 2,
+            "selection": [
+              2,
+              2
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "ordinary-single": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [
+            "other"
+          ],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 456.0,
+              "y": 111.2,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 228.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 228.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 78,
+            "selection": [
+              78,
+              78
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "double-leaf-range": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [
+            "wantedAlpha"
+          ],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 172.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 172.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 172.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 172.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 77,
+            "selection": [
+              43,
+              77
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "double-branch-range": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [
+            "outer"
+          ],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 130,
+            "selection": [
+              27,
+              130
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "invoke-main:outline.focus/3": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [
+            "outer"
+          ],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 130,
+            "selection": [
+              27,
+              130
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "open-find": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [
+            "outer"
+          ],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "",
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 130,
+            "selection": [
+              27,
+              130
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "find-results": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [
+            "outer"
+          ],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 116.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 130,
+            "selection": [
+              27,
+              130
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "double-filtered-range": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [
+            "wantedBeta"
+          ],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": "wanted",
+          "devicePixelRatio": 1.25,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 259.2,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 259.2,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 259.2,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 213.6,
+              "y": 259.2,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 128,
+            "selection": [
+              96,
+              128
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        }
+      }
+    },
+    "linux": {
+      "sourceTree": "e81e651abbe17d6ac3ee339102c78323aa37b9c8",
+      "fixtureSha256": "16852753a6d2f872337d569137ce70cc8f716dc41cef943bbe0f8cee880d6276",
+      "rawReceiptSha256": "7922259c4a708c95d5d8c38f48ac7ec8f196cafab58d6882a074c0bfa6cbfa29",
+      "caseCount": 12,
+      "nativeClickCount": 8,
+      "nativeDoubleCount": 3,
+      "instance": {
+        "platform": "linux",
+        "sourceTree": "e81e651abbe17d6ac3ee339102c78323aa37b9c8",
+        "display": "isolated Xvfb and Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-3yto_99r",
+        "transport": "owned native X11 main window key and pointer input",
+        "fixtureSha256": "16852753a6d2f872337d569137ce70cc8f716dc41cef943bbe0f8cee880d6276",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "08596879012553e838fc7fb7b509175bce80d7f4af695d681d46efe7ef1ad857",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d",
+        "nativeClickCount": 8,
+        "windowOwnership": {
+          "activeXid": 6291459,
+          "targetXid": 6291459,
+          "confirmed": true
+        },
+        "caseCount": 12,
+        "memoryReadings": {
+          "warm": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 242671616,
+                  "pss": 266745856,
+                  "working_set": 324042752
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 242671616,
+              "total_private_mib": 231.4,
+              "total_working_set_bytes": 324042752
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 242679808,
+                  "pss": 266754048,
+                  "working_set": 324050944
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 242679808,
+              "total_private_mib": 231.4,
+              "total_working_set_bytes": 324050944
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 242683904,
+                  "pss": 266759168,
+                  "working_set": 324055040
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 242683904,
+              "total_private_mib": 231.4,
+              "total_working_set_bytes": 324055040
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 242688000,
+                  "pss": 266763264,
+                  "working_set": 324059136
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 242688000,
+              "total_private_mib": 231.4,
+              "total_working_set_bytes": 324059136
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 242696192,
+                  "pss": 266771456,
+                  "working_set": 324067328
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 242696192,
+              "total_private_mib": 231.5,
+              "total_working_set_bytes": 324067328
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 242700288,
+                  "pss": 266775552,
+                  "working_set": 324071424
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 242700288,
+              "total_private_mib": 231.5,
+              "total_working_set_bytes": 324071424
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 242708480,
+                  "pss": 266782720,
+                  "working_set": 324079616
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 242708480,
+              "total_private_mib": 231.5,
+              "total_working_set_bytes": 324079616
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 242712576,
+                  "pss": 266784768,
+                  "working_set": 324083712
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 242712576,
+              "total_private_mib": 231.5,
+              "total_working_set_bytes": 324083712
+            }
+          ],
+          "afterRanges": [
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 243740672,
+                  "pss": 267906048,
+                  "working_set": 325296128
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 243740672,
+              "total_private_mib": 232.4,
+              "total_working_set_bytes": 325296128
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 243744768,
+                  "pss": 267910144,
+                  "working_set": 325300224
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 243744768,
+              "total_private_mib": 232.5,
+              "total_working_set_bytes": 325300224
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 243748864,
+                  "pss": 267914240,
+                  "working_set": 325304320
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 243748864,
+              "total_private_mib": 232.5,
+              "total_working_set_bytes": 325304320
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 243757056,
+                  "pss": 267922432,
+                  "working_set": 325312512
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 243757056,
+              "total_private_mib": 232.5,
+              "total_working_set_bytes": 325312512
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 243761152,
+                  "pss": 267926528,
+                  "working_set": 325316608
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 243761152,
+              "total_private_mib": 232.5,
+              "total_working_set_bytes": 325316608
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 252370944,
+                  "pss": 276536320,
+                  "working_set": 333926400
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 252370944,
+              "total_private_mib": 240.7,
+              "total_working_set_bytes": 333926400
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 252375040,
+                  "pss": 276540416,
+                  "working_set": 333930496
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 252375040,
+              "total_private_mib": 240.7,
+              "total_working_set_bytes": 333930496
+            },
+            {
+              "n_processes": 1,
+              "processes": [
+                {
+                  "name": "alula_app",
+                  "peak_private": 0,
+                  "pid": 1342546,
+                  "ppid": 1342543,
+                  "private": 252383232,
+                  "pss": 276548608,
+                  "working_set": 333938688
+                }
+              ],
+              "root_pid": 1342546,
+              "total_private_bytes": 252383232,
+              "total_private_mib": 240.7,
+              "total_working_set_bytes": 333938688
+            }
+          ]
+        },
+        "nativeDoubleCount": 3,
+        "closeTransport": "owned _NET_CLOSE_WINDOW X11 client message",
+        "exitCode": 0,
+        "sourceSha256": {
+          "lib.rs": "87172e89ce17a34585fbd37b4533508b4f95177d0f59251d521f1b852994c2e2"
+        },
+        "diskBytesStable": true
+      },
+      "cases": {
+        "start-with-source": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.0,
+          "pointer": [],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 0,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "focus-origin-editor": {
+          "rows": [],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 2,
+            "selection": [
+              2,
+              2
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "invoke-main:outline.focus": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 2,
+            "selection": [
+              2,
+              2
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "revealed-view": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 2,
+            "selection": [
+              2,
+              2
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "invoke-main:outline.focus/2": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 2,
+            "selection": [
+              2,
+              2
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "ordinary-single": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "other",
+          "selectedRows": [
+            "other"
+          ],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 472.0,
+              "y": 111.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 228.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 228.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 78,
+            "selection": [
+              78,
+              78
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "double-leaf-range": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [
+            "wantedAlpha"
+          ],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 172.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 172.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 172.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 172.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 77,
+            "selection": [
+              43,
+              77
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "double-branch-range": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [
+            "outer"
+          ],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 130,
+            "selection": [
+              27,
+              130
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        },
+        "invoke-main:outline.focus/3": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [
+            "outer"
+          ],
+          "outlineFocused": true,
+          "inputFocused": false,
+          "query": null,
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 130,
+            "selection": [
+              27,
+              130
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "open-find": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "other",
+            "wantedBeta",
+            "unrelated"
+          ],
+          "keyboardRow": "outer",
+          "selectedRows": [
+            "outer"
+          ],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "",
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 130,
+            "selection": [
+              27,
+              130
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "find-results": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": "wantedAlpha",
+          "selectedRows": [
+            "outer"
+          ],
+          "outlineFocused": false,
+          "inputFocused": true,
+          "query": "wanted",
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 116.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 130,
+            "selection": [
+              27,
+              130
+            ],
+            "focused": false,
+            "dirty": false
+          }
+        },
+        "double-filtered-range": {
+          "rows": [
+            "outer",
+            "wantedAlpha",
+            "wantedBeta"
+          ],
+          "keyboardRow": null,
+          "selectedRows": [
+            "wantedBeta"
+          ],
+          "outlineFocused": false,
+          "inputFocused": false,
+          "query": "wanted",
+          "devicePixelRatio": 1.0,
+          "pointer": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 259.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 259.0,
+              "buttons": 0
+            },
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 259.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 221.0,
+              "y": 259.0,
+              "buttons": 0
+            }
+          ],
+          "source": {
+            "label": "lib.rs 主编辑器",
+            "caret": 128,
+            "selection": [
+              96,
+              128
+            ],
+            "focused": true,
+            "dirty": false
+          }
+        }
+      }
+    }
+  },
+  "overlay": {
+    "sourceTree": "e81e651abbe17d6ac3ee339102c78323aa37b9c8",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/document_symbols.dart",
+      "app/lib/workbench/workbench_page.dart",
+      "crates/editor-lang/src/lib.rs"
+    ]
+  },
+  "memoryStatistics": {
+    "warm": {
+      "privateMiB": 231.46484375,
+      "pssMiB": 254.423828125,
+      "workingSetMiB": 309.06640625
+    },
+    "afterRanges": {
+      "privateMiB": 240.68359375,
+      "pssMiB": 263.7294921875,
+      "workingSetMiB": 318.4609375
+    }
+  },
+  "historicalBaseline": "docs/baselines/2026-10-26/alula-w2-empty.md",
+  "priorNativeAttempts": {}
+}
