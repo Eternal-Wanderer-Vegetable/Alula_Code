@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-11-30 更新）
 
+- P05.451 / feat-503 完成。大纲查找定位匹配行。输入框用 Down 或 Enter 交接结果树焦点，查找继续打开，空结果同样可接收焦点。筛选关闭恢复原行，高亮关闭保留当前行，运行中切换模式的焦点恢复已验证。固定版 32 个适用状态，Windows/Linux 发布构建各 39 个状态通过。专题 478/478，Flutter 2,103 项通过、2 项跳过。产品 2e116b3 的 CI 46375995489 四项及 Platform Availability 46375989736 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.451-outline-find-focus.md。
 - P05.450 / feat-502 完成。大纲方向键和 Home/End 移动行焦点，左右方向遵循树层级和折叠状态。Space 定位并保留树焦点，Enter 定位并聚焦编辑器。长列表可揭示此前未构建的行。固定版 24 个适用状态，Windows/Linux 发布构建各 28 个状态通过。专题 476/476，Flutter 2,101 项通过、2 项跳过。产品 dbca9e5 的 CI 46371182768 四项及 Platform Availability 46371177795 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.450-outline-keyboard.md。
 - P05.449 / feat-501 完成。大纲获得焦点后可用 F3 或 Ctrl+Alt+F 查找。默认筛选，支持高亮、模糊或连续匹配、关闭后恢复折叠与焦点，以及按工作区恢复模式。固定版 30 个树或输入状态及 7 个菜单快照，Windows/Linux 发布构建各 39 个状态通过。专题 474/474，Flutter 2,099 项通过、2 项跳过。产品 e059455 的 CI 46366797439 四项及 Platform Availability 46366787722 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.449-outline-find.md。
 - P05.448 / feat-500 完成。大纲默认关闭跟随光标。启用后揭示当前符号，新光标位置可展开祖先并滚动到实际符号。关闭后保留选中项和视口，符号视图的选项按工作区恢复，冷空视图的切换作用于当前会话。固定版 11 个树状态，Windows/Linux 发布构建各 57 个状态通过。专题 445/445，Flutter 2,097 项通过、2 项跳过。产品 1b9e901 的 CI 46361085350 四项和 Platform Availability 46361080542 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.448-outline-follow-cursor.md。
@@ -2485,7 +2486,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 - 大纲排序与工作区恢复已验收。接下来按 docs/03 核对跟随光标和列表揭示。
 - 大纲跟随光标、视口外揭示和工作区恢复已验收。
 - 大纲树内查找、筛选、高亮和工作区模式恢复已验收。
-- 大纲树键盘焦点、方向键、Home/End、Space/Enter 已验收。后续核对查找栏到树的焦点交接。
+- 大纲树键盘焦点、方向键、Home/End、Space/Enter 已验收。
+- 大纲查找输入交接、空结果、模式切换和焦点恢复已验收。后续核对查询历史。
 - Linux Xfwm4 隔离复验中，关闭辅助窗后有一处命令面板 Enter 未被接受，同项原生点击已验证回绕。后续独立复验输入事件与焦点。
 
 - CMD-02 连续键入跨提供程序丢字已在 P05.214 修复，Windows 和 Linux 均验证 12 和 60 毫秒输入节奏。[证据](docs/diagnostics/2026-11-23-p05/p05.214-quick-access-stream.md)
