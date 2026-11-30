@@ -28458,6 +28458,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             rows: rows,
                             reveal: reveal,
                             revealIndex: revealIndex,
+                            focusedSymbolId: _outlineKeyboardSymbolId,
+                            selectedSymbolId: _outlineActiveSymbol,
                             itemBuilder: (context, i, revealSticky) {
                               final sym = rows[i].symbol;
                               final sticky = revealSticky != null;
@@ -37297,12 +37299,16 @@ class _OutlineSymbolList extends StatefulWidget {
     required this.itemBuilder,
     required this.reveal,
     required this.revealIndex,
+    required this.focusedSymbolId,
+    required this.selectedSymbolId,
   });
 
   final List<({DocumentSymbolNode symbol, int depth})> rows;
   final Widget Function(BuildContext, int, VoidCallback?) itemBuilder;
   final _OutlineRevealRequest? reveal;
   final int revealIndex;
+  final String? focusedSymbolId;
+  final String? selectedSymbolId;
 
   @override
   State<_OutlineSymbolList> createState() => _OutlineSymbolListState();
@@ -37318,6 +37324,7 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
   late Uint16List _subtreeEnds;
   List<_OutlineStickyRow> _stickyRows = const [];
   bool _stickyUpdateScheduled = false;
+  bool _hovered = false;
 
   @override
   void initState() {
@@ -37546,9 +37553,58 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
     });
   }
 
+  int _guideBranch(String? symbolId) {
+    if (symbolId == null) return -1;
+    final rows = widget.rows;
+    final index = rows.indexWhere((row) => row.symbol.id == symbolId);
+    if (index < 0) return -1;
+    if (_subtreeEnds[index] > index + 1) return index;
+    final depth = rows[index].depth;
+    if (depth == 0) return -1;
+    if (depth <= _maximumStickyRows) {
+      return _ancestorRows[index * _maximumStickyRows + depth - 1] - 1;
+    }
+
+    // The sticky index keeps only the first seven ancestors per row.
+    for (var parent = index - 1; parent >= 0; parent--) {
+      if (rows[parent].depth < depth) return parent;
+    }
+    return -1;
+  }
+
   @override
-  Widget build(BuildContext context) =>
-      NotificationListener<ScrollMetricsNotification>(
+  Widget build(BuildContext context) {
+    final focused = _guideBranch(widget.focusedSymbolId);
+    final selected = _guideBranch(widget.selectedSymbolId);
+    final scale = MediaQuery.devicePixelRatioOf(context);
+    final strokeWidth = math.max(1, scale.floor()) / scale;
+
+    Widget row(BuildContext context, int index, [VoidCallback? revealSticky]) {
+      final child = widget.itemBuilder(context, index, revealSticky);
+      final depth = widget.rows[index].depth;
+      if (depth == 0) return child;
+      int activeDepth(int branch) {
+        return branch >= 0 && branch < index && index < _subtreeEnds[branch]
+            ? widget.rows[branch].depth
+            : -1;
+      }
+
+      return CustomPaint(
+        foregroundPainter: _OutlineIndentGuidesPainter(
+          depth: depth,
+          focusedDepth: activeDepth(focused),
+          selectedDepth: activeDepth(selected),
+          showInactive: _hovered,
+          strokeWidth: strokeWidth,
+        ),
+        child: child,
+      );
+    }
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: NotificationListener<ScrollMetricsNotification>(
         onNotification: (_) {
           _scheduleStickyUpdate();
           return false;
@@ -37560,8 +37616,7 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
               key: _listKey,
               controller: _scroll,
               itemCount: widget.rows.length,
-              itemBuilder: (context, index) =>
-                  widget.itemBuilder(context, index, null),
+              itemBuilder: row,
             ),
             for (final sticky in _stickyRows.reversed)
               Positioned(
@@ -37574,7 +37629,7 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
                   onPointerSignal: _scrollOverSticky,
                   child: Material(
                     color: const Color(0xFF181B20),
-                    child: widget.itemBuilder(
+                    child: row(
                       context,
                       sticky.index,
                       () => _revealStickySource(sticky.index),
@@ -37584,13 +37639,56 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
               ),
           ],
         ),
-      );
+      ),
+    );
+  }
 
   @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
   }
+}
+
+class _OutlineIndentGuidesPainter extends CustomPainter {
+  const _OutlineIndentGuidesPainter({
+    required this.depth,
+    required this.focusedDepth,
+    required this.selectedDepth,
+    required this.showInactive,
+    required this.strokeWidth,
+  });
+
+  final int depth;
+  final int focusedDepth;
+  final int selectedDepth;
+  final bool showInactive;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!showInactive && focusedDepth < 0 && selectedDepth < 0) return;
+    final paint = Paint()..isAntiAlias = false;
+    for (var level = 0; level < depth; level++) {
+      final x = 16.0 + 8 * level;
+      if (x >= size.width) break;
+      final active = level == focusedDepth || level == selectedDepth;
+      if (!active && !showInactive) continue;
+      paint.color = active ? const Color(0xFF585858) : const Color(0x66585858);
+      canvas.drawRect(
+        Rect.fromLTWH(x, 0, math.min(strokeWidth, size.width - x), size.height),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _OutlineIndentGuidesPainter oldDelegate) =>
+      depth != oldDelegate.depth ||
+      focusedDepth != oldDelegate.focusedDepth ||
+      selectedDepth != oldDelegate.selectedDepth ||
+      showInactive != oldDelegate.showInactive ||
+      strokeWidth != oldDelegate.strokeWidth;
 }
 
 class _SelectionEditOffset {

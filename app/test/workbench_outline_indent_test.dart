@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
@@ -105,6 +106,41 @@ Finder _rowNamed(String name) => find.descendant(
       }),
     );
 
+Future<List<List<int>>> _guidePixels(WidgetTester tester, String name) async {
+  final painting = find.ancestor(
+    of: _rowNamed(name),
+    matching: find.byWidgetPredicate((widget) {
+      return widget is CustomPaint &&
+          widget.foregroundPainter != null &&
+          widget.child is RawGestureDetector;
+    }),
+  );
+  expect(painting, findsOneWidget, reason: 'Outline guide painter for $name');
+  final painter = tester.widget<CustomPaint>(painting).foregroundPainter!;
+  final recorder = ui.PictureRecorder();
+  painter.paint(ui.Canvas(recorder), const Size(80, 22));
+  final picture = recorder.endRecording();
+  try {
+    final image = picture.toImageSync(80, 22);
+    try {
+      final bytes = (await tester.runAsync(
+        () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+      ))!;
+      return [
+        for (final x in [16, 17, 24, 25])
+          [
+            for (var channel = 0; channel < 4; channel++)
+              bytes.getUint8((80 * 11 + x) * 4 + channel),
+          ],
+      ];
+    } finally {
+      image.dispose();
+    }
+  } finally {
+    picture.dispose();
+  }
+}
+
 void main() {
   testWidgets(
     'P05.459 Outline labels follow 8px hierarchy and leading folding',
@@ -184,4 +220,73 @@ void main() {
       await _finish(tester, fixture.file, fixture.bytes);
     },
   );
+  testWidgets('P05.460 Outline guides follow hover, focus and selection', (
+    tester,
+  ) async {
+    final fixture = await _mount(tester, _sample);
+    final hold = _editorState(tester).editingValue.selection;
+    final mouse = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
+    final outside = tester.getCenter(_editor);
+    await mouse.addPointer(location: outside);
+    await tester.pumpAndSettle();
+    const hidden = [0, 0, 0, 0];
+    const active = [88, 88, 88, 255];
+    // rawRgba stores RGB channels premultiplied by alpha.
+    const inactive = [35, 35, 35, 102];
+
+    Future<void> expectGuides(
+      String name,
+      List<int> first,
+      List<int> second,
+    ) async {
+      expect(
+          await _guidePixels(tester, name),
+          [
+            first,
+            hidden,
+            second,
+            hidden,
+          ],
+          reason: name);
+    }
+
+    await expectGuides('deepLeaf', hidden, hidden);
+    await mouse.moveTo(tester.getCenter(_rowNamed('deepLeaf')));
+    await tester.pumpAndSettle();
+    await expectGuides('deepLeaf', inactive, inactive);
+    await mouse.moveTo(outside);
+    await tester.pumpAndSettle();
+    await expectGuides('deepLeaf', hidden, hidden);
+
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    await expectGuides('deepLeaf', active, hidden);
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    await expectGuides('deepLeaf', hidden, active);
+    await _press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(_rowNamed('deepLeaf'), findsNothing);
+    await expectGuides('wantedAlpha', active, hidden);
+    await _press(tester, LogicalKeyboardKey.arrowRight);
+    await expectGuides('deepLeaf', hidden, active);
+    expect(_editorState(tester).editingValue.selection, hold);
+
+    await tester.tap(_rowNamed('deepLeaf'));
+    await tester.pumpAndSettle();
+    final selected = _editorState(tester).editingValue.selection;
+    expect(selected, isNot(hold));
+    await expectGuides('deepLeaf', hidden, active);
+    await _press(tester, LogicalKeyboardKey.arrowDown);
+    await expectGuides('deepLeaf', active, active);
+    await expectGuides('wantedAlpha', active, hidden);
+
+    await _press(tester, LogicalKeyboardKey.f3);
+    await tester.enterText(find.byKey(_findInput), 'deepLeaf');
+    await tester.pumpAndSettle();
+    expect(_rowNamed('wantedAlpha'), findsNothing);
+    await expectGuides('deepLeaf', hidden, active);
+    await _press(tester, LogicalKeyboardKey.escape);
+    await expectGuides('deepLeaf', active, active);
+    expect(_editorState(tester).editingValue.selection, selected);
+    await mouse.removePointer();
+    await _finish(tester, fixture.file, fixture.bytes);
+  });
 }
