@@ -1,0 +1,571 @@
+{
+  "product": "1441c4859b3bdfaca6960b22590852e954f1e058",
+  "sourceTree": "27e65742e8b73208c0494ce555c402ebe4e54b06",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "states": {
+      "active-file-path-chord": {
+        "command": "workbench.action.files.copyPathOfActiveFile",
+        "keys": [
+          "Ctrl",
+          "K",
+          "P"
+        ],
+        "row": "workbench.action.files.copyPathOfActiveFile\nCtrl\n+\nK\nP\n-\nSystem"
+      }
+    },
+    "sha256": "9220ca525e1028c84eb9a531102e7cceeaae81467e7851a8ca414fb9fd1150c3",
+    "screenshotSha256": "feb822eab0a44da7f2e0d4a538b75e4f1a687652037a39854ea957ccf83a7ffd",
+    "firstReceiptSha256": "1651dadbe9832fac1583c10b380aba7442e9df02c3a88ab4232f3c791180f45d"
+  },
+  "fixtureSha256": "0c724f2a22816e8455262ef46c28aaf61a21de06f5bfd2f902256539c85cd903",
+  "native": {
+    "windows": {
+      "caseCount": 17,
+      "cases": {
+        "initial": {
+          "activeDoc": 10,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 0,
+          "clipboardText": null
+        },
+        "editor-prefix-alone-does-not-copy": {
+          "activeDoc": 10,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 0,
+          "clipboardText": null
+        },
+        "editor-chord-copies-active-path": {
+          "activeDoc": 10,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\one.txt"
+        },
+        "focus-open-editors": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-10"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\one.txt"
+        },
+        "list-focus-inactive-file": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\one.txt"
+        },
+        "list-prefix-alone-does-not-copy": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\one.txt"
+        },
+        "list-chord-copies-active-path": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 2,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\one.txt"
+        },
+        "ordinary-copy-uses-focused-file": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+        },
+        "command-palette-opened": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+        },
+        "command-palette-path-choices": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs",
+          "labels": [
+            "文件: 复制绝对路径",
+            "文件: 复制相对路径"
+          ]
+        },
+        "command-palette-path-choices-screenshot": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+        },
+        "palette-cancel-restores-list-focus": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+        },
+        "prepare-editor-focus": {
+          "activeDoc": 10,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+        },
+        "new-untitled-palette-opened": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+        },
+        "new-untitled-palette-filtered": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+        },
+        "untitled-opened": {
+          "activeDoc": 13,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+        },
+        "untitled-chord-keeps-clipboard": {
+          "activeDoc": 13,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+        }
+      },
+      "build": {
+        "tree": "27e65742e8b73208c0494ce555c402ebe4e54b06",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "aotSha256": "cbdd571466783c3c0acc5ffc55cd1991d883ee85e9c5e10d9b0ed9d83d0e8a0a",
+        "abi": 51,
+        "fixtureSha256": "0c724f2a22816e8455262ef46c28aaf61a21de06f5bfd2f902256539c85cd903",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb"
+      },
+      "input": "owned inactive Win32 Ctrl+K P, Ctrl+K E, platform copy key, F1, Return, Escape and Down",
+      "clipboardTransport": "Windows Dart outbound Flutter platform message capture",
+      "clipboardWrites": [
+        "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\one.txt",
+        "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\one.txt",
+        "E:\\Temp\\alula-p05-477-active-path-chord\\windows-path-keys-1796096622170410100\\workspace\\子 目录\\code #%.rs"
+      ],
+      "sampleSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "rawReceiptSha256": "1e28d896cb6c3bafa5e3bfd82e35f53888412e2d4642cb4456b0118a8ff25cf0",
+      "screenshot": {
+        "path": "E:/Temp/alula-p05-477-active-path-chord/windows-active-file-chord-commands.png",
+        "sha256": "4ae8a65bfec4a2a78a4611eac244732f060bd6a6e2c94d53e6e56df7935dbe5c"
+      }
+    },
+    "linux": {
+      "caseCount": 17,
+      "cases": {
+        "initial": {
+          "activeDoc": 10,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 0,
+          "clipboardText": null
+        },
+        "editor-prefix-alone-does-not-copy": {
+          "activeDoc": 10,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 0,
+          "clipboardText": null
+        },
+        "editor-chord-copies-active-path": {
+          "activeDoc": 10,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/one.txt"
+        },
+        "focus-open-editors": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-10"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/one.txt"
+        },
+        "list-focus-inactive-file": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/one.txt"
+        },
+        "list-prefix-alone-does-not-copy": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/one.txt"
+        },
+        "list-chord-copies-active-path": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 2,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/one.txt"
+        },
+        "ordinary-copy-uses-focused-file": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+        },
+        "command-palette-opened": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+        },
+        "command-palette-path-choices": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs",
+          "labels": [
+            "文件: 复制绝对路径",
+            "文件: 复制相对路径"
+          ]
+        },
+        "command-palette-path-choices-screenshot": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+        },
+        "palette-cancel-restores-list-focus": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+        },
+        "prepare-editor-focus": {
+          "activeDoc": 10,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+        },
+        "new-untitled-palette-opened": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+        },
+        "new-untitled-palette-filtered": {
+          "activeDoc": 10,
+          "editorFocused": false,
+          "focusedRows": [],
+          "palette": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+        },
+        "untitled-opened": {
+          "activeDoc": 13,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+        },
+        "untitled-chord-keeps-clipboard": {
+          "activeDoc": 13,
+          "editorFocused": true,
+          "focusedRows": [],
+          "palette": false,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+        }
+      },
+      "build": {
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "971b9b442ea987e9d510fe65c56396aa5538c32e6bdcb4119ca943a475a7ffb1",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d",
+        "fixtureSha256": "0c724f2a22816e8455262ef46c28aaf61a21de06f5bfd2f902256539c85cd903"
+      },
+      "input": "native X11 Ctrl+K P, Ctrl+K E, platform copy key, F1, Return, Escape and Down",
+      "clipboardTransport": "isolated X11 GTK CLIPBOARD readback",
+      "clipboardWrites": [
+        "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/one.txt",
+        "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/one.txt",
+        "/tmp/alula-p05-475-xvfb-ey0ylisr/workspace/子 目录/code #%.rs"
+      ],
+      "sampleSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "rawReceiptSha256": "c7703e8e662c7a76f5864ce41a316bc4eb4da0cd5be452452af827ef5bc4d050",
+      "screenshot": {
+        "path": "E:/Temp/alula-p05-477-active-path-chord/linux-active-file-chord-commands.png",
+        "sha256": "fe96847550773cea16b624a267a96a9e22bf4579acdceb8ee6297acf845ba30c"
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "27e65742e8b73208c0494ce555c402ebe4e54b06",
+    "exactTrackedRuntimeFiles": 279,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/keybindings.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "rawDirectory": "E:/Temp/alula-p05-477-active-path-chord"
+}
