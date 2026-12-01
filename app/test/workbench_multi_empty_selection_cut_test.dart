@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<void> _addCursorBelow(WidgetTester tester) async {
   await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
   await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
@@ -47,9 +49,7 @@ Future<void> _commandKey(
 }
 
 Future<void> _saveWithCurrentBinding(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await sendDefaultSaveChord(tester);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
 }

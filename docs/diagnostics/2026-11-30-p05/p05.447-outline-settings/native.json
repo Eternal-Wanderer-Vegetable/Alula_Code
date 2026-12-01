@@ -1,0 +1,3782 @@
+{
+  "product": "58a498165253f18ae81a17f792afb4571584e0d6",
+  "tree": "7347a52d8a502edbfa5c0eb5d98259d7c8bbef10",
+  "fixtureSha256": "72b596d2bda94932969563521a23f2d7aa7f800210bd9bb9a6cd86a1d9523c57",
+  "reference": {
+    "reference": {
+      "sha256": "cfdc6be982c4f6fc96f4b985c73264db3243f35129f826848f7a3820e6e01777",
+      "exitCode": 0,
+      "pin": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "dpi": 1.25,
+      "states": {
+        "positionDefault": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "byName": {
+          "rows": [
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "0",
+              "aria": null,
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "1",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "byCategory": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "byPosition": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "followInner": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "1",
+              "selected": true,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "followAlpha": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": true,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "followOffAtZebra": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": true,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "persistedCategory": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": true,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        }
+      },
+      "menus": {
+        "defaults": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        },
+        "namesChecked": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": false,
+          "Sort By: Name": true,
+          "Sort By: Category": false
+        },
+        "categoryChecked": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": false,
+          "Sort By: Name": false,
+          "Sort By: Category": true
+        },
+        "positionChecked": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        },
+        "followChecked": {
+          "Follow Cursor": true,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        },
+        "followUnchecked": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        },
+        "persistFollow": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        },
+        "persistCategory": {
+          "Follow Cursor": true,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        }
+      },
+      "sampleBytesStable": true
+    },
+    "same-workspace": {
+      "sha256": "87db6024e33fb082c40f69251e7df9cf0a2c37d65680fca8219986a5884c6c10",
+      "exitCode": 0,
+      "pin": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "dpi": 1.25,
+      "states": {
+        "same-workspace": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "0",
+              "aria": null,
+              "id": "6",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "1",
+              "aria": null,
+              "id": "7",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            }
+          ],
+          "editor": "symbols.json"
+        }
+      },
+      "menus": {
+        "same-workspace": {
+          "Follow Cursor": true,
+          "Filter on Type": true,
+          "Sort By: Position": false,
+          "Sort By: Name": false,
+          "Sort By: Category": true
+        }
+      },
+      "sampleBytesStable": true
+    },
+    "different-workspace": {
+      "sha256": "b7306ad8980ba009bbf7423de9e84a54348a221526e853713f3e46e02fe35eea",
+      "exitCode": 0,
+      "pin": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "dpi": 1.25,
+      "states": {
+        "different-workspace": {
+          "rows": [
+            {
+              "text": "zebra",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "inner1",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "branch",
+              "aria": "true",
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "child2",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "alpha3",
+              "aria": null,
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "middle",
+              "aria": "true",
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            }
+          ],
+          "editor": "symbols.json"
+        }
+      },
+      "menus": {
+        "different-workspace": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        }
+      },
+      "sampleBytesStable": true
+    },
+    "numeric": {
+      "sha256": "4c789e1d1482df970e32592e270ea78b20f6cec4894ee5443d42ba9397651120",
+      "exitCode": 0,
+      "pin": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "dpi": 1.25,
+      "states": {
+        "positionNumeric": {
+          "rows": [
+            {
+              "text": "entry107",
+              "aria": null,
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "entry24",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "zgroup",
+              "aria": "true",
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "member8",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "atype",
+              "aria": "true",
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "0",
+              "aria": null,
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "naturalNames": {
+          "rows": [
+            {
+              "text": "atype",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "0",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "entry24",
+              "aria": null,
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "entry107",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "zgroup",
+              "aria": "true",
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "member8",
+              "aria": null,
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            }
+          ],
+          "editor": "symbols.json"
+        },
+        "naturalCategoryTie": {
+          "rows": [
+            {
+              "text": "zgroup",
+              "aria": "true",
+              "id": "0",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "member8",
+              "aria": null,
+              "id": "1",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "entry24",
+              "aria": null,
+              "id": "2",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "entry107",
+              "aria": null,
+              "id": "3",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            },
+            {
+              "text": "atype",
+              "aria": "true",
+              "id": "4",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-array",
+              "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+            },
+            {
+              "text": "0",
+              "aria": null,
+              "id": "5",
+              "selected": false,
+              "icon": "outline-element-icon inline codicon-colored codicon codicon-symbol-number",
+              "twistie": "monaco-tl-twistie"
+            }
+          ],
+          "editor": "symbols.json"
+        }
+      },
+      "menus": {
+        "positionChecked": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": true,
+          "Sort By: Name": false,
+          "Sort By: Category": false
+        },
+        "nameChecked": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": false,
+          "Sort By: Name": true,
+          "Sort By: Category": false
+        },
+        "categoryChecked": {
+          "Follow Cursor": false,
+          "Filter on Type": true,
+          "Sort By: Position": false,
+          "Sort By: Name": false,
+          "Sort By: Category": true
+        }
+      },
+      "sampleBytesStable": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "7347a52d8a502edbfa5c0eb5d98259d7c8bbef10",
+      "build": {
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "aotSha256": "7f59f92b63432a80d49d349e235fccf04f5f964a50ffacf78885c8731a235590",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "fixtureSha256": "72b596d2bda94932969563521a23f2d7aa7f800210bd9bb9a6cd86a1d9523c57",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "tree": "7347a52d8a502edbfa5c0eb5d98259d7c8bbef10",
+        "abi": 51
+      },
+      "desktop": "inactive owned WinSta0",
+      "transport": "owned main and Flutter child HWND key and pointer messages",
+      "originalWindows": 1,
+      "windowRoutes": {},
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "sourceSha256": {
+        "main.rs": "cbad5ebb91b0da3af3a225f702ae44ba1c49a926a0859545ccb3b3f19d689f8c"
+      },
+      "persistedSort": {
+        "file": "d10b9d2aaaacbbbb.json",
+        "sha256": "43c61217a12875d6386e1e965ea893f2ea388ceefeaef8bfbb17d60dcfc70034",
+        "workspace": "workspace:e:/temp/alula-p05-447-outline-settings/windows-sort-state-a31a31407c7849168aae62bca2802039/workspace-a",
+        "sort": "kind"
+      },
+      "inputDesktopStayedOutsideFixture": true,
+      "cases": {
+        "default:ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:source": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                1,
+                1
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:showOutline": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:settingsMenu": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {
+            "position": true,
+            "name": false,
+            "kind": false
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:chooseName": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "ANSWER",
+            "entry2",
+            "entry10",
+            "mid",
+            "nested2",
+            "nested10",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:nameMenu": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "ANSWER",
+            "entry2",
+            "entry10",
+            "mid",
+            "nested2",
+            "nested10",
+            "Record"
+          ],
+          "outlineSortItems": {
+            "position": false,
+            "name": true,
+            "kind": false
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:chooseKind": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:setPosition": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:setKind": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:commandPalette": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:positionCommandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:nameCommandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:kindCommandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:closePalette": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:source": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                1,
+                1
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:showOutline": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:settingsMenu": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {
+            "position": false,
+            "name": false,
+            "kind": true
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:dismissMenu": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:source": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                1,
+                1
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:showOutline": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:settingsMenu": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {
+            "position": true,
+            "name": false,
+            "kind": false
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:dismissMenu": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "E:\\temp\\alula-p05-447-outline-settings\\windows-outline-settings-1796013652501360300",
+          "caseCount": 17,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "same-workspace",
+          "profile": "E:\\temp\\alula-p05-447-outline-settings\\windows-outline-settings-1796013663298755400",
+          "caseCount": 8,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "different-workspace",
+          "profile": "E:\\temp\\alula-p05-447-outline-settings\\windows-outline-settings-1796013669711789300",
+          "caseCount": 8,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "nativeClicks": [
+        {
+          "case": "default:settingsMenu",
+          "key": "outline-sort",
+          "logicalPoint": [
+            351.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:chooseName",
+          "key": "outline-sort-choice-name",
+          "logicalPoint": [
+            415.392,
+            121.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 415.2,
+              "y": 120.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 415.2,
+              "y": 120.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:nameMenu",
+          "key": "outline-sort",
+          "logicalPoint": [
+            351.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:chooseKind",
+          "key": "outline-sort-choice-kind",
+          "logicalPoint": [
+            415.392,
+            169.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 415.2,
+              "y": 168.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 415.2,
+              "y": 168.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "same-workspace:settingsMenu",
+          "key": "outline-sort",
+          "logicalPoint": [
+            351.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "different-workspace:settingsMenu",
+          "key": "outline-sort",
+          "logicalPoint": [
+            351.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 33,
+      "rawReceiptSha256": "6dbbf4769cb3c03078fcb02ac7f89f82eddeaf161f26158c7c6506768af1ff15"
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "7347a52d8a502edbfa5c0eb5d98259d7c8bbef10",
+      "display": "isolated Xvfb and Xfwm4",
+      "transport": "owned native X11 main window key and pointer input",
+      "fixtureSha256": "72b596d2bda94932969563521a23f2d7aa7f800210bd9bb9a6cd86a1d9523c57",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "2d8888bb418c3c008a7cb02f6bab1e58c4060f99d50d09a34802b1be2b23d9b0",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "windowRoutes": {},
+      "memory": {
+        "position": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 272920576,
+                "pss": 296988672,
+                "working_set": 354701312
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 272920576,
+            "total_private_mib": 260.3,
+            "total_working_set_bytes": 354701312
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 262991872,
+                "pss": 287059968,
+                "working_set": 344772608
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 262991872,
+            "total_private_mib": 250.8,
+            "total_working_set_bytes": 344772608
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 273059840,
+                "pss": 297127936,
+                "working_set": 354840576
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 273059840,
+            "total_private_mib": 260.4,
+            "total_working_set_bytes": 354840576
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 268095488,
+                "pss": 292163584,
+                "working_set": 349876224
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 268095488,
+            "total_private_mib": 255.7,
+            "total_working_set_bytes": 349876224
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 263262208,
+                "pss": 287330304,
+                "working_set": 345042944
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 263262208,
+            "total_private_mib": 251.1,
+            "total_working_set_bytes": 345042944
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 273330176,
+                "pss": 297398272,
+                "working_set": 355110912
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 273330176,
+            "total_private_mib": 260.7,
+            "total_working_set_bytes": 355110912
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 273420288,
+                "pss": 297488384,
+                "working_set": 355201024
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 273420288,
+            "total_private_mib": 260.8,
+            "total_working_set_bytes": 355201024
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 273510400,
+                "pss": 297577472,
+                "working_set": 355291136
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 273510400,
+            "total_private_mib": 260.8,
+            "total_working_set_bytes": 355291136
+          }
+        ],
+        "name": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 268210176,
+                "pss": 292277248,
+                "working_set": 349990912
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 268210176,
+            "total_private_mib": 255.8,
+            "total_working_set_bytes": 349990912
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 263405568,
+                "pss": 287472640,
+                "working_set": 345186304
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 263405568,
+            "total_private_mib": 251.2,
+            "total_working_set_bytes": 345186304
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 258568192,
+                "pss": 282635264,
+                "working_set": 340348928
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 258568192,
+            "total_private_mib": 246.6,
+            "total_working_set_bytes": 340348928
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 268632064,
+                "pss": 292699136,
+                "working_set": 350412800
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 268632064,
+            "total_private_mib": 256.2,
+            "total_working_set_bytes": 350412800
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 263659520,
+                "pss": 287726592,
+                "working_set": 345440256
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 263659520,
+            "total_private_mib": 251.4,
+            "total_working_set_bytes": 345440256
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 258822144,
+                "pss": 282889216,
+                "working_set": 340602880
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 258822144,
+            "total_private_mib": 246.8,
+            "total_working_set_bytes": 340602880
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 269004800,
+                "pss": 293968896,
+                "working_set": 350666752
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 269004800,
+            "total_private_mib": 256.5,
+            "total_working_set_bytes": 350666752
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app",
+                "peak_private": 0,
+                "pid": 1177623,
+                "ppid": 1177620,
+                "private": 258953216,
+                "pss": 283020288,
+                "working_set": 340733952
+              }
+            ],
+            "root_pid": 1177623,
+            "total_private_bytes": 258953216,
+            "total_private_mib": 247.0,
+            "total_working_set_bytes": 340733952
+          }
+        ]
+      },
+      "closeTransport": "owned _NET_CLOSE_WINDOW X11 client message",
+      "exitCode": 0,
+      "sourceSha256": {
+        "main.rs": "cbad5ebb91b0da3af3a225f702ae44ba1c49a926a0859545ccb3b3f19d689f8c"
+      },
+      "persistedSort": {
+        "file": "b7393f3266c43386.json",
+        "sha256": "6e47c86acf159e4dfb09b8886cad3277efe661b6e99614d3217bad0061d52850",
+        "workspace": "workspace:/tmp/alula-p05-447-outline-sort-9a4ikaww/workspace-a",
+        "sort": "kind"
+      },
+      "diskBytesStable": true,
+      "cases": {
+        "default:ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:source": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                1,
+                1
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:showOutline": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:settingsMenu": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {
+            "position": true,
+            "name": false,
+            "kind": false
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:chooseName": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "ANSWER",
+            "entry2",
+            "entry10",
+            "mid",
+            "nested2",
+            "nested10",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:nameMenu": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "ANSWER",
+            "entry2",
+            "entry10",
+            "mid",
+            "nested2",
+            "nested10",
+            "Record"
+          ],
+          "outlineSortItems": {
+            "position": false,
+            "name": true,
+            "kind": false
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:chooseKind": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:setPosition": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:setKind": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "default:commandPalette": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:positionCommandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:nameCommandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:kindCommandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "default:closePalette": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:source": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                1,
+                1
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "same-workspace:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:showOutline": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:settingsMenu": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {
+            "position": false,
+            "name": false,
+            "kind": true
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "same-workspace:dismissMenu": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "mid",
+            "nested2",
+            "nested10",
+            "entry2",
+            "entry10",
+            "ANSWER",
+            "Record"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:source": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                1,
+                1
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "different-workspace:showOutlineOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:showOutlineFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:showOutline": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:settingsMenu": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {
+            "position": true,
+            "name": false,
+            "kind": false
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "different-workspace:dismissMenu": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "Record",
+            "entry10",
+            "mid",
+            "nested10",
+            "nested2",
+            "entry2",
+            "ANSWER"
+          ],
+          "outlineSortItems": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.sortByPosition",
+            "outline.sortByName",
+            "outline.sortByKind"
+          ],
+          "editors": [
+            {
+              "label": "main.rs 主编辑器",
+              "selection": [
+                14,
+                14
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "/tmp/alula-p05-177-xvfb-k0s2cmx6",
+          "caseCount": 17,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "same-workspace",
+          "profile": "/tmp/alula-p05-177-xvfb-igegjewi",
+          "caseCount": 8,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "different-workspace",
+          "profile": "/tmp/alula-p05-177-xvfb-_cb2eezg",
+          "caseCount": 8,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "nativeClicks": [
+        {
+          "case": "default:settingsMenu",
+          "key": "outline-sort",
+          "logicalPoint": [
+            366.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:chooseName",
+          "key": "outline-sort-choice-name",
+          "logicalPoint": [
+            430.55999999999995,
+            121.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 431.0,
+              "y": 121.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 431.0,
+              "y": 121.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:nameMenu",
+          "key": "outline-sort",
+          "logicalPoint": [
+            366.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "default:chooseKind",
+          "key": "outline-sort-choice-kind",
+          "logicalPoint": [
+            430.55999999999995,
+            169.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 431.0,
+              "y": 169.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 431.0,
+              "y": 169.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "same-workspace:settingsMenu",
+          "key": "outline-sort",
+          "logicalPoint": [
+            366.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "different-workspace:settingsMenu",
+          "key": "outline-sort",
+          "logicalPoint": [
+            366.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 33,
+      "rawReceiptSha256": "b84784f28fa58dfe5a2f28b1aa7aa33cbf766846cf48a019f97d18adc45c917c"
+    }
+  },
+  "overlay": {
+    "sourceTree": "7347a52d8a502edbfa5c0eb5d98259d7c8bbef10",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "memoryStatistics": {
+    "position": {
+      "privateMiB": 260.75390625,
+      "pssMiB": 283.70703125,
+      "workingSetMiB": 338.74609375
+    },
+    "name": {
+      "privateMiB": 246.95703125,
+      "pssMiB": 269.9091796875,
+      "workingSetMiB": 324.94921875
+    }
+  },
+  "historicalBaseline": "docs/baselines/2026-10-26/alula-w2-empty.md",
+  "initialPointerFocus": {
+    "windows": {
+      "sourceTree": "b68a35dd41d658ed190048e7105acdcab9ac03bc",
+      "sha256": "25d1ce955038f9ffb39f81dab40a890ed7235336a227d89c7983b2fb9e2fa8ba"
+    },
+    "linux": {
+      "sourceTree": "b68a35dd41d658ed190048e7105acdcab9ac03bc",
+      "sha256": "30ea8b20cc66ee3c8e94839a9b5716d177cf44970be6ae9c62f2f7b0176abce9"
+    }
+  }
+}

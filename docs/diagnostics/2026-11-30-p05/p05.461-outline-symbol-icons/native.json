@@ -1,0 +1,1463 @@
+{
+  "product": "2dedace021bdeb2f8ff4ddb1ae37183c7bca3995",
+  "tree": "26e4cb78779d49322d1b63862ad43ed00451e248",
+  "fixtureSha256": "59116adde24b309414fce58c2b47a323d850e3ee16f3ae26545b236a342e44db",
+  "baselineProduct": "419fd7a32b3c3c07855de5cbd9ad9e76d423e132",
+  "before": {
+    "windows": {
+      "tree": "30497ad7d49212cd855ebcb642265cc34845df43",
+      "caseCount": 13,
+      "nativeClickCount": 2,
+      "fixtureSha256": "59116adde24b309414fce58c2b47a323d850e3ee16f3ae26545b236a342e44db",
+      "sourceSha256": {
+        "lib.rs": "0f67485658529eec46133e5075a874e606a736fb25255b011020c5f55cce18fe"
+      },
+      "rawReceiptSha256": "ebd8d5d988156942338ae80d836ddd2e701b8342b33b71c3fe01c399593bfae6",
+      "pixelReceiptSha256": "4672803556ca76925ed6a02655df620691e6e370900b86122153114fff55ea38",
+      "fontPackage": null,
+      "privateMiB": null,
+      "glyphs": {
+        "outer": {
+          "kindBounds": [
+            78.0,
+            88.0,
+            100.0,
+            110.0
+          ],
+          "labelBounds": [
+            100.0,
+            89.0,
+            371.392,
+            109.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "mo"
+        },
+        "deepLeaf": {
+          "kindBounds": [
+            86.0,
+            110.0,
+            108.0,
+            132.0
+          ],
+          "labelBounds": [
+            108.0,
+            111.0,
+            371.392,
+            131.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "fn"
+        },
+        "Shape": {
+          "kindBounds": [
+            86.0,
+            132.0,
+            108.0,
+            154.0
+          ],
+          "labelBounds": [
+            108.0,
+            133.0,
+            371.392,
+            153.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "st"
+        },
+        "Mode": {
+          "kindBounds": [
+            86.0,
+            154.0,
+            108.0,
+            176.0
+          ],
+          "labelBounds": [
+            108.0,
+            155.0,
+            371.392,
+            175.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "en"
+        },
+        "Trait": {
+          "kindBounds": [
+            86.0,
+            176.0,
+            108.0,
+            198.0
+          ],
+          "labelBounds": [
+            108.0,
+            177.0,
+            371.392,
+            197.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "tr"
+        },
+        "Trait for Shape": {
+          "kindBounds": [
+            86.0,
+            198.0,
+            108.0,
+            220.0
+          ],
+          "labelBounds": [
+            108.0,
+            199.0,
+            371.392,
+            219.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "im"
+        },
+        "COUNT": {
+          "kindBounds": [
+            86.0,
+            220.0,
+            108.0,
+            242.0
+          ],
+          "labelBounds": [
+            108.0,
+            221.0,
+            371.392,
+            241.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "co"
+        },
+        "ACTIVE": {
+          "kindBounds": [
+            86.0,
+            242.0,
+            108.0,
+            264.0
+          ],
+          "labelBounds": [
+            108.0,
+            243.0,
+            371.392,
+            263.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "st"
+        },
+        "Alias": {
+          "kindBounds": [
+            86.0,
+            264.0,
+            108.0,
+            286.0
+          ],
+          "labelBounds": [
+            108.0,
+            265.0,
+            371.392,
+            285.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "ty"
+        },
+        "trace": {
+          "kindBounds": [
+            86.0,
+            286.0,
+            108.0,
+            308.0
+          ],
+          "labelBounds": [
+            108.0,
+            287.0,
+            371.392,
+            307.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "ma"
+        },
+        "unrelated": {
+          "kindBounds": [
+            78.0,
+            308.0,
+            100.0,
+            330.0
+          ],
+          "labelBounds": [
+            100.0,
+            309.0,
+            371.392,
+            329.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "fn"
+        }
+      },
+      "screenshots": {
+        "default-icons": {
+          "file": "windows-default-icons.png",
+          "sha256": "aeee8f2ca21919098b516cfce1c142ae21698ce666755941567217e7199acb48",
+          "width": 415,
+          "height": 303,
+          "dpr": 1.25,
+          "imageOrigin": [
+            60,
+            110
+          ]
+        },
+        "focused-icons": {
+          "file": "windows-focused-icons.png",
+          "sha256": "56e6d560824011ca6b1fe5a50a285ed27b5c8fce186437a250391b766bae981a",
+          "width": 415,
+          "height": 303,
+          "dpr": 1.25,
+          "imageOrigin": [
+            60,
+            110
+          ]
+        },
+        "selected-icons": {
+          "file": "windows-selected-icons.png",
+          "sha256": "ee76d170f68849fe30d1d6d3cbabd0fbab09c25dca0c108d8363bfde4d2f5de5",
+          "width": 415,
+          "height": 303,
+          "dpr": 1.25,
+          "imageOrigin": [
+            60,
+            110
+          ]
+        },
+        "filtered-icons": {
+          "file": "windows-filtered-icons.png",
+          "sha256": "3fe459be371476f42c539b2eb90a2ad157641f0f843b5ac45beb654f43d05044",
+          "width": 415,
+          "height": 56,
+          "dpr": 1.25,
+          "imageOrigin": [
+            60,
+            148
+          ]
+        }
+      }
+    },
+    "linux": {
+      "tree": "30497ad7d49212cd855ebcb642265cc34845df43",
+      "caseCount": 13,
+      "nativeClickCount": 2,
+      "fixtureSha256": "59116adde24b309414fce58c2b47a323d850e3ee16f3ae26545b236a342e44db",
+      "sourceSha256": {
+        "lib.rs": "0f67485658529eec46133e5075a874e606a736fb25255b011020c5f55cce18fe"
+      },
+      "rawReceiptSha256": "e6c83454cbd32fb5b773f63aa2d515edccec6147fde72222bd28da1e07da2c53",
+      "pixelReceiptSha256": "bfc970a4e1030cf309206df4f98a9e963caef63450b9667acd36615ef14d9bc6",
+      "fontPackage": null,
+      "privateMiB": {
+        "warm": 226.390625,
+        "afterCapture": 275.54296875
+      },
+      "glyphs": {
+        "outer": {
+          "kindBounds": [
+            78.0,
+            88.0,
+            100.0,
+            110.0
+          ],
+          "labelBounds": [
+            100.0,
+            89.0,
+            386.56,
+            109.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "mo"
+        },
+        "deepLeaf": {
+          "kindBounds": [
+            86.0,
+            110.0,
+            108.0,
+            132.0
+          ],
+          "labelBounds": [
+            108.0,
+            111.0,
+            386.56,
+            131.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "fn"
+        },
+        "Shape": {
+          "kindBounds": [
+            86.0,
+            132.0,
+            108.0,
+            154.0
+          ],
+          "labelBounds": [
+            108.0,
+            133.0,
+            386.56,
+            153.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "st"
+        },
+        "Mode": {
+          "kindBounds": [
+            86.0,
+            154.0,
+            108.0,
+            176.0
+          ],
+          "labelBounds": [
+            108.0,
+            155.0,
+            386.56,
+            175.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "en"
+        },
+        "Trait": {
+          "kindBounds": [
+            86.0,
+            176.0,
+            108.0,
+            198.0
+          ],
+          "labelBounds": [
+            108.0,
+            177.0,
+            386.56,
+            197.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "tr"
+        },
+        "Trait for Shape": {
+          "kindBounds": [
+            86.0,
+            198.0,
+            108.0,
+            220.0
+          ],
+          "labelBounds": [
+            108.0,
+            199.0,
+            386.56,
+            219.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "im"
+        },
+        "COUNT": {
+          "kindBounds": [
+            86.0,
+            220.0,
+            108.0,
+            242.0
+          ],
+          "labelBounds": [
+            108.0,
+            221.0,
+            386.56,
+            241.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "co"
+        },
+        "ACTIVE": {
+          "kindBounds": [
+            86.0,
+            242.0,
+            108.0,
+            264.0
+          ],
+          "labelBounds": [
+            108.0,
+            243.0,
+            386.56,
+            263.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "st"
+        },
+        "Alias": {
+          "kindBounds": [
+            86.0,
+            264.0,
+            108.0,
+            286.0
+          ],
+          "labelBounds": [
+            108.0,
+            265.0,
+            386.56,
+            285.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "ty"
+        },
+        "trace": {
+          "kindBounds": [
+            86.0,
+            286.0,
+            108.0,
+            308.0
+          ],
+          "labelBounds": [
+            108.0,
+            287.0,
+            386.56,
+            307.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "ma"
+        },
+        "unrelated": {
+          "kindBounds": [
+            78.0,
+            308.0,
+            100.0,
+            330.0
+          ],
+          "labelBounds": [
+            100.0,
+            309.0,
+            386.56,
+            329.0
+          ],
+          "glyph": null,
+          "color": null,
+          "badge": "fn"
+        }
+      },
+      "screenshots": {
+        "default-icons": {
+          "file": "linux-default-icons.png",
+          "sha256": "ee71dbc04203c30806ded3191138935aa649fb6d77e2a4c2a19ae3f625283030",
+          "width": 347,
+          "height": 242,
+          "dpr": 1.0,
+          "imageOrigin": [
+            48,
+            88
+          ]
+        },
+        "focused-icons": {
+          "file": "linux-focused-icons.png",
+          "sha256": "89255a7079945b78296da41d24a5d68f8ba9593f4b02bc03ce9c0cc97be79f9a",
+          "width": 347,
+          "height": 242,
+          "dpr": 1.0,
+          "imageOrigin": [
+            48,
+            88
+          ]
+        },
+        "selected-icons": {
+          "file": "linux-selected-icons.png",
+          "sha256": "6311aaff6dd8edd543a6726233dfcc18e7081f8fbb839ad17956f367334de813",
+          "width": 347,
+          "height": 242,
+          "dpr": 1.0,
+          "imageOrigin": [
+            48,
+            88
+          ]
+        },
+        "filtered-icons": {
+          "file": "linux-filtered-icons.png",
+          "sha256": "4df5c3765e67547a2e39aacfbee809958091b0db2ab3e1d2558eaf964ab08cc2",
+          "width": 347,
+          "height": 44,
+          "dpr": 1.0,
+          "imageOrigin": [
+            48,
+            119
+          ]
+        }
+      }
+    }
+  },
+  "native": {
+    "windows": {
+      "tree": "26e4cb78779d49322d1b63862ad43ed00451e248",
+      "caseCount": 13,
+      "nativeClickCount": 2,
+      "fixtureSha256": "59116adde24b309414fce58c2b47a323d850e3ee16f3ae26545b236a342e44db",
+      "sourceSha256": {
+        "lib.rs": "0f67485658529eec46133e5075a874e606a736fb25255b011020c5f55cce18fe"
+      },
+      "rawReceiptSha256": "5845257da6dd73cf1d70a5bbcdd1199811a2ee432f4a7bd005bf468d6fc1c1c8",
+      "pixelReceiptSha256": "584af673dc60bf94957cff00f2931d9d5891194cc06d6fcb4e91eb5d773fffc1",
+      "fontPackage": {
+        "fontSha256": "81ba02df6a2c763dec5eea7023fdfcd7f56aa58c755b1e2e80ee6fbd7aa06f01",
+        "fontSize": 2360,
+        "sourceSha256": "81ba02df6a2c763dec5eea7023fdfcd7f56aa58c755b1e2e80ee6fbd7aa06f01",
+        "licenseSha256": "0c9505b1abf6bd81b48e9665fb554388944ef955dfdbe78035cecf746068c283",
+        "noticeSha256": "f1ef1c6aa102d0d27a4b58d1110ebb2232c9d3896f12fbc8248872bdbe1d8efe",
+        "glyphMasks": {
+          "16": {
+            "0xea88": "f506feca73e38e63f95ab343512f93cb33244207926fb7acd49dbb20b7d7ad98",
+            "0xea8b": "b2d5c97e47ef5422b6c32ce0d794b9aa3714a637d2d6ab1660f8b15e0dd75ce7",
+            "0xea8c": "23aaa46cd348c764d501c82ae41758faa527246081b1aac1ca3b899414f368e3",
+            "0xea91": "91e6f1dd49da6579c02d77b30cefe3da891720a714be75e13d14b8467ef8f496",
+            "0xea95": "91e44847efa7ebf42c4b17df631dc85d66d0867a43bee52bfd12ea3aa8c09c0f",
+            "0xeb5b": "505b92686a0ae156dc1f45fcf8884af825619315fe367f7ebdf34b3d3edd44de",
+            "0xeb5d": "bfb8bff29e323995ead677cbc820882643b5c87cfb25a311007b0abf71bfeb76",
+            "0xeb61": "91aa92e93ef75e3ed4cd0944d329f92e19c3b27bd104443270cebdaf91e6f88b"
+          },
+          "20": {
+            "0xea88": "788287d3179591158b8c39b6173c4e24d41012206923d2b36c7142aa6feb62b0",
+            "0xea8b": "f587314465fef1b8fa610633b37676a648522a64467865f164a3e5bf100d4304",
+            "0xea8c": "04f952eab39409b00deebc67696dd4c51d67ea922542addf10449ec0b6a27aa2",
+            "0xea91": "29e9cb9cfa11287812e0cc0b26b614ebaa196919d7689d809cadfb873469378d",
+            "0xea95": "33113880788d35ac8f1739dcebfc00d9dc4341ff6dafebcb05a064cc4a991e5f",
+            "0xeb5b": "77dc7e175525a9c3b77acfcafbe0dac9fa0562e3e3ee2d5741d234369017563b",
+            "0xeb5d": "7f4e0f4f9240a827b9f187d34cb9808eb8e6b5d6338493ee8cb34c7a141719f1",
+            "0xeb61": "94d838b9b4e3331278a1dd4cb6e9fd4277f8b040bf94bb7b49bc5751505c84a4"
+          }
+        }
+      },
+      "privateMiB": null,
+      "glyphs": {
+        "outer": {
+          "kindBounds": [
+            78.0,
+            88.0,
+            100.0,
+            110.0
+          ],
+          "labelBounds": [
+            100.0,
+            89.0,
+            371.392,
+            109.0
+          ],
+          "glyph": 60043,
+          "color": 4290756543,
+          "badge": null
+        },
+        "deepLeaf": {
+          "kindBounds": [
+            86.0,
+            110.0,
+            108.0,
+            132.0
+          ],
+          "labelBounds": [
+            108.0,
+            111.0,
+            371.392,
+            131.0
+          ],
+          "glyph": 60044,
+          "color": 4289822935,
+          "badge": null
+        },
+        "Shape": {
+          "kindBounds": [
+            86.0,
+            132.0,
+            108.0,
+            154.0
+          ],
+          "labelBounds": [
+            108.0,
+            133.0,
+            371.392,
+            153.0
+          ],
+          "glyph": 60049,
+          "color": 4290756543,
+          "badge": null
+        },
+        "Mode": {
+          "kindBounds": [
+            86.0,
+            154.0,
+            108.0,
+            176.0
+          ],
+          "labelBounds": [
+            108.0,
+            155.0,
+            371.392,
+            175.0
+          ],
+          "glyph": 60053,
+          "color": 4293827880,
+          "badge": null
+        },
+        "Trait": {
+          "kindBounds": [
+            86.0,
+            176.0,
+            108.0,
+            198.0
+          ],
+          "labelBounds": [
+            108.0,
+            177.0,
+            371.392,
+            197.0
+          ],
+          "glyph": 60257,
+          "color": 4285906687,
+          "badge": null
+        },
+        "Trait for Shape": {
+          "kindBounds": [
+            86.0,
+            198.0,
+            108.0,
+            220.0
+          ],
+          "labelBounds": [
+            108.0,
+            199.0,
+            371.392,
+            219.0
+          ],
+          "glyph": 60251,
+          "color": 4293827880,
+          "badge": null
+        },
+        "COUNT": {
+          "kindBounds": [
+            86.0,
+            220.0,
+            108.0,
+            242.0
+          ],
+          "labelBounds": [
+            108.0,
+            221.0,
+            371.392,
+            241.0
+          ],
+          "glyph": 60253,
+          "color": 4290756543,
+          "badge": null
+        },
+        "ACTIVE": {
+          "kindBounds": [
+            86.0,
+            242.0,
+            108.0,
+            264.0
+          ],
+          "labelBounds": [
+            108.0,
+            243.0,
+            371.392,
+            263.0
+          ],
+          "glyph": 60040,
+          "color": 4285906687,
+          "badge": null
+        },
+        "Alias": {
+          "kindBounds": [
+            86.0,
+            264.0,
+            108.0,
+            286.0
+          ],
+          "labelBounds": [
+            108.0,
+            265.0,
+            371.392,
+            285.0
+          ],
+          "glyph": 60040,
+          "color": 4285906687,
+          "badge": null
+        },
+        "trace": {
+          "kindBounds": [
+            86.0,
+            286.0,
+            108.0,
+            308.0
+          ],
+          "labelBounds": [
+            108.0,
+            287.0,
+            371.392,
+            307.0
+          ],
+          "glyph": 60044,
+          "color": 4289822935,
+          "badge": null
+        },
+        "unrelated": {
+          "kindBounds": [
+            78.0,
+            308.0,
+            100.0,
+            330.0
+          ],
+          "labelBounds": [
+            100.0,
+            309.0,
+            371.392,
+            329.0
+          ],
+          "glyph": 60044,
+          "color": 4289822935,
+          "badge": null
+        }
+      },
+      "screenshots": {
+        "default-icons": {
+          "file": "windows-default-icons.png",
+          "sha256": "3080478a036c5595777c80ecfd0a487dba81e67b26974855ad5831059ae9b6e1",
+          "width": 415,
+          "height": 303,
+          "dpr": 1.25,
+          "imageOrigin": [
+            60,
+            110
+          ]
+        },
+        "focused-icons": {
+          "file": "windows-focused-icons.png",
+          "sha256": "1032e4570f7c3d5af130d51a937471049d2eb55b8fbf76d5ab4c00f0d5bc686b",
+          "width": 415,
+          "height": 303,
+          "dpr": 1.25,
+          "imageOrigin": [
+            60,
+            110
+          ]
+        },
+        "selected-icons": {
+          "file": "windows-selected-icons.png",
+          "sha256": "1af140794d4769bd0da50f256ffb37360cf3fbf2c3f47a2a38d52b7f36fdbf53",
+          "width": 415,
+          "height": 303,
+          "dpr": 1.25,
+          "imageOrigin": [
+            60,
+            110
+          ]
+        },
+        "filtered-icons": {
+          "file": "windows-filtered-icons.png",
+          "sha256": "8c2b0603779518f0fb82bddc97caa8d2b553255c46ea8a2f4091ed6c51137176",
+          "width": 415,
+          "height": 56,
+          "dpr": 1.25,
+          "imageOrigin": [
+            60,
+            148
+          ]
+        }
+      }
+    },
+    "linux": {
+      "tree": "26e4cb78779d49322d1b63862ad43ed00451e248",
+      "caseCount": 13,
+      "nativeClickCount": 2,
+      "fixtureSha256": "59116adde24b309414fce58c2b47a323d850e3ee16f3ae26545b236a342e44db",
+      "sourceSha256": {
+        "lib.rs": "0f67485658529eec46133e5075a874e606a736fb25255b011020c5f55cce18fe"
+      },
+      "rawReceiptSha256": "ecd43670d723f4855dd6260d74a1a9549fa7182a22446dde7cb0012c99db9069",
+      "pixelReceiptSha256": "29553be057eb645a838fa019b03e0a46f145aa79921e1ba94bbd08771211b2e3",
+      "fontPackage": {
+        "fontSha256": "81ba02df6a2c763dec5eea7023fdfcd7f56aa58c755b1e2e80ee6fbd7aa06f01",
+        "fontSize": 2360,
+        "sourceSha256": "81ba02df6a2c763dec5eea7023fdfcd7f56aa58c755b1e2e80ee6fbd7aa06f01",
+        "licenseSha256": "0c9505b1abf6bd81b48e9665fb554388944ef955dfdbe78035cecf746068c283",
+        "noticeSha256": "f1ef1c6aa102d0d27a4b58d1110ebb2232c9d3896f12fbc8248872bdbe1d8efe",
+        "glyphMasks": {
+          "16": {
+            "0xea88": "f506feca73e38e63f95ab343512f93cb33244207926fb7acd49dbb20b7d7ad98",
+            "0xea8b": "b2d5c97e47ef5422b6c32ce0d794b9aa3714a637d2d6ab1660f8b15e0dd75ce7",
+            "0xea8c": "23aaa46cd348c764d501c82ae41758faa527246081b1aac1ca3b899414f368e3",
+            "0xea91": "91e6f1dd49da6579c02d77b30cefe3da891720a714be75e13d14b8467ef8f496",
+            "0xea95": "91e44847efa7ebf42c4b17df631dc85d66d0867a43bee52bfd12ea3aa8c09c0f",
+            "0xeb5b": "505b92686a0ae156dc1f45fcf8884af825619315fe367f7ebdf34b3d3edd44de",
+            "0xeb5d": "bfb8bff29e323995ead677cbc820882643b5c87cfb25a311007b0abf71bfeb76",
+            "0xeb61": "91aa92e93ef75e3ed4cd0944d329f92e19c3b27bd104443270cebdaf91e6f88b"
+          },
+          "20": {
+            "0xea88": "788287d3179591158b8c39b6173c4e24d41012206923d2b36c7142aa6feb62b0",
+            "0xea8b": "f587314465fef1b8fa610633b37676a648522a64467865f164a3e5bf100d4304",
+            "0xea8c": "04f952eab39409b00deebc67696dd4c51d67ea922542addf10449ec0b6a27aa2",
+            "0xea91": "29e9cb9cfa11287812e0cc0b26b614ebaa196919d7689d809cadfb873469378d",
+            "0xea95": "33113880788d35ac8f1739dcebfc00d9dc4341ff6dafebcb05a064cc4a991e5f",
+            "0xeb5b": "77dc7e175525a9c3b77acfcafbe0dac9fa0562e3e3ee2d5741d234369017563b",
+            "0xeb5d": "7f4e0f4f9240a827b9f187d34cb9808eb8e6b5d6338493ee8cb34c7a141719f1",
+            "0xeb61": "94d838b9b4e3331278a1dd4cb6e9fd4277f8b040bf94bb7b49bc5751505c84a4"
+          }
+        }
+      },
+      "privateMiB": {
+        "warm": 243.1171875,
+        "afterCapture": 308.609375
+      },
+      "glyphs": {
+        "outer": {
+          "kindBounds": [
+            78.0,
+            88.0,
+            100.0,
+            110.0
+          ],
+          "labelBounds": [
+            100.0,
+            89.0,
+            386.56,
+            109.0
+          ],
+          "glyph": 60043,
+          "color": 4290756543,
+          "badge": null
+        },
+        "deepLeaf": {
+          "kindBounds": [
+            86.0,
+            110.0,
+            108.0,
+            132.0
+          ],
+          "labelBounds": [
+            108.0,
+            111.0,
+            386.56,
+            131.0
+          ],
+          "glyph": 60044,
+          "color": 4289822935,
+          "badge": null
+        },
+        "Shape": {
+          "kindBounds": [
+            86.0,
+            132.0,
+            108.0,
+            154.0
+          ],
+          "labelBounds": [
+            108.0,
+            133.0,
+            386.56,
+            153.0
+          ],
+          "glyph": 60049,
+          "color": 4290756543,
+          "badge": null
+        },
+        "Mode": {
+          "kindBounds": [
+            86.0,
+            154.0,
+            108.0,
+            176.0
+          ],
+          "labelBounds": [
+            108.0,
+            155.0,
+            386.56,
+            175.0
+          ],
+          "glyph": 60053,
+          "color": 4293827880,
+          "badge": null
+        },
+        "Trait": {
+          "kindBounds": [
+            86.0,
+            176.0,
+            108.0,
+            198.0
+          ],
+          "labelBounds": [
+            108.0,
+            177.0,
+            386.56,
+            197.0
+          ],
+          "glyph": 60257,
+          "color": 4285906687,
+          "badge": null
+        },
+        "Trait for Shape": {
+          "kindBounds": [
+            86.0,
+            198.0,
+            108.0,
+            220.0
+          ],
+          "labelBounds": [
+            108.0,
+            199.0,
+            386.56,
+            219.0
+          ],
+          "glyph": 60251,
+          "color": 4293827880,
+          "badge": null
+        },
+        "COUNT": {
+          "kindBounds": [
+            86.0,
+            220.0,
+            108.0,
+            242.0
+          ],
+          "labelBounds": [
+            108.0,
+            221.0,
+            386.56,
+            241.0
+          ],
+          "glyph": 60253,
+          "color": 4290756543,
+          "badge": null
+        },
+        "ACTIVE": {
+          "kindBounds": [
+            86.0,
+            242.0,
+            108.0,
+            264.0
+          ],
+          "labelBounds": [
+            108.0,
+            243.0,
+            386.56,
+            263.0
+          ],
+          "glyph": 60040,
+          "color": 4285906687,
+          "badge": null
+        },
+        "Alias": {
+          "kindBounds": [
+            86.0,
+            264.0,
+            108.0,
+            286.0
+          ],
+          "labelBounds": [
+            108.0,
+            265.0,
+            386.56,
+            285.0
+          ],
+          "glyph": 60040,
+          "color": 4285906687,
+          "badge": null
+        },
+        "trace": {
+          "kindBounds": [
+            86.0,
+            286.0,
+            108.0,
+            308.0
+          ],
+          "labelBounds": [
+            108.0,
+            287.0,
+            386.56,
+            307.0
+          ],
+          "glyph": 60044,
+          "color": 4289822935,
+          "badge": null
+        },
+        "unrelated": {
+          "kindBounds": [
+            78.0,
+            308.0,
+            100.0,
+            330.0
+          ],
+          "labelBounds": [
+            100.0,
+            309.0,
+            386.56,
+            329.0
+          ],
+          "glyph": 60044,
+          "color": 4289822935,
+          "badge": null
+        }
+      },
+      "screenshots": {
+        "default-icons": {
+          "file": "linux-default-icons.png",
+          "sha256": "d467893d990d068d35fb656202d0134351d49b9fd57dd999cef9bb202f7f8bc6",
+          "width": 347,
+          "height": 242,
+          "dpr": 1.0,
+          "imageOrigin": [
+            48,
+            88
+          ]
+        },
+        "focused-icons": {
+          "file": "linux-focused-icons.png",
+          "sha256": "fffbdfee8882170f1965c01fcfe28a48e74a6ce723161038c08fbfe9a1f9a141",
+          "width": 347,
+          "height": 242,
+          "dpr": 1.0,
+          "imageOrigin": [
+            48,
+            88
+          ]
+        },
+        "selected-icons": {
+          "file": "linux-selected-icons.png",
+          "sha256": "30b11e7f3fab32adb110e9cc0fb0e08573514d7bb841767297534239ec4467a2",
+          "width": 347,
+          "height": 242,
+          "dpr": 1.0,
+          "imageOrigin": [
+            48,
+            88
+          ]
+        },
+        "filtered-icons": {
+          "file": "linux-filtered-icons.png",
+          "sha256": "844e23657f1b1d4fc70cf7c182328fc8881d6c06fcaf40daf6570b5ec5399a1a",
+          "width": 347,
+          "height": 44,
+          "dpr": 1.0,
+          "imageOrigin": [
+            48,
+            119
+          ]
+        }
+      }
+    }
+  },
+  "overlay": {
+    "sourceTree": "26e4cb78779d49322d1b63862ad43ed00451e248",
+    "exactTrackedRuntimeFiles": 278,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/assets/outline_symbols/LICENSE-CC-BY-4.0.txt",
+      "app/assets/outline_symbols/NOTICE.md",
+      "app/assets/outline_symbols/outline-symbols.ttf",
+      "app/lib/workbench/workbench_page.dart",
+      "app/pubspec.yaml"
+    ]
+  },
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "dpi": 1.25,
+    "rawReceiptSha256": "ca9054132ec9c1b14701c6d8eccfcc5356a0c17d1ec6c421f0921c2544d59c41",
+    "icons": {
+      "outer": {
+        "name": "outer",
+        "aria": "outer (module)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+        "x": 30.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 52.000003814697266,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          721.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(191, 191, 191)",
+        "codepoint": 60043
+      },
+      "nested": {
+        "name": "nested",
+        "aria": "nested (module)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-module",
+        "x": 38.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 60.000003814697266,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          743.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(191, 191, 191)",
+        "codepoint": 60043
+      },
+      "deepLeaf": {
+        "name": "deepLeaf",
+        "aria": "deepLeaf (function)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-function",
+        "x": 46.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 68.00000381469727,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          715.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(177, 128, 215)",
+        "codepoint": 60044
+      },
+      "Shape": {
+        "name": "Shape",
+        "aria": "Shape (class)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-class",
+        "x": 38.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 60.000003814697266,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          737.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(238, 157, 40)",
+        "codepoint": 60251
+      },
+      "constructor": {
+        "name": "constructor",
+        "aria": "constructor (constructor)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-constructor",
+        "x": 46.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 68.00000381469727,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          709.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(177, 128, 215)",
+        "codepoint": 60044
+      },
+      "run": {
+        "name": "run",
+        "aria": "run (method)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-method",
+        "x": 46.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 68.00000381469727,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          731.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(177, 128, 215)",
+        "codepoint": 60044
+      },
+      "Trait": {
+        "name": "Trait",
+        "aria": "Trait (interface)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-interface",
+        "x": 38.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 60.000003814697266,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          703.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(117, 190, 255)",
+        "codepoint": 60257
+      },
+      "field": {
+        "name": "field",
+        "aria": "field (property)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-property",
+        "x": 46.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 68.00000381469727,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          725.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(191, 191, 191)",
+        "codepoint": 60261
+      },
+      "apply": {
+        "name": "apply",
+        "aria": "apply (method)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-method",
+        "x": 46.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 68.00000381469727,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          747.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(177, 128, 215)",
+        "codepoint": 60044
+      },
+      "Alias": {
+        "name": "Alias",
+        "aria": "Alias (variable)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-variable",
+        "x": 38.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 60.000003814697266,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          719.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(117, 190, 255)",
+        "codepoint": 60040
+      },
+      "Mode": {
+        "name": "Mode",
+        "aria": "Mode (enumeration)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-enum",
+        "x": 38.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 60.000003814697266,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          709.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(238, 157, 40)",
+        "codepoint": 60053
+      },
+      "First": {
+        "name": "First",
+        "aria": "First (variable)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-variable",
+        "x": 46.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 68.00000381469727,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          731.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(117, 190, 255)",
+        "codepoint": 60040
+      },
+      "Second": {
+        "name": "Second",
+        "aria": "Second (variable)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-variable",
+        "x": 46.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 68.00000381469727,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          753.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(117, 190, 255)",
+        "codepoint": 60040
+      },
+      "kept": {
+        "name": "kept",
+        "aria": "kept (variable)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-variable",
+        "x": 38.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 60.000003814697266,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          775.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(117, 190, 255)",
+        "codepoint": 60040
+      },
+      "held": {
+        "name": "held",
+        "aria": "held (variable)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-variable",
+        "x": 38.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 60.000003814697266,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          797.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(117, 190, 255)",
+        "codepoint": 60040
+      },
+      "unrelated": {
+        "name": "unrelated",
+        "aria": "unrelated (function)",
+        "codicon": "outline-element-icon inline codicon-colored codicon codicon-symbol-function",
+        "x": 30.000003814697266,
+        "width": 22,
+        "height": 16,
+        "labelX": 52.000003814697266,
+        "rowHeight": 22,
+        "bounds": [
+          52.79999923706055,
+          819.2000122070312,
+          289.3999938964844,
+          22
+        ],
+        "font": "codicon",
+        "size": "16px",
+        "color": "rgb(177, 128, 215)",
+        "codepoint": 60044
+      }
+    },
+    "normalExit": true,
+    "screenshots": [
+      "fixed-symbol-icons-0.png",
+      "fixed-symbol-icons-1.png",
+      "fixed-symbol-icons-2.png",
+      "fixed-symbol-icons-3.png",
+      "fixed-symbol-icons-4.png",
+      "fixed-symbol-icons-5.png",
+      "fixed-symbol-icons-6.png"
+    ]
+  },
+  "font": {
+    "sourceFontSha256": "f02cab1b8f75abbf7161715dfdd7d00443908214d972a1f9719bbf9b7b7086ca",
+    "subsetSha256": "81ba02df6a2c763dec5eea7023fdfcd7f56aa58c755b1e2e80ee6fbd7aa06f01",
+    "licenseSha256": "0c9505b1abf6bd81b48e9665fb554388944ef955dfdbe78035cecf746068c283",
+    "sourceLicenseSha256": "af5e030844efddbc7ab00dcfea8b019703753d4d9f5172d727c533a492aec665",
+    "noticeSha256": "f1ef1c6aa102d0d27a4b58d1110ebb2232c9d3896f12fbc8248872bdbe1d8efe",
+    "subsetBytes": 2360
+  },
+  "visualEvidence": {
+    "rawDirectory": "E:/Temp/alula-p05-461-outline-symbol-icons/evidence-visual",
+    "rawSha256": {
+      "fixed-symbol-icons-0.png": "efc079d2207d49b48077fc4825a9a1b0e30bc3fe58ca7ee67006c9fd08ae9565",
+      "fixed-symbol-icons-1.png": "de2bfdcb5d5001f88584309d390f449a6902e36f329dc9e5bf1dbe21a7646902",
+      "fixed-symbol-icons-2.png": "c202bc110e17d9dfdc25f295db84890318e9a71243c2d18fcffddc73fd13fc47",
+      "fixed-symbol-icons-3.png": "821b464ae9f1de2c09b5d95052552a200a0e93bd4ce141f509b2729cafa6386f",
+      "fixed-symbol-icons-4.png": "857a47e8cbd1b53622650eed93d55fd1acd020eb0fe1e8bd85c872b77370d699",
+      "fixed-symbol-icons-5.png": "857d94211d2759f49aa50e53ce8f3988f578439f8732169b85d2fbee8e93fa20",
+      "fixed-symbol-icons-6.png": "857d94211d2759f49aa50e53ce8f3988f578439f8732169b85d2fbee8e93fa20",
+      "before-windows-default-icons.png": "aeee8f2ca21919098b516cfce1c142ae21698ce666755941567217e7199acb48",
+      "before-windows-focused-icons.png": "56e6d560824011ca6b1fe5a50a285ed27b5c8fce186437a250391b766bae981a",
+      "before-windows-selected-icons.png": "ee76d170f68849fe30d1d6d3cbabd0fbab09c25dca0c108d8363bfde4d2f5de5",
+      "before-windows-filtered-icons.png": "3fe459be371476f42c539b2eb90a2ad157641f0f843b5ac45beb654f43d05044",
+      "before-linux-default-icons.png": "ee71dbc04203c30806ded3191138935aa649fb6d77e2a4c2a19ae3f625283030",
+      "before-linux-focused-icons.png": "89255a7079945b78296da41d24a5d68f8ba9593f4b02bc03ce9c0cc97be79f9a",
+      "before-linux-selected-icons.png": "6311aaff6dd8edd543a6726233dfcc18e7081f8fbb839ad17956f367334de813",
+      "before-linux-filtered-icons.png": "4df5c3765e67547a2e39aacfbee809958091b0db2ab3e1d2558eaf964ab08cc2",
+      "after-windows-default-icons.png": "3080478a036c5595777c80ecfd0a487dba81e67b26974855ad5831059ae9b6e1",
+      "after-windows-focused-icons.png": "1032e4570f7c3d5af130d51a937471049d2eb55b8fbf76d5ab4c00f0d5bc686b",
+      "after-windows-selected-icons.png": "1af140794d4769bd0da50f256ffb37360cf3fbf2c3f47a2a38d52b7f36fdbf53",
+      "after-windows-filtered-icons.png": "8c2b0603779518f0fb82bddc97caa8d2b553255c46ea8a2f4091ed6c51137176",
+      "after-linux-default-icons.png": "d467893d990d068d35fb656202d0134351d49b9fd57dd999cef9bb202f7f8bc6",
+      "after-linux-focused-icons.png": "fffbdfee8882170f1965c01fcfe28a48e74a6ce723161038c08fbfe9a1f9a141",
+      "after-linux-selected-icons.png": "30b11e7f3fab32adb110e9cc0fb0e08573514d7bb841767297534239ec4467a2",
+      "after-linux-filtered-icons.png": "844e23657f1b1d4fc70cf7c182328fc8881d6c06fcaf40daf6570b5ec5399a1a"
+    },
+    "comparison": "visual/comparison.png",
+    "comparisonSha256": "6c48b95b499e05d9815eff2ff3c730c2dce4c16af170b147981bfcdfc52bf8b0"
+  }
+}

@@ -1,0 +1,2770 @@
+{
+  "product": "b085ddb7a999efc9df32944177263b18cd836136",
+  "sourceTree": "dd8afeda8567512a813ff4029a67e478562741c0",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "states": {
+      "close-selected-menu": {
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": true,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "plain.txt",
+            "Welcome",
+            "leaf.json",
+            "symbols.json"
+          ]
+        ],
+        "active": "plain.txt",
+        "focus": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "clean-batch-result": {
+        "rows": [
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "symbols.json",
+            "focused": true,
+            "selected": true,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "leaf.json",
+            "symbols.json"
+          ]
+        ],
+        "active": "symbols.json",
+        "focus": "workbench.parts.editor"
+      },
+      "close-unselected-menu": {
+        "rows": [
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "symbols.json",
+            "focused": true,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "leaf.json",
+            "symbols.json",
+            "plain.txt"
+          ]
+        ],
+        "active": "plain.txt",
+        "focus": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare Selected",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "outside-selection-result": {
+        "rows": [
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "symbols.json",
+            "focused": true,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "leaf.json",
+            "symbols.json",
+            "plain.txt"
+          ]
+        ],
+        "active": "plain.txt",
+        "focus": "workbench.parts.sidebar",
+        "notification": []
+      },
+      "single-close-menu": {
+        "rows": [
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "symbols.json",
+            "focused": true,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "leaf.json",
+            "symbols.json",
+            "plain.txt"
+          ]
+        ],
+        "active": "symbols.json",
+        "focus": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare with Saved",
+          "Select for Compare",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "dirty-close-menu": {
+        "rows": [
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "plain.txt",
+            "focused": true,
+            "selected": true,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "leaf.json",
+            "plain.txt"
+          ]
+        ],
+        "active": "plain.txt",
+        "focus": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare Selected",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "dirty-confirmation": {
+        "text": "Save\nDon't Save\nCancel\nDo you want to save the changes you made to plain.txt?\nYour changes will be lost if you don't save them."
+      },
+      "dirty-cancel-result": {
+        "rows": [
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "plain.txt",
+            "focused": true,
+            "selected": true,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "leaf.json",
+            "plain.txt"
+          ]
+        ],
+        "active": "plain.txt",
+        "focus": "workbench.parts.sidebar"
+      },
+      "dirty-discard-menu": {
+        "rows": [
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "plain.txt",
+            "focused": true,
+            "selected": true,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "leaf.json",
+            "plain.txt"
+          ]
+        ],
+        "active": "plain.txt",
+        "focus": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare Selected",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "dirty-discard-dialog-0": {
+        "text": "Save\nDon't Save\nCancel\nDo you want to save the changes you made to plain.txt?\nYour changes will be lost if you don't save them."
+      },
+      "dirty-discard-dialog-1": {
+        "text": "Save\nDon't Save\nCancel\nDo you want to save the changes you made to leaf.json?\nYour changes will be lost if you don't save them."
+      },
+      "dirty-discard-result": {
+        "rows": [],
+        "groups": [
+          []
+        ],
+        "active": null,
+        "focus": null
+      },
+      "cross-group-selection": {
+        "rows": [
+          {
+            "label": "Group 1",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "Group 2",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": true,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "plain.txt",
+            "leaf.json"
+          ],
+          [
+            "leaf.json"
+          ]
+        ],
+        "active": "plain.txt",
+        "focus": "workbench.parts.sidebar"
+      },
+      "cross-group-close-menu": {
+        "rows": [
+          {
+            "label": "Group 1",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "plain.txt",
+            "focused": true,
+            "selected": true,
+            "dirty": false
+          },
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "Group 2",
+            "focused": false,
+            "selected": false,
+            "dirty": false
+          },
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": true,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "plain.txt",
+            "leaf.json"
+          ],
+          [
+            "leaf.json"
+          ]
+        ],
+        "active": "plain.txt",
+        "focus": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare Selected",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "cross-group-close-result": {
+        "rows": [
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": true,
+            "dirty": false
+          }
+        ],
+        "groups": [
+          [
+            "leaf.json"
+          ]
+        ],
+        "active": "leaf.json",
+        "focus": "workbench.parts.editor"
+      }
+    },
+    "sha256": "19bd3d21824282c2fadf8487c5d52dccf16d954f9407257ac849413f47d596a7",
+    "screenshotSha256": {
+      "fixed-clean-batch-result": "bb333b9fce95316d59fec644f418afdc3c4b458db6e479d37b3fd23780bba712",
+      "fixed-cross-group-close-result": "a7fcd67ecf8b03087b7df9deddd85b4bbff13ced4ac908d13b2b94deb9ea832c",
+      "fixed-dirty-cancel-result": "3d7af225b97cc243b5e4c1537ab9a1598ec38b41dcce829e3bd6732280e703b0",
+      "fixed-dirty-confirmation": "e14af371c4515a40d80dbea0ae332d3aa76bf8bae1e7aef485945a5d76846d56",
+      "fixed-outside-selection-result": "1ac49adddf4fc42e3d0ed4989e51214b9007eabdd60ce84418a391600dd5f6ab"
+    }
+  },
+  "fixtureSha256": "a2317213f9ecd53338f6d1018f1811db8cbc3cd51981f1dc54e849307285a4c5",
+  "native": {
+    "windows": {
+      "sourceTree": "dd8afeda8567512a813ff4029a67e478562741c0",
+      "caseCount": 26,
+      "transport": "owned inactive Win32 native modifier clicks, editor deletion and menu dismissal",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "observedInputDesktopOutsideFixture": true,
+      "fileHashes": {
+        "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+        "beta.txt": "d20870edbe3d4ec9dec00c056d1f1c56ebe127bd40e0247a6ee612d84a44c31a",
+        "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+      },
+      "build": {
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "fixtureSha256": "a2317213f9ecd53338f6d1018f1811db8cbc3cd51981f1dc54e849307285a4c5",
+        "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+        "aotSha256": "f13fe3fbc226b614b7342f95809d2797926070721522ac6caed7902c03a6e213",
+        "tree": "dd8afeda8567512a813ff4029a67e478562741c0",
+        "abi": 51,
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+      },
+      "screenshotSha256": {
+        "cancel-result": "82679fd7ffd775ca5e64ce69ece6ca5882d458d20475ae229492e7576a12566b",
+        "dirty-close-dialog": "3a526ea5ce232fb9a4d0911508457e752dd1c3dbdefcca7897b2663922d111d2",
+        "outside-selection-menu": "8e0546c199a83ce9ab7cf13717e132097eb7da89b98c757085a147483a7478d0",
+        "remaining-shared-view": "efdae8c243b418fa4ddf574e02c3378ceed0b94e7dca4d3b4864cf2b18b6e362",
+        "selected-menu": "c5805d4bbe8ff1bae0f5328b54836dc27050de50502124f584c06dc8f080515e"
+      },
+      "reportSha256": "b9080e4e9952fffea3b884f041586e30abf88a6c97c4ae94ce16d92da25027bd",
+      "states": {
+        "ready": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "shared-document-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "left-file-selected": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": false,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "cross-group-selection": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": true
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "outside-selection-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": false,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "outside-selection-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": false,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "disabled-action-keeps-files": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": false,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dismissed-disabled-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": true
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "selected-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": true,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "selected-menu-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": true,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "selected-views-closed": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": true,
+              "dirty": false,
+              "text": "gamma 🧪\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "shared-view-preserved": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "shared-view-capture": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "gamma-activated": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": true
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "gamma 🧪\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "second-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": true,
+              "dirty": true,
+              "text": "amma 🧪\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "choose-beta": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "choose-gamma": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": true
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "choose-welcome": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "mixed-close-menu": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": true,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dirty-close-dialog": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": "“beta.txt”、“gamma.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dirty-dialog-capture": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": "“beta.txt”、“gamma.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "cancel-preserves-rows": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "cancel-result-capture": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "welcome-close-menu": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": true,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "repeat-dirty-dialog": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": "“beta.txt”、“gamma.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "discard-closes-selected-rows": {
+          "rows": {},
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": null,
+              "docs": [],
+              "welcome": null,
+              "focused": null,
+              "dirty": null,
+              "text": null,
+              "rustEqual": null
+            }
+          }
+        }
+      }
+    },
+    "linux": {
+      "sourceTree": "dd8afeda8567512a813ff4029a67e478562741c0",
+      "caseCount": 26,
+      "transport": "isolated X11 native modifier clicks, editor deletion and menu dismissal",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "observedInputDesktopOutsideFixture": null,
+      "fileHashes": {
+        "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+        "beta.txt": "d20870edbe3d4ec9dec00c056d1f1c56ebe127bd40e0247a6ee612d84a44c31a",
+        "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+      },
+      "build": {
+        "fixtureSha256": "a2317213f9ecd53338f6d1018f1811db8cbc3cd51981f1dc54e849307285a4c5",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "786e2efbb54183d9d09a6e5e908bd07b08a976719afd603b5617a9a69ab8a1a0",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+      },
+      "screenshotSha256": {
+        "cancel-result": "1a14b30c03efeee4c968e7ad36341ec61a1f58a035a735a5cd04c8dd7d3c0006",
+        "dirty-close-dialog": "59513778a92a5f992ea131b10b479d002e2b9704ea6bc2a850bd8b478a467b79",
+        "outside-selection-menu": "0dd9d04d17eb4d91f76eb3c0249577d8a902e1822939b510388657079d8dad57",
+        "remaining-shared-view": "927aec6c6c4b896b1bd20b02476409d2292f5e7db003d4af3bcc010689baac27",
+        "selected-menu": "8ab0fa94a5e188cb63629811ebd48ba96541bb031f8db845081272645d2af3c2"
+      },
+      "reportSha256": "99dd42c321e9313199af3fd912a0674dfcefca1f4782953518eb4ceecfbfbfc0",
+      "states": {
+        "ready": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "shared-document-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "left-file-selected": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": false,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "cross-group-selection": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": true
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "outside-selection-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": false,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "outside-selection-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": false,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "disabled-action-keeps-files": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": false,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dismissed-disabled-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": true
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "selected-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": true,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "selected-menu-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": true,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "docs": [
+                10,
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "selected-views-closed": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": true,
+              "dirty": false,
+              "text": "gamma 🧪\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "shared-view-preserved": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "shared-view-capture": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "gamma-activated": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": true
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "gamma 🧪\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "second-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": true,
+              "dirty": true,
+              "text": "amma 🧪\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "choose-beta": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": false,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "choose-gamma": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": true
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "choose-welcome": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "mixed-close-menu": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": true,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dirty-close-dialog": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": "“beta.txt”、“gamma.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dirty-dialog-capture": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": "“beta.txt”、“gamma.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "cancel-preserves-rows": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "cancel-result-capture": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "welcome-close-menu": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": true,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "repeat-dirty-dialog": {
+          "rows": {
+            "open-editors-doc-editor-11": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "selected": true,
+              "focused": false
+            }
+          },
+          "closeEnabled": null,
+          "confirmation": "“beta.txt”、“gamma.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 11,
+              "docs": [
+                11,
+                12
+              ],
+              "welcome": {
+                "index": 1,
+                "active": false
+              },
+              "focused": false,
+              "dirty": true,
+              "text": "eta example\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "discard-closes-selected-rows": {
+          "rows": {},
+          "closeEnabled": null,
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": null,
+              "docs": [],
+              "welcome": null,
+              "focused": null,
+              "dirty": null,
+              "text": null,
+              "rustEqual": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "dd8afeda8567512a813ff4029a67e478562741c0",
+    "exactTrackedRuntimeFiles": 280,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  },
+  "rawDirectory": "E:/Temp/alula-p05-479-open-editors-multi-close"
+}

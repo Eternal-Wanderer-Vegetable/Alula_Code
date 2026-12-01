@@ -1,0 +1,3897 @@
+{
+  "product": "99d4ac93be31f9c3cc2a32053a4adf5e98b75003",
+  "sourceTree": "80307c7528019c40df4d95ffb0ef439cc3edcc0c",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "states": {
+      "initial": {
+        "active": "symbols.json",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "symbols.json",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          }
+        ]
+      },
+      "single-click": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          }
+        ]
+      },
+      "control-add": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          }
+        ]
+      },
+      "shift-range": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "symbols.json",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          }
+        ]
+      },
+      "control-toggle": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          }
+        ]
+      },
+      "keyboard-range-first": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          }
+        ]
+      },
+      "keyboard-range-second": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          }
+        ]
+      },
+      "selected-file-menu": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          }
+        ],
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare with Saved",
+          "Select for Compare",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "menu-cancel": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          }
+        ]
+      },
+      "keyboard-range-shrinks": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "leaf.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          }
+        ]
+      },
+      "ordinary-arrow-keeps-selection": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          }
+        ]
+      },
+      "select-all": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": true,
+            "ariaSelected": "true"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": true,
+            "ariaSelected": "true"
+          }
+        ]
+      },
+      "escape-clears-selection": {
+        "active": "plain.txt",
+        "rows": [
+          {
+            "label": "plain.txt",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "Welcome",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "leaf.json",
+            "focused": true,
+            "selected": false,
+            "ariaSelected": "false"
+          },
+          {
+            "label": "symbols.json",
+            "focused": false,
+            "selected": false,
+            "ariaSelected": "false"
+          }
+        ]
+      }
+    },
+    "sha256": "2e002c048226342f5a5b6174c908e77b8e4ed5d1bdfb96ac6d2c2e08a3298620",
+    "screenshotSha256": "cf4a510484803c6e717503cef1e03c379126d1432ea701ef2f9a1b07eb171457"
+  },
+  "fixtureSha256": "0c724f2a22816e8455262ef46c28aaf61a21de06f5bfd2f902256539c85cd903",
+  "native": {
+    "windows": {
+      "caseCount": 21,
+      "cases": {
+        "initial": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10"
+          ],
+          "focusedRows": [],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 0,
+          "clipboardText": null,
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "modifier-adds-focused-file": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 0,
+          "clipboardText": null,
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "absolute-target-first": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\子 目录\\code #%.rs\r\nE:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\one.txt",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "active-chord-single-file": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 2,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\one.txt",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "pointer-range-keeps-active-editor": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 2,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\one.txt",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "relative-mixed-and-no-virtual": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\n子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "selected-file-menu": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\n子 目录\\code #%.rs",
+          "actions": [
+            true,
+            true
+          ]
+        },
+        "selected-file-menu-screenshot": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\n子 目录\\code #%.rs",
+          "actions": [
+            true,
+            true
+          ]
+        },
+        "clicked-target-first": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 4,
+          "clipboardText": "子 目录\\code #%.rs\r\nE:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "modifier-removes-focused-file": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 4,
+          "clipboardText": "子 目录\\code #%.rs\r\nE:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "unselected-focus-copies-alone": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "single-click-replaces-selection": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-10"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-first-extension": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-includes-welcome": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor"
+          ],
+          "focusedRows": [
+            "open-editors-welcome-editor"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "no-path-keeps-clipboard": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor"
+          ],
+          "focusedRows": [
+            "open-editors-welcome-editor"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-extends-across-non-file": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-ordered-relative-paths": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\none.txt\r\n子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-range-shrinks": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor"
+          ],
+          "focusedRows": [
+            "open-editors-welcome-editor"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\none.txt\r\n子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "ordinary-arrow-preserves-selection": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\none.txt\r\n子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "select-all": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\none.txt\r\n子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "escape-clears-selection": {
+          "activeDoc": 10,
+          "selectedRows": [],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\none.txt\r\n子 目录\\code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        }
+      },
+      "build": {
+        "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "abi": 51,
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "aotSha256": "d996000d91f09e65b6a1ebd542941be9c69900c899341e2fb9f7e1557d3c8d7b",
+        "fixtureSha256": "0c724f2a22816e8455262ef46c28aaf61a21de06f5bfd2f902256539c85cd903",
+        "tree": "80307c7528019c40df4d95ffb0ef439cc3edcc0c"
+      },
+      "input": "owned inactive Win32 native modifier clicks, Shift arrows, Ctrl+A, Escape and platform copy chords",
+      "clicks": [
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            166,
+            229
+          ],
+          "button": 1,
+          "modifier": "Ctrl"
+        },
+        {
+          "target": "open-editors-doc-editor-12",
+          "client": [
+            166,
+            284
+          ],
+          "button": 1,
+          "modifier": "Shift"
+        },
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            166,
+            229
+          ],
+          "button": 3,
+          "modifier": null
+        },
+        {
+          "target": "copyRelativePath",
+          "client": [
+            234,
+            329
+          ],
+          "button": 1,
+          "modifier": null
+        },
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            166,
+            229
+          ],
+          "button": 1,
+          "modifier": "Ctrl"
+        },
+        {
+          "target": "open-editors-doc-editor-10",
+          "client": [
+            166,
+            201
+          ],
+          "button": 1,
+          "modifier": null
+        }
+      ],
+      "clipboardTransport": "Windows Dart outbound Flutter platform message capture",
+      "clipboardWrites": [
+        "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\子 目录\\code #%.rs\r\nE:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\one.txt",
+        "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\one.txt",
+        "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\n子 目录\\code #%.rs",
+        "子 目录\\code #%.rs\r\nE:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs",
+        "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace\\子 目录\\code #%.rs",
+        "E:\\Temp\\alula-p05-478-open-editors-multi-selection\\windows-path-keys-1796099248332280300\\workspace-neighbor\\neighbor.rs\r\none.txt\r\n子 目录\\code #%.rs"
+      ],
+      "sampleSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "rawReceiptSha256": "6178f2a232426ffeb0d3f6f5af13a840cd2a0a475cd37f818a6679ff841ac165",
+      "screenshot": {
+        "path": "E:/Temp/alula-p05-478-open-editors-multi-selection/windows-selected-file-menu.png",
+        "sha256": "0093ae46a774fdde80385caec875b22e4a8644005f96ca0ae9d6630f4beecd93"
+      }
+    },
+    "linux": {
+      "caseCount": 21,
+      "cases": {
+        "initial": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10"
+          ],
+          "focusedRows": [],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 0,
+          "clipboardText": null,
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "modifier-adds-focused-file": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 0,
+          "clipboardText": null,
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "absolute-target-first": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 1,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/子 目录/code #%.rs\n/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/one.txt",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "active-chord-single-file": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 2,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/one.txt",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "pointer-range-keeps-active-editor": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 2,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/one.txt",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "relative-mixed-and-no-virtual": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\n子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "selected-file-menu": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\n子 目录/code #%.rs",
+          "actions": [
+            true,
+            true
+          ]
+        },
+        "selected-file-menu-screenshot": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 3,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\n子 目录/code #%.rs",
+          "actions": [
+            true,
+            true
+          ]
+        },
+        "clicked-target-first": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 4,
+          "clipboardText": "子 目录/code #%.rs\n/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "modifier-removes-focused-file": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 4,
+          "clipboardText": "子 目录/code #%.rs\n/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "unselected-focus-copies-alone": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "single-click-replaces-selection": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-10"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-first-extension": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-includes-welcome": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor"
+          ],
+          "focusedRows": [
+            "open-editors-welcome-editor"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "no-path-keeps-clipboard": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor"
+          ],
+          "focusedRows": [
+            "open-editors-welcome-editor"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-extends-across-non-file": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 5,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-ordered-relative-paths": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-12"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\none.txt\n子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "keyboard-range-shrinks": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor"
+          ],
+          "focusedRows": [
+            "open-editors-welcome-editor"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\none.txt\n子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "ordinary-arrow-preserves-selection": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\none.txt\n子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "select-all": {
+          "activeDoc": 10,
+          "selectedRows": [
+            "open-editors-doc-editor-10",
+            "open-editors-doc-editor-11",
+            "open-editors-welcome-editor",
+            "open-editors-doc-editor-12"
+          ],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\none.txt\n子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        },
+        "escape-clears-selection": {
+          "activeDoc": 10,
+          "selectedRows": [],
+          "focusedRows": [
+            "open-editors-doc-editor-11"
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "rustEqual": true,
+          "clipboardWrites": 6,
+          "clipboardText": "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\none.txt\n子 目录/code #%.rs",
+          "actions": [
+            false,
+            false
+          ]
+        }
+      },
+      "build": {
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "4922f142330f5641e05a6b3e19b3516a6f4d7f1130f14c3df37fee048c0a7ced",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d",
+        "fixtureSha256": "0c724f2a22816e8455262ef46c28aaf61a21de06f5bfd2f902256539c85cd903"
+      },
+      "input": "native X11 native modifier clicks, Shift arrows, Ctrl+A, Escape and platform copy chords",
+      "clicks": [
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            133.0,
+            183.0
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-12",
+          "client": [
+            133.0,
+            227.0
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            133.0,
+            183.0
+          ],
+          "button": 3
+        },
+        {
+          "target": "copyRelativePath",
+          "client": [
+            187.29999923706055,
+            263.0
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            133.0,
+            183.0
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-10",
+          "client": [
+            133.0,
+            161.0
+          ],
+          "button": 1
+        }
+      ],
+      "clipboardTransport": "isolated X11 GTK CLIPBOARD readback",
+      "clipboardWrites": [
+        "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/子 目录/code #%.rs\n/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/one.txt",
+        "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/one.txt",
+        "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\n子 目录/code #%.rs",
+        "子 目录/code #%.rs\n/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs",
+        "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace/子 目录/code #%.rs",
+        "/tmp/alula-p05-475-xvfb-wk4xouzu/workspace-neighbor/neighbor.rs\none.txt\n子 目录/code #%.rs"
+      ],
+      "sampleSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "rawReceiptSha256": "5b153d2f545e21c2854fe3006361c02cdacf536d3f90d8f01e6b51e94738724b",
+      "screenshot": {
+        "path": "E:/Temp/alula-p05-478-open-editors-multi-selection/linux-selected-file-menu.png",
+        "sha256": "143be4671b7324e0c4c6d2fa492109e60379d7ed6a759b9742bb2b515f1cbac3"
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "80307c7528019c40df4d95ffb0ef439cc3edcc0c",
+    "exactTrackedRuntimeFiles": 280,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/open_editors_selection.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "memory": {
+    "baselineTree": "27e65742e8b73208c0494ce555c402ebe4e54b06",
+    "baseline": {
+      "ready": {
+        "medianMiB": 253.0,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 265310208,
+                "pss": 265310208,
+                "working_set": 193855488
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 265310208,
+            "total_private_mib": 253.0,
+            "total_working_set_bytes": 193855488
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 269504512,
+                "pss": 269504512,
+                "working_set": 197955584
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 269504512,
+            "total_private_mib": 257.0,
+            "total_working_set_bytes": 197955584
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 274296832,
+                "pss": 274296832,
+                "working_set": 202661888
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 274296832,
+            "total_private_mib": 261.6,
+            "total_working_set_bytes": 202661888
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 258752512,
+                "pss": 258752512,
+                "working_set": 194355200
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 258752512,
+            "total_private_mib": 246.8,
+            "total_working_set_bytes": 194355200
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 262279168,
+                "pss": 262279168,
+                "working_set": 198561792
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 262279168,
+            "total_private_mib": 250.1,
+            "total_working_set_bytes": 198561792
+          }
+        ]
+      },
+      "focus-sweeps": {
+        "medianMiB": 257.0,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 269520896,
+                "pss": 269520896,
+                "working_set": 207273984
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 269520896,
+            "total_private_mib": 257.0,
+            "total_working_set_bytes": 207273984
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 269520896,
+                "pss": 269520896,
+                "working_set": 207339520
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 269520896,
+            "total_private_mib": 257.0,
+            "total_working_set_bytes": 207339520
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 269520896,
+                "pss": 269520896,
+                "working_set": 207339520
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 269520896,
+            "total_private_mib": 257.0,
+            "total_working_set_bytes": 207339520
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 269520896,
+                "pss": 269520896,
+                "working_set": 207339520
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 269520896,
+            "total_private_mib": 257.0,
+            "total_working_set_bytes": 207339520
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281051136,
+                "pid": 25076,
+                "ppid": 50876,
+                "private": 267403264,
+                "pss": 267403264,
+                "working_set": 207310848
+              }
+            ],
+            "root_pid": 25076,
+            "total_private_bytes": 267403264,
+            "total_private_mib": 255.0,
+            "total_working_set_bytes": 207310848
+          }
+        ]
+      }
+    },
+    "baselineSha256": "886a93fc13cec64d032f85608009cf3af4590c3bbfc55bba30705355ebc5b466",
+    "candidateTree": "80307c7528019c40df4d95ffb0ef439cc3edcc0c",
+    "candidate": {
+      "ready": {
+        "medianMiB": 252.8,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 265101312,
+                "pss": 265101312,
+                "working_set": 194039808
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 265101312,
+            "total_private_mib": 252.8,
+            "total_working_set_bytes": 194039808
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 269299712,
+                "pss": 269299712,
+                "working_set": 198324224
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 269299712,
+            "total_private_mib": 256.8,
+            "total_working_set_bytes": 198324224
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 273494016,
+                "pss": 273494016,
+                "working_set": 202522624
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 273494016,
+            "total_private_mib": 260.8,
+            "total_working_set_bytes": 202522624
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 257949696,
+                "pss": 257949696,
+                "working_set": 194109440
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 257949696,
+            "total_private_mib": 246.0,
+            "total_working_set_bytes": 194109440
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 262148096,
+                "pss": 262148096,
+                "working_set": 198443008
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 262148096,
+            "total_private_mib": 250.0,
+            "total_working_set_bytes": 198443008
+          }
+        ]
+      },
+      "focus-sweeps": {
+        "medianMiB": 247.6,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 259588096,
+                "pss": 259588096,
+                "working_set": 196927488
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 259588096,
+            "total_private_mib": 247.6,
+            "total_working_set_bytes": 196927488
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 259588096,
+                "pss": 259588096,
+                "working_set": 196927488
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 259588096,
+            "total_private_mib": 247.6,
+            "total_working_set_bytes": 196927488
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 259588096,
+                "pss": 259588096,
+                "working_set": 196993024
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 259588096,
+            "total_private_mib": 247.6,
+            "total_working_set_bytes": 196993024
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 259588096,
+                "pss": 259588096,
+                "working_set": 196993024
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 259588096,
+            "total_private_mib": 247.6,
+            "total_working_set_bytes": 196993024
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 281362432,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 259588096,
+                "pss": 259588096,
+                "working_set": 196993024
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 259588096,
+            "total_private_mib": 247.6,
+            "total_working_set_bytes": 196993024
+          }
+        ]
+      },
+      "selection-cleared": {
+        "medianMiB": 308.8,
+        "samples": [
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 336965632,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 323842048,
+                "pss": 323842048,
+                "working_set": 210894848
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 323842048,
+            "total_private_mib": 308.8,
+            "total_working_set_bytes": 210894848
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 336965632,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 323842048,
+                "pss": 323842048,
+                "working_set": 210894848
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 323842048,
+            "total_private_mib": 308.8,
+            "total_working_set_bytes": 210894848
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 336965632,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 323842048,
+                "pss": 323842048,
+                "working_set": 210894848
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 323842048,
+            "total_private_mib": 308.8,
+            "total_working_set_bytes": 210894848
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 336965632,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 323842048,
+                "pss": 323842048,
+                "working_set": 210894848
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 323842048,
+            "total_private_mib": 308.8,
+            "total_working_set_bytes": 210894848
+          },
+          {
+            "n_processes": 1,
+            "processes": [
+              {
+                "name": "alula_app.exe",
+                "peak_private": 336965632,
+                "pid": 46128,
+                "ppid": 47088,
+                "private": 323842048,
+                "pss": 323842048,
+                "working_set": 210960384
+              }
+            ],
+            "root_pid": 46128,
+            "total_private_bytes": 323842048,
+            "total_private_mib": 308.8,
+            "total_working_set_bytes": 210960384
+          }
+        ]
+      }
+    },
+    "matchedMenuReplays": {
+      "baseline": {
+        "sourceTree": "27e65742e8b73208c0494ce555c402ebe4e54b06",
+        "build": {
+          "abi": 51,
+          "aotSha256": "cbdd571466783c3c0acc5ffc55cd1991d883ee85e9c5e10d9b0ed9d83d0e8a0a",
+          "tree": "27e65742e8b73208c0494ce555c402ebe4e54b06",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "fixtureSha256": "0c724f2a22816e8455262ef46c28aaf61a21de06f5bfd2f902256539c85cd903",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb"
+        },
+        "measurements": {
+          "ready": {
+            "medianMiB": 252.7,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 265011200,
+                    "pss": 265011200,
+                    "working_set": 193826816
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 265011200,
+                "total_private_mib": 252.7,
+                "total_working_set_bytes": 193826816
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 269799424,
+                    "pss": 269799424,
+                    "working_set": 198565888
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 269799424,
+                "total_private_mib": 257.3,
+                "total_working_set_bytes": 198565888
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 273993728,
+                    "pss": 273993728,
+                    "working_set": 202870784
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 273993728,
+                "total_private_mib": 261.3,
+                "total_working_set_bytes": 202870784
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 258441216,
+                    "pss": 258441216,
+                    "working_set": 194490368
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 258441216,
+                "total_private_mib": 246.5,
+                "total_working_set_bytes": 194490368
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 261840896,
+                    "pss": 261840896,
+                    "working_set": 198729728
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 261840896,
+                "total_private_mib": 249.7,
+                "total_working_set_bytes": 198729728
+              }
+            ]
+          },
+          "focus-sweeps": {
+            "medianMiB": 257.8,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 270274560,
+                    "pss": 270274560,
+                    "working_set": 207220736
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 270274560,
+                "total_private_mib": 257.8,
+                "total_working_set_bytes": 207220736
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 270274560,
+                    "pss": 270274560,
+                    "working_set": 207286272
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 270274560,
+                "total_private_mib": 257.8,
+                "total_working_set_bytes": 207286272
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 270274560,
+                    "pss": 270274560,
+                    "working_set": 207286272
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 270274560,
+                "total_private_mib": 257.8,
+                "total_working_set_bytes": 207286272
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 270274560,
+                    "pss": 270274560,
+                    "working_set": 207286272
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 270274560,
+                "total_private_mib": 257.8,
+                "total_working_set_bytes": 207286272
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280748032,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 270274560,
+                    "pss": 270274560,
+                    "working_set": 207286272
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 270274560,
+                "total_private_mib": 257.8,
+                "total_working_set_bytes": 207286272
+              }
+            ]
+          },
+          "menu-cycle-1": {
+            "medianMiB": 285.9,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 299749376,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 299749376,
+                    "pss": 299749376,
+                    "working_set": 211312640
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 299749376,
+                "total_private_mib": 285.9,
+                "total_working_set_bytes": 211312640
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 299749376,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 299749376,
+                    "pss": 299749376,
+                    "working_set": 211320832
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 299749376,
+                "total_private_mib": 285.9,
+                "total_working_set_bytes": 211320832
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 299749376,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 299749376,
+                    "pss": 299749376,
+                    "working_set": 211386368
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 299749376,
+                "total_private_mib": 285.9,
+                "total_working_set_bytes": 211386368
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 299749376,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 299749376,
+                    "pss": 299749376,
+                    "working_set": 211386368
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 299749376,
+                "total_private_mib": 285.9,
+                "total_working_set_bytes": 211386368
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 299749376,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 299749376,
+                    "pss": 299749376,
+                    "working_set": 211386368
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 299749376,
+                "total_private_mib": 285.9,
+                "total_working_set_bytes": 211386368
+              }
+            ]
+          },
+          "menu-cycle-2": {
+            "medianMiB": 297.7,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 319082496,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 312201216,
+                    "pss": 312201216,
+                    "working_set": 208154624
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 312201216,
+                "total_private_mib": 297.7,
+                "total_working_set_bytes": 208154624
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 319082496,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 312201216,
+                    "pss": 312201216,
+                    "working_set": 208154624
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 312201216,
+                "total_private_mib": 297.7,
+                "total_working_set_bytes": 208154624
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 319082496,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 312201216,
+                    "pss": 312201216,
+                    "working_set": 208154624
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 312201216,
+                "total_private_mib": 297.7,
+                "total_working_set_bytes": 208154624
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 319082496,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 312201216,
+                    "pss": 312201216,
+                    "working_set": 208220160
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 312201216,
+                "total_private_mib": 297.7,
+                "total_working_set_bytes": 208220160
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 319082496,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 312201216,
+                    "pss": 312201216,
+                    "working_set": 208220160
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 312201216,
+                "total_private_mib": 297.7,
+                "total_working_set_bytes": 208220160
+              }
+            ]
+          },
+          "menu-cycle-3": {
+            "medianMiB": 314.6,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 332406784,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 325746688,
+                    "pss": 325746688,
+                    "working_set": 208744448
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 325746688,
+                "total_private_mib": 310.7,
+                "total_working_set_bytes": 208744448
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 332406784,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 329908224,
+                    "pss": 329908224,
+                    "working_set": 212955136
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 329908224,
+                "total_private_mib": 314.6,
+                "total_working_set_bytes": 212955136
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 332406784,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 329908224,
+                    "pss": 329908224,
+                    "working_set": 212955136
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 329908224,
+                "total_private_mib": 314.6,
+                "total_working_set_bytes": 212955136
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 332406784,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 329908224,
+                    "pss": 329908224,
+                    "working_set": 212955136
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 329908224,
+                "total_private_mib": 314.6,
+                "total_working_set_bytes": 212955136
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 332406784,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 329908224,
+                    "pss": 329908224,
+                    "working_set": 213020672
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 329908224,
+                "total_private_mib": 314.6,
+                "total_working_set_bytes": 213020672
+              }
+            ]
+          },
+          "menu-cycle-4": {
+            "medianMiB": 324.5,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 339750912,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 339750912,
+                    "pss": 339750912,
+                    "working_set": 211480576
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 339750912,
+                "total_private_mib": 324.0,
+                "total_working_set_bytes": 211480576
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 339750912,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 339750912,
+                    "pss": 339750912,
+                    "working_set": 211480576
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 339750912,
+                "total_private_mib": 324.0,
+                "total_working_set_bytes": 211480576
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 340275200,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 340275200,
+                    "pss": 340275200,
+                    "working_set": 211488768
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 340275200,
+                "total_private_mib": 324.5,
+                "total_working_set_bytes": 211488768
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 340275200,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 340275200,
+                    "pss": 340275200,
+                    "working_set": 211505152
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 340275200,
+                "total_private_mib": 324.5,
+                "total_working_set_bytes": 211505152
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 340275200,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 340275200,
+                    "pss": 340275200,
+                    "working_set": 211521536
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 340275200,
+                "total_private_mib": 324.5,
+                "total_working_set_bytes": 211521536
+              }
+            ]
+          },
+          "menu-cycle-5": {
+            "medianMiB": 343.5,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 361791488,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 360148992,
+                    "pss": 360148992,
+                    "working_set": 209076224
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 360148992,
+                "total_private_mib": 343.5,
+                "total_working_set_bytes": 209076224
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 361791488,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 360148992,
+                    "pss": 360148992,
+                    "working_set": 209076224
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 360148992,
+                "total_private_mib": 343.5,
+                "total_working_set_bytes": 209076224
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 361791488,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 360148992,
+                    "pss": 360148992,
+                    "working_set": 209076224
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 360148992,
+                "total_private_mib": 343.5,
+                "total_working_set_bytes": 209076224
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 361791488,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 360148992,
+                    "pss": 360148992,
+                    "working_set": 209141760
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 360148992,
+                "total_private_mib": 343.5,
+                "total_working_set_bytes": 209141760
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 361791488,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 360148992,
+                    "pss": 360148992,
+                    "working_set": 209141760
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 360148992,
+                "total_private_mib": 343.5,
+                "total_working_set_bytes": 209141760
+              }
+            ]
+          },
+          "menu-cycle-6": {
+            "medianMiB": 357.4,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 375095296,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 374710272,
+                    "pss": 374710272,
+                    "working_set": 210403328
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 374710272,
+                "total_private_mib": 357.4,
+                "total_working_set_bytes": 210403328
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 375095296,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 374710272,
+                    "pss": 374710272,
+                    "working_set": 210468864
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 374710272,
+                "total_private_mib": 357.4,
+                "total_working_set_bytes": 210468864
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 375095296,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 374710272,
+                    "pss": 374710272,
+                    "working_set": 210468864
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 374710272,
+                "total_private_mib": 357.4,
+                "total_working_set_bytes": 210468864
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 375095296,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 374710272,
+                    "pss": 374710272,
+                    "working_set": 210468864
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 374710272,
+                "total_private_mib": 357.4,
+                "total_working_set_bytes": 210468864
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 375095296,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 374710272,
+                    "pss": 374710272,
+                    "working_set": 210468864
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 374710272,
+                "total_private_mib": 357.4,
+                "total_working_set_bytes": 210468864
+              }
+            ]
+          },
+          "menu-cycle-7": {
+            "medianMiB": 367.5,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 387825664,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 385384448,
+                    "pss": 385384448,
+                    "working_set": 210685952
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 385384448,
+                "total_private_mib": 367.5,
+                "total_working_set_bytes": 210685952
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 387825664,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 385384448,
+                    "pss": 385384448,
+                    "working_set": 210685952
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 385384448,
+                "total_private_mib": 367.5,
+                "total_working_set_bytes": 210685952
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 387825664,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 385384448,
+                    "pss": 385384448,
+                    "working_set": 210751488
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 385384448,
+                "total_private_mib": 367.5,
+                "total_working_set_bytes": 210751488
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 387825664,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 385384448,
+                    "pss": 385384448,
+                    "working_set": 210751488
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 385384448,
+                "total_private_mib": 367.5,
+                "total_working_set_bytes": 210751488
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 387825664,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 385384448,
+                    "pss": 385384448,
+                    "working_set": 210751488
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 385384448,
+                "total_private_mib": 367.5,
+                "total_working_set_bytes": 210751488
+              }
+            ]
+          },
+          "menu-cycle-8": {
+            "medianMiB": 385.1,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403820544,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 403820544,
+                    "pss": 403820544,
+                    "working_set": 212819968
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 403820544,
+                "total_private_mib": 385.1,
+                "total_working_set_bytes": 212819968
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403820544,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 403820544,
+                    "pss": 403820544,
+                    "working_set": 212819968
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 403820544,
+                "total_private_mib": 385.1,
+                "total_working_set_bytes": 212819968
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403820544,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 403820544,
+                    "pss": 403820544,
+                    "working_set": 212885504
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 403820544,
+                "total_private_mib": 385.1,
+                "total_working_set_bytes": 212885504
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403820544,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 403820544,
+                    "pss": 403820544,
+                    "working_set": 212885504
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 403820544,
+                "total_private_mib": 385.1,
+                "total_working_set_bytes": 212885504
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403820544,
+                    "pid": 30500,
+                    "ppid": 9032,
+                    "private": 403709952,
+                    "pss": 403709952,
+                    "working_set": 212815872
+                  }
+                ],
+                "root_pid": 30500,
+                "total_private_bytes": 403709952,
+                "total_private_mib": 385.0,
+                "total_working_set_bytes": 212815872
+              }
+            ]
+          }
+        },
+        "sha256": "3942546d10220d514d52faab2f2b0723613e35df13141d5ea1bc907b13955dc3"
+      },
+      "current": {
+        "sourceTree": "80307c7528019c40df4d95ffb0ef439cc3edcc0c",
+        "build": {
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "abi": 51,
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "aotSha256": "d996000d91f09e65b6a1ebd542941be9c69900c899341e2fb9f7e1557d3c8d7b",
+          "fixtureSha256": "0c724f2a22816e8455262ef46c28aaf61a21de06f5bfd2f902256539c85cd903",
+          "tree": "80307c7528019c40df4d95ffb0ef439cc3edcc0c"
+        },
+        "measurements": {
+          "ready": {
+            "medianMiB": 252.1,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 264343552,
+                    "pss": 264343552,
+                    "working_set": 194297856
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 264343552,
+                "total_private_mib": 252.1,
+                "total_working_set_bytes": 194297856
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 268541952,
+                    "pss": 268541952,
+                    "working_set": 198692864
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 268541952,
+                "total_private_mib": 256.1,
+                "total_working_set_bytes": 198692864
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 272740352,
+                    "pss": 272740352,
+                    "working_set": 202903552
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 272740352,
+                "total_private_mib": 260.1,
+                "total_working_set_bytes": 202903552
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 257187840,
+                    "pss": 257187840,
+                    "working_set": 194449408
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 257187840,
+                "total_private_mib": 245.3,
+                "total_working_set_bytes": 194449408
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 262270976,
+                    "pss": 262270976,
+                    "working_set": 199385088
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 262270976,
+                "total_private_mib": 250.1,
+                "total_working_set_bytes": 199385088
+              }
+            ]
+          },
+          "focus-sweeps": {
+            "medianMiB": 256.8,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 269254656,
+                    "pss": 269254656,
+                    "working_set": 208060416
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 269254656,
+                "total_private_mib": 256.8,
+                "total_working_set_bytes": 208060416
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 269254656,
+                    "pss": 269254656,
+                    "working_set": 208060416
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 269254656,
+                "total_private_mib": 256.8,
+                "total_working_set_bytes": 208060416
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 269254656,
+                    "pss": 269254656,
+                    "working_set": 208060416
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 269254656,
+                "total_private_mib": 256.8,
+                "total_working_set_bytes": 208060416
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 269254656,
+                    "pss": 269254656,
+                    "working_set": 208060416
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 269254656,
+                "total_private_mib": 256.8,
+                "total_working_set_bytes": 208060416
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 280080384,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 267141120,
+                    "pss": 267141120,
+                    "working_set": 208093184
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 267141120,
+                "total_private_mib": 254.8,
+                "total_working_set_bytes": 208093184
+              }
+            ]
+          },
+          "menu-cycle-1": {
+            "medianMiB": 278.6,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 303144960,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 292122624,
+                    "pss": 292122624,
+                    "working_set": 204791808
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 292122624,
+                "total_private_mib": 278.6,
+                "total_working_set_bytes": 204791808
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 303144960,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 292122624,
+                    "pss": 292122624,
+                    "working_set": 204791808
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 292122624,
+                "total_private_mib": 278.6,
+                "total_working_set_bytes": 204791808
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 303144960,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 292122624,
+                    "pss": 292122624,
+                    "working_set": 204791808
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 292122624,
+                "total_private_mib": 278.6,
+                "total_working_set_bytes": 204791808
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 303144960,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 292122624,
+                    "pss": 292122624,
+                    "working_set": 204791808
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 292122624,
+                "total_private_mib": 278.6,
+                "total_working_set_bytes": 204791808
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 303144960,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 292122624,
+                    "pss": 292122624,
+                    "working_set": 204791808
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 292122624,
+                "total_private_mib": 278.6,
+                "total_working_set_bytes": 204791808
+              }
+            ]
+          },
+          "menu-cycle-2": {
+            "medianMiB": 300.7,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 314736640,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 314736640,
+                    "pss": 314736640,
+                    "working_set": 214822912
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 314736640,
+                "total_private_mib": 300.2,
+                "total_working_set_bytes": 214822912
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 314736640,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 314736640,
+                    "pss": 314736640,
+                    "working_set": 214822912
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 314736640,
+                "total_private_mib": 300.2,
+                "total_working_set_bytes": 214822912
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 315265024,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 315265024,
+                    "pss": 315265024,
+                    "working_set": 214835200
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 315265024,
+                "total_private_mib": 300.7,
+                "total_working_set_bytes": 214835200
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 315265024,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 315265024,
+                    "pss": 315265024,
+                    "working_set": 214851584
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 315265024,
+                "total_private_mib": 300.7,
+                "total_working_set_bytes": 214851584
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 315265024,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 315265024,
+                    "pss": 315265024,
+                    "working_set": 214867968
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 315265024,
+                "total_private_mib": 300.7,
+                "total_working_set_bytes": 214867968
+              }
+            ]
+          },
+          "menu-cycle-3": {
+            "medianMiB": 302.1,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 327811072,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 327811072,
+                    "pss": 327811072,
+                    "working_set": 214929408
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 327811072,
+                "total_private_mib": 312.6,
+                "total_working_set_bytes": 214929408
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 327811072,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 327782400,
+                    "pss": 327782400,
+                    "working_set": 214921216
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 327782400,
+                "total_private_mib": 312.6,
+                "total_working_set_bytes": 214921216
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 333025280,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 316755968,
+                    "pss": 316755968,
+                    "working_set": 204337152
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 316755968,
+                "total_private_mib": 302.1,
+                "total_working_set_bytes": 204337152
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 333025280,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 316755968,
+                    "pss": 316755968,
+                    "working_set": 204337152
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 316755968,
+                "total_private_mib": 302.1,
+                "total_working_set_bytes": 204337152
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 333025280,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 316755968,
+                    "pss": 316755968,
+                    "working_set": 204337152
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 316755968,
+                "total_private_mib": 302.1,
+                "total_working_set_bytes": 204337152
+              }
+            ]
+          },
+          "menu-cycle-4": {
+            "medianMiB": 324.3,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 340099072,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 340099072,
+                    "pss": 340099072,
+                    "working_set": 213061632
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 340099072,
+                "total_private_mib": 324.3,
+                "total_working_set_bytes": 213061632
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 340099072,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 340099072,
+                    "pss": 340099072,
+                    "working_set": 213061632
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 340099072,
+                "total_private_mib": 324.3,
+                "total_working_set_bytes": 213061632
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 340099072,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 340099072,
+                    "pss": 340099072,
+                    "working_set": 213061632
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 340099072,
+                "total_private_mib": 324.3,
+                "total_working_set_bytes": 213061632
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 340099072,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 340099072,
+                    "pss": 340099072,
+                    "working_set": 213127168
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 340099072,
+                "total_private_mib": 324.3,
+                "total_working_set_bytes": 213127168
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 340099072,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 340099072,
+                    "pss": 340099072,
+                    "working_set": 213127168
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 340099072,
+                "total_private_mib": 324.3,
+                "total_working_set_bytes": 213127168
+              }
+            ]
+          },
+          "menu-cycle-5": {
+            "medianMiB": 341.7,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 358322176,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 358322176,
+                    "pss": 358322176,
+                    "working_set": 213786624
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 358322176,
+                "total_private_mib": 341.7,
+                "total_working_set_bytes": 213786624
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 358322176,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 358322176,
+                    "pss": 358322176,
+                    "working_set": 213786624
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 358322176,
+                "total_private_mib": 341.7,
+                "total_working_set_bytes": 213786624
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 358322176,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 358322176,
+                    "pss": 358322176,
+                    "working_set": 213786624
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 358322176,
+                "total_private_mib": 341.7,
+                "total_working_set_bytes": 213786624
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 358322176,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 358322176,
+                    "pss": 358322176,
+                    "working_set": 213852160
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 358322176,
+                "total_private_mib": 341.7,
+                "total_working_set_bytes": 213852160
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 358322176,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 358322176,
+                    "pss": 358322176,
+                    "working_set": 213852160
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 358322176,
+                "total_private_mib": 341.7,
+                "total_working_set_bytes": 213852160
+              }
+            ]
+          },
+          "menu-cycle-6": {
+            "medianMiB": 354.3,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 371494912,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 371494912,
+                    "pss": 371494912,
+                    "working_set": 215867392
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 371494912,
+                "total_private_mib": 354.3,
+                "total_working_set_bytes": 215867392
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 371494912,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 371494912,
+                    "pss": 371494912,
+                    "working_set": 215883776
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 371494912,
+                "total_private_mib": 354.3,
+                "total_working_set_bytes": 215883776
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 371494912,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 371494912,
+                    "pss": 371494912,
+                    "working_set": 215900160
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 371494912,
+                "total_private_mib": 354.3,
+                "total_working_set_bytes": 215900160
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 371494912,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 371494912,
+                    "pss": 371494912,
+                    "working_set": 215916544
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 371494912,
+                "total_private_mib": 354.3,
+                "total_working_set_bytes": 215916544
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 371494912,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 371494912,
+                    "pss": 371494912,
+                    "working_set": 215994368
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 371494912,
+                "total_private_mib": 354.3,
+                "total_working_set_bytes": 215994368
+              }
+            ]
+          },
+          "menu-cycle-7": {
+            "medianMiB": 366.5,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 384344064,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 384344064,
+                    "pss": 384344064,
+                    "working_set": 218681344
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 384344064,
+                "total_private_mib": 366.5,
+                "total_working_set_bytes": 218681344
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 384344064,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 384344064,
+                    "pss": 384344064,
+                    "working_set": 218681344
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 384344064,
+                "total_private_mib": 366.5,
+                "total_working_set_bytes": 218681344
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 384344064,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 384344064,
+                    "pss": 384344064,
+                    "working_set": 218681344
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 384344064,
+                "total_private_mib": 366.5,
+                "total_working_set_bytes": 218681344
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 384344064,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 384344064,
+                    "pss": 384344064,
+                    "working_set": 218746880
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 384344064,
+                "total_private_mib": 366.5,
+                "total_working_set_bytes": 218746880
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 384344064,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 384344064,
+                    "pss": 384344064,
+                    "working_set": 218746880
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 384344064,
+                "total_private_mib": 366.5,
+                "total_working_set_bytes": 218746880
+              }
+            ]
+          },
+          "menu-cycle-8": {
+            "medianMiB": 373.4,
+            "samples": [
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403685376,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 391090176,
+                    "pss": 391090176,
+                    "working_set": 207552512
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 391090176,
+                "total_private_mib": 373.0,
+                "total_working_set_bytes": 207552512
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403685376,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 391090176,
+                    "pss": 391090176,
+                    "working_set": 207552512
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 391090176,
+                "total_private_mib": 373.0,
+                "total_working_set_bytes": 207552512
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403685376,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 391614464,
+                    "pss": 391614464,
+                    "working_set": 207556608
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 391614464,
+                "total_private_mib": 373.5,
+                "total_working_set_bytes": 207556608
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403685376,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 391614464,
+                    "pss": 391614464,
+                    "working_set": 207572992
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 391614464,
+                "total_private_mib": 373.5,
+                "total_working_set_bytes": 207572992
+              },
+              {
+                "n_processes": 1,
+                "processes": [
+                  {
+                    "name": "alula_app.exe",
+                    "peak_private": 403685376,
+                    "pid": 35800,
+                    "ppid": 45068,
+                    "private": 391503872,
+                    "pss": 391503872,
+                    "working_set": 207519744
+                  }
+                ],
+                "root_pid": 35800,
+                "total_private_bytes": 391503872,
+                "total_private_mib": 373.4,
+                "total_working_set_bytes": 207519744
+              }
+            ]
+          }
+        },
+        "sha256": "f7a718283fd972e12dde1566d39d08330e64c6acb8a94a886f4450ac067457ec"
+      }
+    }
+  },
+  "rawDirectory": "E:/Temp/alula-p05-478-open-editors-multi-selection"
+}

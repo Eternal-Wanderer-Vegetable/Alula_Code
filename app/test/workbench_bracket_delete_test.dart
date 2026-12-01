@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<(Directory, File)> _openFixture(
   WidgetTester tester,
   TargetPlatform platform,
@@ -109,7 +111,9 @@ void main() {
       expect(_controller(tester).text, '()');
       await _press(tester, LogicalKeyboardKey.keyY, control: true);
       expect(_controller(tester).text, '');
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       expect(file.readAsStringSync(), '');
     });
   }
@@ -207,7 +211,9 @@ void main() {
     for (final field in tester.widgetList<RustTextInputField>(fields)) {
       expect(field.inputWindow.initialValue.text, '');
     }
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     expect(file.readAsStringSync(), '');
   });
 

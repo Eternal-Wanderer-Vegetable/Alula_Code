@@ -1,0 +1,547 @@
+{
+  "product": "90d81a4a031863cc87f452d2e3d0914c9ef4a852",
+  "tree": "ed244b8667f075b975cbdc8ba0c5a4268fffbd0f",
+  "ci": {
+    "id": 46201383419,
+    "sha": "90d81a4a031863cc87f452d2e3d0914c9ef4a852",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46201383419",
+    "jobs": [
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141154123378,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141154123478,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141154123515,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141154123524,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46201377338,
+    "sha": "90d81a4a031863cc87f452d2e3d0914c9ef4a852",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46201377338",
+    "jobs": [
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 141154105043,
+        "status": "in_progress",
+        "conclusion": ""
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 141154105057,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 141154105096,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46199833569,
+    "sha": "a4a3c3d955614e93d185705d2061e16149c9f61e",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46199833569",
+    "jobs": [
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141149314721,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141149314970,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141149315023,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141149315066,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 24,
+    "affected_count": 1,
+    "changed_files": 9,
+    "risk_level": "medium"
+  },
+  "preEditImpact": {
+    "page": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 50,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "main.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "relative_file_link_integration_test.dart",
+        "walkthrough_test.dart",
+        "widget_test.dart",
+        "workbench_bulk_edit_review_test.dart",
+        "workbench_clear_command_history_test.dart"
+      ],
+      "processes": []
+    },
+    "workbench-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "workbench-init": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "register": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "quick-input": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 7,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "auxiliary_window.dart",
+        "workbench_page.dart",
+        "git_diff_command_test.dart",
+        "quick_input_async_test.dart",
+        "quick_input_groups_test.dart",
+        "quick_input_history_test.dart",
+        "quick_input_steps_test.dart"
+      ],
+      "processes": []
+    },
+    "input": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 2,
+        "modules_affected": 2
+      },
+      "direct": [
+        "main",
+        "main",
+        "main",
+        "_showGotoPosition"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "show": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 20,
+        "processes_affected": 3,
+        "modules_affected": 3
+      },
+      "direct": [
+        "main",
+        "_commandHarness",
+        "main",
+        "main",
+        "main",
+        "main",
+        "_showCompactCommandPalette",
+        "input",
+        "_pickNotificationSourceFilters",
+        "_showCommandPalette",
+        "_showDocumentSymbols",
+        "_showMoveSidebarViewDestination",
+        "_showMoveSidebarViewPickerStep",
+        "_showOpenRecentPicker",
+        "_showPasteAsSelector",
+        "_showQuickAccessHelp",
+        "_showQuickOpen",
+        "_showRecentEditorPicker",
+        "_showWalkthroughPicker",
+        "_showWorkspaceSymbols"
+      ],
+      "processes": [
+        "build",
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "panel": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 7,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "auxiliary_window.dart",
+        "workbench_page.dart",
+        "git_diff_command_test.dart",
+        "quick_input_async_test.dart",
+        "quick_input_groups_test.dart",
+        "quick_input_history_test.dart",
+        "quick_input_steps_test.dart"
+      ],
+      "processes": []
+    },
+    "panel-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "picker": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "workbench_page.dart",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "picker-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "layout-model": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 60,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "activity_bar.dart",
+        "activity_bar_badges.dart",
+        "activity_bar_order.dart",
+        "activity_bar_pins.dart",
+        "activity_bar_position.dart",
+        "activity_bar_size.dart",
+        "layout_controller.dart",
+        "layout_grid.dart",
+        "layout_store.dart",
+        "pane_group_split.dart",
+        "panel_alignment.dart",
+        "panel_maximize.dart",
+        "panel_position.dart",
+        "secondary_sidebar_layout.dart",
+        "sidebar_position.dart",
+        "sidebar_view_locations.dart",
+        "title_bar.dart",
+        "workbench_page.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_pin_integration_test.dart",
+        "activity_bar_position_integration_test.dart",
+        "activity_bar_position_test.dart",
+        "activity_bar_size_integration_test.dart",
+        "activity_bar_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart"
+      ],
+      "processes": []
+    },
+    "layout-store": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 268,
+        "processes_affected": 0,
+        "modules_affected": 3
+      },
+      "direct": [
+        "WorkbenchPage",
+        "main.dart",
+        "definition_peek.dart",
+        "layout_grid.dart",
+        "workbench_page.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_pin_integration_test.dart",
+        "activity_bar_position_integration_test.dart",
+        "activity_bar_size_integration_test.dart",
+        "activity_bar_visibility_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "call_hierarchy_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_action_location_test.dart",
+        "editor_tab_action_reserve_space_test.dart",
+        "editor_tab_close_action_visibility_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_mode_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_path_disambiguation_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_sizing_test.dart",
+        "editor_tab_tear_out_test.dart"
+      ],
+      "processes": []
+    },
+    "commands": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 44,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "git_diff_commands.dart",
+        "auxiliary_window.dart",
+        "keybindings.dart",
+        "layout_customization_picker.dart",
+        "quick_input.dart",
+        "title_bar.dart",
+        "workbench_page.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "commands_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_preview_test.dart",
+        "file_link_command_test.dart",
+        "file_link_location_integration_test.dart",
+        "git_diff_command_test.dart",
+        "keybindings_test.dart",
+        "locked_scrolling_test.dart",
+        "open_editors_close_group_test.dart",
+        "relative_file_link_integration_test.dart",
+        "title_bar_test.dart",
+        "walkthrough_test.dart",
+        "widget_test.dart",
+        "workbench_command_palette_entry_test.dart",
+        "workbench_directional_move_test.dart"
+      ],
+      "processes": []
+    },
+    "widget-test": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "_showCommandPalette": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_quickAccessEntries",
+        "_registerCommands"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "_showWorkspaceSymbols": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_quickAccessEntries"
+      ],
+      "processes": [
+        "_registerCommands"
+      ]
+    },
+    "_showDocumentSymbols": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_quickAccessEntries"
+      ],
+      "processes": [
+        "_registerCommands"
+      ]
+    },
+    "_showGotoPosition": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_quickAccessEntries",
+        "_registerCommands"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "_showQuickAccessHelp": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_commandCenterModeItems",
+        "_quickAccessHelpRedirect"
+      ],
+      "processes": [
+        "_registerCommands"
+      ]
+    },
+    "_showQuickOpen": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_commandCenterModeItems",
+        "_quickAccessEntries",
+        "_registerCommands",
+        "_showQuickAccessHelp"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    }
+  }
+}

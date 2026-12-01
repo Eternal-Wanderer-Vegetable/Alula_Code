@@ -11,12 +11,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<void> _invokeCamelCase(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.keyP);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.f1);
   await tester.pump(const Duration(milliseconds: 100));
   final palette = find.byType(TextField).last;
   await tester.enterText(palette, '驼峰命名');
@@ -119,7 +117,8 @@ void main() {
         transformed,
       );
 
-      await _pressKey(tester, LogicalKeyboardKey.keyS);
+      await sendDefaultSaveChord(tester);
+      await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsBytesSync(), <int>[
         0xef,
         0xbb,
@@ -155,7 +154,8 @@ void main() {
       await _pressKey(tester, LogicalKeyboardKey.keyZ, redo: true);
       controller = tester.widget<TextField>(primaryField).controller!;
       expect(controller.text, transformed);
-      await _pressKey(tester, LogicalKeyboardKey.keyS);
+      await sendDefaultSaveChord(tester);
+      await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsBytesSync(), <int>[
         0xef,
         0xbb,

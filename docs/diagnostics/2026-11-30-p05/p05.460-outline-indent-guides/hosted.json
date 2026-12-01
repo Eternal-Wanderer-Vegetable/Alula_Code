@@ -1,0 +1,299 @@
+{
+  "product": "419fd7a32b3c3c07855de5cbd9ad9e76d423e132",
+  "tree": "30497ad7d49212cd855ebcb642265cc34845df43",
+  "ci": {
+    "id": 46433274661,
+    "sha": "419fd7a32b3c3c07855de5cbd9ad9e76d423e132",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46433274661",
+    "jobs": [
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141898396255,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141898396744,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141898397000,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141898397004,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46433266485,
+    "sha": "419fd7a32b3c3c07855de5cbd9ad9e76d423e132",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46433266485",
+    "jobs": [
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 141898368696,
+        "status": "in_progress",
+        "conclusion": ""
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 141898369320,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 141898369360,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "firstPlatformAttempt": null,
+  "previousEvidenceCi": {
+    "id": 46429115396,
+    "sha": "10a42d56717b55021e3b82e37bd10acde034e808",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46429115396",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141883798516,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141883798948,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141883798952,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141883799164,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 21,
+    "affected_count": 2,
+    "changed_files": 4,
+    "risk_level": "medium"
+  },
+  "graphFlows": [
+    "Build → _rowLayout",
+    "Build → _stickyRowsAt"
+  ],
+  "preEditImpact": {
+    "page": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 88,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Class:app/lib/workbench/workbench_page.dart:_WorkbenchPageState",
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": []
+    },
+    "outline-panel": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildOutlinePanel#0",
+      "direct": [
+        "_buildSidebarViewRegion"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "outline-list": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 88,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Class:app/lib/workbench/workbench_page.dart:_OutlineSymbolList",
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": []
+    },
+    "outline-list-state": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 88,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Class:app/lib/workbench/workbench_page.dart:_OutlineSymbolListState",
+      "direct": [
+        "main.dart",
+        "activity_bar_focus_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "main_workbench_focus_cycle_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "primary_sidebar_focus_test.dart",
+        "quick_input_focus_cycle_test.dart",
+        "relative_file_link_integration_test.dart"
+      ],
+      "processes": []
+    },
+    "outline-list-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_OutlineSymbolListState.build#1",
+      "direct": [],
+      "processes": [],
+      "frameworkEntry": "Mounted state from _OutlineSymbolList.createState"
+    },
+    "outline-row-index": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": "Method:app/lib/workbench/workbench_page.dart:_OutlineSymbolListState._indexOutlineRows#0",
+      "direct": [
+        "didUpdateWidget",
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "test-main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "frameworkEntry": "Flutter test discovery and executed red/green log"
+    }
+  }
+}

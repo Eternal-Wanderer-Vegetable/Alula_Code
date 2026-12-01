@@ -8,6 +8,129 @@ import 'package:flutter/foundation.dart';
 
 import 'context_keys.dart';
 
+const showCommandsCommandId = 'workbench.action.showCommands';
+const commandPaletteCommandAliases = <String, String>{
+  'view.commandPalette': showCommandsCommandId,
+  'view.quickInput': showCommandsCommandId,
+};
+
+const focusActiveEditorGroupCommandId =
+    'workbench.action.focusActiveEditorGroup';
+const focusFirstEditorGroupCommandId = 'workbench.action.focusFirstEditorGroup';
+const focusLastEditorGroupCommandId = 'workbench.action.focusLastEditorGroup';
+const editorGroupEndTitles = {
+  focusFirstEditorGroupCommandId: '将焦点移到第一个编辑器组',
+  focusLastEditorGroupCommandId: '将焦点移到最后一个编辑器组',
+};
+const focusSecondEditorGroupCommandId =
+    'workbench.action.focusSecondEditorGroup';
+const focusThirdEditorGroupCommandId =
+    'workbench.action.focusThirdEditorGroup';
+const focusFourthEditorGroupCommandId =
+    'workbench.action.focusFourthEditorGroup';
+const focusFifthEditorGroupCommandId =
+    'workbench.action.focusFifthEditorGroup';
+const focusSixthEditorGroupCommandId =
+    'workbench.action.focusSixthEditorGroup';
+const focusSeventhEditorGroupCommandId =
+    'workbench.action.focusSeventhEditorGroup';
+const focusEighthEditorGroupCommandId =
+    'workbench.action.focusEighthEditorGroup';
+const numberedEditorGroupCommands = {
+  focusSecondEditorGroupCommandId:
+      (ordinal: 2, title: '将焦点移到第二个编辑器组'),
+  focusThirdEditorGroupCommandId:
+      (ordinal: 3, title: '将焦点移到第三个编辑器组'),
+  focusFourthEditorGroupCommandId:
+      (ordinal: 4, title: '将焦点移到第四个编辑器组'),
+  focusFifthEditorGroupCommandId:
+      (ordinal: 5, title: '将焦点移到第五个编辑器组'),
+  focusSixthEditorGroupCommandId:
+      (ordinal: 6, title: '将焦点移到第六个编辑器组'),
+  focusSeventhEditorGroupCommandId:
+      (ordinal: 7, title: '将焦点移到第七个编辑器组'),
+  focusEighthEditorGroupCommandId:
+      (ordinal: 8, title: '将焦点移到第八个编辑器组'),
+};
+const focusNextEditorGroupCommandId = 'workbench.action.focusNextGroup';
+const focusPreviousEditorGroupCommandId = 'workbench.action.focusPreviousGroup';
+const editorGroupCycleTitles = {
+  focusNextEditorGroupCommandId: '将焦点移到下一个编辑器组',
+  focusPreviousEditorGroupCommandId: '将焦点移到上一个编辑器组',
+};
+const focusLeftEditorGroupCommandId = 'workbench.action.focusLeftGroup';
+const focusRightEditorGroupCommandId = 'workbench.action.focusRightGroup';
+const focusAboveEditorGroupCommandId = 'workbench.action.focusAboveGroup';
+const focusBelowEditorGroupCommandId = 'workbench.action.focusBelowGroup';
+const directionalEditorGroupFocusTitles = {
+  focusLeftEditorGroupCommandId: '将焦点移到左侧编辑器组',
+  focusRightEditorGroupCommandId: '将焦点移到右侧编辑器组',
+  focusAboveEditorGroupCommandId: '将焦点移到上方编辑器组',
+  focusBelowEditorGroupCommandId: '将焦点移到下方编辑器组',
+};
+const quickOpenCommandId = 'workbench.action.quickOpen';
+const commandCenterQuickOpenCommandId = 'workbench.action.quickOpenWithModes';
+const navigateBackCommandId = 'workbench.action.navigateBack';
+const navigateForwardCommandId = 'workbench.action.navigateForward';
+const quickAccessCommandAliases = <String, String>{
+  ...commandPaletteCommandAliases,
+  'view.quickOpen': quickOpenCommandId,
+  'editor.gotoDef': 'editor.action.revealDefinition',
+  'editor.action.goToDeclaration': 'editor.action.revealDefinition',
+  'editor.action.openDeclarationToTheSide':
+      'editor.action.revealDefinitionAside',
+  'goToNextReferenceFromEmbeddedEditor': 'goToNextReference',
+  'goToPreviousReferenceFromEmbeddedEditor': 'goToPreviousReference',
+  'closeReferenceSearchEditor': 'closeReferenceSearch',
+};
+
+const toggleActivityBarVisibilityCommandId =
+    'workbench.action.toggleActivityBarVisibility';
+const toggleStatusBarVisibilityCommandId =
+    'workbench.action.toggleStatusbarVisibility';
+const toggleMenuBarCommandId = 'workbench.action.toggleMenuBar';
+const togglePanelCommandId = 'workbench.action.togglePanel';
+const togglePrimarySideBarVisibilityCommandId =
+    'workbench.action.toggleSidebarVisibility';
+const String toggleFullScreenCommandId = 'workbench.action.toggleFullScreen';
+const customizeLayoutCommandId = 'workbench.action.customizeLayout';
+const alignQuickInputTopCommandId = 'workbench.action.alignQuickInputTop';
+const alignQuickInputCenterCommandId = 'workbench.action.alignQuickInputCenter';
+const defaultLayoutDensityCommandId = 'workbench.action.setLayoutDensity.default';
+const compactLayoutDensityCommandId =
+    'workbench.action.setLayoutDensity.compact';
+const movePrimarySideBarLeftCommandId = 'workbench.action.moveSideBarLeft';
+const movePrimarySideBarRightCommandId = 'workbench.action.moveSideBarRight';
+const showMultipleEditorTabsCommandId =
+    'workbench.action.showMultipleEditorTabs';
+const showSingleEditorTabCommandId = 'workbench.action.showEditorTab';
+const hideEditorTabsCommandId = 'workbench.action.hideEditorTabs';
+const zenShowMultipleEditorTabsCommandId =
+    'workbench.action.zenShowMultipleEditorTabs';
+const zenShowSingleEditorTabCommandId = 'workbench.action.zenShowEditorTab';
+const zenHideEditorTabsCommandId = 'workbench.action.zenHideEditorTabs';
+const separatePinnedEditorTabsCommandId =
+    'workbench.action.toggleSeparatePinnedEditorTabs';
+const saveFileCommandId = 'workbench.action.files.save';
+const saveFileAsCommandId = 'workbench.action.files.saveAs';
+const saveAllEditorsCommandId = 'workbench.action.files.saveAll';
+const saveAllInGroupCommandId = 'workbench.files.action.saveAllInGroup';
+const saveAllFilesCommandId = 'workbench.action.files.saveFiles';
+
+const keybindingCommandAliases = <String, String>{
+  'file.save': saveFileCommandId,
+  'file.saveAs': saveFileAsCommandId,
+  'saveAll': saveAllEditorsCommandId,
+  ...quickAccessCommandAliases,
+  'view.togglePanel': togglePanelCommandId,
+  'view.toggleSidebar': togglePrimarySideBarVisibilityCommandId,
+  'workbench.action.editorTabs.multiple': showMultipleEditorTabsCommandId,
+  'workbench.action.editorTabs.single': showSingleEditorTabCommandId,
+  'workbench.action.editorTabs.none': hideEditorTabsCommandId,
+  'workbench.action.toggleEditorPinnedTabsSeparateRow':
+      separatePinnedEditorTabsCommandId,
+};
+
 /// 一条可执行命令。
 class Command {
   const Command({
@@ -51,6 +174,10 @@ class Command {
 }
 
 class CommandRegistry {
+  CommandRegistry({Map<String, String> aliases = const {}})
+      : _aliases = Map.unmodifiable(aliases);
+
+  final Map<String, String> _aliases;
   final Map<String, Command> _commands = {};
 
   /// 注册；同 id 覆盖（页面在动作重建时重复注册是合法用法）。
@@ -58,7 +185,9 @@ class CommandRegistry {
 
   void unregister(String id) => _commands.remove(id);
 
-  Command? byId(String id) => _commands[id];
+  /// Resolve an alternate ID to its registered command. Alternate IDs do not
+  /// contribute duplicate entries to UI or search.
+  Command? byId(String id) => _commands[id] ?? _commands[_aliases[id]];
 
   List<Command> get all => _commands.values.toList();
 

@@ -1,0 +1,674 @@
+{
+  "product": "d1fc3f8abf7917a76e9c75787a33aa5da4f19608",
+  "tree": "741231e61562e6db7a0d946a155c99c84087dd46",
+  "ci": {
+    "id": 46212277624,
+    "sha": "d1fc3f8abf7917a76e9c75787a33aa5da4f19608",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46212277624",
+    "jobs": [
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141188416730,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141188416921,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141188416952,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141188416964,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46212274089,
+    "sha": "d1fc3f8abf7917a76e9c75787a33aa5da4f19608",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46212274089",
+    "jobs": [
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 141188406505,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 141188406734,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 141188406805,
+        "status": "in_progress",
+        "conclusion": ""
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46210551695,
+    "sha": "6f339c10571615ab51cc2a6b5ebecc05f831c122",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46210551695",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 141183064550,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 141183064724,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 141183064737,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 141183064757,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 29,
+    "affected_count": 2,
+    "changed_files": 12,
+    "risk_level": "medium"
+  },
+  "preEditImpact": {
+    "workbench": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 50,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "main.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_tear_out_test.dart",
+        "explorer_type_ahead_test.dart",
+        "file_link_command_test.dart",
+        "file_link_hint_test.dart",
+        "file_link_hover_test.dart",
+        "file_link_location_integration_test.dart",
+        "file_link_pointer_test.dart",
+        "locked_scrolling_test.dart",
+        "modal_editor_test.dart",
+        "open_editors_close_group_test.dart",
+        "open_editors_group_close_test.dart",
+        "open_editors_view_test.dart",
+        "relative_file_link_integration_test.dart",
+        "walkthrough_test.dart",
+        "widget_test.dart",
+        "workbench_bulk_edit_review_test.dart",
+        "workbench_clear_command_history_test.dart"
+      ],
+      "processes": []
+    },
+    "workbench-init": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "workbench-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "workbench-register": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "initState"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "workbench-appearance": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "workbench-activity-position": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_registerCommands"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "layout": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 45,
+        "processes_affected": 1,
+        "modules_affected": 2
+      },
+      "direct": [
+        "_WorkbenchPageState",
+        "activity_bar_badges.dart",
+        "activity_bar_global_actions.dart",
+        "activity_bar_order.dart",
+        "activity_bar_pins.dart",
+        "activity_bar_position.dart",
+        "activity_bar_size.dart",
+        "layout_grid.dart",
+        "panel_alignment.dart",
+        "panel_maximize.dart",
+        "panel_position.dart",
+        "sidebar_position.dart",
+        "sidebar_view_locations.dart",
+        "title_bar.dart",
+        "workbench_page.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_position_test.dart",
+        "layout_grid_test.dart",
+        "layout_model_test.dart",
+        "layout_store_test.dart",
+        "layout_tree_ops_test.dart",
+        "panel_alignment_test.dart",
+        "panel_maximize_test.dart",
+        "panel_position_test.dart",
+        "secondary_sidebar_layout_test.dart",
+        "sidebar_position_test.dart",
+        "sidebar_view_locations_test.dart",
+        "sidebar_view_move_integration_test.dart",
+        "zen_mode_test.dart",
+        "main",
+        "main",
+        "main"
+      ],
+      "processes": [
+        "initState"
+      ]
+    },
+    "layout-model": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 108,
+        "processes_affected": 6,
+        "modules_affected": 2
+      },
+      "direct": [
+        "_WorkbenchPageState",
+        "activity_bar.dart",
+        "activity_bar_badges.dart",
+        "activity_bar_order.dart",
+        "activity_bar_pins.dart",
+        "activity_bar_position.dart",
+        "activity_bar_size.dart",
+        "layout_controller.dart",
+        "layout_grid.dart",
+        "layout_store.dart",
+        "pane_group_split.dart",
+        "panel_alignment.dart",
+        "panel_maximize.dart",
+        "panel_position.dart",
+        "quick_input.dart",
+        "secondary_sidebar_layout.dart",
+        "sidebar_position.dart",
+        "sidebar_view_locations.dart",
+        "title_bar.dart",
+        "workbench_page.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_pin_integration_test.dart",
+        "activity_bar_position_integration_test.dart",
+        "activity_bar_position_test.dart",
+        "activity_bar_size_integration_test.dart",
+        "activity_bar_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart"
+      ],
+      "processes": [
+        "build",
+        "initState",
+        "build",
+        "build",
+        "_registerCommands",
+        "dispose"
+      ]
+    },
+    "layout-store": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 268,
+        "processes_affected": 0,
+        "modules_affected": 3
+      },
+      "direct": [
+        "WorkbenchPage",
+        "main.dart",
+        "definition_peek.dart",
+        "layout_grid.dart",
+        "workbench_page.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_pin_integration_test.dart",
+        "activity_bar_position_integration_test.dart",
+        "activity_bar_size_integration_test.dart",
+        "activity_bar_visibility_test.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_picker_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "call_hierarchy_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_action_location_test.dart",
+        "editor_tab_action_reserve_space_test.dart",
+        "editor_tab_close_action_visibility_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_mode_test.dart",
+        "editor_tab_overflow_test.dart",
+        "editor_tab_path_disambiguation_test.dart",
+        "editor_tab_preview_test.dart",
+        "editor_tab_sizing_test.dart",
+        "editor_tab_tear_out_test.dart"
+      ],
+      "processes": []
+    },
+    "layout-grid": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 13,
+        "processes_affected": 1,
+        "modules_affected": 2
+      },
+      "direct": [
+        "workbench_page.dart",
+        "layout_grid_test.dart",
+        "panel_alignment_test.dart",
+        "panel_position_integration_test.dart",
+        "secondary_sidebar_layout_test.dart",
+        "sidebar_position_test.dart",
+        "_host",
+        "main",
+        "_host",
+        "_gridHost",
+        "_gridHost",
+        "_buildZenGrid",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "layout-grid-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "layout-picker": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "workbench_page.dart",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "activity-size": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "activity-position": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "activity-render": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 8,
+        "processes_affected": 1,
+        "modules_affected": 2
+      },
+      "direct": [
+        "workbench_page.dart",
+        "activity_bar_order_integration_test.dart",
+        "activity_bar_pin_integration_test.dart",
+        "activity_bar_position_integration_test.dart",
+        "activity_bar_size_integration_test.dart",
+        "activity_bar_test.dart",
+        "_activityBarApp",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "activity-render-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "status-render": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 9,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "auxiliary_window.dart",
+        "workbench_page.dart",
+        "problems_status_bar_test.dart",
+        "widget_test.dart",
+        "workbench_merge_editor_open_test.dart",
+        "workbench_unopened_diagnostics_test.dart",
+        "zen_mode_test.dart",
+        "main",
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "status-render-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "palette": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "direct": [
+        "_quickAccessEntries",
+        "_registerCommands"
+      ],
+      "processes": [
+        "initState",
+        "_registerCommands"
+      ]
+    },
+    "commands": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 44,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [
+        "git_diff_commands.dart",
+        "auxiliary_window.dart",
+        "keybindings.dart",
+        "layout_customization_picker.dart",
+        "quick_input.dart",
+        "title_bar.dart",
+        "workbench_page.dart",
+        "auxiliary_tab_split_drop_test.dart",
+        "auxiliary_window_test.dart",
+        "breadcrumb_keyboard_test.dart",
+        "breadcrumb_overflow_test.dart",
+        "breadcrumb_reveal_test.dart",
+        "commands_test.dart",
+        "editor_group_area_drop_test.dart",
+        "editor_group_close_lifetime_test.dart",
+        "editor_group_mru_close_test.dart",
+        "editor_split_drop_test.dart",
+        "editor_tab_cross_group_copy_test.dart",
+        "editor_tab_cross_group_move_test.dart",
+        "editor_tab_preview_test.dart",
+        "file_link_command_test.dart",
+        "file_link_location_integration_test.dart",
+        "git_diff_command_test.dart",
+        "keybindings_test.dart",
+        "locked_scrolling_test.dart",
+        "open_editors_close_group_test.dart",
+        "relative_file_link_integration_test.dart",
+        "title_bar_test.dart",
+        "walkthrough_test.dart",
+        "widget_test.dart",
+        "workbench_command_palette_entry_test.dart",
+        "workbench_directional_move_test.dart"
+      ],
+      "processes": []
+    },
+    "widget-test": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "layout-test": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "layout-model-read": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "layout-model-write": {
+      "risk": "MEDIUM",
+      "summary": {
+        "direct": 13,
+        "processes_affected": 0,
+        "modules_affected": 2
+      },
+      "direct": [
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "main",
+        "save"
+      ],
+      "processes": []
+    },
+    "activity-size-enum": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    },
+    "activity-view-item": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "activity-accounts-item": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "activity-manage-item": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "direct": [
+        "build"
+      ],
+      "processes": [
+        "build"
+      ]
+    },
+    "picker-build": {
+      "risk": "UNKNOWN",
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "direct": [],
+      "processes": []
+    }
+  }
+}

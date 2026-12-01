@@ -1,0 +1,3785 @@
+{
+  "product": "16fa0efd2803ef73a3bbcc2affd89a757fa05cbc",
+  "tree": "bd0653d0f36061688b795019af0196f138dca3c4",
+  "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "sha256": "02e84e4d643fe12d0889a04001300f61025b0af4dfaf0bc3973d5d0754195e4c",
+    "receipt": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Toggle Editor Area Visibility",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.activityBar.location": "default",
+        "workbench.sideBar.location": "left",
+        "workbench.statusBar.visible": true,
+        "workbench.panel.defaultLocation": "right",
+        "window.menuBarVisibility": "compact"
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "cases": {
+        "bottomCenterHidden": {
+          "before": {
+            "owner": "editor",
+            "activeClass": "native-edit-context",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-center panel-position-bottom nopanel",
+            "bounds": {
+              "editor": [
+                352,
+                35,
+                792,
+                840
+              ],
+              "panel": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "sidebar": [
+                48,
+                35,
+                300,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "itemCount": 1,
+          "hidden": {
+            "owner": null,
+            "activeClass": "",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-center panel-position-bottom nomaineditorarea",
+            "bounds": {
+              "editor": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "panel": [
+                352,
+                35,
+                792,
+                840
+              ],
+              "sidebar": [
+                48,
+                35,
+                300,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "restored": {
+            "owner": "panel",
+            "activeClass": "xterm-helper-textarea",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-center panel-position-bottom",
+            "bounds": {
+              "editor": [
+                352,
+                35,
+                792,
+                544
+              ],
+              "panel": [
+                352,
+                583,
+                792,
+                292
+              ],
+              "sidebar": [
+                48,
+                35,
+                300,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          }
+        },
+        "bottomLeft": {
+          "before": {
+            "owner": "editor",
+            "activeClass": "native-edit-context",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-bottom",
+            "bounds": {
+              "editor": [
+                352,
+                35,
+                792,
+                544
+              ],
+              "panel": [
+                52,
+                583,
+                1092,
+                292
+              ],
+              "sidebar": [
+                48,
+                35,
+                300,
+                544
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "itemCount": 0,
+          "hidden": {
+            "owner": "editor",
+            "activeClass": "native-edit-context",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-bottom",
+            "bounds": {
+              "editor": [
+                352,
+                35,
+                792,
+                544
+              ],
+              "panel": [
+                52,
+                583,
+                1092,
+                292
+              ],
+              "sidebar": [
+                48,
+                35,
+                300,
+                544
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "restored": null
+        },
+        "topCenter": {
+          "before": {
+            "owner": "editor",
+            "activeClass": "native-edit-context",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-center panel-position-top",
+            "bounds": {
+              "editor": [
+                352,
+                339,
+                792,
+                536
+              ],
+              "panel": [
+                352,
+                35,
+                792,
+                300
+              ],
+              "sidebar": [
+                48,
+                35,
+                300,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "itemCount": 1,
+          "hidden": {
+            "owner": null,
+            "activeClass": "",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-center panel-position-top nomaineditorarea",
+            "bounds": {
+              "editor": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "panel": [
+                352,
+                35,
+                792,
+                840
+              ],
+              "sidebar": [
+                48,
+                35,
+                300,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "restored": {
+            "owner": "panel",
+            "activeClass": "xterm-helper-textarea",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-center panel-position-top",
+            "bounds": {
+              "editor": [
+                352,
+                339,
+                792,
+                536
+              ],
+              "panel": [
+                352,
+                35,
+                792,
+                300
+              ],
+              "sidebar": [
+                48,
+                35,
+                300,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          }
+        },
+        "topLeft": {
+          "before": {
+            "owner": "editor",
+            "activeClass": "native-edit-context",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-top",
+            "bounds": {
+              "editor": [
+                352,
+                339,
+                792,
+                536
+              ],
+              "panel": [
+                52,
+                35,
+                1092,
+                300
+              ],
+              "sidebar": [
+                48,
+                339,
+                300,
+                536
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "itemCount": 1,
+          "hidden": {
+            "owner": null,
+            "activeClass": "",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-top nomaineditorarea",
+            "bounds": {
+              "editor": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "panel": [
+                52,
+                35,
+                1092,
+                300
+              ],
+              "sidebar": [
+                48,
+                339,
+                1096,
+                536
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "restored": {
+            "owner": null,
+            "activeClass": "",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-top nomaineditorarea",
+            "bounds": {
+              "editor": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "panel": [
+                52,
+                35,
+                1092,
+                300
+              ],
+              "sidebar": [
+                48,
+                339,
+                1096,
+                536
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "recovered": {
+            "owner": "panel",
+            "activeClass": "xterm-helper-textarea",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-position-top panel-alignment-center",
+            "bounds": {
+              "editor": [
+                848,
+                339,
+                296,
+                536
+              ],
+              "panel": [
+                848,
+                35,
+                296,
+                300
+              ],
+              "sidebar": [
+                48,
+                35,
+                796,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          }
+        },
+        "rightLeft": {
+          "before": {
+            "owner": "editor",
+            "activeClass": "native-edit-context",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-right",
+            "bounds": {
+              "editor": [
+                222,
+                35,
+                216,
+                840
+              ],
+              "panel": [
+                442,
+                35,
+                702,
+                840
+              ],
+              "sidebar": [
+                48,
+                35,
+                170,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "itemCount": 1,
+          "hidden": {
+            "owner": null,
+            "activeClass": "",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-right nomaineditorarea",
+            "bounds": {
+              "editor": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "panel": [
+                222,
+                35,
+                922,
+                840
+              ],
+              "sidebar": [
+                48,
+                35,
+                170,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "restored": {
+            "owner": "panel",
+            "activeClass": "xterm-helper-textarea",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-right",
+            "bounds": {
+              "editor": [
+                222,
+                35,
+                216,
+                840
+              ],
+              "panel": [
+                442,
+                35,
+                702,
+                840
+              ],
+              "sidebar": [
+                48,
+                35,
+                170,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          }
+        },
+        "leftLeft": {
+          "before": {
+            "owner": "editor",
+            "activeClass": "native-edit-context",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-left",
+            "bounds": {
+              "editor": [
+                928,
+                35,
+                216,
+                840
+              ],
+              "panel": [
+                222,
+                35,
+                702,
+                840
+              ],
+              "sidebar": [
+                48,
+                35,
+                170,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "itemCount": 1,
+          "hidden": {
+            "owner": null,
+            "activeClass": "",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-left nomaineditorarea",
+            "bounds": {
+              "editor": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "panel": [
+                222,
+                35,
+                922,
+                840
+              ],
+              "sidebar": [
+                48,
+                35,
+                170,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          },
+          "restored": {
+            "owner": "panel",
+            "activeClass": "xterm-helper-textarea",
+            "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium floating-panels file-icons-enabled vs-dark vscode-theme-defaults-themes-2026-dark-json modern-ui-frosted-glass panel-alignment-left panel-position-left",
+            "bounds": {
+              "editor": [
+                928,
+                35,
+                216,
+                840
+              ],
+              "panel": [
+                222,
+                35,
+                702,
+                840
+              ],
+              "sidebar": [
+                48,
+                35,
+                170,
+                840
+              ],
+              "auxiliarybar": [
+                1148,
+                35,
+                292,
+                840
+              ],
+              "activitybar": [
+                4,
+                35,
+                44,
+                840
+              ],
+              "statusbar": [
+                0,
+                879,
+                1444,
+                28
+              ]
+            }
+          }
+        }
+      },
+      "sampleBytesStable": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "bottom-center-hidden": {
+        "platform": "windows",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "aotSha256": "14ca6135dd98bdb4d6d2b7eb5c880daa6c3b953d6d52ac2bdf2dc2cdc22cd7ea",
+          "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+          "tree": "bd0653d0f36061688b795019af0196f138dca3c4",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1, Return, Escape, End and close; fixture places the palette query",
+        "profile": "E:\\temp\\alula-p05-426-editor-area-visibility\\windows-focus-status-1795964610017122100",
+        "mode": "bottom-center-hidden",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "panel": null,
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "panel": null,
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "hidePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                733.8
+              ],
+              "panel": null,
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "hideResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                327.52,
+                35.0,
+                872.48,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "restorePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                327.52,
+                35.0,
+                872.48,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "restoreResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                327.52,
+                35.0,
+                872.4799999999999,
+                510.85999999999996
+              ],
+              "panel": [
+                327.52,
+                549.8599999999999,
+                872.48,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          }
+        },
+        "caseCount": 6,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "top-center": {
+        "platform": "windows",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "aotSha256": "14ca6135dd98bdb4d6d2b7eb5c880daa6c3b953d6d52ac2bdf2dc2cdc22cd7ea",
+          "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+          "tree": "bd0653d0f36061688b795019af0196f138dca3c4",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1, Return, Escape, End and close; fixture places the palette query",
+        "profile": "E:\\temp\\alula-p05-426-editor-area-visibility\\windows-focus-status-1795964616444033700",
+        "mode": "top-center",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                257.93999999999994,
+                872.4799999999999,
+                510.85999999999996
+              ],
+              "panel": [
+                327.52,
+                35.0,
+                872.48,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                257.93999999999994,
+                872.4799999999999,
+                510.85999999999996
+              ],
+              "panel": [
+                327.52,
+                35.0,
+                872.48,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "hidePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                327.52,
+                257.93999999999994,
+                872.4799999999999,
+                510.85999999999996
+              ],
+              "panel": [
+                327.52,
+                35.0,
+                872.48,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "hideResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                327.52,
+                35.0,
+                872.48,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "restorePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                327.52,
+                35.0,
+                872.48,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "restoreResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                327.52,
+                257.93999999999994,
+                872.4799999999999,
+                510.85999999999996
+              ],
+              "panel": [
+                327.52,
+                35.0,
+                872.48,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          }
+        },
+        "caseCount": 6,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "right-left": {
+        "platform": "windows",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "aotSha256": "14ca6135dd98bdb4d6d2b7eb5c880daa6c3b953d6d52ac2bdf2dc2cdc22cd7ea",
+          "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+          "tree": "bd0653d0f36061688b795019af0196f138dca3c4",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1, Return, Escape, End and close; fixture places the palette query",
+        "profile": "E:\\temp\\alula-p05-426-editor-area-visibility\\windows-focus-status-1795964622982685600",
+        "mode": "right-left",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                240.44799999999998,
+                35.0,
+                596.752,
+                733.8
+              ],
+              "panel": [
+                841.1999999999999,
+                35.0,
+                358.8,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                240.44799999999998,
+                35.0,
+                596.752,
+                733.8
+              ],
+              "panel": [
+                841.1999999999999,
+                35.0,
+                358.8,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "hidePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                240.44799999999998,
+                35.0,
+                596.752,
+                733.8
+              ],
+              "panel": [
+                841.1999999999999,
+                35.0,
+                358.8,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "hideResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                240.44799999999998,
+                35.0,
+                959.552,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "restorePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                240.44799999999998,
+                35.0,
+                959.552,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "restoreResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                240.44799999999998,
+                35.0,
+                596.752,
+                733.8
+              ],
+              "panel": [
+                841.1999999999999,
+                35.0,
+                358.8,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          }
+        },
+        "caseCount": 6,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "left-left": {
+        "platform": "windows",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "aotSha256": "14ca6135dd98bdb4d6d2b7eb5c880daa6c3b953d6d52ac2bdf2dc2cdc22cd7ea",
+          "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+          "tree": "bd0653d0f36061688b795019af0196f138dca3c4",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1, Return, Escape, End and close; fixture places the palette query",
+        "profile": "E:\\temp\\alula-p05-426-editor-area-visibility\\windows-focus-status-1795964629931767600",
+        "mode": "left-left",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                603.248,
+                35.0,
+                596.752,
+                733.8
+              ],
+              "panel": [
+                240.44799999999998,
+                35.0,
+                358.8,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                603.248,
+                35.0,
+                596.752,
+                733.8
+              ],
+              "panel": [
+                240.44799999999998,
+                35.0,
+                358.8,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "hidePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                603.248,
+                35.0,
+                596.752,
+                733.8
+              ],
+              "panel": [
+                240.44799999999998,
+                35.0,
+                358.8,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "hideResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                240.44799999999998,
+                35.0,
+                959.552,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "restorePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                240.44799999999998,
+                35.0,
+                959.552,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "restoreResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                603.248,
+                35.0,
+                596.752,
+                733.8
+              ],
+              "panel": [
+                240.44799999999998,
+                35.0,
+                358.8,
+                733.8
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                188.44799999999998,
+                733.8
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          }
+        },
+        "caseCount": 6,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "bottom-left": {
+        "platform": "windows",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "aotSha256": "14ca6135dd98bdb4d6d2b7eb5c880daa6c3b953d6d52ac2bdf2dc2cdc22cd7ea",
+          "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+          "tree": "bd0653d0f36061688b795019af0196f138dca3c4",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1, Return, Escape, End and close; fixture places the palette query",
+        "profile": "E:\\temp\\alula-p05-426-editor-area-visibility\\windows-focus-status-1795964636879727800",
+        "mode": "bottom-left",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                35.0,
+                872.48,
+                510.85999999999996
+              ],
+              "panel": [
+                48.0,
+                549.8599999999999,
+                1152.0,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                510.85999999999996
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                35.0,
+                872.48,
+                510.85999999999996
+              ],
+              "panel": [
+                48.0,
+                549.8599999999999,
+                1152.0,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                510.85999999999996
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "ineligiblePalette": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": false,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                327.52,
+                35.0,
+                872.48,
+                510.85999999999996
+              ],
+              "panel": [
+                48.0,
+                549.8599999999999,
+                1152.0,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                510.85999999999996
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "ineligibleResult": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                35.0,
+                872.48,
+                510.85999999999996
+              ],
+              "panel": [
+                48.0,
+                549.8599999999999,
+                1152.0,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                275.52,
+                510.85999999999996
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          }
+        },
+        "caseCount": 4,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "top-left": {
+        "platform": "windows",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+          "aotSha256": "14ca6135dd98bdb4d6d2b7eb5c880daa6c3b953d6d52ac2bdf2dc2cdc22cd7ea",
+          "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+          "tree": "bd0653d0f36061688b795019af0196f138dca3c4",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        },
+        "testDesktop": "inactive WinSta0",
+        "transport": "owned Win32 F1, Return, Escape, End and close; fixture places the palette query",
+        "profile": "E:\\temp\\alula-p05-426-editor-area-visibility\\windows-focus-status-1795964642316698100",
+        "mode": "top-left",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                257.93999999999994,
+                872.48,
+                510.85999999999996
+              ],
+              "panel": [
+                48.0,
+                35.0,
+                1152.0,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                257.93999999999994,
+                275.52,
+                510.85999999999996
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                257.93999999999994,
+                872.48,
+                510.85999999999996
+              ],
+              "panel": [
+                48.0,
+                35.0,
+                1152.0,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                257.93999999999994,
+                275.52,
+                510.85999999999996
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "ineligiblePalette": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": false,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                327.52,
+                257.93999999999994,
+                872.48,
+                510.85999999999996
+              ],
+              "panel": [
+                48.0,
+                35.0,
+                1152.0,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                257.93999999999994,
+                275.52,
+                510.85999999999996
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          },
+          "ineligibleResult": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                327.52,
+                257.93999999999994,
+                872.48,
+                510.85999999999996
+              ],
+              "panel": [
+                48.0,
+                35.0,
+                1152.0,
+                218.93999999999997
+              ],
+              "sidebar": [
+                48.0,
+                257.93999999999994,
+                275.52,
+                510.85999999999996
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                733.8
+              ]
+            }
+          }
+        },
+        "caseCount": 4,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true,
+        "inputDesktopStayedOutsideFixture": true
+      }
+    },
+    "linux": {
+      "bottom-center-hidden": {
+        "platform": "linux",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-dpv40kcz",
+        "transport": "X11 F1, Return, Escape, End and close; fixture places the palette query",
+        "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "2de8c3cf18c8b467b2c06e6182f97623cd16049ef6f1b01171ef51d7bd692a15",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "mode": "bottom-center-hidden",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "panel": null,
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "panel": null,
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "hidePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "panel": null,
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "hideResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "restorePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "restoreResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                330.64,
+                35.0,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                330.64,
+                554.9,
+                882.36,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          }
+        },
+        "caseCount": 6,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      },
+      "top-center": {
+        "platform": "linux",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-ttq8k8ne",
+        "transport": "X11 F1, Return, Escape, End and close; fixture places the palette query",
+        "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "2de8c3cf18c8b467b2c06e6182f97623cd16049ef6f1b01171ef51d7bd692a15",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "mode": "top-center",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                260.1,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                330.64,
+                35.0,
+                882.36,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                260.1,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                330.64,
+                35.0,
+                882.36,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "hidePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                330.64,
+                260.1,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                330.64,
+                35.0,
+                882.36,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "hideResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "restorePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                330.64,
+                35.0,
+                882.36,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "restoreResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                330.64,
+                260.1,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                330.64,
+                35.0,
+                882.36,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          }
+        },
+        "caseCount": 6,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      },
+      "right-left": {
+        "platform": "linux",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-onqhya2q",
+        "transport": "X11 F1, Return, Escape, End and close; fixture places the palette query",
+        "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "2de8c3cf18c8b467b2c06e6182f97623cd16049ef6f1b01171ef51d7bd692a15",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "mode": "right-left",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                242.63199999999998,
+                35.0,
+                603.668,
+                741.0
+              ],
+              "panel": [
+                850.3,
+                35.0,
+                362.7,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                242.63199999999998,
+                35.0,
+                603.668,
+                741.0
+              ],
+              "panel": [
+                850.3,
+                35.0,
+                362.7,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "hidePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                242.63199999999998,
+                35.0,
+                603.668,
+                741.0
+              ],
+              "panel": [
+                850.3,
+                35.0,
+                362.7,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "hideResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                242.63199999999998,
+                35.0,
+                970.368,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "restorePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                242.63199999999998,
+                35.0,
+                970.368,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "restoreResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                242.63199999999998,
+                35.0,
+                603.668,
+                741.0
+              ],
+              "panel": [
+                850.3,
+                35.0,
+                362.7,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          }
+        },
+        "caseCount": 6,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      },
+      "left-left": {
+        "platform": "linux",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-3f_kx6cj",
+        "transport": "X11 F1, Return, Escape, End and close; fixture places the palette query",
+        "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "2de8c3cf18c8b467b2c06e6182f97623cd16049ef6f1b01171ef51d7bd692a15",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "mode": "left-left",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                609.332,
+                35.0,
+                603.668,
+                741.0
+              ],
+              "panel": [
+                242.63199999999998,
+                35.0,
+                362.7,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                609.332,
+                35.0,
+                603.668,
+                741.0
+              ],
+              "panel": [
+                242.63199999999998,
+                35.0,
+                362.7,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "hidePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                609.332,
+                35.0,
+                603.668,
+                741.0
+              ],
+              "panel": [
+                242.63199999999998,
+                35.0,
+                362.7,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "hideResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                242.63199999999998,
+                35.0,
+                970.368,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "restorePalette": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": true,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": false,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": null,
+              "panel": [
+                242.63199999999998,
+                35.0,
+                970.368,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "restoreResult": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "panel",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                609.332,
+                35.0,
+                603.668,
+                741.0
+              ],
+              "panel": [
+                242.63199999999998,
+                35.0,
+                362.7,
+                741.0
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                190.63199999999998,
+                741.0
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          }
+        },
+        "caseCount": 6,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      },
+      "bottom-left": {
+        "platform": "linux",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-fybbxtsg",
+        "transport": "X11 F1, Return, Escape, End and close; fixture places the palette query",
+        "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "2de8c3cf18c8b467b2c06e6182f97623cd16049ef6f1b01171ef51d7bd692a15",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "mode": "bottom-left",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                35.0,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                48.0,
+                554.9,
+                1165.0,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                515.9
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                35.0,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                48.0,
+                554.9,
+                1165.0,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                515.9
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "ineligiblePalette": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": false,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                330.64,
+                35.0,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                48.0,
+                554.9,
+                1165.0,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                515.9
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "ineligibleResult": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                35.0,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                48.0,
+                554.9,
+                1165.0,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                35.0,
+                278.64,
+                515.9
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          }
+        },
+        "caseCount": 4,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      },
+      "top-left": {
+        "platform": "linux",
+        "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+        "display": "isolated Xvfb with Xfwm4",
+        "profile": "/tmp/alula-p05-177-xvfb-p5_km4tj",
+        "transport": "X11 F1, Return, Escape, End and close; fixture places the palette query",
+        "fixtureSha256": "8ecc24fe139dae40c90fa5175a70e02c1280e96865261f36a54427d91541614e",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "2de8c3cf18c8b467b2c06e6182f97623cd16049ef6f1b01171ef51d7bd692a15",
+        "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+        "mode": "top-left",
+        "cases": {
+          "initial": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                260.1,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                48.0,
+                35.0,
+                1165.0,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                260.1,
+                278.64,
+                515.9
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "caret": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                260.1,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                48.0,
+                35.0,
+                1165.0,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                260.1,
+                278.64,
+                515.9
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "ineligiblePalette": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": true,
+            "paletteAction": false,
+            "focusedPart": null,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": false,
+            "regions": {
+              "editor": [
+                330.64,
+                260.1,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                48.0,
+                35.0,
+                1165.0,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                260.1,
+                278.64,
+                515.9
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          },
+          "ineligibleResult": {
+            "registered": true,
+            "available": false,
+            "shortcut": null,
+            "palette": false,
+            "paletteAction": false,
+            "focusedPart": "editor",
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorTextHash": 595023038,
+            "editorCanRequestFocus": true,
+            "editorHasFocus": true,
+            "regions": {
+              "editor": [
+                330.64,
+                260.1,
+                882.36,
+                515.9
+              ],
+              "panel": [
+                48.0,
+                35.0,
+                1165.0,
+                221.1
+              ],
+              "sidebar": [
+                48.0,
+                260.1,
+                278.64,
+                515.9
+              ],
+              "secondarySidebar": null,
+              "activity": [
+                0.0,
+                35.0,
+                48.0,
+                741.0
+              ]
+            }
+          }
+        },
+        "caseCount": 4,
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "exitCode": 0,
+        "diskBytesStable": true
+      }
+    }
+  },
+  "overlay": {
+    "sourceTree": "bd0653d0f36061688b795019af0196f138dca3c4",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/layout_grid.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "rejected": {
+    "windows": {
+      "sha256": "ab87e1918e7eee671329661c155ae66d2fc8a7e43b978972759aa2db8a178814",
+      "sourceTree": "d33d28987d13698bf9b4535bfa3ac32a270b2e81",
+      "hideResult": {
+        "registered": true,
+        "available": true,
+        "shortcut": null,
+        "palette": false,
+        "paletteAction": false,
+        "focusedPart": "editor",
+        "editorSelection": [
+          21,
+          21
+        ],
+        "editorTextHash": 595023038,
+        "regions": {
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "panel": [
+            327.52,
+            35.0,
+            872.48,
+            733.8
+          ],
+          "sidebar": [
+            48.0,
+            35.0,
+            275.52,
+            733.8
+          ],
+          "secondarySidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            733.8
+          ]
+        }
+      }
+    },
+    "linux": {
+      "sha256": "09ac42956be1dbaaff0ad3d02280e6cb0dab22d21596b48619ab4ded9e35e5d9",
+      "sourceTree": "d33d28987d13698bf9b4535bfa3ac32a270b2e81",
+      "hideResult": {
+        "registered": true,
+        "available": true,
+        "shortcut": null,
+        "palette": false,
+        "paletteAction": false,
+        "focusedPart": "editor",
+        "editorSelection": [
+          21,
+          21
+        ],
+        "editorTextHash": 595023038,
+        "regions": {
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "panel": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "secondarySidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ]
+        }
+      }
+    }
+  }
+}

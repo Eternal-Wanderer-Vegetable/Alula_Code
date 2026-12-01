@@ -1,0 +1,3484 @@
+{
+  "product": "48b1fde1577b24b0d73366f872b5e04a2a2713b5",
+  "tree": "9263742efc784bb7fd0d9043479c4616a1777e8c",
+  "fixtureSha256": "a234dc567657be5ef3e35537726fb0a1a98bf069b7cd5a151e0fa0a9c9ea8524",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "DPI": 1.25,
+    "captureSha256": "5cfb8f75c571008873ce1e60264fc4008455f939f95e9c97dc6c9cde56d61c43",
+    "positions": {
+      "bottom": {
+        "panelBounds": {
+          "before": [
+            352,
+            583,
+            792,
+            292
+          ],
+          "max": [
+            352,
+            35,
+            792,
+            840
+          ],
+          "restored": [
+            352,
+            583,
+            792,
+            292
+          ]
+        },
+        "editorBounds": {
+          "before": [
+            352,
+            35,
+            792,
+            544
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "restored": [
+            352,
+            35,
+            792,
+            544
+          ]
+        },
+        "activityBounds": {
+          "before": [
+            4,
+            35,
+            44,
+            840
+          ],
+          "max": [
+            4,
+            35,
+            44,
+            840
+          ],
+          "restored": [
+            4,
+            35,
+            44,
+            840
+          ]
+        },
+        "sidebarBounds": {
+          "before": [
+            48,
+            35,
+            300,
+            840
+          ],
+          "max": [
+            48,
+            35,
+            300,
+            840
+          ],
+          "restored": [
+            48,
+            35,
+            300,
+            840
+          ]
+        },
+        "secondaryBounds": {
+          "before": [
+            1148,
+            35,
+            292,
+            840
+          ],
+          "max": [
+            1148,
+            35,
+            292,
+            840
+          ],
+          "restored": [
+            1148,
+            35,
+            292,
+            840
+          ]
+        }
+      },
+      "top": {
+        "panelBounds": {
+          "before": [
+            352,
+            35,
+            792,
+            300
+          ],
+          "max": [
+            352,
+            35,
+            792,
+            840
+          ],
+          "restored": [
+            352,
+            35,
+            792,
+            300
+          ]
+        },
+        "editorBounds": {
+          "before": [
+            352,
+            339,
+            792,
+            536
+          ],
+          "max": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "restored": [
+            352,
+            339,
+            792,
+            536
+          ]
+        },
+        "activityBounds": {
+          "before": [
+            4,
+            35,
+            44,
+            840
+          ],
+          "max": [
+            4,
+            35,
+            44,
+            840
+          ],
+          "restored": [
+            4,
+            35,
+            44,
+            840
+          ]
+        },
+        "sidebarBounds": {
+          "before": [
+            48,
+            35,
+            300,
+            840
+          ],
+          "max": [
+            48,
+            35,
+            300,
+            840
+          ],
+          "restored": [
+            48,
+            35,
+            300,
+            840
+          ]
+        },
+        "secondaryBounds": {
+          "before": [
+            1148,
+            35,
+            292,
+            840
+          ],
+          "max": [
+            1148,
+            35,
+            292,
+            840
+          ],
+          "restored": [
+            1148,
+            35,
+            292,
+            840
+          ]
+        }
+      }
+    }
+  },
+  "previousRuntime": {
+    "windows": {
+      "tree": "80c713c6a106e74cd3a04407f49abfae69889542",
+      "document": "8e0f6e48d0a3c0c45957aa04a843286cbed97fbb9254b8fccf89131d19a0c72c",
+      "panel": [
+        4.0,
+        35.0,
+        1196.0,
+        733.8
+      ],
+      "grid": [
+        4.0,
+        35.0,
+        1196.0,
+        733.8
+      ]
+    },
+    "linux": {
+      "tree": "80c713c6a106e74cd3a04407f49abfae69889542",
+      "document": "3734aeac08016718fa9c4e7eaf09624373a4a77e857e3041a25b52a0f1a21d3e",
+      "panel": [
+        4.0,
+        35.0,
+        1209.0,
+        741.0
+      ],
+      "grid": [
+        4.0,
+        35.0,
+        1209.0,
+        741.0
+      ]
+    },
+    "linuxPathReadback": {
+      "tree": "80c713c6a106e74cd3a04407f49abfae69889542",
+      "digest": "52a6e2c177cff23926ffe63fd646e4da7d77091c7f422c76ed2d50ae683fd978",
+      "before": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 149938116,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          562.9,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "maximized": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "secondary": [
+          975.0793650793651,
+          35.0,
+          237.92063492063494,
+          741.0
+        ],
+        "editorBounds": [
+          275.6190476190476,
+          35.0,
+          695.4603174603175,
+          515.9
+        ],
+        "activity": [
+          4.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "editorPainted": false,
+        "paintedSideRegions": {
+          "activity": false,
+          "sidebar": false,
+          "secondary": false,
+          "statusBar": true
+        },
+        "editorIdentity": 149938116,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          1181.0,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "还原面板",
+        "sidebar": [
+          52.0,
+          35.0,
+          219.6190476190476,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "restored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 149938116,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          562.9,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      }
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "9263742efc784bb7fd0d9043479c4616a1777e8c",
+      "build": {
+        "tree": "9263742efc784bb7fd0d9043479c4616a1777e8c",
+        "aotSha256": "738544034eded96690403b4ce74e6925df589305954dcab6af7b58f22d436a83",
+        "fixtureSha256": "a234dc567657be5ef3e35537726fb0a1a98bf069b7cd5a151e0fa0a9c9ea8524",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "abi": 51
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "rendered Panel maximize button actions and owned Win32 close",
+      "profile": "E:\\temp\\alula-p05-410-horizontal-panel-max\\windows-horizontal-panel-max-1795927377589152500",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          327.52,
+          35.0,
+          872.4799999999999,
+          733.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": false,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": null,
+        "panelMaxTooltip": null,
+        "sidebar": [
+          48.0,
+          35.0,
+          275.52,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "checkedStates": [
+        "initial",
+        "sidebarsVisible",
+        "bottomVisible",
+        "bottomCaretReady",
+        "bottomMaximized",
+        "bottomRestored",
+        "topVisible",
+        "topCaretReady",
+        "topMaximized",
+        "topRestored",
+        "topHidden",
+        "topRevealedMaximized",
+        "topRevealedRestored"
+      ],
+      "sidebarsVisible": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          35.0,
+          690.0317460317459,
+          733.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": null,
+        "panelMaxTooltip": null,
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "bottomVisible": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": [
+          927.936507936508,
+          557.8599999999999,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "bottomCaretReady": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          927.936507936508,
+          557.8599999999999,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "bottomMaximized": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          35.0,
+          690.031746031746,
+          733.8
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": false,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          927.936507936508,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "还原面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "bottomRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          549.8599999999999,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          35.0,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          927.936507936508,
+          557.8599999999999,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "topVisible": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          35.0,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          257.93999999999994,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          927.936507936508,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "topCaretReady": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          35.0,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          257.93999999999994,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          927.936507936508,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "topMaximized": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          35.0,
+          690.031746031746,
+          733.8
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          257.93999999999994,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": false,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          927.936507936508,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "还原面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "topRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          35.0,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          257.93999999999994,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          927.936507936508,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": false
+      },
+      "topHidden": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": null,
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          35.0,
+          690.0317460317459,
+          733.8
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": null,
+        "panelMaxTooltip": null,
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "topRevealedMaximized": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          35.0,
+          690.031746031746,
+          733.8
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          257.93999999999994,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": false,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          927.936507936508,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "还原面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "topRevealedRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          772.8,
+          1204.0,
+          24.0
+        ],
+        "viewportHeight": 796.8,
+        "viewportWidth": 1204.0,
+        "panel": [
+          269.9047619047619,
+          35.0,
+          690.031746031746,
+          218.93999999999997
+        ],
+        "secondary": [
+          963.936507936508,
+          35.0,
+          236.06349206349205,
+          733.8
+        ],
+        "editorBounds": [
+          269.9047619047619,
+          257.93999999999994,
+          690.0317460317459,
+          510.85999999999996
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          733.8
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          733.8
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1200.0,
+          733.8
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 230988590,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          927.936507936508,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          217.9047619047619,
+          733.8
+        ],
+        "focusLabel": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "editorFocused": true
+      },
+      "maxFlagPersisted": false,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "9263742efc784bb7fd0d9043479c4616a1777e8c",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-sv1cepvo",
+      "transport": "X11 pointer, scroll, Escape and close",
+      "fixtureSha256": "a234dc567657be5ef3e35537726fb0a1a98bf069b7cd5a151e0fa0a9c9ea8524",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "5c9d8d6d6326a6a061eb7fc44922f0968c78339105cc784149c0405a59c82112",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": null,
+        "editorBounds": [
+          330.64,
+          35.0,
+          882.36,
+          741.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": false,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": null,
+        "panelMaxTooltip": null,
+        "sidebar": [
+          48.0,
+          35.0,
+          278.64,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "checkedStates": [
+        "initial",
+        "sidebarsVisible",
+        "bottomVisible",
+        "bottomCaretReady",
+        "bottomMaximized",
+        "bottomRestored",
+        "topVisible",
+        "topCaretReady",
+        "topMaximized",
+        "topRestored",
+        "topHidden",
+        "topRevealedMaximized",
+        "topRevealedRestored"
+      ],
+      "sidebarsVisible": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          741.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": null,
+        "panelMaxTooltip": null,
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "bottomVisible": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          562.9,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "bottomCaretReady": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          562.9,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "bottomMaximized": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          741.0
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": false,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "还原面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "bottomRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          554.9,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          562.9,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "topVisible": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          260.1,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "topCaretReady": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          260.1,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "topMaximized": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          741.0
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          260.1,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": false,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "还原面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "topRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          260.1,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "topHidden": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": null,
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          741.0
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": null,
+        "panelMaxTooltip": null,
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "topRevealedMaximized": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          741.0
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          260.1,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": false,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "还原面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "topRevealedRestored": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          221.1
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          260.1,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": true,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 734384335,
+        "editorSelection": [
+          540,
+          620
+        ],
+        "editorScroll": 65.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "最大化面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": true
+      },
+      "maxFlagPersisted": false,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "9263742efc784bb7fd0d9043479c4616a1777e8c",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/layout_grid.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "memory": {
+    "baseline": {
+      "platform": "linux",
+      "sourceTree": "80c713c6a106e74cd3a04407f49abfae69889542",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-4qb16mer",
+      "transport": "10 one-second mem-probe process tree samples with bottom Panel maximized",
+      "fixtureSha256": "a234dc567657be5ef3e35537726fb0a1a98bf069b7cd5a151e0fa0a9c9ea8524",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "699d0be89e43bb1e9d7e92ec1d7e6746a2b4d635059cadc8ca07318f338027f3",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "geometry": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "secondary": [
+          975.0793650793651,
+          35.0,
+          237.92063492063494,
+          741.0
+        ],
+        "editorBounds": [
+          275.6190476190476,
+          35.0,
+          695.4603174603175,
+          515.9
+        ],
+        "activity": [
+          4.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "grid": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "editorPainted": false,
+        "paintedSideRegions": {
+          "activity": false,
+          "sidebar": false,
+          "secondary": false,
+          "statusBar": true
+        },
+        "editorIdentity": 340014155,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": [
+          1181.0,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "还原面板",
+        "sidebar": [
+          52.0,
+          35.0,
+          219.6190476190476,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "samples": [
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277483520,
+          "total_working_set_bytes": 357793792
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277512192,
+          "total_working_set_bytes": 357822464
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277544960,
+          "total_working_set_bytes": 357855232
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277573632,
+          "total_working_set_bytes": 357883904
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277606400,
+          "total_working_set_bytes": 357916672
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277635072,
+          "total_working_set_bytes": 357945344
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277663744,
+          "total_working_set_bytes": 357974016
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277692416,
+          "total_working_set_bytes": 358002688
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277725184,
+          "total_working_set_bytes": 358035456
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 277753856,
+          "total_working_set_bytes": 358064128
+        }
+      ],
+      "total_private_bytesMedianMiB": 264.759765625,
+      "total_private_bytesPeakMiB": 264.88671875,
+      "total_working_set_bytesMedianMiB": 341.349609375,
+      "total_working_set_bytesPeakMiB": 341.4765625,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    },
+    "candidate": {
+      "platform": "linux",
+      "sourceTree": "9263742efc784bb7fd0d9043479c4616a1777e8c",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-_6y0jne5",
+      "transport": "10 one-second mem-probe process tree samples with bottom Panel maximized",
+      "fixtureSha256": "a234dc567657be5ef3e35537726fb0a1a98bf069b7cd5a151e0fa0a9c9ea8524",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "5c9d8d6d6326a6a061eb7fc44922f0968c78339105cc784149c0405a59c82112",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "geometry": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "picker": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "densityDefault": null,
+        "densityDefaultSelected": null,
+        "densityCompact": null,
+        "densityCompactSelected": null,
+        "statusBar": [
+          0.0,
+          780.0,
+          1217.0,
+          24.0
+        ],
+        "viewportHeight": 804.0,
+        "viewportWidth": 1217.0,
+        "panel": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          741.0
+        ],
+        "secondary": [
+          974.2539682539683,
+          35.0,
+          238.74603174603175,
+          741.0
+        ],
+        "editorBounds": [
+          272.3809523809524,
+          35.0,
+          697.8730158730159,
+          515.9
+        ],
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          741.0
+        ],
+        "activitySurface": [
+          4.0,
+          35.0,
+          44.0,
+          741.0
+        ],
+        "grid": [
+          0.0,
+          35.0,
+          1213.0,
+          741.0
+        ],
+        "editorPainted": false,
+        "paintedSideRegions": {
+          "activity": true,
+          "sidebar": true,
+          "secondary": true,
+          "statusBar": true
+        },
+        "editorIdentity": 799888848,
+        "editorSelection": [
+          0,
+          0
+        ],
+        "editorScroll": 0.0,
+        "panelMaxButton": [
+          938.2539682539683,
+          43.0,
+          32.0,
+          32.0
+        ],
+        "panelMaxTooltip": "还原面板",
+        "sidebar": [
+          48.0,
+          35.0,
+          220.38095238095238,
+          741.0
+        ],
+        "focusLabel": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "editorFocused": false
+      },
+      "samples": [
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272310272,
+          "total_working_set_bytes": 352796672
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272338944,
+          "total_working_set_bytes": 352825344
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272367616,
+          "total_working_set_bytes": 352854016
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272396288,
+          "total_working_set_bytes": 352882688
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272429056,
+          "total_working_set_bytes": 352915456
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272457728,
+          "total_working_set_bytes": 352944128
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272486400,
+          "total_working_set_bytes": 352972800
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272519168,
+          "total_working_set_bytes": 353005568
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272547840,
+          "total_working_set_bytes": 353034240
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 272576512,
+          "total_working_set_bytes": 353062912
+        }
+      ],
+      "total_private_bytesMedianMiB": 259.822265625,
+      "total_private_bytesPeakMiB": 259.94921875,
+      "total_working_set_bytesMedianMiB": 336.580078125,
+      "total_working_set_bytesPeakMiB": 336.70703125,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  }
+}

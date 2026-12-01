@@ -1,0 +1,2625 @@
+{
+  "product": "31e7e7b42db3e3cafa989105ec3aab2bea90de5f",
+  "tree": "61fa15ea7bda505669c70f6293d74f33ddf75c83",
+  "fixtureSha256": "7036172024e0471c1b312f4a81c21a807a7e6942cd60c382faa94d3bd2650ba0",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "sha256": "2eb733fcebeb4863abcc41d7a48a9f58d042efe0a4fc7a0d19602f260e10334c",
+    "scale": 1.25,
+    "states": {
+      "editorBefore": {
+        "area": "editor",
+        "role": "textbox",
+        "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "activeClass": "native-edit-context",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": null
+      },
+      "firstFocus": {
+        "area": "statusbar",
+        "role": "status",
+        "label": null,
+        "activeClass": "part statusbar status-border-top",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": true,
+        "entryId": null
+      },
+      "firstEntry": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "remote",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.host"
+      },
+      "secondEntry": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "No Problems",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.problems"
+      },
+      "endEntry": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "Notifications",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.notifications"
+      },
+      "wrapNext": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "remote",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.host"
+      },
+      "wrapPrevious": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "Notifications",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.notifications"
+      },
+      "homeEntry": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "remote",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.host"
+      },
+      "knownEntry": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "No Problems",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.problems"
+      },
+      "escapeRoot": {
+        "area": "statusbar",
+        "role": "status",
+        "label": null,
+        "activeClass": "part statusbar status-border-top",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": true,
+        "entryId": null
+      },
+      "escapeEditor": {
+        "area": "editor",
+        "role": "textbox",
+        "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "activeClass": "native-edit-context",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": null
+      },
+      "restoredEntry": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "No Problems",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.problems"
+      },
+      "hiddenBefore": {
+        "area": "editor",
+        "role": "textbox",
+        "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "activeClass": "native-edit-context",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": false,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": null
+      },
+      "hiddenAfter": {
+        "area": "editor",
+        "role": "textbox",
+        "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "activeClass": "native-edit-context",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": false,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": null
+      },
+      "restoredAfterShow": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "No Problems",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.problems"
+      },
+      "zenBefore": {
+        "area": "editor",
+        "role": "textbox",
+        "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "activeClass": "native-edit-context",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": false,
+          "statusbar": false,
+          "activitybar": false,
+          "sidebar": false
+        },
+        "withinRoot": false,
+        "entryId": null
+      },
+      "zenAfter": {
+        "area": "editor",
+        "role": "textbox",
+        "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "activeClass": "native-edit-context",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": false,
+          "statusbar": false,
+          "activitybar": false,
+          "sidebar": false
+        },
+        "withinRoot": false,
+        "entryId": null
+      },
+      "afterZen": {
+        "area": "editor",
+        "role": "textbox",
+        "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+        "activeClass": "native-edit-context",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": null
+      },
+      "afterZenFocus": {
+        "area": "statusbar",
+        "role": "button",
+        "label": "No Problems",
+        "activeClass": "statusbar-item-label",
+        "horizontalLauncher": false,
+        "visibility": {
+          "editor": true,
+          "panel": false,
+          "auxiliarybar": true,
+          "statusbar": true,
+          "activitybar": true,
+          "sidebar": true
+        },
+        "withinRoot": false,
+        "entryId": "status.problems"
+      }
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "61fa15ea7bda505669c70f6293d74f33ddf75c83",
+      "build": {
+        "abi": 51,
+        "tree": "61fa15ea7bda505669c70f6293d74f33ddf75c83",
+        "fixtureSha256": "7036172024e0471c1b312f4a81c21a807a7e6942cd60c382faa94d3bd2650ba0",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "aotSha256": "9f100af08286ea3cd04a2169c5afd373ef52512acaa316b815f6542782e96445",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "owned Win32 F1, Return, arrows, Home, End, Escape and close; fixture filters palette",
+      "profile": "E:\\temp\\alula-p05-418-focus-status-bar\\windows-focus-status-1795945341429415800",
+      "cases": {
+        "start": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "statusFocusedPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "statusFocused": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": true,
+          "statusFocused": true,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "firstProblem": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "nextEncoding": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-encoding",
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "previousProblem": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "lastPanel": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-panel",
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "wrappedProblem": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "wrappedPanel": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-panel",
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "homeProblem": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "escapeRoot": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": true,
+          "statusFocused": true,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "escapeEditor": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "restoredProblemsPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "restoredProblems": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "problemActivated": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            549.8599999999999,
+            872.48,
+            218.93999999999997
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "editorBeforeHide": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            549.8599999999999,
+            872.48,
+            218.93999999999997
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "hidden": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            566.66,
+            872.48,
+            226.14
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            527.66
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "hiddenFocusPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            566.66,
+            872.48,
+            226.14
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            527.66
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "hiddenFocus": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            566.66,
+            872.48,
+            226.14
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            527.66
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "visible": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            549.8599999999999,
+            872.48,
+            218.93999999999997
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "shownProblemsPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            549.8599999999999,
+            872.48,
+            218.93999999999997
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "shownProblems": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": [
+            327.52,
+            549.8599999999999,
+            872.48,
+            218.93999999999997
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "editorBeforeZen": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            549.8599999999999,
+            872.48,
+            218.93999999999997
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "zenBefore": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            393.0,
+            35.0,
+            1262.0,
+            1113.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": true,
+          "editorFocused": true
+        },
+        "zenFocusPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            393.0,
+            35.0,
+            1262.0,
+            1113.0
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.25,
+          "fullscreen": true,
+          "editorFocused": false
+        },
+        "zenFocus": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            393.0,
+            35.0,
+            1262.0,
+            1113.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": true,
+          "editorFocused": true
+        },
+        "leftZen": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            549.8599999999999,
+            872.48,
+            218.93999999999997
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "afterZenProblemsPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            327.52,
+            549.8599999999999,
+            872.48,
+            218.93999999999997
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "afterZenProblems": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            772.8,
+            1204.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": [
+            327.52,
+            549.8599999999999,
+            872.48,
+            218.93999999999997
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            510.85999999999996
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        }
+      },
+      "caseCount": 29,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "61fa15ea7bda505669c70f6293d74f33ddf75c83",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-airdxesh",
+      "transport": "X11 F1, Return, arrows, Home, End, Escape and close; fixture filters palette",
+      "fixtureSha256": "7036172024e0471c1b312f4a81c21a807a7e6942cd60c382faa94d3bd2650ba0",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "5d4b3a36e333c6ff4630d9fadaee0d539e43f6578ecc5ea11ac5390145b832f8",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "cases": {
+        "start": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "statusFocusedPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "statusFocused": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": true,
+          "statusFocused": true,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "firstProblem": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "nextEncoding": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-encoding",
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "previousProblem": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "lastPanel": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-panel",
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "wrappedProblem": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "wrappedPanel": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-panel",
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "homeProblem": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "escapeRoot": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": true,
+          "statusFocused": true,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "escapeEditor": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "restoredProblemsPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "restoredProblems": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": null,
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "problemActivated": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            554.9,
+            882.36,
+            221.1
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "editorBeforeHide": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            554.9,
+            882.36,
+            221.1
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "hidden": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            571.6999999999999,
+            882.36,
+            228.29999999999998
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            532.6999999999999
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "hiddenFocusPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            571.6999999999999,
+            882.36,
+            228.29999999999998
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            532.6999999999999
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "hiddenFocus": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            571.6999999999999,
+            882.36,
+            228.29999999999998
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            532.6999999999999
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "visible": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            554.9,
+            882.36,
+            221.1
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "shownProblemsPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            554.9,
+            882.36,
+            221.1
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "shownProblems": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": [
+            330.64,
+            554.9,
+            882.36,
+            221.1
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "editorBeforeZen": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            554.9,
+            882.36,
+            221.1
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "zenBefore": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            369.0,
+            35.0,
+            1182.0,
+            921.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": true,
+          "editorFocused": true
+        },
+        "zenFocusPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            369.0,
+            35.0,
+            1182.0,
+            921.0
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.0,
+          "fullscreen": true,
+          "editorFocused": false
+        },
+        "zenFocus": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": null,
+          "bar": null,
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": null,
+          "editor": [
+            369.0,
+            35.0,
+            1182.0,
+            921.0
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": true,
+          "editorFocused": true
+        },
+        "leftZen": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            554.9,
+            882.36,
+            221.1
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "afterZenProblemsPalette": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": false,
+          "activeStatusAction": null,
+          "panel": [
+            330.64,
+            554.9,
+            882.36,
+            221.1
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "palette": true,
+          "paletteAction": true,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "afterZenProblems": {
+          "registered": true,
+          "available": true,
+          "shortcut": null,
+          "status": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "bar": [
+            0.0,
+            780.0,
+            1217.0,
+            24.0
+          ],
+          "statusRootFocused": false,
+          "statusFocused": true,
+          "activeStatusAction": "status-problems",
+          "panel": [
+            330.64,
+            554.9,
+            882.36,
+            221.1
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            515.9
+          ],
+          "palette": false,
+          "paletteAction": false,
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        }
+      },
+      "caseCount": 29,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "61fa15ea7bda505669c70f6293d74f33ddf75c83",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/notification_widgets.dart",
+      "app/lib/workbench/status_bar.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "memory": {
+    "baseline": {
+      "platform": "linux",
+      "sourceTree": "0bf9d25dead7b049d6c3bf383c57e3c12299cae7",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-b_cga0zw",
+      "transport": "10 one-second mem-probe process tree samples at each matching visible and hidden status bar state",
+      "fixtureSha256": "7036172024e0471c1b312f4a81c21a807a7e6942cd60c382faa94d3bd2650ba0",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "dcb11d10ad910505f7e8d72ff8a0e85d78e86f523564e925e2aa62dc9e95f891",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "states": {
+        "visible": {
+          "geometry": {
+            "registered": false,
+            "available": false,
+            "shortcut": null,
+            "status": null,
+            "bar": [
+              0.0,
+              780.0,
+              1217.0,
+              24.0
+            ],
+            "statusRootFocused": false,
+            "statusFocused": false,
+            "activeStatusAction": null,
+            "panel": null,
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "palette": false,
+            "paletteAction": false,
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "samples": [
+            {
+              "n_processes": 1,
+              "total_private_bytes": 264208384,
+              "total_working_set_bytes": 343244800
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 272109568,
+              "total_working_set_bytes": 351145984
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 272216064,
+              "total_working_set_bytes": 351252480
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 272322560,
+              "total_working_set_bytes": 351358976
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 272433152,
+              "total_working_set_bytes": 351469568
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 276504576,
+              "total_working_set_bytes": 355540992
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 255553536,
+              "total_working_set_bytes": 334589952
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 263450624,
+              "total_working_set_bytes": 342487040
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 267522048,
+              "total_working_set_bytes": 346558464
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 267628544,
+              "total_working_set_bytes": 346664960
+            }
+          ],
+          "total_private_bytesMedianMiB": 257.3671875,
+          "total_private_bytesPeakMiB": 263.6953125,
+          "total_working_set_bytesMedianMiB": 332.7421875,
+          "total_working_set_bytesPeakMiB": 339.0703125
+        },
+        "hidden": {
+          "geometry": {
+            "registered": false,
+            "available": false,
+            "shortcut": null,
+            "status": null,
+            "bar": null,
+            "statusRootFocused": false,
+            "statusFocused": false,
+            "activeStatusAction": null,
+            "panel": null,
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              765.0
+            ],
+            "palette": false,
+            "paletteAction": false,
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "samples": [
+            {
+              "n_processes": 1,
+              "total_private_bytes": 268566528,
+              "total_working_set_bytes": 347602944
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 268677120,
+              "total_working_set_bytes": 347713536
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 268783616,
+              "total_working_set_bytes": 347820032
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 268890112,
+              "total_working_set_bytes": 347926528
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 268996608,
+              "total_working_set_bytes": 348073984
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 269144064,
+              "total_working_set_bytes": 348180480
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 269250560,
+              "total_working_set_bytes": 348286976
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 269361152,
+              "total_working_set_bytes": 348397568
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 269467648,
+              "total_working_set_bytes": 348504064
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 269574144,
+              "total_working_set_bytes": 348610560
+            }
+          ],
+          "total_private_bytesMedianMiB": 256.60546875,
+          "total_private_bytesPeakMiB": 257.0859375,
+          "total_working_set_bytesMedianMiB": 332.0,
+          "total_working_set_bytesPeakMiB": 332.4609375
+        }
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    },
+    "candidate": {
+      "platform": "linux",
+      "sourceTree": "61fa15ea7bda505669c70f6293d74f33ddf75c83",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-wpfhtv5j",
+      "transport": "10 one-second mem-probe process tree samples at each matching visible and hidden status bar state",
+      "fixtureSha256": "7036172024e0471c1b312f4a81c21a807a7e6942cd60c382faa94d3bd2650ba0",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "5d4b3a36e333c6ff4630d9fadaee0d539e43f6578ecc5ea11ac5390145b832f8",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "states": {
+        "visible": {
+          "geometry": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "status": [
+              0.0,
+              780.0,
+              1217.0,
+              24.0
+            ],
+            "bar": [
+              0.0,
+              780.0,
+              1217.0,
+              24.0
+            ],
+            "statusRootFocused": false,
+            "statusFocused": false,
+            "activeStatusAction": null,
+            "panel": null,
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              741.0
+            ],
+            "palette": false,
+            "paletteAction": false,
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "samples": [
+            {
+              "n_processes": 1,
+              "total_private_bytes": 258953216,
+              "total_working_set_bytes": 337977344
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 259059712,
+              "total_working_set_bytes": 338083840
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 266956800,
+              "total_working_set_bytes": 345980928
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 267067392,
+              "total_working_set_bytes": 346222592
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 259252224,
+              "total_working_set_bytes": 338407424
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 259358720,
+              "total_working_set_bytes": 338513920
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 263430144,
+              "total_working_set_bytes": 342585344
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 271462400,
+              "total_working_set_bytes": 350617600
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 271572992,
+              "total_working_set_bytes": 350728192
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 271679488,
+              "total_working_set_bytes": 350834688
+            }
+          ],
+          "total_private_bytesMedianMiB": 252.908203125,
+          "total_private_bytesPeakMiB": 259.09375,
+          "total_working_set_bytesMedianMiB": 328.333984375,
+          "total_working_set_bytesPeakMiB": 334.58203125
+        },
+        "hidden": {
+          "geometry": {
+            "registered": true,
+            "available": true,
+            "shortcut": null,
+            "status": null,
+            "bar": null,
+            "statusRootFocused": false,
+            "statusFocused": false,
+            "activeStatusAction": null,
+            "panel": null,
+            "editor": [
+              330.64,
+              35.0,
+              882.36,
+              765.0
+            ],
+            "palette": false,
+            "paletteAction": false,
+            "dpr": 1.0,
+            "fullscreen": false,
+            "editorFocused": true
+          },
+          "samples": [
+            {
+              "n_processes": 1,
+              "total_private_bytes": 264568832,
+              "total_working_set_bytes": 343724032
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 264675328,
+              "total_working_set_bytes": 343830528
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 264781824,
+              "total_working_set_bytes": 343937024
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 264892416,
+              "total_working_set_bytes": 344047616
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 265035776,
+              "total_working_set_bytes": 344190976
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 265146368,
+              "total_working_set_bytes": 344301568
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 265256960,
+              "total_working_set_bytes": 344412160
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 265363456,
+              "total_working_set_bytes": 344518656
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 265469952,
+              "total_working_set_bytes": 344625152
+            },
+            {
+              "n_processes": 1,
+              "total_private_bytes": 265576448,
+              "total_working_set_bytes": 344731648
+            }
+          ],
+          "total_private_bytesMedianMiB": 252.810546875,
+          "total_private_bytesPeakMiB": 253.2734375,
+          "total_working_set_bytesMedianMiB": 328.298828125,
+          "total_working_set_bytesPeakMiB": 328.76171875
+        }
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  }
+}

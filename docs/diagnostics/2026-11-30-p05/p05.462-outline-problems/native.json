@@ -1,0 +1,1192 @@
+{
+  "product": "ac2af4ccf69c949845240c30115c0b78d56d57d8",
+  "tree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+  "fixtureSha256": "c2c7b765da98677bff706df0bbf263b204086e0904bd5a79ec77e5abbcf49719",
+  "baselineProduct": "2dedace021bdeb2f8ff4ddb1ae37183c7bca3995",
+  "before": {
+    "windows": {
+      "sourceTree": "26e4cb78779d49322d1b63862ad43ed00451e248",
+      "fixtureSha256": "c2c7b765da98677bff706df0bbf263b204086e0904bd5a79ec77e5abbcf49719",
+      "sourceSha256": {
+        "lib.rs": "3b7ef08c52d078f701f834b0fe9834b858ad3971123e8648b86a41e02c42851f"
+      },
+      "rawReceiptSha256": "cec6f6dc598a3ba6a8feec4c1a03bb81289561a5f68ba88a7d525f4cf4318ecb",
+      "caseCount": 13,
+      "nativeClickCount": 3,
+      "toolchain": "rust-analyzer + rustc with local fixture",
+      "errors": 11,
+      "warnings": 1,
+      "hints": 12,
+      "snapshotVersion": 1,
+      "geometry": {
+        "visible-markers": {},
+        "collapsed-markers": {},
+        "filtered-markers": {}
+      },
+      "screenshots": {
+        "visible-markers": {
+          "file": "windows-visible-markers.png",
+          "sha256": "aca2ede9046f88bac0e9eed335efd3d9010121629805d10fbf5e52e33d8f01f7",
+          "width": 415,
+          "height": 165
+        },
+        "collapsed-markers": {
+          "file": "windows-collapsed-markers.png",
+          "sha256": "74dce917beb0e6d787fef918c52de489cffc8c2c62f380b1ed63801f3a4ddca0",
+          "width": 415,
+          "height": 55
+        },
+        "filtered-markers": {
+          "file": "windows-filtered-markers.png",
+          "sha256": "412c937cd783b764989e18ea52bb73a4ca863f8b220ec8067395d9ee806197fa",
+          "width": 415,
+          "height": 56
+        }
+      },
+      "privateMiB": null,
+      "package": null,
+      "labelPixels": null,
+      "nativeSaveRefresh": false
+    },
+    "linux": {
+      "sourceTree": "26e4cb78779d49322d1b63862ad43ed00451e248",
+      "fixtureSha256": "c2c7b765da98677bff706df0bbf263b204086e0904bd5a79ec77e5abbcf49719",
+      "sourceSha256": {
+        "lib.rs": "3b7ef08c52d078f701f834b0fe9834b858ad3971123e8648b86a41e02c42851f"
+      },
+      "rawReceiptSha256": "2baa049ccbc838e977f49b8a12fc3b85e973509cd05d99f93e6bd2ec13c5e549",
+      "caseCount": 14,
+      "nativeClickCount": 3,
+      "toolchain": "rust-analyzer + rustc with local fixture",
+      "errors": 11,
+      "warnings": 1,
+      "hints": 12,
+      "snapshotVersion": 1,
+      "geometry": {
+        "visible-markers": {},
+        "collapsed-markers": {},
+        "filtered-markers": {}
+      },
+      "screenshots": {
+        "visible-markers": {
+          "file": "linux-visible-markers.png",
+          "sha256": "9399e177115ffdb09140b0935c4560c5bd6225ed0f1af32651cc1f61de2de1f0",
+          "width": 347,
+          "height": 132
+        },
+        "collapsed-markers": {
+          "file": "linux-collapsed-markers.png",
+          "sha256": "7dca5ca80a96aeb3a6f3291228dd10557c3ce135915b2ea9a3d8eeba2e37eaeb",
+          "width": 347,
+          "height": 44
+        },
+        "filtered-markers": {
+          "file": "linux-filtered-markers.png",
+          "sha256": "a64fdde5eb3ea66eb4b10678e8fb736602884da630e5f6cd15a4984d528d5c1c",
+          "width": 347,
+          "height": 44
+        }
+      },
+      "privateMiB": {
+        "warm": 809.8203125,
+        "afterCapture": 854.0859375
+      },
+      "package": null,
+      "labelPixels": null,
+      "nativeSaveRefresh": true
+    }
+  },
+  "native": {
+    "windows": {
+      "sourceTree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+      "fixtureSha256": "c2c7b765da98677bff706df0bbf263b204086e0904bd5a79ec77e5abbcf49719",
+      "sourceSha256": {
+        "lib.rs": "3b7ef08c52d078f701f834b0fe9834b858ad3971123e8648b86a41e02c42851f"
+      },
+      "rawReceiptSha256": "d5ea2fe3e7c44a662f8c4b7d34218841c4e26cf0dcd86a3914dd6b075e233b16",
+      "caseCount": 15,
+      "nativeClickCount": 4,
+      "toolchain": "rust-analyzer + rustc with local fixture",
+      "errors": 11,
+      "warnings": 1,
+      "hints": 12,
+      "snapshotVersion": 1,
+      "geometry": {
+        "visible-markers": {
+          "outer": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              352.392,
+              92.0,
+              371.392,
+              106.0
+            ],
+            "problemBadgeHint": "包含有问题的子符号",
+            "rightExtent": 27.0
+          },
+          "broken": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              357.18457202148437,
+              112.5,
+              371.392,
+              129.5
+            ],
+            "problemBadgeHint": "此符号有 1 个问题",
+            "rightExtent": 22.207427978515625
+          },
+          "noisy": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              346.738435546875,
+              134.5,
+              371.392,
+              151.5
+            ],
+            "problemBadgeHint": "此符号有 10 个问题",
+            "rightExtent": 32.653564453125
+          },
+          "warned": {
+            "labelColor": 4293245565,
+            "problemBadgeBounds": [
+              357.18457202148437,
+              156.5,
+              371.392,
+              173.5
+            ],
+            "problemBadgeHint": "此符号有 1 个问题",
+            "rightExtent": 22.207427978515625
+          }
+        },
+        "collapsed-markers": {
+          "outer": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              352.392,
+              92.0,
+              371.392,
+              106.0
+            ],
+            "problemBadgeHint": "包含有问题的子符号",
+            "rightExtent": 27.0
+          }
+        },
+        "filtered-markers": {
+          "outer": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              352.392,
+              123.0,
+              371.392,
+              137.0
+            ],
+            "problemBadgeHint": "包含有问题的子符号",
+            "rightExtent": 27.0
+          },
+          "noisy": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              346.738435546875,
+              143.5,
+              371.392,
+              160.5
+            ],
+            "problemBadgeHint": "此符号有 10 个问题",
+            "rightExtent": 32.653564453125
+          }
+        },
+        "selected-markers": {
+          "outer": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              352.392,
+              92.0,
+              371.392,
+              106.0
+            ],
+            "problemBadgeHint": "包含有问题的子符号",
+            "rightExtent": 27.0
+          },
+          "broken": {
+            "labelColor": 4293783021,
+            "problemBadgeBounds": [
+              357.18457202148437,
+              112.5,
+              371.392,
+              129.5
+            ],
+            "problemBadgeHint": "此符号有 1 个问题",
+            "rightExtent": 22.207427978515625
+          },
+          "noisy": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              346.738435546875,
+              134.5,
+              371.392,
+              151.5
+            ],
+            "problemBadgeHint": "此符号有 10 个问题",
+            "rightExtent": 32.653564453125
+          },
+          "warned": {
+            "labelColor": 4293245565,
+            "problemBadgeBounds": [
+              357.18457202148437,
+              156.5,
+              371.392,
+              173.5
+            ],
+            "problemBadgeHint": "此符号有 1 个问题",
+            "rightExtent": 22.207427978515625
+          }
+        }
+      },
+      "screenshots": {
+        "visible-markers": {
+          "file": "windows-visible-markers.png",
+          "sha256": "b0cf94013ad08cba4a8faf55355c950f9d9ec16d0a3e8a2adce9b4577502bd46",
+          "width": 415,
+          "height": 165
+        },
+        "collapsed-markers": {
+          "file": "windows-collapsed-markers.png",
+          "sha256": "0c54ab5a2f6b23e57cfaf5e0fb67b2b408ce57f5d75e438e31c659be391071e3",
+          "width": 415,
+          "height": 55
+        },
+        "filtered-markers": {
+          "file": "windows-filtered-markers.png",
+          "sha256": "c2b4183d67d94c53e220fea034983518d366dbb7a783b75473842e3155c77371",
+          "width": 415,
+          "height": 56
+        },
+        "selected-markers": {
+          "file": "windows-selected-markers.png",
+          "sha256": "635ffb71f80a3913b81f311584320679618dc632906efc3abc5c0386633bfc82",
+          "width": 415,
+          "height": 165
+        }
+      },
+      "privateMiB": null,
+      "package": {
+        "fontSha256": "cd2c16196fce511287ccffa6a2846852b1ab391506fffd2f650a2422aa4412a9",
+        "fontSize": 2444,
+        "sourceSha256": "cd2c16196fce511287ccffa6a2846852b1ab391506fffd2f650a2422aa4412a9",
+        "licenseSha256": "0c9505b1abf6bd81b48e9665fb554388944ef955dfdbe78035cecf746068c283",
+        "noticeSha256": "f1cacf5b396f81f2020ad95470855a8821981b3570285221f88802e3ea224d05",
+        "glyphMasks": {
+          "16": {
+            "0xea71": "471e485bdbe7e6c63e47a00aec6439a7c0126813ae9f9d8119daf5c31755c997",
+            "0xea88": "f506feca73e38e63f95ab343512f93cb33244207926fb7acd49dbb20b7d7ad98",
+            "0xea8b": "b2d5c97e47ef5422b6c32ce0d794b9aa3714a637d2d6ab1660f8b15e0dd75ce7",
+            "0xea8c": "23aaa46cd348c764d501c82ae41758faa527246081b1aac1ca3b899414f368e3",
+            "0xea91": "91e6f1dd49da6579c02d77b30cefe3da891720a714be75e13d14b8467ef8f496",
+            "0xea95": "91e44847efa7ebf42c4b17df631dc85d66d0867a43bee52bfd12ea3aa8c09c0f",
+            "0xeb5b": "505b92686a0ae156dc1f45fcf8884af825619315fe367f7ebdf34b3d3edd44de",
+            "0xeb5d": "bfb8bff29e323995ead677cbc820882643b5c87cfb25a311007b0abf71bfeb76",
+            "0xeb61": "91aa92e93ef75e3ed4cd0944d329f92e19c3b27bd104443270cebdaf91e6f88b"
+          },
+          "20": {
+            "0xea71": "977e9ab340b30389e279e27dc8a0946025fa4a939fe039929843248ccf814683",
+            "0xea88": "788287d3179591158b8c39b6173c4e24d41012206923d2b36c7142aa6feb62b0",
+            "0xea8b": "f587314465fef1b8fa610633b37676a648522a64467865f164a3e5bf100d4304",
+            "0xea8c": "04f952eab39409b00deebc67696dd4c51d67ea922542addf10449ec0b6a27aa2",
+            "0xea91": "29e9cb9cfa11287812e0cc0b26b614ebaa196919d7689d809cadfb873469378d",
+            "0xea95": "33113880788d35ac8f1739dcebfc00d9dc4341ff6dafebcb05a064cc4a991e5f",
+            "0xeb5b": "77dc7e175525a9c3b77acfcafbe0dac9fa0562e3e3ee2d5741d234369017563b",
+            "0xeb5d": "7f4e0f4f9240a827b9f187d34cb9808eb8e6b5d6338493ee8cb34c7a141719f1",
+            "0xeb61": "94d838b9b4e3331278a1dd4cb6e9fd4277f8b040bf94bb7b49bc5751505c84a4"
+          }
+        }
+      },
+      "labelPixels": {
+        "tree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+        "platform": "windows",
+        "states": {
+          "visible-markers": {
+            "broken": {
+              "color": [
+                244,
+                135,
+                113
+              ],
+              "pixelRect": [
+                75,
+                29,
+                364,
+                54
+              ],
+              "matchingPixels": 173,
+              "peakAlpha": 1.0
+            },
+            "noisy": {
+              "color": [
+                244,
+                135,
+                113
+              ],
+              "pixelRect": [
+                75,
+                56,
+                364,
+                81
+              ],
+              "matchingPixels": 121,
+              "peakAlpha": 1.0
+            },
+            "warned": {
+              "color": [
+                229,
+                186,
+                125
+              ],
+              "pixelRect": [
+                75,
+                84,
+                364,
+                109
+              ],
+              "matchingPixels": 171,
+              "peakAlpha": 1.0
+            }
+          },
+          "selected-markers": {
+            "broken": {
+              "color": [
+                237,
+                237,
+                237
+              ],
+              "pixelRect": [
+                75,
+                29,
+                364,
+                54
+              ],
+              "matchingPixels": 190,
+              "peakAlpha": 1.0
+            }
+          },
+          "filtered-markers": {
+            "noisy": {
+              "color": [
+                244,
+                135,
+                113
+              ],
+              "pixelRect": [
+                75,
+                30,
+                364,
+                54
+              ],
+              "matchingPixels": 216,
+              "peakAlpha": 1.0
+            }
+          }
+        },
+        "rawReceiptSha256": "73a976529e5295729f219aa161870579a00959cc6a8c4e7554e9819a66a8bbdd"
+      },
+      "nativeSaveRefresh": false
+    },
+    "linux": {
+      "sourceTree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+      "fixtureSha256": "c2c7b765da98677bff706df0bbf263b204086e0904bd5a79ec77e5abbcf49719",
+      "sourceSha256": {
+        "lib.rs": "3b7ef08c52d078f701f834b0fe9834b858ad3971123e8648b86a41e02c42851f"
+      },
+      "rawReceiptSha256": "e10c498cfc87a182241571534d09c9484496dfb51291642c5f3f0f3d44fffff3",
+      "caseCount": 15,
+      "nativeClickCount": 4,
+      "toolchain": "rust-analyzer + rustc with local fixture",
+      "errors": 11,
+      "warnings": 1,
+      "hints": 12,
+      "snapshotVersion": 1,
+      "geometry": {
+        "visible-markers": {
+          "outer": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              367.56,
+              92.0,
+              386.56,
+              106.0
+            ],
+            "problemBadgeHint": "包含有问题的子符号",
+            "rightExtent": 27.0
+          },
+          "broken": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              370.4682336425781,
+              112.5,
+              386.56,
+              129.5
+            ],
+            "problemBadgeHint": "此符号有 1 个问题",
+            "rightExtent": 24.091766357421875
+          },
+          "noisy": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              363.37646728515625,
+              134.5,
+              386.56,
+              151.5
+            ],
+            "problemBadgeHint": "此符号有 10 个问题",
+            "rightExtent": 31.18353271484375
+          },
+          "warned": {
+            "labelColor": 4293245565,
+            "problemBadgeBounds": [
+              370.4682336425781,
+              156.5,
+              386.56,
+              173.5
+            ],
+            "problemBadgeHint": "此符号有 1 个问题",
+            "rightExtent": 24.091766357421875
+          }
+        },
+        "collapsed-markers": {
+          "outer": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              367.56,
+              92.0,
+              386.56,
+              106.0
+            ],
+            "problemBadgeHint": "包含有问题的子符号",
+            "rightExtent": 27.0
+          }
+        },
+        "filtered-markers": {
+          "outer": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              367.56,
+              123.0,
+              386.56,
+              137.0
+            ],
+            "problemBadgeHint": "包含有问题的子符号",
+            "rightExtent": 27.0
+          },
+          "noisy": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              363.37646728515625,
+              143.5,
+              386.56,
+              160.5
+            ],
+            "problemBadgeHint": "此符号有 10 个问题",
+            "rightExtent": 31.18353271484375
+          }
+        },
+        "selected-markers": {
+          "outer": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              367.56,
+              92.0,
+              386.56,
+              106.0
+            ],
+            "problemBadgeHint": "包含有问题的子符号",
+            "rightExtent": 27.0
+          },
+          "broken": {
+            "labelColor": 4293783021,
+            "problemBadgeBounds": [
+              370.4682336425781,
+              112.5,
+              386.56,
+              129.5
+            ],
+            "problemBadgeHint": "此符号有 1 个问题",
+            "rightExtent": 24.091766357421875
+          },
+          "noisy": {
+            "labelColor": 4294215537,
+            "problemBadgeBounds": [
+              363.37646728515625,
+              134.5,
+              386.56,
+              151.5
+            ],
+            "problemBadgeHint": "此符号有 10 个问题",
+            "rightExtent": 31.18353271484375
+          },
+          "warned": {
+            "labelColor": 4293245565,
+            "problemBadgeBounds": [
+              370.4682336425781,
+              156.5,
+              386.56,
+              173.5
+            ],
+            "problemBadgeHint": "此符号有 1 个问题",
+            "rightExtent": 24.091766357421875
+          }
+        }
+      },
+      "screenshots": {
+        "visible-markers": {
+          "file": "linux-visible-markers.png",
+          "sha256": "b70f432cbc38980984b7aa25ec30822954303c272252166cdc8b9abd2c731b56",
+          "width": 347,
+          "height": 132
+        },
+        "collapsed-markers": {
+          "file": "linux-collapsed-markers.png",
+          "sha256": "0d16bc2e76f0f1f064d2bf6fa8189294e9b9fc42d38d5279fce520ef044c95a3",
+          "width": 347,
+          "height": 44
+        },
+        "filtered-markers": {
+          "file": "linux-filtered-markers.png",
+          "sha256": "15fad22e45fa0aaafb7f38b3445bba543f5481f62ad9f126856b56e6b12113cf",
+          "width": 347,
+          "height": 44
+        },
+        "selected-markers": {
+          "file": "linux-selected-markers.png",
+          "sha256": "5e842555e0b3ecbaf8b6cba1d7b4e51b013276c3a88b9c5d102dca12e4ea42fe",
+          "width": 347,
+          "height": 132
+        }
+      },
+      "privateMiB": {
+        "warm": 821.62109375,
+        "afterCapture": 856.70703125
+      },
+      "package": {
+        "fontSha256": "cd2c16196fce511287ccffa6a2846852b1ab391506fffd2f650a2422aa4412a9",
+        "fontSize": 2444,
+        "sourceSha256": "cd2c16196fce511287ccffa6a2846852b1ab391506fffd2f650a2422aa4412a9",
+        "licenseSha256": "0c9505b1abf6bd81b48e9665fb554388944ef955dfdbe78035cecf746068c283",
+        "noticeSha256": "f1cacf5b396f81f2020ad95470855a8821981b3570285221f88802e3ea224d05",
+        "glyphMasks": {
+          "16": {
+            "0xea71": "471e485bdbe7e6c63e47a00aec6439a7c0126813ae9f9d8119daf5c31755c997",
+            "0xea88": "f506feca73e38e63f95ab343512f93cb33244207926fb7acd49dbb20b7d7ad98",
+            "0xea8b": "b2d5c97e47ef5422b6c32ce0d794b9aa3714a637d2d6ab1660f8b15e0dd75ce7",
+            "0xea8c": "23aaa46cd348c764d501c82ae41758faa527246081b1aac1ca3b899414f368e3",
+            "0xea91": "91e6f1dd49da6579c02d77b30cefe3da891720a714be75e13d14b8467ef8f496",
+            "0xea95": "91e44847efa7ebf42c4b17df631dc85d66d0867a43bee52bfd12ea3aa8c09c0f",
+            "0xeb5b": "505b92686a0ae156dc1f45fcf8884af825619315fe367f7ebdf34b3d3edd44de",
+            "0xeb5d": "bfb8bff29e323995ead677cbc820882643b5c87cfb25a311007b0abf71bfeb76",
+            "0xeb61": "91aa92e93ef75e3ed4cd0944d329f92e19c3b27bd104443270cebdaf91e6f88b"
+          },
+          "20": {
+            "0xea71": "977e9ab340b30389e279e27dc8a0946025fa4a939fe039929843248ccf814683",
+            "0xea88": "788287d3179591158b8c39b6173c4e24d41012206923d2b36c7142aa6feb62b0",
+            "0xea8b": "f587314465fef1b8fa610633b37676a648522a64467865f164a3e5bf100d4304",
+            "0xea8c": "04f952eab39409b00deebc67696dd4c51d67ea922542addf10449ec0b6a27aa2",
+            "0xea91": "29e9cb9cfa11287812e0cc0b26b614ebaa196919d7689d809cadfb873469378d",
+            "0xea95": "33113880788d35ac8f1739dcebfc00d9dc4341ff6dafebcb05a064cc4a991e5f",
+            "0xeb5b": "77dc7e175525a9c3b77acfcafbe0dac9fa0562e3e3ee2d5741d234369017563b",
+            "0xeb5d": "7f4e0f4f9240a827b9f187d34cb9808eb8e6b5d6338493ee8cb34c7a141719f1",
+            "0xeb61": "94d838b9b4e3331278a1dd4cb6e9fd4277f8b040bf94bb7b49bc5751505c84a4"
+          }
+        }
+      },
+      "labelPixels": {
+        "tree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+        "platform": "linux",
+        "states": {
+          "visible-markers": {
+            "broken": {
+              "color": [
+                244,
+                135,
+                113
+              ],
+              "pixelRect": [
+                60,
+                23,
+                307,
+                43
+              ],
+              "matchingPixels": 112,
+              "peakAlpha": 0.9590909090909091
+            },
+            "noisy": {
+              "color": [
+                244,
+                135,
+                113
+              ],
+              "pixelRect": [
+                60,
+                45,
+                307,
+                65
+              ],
+              "matchingPixels": 80,
+              "peakAlpha": 1.0
+            },
+            "warned": {
+              "color": [
+                229,
+                186,
+                125
+              ],
+              "pixelRect": [
+                60,
+                67,
+                307,
+                87
+              ],
+              "matchingPixels": 140,
+              "peakAlpha": 1.0
+            }
+          },
+          "selected-markers": {
+            "broken": {
+              "color": [
+                237,
+                237,
+                237
+              ],
+              "pixelRect": [
+                60,
+                23,
+                307,
+                43
+              ],
+              "matchingPixels": 123,
+              "peakAlpha": 0.9800995024875622
+            }
+          },
+          "filtered-markers": {
+            "noisy": {
+              "color": [
+                244,
+                135,
+                113
+              ],
+              "pixelRect": [
+                60,
+                23,
+                307,
+                43
+              ],
+              "matchingPixels": 128,
+              "peakAlpha": 1.0
+            }
+          }
+        },
+        "rawReceiptSha256": "0d1187ebf96e59549619cfa1bc36b8a727e4fa3d9b1a37d8775b0d7d2b8388e8"
+      },
+      "nativeSaveRefresh": false
+    }
+  },
+  "overlay": {
+    "sourceTree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+    "exactTrackedRuntimeFiles": 279,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/tree_find.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "dpi": 1.25,
+    "rawReceiptSha256": "b3d821bad9b911b49c1c3beb19baac1dcc433c61968c6ba00ce29579af4ce04b",
+    "markers": {
+      "error-markers": {
+        "outer": {
+          "name": "outer",
+          "detail": null,
+          "badge": "",
+          "bubble": true,
+          "badgeTitle": "Contains elements with problems",
+          "badgeColor": "rgb(244, 135, 113)",
+          "labelColor": "rgb(244, 135, 113)",
+          "opacity": "0.4",
+          "marginRight": "8px",
+          "selected": false,
+          "focused": false,
+          "expanded": "true",
+          "width": 27
+        },
+        "broken": {
+          "name": "broken",
+          "detail": null,
+          "badge": "1",
+          "bubble": false,
+          "badgeTitle": "1 problem in this element",
+          "badgeColor": "rgb(244, 135, 113)",
+          "labelColor": "rgb(244, 135, 113)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 21.712499618530273
+        },
+        "noisy": {
+          "name": "noisy",
+          "detail": null,
+          "badge": "+9",
+          "bubble": false,
+          "badgeTitle": "10 problems in this element",
+          "badgeColor": "rgb(244, 135, 113)",
+          "labelColor": "rgb(244, 135, 113)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 31.649999618530273
+        },
+        "clean": {
+          "name": "clean",
+          "detail": null,
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        },
+        "unrelated": {
+          "name": "unrelated",
+          "detail": null,
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        }
+      },
+      "selected-error": {
+        "outer": {
+          "name": "outer",
+          "detail": null,
+          "badge": "",
+          "bubble": true,
+          "badgeTitle": "Contains elements with problems",
+          "badgeColor": "rgb(244, 135, 113)",
+          "labelColor": "rgb(244, 135, 113)",
+          "opacity": "0.4",
+          "marginRight": "8px",
+          "selected": false,
+          "focused": false,
+          "expanded": "true",
+          "width": 27
+        },
+        "broken": {
+          "name": "broken",
+          "detail": null,
+          "badge": "1",
+          "bubble": false,
+          "badgeTitle": "1 problem in this element",
+          "badgeColor": "rgb(237, 237, 237)",
+          "labelColor": "rgb(237, 237, 237)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": true,
+          "focused": true,
+          "expanded": null,
+          "width": 21.712499618530273
+        },
+        "noisy": {
+          "name": "noisy",
+          "detail": null,
+          "badge": "+9",
+          "bubble": false,
+          "badgeTitle": "10 problems in this element",
+          "badgeColor": "rgb(244, 135, 113)",
+          "labelColor": "rgb(244, 135, 113)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 31.649999618530273
+        },
+        "clean": {
+          "name": "clean",
+          "detail": null,
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        },
+        "unrelated": {
+          "name": "unrelated",
+          "detail": null,
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        }
+      },
+      "folded-rollup": {
+        "outer": {
+          "name": "outer",
+          "detail": null,
+          "badge": "",
+          "bubble": true,
+          "badgeTitle": "Contains elements with problems",
+          "badgeColor": "rgb(244, 135, 113)",
+          "labelColor": "rgb(244, 135, 113)",
+          "opacity": "0.4",
+          "marginRight": "8px",
+          "selected": false,
+          "focused": true,
+          "expanded": "false",
+          "width": 27
+        },
+        "unrelated": {
+          "name": "unrelated",
+          "detail": null,
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        }
+      },
+      "filtered-marker": {
+        "outer": {
+          "name": "outer",
+          "detail": null,
+          "badge": "",
+          "bubble": true,
+          "badgeTitle": "Contains elements with problems",
+          "badgeColor": "rgb(244, 135, 113)",
+          "labelColor": "rgb(244, 135, 113)",
+          "opacity": "0.4",
+          "marginRight": "8px",
+          "selected": false,
+          "focused": false,
+          "expanded": "true",
+          "width": 27
+        },
+        "noisy": {
+          "name": "noisy",
+          "detail": null,
+          "badge": "+9",
+          "bubble": false,
+          "badgeTitle": "10 problems in this element",
+          "badgeColor": "rgb(244, 135, 113)",
+          "labelColor": "rgb(244, 135, 113)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": true,
+          "expanded": null,
+          "width": 31.649999618530273
+        }
+      },
+      "clean-symbol-details": {
+        "outer": {
+          "name": "outer",
+          "detail": null,
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": "true",
+          "width": 0
+        },
+        "inner": {
+          "name": "inner",
+          "detail": null,
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": "true",
+          "width": 0
+        },
+        "deepLeaf": {
+          "name": "deepLeaf",
+          "detail": "1",
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        },
+        "wantedAlpha": {
+          "name": "wantedAlpha",
+          "detail": "2",
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        },
+        "other": {
+          "name": "other",
+          "detail": "3",
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        },
+        "unrelated": {
+          "name": "unrelated",
+          "detail": "4",
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        }
+      },
+      "schema-warning": {
+        "outer": {
+          "name": "outer",
+          "detail": null,
+          "badge": "",
+          "bubble": true,
+          "badgeTitle": "Contains elements with problems",
+          "badgeColor": "rgb(229, 186, 125)",
+          "labelColor": "rgb(229, 186, 125)",
+          "opacity": "0.4",
+          "marginRight": "8px",
+          "selected": false,
+          "focused": false,
+          "expanded": "true",
+          "width": 27
+        },
+        "target": {
+          "name": "target",
+          "detail": "5",
+          "badge": "1",
+          "bubble": false,
+          "badgeTitle": "1 problem in this element",
+          "badgeColor": "rgb(229, 186, 125)",
+          "labelColor": "rgb(229, 186, 125)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 21.712499618530273
+        },
+        "clean": {
+          "name": "clean",
+          "detail": "20",
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        },
+        "unrelated": {
+          "name": "unrelated",
+          "detail": "4",
+          "badge": null,
+          "bubble": false,
+          "badgeTitle": null,
+          "badgeColor": "rgb(191, 191, 191)",
+          "labelColor": "rgb(191, 191, 191)",
+          "opacity": "0.75",
+          "marginRight": "12px",
+          "selected": false,
+          "focused": false,
+          "expanded": null,
+          "width": 0
+        }
+      }
+    }
+  },
+  "windowsBadgeWidths": {
+    "outer": {
+      "reference": 27,
+      "alula": 27.0,
+      "roundedPhysicalPixelDifference": 0
+    },
+    "broken": {
+      "reference": 21.712499618530273,
+      "alula": 22.207427978515625,
+      "roundedPhysicalPixelDifference": 1
+    },
+    "noisy": {
+      "reference": 31.649999618530273,
+      "alula": 32.653564453125,
+      "roundedPhysicalPixelDifference": 1
+    },
+    "warned": {
+      "reference": 21.712499618530273,
+      "alula": 22.207427978515625,
+      "roundedPhysicalPixelDifference": 1
+    }
+  },
+  "linuxWire": {
+    "before": {
+      "requests": "afdce9d8ffbdf5b205d9327219024fab9602313978080246cb619f5d4b21656d",
+      "responses": "766ec77c88af4840dda4459ba510a207ae53d5efbfde36b8d6d5b6c4f26e40cd"
+    },
+    "after": {
+      "requests": "9402346a9d961598321540ed86da9b531ed4f29c6850ce16800fc597530d0ef9",
+      "responses": "e341a6a04729f2755aa23ff52cfbadf39ac65121151fe7b2dd2ab752bc2ec062"
+    },
+    "standalone": "e9264a3d32e2dd6ef0c94df94ab85ce2917360a6beb4504f64f5cd5742e6bd57"
+  },
+  "linuxDirectRepeat": {
+    "rawReceiptSha256": "7c2dc46569c7472e395b027c321e9a6819f2de9e43aec763f060676c9ce814bc",
+    "runnerLogSha256": "88bad593b55a733213ff3118e4fecc316a78027f125ead366e3cec60f3f7004e",
+    "caseCount": 16,
+    "nativeSaveRefresh": true,
+    "readerDebugEnabled": true,
+    "diagnosticsBySeverity": {
+      "1": 11,
+      "2": 1,
+      "4": 12
+    }
+  },
+  "firstFilteredColorAttempt": {
+    "windows": {
+      "firstTree": "c883498721eeb5720afa047105895fee052138fc",
+      "rawReceiptSha256": "ad7f10c83314ff3609f8e699b36816aad62515e517e65763616f0aeeb2a77582",
+      "redPixelLogSha256": "3a288bd9aa2ed08b14f22af6fcf3c99ea9216d66bcc0b9e0c3b5825ec2c22b1a",
+      "foundMatchingPixels": 0,
+      "screenshot": {
+        "file": "windows-filtered-markers.png",
+        "sha256": "da07b013606eafa8823820a751c78779c2907fb2ba63baaf7b989661790b853b",
+        "width": 415,
+        "height": 56
+      }
+    },
+    "linux": {
+      "firstTree": "c883498721eeb5720afa047105895fee052138fc",
+      "rawReceiptSha256": "d626461f691e02dc53f841b638e52b28d7ba575f56a5fa603e8895185a49ca45",
+      "redPixelLogSha256": "3a288bd9aa2ed08b14f22af6fcf3c99ea9216d66bcc0b9e0c3b5825ec2c22b1a",
+      "foundMatchingPixels": 0,
+      "screenshot": {
+        "file": "linux-filtered-markers.png",
+        "sha256": "eb69918f31543f27793e715e909ef6afbfdb4abd1e6d7945e5e82e4ec2e58bf4",
+        "width": 347,
+        "height": 44
+      }
+    }
+  },
+  "linuxEarlierPartialAttempts": {
+    "autoFolderRawSha256": "896dc83bab80c921cbc19483e1447088a96028e75f5f2c68daeef576fabe9e14",
+    "saveRetryRawSha256": "c21977db3654e0e1a134747034c522d7e94eeb41f465ed194cf1ca515c409f66"
+  },
+  "visualEvidence": {
+    "rawDirectory": "E:/Temp/alula-p05-462-outline-problems/evidence-visual",
+    "rawSha256": {
+      "fixed-error-markers.png": "a505893f403b1e237d0a229a71e7fb79505b50a29a3370934b3a95c64fc05703",
+      "fixed-selected-error.png": "c6cc0fc812ea06778e0d38d9a675ecf962a29fe21ee45725851e16560f738350",
+      "fixed-folded-rollup.png": "94edefaf26dc5da03fb02fc45da3dd5c08f2e743c003484fbd9799d057f65ecd",
+      "fixed-filtered-marker.png": "15f4ce90d69b36c88fc72b7d307f5ebf2b2c1ebf384ad969eef870acf79b6208",
+      "fixed-clean-symbol-details.png": "318269895971719d81bbe71161f2052485be8db2978c6136be6644ad64e6ce18",
+      "fixed-schema-warning.png": "7905ff378d02211bcb424f311f51dbc6a542916bd61243f43fb166b186eda159",
+      "before-windows-visible-markers.png": "aca2ede9046f88bac0e9eed335efd3d9010121629805d10fbf5e52e33d8f01f7",
+      "before-windows-collapsed-markers.png": "74dce917beb0e6d787fef918c52de489cffc8c2c62f380b1ed63801f3a4ddca0",
+      "before-windows-filtered-markers.png": "412c937cd783b764989e18ea52bb73a4ca863f8b220ec8067395d9ee806197fa",
+      "before-linux-visible-markers.png": "9399e177115ffdb09140b0935c4560c5bd6225ed0f1af32651cc1f61de2de1f0",
+      "before-linux-collapsed-markers.png": "7dca5ca80a96aeb3a6f3291228dd10557c3ce135915b2ea9a3d8eeba2e37eaeb",
+      "before-linux-filtered-markers.png": "a64fdde5eb3ea66eb4b10678e8fb736602884da630e5f6cd15a4984d528d5c1c",
+      "after-windows-visible-markers.png": "b0cf94013ad08cba4a8faf55355c950f9d9ec16d0a3e8a2adce9b4577502bd46",
+      "after-windows-collapsed-markers.png": "0c54ab5a2f6b23e57cfaf5e0fb67b2b408ce57f5d75e438e31c659be391071e3",
+      "after-windows-filtered-markers.png": "c2b4183d67d94c53e220fea034983518d366dbb7a783b75473842e3155c77371",
+      "after-windows-selected-markers.png": "635ffb71f80a3913b81f311584320679618dc632906efc3abc5c0386633bfc82",
+      "after-linux-visible-markers.png": "b70f432cbc38980984b7aa25ec30822954303c272252166cdc8b9abd2c731b56",
+      "after-linux-collapsed-markers.png": "0d16bc2e76f0f1f064d2bf6fa8189294e9b9fc42d38d5279fce520ef044c95a3",
+      "after-linux-filtered-markers.png": "15fad22e45fa0aaafb7f38b3445bba543f5481f62ad9f126856b56e6b12113cf",
+      "after-linux-selected-markers.png": "5e842555e0b3ecbaf8b6cba1d7b4e51b013276c3a88b9c5d102dca12e4ea42fe"
+    },
+    "comparison": "visual/comparison.png",
+    "comparisonSha256": "f2c35f3bca01a8eef3d20c9684fd1271190ef5a337b977871a51e730d887d988"
+  }
+}

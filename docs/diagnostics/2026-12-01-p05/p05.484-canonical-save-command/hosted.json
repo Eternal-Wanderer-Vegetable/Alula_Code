@@ -1,0 +1,799 @@
+{
+  "product": "4b66214d98ec637749bbb1ea47ba245013183834",
+  "tree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+  "ci": {
+    "id": 46616396536,
+    "sha": "4b66214d98ec637749bbb1ea47ba245013183834",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46616396536",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142534504732,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142534505117,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142534505282,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142534505349,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46616388297,
+    "sha": "4b66214d98ec637749bbb1ea47ba245013183834",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46616388297",
+    "jobs": [
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 142534475270,
+        "status": "in_progress",
+        "conclusion": "",
+        "clipboardSteps": [
+          {
+            "name": "Verify native macOS clipboard formats",
+            "status": "pending",
+            "conclusion": ""
+          }
+        ]
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 142534475788,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": [
+          {
+            "name": "Verify native Linux clipboard formats",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 142534475875,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": [
+          {
+            "name": "Verify native Windows clipboard formats",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46608698063,
+    "sha": "9c1674ef4e769cf06a6b52ff3bd5ee5c5c87162e",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46608698063",
+    "jobs": [
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142508006472,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142508006888,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142508006929,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142508006976,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 10,
+    "affected_count": 0,
+    "changed_files": 37,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "bindings": {
+      "risk": "MEDIUM",
+      "summary": {
+        "direct": 5,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "File:app/lib/main.dart",
+          "name": "main.dart",
+          "filePath": "app/lib/main.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "File:app/lib/workbench/auxiliary_window.dart",
+          "name": "auxiliary_window.dart",
+          "filePath": "app/lib/workbench/auxiliary_window.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "File:app/lib/workbench/title_bar.dart",
+          "name": "title_bar.dart",
+          "filePath": "app/lib/workbench/title_bar.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "File:app/lib/workbench/workbench_page.dart",
+          "name": "workbench_page.dart",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "File:app/tool/auxiliary_focus_native_smoke.dart",
+          "name": "auxiliary_focus_native_smoke.dart",
+          "filePath": "app/tool/auxiliary_focus_native_smoke.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        }
+      ],
+      "processes": []
+    },
+    "command-alias": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [],
+      "processes": []
+    },
+    "compare-save": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._compareActiveFileWithClipboard#0",
+          "name": "_compareActiveFileWithClipboard",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._compareActiveFileWithSaved#0",
+          "name": "_compareActiveFileWithSaved",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._compareSelectedExplorerFile#1",
+          "name": "_compareSelectedExplorerFile",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        }
+      ],
+      "processes": [
+        {
+          "name": "initState",
+          "type": "Function",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "affected_process_count": 9,
+          "total_hits": 9,
+          "earliest_broken_step": 1
+        },
+        {
+          "name": "_registerCommands",
+          "type": "Function",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "affected_process_count": 2,
+          "total_hits": 2,
+          "earliest_broken_step": 1
+        }
+      ]
+    },
+    "defaults-for": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Constructor:app/lib/workbench/keybindings.dart:KeybindingSet.KeybindingSet#2",
+          "name": "KeybindingSet",
+          "filePath": "app/lib/workbench/keybindings.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        }
+      ],
+      "processes": []
+    },
+    "defaults": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [],
+      "processes": []
+    },
+    "key-test-main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [],
+      "processes": []
+    },
+    "menu": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState.build#1",
+          "name": "build",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": [
+            {
+              "id": "proc_266_build",
+              "label": "Build → _bindingFor",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_265_build",
+              "label": "Build → ToActivator",
+              "processType": "cross_community",
+              "step": 1
+            }
+          ]
+        }
+      ],
+      "processes": [
+        {
+          "name": "build",
+          "type": "Function",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "affected_process_count": 2,
+          "total_hits": 2,
+          "earliest_broken_step": 1
+        }
+      ]
+    },
+    "register": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState.initState#0",
+          "name": "initState",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": [
+            {
+              "id": "proc_267_initstate",
+              "label": "InitState → SessionStore",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_316_initstate",
+              "label": "InitState → _Owner",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_157_initstate",
+              "label": "InitState → _journalFiles",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_156_initstate",
+              "label": "InitState → SanitizeCommandHistoryEntries",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_159_initstate",
+              "label": "InitState → _journalFiles",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_268_initstate",
+              "label": "InitState → _oversized",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_158_initstate",
+              "label": "InitState → _normalizePath",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_89_initstate",
+              "label": "InitState → _pathKey",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_269_initstate",
+              "label": "InitState → RecentHistorySnapshot",
+              "processType": "cross_community",
+              "step": 1
+            }
+          ]
+        }
+      ],
+      "processes": [
+        {
+          "name": "initState",
+          "type": "Function",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "affected_process_count": 9,
+          "total_hits": 9,
+          "earliest_broken_step": 1
+        }
+      ]
+    },
+    "rows-test-main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [],
+      "processes": []
+    },
+    "state": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "File:app/lib/main.dart",
+          "name": "main.dart",
+          "filePath": "app/lib/main.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "File:app/tool/auxiliary_focus_native_smoke.dart",
+          "name": "auxiliary_focus_native_smoke.dart",
+          "filePath": "app/tool/auxiliary_focus_native_smoke.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        }
+      ],
+      "processes": []
+    }
+  },
+  "platformTestImpact": {
+    "app/test/workbench_auto_indent_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_block_comment_test.dart:_pressSave": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_block_comment_test.dart:148",
+        "app/test/workbench_block_comment_test.dart:160"
+      ]
+    },
+    "app/test/workbench_bracket_delete_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_bracket_pair_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_camel_case_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_case_conversion_test.dart:_pressSave": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_case_conversion_test.dart:117",
+        "app/test/workbench_case_conversion_test.dart:248",
+        "app/test/workbench_case_conversion_test.dart:339"
+      ]
+    },
+    "app/test/workbench_cross_window_drag_selection_test.dart:_save": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_cross_window_drag_selection_test.dart:107",
+        "app/test/workbench_cross_window_drag_selection_test.dart:219",
+        "app/test/workbench_cross_window_drag_selection_test.dart:258"
+      ]
+    },
+    "app/test/workbench_cross_window_line_selection_test.dart:_save": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_cross_window_line_selection_test.dart:50",
+        "app/test/workbench_cross_window_line_selection_test.dart:89",
+        "app/test/workbench_cross_window_line_selection_test.dart:118",
+        "app/test/workbench_cross_window_line_selection_test.dart:229"
+      ]
+    },
+    "app/test/workbench_emmet_number_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_indentation_conversion_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_indentation_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_insert_final_newline_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_join_lines_test.dart:_pressSave": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_join_lines_test.dart:164",
+        "app/test/workbench_join_lines_test.dart:222"
+      ]
+    },
+    "app/test/workbench_line_comment_test.dart:_pressSave": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_line_comment_test.dart:114",
+        "app/test/workbench_line_comment_test.dart:131"
+      ]
+    },
+    "app/test/workbench_line_copy_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_line_delete_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_line_insert_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_line_move_test.dart:_pressSave": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_line_move_test.dart:169"
+      ]
+    },
+    "app/test/workbench_multi_empty_selection_cut_test.dart:_saveWithCurrentBinding": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_multi_empty_selection_cut_test.dart:167"
+      ]
+    },
+    "app/test/workbench_overtype_mode_test.dart:_pressSave": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_overtype_mode_test.dart:132",
+        "app/test/workbench_overtype_mode_test.dart:204",
+        "app/test/workbench_overtype_mode_test.dart:272"
+      ]
+    },
+    "app/test/workbench_pascal_case_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_remove_duplicate_lines_test.dart:_pressSave": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_remove_duplicate_lines_test.dart:130"
+      ]
+    },
+    "app/test/workbench_snake_case_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_snippet_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_sort_lines_test.dart:_pressSave": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_sort_lines_test.dart:162",
+        "app/test/workbench_sort_lines_test.dart:200"
+      ]
+    },
+    "app/test/workbench_transpose_letters_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_trim_trailing_whitespace_test.dart:_pressSave": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "app/test/workbench_trim_trailing_whitespace_test.dart:124"
+      ]
+    },
+    "app/test/workbench_multi_selection_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    },
+    "app/test/workbench_clear_command_history_test.dart:main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "verifiedTestCallers": [
+        "Flutter test runner registers the test file"
+      ]
+    }
+  },
+  "initialFullFailedPlatformTests": 39
+}

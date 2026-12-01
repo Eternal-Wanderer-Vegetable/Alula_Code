@@ -1,0 +1,692 @@
+{
+  "product": "f91b54a3c5eda35a4888926610da1ffc96d7c955",
+  "sourceTree": "ac62af51a9438752b9ffcc46b8048153eb18142c",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "states": {
+      "file-row-paths": {
+        "row": "plain.txt",
+        "labels": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare with Saved",
+          "Select for Compare",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ],
+        "active": "leaf.json"
+      },
+      "welcome-row-paths": {
+        "row": "Welcome",
+        "labels": [
+          "Reopen Editor With...",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ],
+        "active": "leaf.json"
+      },
+      "untitled-row-paths": {
+        "row": "Untitled-1",
+        "labels": [
+          "Open to the Side",
+          "Reopen Editor With...",
+          "Save",
+          "Select for Compare",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ],
+        "active": "Untitled-1"
+      }
+    },
+    "sha256": "397f1dc6a6143068867348ee32549485cb627c88da1ac3db2101e49f2bb8d0df",
+    "screenshots": {
+      "file-row-paths": "4d2629b7c222120ef243bcbff93037fcf35946c6ac29c4aa57ec42b3209a1338",
+      "welcome-row-paths": "b2aaeacc4f169dfae259350802a28848ce24a917cec830c9813f4a3b573e3c48",
+      "untitled-row-paths": "bc60ca647ab0a2a6a58cb0ee9bb07e41ff51be0c3554f058c66e2451d1ed79e2"
+    }
+  },
+  "fixtureSha256": {
+    "windows": "e52eeeebb03bba27319ded6769bed9d4036d05e7e2a707a3c563df73c21e7704",
+    "linux": "50ef56e9998d48607b31d5b9763b35849d374c7c525bec754923db899d41190d"
+  },
+  "native": {
+    "windows": {
+      "caseCount": 12,
+      "cases": {
+        "initial": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 0
+        },
+        "nested-file-actions": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": [
+              144.8,
+              205.2,
+              56.400001525878906,
+              20.0
+            ],
+            "copyRelativePath": [
+              144.8,
+              253.2,
+              84.5999984741211,
+              20.0
+            ]
+          },
+          "clipboardWriteCount": 0
+        },
+        "nested-relative-copy": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 1,
+          "clipboardText": "子 目录\\code #%.rs"
+        },
+        "nested-file-reopen": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": [
+              144.8,
+              205.2,
+              56.400001525878906,
+              20.0
+            ],
+            "copyRelativePath": [
+              144.8,
+              253.2,
+              84.5999984741211,
+              20.0
+            ]
+          },
+          "clipboardWriteCount": 1
+        },
+        "nested-absolute-copy": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 2,
+          "clipboardText": "E:\\Temp\\alula-p05-474-open-editors-relative-path\\windows-welcome-group-1796084470825750700\\workspace\\子 目录\\code #%.rs"
+        },
+        "external-file-actions": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": [
+              144.8,
+              249.2,
+              56.400001525878906,
+              20.0
+            ],
+            "copyRelativePath": [
+              144.8,
+              297.2,
+              84.5999984741211,
+              20.0
+            ]
+          },
+          "clipboardWriteCount": 2
+        },
+        "outside-relative-uses-absolute": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 3,
+          "clipboardText": "E:\\Temp\\alula-p05-474-open-editors-relative-path\\windows-welcome-group-1796084470825750700\\workspace-neighbor\\neighbor.rs"
+        },
+        "cancel-menu": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": [
+              144.8,
+              205.2,
+              56.400001525878906,
+              20.0
+            ],
+            "copyRelativePath": [
+              144.8,
+              253.2,
+              84.5999984741211,
+              20.0
+            ]
+          },
+          "clipboardWriteCount": 3
+        },
+        "cancel-keeps-clipboard": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 3
+        },
+        "welcome-without-path-actions": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 3
+        },
+        "untitled-active": {
+          "activeDoc": 13,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 3
+        },
+        "untitled-without-path-actions": {
+          "activeDoc": 13,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 3
+        }
+      },
+      "build": {
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+        "tree": "ac62af51a9438752b9ffcc46b8048153eb18142c",
+        "fixtureSha256": "e52eeeebb03bba27319ded6769bed9d4036d05e7e2a707a3c563df73c21e7704",
+        "abi": 51,
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "aotSha256": "8c748b8a6e82a087c67974a3b0e45a22e707f355354c94c684c0fe8f76d6f60e"
+      },
+      "input": "owned inactive Win32 Escape and primary/secondary clicks",
+      "clicks": [
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            166,
+            229
+          ],
+          "button": 3
+        },
+        {
+          "target": "copyRelativePath",
+          "client": [
+            234,
+            329
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            166,
+            229
+          ],
+          "button": 3
+        },
+        {
+          "target": "copyPath",
+          "client": [
+            216,
+            269
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-12",
+          "client": [
+            166,
+            284
+          ],
+          "button": 3
+        },
+        {
+          "target": "copyRelativePath",
+          "client": [
+            234,
+            384
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            166,
+            229
+          ],
+          "button": 3
+        },
+        {
+          "target": "open-editors-welcome-editor",
+          "client": [
+            166,
+            256
+          ],
+          "button": 3
+        },
+        {
+          "target": "open-editors-doc-editor-13",
+          "client": [
+            166,
+            311
+          ],
+          "button": 3
+        }
+      ],
+      "clipboardTransport": "Windows Dart outbound Flutter platform message capture",
+      "clipboardWrites": [
+        "子 目录\\code #%.rs",
+        "E:\\Temp\\alula-p05-474-open-editors-relative-path\\windows-welcome-group-1796084470825750700\\workspace\\子 目录\\code #%.rs",
+        "E:\\Temp\\alula-p05-474-open-editors-relative-path\\windows-welcome-group-1796084470825750700\\workspace-neighbor\\neighbor.rs"
+      ],
+      "sampleSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "rawReceiptSha256": "451ce2df7dd8d3a8d3051ff392db63e262268b1d47926322df5064651129c84f",
+      "firstReceiptSha256": "44f2bea2fa67175c7234ea43eef34f6b37a7687e33b6f632651f57f586f117a1",
+      "screenshot": {
+        "path": "E:/Temp/alula-p05-474-open-editors-relative-path/windows-final-relative-path-menu.png",
+        "sha256": "87f417575e1cdf4192a24387fc73cbff7a298227a28db2a431df8f30a91cd9ea"
+      }
+    },
+    "linux": {
+      "caseCount": 12,
+      "cases": {
+        "initial": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 0
+        },
+        "nested-file-actions": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": [
+              145.0,
+              205.0,
+              56.400001525878906,
+              20.0
+            ],
+            "copyRelativePath": [
+              145.0,
+              253.0,
+              84.5999984741211,
+              20.0
+            ]
+          },
+          "clipboardWriteCount": 0
+        },
+        "nested-relative-copy": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 0,
+          "clipboardText": "子 目录/code #%.rs"
+        },
+        "nested-file-reopen": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": [
+              145.0,
+              205.0,
+              56.400001525878906,
+              20.0
+            ],
+            "copyRelativePath": [
+              145.0,
+              253.0,
+              84.5999984741211,
+              20.0
+            ]
+          },
+          "clipboardWriteCount": 0
+        },
+        "nested-absolute-copy": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 0,
+          "clipboardText": "/tmp/alula-p05-472-xvfb-sx9jqvxj/workspace/子 目录/code #%.rs"
+        },
+        "external-file-actions": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": [
+              145.0,
+              249.0,
+              56.400001525878906,
+              20.0
+            ],
+            "copyRelativePath": [
+              145.0,
+              297.0,
+              84.5999984741211,
+              20.0
+            ]
+          },
+          "clipboardWriteCount": 0
+        },
+        "outside-relative-uses-absolute": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 0,
+          "clipboardText": "/tmp/alula-p05-472-xvfb-sx9jqvxj/workspace-neighbor/neighbor.rs"
+        },
+        "cancel-menu": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": [
+              145.0,
+              205.0,
+              56.400001525878906,
+              20.0
+            ],
+            "copyRelativePath": [
+              145.0,
+              253.0,
+              84.5999984741211,
+              20.0
+            ]
+          },
+          "clipboardWriteCount": 0
+        },
+        "cancel-keeps-clipboard": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 0
+        },
+        "welcome-without-path-actions": {
+          "activeDoc": 10,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 0
+        },
+        "untitled-active": {
+          "activeDoc": 13,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 0
+        },
+        "untitled-without-path-actions": {
+          "activeDoc": 13,
+          "rustEqual": true,
+          "editorSelection": [
+            0,
+            0
+          ],
+          "actions": {
+            "copyPath": null,
+            "copyRelativePath": null
+          },
+          "clipboardWriteCount": 0
+        }
+      },
+      "build": {
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "80f59622bb698d9383e10cf2d831131a51bd60a0e4b611dcab5344d59ab655f2",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d",
+        "fixtureSha256": "50ef56e9998d48607b31d5b9763b35849d374c7c525bec754923db899d41190d"
+      },
+      "input": "native X11 Escape and primary/secondary clicks",
+      "clicks": [
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            133.0,
+            183.0
+          ],
+          "button": 3
+        },
+        {
+          "target": "copyRelativePath",
+          "client": [
+            187.29999923706055,
+            263.0
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            133.0,
+            183.0
+          ],
+          "button": 3
+        },
+        {
+          "target": "copyPath",
+          "client": [
+            173.20000076293945,
+            215.0
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-12",
+          "client": [
+            133.0,
+            227.0
+          ],
+          "button": 3
+        },
+        {
+          "target": "copyRelativePath",
+          "client": [
+            187.29999923706055,
+            307.0
+          ],
+          "button": 1
+        },
+        {
+          "target": "open-editors-doc-editor-11",
+          "client": [
+            133.0,
+            183.0
+          ],
+          "button": 3
+        },
+        {
+          "target": "open-editors-welcome-editor",
+          "client": [
+            133.0,
+            205.0
+          ],
+          "button": 3
+        },
+        {
+          "target": "open-editors-doc-editor-13",
+          "client": [
+            133.0,
+            249.0
+          ],
+          "button": 3
+        }
+      ],
+      "clipboardTransport": "isolated X11 GTK CLIPBOARD readback",
+      "clipboardWrites": [
+        "子 目录/code #%.rs",
+        "/tmp/alula-p05-472-xvfb-sx9jqvxj/workspace/子 目录/code #%.rs",
+        "/tmp/alula-p05-472-xvfb-sx9jqvxj/workspace-neighbor/neighbor.rs"
+      ],
+      "sampleSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "rawReceiptSha256": "75f9acb85b1016a35cb0bf7d21f4a7fa7f4d3a057aa012c0a24994d2d2e84f44",
+      "firstReceiptSha256": "35ba13a965109968f2daf420e9953e5b0ab347a182cd8e6027467cf9033425ff",
+      "screenshot": {
+        "path": "E:/Temp/alula-p05-474-open-editors-relative-path/linux-final-relative-path-menu.png",
+        "sha256": "19972455dda4aa33c60037dab6d15b8f82457bc085b57db0ddb4212596269354"
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "ac62af51a9438752b9ffcc46b8048153eb18142c",
+    "exactTrackedRuntimeFiles": 279,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  },
+  "win32StationSetup": {
+    "accessMasks": [
+      "0x037F",
+      "0x002F"
+    ],
+    "winError": 5,
+    "blockedPhase": "CreateWindowStationW",
+    "clipboardWritesReached": false
+  },
+  "rawDirectory": "E:/Temp/alula-p05-474-open-editors-relative-path"
+}

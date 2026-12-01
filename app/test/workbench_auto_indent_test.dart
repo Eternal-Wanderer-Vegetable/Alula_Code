@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<(Directory, File)> _openFixture(
   WidgetTester tester,
   TargetPlatform platform,
@@ -104,7 +106,9 @@ void main() {
         _controller(tester).selection,
         const TextSelection.collapsed(offset: edited.length),
       );
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), edited);
 
@@ -123,7 +127,9 @@ void main() {
         shift: true,
       );
       expect(_controller(tester).text, edited);
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), edited);
     });
@@ -229,7 +235,9 @@ void main() {
     await _press(tester, LogicalKeyboardKey.numpadEnter);
     const edited = '  😀\n  \n';
     expect(_controller(tester).text, edited);
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
     final bytes = file.readAsBytesSync();
@@ -263,7 +271,9 @@ void main() {
     final views = tester.widgetList<RustTextInputField>(fields).toList();
     expect(views[0].inputWindow.initialValue.text, edited);
     expect(views[1].inputWindow.initialValue.text, edited);
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(file.readAsStringSync(), edited);
   });

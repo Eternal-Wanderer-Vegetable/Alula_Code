@@ -1,0 +1,2528 @@
+{
+  "product": "eeca05589287123b90bb6411bdb56ba30e9059a2",
+  "sourceTree": "3fde1f043555af9f1912550709a515e17d8f1e26",
+  "baselineProduct": "ac2af4ccf69c949845240c30115c0b78d56d57d8",
+  "reference": {
+    "commit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "receiptSha256": "8b46a8934cfaff400558f7c5d42df54e9f057cf066e6db714faea42f26621941",
+    "states": {
+      "idle": {
+        "focus": true,
+        "focusWithin": true,
+        "findFocus": false,
+        "editorFocus": false,
+        "cursor": "Ln 1, Col 1",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(191, 191, 191)",
+        "rows": [
+          {
+            "label": "outer",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "inner",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "deepLeaf",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "wantedAlpha",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "other",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "unrelated",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          }
+        ]
+      },
+      "focus-only": {
+        "focus": true,
+        "focusWithin": true,
+        "findFocus": false,
+        "editorFocus": false,
+        "cursor": "Ln 1, Col 1",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(191, 191, 191)",
+        "rows": [
+          {
+            "label": "outer",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(255, 255, 255, 0.13)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgba(57, 148, 188, 0.7)",
+              "width": "0.8px",
+              "style": "solid",
+              "offset": "-0.8px"
+            },
+            "focused": true,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "inner",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "deepLeaf",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "wantedAlpha",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "other",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "unrelated",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          }
+        ]
+      },
+      "selected-focused": {
+        "focus": true,
+        "focusWithin": true,
+        "findFocus": false,
+        "editorFocus": false,
+        "cursor": "Ln 4, Col 7",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(191, 191, 191)",
+        "rows": [
+          {
+            "label": "outer",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "inner",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "deepLeaf",
+            "labelColor": "rgb(237, 237, 237)",
+            "background": "rgba(255, 255, 255, 0.13)",
+            "color": "rgb(237, 237, 237)",
+            "outline": {
+              "color": "rgba(57, 148, 188, 0.7)",
+              "width": "0.8px",
+              "style": "solid",
+              "offset": "-0.8px"
+            },
+            "focused": true,
+            "selected": true,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "wantedAlpha",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "other",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "unrelated",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          }
+        ]
+      },
+      "separate-focus-and-selection": {
+        "focus": true,
+        "focusWithin": true,
+        "findFocus": false,
+        "editorFocus": false,
+        "cursor": "Ln 4, Col 7",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(191, 191, 191)",
+        "rows": [
+          {
+            "label": "outer",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "inner",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "deepLeaf",
+            "labelColor": "rgb(237, 237, 237)",
+            "background": "rgba(255, 255, 255, 0.13)",
+            "color": "rgb(237, 237, 237)",
+            "outline": {
+              "color": "rgb(237, 237, 237)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "-0.8px"
+            },
+            "focused": false,
+            "selected": true,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "wantedAlpha",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(255, 255, 255, 0.13)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgba(57, 148, 188, 0.7)",
+              "width": "0.8px",
+              "style": "solid",
+              "offset": "-0.8px"
+            },
+            "focused": true,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "other",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "unrelated",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          }
+        ]
+      },
+      "find-input-focus": {
+        "focus": false,
+        "focusWithin": true,
+        "findFocus": true,
+        "editorFocus": false,
+        "cursor": "Ln 4, Col 7",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(191, 191, 191)",
+        "rows": [
+          {
+            "label": "outer",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "inner",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "deepLeaf",
+            "labelColor": "rgb(237, 237, 237)",
+            "background": "rgb(44, 45, 46)",
+            "color": "rgb(237, 237, 237)",
+            "outline": {
+              "color": "rgb(237, 237, 237)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "-0.8px"
+            },
+            "focused": false,
+            "selected": true,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "wantedAlpha",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "-0.8px"
+            },
+            "focused": true,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "other",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          }
+        ]
+      },
+      "returned-tree-focus": {
+        "focus": true,
+        "focusWithin": true,
+        "findFocus": false,
+        "editorFocus": false,
+        "cursor": "Ln 4, Col 7",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(191, 191, 191)",
+        "rows": [
+          {
+            "label": "outer",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "inner",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "deepLeaf",
+            "labelColor": "rgb(237, 237, 237)",
+            "background": "rgba(255, 255, 255, 0.13)",
+            "color": "rgb(237, 237, 237)",
+            "outline": {
+              "color": "rgb(237, 237, 237)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "-0.8px"
+            },
+            "focused": false,
+            "selected": true,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "wantedAlpha",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(255, 255, 255, 0.13)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgba(57, 148, 188, 0.7)",
+              "width": "0.8px",
+              "style": "solid",
+              "offset": "-0.8px"
+            },
+            "focused": true,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "other",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "unrelated",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          }
+        ]
+      },
+      "editor-focus": {
+        "focus": false,
+        "focusWithin": false,
+        "findFocus": false,
+        "editorFocus": true,
+        "cursor": "Ln 4, Col 11",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(191, 191, 191)",
+        "rows": [
+          {
+            "label": "outer",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "inner",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "deepLeaf",
+            "labelColor": "rgb(237, 237, 237)",
+            "background": "rgb(44, 45, 46)",
+            "color": "rgb(237, 237, 237)",
+            "outline": {
+              "color": "rgb(237, 237, 237)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "-0.8px"
+            },
+            "focused": false,
+            "selected": true,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "wantedAlpha",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "-0.8px"
+            },
+            "focused": true,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "other",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "unrelated",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          }
+        ]
+      },
+      "focus-command-returns": {
+        "focus": true,
+        "focusWithin": true,
+        "findFocus": false,
+        "editorFocus": false,
+        "cursor": "Ln 4, Col 11",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(191, 191, 191)",
+        "rows": [
+          {
+            "label": "outer",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "inner",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "deepLeaf",
+            "labelColor": "rgb(237, 237, 237)",
+            "background": "rgba(255, 255, 255, 0.13)",
+            "color": "rgb(237, 237, 237)",
+            "outline": {
+              "color": "rgb(237, 237, 237)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "-0.8px"
+            },
+            "focused": false,
+            "selected": true,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "wantedAlpha",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(255, 255, 255, 0.13)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgba(57, 148, 188, 0.7)",
+              "width": "0.8px",
+              "style": "solid",
+              "offset": "-0.8px"
+            },
+            "focused": true,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "other",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          },
+          {
+            "label": "unrelated",
+            "labelColor": "rgb(191, 191, 191)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(191, 191, 191)",
+            "outline": {
+              "color": "rgb(191, 191, 191)",
+              "width": "2.4px",
+              "style": "none",
+              "offset": "0px"
+            },
+            "focused": false,
+            "selected": false,
+            "hover": false,
+            "height": 22
+          }
+        ]
+      }
+    },
+    "devicePixelRatio": 1.25
+  },
+  "fixtureSha256": "59116adde24b309414fce58c2b47a323d850e3ee16f3ae26545b236a342e44db",
+  "native": {
+    "before": {
+      "windows": {
+        "sourceTree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+        "rawSha256": "175f1df923fd7501ad8ba94b238bcc0b6e4f1002cf5dff5c9d03a8bd32ba3f3e",
+        "nativeCaseCount": 18,
+        "nativeClicks": 3,
+        "diskBytesStable": true,
+        "screenshotStates": {
+          "idle": {
+            "file": "windows-idle.png",
+            "sha256": "3080478a036c5595777c80ecfd0a487dba81e67b26974855ad5831059ae9b6e1",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 2,
+            "keyRow": null,
+            "focus": "outline",
+            "selected": []
+          },
+          "focus-only": {
+            "file": "windows-focus-only.png",
+            "sha256": "9c51a9721acacef7d1f0180cd44d29c59a46792736b4a4c8a580367ee2bb8389",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 2,
+            "keyRow": "outer",
+            "focus": "outline",
+            "selected": []
+          },
+          "selected-focused": {
+            "file": "windows-selected-focused.png",
+            "sha256": "1af140794d4769bd0da50f256ffb37360cf3fbf2c3f47a2a38d52b7f36fdbf53",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 41,
+            "keyRow": "deepLeaf",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "separate-focus-and-selection": {
+            "file": "windows-separate-focus-and-selection.png",
+            "sha256": "7e190cfc5c001298885b454762a7fd6302b3df10fb7630132a3954d6a3ad6521",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "find-input-focus": {
+            "file": "windows-find-input-focus.png",
+            "sha256": "fbd110bc4ec7e61585281badb9ba236ae1ce7ecfb53a60afe8ac7dc5085dcdb3",
+            "width": 415,
+            "height": 304,
+            "dpr": 1.25,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "find",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "returned-tree-focus": {
+            "file": "windows-returned-tree-focus.png",
+            "sha256": "7e190cfc5c001298885b454762a7fd6302b3df10fb7630132a3954d6a3ad6521",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "editor-focus": {
+            "file": "windows-editor-focus.png",
+            "sha256": "1af140794d4769bd0da50f256ffb37360cf3fbf2c3f47a2a38d52b7f36fdbf53",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 2,
+            "keyRow": null,
+            "focus": "editor",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "focus-command-returns": {
+            "file": "windows-focus-command-returns.png",
+            "sha256": "7e190cfc5c001298885b454762a7fd6302b3df10fb7630132a3954d6a3ad6521",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 2,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          }
+        },
+        "isolatedOwnedDesktop": true,
+        "runtimeOverlay": {
+          "sourceTree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+          "exactTrackedRuntimeFiles": 279,
+          "comparedAreas": [
+            "app/lib",
+            "app/windows",
+            "app/packages",
+            "app/assets",
+            "crates",
+            "scripts",
+            "Cargo.toml",
+            "Cargo.lock",
+            "app/pubspec.yaml",
+            "app/pubspec.lock"
+          ],
+          "changedContentFiles": 0,
+          "updatedToCandidate": []
+        },
+        "buildProvenance": {
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "aotSha256": "2d3cfce3c8c5fd9f2a5a73a585f95bdd0ac4d9c27cc1bbdbdc3e8d458d678e45",
+          "abi": 51,
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "fixtureSha256": "59116adde24b309414fce58c2b47a323d850e3ee16f3ae26545b236a342e44db",
+          "tree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7"
+        }
+      },
+      "linux": {
+        "sourceTree": "1d5a917aed6c854f3724205c670c9906d068b6ee",
+        "rawSha256": "9d56e713753f0d3568e5b530011506ceddd71558d18496e58e20ba89d15aa937",
+        "nativeCaseCount": 18,
+        "nativeClicks": 3,
+        "diskBytesStable": true,
+        "screenshotStates": {
+          "idle": {
+            "file": "linux-idle.png",
+            "sha256": "d467893d990d068d35fb656202d0134351d49b9fd57dd999cef9bb202f7f8bc6",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 2,
+            "keyRow": null,
+            "focus": "outline",
+            "selected": []
+          },
+          "focus-only": {
+            "file": "linux-focus-only.png",
+            "sha256": "16b2f818f80438423365d7b757608e3680598b3e0bf294dbf8fdfbb87fbe2b35",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 2,
+            "keyRow": "outer",
+            "focus": "outline",
+            "selected": []
+          },
+          "selected-focused": {
+            "file": "linux-selected-focused.png",
+            "sha256": "30b11e7f3fab32adb110e9cc0fb0e08573514d7bb841767297534239ec4467a2",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 41,
+            "keyRow": "deepLeaf",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "separate-focus-and-selection": {
+            "file": "linux-separate-focus-and-selection.png",
+            "sha256": "64ecb0af09ec7bbb44c044f81e2ec8759871a9c3dc66d5abff9f5d3015cd903a",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "find-input-focus": {
+            "file": "linux-find-input-focus.png",
+            "sha256": "64ecb0af09ec7bbb44c044f81e2ec8759871a9c3dc66d5abff9f5d3015cd903a",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "find",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "returned-tree-focus": {
+            "file": "linux-returned-tree-focus.png",
+            "sha256": "64ecb0af09ec7bbb44c044f81e2ec8759871a9c3dc66d5abff9f5d3015cd903a",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "editor-focus": {
+            "file": "linux-editor-focus.png",
+            "sha256": "30b11e7f3fab32adb110e9cc0fb0e08573514d7bb841767297534239ec4467a2",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 2,
+            "keyRow": null,
+            "focus": "editor",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "focus-command-returns": {
+            "file": "linux-focus-command-returns.png",
+            "sha256": "64ecb0af09ec7bbb44c044f81e2ec8759871a9c3dc66d5abff9f5d3015cd903a",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 2,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          }
+        },
+        "buildProvenance": {
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "6c038ae4f5c7c758cc99b6a5835bde00401acf9eb8f4a9af618291db31ce82c4",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        }
+      }
+    },
+    "after": {
+      "windows": {
+        "sourceTree": "3fde1f043555af9f1912550709a515e17d8f1e26",
+        "rawSha256": "a565c9de636b14e24402ee46e482b23a8908573fbd5bb1624ead20169268eacd",
+        "nativeCaseCount": 18,
+        "nativeClicks": 3,
+        "diskBytesStable": true,
+        "screenshotStates": {
+          "idle": {
+            "file": "windows-idle.png",
+            "sha256": "479ab2f7d746e8208754484e2e7c26c4202dd33ef0505f2cd2c47f7350563618",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 2,
+            "keyRow": null,
+            "focus": "outline",
+            "selected": []
+          },
+          "focus-only": {
+            "file": "windows-focus-only.png",
+            "sha256": "27f9d28380dec76283504967d48c2359a59cc56ccb6b3246d2c91d4010e60b22",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 2,
+            "keyRow": "outer",
+            "focus": "outline",
+            "selected": []
+          },
+          "selected-focused": {
+            "file": "windows-selected-focused.png",
+            "sha256": "fd269f1db877e3cec80149e42e5a7391d093a58b4a752ed8433743903f61bfd1",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 41,
+            "keyRow": "deepLeaf",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "separate-focus-and-selection": {
+            "file": "windows-separate-focus-and-selection.png",
+            "sha256": "cedfb1024a05bcc24711a3264cadb61fc77f40c93071bb2fc182f61730c5b91d",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "find-input-focus": {
+            "file": "windows-find-input-focus.png",
+            "sha256": "aec9bf8961fb63519012b46795ab331f434d6409dd4fa33724037253d2684a24",
+            "width": 415,
+            "height": 304,
+            "dpr": 1.25,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "find",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "returned-tree-focus": {
+            "file": "windows-returned-tree-focus.png",
+            "sha256": "cedfb1024a05bcc24711a3264cadb61fc77f40c93071bb2fc182f61730c5b91d",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "editor-focus": {
+            "file": "windows-editor-focus.png",
+            "sha256": "8bf0a148a23874b58461cb5d961ed1dde76523ea3b30b52a2fffc43079bcb939",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 2,
+            "keyRow": null,
+            "focus": "editor",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "focus-command-returns": {
+            "file": "windows-focus-command-returns.png",
+            "sha256": "cedfb1024a05bcc24711a3264cadb61fc77f40c93071bb2fc182f61730c5b91d",
+            "width": 415,
+            "height": 303,
+            "dpr": 1.25,
+            "caretUtf16": 2,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          }
+        },
+        "isolatedOwnedDesktop": true,
+        "runtimeOverlay": {
+          "sourceTree": "3fde1f043555af9f1912550709a515e17d8f1e26",
+          "exactTrackedRuntimeFiles": 279,
+          "comparedAreas": [
+            "app/lib",
+            "app/windows",
+            "app/packages",
+            "app/assets",
+            "crates",
+            "scripts",
+            "Cargo.toml",
+            "Cargo.lock",
+            "app/pubspec.yaml",
+            "app/pubspec.lock"
+          ],
+          "changedContentFiles": 0,
+          "updatedToCandidate": [
+            "app/lib/workbench/workbench_page.dart"
+          ]
+        },
+        "buildProvenance": {
+          "fixtureSha256": "59116adde24b309414fce58c2b47a323d850e3ee16f3ae26545b236a342e44db",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "tree": "3fde1f043555af9f1912550709a515e17d8f1e26",
+          "aotSha256": "af9ec86efbba06e640e4252bc42137e2a965f359a31d20eed2100ca357627b4b",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+        }
+      },
+      "linux": {
+        "sourceTree": "3fde1f043555af9f1912550709a515e17d8f1e26",
+        "rawSha256": "26925cf10b323f4260f846c00dc5ce6cca04e021eb44ad396e94301a4c39f21d",
+        "nativeCaseCount": 18,
+        "nativeClicks": 3,
+        "diskBytesStable": true,
+        "screenshotStates": {
+          "idle": {
+            "file": "linux-idle.png",
+            "sha256": "b5646723e614b5c85a8f7a6bcf1bf91b80e3ca2266903815acef0d6064c27efd",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 2,
+            "keyRow": null,
+            "focus": "outline",
+            "selected": []
+          },
+          "focus-only": {
+            "file": "linux-focus-only.png",
+            "sha256": "8b3f278e12cca18dcf802366dd670673c642f36327f325e0bebea24f8046b2cd",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 2,
+            "keyRow": "outer",
+            "focus": "outline",
+            "selected": []
+          },
+          "selected-focused": {
+            "file": "linux-selected-focused.png",
+            "sha256": "77c58c579bac59a0238426635b24aaf35a0729d1f0c381f401c40703e5f0554c",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 41,
+            "keyRow": "deepLeaf",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "separate-focus-and-selection": {
+            "file": "linux-separate-focus-and-selection.png",
+            "sha256": "3a9d872ce709272420bd1d986894eac5d99df0f8a2a45315c109cd29547c7cfa",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "find-input-focus": {
+            "file": "linux-find-input-focus.png",
+            "sha256": "750a6481bc1b07e452bf608d3a13c04a114ad44cf06bb24bbc0114eeae582576",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "find",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "returned-tree-focus": {
+            "file": "linux-returned-tree-focus.png",
+            "sha256": "3a9d872ce709272420bd1d986894eac5d99df0f8a2a45315c109cd29547c7cfa",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 41,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "editor-focus": {
+            "file": "linux-editor-focus.png",
+            "sha256": "750a6481bc1b07e452bf608d3a13c04a114ad44cf06bb24bbc0114eeae582576",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 2,
+            "keyRow": null,
+            "focus": "editor",
+            "selected": [
+              "deepLeaf"
+            ]
+          },
+          "focus-command-returns": {
+            "file": "linux-focus-command-returns.png",
+            "sha256": "3a9d872ce709272420bd1d986894eac5d99df0f8a2a45315c109cd29547c7cfa",
+            "width": 347,
+            "height": 242,
+            "dpr": 1.0,
+            "caretUtf16": 2,
+            "keyRow": "Shape",
+            "focus": "outline",
+            "selected": [
+              "deepLeaf"
+            ]
+          }
+        },
+        "buildProvenance": {
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "5a81655f8e49a68d5a93175bf98c2ff7d648c93c10a3c03b7123657e21bbfb5d",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        }
+      }
+    }
+  },
+  "pixels": {
+    "before": {
+      "windows": {
+        "sha256": "175f1df923fd7501ad8ba94b238bcc0b6e4f1002cf5dff5c9d03a8bd32ba3f3e",
+        "dpr": 1.25,
+        "states": {
+          "idle": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "focus-only": {
+            "outer": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "selected-focused": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "separate-focus-and-selection": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "find-input-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "returned-tree-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "editor-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "focus-command-returns": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          }
+        }
+      },
+      "linux": {
+        "sha256": "9d56e713753f0d3568e5b530011506ceddd71558d18496e58e20ba89d15aa937",
+        "dpr": 1.0,
+        "states": {
+          "idle": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "focus-only": {
+            "outer": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "selected-focused": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "separate-focus-and-selection": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "find-input-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "returned-tree-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "editor-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "focus-command-returns": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                36,
+                71,
+                109
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                44,
+                56,
+                72
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          }
+        }
+      }
+    },
+    "after": {
+      "windows": {
+        "sha256": "a565c9de636b14e24402ee46e482b23a8908573fbd5bb1624ead20169268eacd",
+        "dpr": 1.25,
+        "states": {
+          "idle": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "focus-only": {
+            "outer": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 1.0
+            },
+            "deepLeaf": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "selected-focused": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 0.955
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "separate-focus-and-selection": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 1.0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "find-input-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                44,
+                45,
+                46
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "returned-tree-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 1.0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "editor-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                44,
+                45,
+                46
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "focus-command-returns": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 1.0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          }
+        }
+      },
+      "linux": {
+        "sha256": "26925cf10b323f4260f846c00dc5ce6cca04e021eb44ad396e94301a4c39f21d",
+        "dpr": 1.0,
+        "states": {
+          "idle": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "focus-only": {
+            "outer": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 1.0
+            },
+            "deepLeaf": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "selected-focused": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 1.0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "separate-focus-and-selection": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 1.0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "find-input-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                44,
+                45,
+                46
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "returned-tree-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 1.0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "editor-focus": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                44,
+                45,
+                46
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          },
+          "focus-command-returns": {
+            "outer": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "deepLeaf": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 0
+            },
+            "Shape": {
+              "paint": [
+                55,
+                56,
+                57
+              ],
+              "topPhysicalPixelCoverage": 1.0
+            },
+            "unrelated": {
+              "paint": [
+                24,
+                27,
+                32
+              ],
+              "topPhysicalPixelCoverage": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "visual": {
+    "rawDirectory": "E:/Temp/alula-p05-463-outline-row-focus",
+    "rawSha256": {
+      "fixed-idle.png": "318269895971719d81bbe71161f2052485be8db2978c6136be6644ad64e6ce18",
+      "fixed-focus-only.png": "b7b69bc7dd1513f8693ee40b23ae2350c17f4240a6dce33db178ed9f09eb288a",
+      "fixed-selected-focused.png": "d76d658931531b850f2b1f21b7b3f216717bbd04be28a44a8f832b840e5f954e",
+      "fixed-separate-focus-and-selection.png": "ab553f07d5328ab4f01d2fdad5e98204f6ca835f742e576188addadc95d9eced",
+      "fixed-find-input-focus.png": "397acc6cbcce5e7bfdf79f5531bd49bb35a7dc59253c28f6e2be2bfa72ba485b",
+      "fixed-returned-tree-focus.png": "89a10bd7d181f2f3acf53f48f8b0e3f5c1d8c686b161e2d51febda0c0715c862",
+      "fixed-editor-focus.png": "13edbb5a182f08be27bcf79ad96b2009c2af874f66fe741a60408e050120c492",
+      "fixed-focus-command-returns.png": "ab553f07d5328ab4f01d2fdad5e98204f6ca835f742e576188addadc95d9eced",
+      "before-windows-idle.png": "3080478a036c5595777c80ecfd0a487dba81e67b26974855ad5831059ae9b6e1",
+      "before-windows-focus-only.png": "9c51a9721acacef7d1f0180cd44d29c59a46792736b4a4c8a580367ee2bb8389",
+      "before-windows-selected-focused.png": "1af140794d4769bd0da50f256ffb37360cf3fbf2c3f47a2a38d52b7f36fdbf53",
+      "before-windows-separate-focus-and-selection.png": "7e190cfc5c001298885b454762a7fd6302b3df10fb7630132a3954d6a3ad6521",
+      "before-windows-find-input-focus.png": "fbd110bc4ec7e61585281badb9ba236ae1ce7ecfb53a60afe8ac7dc5085dcdb3",
+      "before-windows-returned-tree-focus.png": "7e190cfc5c001298885b454762a7fd6302b3df10fb7630132a3954d6a3ad6521",
+      "before-windows-editor-focus.png": "1af140794d4769bd0da50f256ffb37360cf3fbf2c3f47a2a38d52b7f36fdbf53",
+      "before-windows-focus-command-returns.png": "7e190cfc5c001298885b454762a7fd6302b3df10fb7630132a3954d6a3ad6521",
+      "before-linux-idle.png": "d467893d990d068d35fb656202d0134351d49b9fd57dd999cef9bb202f7f8bc6",
+      "before-linux-focus-only.png": "16b2f818f80438423365d7b757608e3680598b3e0bf294dbf8fdfbb87fbe2b35",
+      "before-linux-selected-focused.png": "30b11e7f3fab32adb110e9cc0fb0e08573514d7bb841767297534239ec4467a2",
+      "before-linux-separate-focus-and-selection.png": "64ecb0af09ec7bbb44c044f81e2ec8759871a9c3dc66d5abff9f5d3015cd903a",
+      "before-linux-find-input-focus.png": "64ecb0af09ec7bbb44c044f81e2ec8759871a9c3dc66d5abff9f5d3015cd903a",
+      "before-linux-returned-tree-focus.png": "64ecb0af09ec7bbb44c044f81e2ec8759871a9c3dc66d5abff9f5d3015cd903a",
+      "before-linux-editor-focus.png": "30b11e7f3fab32adb110e9cc0fb0e08573514d7bb841767297534239ec4467a2",
+      "before-linux-focus-command-returns.png": "64ecb0af09ec7bbb44c044f81e2ec8759871a9c3dc66d5abff9f5d3015cd903a",
+      "after-windows-idle.png": "479ab2f7d746e8208754484e2e7c26c4202dd33ef0505f2cd2c47f7350563618",
+      "after-windows-focus-only.png": "27f9d28380dec76283504967d48c2359a59cc56ccb6b3246d2c91d4010e60b22",
+      "after-windows-selected-focused.png": "fd269f1db877e3cec80149e42e5a7391d093a58b4a752ed8433743903f61bfd1",
+      "after-windows-separate-focus-and-selection.png": "cedfb1024a05bcc24711a3264cadb61fc77f40c93071bb2fc182f61730c5b91d",
+      "after-windows-find-input-focus.png": "aec9bf8961fb63519012b46795ab331f434d6409dd4fa33724037253d2684a24",
+      "after-windows-returned-tree-focus.png": "cedfb1024a05bcc24711a3264cadb61fc77f40c93071bb2fc182f61730c5b91d",
+      "after-windows-editor-focus.png": "8bf0a148a23874b58461cb5d961ed1dde76523ea3b30b52a2fffc43079bcb939",
+      "after-windows-focus-command-returns.png": "cedfb1024a05bcc24711a3264cadb61fc77f40c93071bb2fc182f61730c5b91d",
+      "after-linux-idle.png": "b5646723e614b5c85a8f7a6bcf1bf91b80e3ca2266903815acef0d6064c27efd",
+      "after-linux-focus-only.png": "8b3f278e12cca18dcf802366dd670673c642f36327f325e0bebea24f8046b2cd",
+      "after-linux-selected-focused.png": "77c58c579bac59a0238426635b24aaf35a0729d1f0c381f401c40703e5f0554c",
+      "after-linux-separate-focus-and-selection.png": "3a9d872ce709272420bd1d986894eac5d99df0f8a2a45315c109cd29547c7cfa",
+      "after-linux-find-input-focus.png": "750a6481bc1b07e452bf608d3a13c04a114ad44cf06bb24bbc0114eeae582576",
+      "after-linux-returned-tree-focus.png": "3a9d872ce709272420bd1d986894eac5d99df0f8a2a45315c109cd29547c7cfa",
+      "after-linux-editor-focus.png": "750a6481bc1b07e452bf608d3a13c04a114ad44cf06bb24bbc0114eeae582576",
+      "after-linux-focus-command-returns.png": "3a9d872ce709272420bd1d986894eac5d99df0f8a2a45315c109cd29547c7cfa"
+    },
+    "retainedComparison": "visual/comparison.png",
+    "comparisonSha256": "9bc5637c2d6655ad7c23bb0d60a6869279b3c3d65373b10583dd620ee94b6af0"
+  }
+}

@@ -11,15 +11,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<void> _invokeIndentationCommand(
   WidgetTester tester,
   String title,
 ) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.keyP);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.f1);
   await tester.pump(const Duration(milliseconds: 100));
   final palette = find.byType(TextField).last;
   await tester.enterText(palette, title);
@@ -161,11 +159,8 @@ void main() {
         expect(first.text, tabs);
         expect(second.text, tabs);
 
-        await _press(
-          tester,
-          LogicalKeyboardKey.keyS,
-          control: true,
-        );
+        await sendDefaultSaveChord(tester);
+        await tester.pump(const Duration(milliseconds: 120));
         await tester.pump(const Duration(milliseconds: 400));
         expect(
           file.readAsBytesSync(),

@@ -1,0 +1,2391 @@
+{
+  "product": "b32c7f89ccb69a778bbaa7f83ce2269fedfbea4e",
+  "sourceTree": "ec30ed550c524b89e1c9dc72fc097df9bde17bf3",
+  "baselineProduct": "4cd4a2b9c02f354aad5bd63073fdcfd5bd02f32a",
+  "reference": {
+    "commit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "receiptSha256": "b46fb1d9db5dd18791442bca2b8b8edc1e3b2a281454ddeaf7ddca7fb2c9e429",
+    "states": {
+      "source-active": {
+        "tabs": [
+          "plain.txt"
+        ],
+        "active": "plain.txt",
+        "page": false,
+        "headings": [],
+        "editorFocus": true,
+        "palette": [],
+        "menus": [
+          "File",
+          "Edit",
+          "Selection",
+          "View",
+          "Go",
+          "Run",
+          "Terminal",
+          "Help",
+          "More"
+        ]
+      },
+      "welcome-palette": {
+        "tabs": [
+          "plain.txt",
+          "Welcome"
+        ],
+        "active": "Welcome",
+        "page": true,
+        "headings": [
+          "Code - OSS Dev",
+          "Start",
+          "Recent",
+          "Walkthroughs",
+          "Get started with VS Code",
+          "Learn the Fundamentals"
+        ],
+        "editorFocus": true,
+        "palette": [],
+        "menus": [
+          "File",
+          "Edit",
+          "Selection",
+          "View",
+          "Go",
+          "Run",
+          "Terminal",
+          "Help",
+          "More"
+        ]
+      },
+      "welcome-repeat": {
+        "tabs": [
+          "plain.txt",
+          "Welcome"
+        ],
+        "active": "Welcome",
+        "page": true,
+        "headings": [
+          "Code - OSS Dev",
+          "Start",
+          "Recent",
+          "Walkthroughs",
+          "Get started with VS Code",
+          "Learn the Fundamentals"
+        ],
+        "editorFocus": true,
+        "palette": [],
+        "menus": [
+          "File",
+          "Edit",
+          "Selection",
+          "View",
+          "Go",
+          "Run",
+          "Terminal",
+          "Help",
+          "More"
+        ]
+      },
+      "welcome-close": {
+        "tabs": [
+          "plain.txt"
+        ],
+        "active": "plain.txt",
+        "page": false,
+        "headings": [],
+        "editorFocus": true,
+        "palette": [],
+        "menus": [
+          "File",
+          "Edit",
+          "Selection",
+          "View",
+          "Go",
+          "Run",
+          "Terminal",
+          "Help",
+          "More"
+        ]
+      },
+      "welcome-help-menu": {
+        "tabs": [
+          "plain.txt",
+          "Welcome"
+        ],
+        "active": "Welcome",
+        "page": true,
+        "headings": [
+          "Code - OSS Dev",
+          "Start",
+          "Recent",
+          "Walkthroughs",
+          "Get started with VS Code",
+          "Learn the Fundamentals"
+        ],
+        "editorFocus": true,
+        "palette": [],
+        "menus": [
+          "File",
+          "Edit",
+          "Selection",
+          "View",
+          "Go",
+          "Run",
+          "Terminal",
+          "Help",
+          "More"
+        ]
+      },
+      "walkthrough-picker": {
+        "tabs": [
+          "plain.txt",
+          "Welcome"
+        ],
+        "active": "Welcome",
+        "page": true,
+        "headings": [
+          "Code - OSS Dev",
+          "Start",
+          "Recent",
+          "Walkthroughs",
+          "Get started with VS Code",
+          "Learn the Fundamentals"
+        ],
+        "editorFocus": false,
+        "palette": [
+          "Get started with VS Code",
+          "Customize your editor, learn the basics, and start coding",
+          "Learn the Fundamentals",
+          "Get an overview of the most essential features"
+        ],
+        "menus": [
+          "File",
+          "Edit",
+          "Selection",
+          "View",
+          "Go",
+          "Run",
+          "Terminal",
+          "Help",
+          "More"
+        ]
+      },
+      "walkthrough-cancel": {
+        "tabs": [
+          "plain.txt",
+          "Welcome"
+        ],
+        "active": "Welcome",
+        "page": true,
+        "headings": [
+          "Code - OSS Dev",
+          "Start",
+          "Recent",
+          "Walkthroughs",
+          "Get started with VS Code",
+          "Learn the Fundamentals"
+        ],
+        "editorFocus": true,
+        "palette": [],
+        "menus": [
+          "File",
+          "Edit",
+          "Selection",
+          "View",
+          "Go",
+          "Run",
+          "Terminal",
+          "Help",
+          "More"
+        ]
+      },
+      "walkthrough-category": {
+        "tabs": [
+          "plain.txt",
+          "Welcome"
+        ],
+        "active": "Welcome",
+        "page": true,
+        "headings": [
+          "Code - OSS Dev",
+          "Start",
+          "Recent",
+          "Walkthroughs",
+          "Get started with VS Code",
+          "Learn the Fundamentals",
+          "Learn the Fundamentals",
+          "Code with extensions",
+          "Built-in terminal",
+          "Watch your code in action",
+          "Track your code with Git",
+          "Automate your project tasks",
+          "Customize your shortcuts"
+        ],
+        "editorFocus": true,
+        "palette": [],
+        "menus": [
+          "File",
+          "Edit",
+          "Selection",
+          "View",
+          "Go",
+          "Run",
+          "Terminal",
+          "Help",
+          "More"
+        ]
+      },
+      "welcome-from-walkthrough": {
+        "tabs": [
+          "plain.txt",
+          "Welcome"
+        ],
+        "active": "Welcome",
+        "page": true,
+        "headings": [
+          "Code - OSS Dev",
+          "Start",
+          "Recent",
+          "Walkthroughs",
+          "Get started with VS Code",
+          "Learn the Fundamentals",
+          "Learn the Fundamentals",
+          "Code with extensions",
+          "Built-in terminal",
+          "Watch your code in action",
+          "Track your code with Git",
+          "Automate your project tasks",
+          "Customize your shortcuts"
+        ],
+        "editorFocus": true,
+        "palette": [],
+        "menus": [
+          "File",
+          "Edit",
+          "Selection",
+          "View",
+          "Go",
+          "Run",
+          "Terminal",
+          "Help",
+          "More"
+        ]
+      }
+    },
+    "helpMenuLabels": [
+      "Welcome",
+      "Show All Commands",
+      "Editor Playground",
+      "Open Walkthrough...",
+      "Get Started with Accessibility Features",
+      "",
+      "Report Issue",
+      "",
+      "View License",
+      "",
+      "Toggle Developer Tools",
+      "Open Process Explorer",
+      "",
+      "About"
+    ],
+    "devicePixelRatio": 1.25
+  },
+  "fixtureSha256": "9083d2665fe9176cd6a3af03a93f3938e54a6831432cb9961ace66032eabdc74",
+  "native": {
+    "before": {
+      "windows": {
+        "sourceTree": "ba876c3a368b4650bbffe13911a5b2a1da4517c1",
+        "rawReceiptSha256": "28d3a22bbe43a19e9171bbabfee226a7024f23fc408c8c73a5829e5dee3b6ecf",
+        "caseCount": 25,
+        "clicks": [
+          {
+            "target": "welcomeClose",
+            "client": [
+              1468,
+              76
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              266,
+              22
+            ]
+          },
+          {
+            "target": "helpWelcome",
+            "client": [
+              351,
+              60
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              266,
+              22
+            ]
+          },
+          {
+            "target": "helpWelcome",
+            "client": [
+              351,
+              60
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              266,
+              22
+            ]
+          },
+          {
+            "target": "helpPicker",
+            "client": [
+              351,
+              92
+            ]
+          }
+        ],
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "stableSamples": true,
+        "dpr": 1.25,
+        "results": {
+          "source": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "savedWelcomeVisible": false
+          },
+          "source-caret": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "historical-label": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 打开引导"
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "historical-label-cancel": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-f1": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 欢迎"
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-accepted": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "welcome-f1-repeat": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 欢迎"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "welcome-repeat": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-restored-for-close": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "close-welcome": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "legacy-key-open": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "legacy-key-close": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "help-welcome-menu": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "help-welcome": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-welcome-repeat-menu": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-welcome-repeat": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-restored-for-picker": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-picker-menu": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-picker": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "开始使用 Alula Code"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-cancel": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-f1": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: Open Walkthrough..."
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-entry": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "开始使用 Alula Code"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-accepted": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": true,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          },
+          "explicit-step": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": true,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          },
+          "canonical-existing-walkthrough": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": true,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          }
+        },
+        "buildProvenance": {
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "abi": 51,
+          "fixtureSha256": "9083d2665fe9176cd6a3af03a93f3938e54a6831432cb9961ace66032eabdc74",
+          "aotSha256": "ef76453fb119b9c4d1967d530cb754c1a2219b62aad25795a799833c3570530e",
+          "tree": "ba876c3a368b4650bbffe13911a5b2a1da4517c1"
+        },
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "linux": {
+        "sourceTree": "ba876c3a368b4650bbffe13911a5b2a1da4517c1",
+        "rawReceiptSha256": "4fc0a58991e7f87538158e5e5c27837c8cacf0ccbbe04b99d55f87d0c2b27dc9",
+        "caseCount": 25,
+        "clicks": [
+          {
+            "target": "welcomeClose",
+            "client": [
+              1187.0,
+              61.0
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              215.54637908935547,
+              17.5
+            ]
+          },
+          {
+            "target": "helpWelcome",
+            "client": [
+              283.5843200683594,
+              48.0
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              215.54637908935547,
+              17.5
+            ]
+          },
+          {
+            "target": "helpWelcome",
+            "client": [
+              283.5843200683594,
+              48.0
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              215.54637908935547,
+              17.5
+            ]
+          },
+          {
+            "target": "helpPicker",
+            "client": [
+              283.5843200683594,
+              74.0
+            ]
+          }
+        ],
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "stableSamples": true,
+        "dpr": 1.0,
+        "results": {
+          "source": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "savedWelcomeVisible": false
+          },
+          "source-caret": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "historical-label": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 打开引导"
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "historical-label-cancel": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-f1": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 欢迎"
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-accepted": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "welcome-f1-repeat": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 欢迎"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "welcome-repeat": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-restored-for-close": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "close-welcome": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "legacy-key-open": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "legacy-key-close": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "help-welcome-menu": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "help-welcome": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-welcome-repeat-menu": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-welcome-repeat": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-restored-for-picker": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-picker-menu": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-picker": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "开始使用 Alula Code"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-cancel": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-f1": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: Open Walkthrough..."
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-entry": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "开始使用 Alula Code"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-accepted": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": true,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          },
+          "explicit-step": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": true,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          },
+          "canonical-existing-walkthrough": {
+            "label": "帮助: 打开引导",
+            "menuCommands": [
+              "workbench.action.welcome",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": true,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          }
+        },
+        "buildProvenance": {
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "f892c4473a13f2aa331608664b32b1e6a2e52a0e98238228c9763cb038ed5db2",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        }
+      }
+    },
+    "after": {
+      "windows": {
+        "sourceTree": "ec30ed550c524b89e1c9dc72fc097df9bde17bf3",
+        "rawReceiptSha256": "30476361686cf3e0ec3cd2a1db27d055a8bfc9351121658483d6ffa94ac11e6e",
+        "caseCount": 23,
+        "clicks": [
+          {
+            "target": "welcomeClose",
+            "client": [
+              1468,
+              76
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              266,
+              22
+            ]
+          },
+          {
+            "target": "helpWelcome",
+            "client": [
+              351,
+              60
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              266,
+              22
+            ]
+          },
+          {
+            "target": "helpWelcome",
+            "client": [
+              351,
+              60
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              266,
+              22
+            ]
+          },
+          {
+            "target": "helpPicker",
+            "client": [
+              351,
+              92
+            ]
+          }
+        ],
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "stableSamples": true,
+        "dpr": 1.25,
+        "results": {
+          "source": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "savedWelcomeVisible": false
+          },
+          "source-caret": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "historical-label": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "historical-label-cancel": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-f1": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 欢迎"
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-accepted": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "welcome-f1-repeat": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 欢迎"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "welcome-repeat": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "close-welcome": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "legacy-key-open": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "legacy-key-close": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "help-welcome-menu": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "help-welcome": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-welcome-repeat-menu": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-welcome-repeat": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-picker-menu": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-picker": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "开始使用 Alula Code"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-cancel": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-f1": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: Open Walkthrough..."
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-entry": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "开始使用 Alula Code"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-accepted": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": true,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          },
+          "explicit-step": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": true,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          },
+          "canonical-existing-walkthrough": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": true,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          }
+        },
+        "buildProvenance": {
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "fixtureSha256": "9083d2665fe9176cd6a3af03a93f3938e54a6831432cb9961ace66032eabdc74",
+          "abi": 51,
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "tree": "ec30ed550c524b89e1c9dc72fc097df9bde17bf3",
+          "aotSha256": "b14c3f89ce572adf61348ad2b0220e2843596d43a9c6b735debae581b5a05592"
+        },
+        "inputDesktopStayedOutsideFixture": true
+      },
+      "linux": {
+        "sourceTree": "ec30ed550c524b89e1c9dc72fc097df9bde17bf3",
+        "rawReceiptSha256": "99b82e7c5df705db240d4db5d097d5eb1b8bf14086dc97947de0a31a954e888b",
+        "caseCount": 23,
+        "clicks": [
+          {
+            "target": "welcomeClose",
+            "client": [
+              1187.0,
+              61.0
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              215.54637908935547,
+              17.5
+            ]
+          },
+          {
+            "target": "helpWelcome",
+            "client": [
+              283.5843200683594,
+              48.0
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              215.54637908935547,
+              17.5
+            ]
+          },
+          {
+            "target": "helpWelcome",
+            "client": [
+              283.5843200683594,
+              48.0
+            ]
+          },
+          {
+            "target": "help",
+            "client": [
+              215.54637908935547,
+              17.5
+            ]
+          },
+          {
+            "target": "helpPicker",
+            "client": [
+              283.5843200683594,
+              74.0
+            ]
+          }
+        ],
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "stableSamples": true,
+        "dpr": 1.0,
+        "results": {
+          "source": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "savedWelcomeVisible": false
+          },
+          "source-caret": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "historical-label": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "historical-label-cancel": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-f1": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 欢迎"
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "welcome-accepted": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "welcome-f1-repeat": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: 欢迎"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "welcome-repeat": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "close-welcome": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "legacy-key-open": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "legacy-key-close": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "help-welcome-menu": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "savedWelcomeVisible": false
+          },
+          "help-welcome": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-welcome-repeat-menu": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-welcome-repeat": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-picker-menu": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "help-picker": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "开始使用 Alula Code"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-cancel": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-f1": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "帮助: Open Walkthrough..."
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-entry": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [
+              "开始使用 Alula Code"
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": true
+          },
+          "picker-accepted": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": false,
+            "walkthroughFirst": true,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          },
+          "explicit-step": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": true,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          },
+          "canonical-existing-walkthrough": {
+            "label": "帮助: 欢迎",
+            "menuCommands": [
+              "workbench.action.openWalkthrough",
+              "welcome.showAllWalkthroughs",
+              "resetGettingStartedProgress",
+              null,
+              "help.about"
+            ],
+            "paletteLabels": [],
+            "welcome": false,
+            "walkthrough": true,
+            "walkthroughQuickOpen": true,
+            "walkthroughFirst": false,
+            "editorSelection": null,
+            "savedWelcomeVisible": false
+          }
+        },
+        "buildProvenance": {
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "ae7a91205cfdff6a7d692167d1e66f7b57d1e998e74e72f94de5046c272596ad",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        }
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "ec30ed550c524b89e1c9dc72fc097df9bde17bf3",
+    "exactTrackedRuntimeFiles": 279,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "artifacts": {
+    "rawDirectory": "E:/Temp/alula-p05-468-welcome-route",
+    "fixedScreenshotSha256": {
+      "fixed-source-active.png": "ed5c2464fbe2206b949692e239fdbf8b07f63da621dc0c9e786d92cbc53125f0",
+      "fixed-welcome-palette.png": "e6916edcb15fa9104d254749fd8098d1679fbbb7ae68d6078d534b74f01298bb",
+      "fixed-welcome-repeat.png": "f7a636c1a00338ace2c6ae029ac857d2b72a5631e09901e470c00826f37ad164",
+      "fixed-welcome-close.png": "f960a473cc340847aae3d6e3b7071008433df7e9eb163437b479b6bdb9ba85a2",
+      "fixed-welcome-help-menu.png": "2af9cd65e90c6ec7bf9d07358039302e7669041e7c9089d5c7f1a801be12e331",
+      "fixed-walkthrough-picker.png": "ac64a523ad160744cb126747ad87a37ddc677a97428d4d55e4a8de5df21a103d",
+      "fixed-walkthrough-cancel.png": "2a51ff849e23e606baabc10f298903a09e6e7303975fe3210cb6a197cabe15e8",
+      "fixed-walkthrough-category.png": "e0b39eab073f6b0392a9507b956a8a3246f5d864194192ee5c1dd44dd7e8b2e7",
+      "fixed-welcome-from-walkthrough.png": "2a51ff849e23e606baabc10f298903a09e6e7303975fe3210cb6a197cabe15e8"
+    }
+  }
+}

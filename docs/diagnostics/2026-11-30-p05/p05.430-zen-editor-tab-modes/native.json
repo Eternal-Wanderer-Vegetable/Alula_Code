@@ -1,0 +1,4377 @@
+{
+  "product": "f2f65955c44fdbc6493259e988acea13a6c2ca5a",
+  "tree": "56178601df0c8933f812ca0fbf032209affb6770",
+  "fixtureSha256": "2548d6f40edc79c0e82c9921fdbc9c12b165fef8c97b39277d3be2a85165b194",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "sha256": "5cd14ec7a0ca4c86379f8fccc17de9977c093bb3c0b728caa912cb9bda846b65",
+    "receipt": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Independent Zen editor tab modes",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.activityBar.location": "default",
+        "workbench.sideBar.location": "left",
+        "workbench.statusBar.visible": true,
+        "workbench.panel.defaultLocation": "right",
+        "window.menuBarVisibility": "compact",
+        "workbench.editor.enablePreview": false,
+        "workbench.editor.showTabs": "multiple",
+        "workbench.editor.pinnedTabsOnSeparateRow": false,
+        "zenMode.fullScreen": false,
+        "zenMode.hideStatusBar": true,
+        "zenMode.showTabs": "multiple",
+        "zenMode.centerLayout": false
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "states": {
+        "regular": {
+          "view": {
+            "mode": "single",
+            "names": [],
+            "active": "third.txt",
+            "text": "line 2second line"
+          },
+          "config": {
+            "regular": "single",
+            "zen": "multiple"
+          }
+        },
+        "multiple": {
+          "view": {
+            "mode": "multiple",
+            "names": [
+              "first.txt",
+              "second.txt",
+              "third.txt"
+            ],
+            "active": "third.txt",
+            "text": "line 2second line"
+          },
+          "config": {
+            "regular": "single",
+            "zen": "multiple"
+          },
+          "entry": "entry",
+          "offeredRegular": {
+            "single": 0,
+            "none": 0,
+            "multiple": 0
+          },
+          "offeredZen": {
+            "single": 1,
+            "none": 1,
+            "multiple": 0
+          }
+        },
+        "none": {
+          "view": {
+            "mode": "none",
+            "names": [],
+            "active": null,
+            "text": "line 2second line"
+          },
+          "config": {
+            "regular": "single",
+            "zen": "none"
+          },
+          "entry": "palette",
+          "offeredRegular": {
+            "single": 0,
+            "none": 0,
+            "multiple": 0
+          },
+          "offeredZen": {
+            "single": 1,
+            "none": 0,
+            "multiple": 1
+          }
+        },
+        "single": {
+          "view": {
+            "mode": "single",
+            "names": [],
+            "active": "third.txt",
+            "text": "line 2second line"
+          },
+          "config": {
+            "regular": "single",
+            "zen": "single"
+          },
+          "entry": "palette",
+          "offeredRegular": {
+            "single": 0,
+            "none": 0,
+            "multiple": 0
+          },
+          "offeredZen": {
+            "single": 0,
+            "none": 1,
+            "multiple": 1
+          }
+        },
+        "returnedToMultiple": {
+          "view": {
+            "mode": "multiple",
+            "names": [
+              "first.txt",
+              "second.txt",
+              "third.txt"
+            ],
+            "active": "third.txt",
+            "text": "line 2second line"
+          },
+          "config": {
+            "regular": "single",
+            "zen": "multiple"
+          },
+          "entry": "palette",
+          "offeredRegular": {
+            "single": 0,
+            "none": 0,
+            "multiple": 0
+          },
+          "offeredZen": {
+            "single": 1,
+            "none": 1,
+            "multiple": 0
+          }
+        },
+        "after": {
+          "view": {
+            "mode": "single",
+            "names": [],
+            "active": "third.txt",
+            "text": "line 2second line"
+          },
+          "config": {
+            "regular": "single",
+            "zen": "multiple"
+          },
+          "offeredZen": {
+            "single": 0,
+            "none": 0,
+            "multiple": 0
+          }
+        }
+      },
+      "sampleBytesStable": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "56178601df0c8933f812ca0fbf032209affb6770",
+      "build": {
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "tree": "56178601df0c8933f812ca0fbf032209affb6770",
+        "fixtureSha256": "2548d6f40edc79c0e82c9921fdbc9c12b165fef8c97b39277d3be2a85165b194",
+        "aotSha256": "21a549ec6641c35f35c6cc34c42e6b9b640e291d40469af55506741c22c18ca4",
+        "abi": 51,
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "owned Win32 F1, Return, Escape, End and close; fixture places the palette query",
+      "profile": "E:\\temp\\alula-p05-430-zen-editor-tab-modes\\windows-focus-status-1795972594768887600",
+      "mode": "multiple-single-none",
+      "cases": {
+        "ready": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "caret": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "startZenHiddenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "startZenHidden": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "enterZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": true
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "enterZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              522.01171875,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": [
+              393.0,
+              42.0,
+              129.01171875,
+              22.0
+            ],
+            "12": [
+              636.3515625,
+              42.0,
+              121.822265625,
+              22.0
+            ]
+          }
+        },
+        "currentZenMultiplePalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              522.01171875,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": [
+              393.0,
+              42.0,
+              129.01171875,
+              22.0
+            ],
+            "12": [
+              636.3515625,
+              42.0,
+              121.822265625,
+              22.0
+            ]
+          }
+        },
+        "currentZenMultiple": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              522.01171875,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": [
+              393.0,
+              42.0,
+              129.01171875,
+              22.0
+            ],
+            "12": [
+              636.3515625,
+              42.0,
+              121.822265625,
+              22.0
+            ]
+          }
+        },
+        "ordinaryHiddenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": true,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              522.01171875,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": [
+              393.0,
+              42.0,
+              129.01171875,
+              22.0
+            ],
+            "12": [
+              636.3515625,
+              42.0,
+              121.822265625,
+              22.0
+            ]
+          }
+        },
+        "ordinaryHidden": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              522.01171875,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": [
+              393.0,
+              42.0,
+              129.01171875,
+              22.0
+            ],
+            "12": [
+              636.3515625,
+              42.0,
+              121.822265625,
+              22.0
+            ]
+          }
+        },
+        "ordinaryShortcutBlocked": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              522.01171875,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": [
+              393.0,
+              42.0,
+              129.01171875,
+              22.0
+            ],
+            "12": [
+              636.3515625,
+              42.0,
+              121.822265625,
+              22.0
+            ]
+          }
+        },
+        "hideZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": true,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              522.01171875,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": [
+              393.0,
+              42.0,
+              129.01171875,
+              22.0
+            ],
+            "12": [
+              636.3515625,
+              42.0,
+              121.822265625,
+              22.0
+            ]
+          }
+        },
+        "hideZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              53.0,
+              1128.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "currentZenNonePalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              393.0,
+              53.0,
+              1128.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "currentZenNone": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              53.0,
+              1128.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "singleZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              393.0,
+              53.0,
+              1128.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "singleZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "single",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              393.0,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "multipleZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "single",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              393.0,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "multipleZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              522.01171875,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": [
+              393.0,
+              42.0,
+              129.01171875,
+              22.0
+            ],
+            "12": [
+              636.3515625,
+              42.0,
+              121.822265625,
+              22.0
+            ]
+          }
+        },
+        "hideBeforeExitPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": true,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              393.0,
+              42.0,
+              1128.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              522.01171875,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": [
+              393.0,
+              42.0,
+              129.01171875,
+              22.0
+            ],
+            "12": [
+              636.3515625,
+              42.0,
+              121.822265625,
+              22.0
+            ]
+          }
+        },
+        "hideBeforeExit": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              53.0,
+              1128.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "leaveZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": true
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              393.0,
+              53.0,
+              1128.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "leaveZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "enterAgainPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": true
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "enterAgain": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              393.0,
+              53.0,
+              1128.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "leaveAgainPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": true
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              393.0,
+              53.0,
+              1128.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "leaveAgain": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "zenHiddenAfterExitPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "zenHiddenAfterExit": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              327.52,
+              42.0,
+              738.4799999999999,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              327.52,
+              42.0,
+              114.33984375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "ordinaryShortcutAfterExit": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "none",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              327.52,
+              53.0,
+              738.4799999999999,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        }
+      },
+      "caseCount": 30,
+      "allThreeDocumentsStable": true,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "56178601df0c8933f812ca0fbf032209affb6770",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-d86x0hk1",
+      "transport": "X11 F1, Return, Escape, End and close; fixture places the palette query",
+      "fixtureSha256": "2548d6f40edc79c0e82c9921fdbc9c12b165fef8c97b39277d3be2a85165b194",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "9a86f5e9916a76902722635e8217893fee89b6ada5cc1c9919750a5fc55ef71b",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "mode": "multiple-single-none",
+      "cases": {
+        "ready": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            0,
+            0
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "caret": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "startZenHiddenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "startZenHidden": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "enterZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": true
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "enterZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              501.66029357910156,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": [
+              369.0,
+              42.0,
+              132.66029357910156,
+              22.0
+            ],
+            "12": [
+              618.8045806884766,
+              42.0,
+              126.0003662109375,
+              22.0
+            ]
+          }
+        },
+        "currentZenMultiplePalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              501.66029357910156,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": [
+              369.0,
+              42.0,
+              132.66029357910156,
+              22.0
+            ],
+            "12": [
+              618.8045806884766,
+              42.0,
+              126.0003662109375,
+              22.0
+            ]
+          }
+        },
+        "currentZenMultiple": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              501.66029357910156,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": [
+              369.0,
+              42.0,
+              132.66029357910156,
+              22.0
+            ],
+            "12": [
+              618.8045806884766,
+              42.0,
+              126.0003662109375,
+              22.0
+            ]
+          }
+        },
+        "ordinaryHiddenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": true,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              501.66029357910156,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": [
+              369.0,
+              42.0,
+              132.66029357910156,
+              22.0
+            ],
+            "12": [
+              618.8045806884766,
+              42.0,
+              126.0003662109375,
+              22.0
+            ]
+          }
+        },
+        "ordinaryHidden": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              501.66029357910156,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": [
+              369.0,
+              42.0,
+              132.66029357910156,
+              22.0
+            ],
+            "12": [
+              618.8045806884766,
+              42.0,
+              126.0003662109375,
+              22.0
+            ]
+          }
+        },
+        "ordinaryShortcutBlocked": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              501.66029357910156,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": [
+              369.0,
+              42.0,
+              132.66029357910156,
+              22.0
+            ],
+            "12": [
+              618.8045806884766,
+              42.0,
+              126.0003662109375,
+              22.0
+            ]
+          }
+        },
+        "hideZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": true,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              501.66029357910156,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": [
+              369.0,
+              42.0,
+              132.66029357910156,
+              22.0
+            ],
+            "12": [
+              618.8045806884766,
+              42.0,
+              126.0003662109375,
+              22.0
+            ]
+          }
+        },
+        "hideZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              53.0,
+              1048.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "currentZenNonePalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              369.0,
+              53.0,
+              1048.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "currentZenNone": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              53.0,
+              1048.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "singleZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              369.0,
+              53.0,
+              1048.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "singleZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "single",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              369.0,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "multipleZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "single",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              369.0,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "multipleZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              501.66029357910156,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": [
+              369.0,
+              42.0,
+              132.66029357910156,
+              22.0
+            ],
+            "12": [
+              618.8045806884766,
+              42.0,
+              126.0003662109375,
+              22.0
+            ]
+          }
+        },
+        "hideBeforeExitPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": true,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "multiple",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              369.0,
+              42.0,
+              1048.0,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              501.66029357910156,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": [
+              369.0,
+              42.0,
+              132.66029357910156,
+              22.0
+            ],
+            "12": [
+              618.8045806884766,
+              42.0,
+              126.0003662109375,
+              22.0
+            ]
+          }
+        },
+        "hideBeforeExit": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              53.0,
+              1048.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "leaveZenPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": true
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              369.0,
+              53.0,
+              1048.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "leaveZen": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "enterAgainPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": true
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "enterAgain": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              369.0,
+              53.0,
+              1048.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "leaveAgainPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": true,
+            "workbench.action.zenShowEditorTab": true,
+            "workbench.action.zenHideEditorTabs": true
+          },
+          "inZen": true,
+          "fullscreen": true,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": true
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              369.0,
+              53.0,
+              1048.0,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        },
+        "leaveAgain": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "zenHiddenAfterExitPalette": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": true,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": false,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "zenHiddenAfterExit": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "single",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              330.64,
+              42.0,
+              748.36,
+              22.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": [
+              330.64,
+              42.0,
+              117.144287109375,
+              22.0
+            ],
+            "11": null,
+            "12": null
+          }
+        },
+        "ordinaryShortcutAfterExit": {
+          "canonical": {
+            "multiple": "workbench.action.zenShowMultipleEditorTabs",
+            "single": "workbench.action.zenShowEditorTab",
+            "none": "workbench.action.zenHideEditorTabs"
+          },
+          "ordinaryVisible": {
+            "workbench.action.showMultipleEditorTabs": true,
+            "workbench.action.showEditorTab": true,
+            "workbench.action.hideEditorTabs": true
+          },
+          "zenVisible": {
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false
+          },
+          "inZen": false,
+          "fullscreen": false,
+          "palette": false,
+          "paletteItems": {
+            "workbench.action.showMultipleEditorTabs": false,
+            "workbench.action.showEditorTab": false,
+            "workbench.action.hideEditorTabs": false,
+            "workbench.action.zenShowMultipleEditorTabs": false,
+            "workbench.action.zenShowEditorTab": false,
+            "workbench.action.zenHideEditorTabs": false,
+            "workbench.action.toggleZenMode": false
+          },
+          "mode": "none",
+          "zenMode": "none",
+          "setting": false,
+          "active": 10,
+          "sticky": [
+            11
+          ],
+          "docs": [
+            11,
+            10,
+            12
+          ],
+          "editorSelection": [
+            21,
+            21
+          ],
+          "editorTextHash": 595023038,
+          "editorHasFocus": true,
+          "rows": {
+            "shared": [
+              330.64,
+              53.0,
+              748.36,
+              0.0
+            ],
+            "pinned": null,
+            "ordinary": null
+          },
+          "tabs": {
+            "10": null,
+            "11": null,
+            "12": null
+          }
+        }
+      },
+      "caseCount": 30,
+      "allThreeDocumentsStable": true,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "56178601df0c8933f812ca0fbf032209affb6770",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  },
+  "setupRecovery": {
+    "windows": {
+      "firstAttemptSha256": "882956697c302ada87f156e476cbe46e0adb330c5831f2a485006c73db8e6d93",
+      "firstSetupDocuments": [
+        11,
+        10,
+        12,
+        1
+      ],
+      "resolvedBy": "Close the boot-created empty tab in multiple mode and enter single through the command"
+    },
+    "linux": {
+      "firstAttemptSha256": "8f584f5ebacd536d1e088e802c903c06053f51534837fd24de3e35005d9a195f",
+      "firstSetupDocuments": [
+        11,
+        10,
+        12,
+        1
+      ],
+      "resolvedBy": "Close the boot-created empty tab in multiple mode and enter single through the command"
+    }
+  }
+}

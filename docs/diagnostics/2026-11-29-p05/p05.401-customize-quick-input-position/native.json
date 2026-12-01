@@ -1,0 +1,5850 @@
+{
+  "product": "90d81a4a031863cc87f452d2e3d0914c9ef4a852",
+  "tree": "ed244b8667f075b975cbdc8ba0c5a4268fffbd0f",
+  "fixtureSha256": "6a0315cf2031a2d88e67c1d2c75c80b96a52624a809682d2aba67dc1731af145",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "separateDesktop": true,
+    "operatingSystemKeyboardOrPointerEvents": 0,
+    "case": "Customize Layout Quick Input Position choices and actual bottom-panel geometry",
+    "referenceSettings": {
+      "chat.agentsControl.enabled": "hidden",
+      "chat.disableAIFeatures": true
+    },
+    "normalBounds": [
+      297,
+      126,
+      1755,
+      1040
+    ],
+    "monitorBounds": [
+      0,
+      0,
+      2048,
+      1152
+    ],
+    "DPI": 1.25,
+    "titlebarTop": {
+      "picker": [
+        422,
+        6,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": true,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "Top Quick Input Position",
+          "role": "option",
+          "ariaLabel": "Top (Active), Quick Input Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "centerBefore": {
+      "picker": [
+        422,
+        6,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": true,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "Top Quick Input Position",
+          "role": "option",
+          "ariaLabel": "Top (Active), Quick Input Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "centerAfterClick": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": false,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "TopQuick Input Position",
+          "role": "option",
+          "ariaLabel": "Top, Quick Input Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": true,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "center": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": false,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "TopQuick Input Position",
+          "role": "option",
+          "ariaLabel": "Top, Quick Input Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": true,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "files": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        69.80000305175781
+      ],
+      "title": " ",
+      "inputVisible": true,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "one.txt",
+          "text": "one.txtrecently opened",
+          "role": "option",
+          "ariaLabel": "one.txt, recently opened",
+          "selected": true,
+          "actions": [
+            "Open to the Side",
+            "Remove from Recently Opened"
+          ]
+        }
+      ],
+      "header": [],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "input empty",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "commands": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        405.8000183105469
+      ],
+      "title": " ",
+      "inputVisible": true,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Accounts: Manage Accounts",
+          "text": "Accounts: Manage AccountsVisibility",
+          "role": "option",
+          "ariaLabel": "Accounts: Manage Accounts",
+          "selected": true,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Accounts: Manage Extension Account Preferences...",
+          "text": "Accounts: Manage Extension Account Preferences...",
+          "role": "option",
+          "ariaLabel": "Accounts: Manage Extension Account Preferences...",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Accounts: Manage Trusted Extensions For Account",
+          "text": "Accounts: Manage Trusted Extensions For Account",
+          "role": "option",
+          "ariaLabel": "Accounts: Manage Trusted Extensions For Account",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Cursor Above",
+          "text": "Add Cursor AboveCtrl+Alt+UpArrow",
+          "role": "option",
+          "ariaLabel": "Add Cursor Above, Control+Alt+UpArrow",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Cursor Below",
+          "text": "Add Cursor BelowCtrl+Alt+DownArrow",
+          "role": "option",
+          "ariaLabel": "Add Cursor Below, Control+Alt+DownArrow",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Cursors to Bottom",
+          "text": "Add Cursors to Bottom",
+          "role": "option",
+          "ariaLabel": "Add Cursors to Bottom",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Cursors to Line Ends",
+          "text": "Add Cursors to Line EndsShift+Alt+IPrimary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Add Cursors to Line Ends, Shift+Alt+I",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Cursors to Top",
+          "text": "Add Cursors to Top",
+          "role": "option",
+          "ariaLabel": "Add Cursors to Top",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Data Breakpoint at Address",
+          "text": "Add Data Breakpoint at AddressPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Add Data Breakpoint at Address",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Function Breakpoint",
+          "text": "Add Function Breakpoint",
+          "role": "option",
+          "ariaLabel": "Add Function Breakpoint",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Line Comment",
+          "text": "Add Line CommentCtrl+K Ctrl+C",
+          "role": "option",
+          "ariaLabel": "Add Line Comment, Control+K Control+C",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Selection to Next Find Match",
+          "text": "Add Selection to Next Find MatchCtrl+D",
+          "role": "option",
+          "ariaLabel": "Add Selection to Next Find Match, Control+D",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Add Selection to Previous Find Match",
+          "text": "Add Selection to Previous Find MatchQuick Input Position",
+          "role": "option",
+          "ariaLabel": "Add Selection to Previous Find Match",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Announce Cursor Position",
+          "text": "Announce Cursor PositionCtrl+Shift+Alt+G",
+          "role": "option",
+          "ariaLabel": "Announce Cursor Position, Control+Shift+Alt+G",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Authentication: Remove Dynamic Authentication Providers",
+          "text": "Authentication: Remove Dynamic Authentication ProvidersLayout Density",
+          "role": "option",
+          "ariaLabel": "Authentication: Remove Dynamic Authentication Providers",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Browser: Clear Storage (Global)",
+          "text": "Browser: Clear Storage (Global)",
+          "role": "option",
+          "ariaLabel": "Browser: Clear Storage (Global)",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        },
+        {
+          "label": "Browser: Clear Storage (Workspace)",
+          "text": "Browser: Clear Storage (Workspace)recently opened",
+          "role": "option",
+          "ariaLabel": "Browser: Clear Storage (Workspace)",
+          "selected": false,
+          "actions": [
+            "Configure Keybinding"
+          ]
+        }
+      ],
+      "header": [],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "input",
+      "inputValue": ">",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "documentSymbols": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        69.80000305175781
+      ],
+      "title": " ",
+      "inputVisible": true,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "The active text editor does not provide symbol information.",
+          "text": "The active text editor does not provide symbol information.recently opened",
+          "role": "option",
+          "ariaLabel": "The active text editor does not provide symbol information.",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "input",
+      "inputValue": "@",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "goToLine": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        69.80000305175781
+      ],
+      "title": " ",
+      "inputVisible": true,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Type a line number to go to (from 1 to 4).",
+          "text": "Type a line number to go to (from 1 to 4).recently opened",
+          "role": "option",
+          "ariaLabel": "Type a line number to go to (from 1 to 4).",
+          "selected": true,
+          "actions": []
+        }
+      ],
+      "header": [],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "input",
+      "inputValue": ":",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "centerReopened": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": true,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "TopQuick Input Position",
+          "role": "option",
+          "ariaLabel": "Top, Quick Input Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "topRestoredBefore": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": true,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "TopQuick Input Position",
+          "role": "option",
+          "ariaLabel": "Top, Quick Input Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "topRestoredAfterClick": {
+      "picker": [
+        422,
+        6,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": false,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "Top Quick Input Position",
+          "role": "option",
+          "ariaLabel": "Top (Active), Quick Input Position",
+          "selected": true,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "topRestored": {
+      "picker": [
+        422,
+        6,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": false,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "Top Quick Input Position",
+          "role": "option",
+          "ariaLabel": "Top (Active), Quick Input Position",
+          "selected": true,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "finalCenterBefore": {
+      "picker": [
+        422,
+        6,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": false,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "Top Quick Input Position",
+          "role": "option",
+          "ariaLabel": "Top (Active), Quick Input Position",
+          "selected": true,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "finalCenterAfterClick": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": false,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "TopQuick Input Position",
+          "role": "option",
+          "ariaLabel": "Top, Quick Input Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": true,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "finalCenter": {
+      "picker": [
+        422,
+        227,
+        601.6000366210938,
+        400.8000183105469
+      ],
+      "title": "Customize Layout",
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [
+        {
+          "label": "Menu Bar",
+          "text": "Menu BarVisibility",
+          "role": "option",
+          "ariaLabel": "Menu Bar (Select to Hide), Visibility",
+          "selected": false,
+          "actions": [
+            "Menu Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Activity Bar",
+          "text": "Activity Bar",
+          "role": "option",
+          "ariaLabel": "Activity Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Activity Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Primary Side Bar",
+          "text": "Primary Side BarCtrl+B",
+          "role": "option",
+          "ariaLabel": "Primary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Primary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Secondary Side Bar",
+          "text": "Secondary Side BarCtrl+Alt+B",
+          "role": "option",
+          "ariaLabel": "Secondary Side Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Secondary Side Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Panel",
+          "text": "PanelCtrl+J",
+          "role": "option",
+          "ariaLabel": "Panel (Select to Show)",
+          "selected": false,
+          "actions": [
+            "Panel (Select to Show)"
+          ]
+        },
+        {
+          "label": "Status Bar",
+          "text": "Status Bar",
+          "role": "option",
+          "ariaLabel": "Status Bar (Select to Hide)",
+          "selected": false,
+          "actions": [
+            "Status Bar (Select to Hide)"
+          ]
+        },
+        {
+          "label": "Left",
+          "text": "Left Primary Side Bar Position",
+          "role": "option",
+          "ariaLabel": "Left (Active), Primary Side Bar Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Left",
+          "text": "LeftPanel Alignment",
+          "role": "option",
+          "ariaLabel": "Left, Panel Alignment",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Right",
+          "text": "Right",
+          "role": "option",
+          "ariaLabel": "Right",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Justify",
+          "text": "Justify",
+          "role": "option",
+          "ariaLabel": "Justify",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Top",
+          "text": "TopQuick Input Position",
+          "role": "option",
+          "ariaLabel": "Top, Quick Input Position",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Center",
+          "text": "Center",
+          "role": "option",
+          "ariaLabel": "Center (Active)",
+          "selected": true,
+          "actions": []
+        },
+        {
+          "label": "Default",
+          "text": "Default Layout Density",
+          "role": "option",
+          "ariaLabel": "Default (Active), Layout Density",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Compact",
+          "text": "Compact",
+          "role": "option",
+          "ariaLabel": "Compact",
+          "selected": false,
+          "actions": []
+        },
+        {
+          "label": "Full Screen",
+          "text": "Full ScreenF11Modes",
+          "role": "option",
+          "ariaLabel": "Full Screen, Modes",
+          "selected": false,
+          "actions": []
+        }
+      ],
+      "header": [
+        "Restore Defaults",
+        "Close"
+      ],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "monaco-list list_id_2 mouse-support last-focused selection-none element-focused",
+      "inputValue": "",
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "closed": {
+      "picker": null,
+      "title": null,
+      "inputVisible": false,
+      "scrollTop": null,
+      "rows": [],
+      "header": [],
+      "sidebar": true,
+      "panel": false,
+      "auxiliary": true,
+      "panelBounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sidebarBounds": [
+        48,
+        35,
+        300,
+        840
+      ],
+      "secondaryBounds": [
+        1148,
+        35,
+        292,
+        840
+      ],
+      "editorBounds": [
+        352,
+        35,
+        792,
+        840
+      ],
+      "focus": "native-edit-context",
+      "inputValue": null,
+      "container": [
+        1444,
+        907
+      ]
+    },
+    "normalExit": true,
+    "exitCode": 0,
+    "inputDesktopStayedOutsideFixture": true
+  },
+  "referencePersistence": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "records": [
+      {
+        "store": "code-oss-48389bc4d4244ed19060742a801bcee6/user-data/User/globalStorage/state.vscdb",
+        "key": "workbench.quickInput.viewState",
+        "value": {
+          "top": 0.25027563395810365,
+          "left": 0.5
+        }
+      }
+    ]
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "ed244b8667f075b975cbdc8ba0c5a4268fffbd0f",
+      "build": {
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "abi": 51,
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "aotSha256": "0cc004627d42bbeeaab6b2082f7276f67d14e4a12bc401a032eb986ec8023aa9",
+        "fixtureSha256": "6a0315cf2031a2d88e67c1d2c75c80b96a52624a809682d2aba67dc1731af145",
+        "tree": "ed244b8667f075b975cbdc8ba0c5a4268fffbd0f"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "rendered picker and title actions, owned Win32 Escape and close; rendered query input",
+      "profile": "E:\\temp\\alula-p05-401-customize-quick-input-position\\windows-zen-center-1795907683734375000",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "top": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": [
+          302.0,
+          6.0,
+          600.0,
+          629.0
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          302.0,
+          442.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": true,
+        "positionCenter": [
+          302.0,
+          474.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": false,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "centered": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": [
+          302.0,
+          199.0,
+          600.0,
+          597.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          302.0,
+          635.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": false,
+        "positionCenter": [
+          302.0,
+          667.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": true,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "centeredChooserClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "files": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "query": "",
+        "picker": true,
+        "surface": [
+          302.0,
+          199.0,
+          600.0,
+          132.0
+        ],
+        "field": [
+          314.0,
+          207.0,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "转到文件",
+          "显示并运行命令",
+          "转到编辑器中的符号",
+          "更多"
+        ],
+        "rowBounds": {
+          "转到文件": [
+            302.0,
+            240.0,
+            600.0,
+            22.0
+          ],
+          "显示并运行命令": [
+            302.0,
+            262.0,
+            600.0,
+            22.0
+          ],
+          "转到编辑器中的符号": [
+            302.0,
+            284.0,
+            600.0,
+            22.0
+          ],
+          "更多": [
+            302.0,
+            306.0,
+            600.0,
+            22.0
+          ]
+        },
+        "selectedRow": "转到文件"
+      },
+      "commands": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "query": ">",
+        "picker": true,
+        "surface": [
+          302.0,
+          199.0,
+          600.0,
+          358.0
+        ],
+        "field": [
+          314.0,
+          207.0,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "文件: 新建文本文件",
+          "查看: 切换面包屑",
+          "面包屑: 聚焦面包屑",
+          "面包屑: 聚焦并选择面包屑",
+          "面包屑: 聚焦下一段",
+          "面包屑: 聚焦上一段",
+          "面包屑: 聚焦下一段并保持选择器",
+          "面包屑: 聚焦上一段并保持选择器",
+          "面包屑: 选择面包屑",
+          "面包屑: 打开面包屑位置",
+          "面包屑: 返回编辑器",
+          "文件: 打开文件夹…",
+          "文件: 打开最近项目",
+          "Merge Editor: Open Merge Editor",
+          "文件: 保存",
+          "编辑器: 固定编辑器",
+          "编辑器: 取消固定编辑器",
+          "编辑器: 切换编辑器固定状态",
+          "编辑器: 关闭活动编辑器",
+          "文件: 明确关闭活动编辑器",
+          "视图: 按最近使用顺序显示活动组编辑器",
+          "视图: 按最近使用顺序显示所有编辑器",
+          "视图: 快速打开组内上一个最近使用的编辑器",
+          "视图: 快速打开组内最早使用的编辑器",
+          "视图: 快速打开上一个最近使用的编辑器",
+          "视图: 快速打开最早使用的编辑器"
+        ],
+        "rowBounds": {
+          "文件: 新建文本文件": [
+            302.0,
+            240.0,
+            600.0,
+            22.0
+          ],
+          "查看: 切换面包屑": [
+            302.0,
+            262.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦面包屑": [
+            302.0,
+            284.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦并选择面包屑": [
+            302.0,
+            306.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦下一段": [
+            302.0,
+            328.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦上一段": [
+            302.0,
+            350.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦下一段并保持选择器": [
+            302.0,
+            372.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦上一段并保持选择器": [
+            302.0,
+            394.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 选择面包屑": [
+            302.0,
+            416.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 打开面包屑位置": [
+            302.0,
+            438.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 返回编辑器": [
+            302.0,
+            460.0,
+            600.0,
+            22.0
+          ],
+          "文件: 打开文件夹…": [
+            302.0,
+            482.0,
+            600.0,
+            22.0
+          ],
+          "文件: 打开最近项目": [
+            302.0,
+            504.0,
+            600.0,
+            22.0
+          ],
+          "Merge Editor: Open Merge Editor": [
+            302.0,
+            526.0,
+            600.0,
+            22.0
+          ],
+          "文件: 保存": [
+            302.0,
+            548.0,
+            600.0,
+            22.0
+          ],
+          "编辑器: 固定编辑器": [
+            302.0,
+            570.0,
+            600.0,
+            22.0
+          ],
+          "编辑器: 取消固定编辑器": [
+            302.0,
+            592.0,
+            600.0,
+            22.0
+          ],
+          "编辑器: 切换编辑器固定状态": [
+            302.0,
+            614.0,
+            600.0,
+            22.0
+          ],
+          "编辑器: 关闭活动编辑器": [
+            302.0,
+            636.0,
+            600.0,
+            22.0
+          ],
+          "文件: 明确关闭活动编辑器": [
+            302.0,
+            658.0,
+            600.0,
+            22.0
+          ],
+          "视图: 按最近使用顺序显示活动组编辑器": [
+            302.0,
+            680.0,
+            600.0,
+            22.0
+          ],
+          "视图: 按最近使用顺序显示所有编辑器": [
+            302.0,
+            702.0,
+            600.0,
+            22.0
+          ],
+          "视图: 快速打开组内上一个最近使用的编辑器": [
+            302.0,
+            724.0,
+            600.0,
+            22.0
+          ],
+          "视图: 快速打开组内最早使用的编辑器": [
+            302.0,
+            746.0,
+            600.0,
+            22.0
+          ],
+          "视图: 快速打开上一个最近使用的编辑器": [
+            302.0,
+            768.0,
+            600.0,
+            22.0
+          ],
+          "视图: 快速打开最早使用的编辑器": [
+            302.0,
+            790.0,
+            600.0,
+            22.0
+          ]
+        },
+        "selectedRow": "文件: 新建文本文件"
+      },
+      "symbols": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "query": "@",
+        "picker": true,
+        "surface": [
+          302.0,
+          199.0,
+          600.0,
+          83.0
+        ],
+        "field": [
+          314.0,
+          207.0,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "workspaceSymbols": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "query": "#",
+        "picker": true,
+        "surface": [
+          302.0,
+          199.0,
+          600.0,
+          82.0
+        ],
+        "field": [
+          314.0,
+          207.0,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "help": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "query": "?",
+        "picker": true,
+        "surface": [
+          302.0,
+          199.0,
+          600.0,
+          308.0
+        ],
+        "field": [
+          314.0,
+          207.0,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "…",
+          ":",
+          "::",
+          ">",
+          "@",
+          "@:",
+          "#"
+        ],
+        "rowBounds": {
+          "…": [
+            302.0,
+            240.0,
+            600.0,
+            44.0
+          ],
+          ":": [
+            302.0,
+            284.0,
+            600.0,
+            44.0
+          ],
+          "::": [
+            302.0,
+            328.0,
+            600.0,
+            22.0
+          ],
+          ">": [
+            302.0,
+            350.0,
+            600.0,
+            44.0
+          ],
+          "@": [
+            302.0,
+            394.0,
+            600.0,
+            44.0
+          ],
+          "@:": [
+            302.0,
+            438.0,
+            600.0,
+            22.0
+          ],
+          "#": [
+            302.0,
+            460.0,
+            600.0,
+            44.0
+          ]
+        },
+        "selectedRow": "…"
+      },
+      "position": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "query": ":",
+        "picker": true,
+        "surface": [
+          302.0,
+          199.0,
+          600.0,
+          36.0
+        ],
+        "field": [
+          314.0,
+          207.0,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "offset": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "query": "::",
+        "picker": true,
+        "surface": [
+          302.0,
+          199.0,
+          600.0,
+          48.0
+        ],
+        "field": [
+          314.0,
+          213.0,
+          544.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "fileQuery": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "query": "one",
+        "picker": true,
+        "surface": [
+          302.0,
+          199.0,
+          600.0,
+          92.0
+        ],
+        "field": [
+          314.0,
+          207.0,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "separator-文件结果",
+          "one.txt",
+          "button-one.txt-0"
+        ],
+        "rowBounds": {
+          "separator-文件结果": [
+            302.0,
+            240.0,
+            600.0,
+            26.0
+          ],
+          "one.txt": [
+            302.0,
+            266.0,
+            600.0,
+            22.0
+          ],
+          "button-one.txt-0": [
+            868.0,
+            266.0,
+            22.0,
+            22.0
+          ]
+        },
+        "selectedRow": "one.txt"
+      },
+      "resizedQuery": {
+        "titlebar": [
+          0.0,
+          0.0,
+          987.2,
+          35.0
+        ],
+        "center": [
+          334.03200000000004,
+          5.5,
+          377.136,
+          24.0
+        ],
+        "viewportWidth": 987.2,
+        "viewportHeight": 732.8,
+        "customize": null,
+        "trigger": [
+          887.2,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1009.6,
+          749.6
+        ],
+        "query": "one",
+        "picker": true,
+        "surface": [
+          193.60000000000002,
+          183.0,
+          600.0,
+          92.0
+        ],
+        "field": [
+          205.60000000000002,
+          191.0,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "separator-文件结果",
+          "one.txt",
+          "button-one.txt-0"
+        ],
+        "rowBounds": {
+          "separator-文件结果": [
+            193.60000000000002,
+            224.0,
+            600.0,
+            26.0
+          ],
+          "one.txt": [
+            193.60000000000002,
+            250.0,
+            600.0,
+            22.0
+          ],
+          "button-one.txt-0": [
+            759.6,
+            250.0,
+            22.0,
+            22.0
+          ]
+        },
+        "selectedRow": "one.txt"
+      },
+      "quickInputClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          987.2,
+          35.0
+        ],
+        "center": [
+          334.03200000000004,
+          5.5,
+          377.136,
+          24.0
+        ],
+        "viewportWidth": 987.2,
+        "viewportHeight": 732.8,
+        "customize": null,
+        "trigger": [
+          887.2,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1009.6,
+          749.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "normalSize": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "reopenedCentered": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": [
+          302.0,
+          199.0,
+          600.0,
+          597.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          302.0,
+          635.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": false,
+        "positionCenter": [
+          302.0,
+          667.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": true,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "restoredTop": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": [
+          302.0,
+          6.0,
+          600.0,
+          629.0
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          302.0,
+          442.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": true,
+        "positionCenter": [
+          302.0,
+          474.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": false,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "finalCentered": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": [
+          302.0,
+          199.0,
+          600.0,
+          597.8
+        ],
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          302.0,
+          635.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": false,
+        "positionCenter": [
+          302.0,
+          667.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": true,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "closed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "viewportWidth": 1204.0,
+        "viewportHeight": 796.8,
+        "customize": null,
+        "trigger": [
+          1104.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "savedPosition": "center",
+      "sourceSha256": "698ade3931b31643a944a744ebf3b7d07566a6efbc8b1628d9a8d54e1da013e0",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "ed244b8667f075b975cbdc8ba0c5a4268fffbd0f",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-83l59f16",
+      "transport": "X11 pointer, query typing, Escape and close",
+      "fixtureSha256": "6a0315cf2031a2d88e67c1d2c75c80b96a52624a809682d2aba67dc1731af145",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "42703090c2438f9376d69dbbb8ea9443dec76447fe894ded00ff6965ed558d15",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "top": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": [
+          308.5,
+          6.0,
+          600.0,
+          629.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          308.5,
+          442.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": true,
+        "positionCenter": [
+          308.5,
+          474.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": false,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "centered": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": [
+          308.5,
+          201.0,
+          600.0,
+          603.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          308.5,
+          637.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": false,
+        "positionCenter": [
+          308.5,
+          669.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": true,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "centeredChooserClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "files": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "query": "",
+        "picker": true,
+        "surface": [
+          308.5,
+          201.0,
+          600.0,
+          132.0
+        ],
+        "field": [
+          320.5,
+          209.22323417663574,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "转到文件",
+          "显示并运行命令",
+          "转到编辑器中的符号",
+          "更多"
+        ],
+        "rowBounds": {
+          "转到文件": [
+            308.5,
+            242.0,
+            600.0,
+            22.0
+          ],
+          "显示并运行命令": [
+            308.5,
+            264.0,
+            600.0,
+            22.0
+          ],
+          "转到编辑器中的符号": [
+            308.5,
+            286.0,
+            600.0,
+            22.0
+          ],
+          "更多": [
+            308.5,
+            308.0,
+            600.0,
+            22.0
+          ]
+        },
+        "selectedRow": "转到文件"
+      },
+      "commands": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "query": ">",
+        "picker": true,
+        "surface": [
+          308.5,
+          201.0,
+          600.0,
+          358.0
+        ],
+        "field": [
+          320.5,
+          209.22323417663574,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "文件: 新建文本文件",
+          "查看: 切换面包屑",
+          "面包屑: 聚焦面包屑",
+          "面包屑: 聚焦并选择面包屑",
+          "面包屑: 聚焦下一段",
+          "面包屑: 聚焦上一段",
+          "面包屑: 聚焦下一段并保持选择器",
+          "面包屑: 聚焦上一段并保持选择器",
+          "面包屑: 选择面包屑",
+          "面包屑: 打开面包屑位置",
+          "面包屑: 返回编辑器",
+          "文件: 打开文件夹…",
+          "文件: 打开最近项目",
+          "Merge Editor: Open Merge Editor",
+          "文件: 保存",
+          "编辑器: 固定编辑器",
+          "编辑器: 取消固定编辑器",
+          "编辑器: 切换编辑器固定状态",
+          "编辑器: 关闭活动编辑器",
+          "文件: 明确关闭活动编辑器",
+          "视图: 按最近使用顺序显示活动组编辑器",
+          "视图: 按最近使用顺序显示所有编辑器",
+          "视图: 快速打开组内上一个最近使用的编辑器",
+          "视图: 快速打开组内最早使用的编辑器",
+          "视图: 快速打开上一个最近使用的编辑器",
+          "视图: 快速打开最早使用的编辑器"
+        ],
+        "rowBounds": {
+          "文件: 新建文本文件": [
+            308.5,
+            242.0,
+            600.0,
+            22.0
+          ],
+          "查看: 切换面包屑": [
+            308.5,
+            264.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦面包屑": [
+            308.5,
+            286.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦并选择面包屑": [
+            308.5,
+            308.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦下一段": [
+            308.5,
+            330.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦上一段": [
+            308.5,
+            352.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦下一段并保持选择器": [
+            308.5,
+            374.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 聚焦上一段并保持选择器": [
+            308.5,
+            396.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 选择面包屑": [
+            308.5,
+            418.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 打开面包屑位置": [
+            308.5,
+            440.0,
+            600.0,
+            22.0
+          ],
+          "面包屑: 返回编辑器": [
+            308.5,
+            462.0,
+            600.0,
+            22.0
+          ],
+          "文件: 打开文件夹…": [
+            308.5,
+            484.0,
+            600.0,
+            22.0
+          ],
+          "文件: 打开最近项目": [
+            308.5,
+            506.0,
+            600.0,
+            22.0
+          ],
+          "Merge Editor: Open Merge Editor": [
+            308.5,
+            528.0,
+            600.0,
+            22.0
+          ],
+          "文件: 保存": [
+            308.5,
+            550.0,
+            600.0,
+            22.0
+          ],
+          "编辑器: 固定编辑器": [
+            308.5,
+            572.0,
+            600.0,
+            22.0
+          ],
+          "编辑器: 取消固定编辑器": [
+            308.5,
+            594.0,
+            600.0,
+            22.0
+          ],
+          "编辑器: 切换编辑器固定状态": [
+            308.5,
+            616.0,
+            600.0,
+            22.0
+          ],
+          "编辑器: 关闭活动编辑器": [
+            308.5,
+            638.0,
+            600.0,
+            22.0
+          ],
+          "文件: 明确关闭活动编辑器": [
+            308.5,
+            660.0,
+            600.0,
+            22.0
+          ],
+          "视图: 按最近使用顺序显示活动组编辑器": [
+            308.5,
+            682.0,
+            600.0,
+            22.0
+          ],
+          "视图: 按最近使用顺序显示所有编辑器": [
+            308.5,
+            704.0,
+            600.0,
+            22.0
+          ],
+          "视图: 快速打开组内上一个最近使用的编辑器": [
+            308.5,
+            726.0,
+            600.0,
+            22.0
+          ],
+          "视图: 快速打开组内最早使用的编辑器": [
+            308.5,
+            748.0,
+            600.0,
+            22.0
+          ],
+          "视图: 快速打开上一个最近使用的编辑器": [
+            308.5,
+            770.0,
+            600.0,
+            22.0
+          ],
+          "视图: 快速打开最早使用的编辑器": [
+            308.5,
+            792.0,
+            600.0,
+            22.0
+          ]
+        },
+        "selectedRow": "文件: 新建文本文件"
+      },
+      "symbols": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "query": "@",
+        "picker": true,
+        "surface": [
+          308.5,
+          201.0,
+          600.0,
+          82.0
+        ],
+        "field": [
+          320.5,
+          209.22323417663574,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "workspaceSymbols": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "query": "#",
+        "picker": true,
+        "surface": [
+          308.5,
+          201.0,
+          600.0,
+          82.0
+        ],
+        "field": [
+          320.5,
+          209.22323417663574,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "help": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "query": "?",
+        "picker": true,
+        "surface": [
+          308.5,
+          201.0,
+          600.0,
+          308.0
+        ],
+        "field": [
+          320.5,
+          209.22323417663574,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "…",
+          ":",
+          "::",
+          ">",
+          "@",
+          "@:",
+          "#"
+        ],
+        "rowBounds": {
+          "…": [
+            308.5,
+            242.0,
+            600.0,
+            44.0
+          ],
+          ":": [
+            308.5,
+            286.0,
+            600.0,
+            44.0
+          ],
+          "::": [
+            308.5,
+            330.0,
+            600.0,
+            22.0
+          ],
+          ">": [
+            308.5,
+            352.0,
+            600.0,
+            44.0
+          ],
+          "@": [
+            308.5,
+            396.0,
+            600.0,
+            44.0
+          ],
+          "@:": [
+            308.5,
+            440.0,
+            600.0,
+            22.0
+          ],
+          "#": [
+            308.5,
+            462.0,
+            600.0,
+            44.0
+          ]
+        },
+        "selectedRow": "…"
+      },
+      "position": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "query": ":",
+        "picker": true,
+        "surface": [
+          308.5,
+          201.0,
+          600.0,
+          36.0
+        ],
+        "field": [
+          320.5,
+          209.22323417663574,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "offset": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "query": "::",
+        "picker": true,
+        "surface": [
+          308.5,
+          201.0,
+          600.0,
+          48.0
+        ],
+        "field": [
+          320.5,
+          215.22323417663574,
+          544.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "fileQuery": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "query": "one",
+        "picker": true,
+        "surface": [
+          308.5,
+          201.0,
+          600.0,
+          92.0
+        ],
+        "field": [
+          320.5,
+          209.22323417663574,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "separator-文件结果",
+          "one.txt",
+          "button-one.txt-0"
+        ],
+        "rowBounds": {
+          "separator-文件结果": [
+            308.5,
+            242.0,
+            600.0,
+            26.0
+          ],
+          "one.txt": [
+            308.5,
+            268.0,
+            600.0,
+            22.0
+          ],
+          "button-one.txt-0": [
+            874.5,
+            268.0,
+            22.0,
+            22.0
+          ]
+        },
+        "selectedRow": "one.txt"
+      },
+      "resizedQuery": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1000.0,
+          35.0
+        ],
+        "center": [
+          338.0,
+          5.5,
+          382.0,
+          24.0
+        ],
+        "viewportWidth": 1000.0,
+        "viewportHeight": 740.0,
+        "customize": null,
+        "trigger": [
+          780.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1000.0,
+          740.0
+        ],
+        "query": "one",
+        "picker": true,
+        "surface": [
+          200.0,
+          185.0,
+          600.0,
+          92.0
+        ],
+        "field": [
+          212.0,
+          193.22323417663574,
+          576.0,
+          20.0
+        ],
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": true,
+        "editorFocused": false,
+        "rows": [
+          "separator-文件结果",
+          "one.txt",
+          "button-one.txt-0"
+        ],
+        "rowBounds": {
+          "separator-文件结果": [
+            200.0,
+            226.0,
+            600.0,
+            26.0
+          ],
+          "one.txt": [
+            200.0,
+            252.0,
+            600.0,
+            22.0
+          ],
+          "button-one.txt-0": [
+            766.0,
+            252.0,
+            22.0,
+            22.0
+          ]
+        },
+        "selectedRow": "one.txt"
+      },
+      "quickInputClosed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1000.0,
+          35.0
+        ],
+        "center": [
+          338.0,
+          5.5,
+          382.0,
+          24.0
+        ],
+        "viewportWidth": 1000.0,
+        "viewportHeight": 740.0,
+        "customize": null,
+        "trigger": [
+          780.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1000.0,
+          740.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "normalSize": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "reopenedCentered": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": [
+          308.5,
+          201.0,
+          600.0,
+          603.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          308.5,
+          637.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": false,
+        "positionCenter": [
+          308.5,
+          669.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": true,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "restoredTop": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": [
+          308.5,
+          6.0,
+          600.0,
+          629.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          308.5,
+          442.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": true,
+        "positionCenter": [
+          308.5,
+          474.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": false,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "finalCentered": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": [
+          308.5,
+          201.0,
+          600.0,
+          603.0
+        ],
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": [
+          308.5,
+          637.0,
+          600.0,
+          32.0
+        ],
+        "positionTopActive": false,
+        "positionCenter": [
+          308.5,
+          669.0,
+          600.0,
+          32.0
+        ],
+        "positionCenterActive": true,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false"
+        ],
+        "pickerFocused": false,
+        "editorFocused": false,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "closed": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "viewportWidth": 1217.0,
+        "viewportHeight": 804.0,
+        "customize": null,
+        "trigger": [
+          997.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "positionTop": null,
+        "positionTopActive": null,
+        "positionCenter": null,
+        "positionCenterActive": null,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "picker": false,
+        "focusHistory": [
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: _FocusScopeWithExternalFocusNode: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true",
+          "null: Focus: false",
+          "null: Focus: true"
+        ],
+        "pickerFocused": false,
+        "editorFocused": true,
+        "rows": [],
+        "rowBounds": {},
+        "selectedRow": null
+      },
+      "savedPosition": "center",
+      "sourceSha256": "698ade3931b31643a944a744ebf3b7d07566a6efbc8b1628d9a8d54e1da013e0",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "ed244b8667f075b975cbdc8ba0c5a4268fffbd0f",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/commands.dart",
+      "app/lib/workbench/layout_customization_picker.dart",
+      "app/lib/workbench/layout_model.dart",
+      "app/lib/workbench/layout_store.dart",
+      "app/lib/workbench/quick_input.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  }
+}

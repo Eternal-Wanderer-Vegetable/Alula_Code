@@ -26,6 +26,8 @@ pub struct Symbol {
     pub name: String,
     /// UTF-16 code unit 起始偏移（与 Dart/LSP 口径一致）。
     pub start_utf16: usize,
+    /// UTF-16 code unit 结束偏移（不含）。
+    pub end_utf16: usize,
     /// 1-based 起始行。
     pub line: usize,
     /// 1-based 结束行（含），用于折叠范围与 sticky scroll。
@@ -199,10 +201,15 @@ impl SyntaxEngine {
                         .unwrap_or_default()
                 };
                 if !name_node.is_empty() {
+                    let start_byte = node.start_byte();
+                    let start_utf16 = u16_at(start_byte, text);
+                    let end_utf16 =
+                        start_utf16 + text[start_byte..node.end_byte()].encode_utf16().count();
                     out.push(Symbol {
                         kind: (*label).to_string(),
                         name: name_node,
-                        start_utf16: u16_at(node.start_byte(), text),
+                        start_utf16,
+                        end_utf16,
                         line: node.start_position().row + 1,
                         end_line: node.end_position().row + 1,
                     });
@@ -334,6 +341,33 @@ const MAX: i32 = 10;
         );
         assert_eq!(inner.line, 3);
         assert_eq!(inner.end_line, 3);
+    }
+
+    #[test]
+    fn symbol_ranges_end_at_the_node_on_a_shared_line() {
+        let mut engine = SyntaxEngine::rust().unwrap();
+        let source = "\u{FEFF}// 🦊\r\nmod outer {\r\n    fn inner() { let _ = \"😀\"; } fn next() {}\r\n}\r\n";
+        let text: Vec<u16> = source.encode_utf16().collect();
+        let symbols = engine.symbols(source).unwrap();
+        let inner = symbols
+            .iter()
+            .find(|symbol| symbol.name == "inner")
+            .unwrap();
+        let next = symbols.iter().find(|symbol| symbol.name == "next").unwrap();
+        let outer = symbols
+            .iter()
+            .find(|symbol| symbol.name == "outer")
+            .unwrap();
+
+        assert_eq!(
+            String::from_utf16(&text[inner.start_utf16..inner.end_utf16]).unwrap(),
+            r#"fn inner() { let _ = "😀"; }"#
+        );
+        assert_eq!(inner.end_utf16 + 1, next.start_utf16);
+        assert_eq!(
+            String::from_utf16(&text[outer.start_utf16..outer.end_utf16]).unwrap(),
+            "mod outer {\r\n    fn inner() { let _ = \"😀\"; } fn next() {}\r\n}"
+        );
     }
 
     #[test]

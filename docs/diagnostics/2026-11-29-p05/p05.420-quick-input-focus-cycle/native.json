@@ -1,0 +1,977 @@
+{
+  "product": "0b17e5cfd44cc235ef9bfaab82576da32d10af2f",
+  "tree": "80bb2b3ec4af0df0f5dff5fbcdb7250e791bbc1f",
+  "fixtureSha256": "08fb7ee63ebad10d5380e57b8ec56312c904bf8632c0e7f345d02cda1ced11e8",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "sha256": "49406d8c311962886ab8613947b0bbd54247a653ab6908a0324d21f38fbe6b30",
+    "scale": 1.25,
+    "paths": {
+      "commandPaletteF6": {
+        "before": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        },
+        "shown": {
+          "visible": true,
+          "currentValue": ">Focus",
+          "selection": "Ln 1, Col 1",
+          "focus": {
+            "area": null,
+            "role": null,
+            "label": "Type the name of a command to run.",
+            "activeClass": "input",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "after": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        }
+      },
+      "commandPaletteShift+F6": {
+        "before": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        },
+        "shown": {
+          "visible": true,
+          "currentValue": ">Focus",
+          "selection": "Ln 1, Col 1",
+          "focus": {
+            "area": null,
+            "role": null,
+            "label": "Type the name of a command to run.",
+            "activeClass": "input",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "after": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        }
+      },
+      "quickOpenF6": {
+        "before": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        },
+        "shown": {
+          "visible": true,
+          "currentValue": "one",
+          "selection": "Ln 1, Col 1",
+          "focus": {
+            "area": null,
+            "role": null,
+            "label": "Search files by name (append : to go to line or @ to go to symbol), or paste a link",
+            "activeClass": "input",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "after": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        }
+      },
+      "quickOpenShift+F6": {
+        "before": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        },
+        "shown": {
+          "visible": true,
+          "currentValue": "one",
+          "selection": "Ln 1, Col 1",
+          "focus": {
+            "area": null,
+            "role": null,
+            "label": "Search files by name (append : to go to line or @ to go to symbol), or paste a link",
+            "activeClass": "input",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "after": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        }
+      },
+      "gotoLineF6": {
+        "before": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        },
+        "shown": {
+          "visible": true,
+          "currentValue": ":3",
+          "selection": "Ln 1, Col 1",
+          "focus": {
+            "area": null,
+            "role": null,
+            "label": "Go to line. Type a line number, optionally followed by colon and column number.",
+            "activeClass": "input",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "after": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        }
+      },
+      "gotoLineShift+F6": {
+        "before": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        },
+        "shown": {
+          "visible": true,
+          "currentValue": ":3",
+          "selection": "Ln 1, Col 1",
+          "focus": {
+            "area": null,
+            "role": null,
+            "label": "Go to line. Type a line number, optionally followed by colon and column number.",
+            "activeClass": "input",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "after": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          },
+          "selection": "Ln 1, Col 1"
+        }
+      },
+      "fromStatusBarF6": {
+        "before": {
+          "area": "statusbar",
+          "role": "status",
+          "label": null,
+          "activeClass": "part statusbar status-border-top",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          }
+        },
+        "shown": {
+          "visible": true,
+          "currentValue": ">Focus",
+          "focus": {
+            "area": null,
+            "role": null,
+            "label": "Type the name of a command to run.",
+            "activeClass": "input",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "after": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          }
+        }
+      },
+      "fromStatusBarShift+F6": {
+        "before": {
+          "area": "statusbar",
+          "role": "status",
+          "label": null,
+          "activeClass": "part statusbar status-border-top",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          }
+        },
+        "shown": {
+          "visible": true,
+          "currentValue": ">Focus",
+          "focus": {
+            "area": null,
+            "role": null,
+            "label": "Type the name of a command to run.",
+            "activeClass": "input",
+            "horizontalLauncher": false,
+            "visibility": {
+              "editor": true,
+              "panel": false,
+              "auxiliarybar": true,
+              "statusbar": true,
+              "activitybar": true,
+              "sidebar": true
+            }
+          }
+        },
+        "after": {
+          "area": "editor",
+          "role": "textbox",
+          "label": "The editor is not accessible at this time. To enable screen reader optimized mode, use Shift+Alt+F1",
+          "activeClass": "native-edit-context",
+          "horizontalLauncher": false,
+          "visibility": {
+            "editor": true,
+            "panel": false,
+            "auxiliarybar": true,
+            "statusbar": true,
+            "activitybar": true,
+            "sidebar": true
+          }
+        }
+      }
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "80bb2b3ec4af0df0f5dff5fbcdb7250e791bbc1f",
+      "build": {
+        "fixtureSha256": "08fb7ee63ebad10d5380e57b8ec56312c904bf8632c0e7f345d02cda1ced11e8",
+        "aotSha256": "b67eb88bc1baf734ff361eaa6369e762d9a316a9f49946473b02c4f56bd9e527",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "abi": 51,
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "tree": "80bb2b3ec4af0df0f5dff5fbcdb7250e791bbc1f"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "owned Win32 F6, Shift+F6, F1, Ctrl+P, Ctrl+G and close; fixture filters palette",
+      "profile": "E:\\temp\\alula-p05-420-quick-input-focus-cycle\\windows-focus-status-1795950505359288400",
+      "cases": {
+        "initial": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "paletteOpenNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "输入命令名（> 前缀可省）",
+          "query": "",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "filteredQuery": ">将焦点"
+        },
+        "paletteClosedNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "filePickerOpenNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "文件名、路径或 path:行:列",
+          "query": "",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "filteredQuery": "one.txt"
+        },
+        "filePickerClosedNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "positionOpenNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "转到行/列（:行:列，::字符偏移）",
+          "query": ":",
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "positionPreviewNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 44,
+          "palette": true,
+          "hint": "转到行/列（:行:列，::字符偏移）",
+          "query": ":3",
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "positionClosedNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "statusFocusedNext": {
+          "registered": true,
+          "statusFocused": true,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "statusPaletteOpenNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "输入命令名（> 前缀可省）",
+          "query": "",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "filteredQuery": ">将焦点"
+        },
+        "statusPaletteClosedNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "paletteOpenPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "输入命令名（> 前缀可省）",
+          "query": "",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "filteredQuery": ">将焦点"
+        },
+        "paletteClosedPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "filePickerOpenPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "文件名、路径或 path:行:列",
+          "query": "",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "filteredQuery": "one.txt"
+        },
+        "filePickerClosedPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "positionOpenPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "转到行/列（:行:列，::字符偏移）",
+          "query": ":",
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "positionPreviewPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 44,
+          "palette": true,
+          "hint": "转到行/列（:行:列，::字符偏移）",
+          "query": ":3",
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "positionClosedPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "statusFocusedPrevious": {
+          "registered": true,
+          "statusFocused": true,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        },
+        "statusPaletteOpenPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "输入命令名（> 前缀可省）",
+          "query": "",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "filteredQuery": ">将焦点"
+        },
+        "statusPaletteClosedPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.25,
+          "fullscreen": false
+        }
+      },
+      "caseCount": 21,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "80bb2b3ec4af0df0f5dff5fbcdb7250e791bbc1f",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-jw6hr9ii",
+      "transport": "X11 F6, Shift+F6, F1, Ctrl+P, Ctrl+G and close; fixture filters palette",
+      "fixtureSha256": "08fb7ee63ebad10d5380e57b8ec56312c904bf8632c0e7f345d02cda1ced11e8",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "bf74730250e4a53f7d395b3564e8689b2d2693e32758c8bdf59cdb37752f4f1d",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "cases": {
+        "initial": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "paletteOpenNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "输入命令名（> 前缀可省）",
+          "query": "",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "filteredQuery": ">将焦点"
+        },
+        "paletteClosedNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "filePickerOpenNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "文件名、路径或 path:行:列",
+          "query": "",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "filteredQuery": "one.txt"
+        },
+        "filePickerClosedNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "positionOpenNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "转到行/列（:行:列，::字符偏移）",
+          "query": ":",
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "positionPreviewNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 44,
+          "palette": true,
+          "hint": "转到行/列（:行:列，::字符偏移）",
+          "query": ":3",
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "positionClosedNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "statusFocusedNext": {
+          "registered": true,
+          "statusFocused": true,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "statusPaletteOpenNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "输入命令名（> 前缀可省）",
+          "query": "",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "filteredQuery": ">将焦点"
+        },
+        "statusPaletteClosedNext": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "paletteOpenPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "输入命令名（> 前缀可省）",
+          "query": "",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "filteredQuery": ">将焦点"
+        },
+        "paletteClosedPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "filePickerOpenPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "文件名、路径或 path:行:列",
+          "query": "",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "filteredQuery": "one.txt"
+        },
+        "filePickerClosedPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "positionOpenPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "转到行/列（:行:列，::字符偏移）",
+          "query": ":",
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "positionPreviewPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 44,
+          "palette": true,
+          "hint": "转到行/列（:行:列，::字符偏移）",
+          "query": ":3",
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "positionClosedPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "statusFocusedPrevious": {
+          "registered": true,
+          "statusFocused": true,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        },
+        "statusPaletteOpenPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": false,
+          "selection": 0,
+          "palette": true,
+          "hint": "输入命令名（> 前缀可省）",
+          "query": "",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "filteredQuery": ">将焦点"
+        },
+        "statusPaletteClosedPrevious": {
+          "registered": true,
+          "statusFocused": false,
+          "editorFocused": true,
+          "selection": 0,
+          "palette": false,
+          "hint": null,
+          "query": null,
+          "dpr": 1.0,
+          "fullscreen": false
+        }
+      },
+      "caseCount": 21,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "80bb2b3ec4af0df0f5dff5fbcdb7250e791bbc1f",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  },
+  "transportRetry": {
+    "priorLogSha256": "776fc553a418f8ced4b1beb22bdaf3ed39df5a2b655e2a0a825d4ce03596c643",
+    "correction": "Use the lowercase X11 keysyms for Ctrl+P and Ctrl+G, and verify the provider hint before changing the query."
+  }
+}

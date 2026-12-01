@@ -1,0 +1,367 @@
+{
+  "product": "36e439dd7d0838a55a77a2819440527fe4d08d73",
+  "tree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+  "ci": {
+    "id": 46644987716,
+    "sha": "36e439dd7d0838a55a77a2819440527fe4d08d73",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46644987716",
+    "jobs": [
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142633744696,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142633745078,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142633745226,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142633745243,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46644975870,
+    "sha": "36e439dd7d0838a55a77a2819440527fe4d08d73",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46644975870",
+    "jobs": [
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 142633705082,
+        "status": "in_progress",
+        "conclusion": "",
+        "clipboardSteps": [
+          {
+            "name": "Verify native macOS clipboard formats",
+            "status": "pending",
+            "conclusion": ""
+          }
+        ]
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 142633705487,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": [
+          {
+            "name": "Verify native Windows clipboard formats",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 142633705661,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": [
+          {
+            "name": "Verify native Linux clipboard formats",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46641324991,
+    "sha": "00492e754093bcfd06c05172fccb54e668d958f3",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46641324991",
+    "jobs": [
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142620929703,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142620930195,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142620930203,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142620930293,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 9,
+    "affected_count": 0,
+    "changed_files": 7,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "command-alias": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [],
+      "processes": [],
+      "sourceCallers": [
+        "KeybindingSet.load",
+        "KeybindingSet.shortcutFor",
+        "WorkbenchPage alias registry"
+      ]
+    },
+    "defaults-for": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Constructor:app/lib/workbench/keybindings.dart:KeybindingSet.KeybindingSet#2",
+          "name": "KeybindingSet",
+          "filePath": "app/lib/workbench/keybindings.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        }
+      ],
+      "processes": []
+    },
+    "defaults": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [],
+      "processes": [],
+      "sourceCallers": [
+        "KeybindingSet.defaultsFor"
+      ]
+    },
+    "key-test-main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [],
+      "processes": [],
+      "sourceCallers": [
+        "Flutter test registration"
+      ]
+    },
+    "menu": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState.build#1",
+          "name": "build",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": [
+            {
+              "id": "proc_265_build",
+              "label": "Build → ToActivator",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_266_build",
+              "label": "Build → _bindingFor",
+              "processType": "cross_community",
+              "step": 1
+            }
+          ]
+        }
+      ],
+      "processes": [
+        {
+          "name": "build",
+          "type": "Function",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "affected_process_count": 2,
+          "total_hits": 2,
+          "earliest_broken_step": 1
+        }
+      ]
+    },
+    "register": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState.initState#0",
+          "name": "initState",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": [
+            {
+              "id": "proc_267_initstate",
+              "label": "InitState → SessionStore",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_316_initstate",
+              "label": "InitState → _Owner",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_157_initstate",
+              "label": "InitState → _journalFiles",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_156_initstate",
+              "label": "InitState → SanitizeCommandHistoryEntries",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_159_initstate",
+              "label": "InitState → _journalFiles",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_268_initstate",
+              "label": "InitState → _oversized",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_158_initstate",
+              "label": "InitState → _normalizePath",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_89_initstate",
+              "label": "InitState → _pathKey",
+              "processType": "cross_community",
+              "step": 1
+            },
+            {
+              "id": "proc_269_initstate",
+              "label": "InitState → RecentHistorySnapshot",
+              "processType": "cross_community",
+              "step": 1
+            }
+          ]
+        }
+      ],
+      "processes": [
+        {
+          "name": "initState",
+          "type": "Function",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "affected_process_count": 9,
+          "total_hits": 9,
+          "earliest_broken_step": 1
+        }
+      ]
+    },
+    "rows-test-main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [],
+      "processes": [],
+      "sourceCallers": [
+        "Flutter test registration"
+      ]
+    },
+    "state": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "File:app/lib/main.dart",
+          "name": "main.dart",
+          "filePath": "app/lib/main.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "File:app/tool/auxiliary_focus_native_smoke.dart",
+          "name": "auxiliary_focus_native_smoke.dart",
+          "filePath": "app/tool/auxiliary_focus_native_smoke.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        }
+      ],
+      "processes": []
+    }
+  }
+}

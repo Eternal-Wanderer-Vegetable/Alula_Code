@@ -1,0 +1,3034 @@
+{
+  "product": "8f340ea7cfceb8cb9d0d067e16651d0b3515555a",
+  "tree": "9809166de33274a89072cd36516eb8744285b46a",
+  "fixtureSha256": "e26db6b6e07f201590ba4e449fd79b6ddc9ca607008ab520b848bdcc900cce56",
+  "reference": {
+    "reference": {
+      "sha256": "cebf0d16b161d66196a892b1de0349ba9d1b4bc0a5b3e6102f2d2dc2d1db095a",
+      "receipt": {
+        "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+        "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+        "separateDesktop": true,
+        "operatingSystemKeyboardOrPointerEvents": 0,
+        "case": "Outline title collapse and expand",
+        "referenceSettings": {
+          "chat.agentsControl.enabled": "hidden",
+          "chat.disableAIFeatures": true,
+          "workbench.activityBar.location": "default",
+          "workbench.sideBar.location": "left",
+          "workbench.statusBar.visible": true,
+          "workbench.panel.defaultLocation": "bottom",
+          "window.menuBarVisibility": "compact",
+          "workbench.editor.enablePreview": false,
+          "workbench.editor.showTabs": "multiple",
+          "workbench.editor.pinnedTabsOnSeparateRow": false,
+          "zenMode.fullScreen": false,
+          "zenMode.hideStatusBar": true,
+          "zenMode.silentNotifications": true,
+          "zenMode.centerLayout": false
+        },
+        "normalBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "monitorBounds": [
+          0,
+          0,
+          2048,
+          1152
+        ],
+        "DPI": 1.25,
+        "states": {
+          "expanded": {
+            "part": "workbench.parts.editor",
+            "rows": [
+              {
+                "text": "top",
+                "aria": "true",
+                "id": "0",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "alpha1",
+                "aria": null,
+                "id": "1",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "beta",
+                "aria": "true",
+                "id": "2",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "inner2",
+                "aria": null,
+                "id": "3",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "second",
+                "aria": "true",
+                "id": "4",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "0",
+                "aria": null,
+                "id": "5",
+                "twistie": "monaco-tl-twistie"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Collapse All",
+                "title": null,
+                "classes": "action-label codicon codicon-collapse-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": "symbols.json"
+          },
+          "collapsed": {
+            "part": "workbench.parts.editor",
+            "rows": [
+              {
+                "text": "top",
+                "aria": "false",
+                "id": "0",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+              },
+              {
+                "text": "second",
+                "aria": "false",
+                "id": "1",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Expand All",
+                "title": null,
+                "classes": "action-label codicon codicon-expand-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": "symbols.json"
+          },
+          "expandedAgain": {
+            "part": "workbench.parts.editor",
+            "rows": [
+              {
+                "text": "top",
+                "aria": "true",
+                "id": "0",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "alpha1",
+                "aria": null,
+                "id": "1",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "beta",
+                "aria": "true",
+                "id": "2",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "inner2",
+                "aria": null,
+                "id": "3",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "second",
+                "aria": "true",
+                "id": "4",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "0",
+                "aria": null,
+                "id": "5",
+                "twistie": "monaco-tl-twistie"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Collapse All",
+                "title": null,
+                "classes": "action-label codicon codicon-collapse-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": "symbols.json"
+          },
+          "nestedCollapsed": {
+            "part": "workbench.parts.sidebar",
+            "rows": [
+              {
+                "text": "top",
+                "aria": "true",
+                "id": "0",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "alpha1",
+                "aria": null,
+                "id": "1",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "beta",
+                "aria": "false",
+                "id": "2",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+              },
+              {
+                "text": "second",
+                "aria": "true",
+                "id": "3",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "0",
+                "aria": null,
+                "id": "4",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "1",
+                "aria": null,
+                "id": "5",
+                "twistie": "monaco-tl-twistie"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Collapse All",
+                "title": null,
+                "classes": "action-label codicon codicon-collapse-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": "symbols.json"
+          },
+          "collapsedAfterNestedManual": {
+            "part": "workbench.parts.sidebar",
+            "rows": [
+              {
+                "text": "top",
+                "aria": "false",
+                "id": "0",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+              },
+              {
+                "text": "second",
+                "aria": "false",
+                "id": "1",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Expand All",
+                "title": null,
+                "classes": "action-label codicon codicon-expand-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": "symbols.json"
+          },
+          "expandedAfterNestedManual": {
+            "part": "workbench.parts.sidebar",
+            "rows": [
+              {
+                "text": "top",
+                "aria": "true",
+                "id": "0",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "alpha1",
+                "aria": null,
+                "id": "1",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "beta",
+                "aria": "true",
+                "id": "2",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "inner2",
+                "aria": null,
+                "id": "3",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "second",
+                "aria": "true",
+                "id": "4",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "0",
+                "aria": null,
+                "id": "5",
+                "twistie": "monaco-tl-twistie"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Collapse All",
+                "title": null,
+                "classes": "action-label codicon codicon-collapse-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": "symbols.json"
+          },
+          "onlyLeaf": {
+            "part": "workbench.parts.editor",
+            "rows": [
+              {
+                "text": "leaf1",
+                "aria": null,
+                "id": "0",
+                "twistie": "monaco-tl-twistie"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Expand All",
+                "title": null,
+                "classes": "action-label codicon codicon-expand-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "No symbols found in document 'symbols.json'",
+            "editor": "leaf.json"
+          },
+          "plain": {
+            "part": "workbench.parts.editor",
+            "rows": [],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Expand All",
+                "title": null,
+                "classes": "action-label codicon codicon-expand-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "No symbols found in document 'plain.txt'",
+            "editor": "plain.txt"
+          },
+          "noEditor": {
+            "part": null,
+            "rows": [],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Expand All",
+                "title": null,
+                "classes": "action-label codicon codicon-expand-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": null
+          }
+        },
+        "sampleBytesStable": true,
+        "normalExit": true,
+        "exitCode": 0,
+        "inputDesktopStayedOutsideFixture": true
+      }
+    },
+    "cold-reference": {
+      "sha256": "adfbc94a1979867716c3b5a046c87d6694c6a31446bc6afc1164f507c7b5ff10",
+      "receipt": {
+        "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+        "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+        "separateDesktop": true,
+        "operatingSystemKeyboardOrPointerEvents": 0,
+        "case": "Outline title collapse and expand",
+        "referenceSettings": {
+          "chat.agentsControl.enabled": "hidden",
+          "chat.disableAIFeatures": true,
+          "workbench.activityBar.location": "default",
+          "workbench.sideBar.location": "left",
+          "workbench.statusBar.visible": true,
+          "workbench.panel.defaultLocation": "bottom",
+          "window.menuBarVisibility": "compact",
+          "workbench.editor.enablePreview": false,
+          "workbench.editor.showTabs": "multiple",
+          "workbench.editor.pinnedTabsOnSeparateRow": false,
+          "zenMode.fullScreen": false,
+          "zenMode.hideStatusBar": true,
+          "zenMode.silentNotifications": true,
+          "zenMode.centerLayout": false
+        },
+        "normalBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "monitorBounds": [
+          0,
+          0,
+          2048,
+          1152
+        ],
+        "DPI": 1.25,
+        "states": {
+          "coldNoEditor": {
+            "part": "workbench.parts.editor",
+            "rows": [],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Collapse All",
+                "title": null,
+                "classes": "action-label codicon codicon-collapse-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": null
+          },
+          "coldPlain": {
+            "part": "workbench.parts.editor",
+            "rows": [],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Expand All",
+                "title": null,
+                "classes": "action-label codicon codicon-expand-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "No symbols found in document 'plain.txt'",
+            "editor": "plain.txt"
+          },
+          "leafAfterColdEmpty": {
+            "part": "workbench.parts.editor",
+            "rows": [
+              {
+                "text": "leaf1",
+                "aria": null,
+                "id": "0",
+                "twistie": "monaco-tl-twistie"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Expand All",
+                "title": null,
+                "classes": "action-label codicon codicon-expand-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "No symbols found in document 'leaf.json'",
+            "editor": "leaf.json"
+          },
+          "nonemptyAfterLeaf": {
+            "part": "workbench.parts.editor",
+            "rows": [
+              {
+                "text": "top",
+                "aria": "true",
+                "id": "0",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "alpha1",
+                "aria": null,
+                "id": "1",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "beta",
+                "aria": "true",
+                "id": "2",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "inner2",
+                "aria": null,
+                "id": "3",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "second",
+                "aria": "true",
+                "id": "4",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "0",
+                "aria": null,
+                "id": "5",
+                "twistie": "monaco-tl-twistie"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Collapse All",
+                "title": null,
+                "classes": "action-label codicon codicon-collapse-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "No symbols found in document 'leaf.json'",
+            "editor": "symbols.json"
+          },
+          "emptyAfterExpanded": {
+            "part": "workbench.parts.editor",
+            "rows": [],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Expand All",
+                "title": null,
+                "classes": "action-label codicon codicon-expand-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "No symbols found in document 'plain.txt'",
+            "editor": "plain.txt"
+          }
+        },
+        "sampleBytesStable": true,
+        "normalExit": true,
+        "exitCode": 0,
+        "inputDesktopStayedOutsideFixture": true
+      }
+    },
+    "close-reference": {
+      "sha256": "76a9646a64529021cf13587f596e2d88d4dd494a2df3e58bbdd1a4d2da0405e6",
+      "receipt": {
+        "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+        "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+        "separateDesktop": true,
+        "operatingSystemKeyboardOrPointerEvents": 0,
+        "case": "Outline title collapse and expand",
+        "referenceSettings": {
+          "chat.agentsControl.enabled": "hidden",
+          "chat.disableAIFeatures": true,
+          "workbench.activityBar.location": "default",
+          "workbench.sideBar.location": "left",
+          "workbench.statusBar.visible": true,
+          "workbench.panel.defaultLocation": "bottom",
+          "window.menuBarVisibility": "compact",
+          "workbench.editor.enablePreview": false,
+          "workbench.editor.showTabs": "multiple",
+          "workbench.editor.pinnedTabsOnSeparateRow": false,
+          "zenMode.fullScreen": false,
+          "zenMode.hideStatusBar": true,
+          "zenMode.silentNotifications": true,
+          "zenMode.centerLayout": false
+        },
+        "normalBounds": [
+          297,
+          126,
+          1755,
+          1040
+        ],
+        "monitorBounds": [
+          0,
+          0,
+          2048,
+          1152
+        ],
+        "DPI": 1.25,
+        "states": {
+          "expanded": {
+            "part": "workbench.parts.editor",
+            "rows": [
+              {
+                "text": "top",
+                "aria": "true",
+                "id": "0",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "alpha1",
+                "aria": null,
+                "id": "1",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "beta",
+                "aria": "true",
+                "id": "2",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "inner2",
+                "aria": null,
+                "id": "3",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "second",
+                "aria": "true",
+                "id": "4",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "0",
+                "aria": null,
+                "id": "5",
+                "twistie": "monaco-tl-twistie"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Collapse All",
+                "title": null,
+                "classes": "action-label codicon codicon-collapse-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": "symbols.json"
+          },
+          "noEditorAfterExpanded": {
+            "part": null,
+            "rows": [],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Expand All",
+                "title": null,
+                "classes": "action-label codicon codicon-expand-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": null
+          },
+          "expandedAfterClose": {
+            "part": "workbench.parts.editor",
+            "rows": [
+              {
+                "text": "top",
+                "aria": "true",
+                "id": "0",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "alpha1",
+                "aria": null,
+                "id": "1",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "beta",
+                "aria": "true",
+                "id": "2",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "inner2",
+                "aria": null,
+                "id": "3",
+                "twistie": "monaco-tl-twistie"
+              },
+              {
+                "text": "second",
+                "aria": "true",
+                "id": "4",
+                "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+              },
+              {
+                "text": "0",
+                "aria": null,
+                "id": "5",
+                "twistie": "monaco-tl-twistie"
+              }
+            ],
+            "actions": [
+              {
+                "role": "button",
+                "label": "Collapse All",
+                "title": null,
+                "classes": "action-label codicon codicon-collapse-all",
+                "visible": true
+              },
+              {
+                "role": "button",
+                "label": "More Actions...",
+                "title": null,
+                "classes": "action-label codicon codicon-toolbar-more",
+                "visible": true
+              }
+            ],
+            "message": "The active editor cannot provide outline information.",
+            "editor": "symbols.json"
+          }
+        },
+        "sampleBytesStable": true,
+        "normalExit": true,
+        "exitCode": 0,
+        "inputDesktopStayedOutsideFixture": true
+      }
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "9809166de33274a89072cd36516eb8744285b46a",
+      "build": {
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "tree": "9809166de33274a89072cd36516eb8744285b46a",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "abi": 51,
+        "fixtureSha256": "e26db6b6e07f201590ba4e449fd79b6ddc9ca607008ab520b848bdcc900cce56",
+        "aotSha256": "692a1af80e37ecfc3aaa99a557916302465a956c61734c6f625c827d4a0cf096",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7"
+      },
+      "desktop": "inactive owned WinSta0",
+      "transport": "owned main and Flutter child HWND key and pointer messages",
+      "originalWindows": 1,
+      "windowRoutes": {},
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "sourceSha256": {
+        "leaf.rs": "6954eef70eda43cd4c8f5bc6160fbd14557485e8cbd3b8701d667521f181a9f8",
+        "lib.rs": "99b5812f2addefb792568727fd136e3855dc83e67d32d00e5757d0191259a9b8",
+        "plain.txt": "81b09656c638df96658c3ac183bd31c42e5adf28e4b8901d866656ff2deac6d2"
+      },
+      "inputDesktopStayedOutsideFixture": true,
+      "cases": {
+        "defaultReady": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "source": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1,
+                1
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "revealOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "revealFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "reveal": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "nativeCollapse": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "second"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "nativeExpand": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "manualNested": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "commandCollapse": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "second"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "commandExpand": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "hide": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "hiddenCommand": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "reopenOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "reopenFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "reopen": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "titleCommandsPalette": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "collapseAbsent": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "expandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "titleCommandsPaletteClosed": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "selectLeaf": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "lone"
+          ],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "leaf.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "leafExpand": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "lone"
+          ],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "leaf.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "selectPlain": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "closeAll": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": []
+        },
+        "emptyReady": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "未命名 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "coldCloseStartupDraft": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": []
+        },
+        "coldNoEditorRevealOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": []
+        },
+        "coldNoEditorRevealFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": []
+        },
+        "coldNoEditorReveal": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": []
+        },
+        "coldNoEditorClick": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.25,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": []
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "E:\\temp\\alula-p05-446-outline-tree-actions\\windows-outline-tree-actions-1796010650735613100",
+          "caseCount": 24,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "empty",
+          "profile": "E:\\temp\\alula-p05-446-outline-tree-actions\\windows-outline-tree-actions-1796010664240692400",
+          "caseCount": 6,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "nativeClicks": [
+        {
+          "case": "nativeCollapse",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            275.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "nativeExpand",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            275.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "manualNested",
+          "key": "outline-toggle-14:3:mod:nested",
+          "logicalPoint": [
+            351.392,
+            198.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 198.4,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 351.2,
+              "y": 198.4,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "selectLeaf",
+          "key": "tab-3",
+          "logicalPoint": [
+            540.5785234375,
+            50.5
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 540.8,
+              "y": 50.4,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 540.8,
+              "y": 50.4,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "leafExpand",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            275.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "selectPlain",
+          "key": "tab-4",
+          "logicalPoint": [
+            655.0355546875,
+            50.5
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 655.2,
+              "y": 50.4,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 655.2,
+              "y": 50.4,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "coldNoEditorClick",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            275.392,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 275.2,
+              "y": 60.8,
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 30,
+      "rawReceiptSha256": "611c183c80dab0561f94b2a70aef9cee692c07d855a167afa153e7e660cad3a5"
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "9809166de33274a89072cd36516eb8744285b46a",
+      "display": "isolated Xvfb and Xfwm4",
+      "transport": "owned native X11 main window key and pointer input",
+      "fixtureSha256": "e26db6b6e07f201590ba4e449fd79b6ddc9ca607008ab520b848bdcc900cce56",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "4aab526717dca8d93d5bb3f3c317310649f1f4d632e976848ae8d6e23931e78c",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "windowRoutes": {},
+      "closeTransport": "owned _NET_CLOSE_WINDOW X11 client message",
+      "exitCode": 0,
+      "sourceSha256": {
+        "lib.rs": "99b5812f2addefb792568727fd136e3855dc83e67d32d00e5757d0191259a9b8",
+        "leaf.rs": "6954eef70eda43cd4c8f5bc6160fbd14557485e8cbd3b8701d667521f181a9f8",
+        "plain.txt": "81b09656c638df96658c3ac183bd31c42e5adf28e4b8901d866656ff2deac6d2"
+      },
+      "diskBytesStable": true,
+      "cases": {
+        "defaultReady": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "source": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                1,
+                1
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "revealOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "revealFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "reveal": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "nativeCollapse": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "second"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "nativeExpand": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "manualNested": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "commandCollapse": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "second"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "commandExpand": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "hide": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "hiddenCommand": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "reopenOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "reopenFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "reopen": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "titleCommandsPalette": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "collapseAbsent": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "expandAbsent": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "titleCommandsPaletteClosed": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "nested",
+            "inner",
+            "second",
+            "sibling"
+          ],
+          "outlineBranches": {
+            "outer": "outline-toggle-0:3:mod:outer",
+            "nested": "outline-toggle-14:3:mod:nested",
+            "second": "outline-toggle-51:3:mod:second"
+          },
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "selection": [
+                11,
+                11
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "selectLeaf": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "lone"
+          ],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "leaf.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "leafExpand": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "lone"
+          ],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "leaf.rs 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "selectPlain": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": true
+            }
+          ]
+        },
+        "closeAll": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "展开全部符号",
+            "enabled": true
+          },
+          "editors": []
+        },
+        "emptyReady": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": [
+            {
+              "label": "未命名 主编辑器",
+              "selection": [
+                0,
+                0
+              ],
+              "dirty": false,
+              "editorFocused": false
+            }
+          ]
+        },
+        "coldCloseStartupDraft": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": []
+        },
+        "coldNoEditorRevealOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": []
+        },
+        "coldNoEditorRevealFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": true,
+          "outlineFilterVisible": false,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": null,
+          "editors": []
+        },
+        "coldNoEditorReveal": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": []
+        },
+        "coldNoEditorClick": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "windowCount": 1,
+          "paletteOpen": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [],
+          "outlineBranches": {},
+          "devicePixelRatio": 1.0,
+          "canonical": [
+            "outline.collapse",
+            "outline.expand"
+          ],
+          "toggle": {
+            "tooltip": "折叠全部符号",
+            "enabled": true
+          },
+          "editors": []
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "/tmp/alula-p05-177-xvfb-6i0zhqv1",
+          "caseCount": 24,
+          "exitCode": 0,
+          "diskBytesStable": true
+        },
+        {
+          "variant": "empty",
+          "profile": "/tmp/alula-p05-177-xvfb-os9ei457",
+          "caseCount": 6,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "nativeClicks": [
+        {
+          "case": "nativeCollapse",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            290.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "nativeExpand",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            290.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "manualNested",
+          "key": "outline-toggle-14:3:mod:nested",
+          "logicalPoint": [
+            366.56,
+            198.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 198.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 367.0,
+              "y": 198.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "selectLeaf",
+          "key": "tab-3",
+          "logicalPoint": [
+            557.6623254394531,
+            50.5
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 558.0,
+              "y": 50.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 558.0,
+              "y": 50.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "leafExpand",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            290.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "selectPlain",
+          "key": "tab-4",
+          "logicalPoint": [
+            674.3986154174804,
+            50.5
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 674.0,
+              "y": 50.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 674.0,
+              "y": 50.0,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "case": "coldNoEditorClick",
+          "key": "outline-tree-toggle",
+          "logicalPoint": [
+            290.56,
+            61.0
+          ],
+          "flutterPointerEvents": [
+            {
+              "type": "PointerDownEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 1
+            },
+            {
+              "type": "PointerUpEvent",
+              "kind": "mouse",
+              "x": 291.0,
+              "y": 61.0,
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 30,
+      "rawReceiptSha256": "5e4fdbcaca6d8cf447bbde0c1d0b8e801355f0a28e95ded30a68b69e4e43ad80"
+    }
+  },
+  "overlay": {
+    "sourceTree": "9809166de33274a89072cd36516eb8744285b46a",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "initialReferenceReceipts": {
+    "before-reveal-failure": "a34babb415502534d3eb6b1a266dc64be59a5353ce1d513b5f31612c45eef0df",
+    "toolbar-unhovered": "e11e7d1c2fb9a74e8130ed37c281772e92c4920d2dfd55b7a8a0761621f06f71",
+    "virtualized-count": "890819f7ae482b96e9c0aafb718630461998ed463d9c052030616238b740dcef"
+  },
+  "initialPointerReceipts": {
+    "windows": {
+      "sourceTree": "3ae5b242607f45717521b1f857c988ec827a713e",
+      "sha256": "e8f7a7c8d7b18f5cdef2aa2ff30b1e2775f1d82bdcb67b71c716c3bdb420930e"
+    },
+    "linux": {
+      "sourceTree": "3ae5b242607f45717521b1f857c988ec827a713e",
+      "sha256": "287b0bf9bb658d2d76e8f0d8897d6c3ec2c0275a001b0811f592cc66a42f73e2"
+    }
+  },
+  "coldFixtureAdjustment": {
+    "cause": "Workbench startup creates an untitled draft",
+    "holds": "The fixture closes the startup draft before the first Outline reveal"
+  }
+}

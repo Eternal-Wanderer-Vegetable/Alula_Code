@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<void> _pressCopyLine(
   WidgetTester tester,
   TargetPlatform platform, {
@@ -205,11 +207,7 @@ void main() {
       await _pressHistory(tester, platform, redo: true);
       expect(controller.text, saved);
 
-      // Save through the already supported Ctrl+S command; this fixture checks
-      // file-format preservation, not the separate platform save shortcut.
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await sendDefaultSaveChord(tester);
       await tester.pump(const Duration(milliseconds: 120));
       expect(file.readAsBytesSync(), [
         0xef,

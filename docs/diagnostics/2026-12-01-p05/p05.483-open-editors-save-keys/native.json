@@ -1,0 +1,5847 @@
+{
+  "product": "c5e039d4d0587a238dcdc981e13ef3bd5d45de66",
+  "sourceTree": "5f4b862f64a33ffeec66f90a29a3015056bd2071",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "states": {
+      "focused-selected-row": {
+        "groups": [
+          [
+            {
+              "name": "plain.txt",
+              "dirty": true,
+              "active": true
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "symbols.json",
+              "dirty": true,
+              "active": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "name": "plain.txt",
+            "selected": true,
+            "focused": false
+          },
+          {
+            "name": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "leaf.json",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "name": "symbols.json",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "pickerValue": null,
+        "focus": "workbench.parts.sidebar",
+        "sha256": {
+          "leaf.json": "6e4b3d0940a9256c85586071640a8cb2b5bcc62ff7f28473b7ffc7660b5d36de",
+          "plain.txt": "899a1732c463bf6ad2c3618cc2ea3fcec26b22c57e34d6cbebc52159bf3a34c4",
+          "symbols.json": "df68b076791601cab968a5e8fe26f954160dce08796b9d9f1d5b768fb8ffedaf"
+        }
+      },
+      "keyboard-saves-selected": {
+        "groups": [
+          [
+            {
+              "name": "plain.txt",
+              "dirty": false,
+              "active": true
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "symbols.json",
+              "dirty": true,
+              "active": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "name": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "name": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "symbols.json",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "pickerValue": null,
+        "focus": "workbench.parts.sidebar",
+        "sha256": {
+          "leaf.json": "774454b38dff234a09c22d637aa372e06066b9434764d2f3ffd01ba20b5936a9",
+          "plain.txt": "17a021f0a1835c7aaa88d7d32eb547c4679fd6252a0043e26fa5bfd527f9ef40",
+          "symbols.json": "df68b076791601cab968a5e8fe26f954160dce08796b9d9f1d5b768fb8ffedaf"
+        }
+      },
+      "focus-outside-selection": {
+        "groups": [
+          [
+            {
+              "name": "plain.txt",
+              "dirty": true,
+              "active": true
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "symbols.json",
+              "dirty": true,
+              "active": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "name": "plain.txt",
+            "selected": true,
+            "focused": false
+          },
+          {
+            "name": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "leaf.json",
+            "selected": true,
+            "focused": false
+          },
+          {
+            "name": "symbols.json",
+            "selected": false,
+            "focused": true
+          }
+        ],
+        "pickerValue": null,
+        "focus": "workbench.parts.sidebar",
+        "sha256": {
+          "leaf.json": "774454b38dff234a09c22d637aa372e06066b9434764d2f3ffd01ba20b5936a9",
+          "plain.txt": "17a021f0a1835c7aaa88d7d32eb547c4679fd6252a0043e26fa5bfd527f9ef40",
+          "symbols.json": "df68b076791601cab968a5e8fe26f954160dce08796b9d9f1d5b768fb8ffedaf"
+        }
+      },
+      "keyboard-saves-unselected-focus": {
+        "groups": [
+          [
+            {
+              "name": "plain.txt",
+              "dirty": true,
+              "active": true
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "active": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "name": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "name": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "leaf.json",
+            "selected": true,
+            "focused": false
+          },
+          {
+            "name": "symbols.json",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "pickerValue": null,
+        "focus": "workbench.parts.sidebar",
+        "sha256": {
+          "leaf.json": "774454b38dff234a09c22d637aa372e06066b9434764d2f3ffd01ba20b5936a9",
+          "plain.txt": "17a021f0a1835c7aaa88d7d32eb547c4679fd6252a0043e26fa5bfd527f9ef40",
+          "symbols.json": "dae1fd3660b1243c417b36567a77b6b6af17fd4de619530a6262719fe122cc98"
+        }
+      },
+      "editor-focus-saves-active": {
+        "groups": [
+          [
+            {
+              "name": "plain.txt",
+              "dirty": false,
+              "active": true
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "active": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "name": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "name": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "symbols.json",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "pickerValue": null,
+        "focus": "workbench.parts.editor",
+        "sha256": {
+          "leaf.json": "774454b38dff234a09c22d637aa372e06066b9434764d2f3ffd01ba20b5936a9",
+          "plain.txt": "4a4bd1fa51b041bbcdfddbe5153199e24b119ec3fce3b820a5bb1c3e99c0cfe7",
+          "symbols.json": "dae1fd3660b1243c417b36567a77b6b6af17fd4de619530a6262719fe122cc98"
+        }
+      },
+      "untitled-selection-focus-last": {
+        "groups": [
+          [
+            {
+              "name": "plain.txt",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "Untitled-1",
+              "dirty": true,
+              "active": true
+            },
+            {
+              "name": "Untitled-2",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "active": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "name": "plain.txt",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "Untitled-1",
+            "selected": true,
+            "focused": false
+          },
+          {
+            "name": "Untitled-2",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "name": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "symbols.json",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "pickerValue": null,
+        "focus": "workbench.parts.sidebar",
+        "sha256": {
+          "leaf.json": "774454b38dff234a09c22d637aa372e06066b9434764d2f3ffd01ba20b5936a9",
+          "plain.txt": "4a4bd1fa51b041bbcdfddbe5153199e24b119ec3fce3b820a5bb1c3e99c0cfe7",
+          "symbols.json": "dae1fd3660b1243c417b36567a77b6b6af17fd4de619530a6262719fe122cc98"
+        }
+      },
+      "keyboard-path-choice": {
+        "groups": [
+          [
+            {
+              "name": "plain.txt",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "Untitled-1",
+              "dirty": true,
+              "active": true
+            },
+            {
+              "name": "Untitled-2",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "active": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "name": "plain.txt",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "Untitled-1",
+            "selected": true,
+            "focused": false
+          },
+          {
+            "name": "Untitled-2",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "name": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "symbols.json",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "pickerValue": "E:\\temp\\alula-p05-483-open-editors-save-keys\\code-oss-039bdb2686b1410ab30edd49cca36011\\workspace\\Untitled-1",
+        "focus": null,
+        "sha256": {
+          "leaf.json": "774454b38dff234a09c22d637aa372e06066b9434764d2f3ffd01ba20b5936a9",
+          "plain.txt": "4a4bd1fa51b041bbcdfddbe5153199e24b119ec3fce3b820a5bb1c3e99c0cfe7",
+          "symbols.json": "dae1fd3660b1243c417b36567a77b6b6af17fd4de619530a6262719fe122cc98"
+        }
+      },
+      "keyboard-path-cancelled": {
+        "groups": [
+          [
+            {
+              "name": "plain.txt",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "Untitled-1",
+              "dirty": true,
+              "active": true
+            },
+            {
+              "name": "Untitled-2",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "active": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": true,
+              "active": false
+            },
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "active": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "name": "plain.txt",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "Untitled-1",
+            "selected": true,
+            "focused": false
+          },
+          {
+            "name": "Untitled-2",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "name": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "name": "symbols.json",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "pickerValue": null,
+        "focus": "workbench.parts.editor",
+        "sha256": {
+          "leaf.json": "774454b38dff234a09c22d637aa372e06066b9434764d2f3ffd01ba20b5936a9",
+          "plain.txt": "4a4bd1fa51b041bbcdfddbe5153199e24b119ec3fce3b820a5bb1c3e99c0cfe7",
+          "symbols.json": "dae1fd3660b1243c417b36567a77b6b6af17fd4de619530a6262719fe122cc98"
+        }
+      }
+    },
+    "sha256": "6d48a02577b4885830ac1b688f68e34ec5e13d611c11650796245195a702236c",
+    "screenshotSha256": {
+      "fixed-keyboard-selected": "a0fa528308c9daa5838878e382292137ea413094dcdc6373e43ad9953c3c0200",
+      "fixed-keyboard-untitled-picker": "26cb7e4e91e9156e1284bc48c5202ab12ef535c348ed7acbd8f9d4d703c858f4"
+    }
+  },
+  "fixtureSha256": "db430eea87b09da0c39b1d059833afe5c0cc80dcd47dba2881fc47a1945da567",
+  "native": {
+    "windows": {
+      "sourceTree": "5f4b862f64a33ffeec66f90a29a3015056bd2071",
+      "caseCount": 38,
+      "transport": "owned inactive Win32 native modifier clicks, editor deletion and menu dismissal",
+      "exitCode": 0,
+      "exactDiskResult": true,
+      "observedInputDesktopOutsideFixture": true,
+      "fileHashes": {
+        "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+        "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+        "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+      },
+      "build": {
+        "aotSha256": "a96897a7463c538bcc7005a6da16c7ac7a45d0fe9992abc9699364f88dbd0a4c",
+        "abi": 51,
+        "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "fixtureSha256": "db430eea87b09da0c39b1d059833afe5c0cc80dcd47dba2881fc47a1945da567",
+        "tree": "5f4b862f64a33ffeec66f90a29a3015056bd2071"
+      },
+      "screenshotSha256": {
+        "keyboard-first-draft": "76212de8f01ceb8a9d4f1a5e6201adf0e0fc18795d301f067b521aaa17db0ac8",
+        "menu-clicked-draft": "284f7887e66363d57eb44e27a374c42ee71ba186ca7f552c5b3fb40c98a525e4",
+        "selection-key-save": "5323fd0264e3bf4f4a6e4c103d0677017f35dc7508bcb9ca15fee2367f288f24"
+      },
+      "reportSha256": "37d07b6e33a31c74437c0c55499a4cd31885f07bd73bda2d6adfb169f0ff78f9",
+      "states": {
+        "ready": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "left-file-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "left-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "right-file-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "right-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "outside-file-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "gamma.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "gamma 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "outside-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "gamma.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "amma 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "choose-left-file": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "focus-inside-selection": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "list-key-saves-selected": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "selection-save-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "focus-outside-selection": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "list-key-saves-unselected-focus": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "editor-active-after-edit": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "pha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "editor-key-saves-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "pha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "first-draft-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "first draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "first-draft-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "second-draft-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "second draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "second-draft-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "choose-second-draft": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "second-draft-focused": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "keyboard-opens-first-draft": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": "E:\\Temp\\alula-p05-483-open-editors-save-keys\\windows-open-editors-close-1796112637987898800\\workspace\\untitled.txt",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "keyboard-dialog-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": "E:\\Temp\\alula-p05-483-open-editors-save-keys\\windows-open-editors-close-1796112637987898800\\workspace\\untitled.txt",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "keyboard-cancel-preserves-drafts": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "choose-first-for-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "two-drafts-selected-for-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "save-row-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": true,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "menu-opens-clicked-draft": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": "E:\\Temp\\alula-p05-483-open-editors-save-keys\\windows-open-editors-close-1796112637987898800\\workspace\\untitled.txt",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "menu-dialog-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": "E:\\Temp\\alula-p05-483-open-editors-save-keys\\windows-open-editors-close-1796112637987898800\\workspace\\untitled.txt",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "menu-cancel-returns-editor": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-first-selected": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-first-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": true,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-first-prompt": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-first-done": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-second-selected": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-second-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": true,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-second-prompt": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-second-done": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "pha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        }
+      }
+    },
+    "linux": {
+      "sourceTree": "5f4b862f64a33ffeec66f90a29a3015056bd2071",
+      "caseCount": 38,
+      "transport": "isolated X11 native modifier clicks, editor deletion and menu dismissal",
+      "exitCode": 0,
+      "exactDiskResult": true,
+      "observedInputDesktopOutsideFixture": null,
+      "fileHashes": {
+        "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+        "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+        "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+      },
+      "build": {
+        "fixtureSha256": "db430eea87b09da0c39b1d059833afe5c0cc80dcd47dba2881fc47a1945da567",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "28f3cdf99b10f7f3f92e73f971b670f613513ba54fcd7396f2e2af1cda827b49",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+      },
+      "screenshotSha256": {
+        "keyboard-first-draft": "62c3b30a7e637144366c6c4b4f696adb6026f585dc6e93068087bda04f058e6c",
+        "menu-clicked-draft": "04a1b12f0c245a05263392bf7801e9a21408ff9e16b26455f03fffd6623edc00",
+        "selection-key-save": "ef9ce47fc0d1ecba82aee3d3a8a22a44f23a93c8b5947ec4ac2cd25f9b788dab"
+      },
+      "reportSha256": "5dda4642d0c6a841ead2510c4404d357728805242edd2de3b8c05c9601996d90",
+      "states": {
+        "ready": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "left-file-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "left-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "right-file-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "right-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "outside-file-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "gamma.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "gamma 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "outside-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "gamma.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "amma 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "choose-left-file": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "focus-inside-selection": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+            "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "list-key-saves-selected": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "selection-save-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "focus-outside-selection": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt •",
+              "selected": false,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "89533cd904cf7e56aa4879133dced810885a1d14ef7bdf8f82438dcaaddfb066"
+          }
+        },
+        "list-key-saves-unselected-focus": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "lpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "editor-active-after-edit": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "pha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "editor-key-saves-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "pha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "first-draft-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "first draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "first-draft-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "second-draft-active": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "second draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "second-draft-dirty": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "choose-second-draft": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "second-draft-focused": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "keyboard-opens-first-draft": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": "/tmp/alula-p05-483-xvfb-qw4ew179/workspace/untitled.txt",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "keyboard-dialog-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": "/tmp/alula-p05-483-xvfb-qw4ew179/workspace/untitled.txt",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "keyboard-cancel-preserves-drafts": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "choose-first-for-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "two-drafts-selected-for-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "save-row-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": true,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "menu-opens-clicked-draft": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": "/tmp/alula-p05-483-xvfb-qw4ew179/workspace/untitled.txt",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "menu-dialog-capture": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": "/tmp/alula-p05-483-xvfb-qw4ew179/workspace/untitled.txt",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "menu-cancel-returns-editor": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-first-selected": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-first-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": true,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-first-prompt": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-20": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 20,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                20,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "irst draft 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-first-done": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-second-selected": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-second-menu": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": true,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-second-prompt": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-21": {
+              "label": "未命名 •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 21,
+              "activeLabel": "未命名 •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                21,
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "econd draft 🧪\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        },
+        "fixture-cleanup-second-done": {
+          "rows": {
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-12": {
+              "label": "gamma.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "saveEnabled": null,
+          "saveAsPath": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                10,
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "pha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          },
+          "fileHashes": {
+            "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+            "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d",
+            "gamma.txt": "38b23bc7dccb75358ec92e440eed935f69580bbf5ab9057edce06580ce161685"
+          }
+        }
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "5f4b862f64a33ffeec66f90a29a3015056bd2071",
+    "exactTrackedRuntimeFiles": 280,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  },
+  "rawDirectory": "E:/Temp/alula-p05-483-open-editors-save-keys",
+  "initialFailureSha256": {
+    "windowsInitial": "8499410a0a7ab8c1efe72b0465c099095e0119f9ace284d48470b7ad57ee2685",
+    "linuxModifier": "39d27cce4c6b4d7750b799a07ea8ac77375cb85bdeb41e358a0974b0ac7f3835",
+    "linuxMapping": "f37d73d9ee9eafa5477928fd939e2be87e6534ac7c5b17241d6f3f875c8ef8b0",
+    "initialAnalysis": "50e534ac93f9b1c1f87a42e2bd12ac2472a818057ed97a57aecff8dee28d4499"
+  }
+}

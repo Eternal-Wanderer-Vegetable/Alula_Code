@@ -13,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:irondash_message_channel/irondash_message_channel.dart';
+
+import 'helpers/save_chord.dart';
 // Test fixtures need the package's native-channel override, which is test-only.
 // ignore: implementation_imports
 import 'package:super_native_extensions/src/native/context.dart'
@@ -51,11 +53,7 @@ Future<void> _insertSnippetFromPalette(
   WidgetTester tester, {
   required String template,
 }) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.keyP);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.f1);
   await tester.pump(const Duration(milliseconds: 100));
   await tester.enterText(find.byType(TextField).last, '插入片段');
   await tester.pump(const Duration(milliseconds: 100));
@@ -195,7 +193,9 @@ void main() {
         await _press(tester, LogicalKeyboardKey.tab);
         controller = tester.widget<TextField>(editor).controller!;
         expect(controller.selection, const TextSelection.collapsed(offset: 15));
-        await _press(tester, LogicalKeyboardKey.keyS, control: true);
+        await sendDefaultSaveChord(tester);
+        await tester.pump();
+        await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
         expect(file.readAsStringSync(), 'xfoo = foo; bar');
 
@@ -270,7 +270,9 @@ void main() {
         await _press(tester, LogicalKeyboardKey.tab);
         expect(controller.selection, const TextSelection.collapsed(offset: 26));
 
-        await _press(tester, LogicalKeyboardKey.keyS, control: true);
+        await sendDefaultSaveChord(tester);
+        await tester.pump();
+        await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
         expect(file.readAsStringSync(), '🙂\r\nouter 🙂z-outer 🙂z-🙂zx');
       } finally {
@@ -319,7 +321,9 @@ void main() {
       expect(find.byKey(const ValueKey('snippet-choice-suggestion-list')),
           findsNothing);
 
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), '🙂\r\ngreen-greenx');
       await _press(tester, LogicalKeyboardKey.keyZ, control: true);
@@ -371,7 +375,9 @@ void main() {
       expect(controller.selection,
           const TextSelection(baseOffset: 11, extentOffset: 14));
 
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), 'xblue-blue-end-');
       await _press(tester, LogicalKeyboardKey.keyZ, control: true);
@@ -454,7 +460,9 @@ void main() {
 
       expect(controller.text, '<🙂>x');
       expect(controller.selection, const TextSelection.collapsed(offset: 4));
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), '<🙂>x');
     } finally {
@@ -485,7 +493,9 @@ void main() {
       );
 
       expect(controller.text, 'x<sample.rs|sample>');
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), 'x<sample.rs|sample>');
     } finally {
@@ -524,7 +534,9 @@ void main() {
       final inserted = '<${variables['TM_DIRECTORY']}|'
           '${variables['TM_DIRECTORY_BASE']}|${variables['TM_FILEPATH']}>';
       expect(controller.text, 'x$inserted');
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), 'x$inserted');
     } finally {
@@ -561,7 +573,9 @@ void main() {
       final inserted = '<${variables['WORKSPACE_NAME']}|'
           '${variables['WORKSPACE_FOLDER']}>';
       expect(controller.text, 'x$inserted');
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), 'x$inserted');
     } finally {
@@ -613,7 +627,9 @@ void main() {
 
       expect(controller.text, 'x<copied 🙂>');
       expect(clipboardReads, 1);
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), 'x<copied 🙂>');
     } finally {
@@ -702,7 +718,9 @@ void main() {
       );
 
       expect(controller.text, 'x<sample.rs>');
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), 'x<sample.rs>');
     } finally {
@@ -736,7 +754,9 @@ void main() {
       const expectedEditor = 'before\nse🙂<se🙂cond>cond\nlast';
       const expectedOnDisk = 'before\r\nse🙂<se🙂cond>cond\r\nlast';
       expect(controller.text, expectedEditor);
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), expectedOnDisk);
     } finally {
@@ -774,7 +794,9 @@ void main() {
       const expectedEditor = 'before\nse🙂<SE🙂COND>cond\nlast';
       const expectedOnDisk = 'before\r\nse🙂<SE🙂COND>cond\r\nlast';
       expect(controller.text, expectedEditor);
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), expectedOnDisk);
     } finally {
@@ -817,7 +839,9 @@ void main() {
       await tester.pump();
 
       expect(controller.text, 'changed');
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), 'changed');
     } finally {
@@ -884,7 +908,9 @@ void main() {
       const expectedOnDisk =
           'before\r\n🙂prefix targ<targetSuffix>etSuffix\r\nlast';
       expect(controller.text, expectedEditor);
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), expectedOnDisk);
     } finally {
@@ -914,7 +940,9 @@ void main() {
       await _insertSnippetFromPalette(tester, template: r'$TM_CURRENT_WORD');
 
       expect(controller.text, expected);
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), expected);
     } finally {
@@ -976,7 +1004,9 @@ void main() {
 
       await _insertSnippetFromPalette(tester, template: r'<$0>');
 
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), '${'a' * 8192}<>${'a' * (16385 - 8192)}');
     } finally {
@@ -1008,7 +1038,9 @@ void main() {
       );
 
       expect(controller.text, '🙂x\ns<1|2>econd');
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), '🙂x\ns<1|2>econd');
     } finally {
@@ -1049,7 +1081,9 @@ void main() {
       await tester.pump();
 
       expect(controller.text, 'xCaRgO-CARGO-cargo');
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), 'xCaRgO-CARGO-cargo');
 
@@ -1121,7 +1155,9 @@ void main() {
           '    🦊 2:name:    🦊 name:name-x-dog-fallback\n    next';
       controller = tester.widget<TextField>(editor).controller!;
       expect(controller.text, transformed);
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), transformed.replaceAll('\n', '\r\n'));
 
@@ -1219,7 +1255,9 @@ void main() {
       expect(controller.text, '🙂\n  x-dog-fallback\n  next');
       expect(controller.selection,
           const TextSelection(baseOffset: 5, extentOffset: 6));
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), '🙂\r\n  x-dog-fallback\r\n  next');
     } finally {
@@ -1263,7 +1301,9 @@ void main() {
       await tester.pump();
 
       expect(controller.text, 'xchanged-changed');
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), 'xchanged-changed');
     } finally {

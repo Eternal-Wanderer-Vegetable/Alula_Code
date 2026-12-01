@@ -1,0 +1,1547 @@
+{
+  "product": "a90f93ed1d1250f8762b1575448b4b9e22236cb9",
+  "tree": "3446110cb379ddf421a91bfc7471379e35e1ddfd",
+  "fixtureSha256": "c576502e7ed2adf37015733ad300de5893466ec377eecc73469e2447698dad15",
+  "reference": {
+    "sha256": "2ddc7ddd3693a8c2fba00cdc6df03b4c6c1e81f0cdea374fcd39267d46746d4b",
+    "receipt": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Outline Focus Command",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true,
+        "workbench.activityBar.location": "default",
+        "workbench.sideBar.location": "left",
+        "workbench.statusBar.visible": true,
+        "workbench.panel.defaultLocation": "bottom",
+        "window.menuBarVisibility": "compact",
+        "workbench.editor.enablePreview": false,
+        "workbench.editor.showTabs": "multiple",
+        "workbench.editor.pinnedTabsOnSeparateRow": false,
+        "zenMode.fullScreen": false,
+        "zenMode.hideStatusBar": true,
+        "zenMode.silentNotifications": true,
+        "zenMode.centerLayout": false
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "states": {
+        "firstFromJsonEditor": [
+          {
+            "active": "workbench.parts.editor",
+            "activeClasses": "native-edit-context",
+            "role": "textbox",
+            "outlineHasFocus": false,
+            "outlineTreeFocused": false,
+            "rowTexts": [],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": null,
+            "paneExpanded": false,
+            "sidebarVisible": true,
+            "currentEditor": "symbols.json"
+          },
+          {
+            "active": "workbench.parts.editor",
+            "activeClasses": "native-edit-context",
+            "role": "textbox",
+            "outlineHasFocus": false,
+            "outlineTreeFocused": false,
+            "rowTexts": [
+              "top",
+              "alpha1",
+              "beta",
+              "inner2",
+              "second",
+              "0"
+            ],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": "The active editor cannot provide outline information.",
+            "paneExpanded": true,
+            "sidebarVisible": true,
+            "currentEditor": "symbols.json"
+          }
+        ],
+        "repeatedReveal": [
+          {
+            "active": "workbench.parts.editor",
+            "activeClasses": "native-edit-context",
+            "role": "textbox",
+            "outlineHasFocus": false,
+            "outlineTreeFocused": false,
+            "rowTexts": [
+              "top",
+              "alpha1",
+              "beta",
+              "inner2",
+              "second",
+              "0"
+            ],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": "The active editor cannot provide outline information.",
+            "paneExpanded": true,
+            "sidebarVisible": true,
+            "currentEditor": "symbols.json"
+          },
+          {
+            "active": "workbench.parts.sidebar",
+            "activeClasses": "monaco-list list_id_5 mouse-support selection-none last-focused",
+            "role": "tree",
+            "outlineHasFocus": true,
+            "outlineTreeFocused": true,
+            "rowTexts": [
+              "top",
+              "alpha1",
+              "beta",
+              "inner2",
+              "second",
+              "0"
+            ],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": "The active editor cannot provide outline information.",
+            "paneExpanded": true,
+            "sidebarVisible": true,
+            "currentEditor": "symbols.json"
+          }
+        ],
+        "reopenHiddenSidebar": [
+          {
+            "active": "workbench.parts.editor",
+            "activeClasses": "native-edit-context",
+            "role": "textbox",
+            "outlineHasFocus": false,
+            "outlineTreeFocused": false,
+            "rowTexts": [],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": null,
+            "paneExpanded": false,
+            "sidebarVisible": false,
+            "currentEditor": "symbols.json"
+          },
+          {
+            "active": "workbench.parts.sidebar",
+            "activeClasses": "monaco-list list_id_6 mouse-support selection-none last-focused",
+            "role": "tree",
+            "outlineHasFocus": true,
+            "outlineTreeFocused": true,
+            "rowTexts": [
+              "top",
+              "alpha1",
+              "beta",
+              "inner2",
+              "second",
+              "0"
+            ],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": "The active editor cannot provide outline information.",
+            "paneExpanded": true,
+            "sidebarVisible": true,
+            "currentEditor": "symbols.json"
+          }
+        ],
+        "plainDocument": [
+          {
+            "active": "workbench.parts.editor",
+            "activeClasses": "native-edit-context",
+            "role": "textbox",
+            "outlineHasFocus": false,
+            "outlineTreeFocused": false,
+            "rowTexts": [],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": "No symbols found in document 'plain.txt'",
+            "paneExpanded": true,
+            "sidebarVisible": true,
+            "currentEditor": "plain.txt"
+          },
+          {
+            "active": "workbench.parts.editor",
+            "activeClasses": "native-edit-context",
+            "role": "textbox",
+            "outlineHasFocus": false,
+            "outlineTreeFocused": false,
+            "rowTexts": [],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": "No symbols found in document 'plain.txt'",
+            "paneExpanded": true,
+            "sidebarVisible": true,
+            "currentEditor": "plain.txt"
+          }
+        ],
+        "noEditor": [
+          {
+            "active": null,
+            "activeClasses": "",
+            "role": null,
+            "outlineHasFocus": false,
+            "outlineTreeFocused": false,
+            "rowTexts": [],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": "The active editor cannot provide outline information.",
+            "paneExpanded": true,
+            "sidebarVisible": true,
+            "currentEditor": null
+          },
+          {
+            "active": "workbench.parts.editor",
+            "activeClasses": "editor-group-container active empty",
+            "role": null,
+            "outlineHasFocus": false,
+            "outlineTreeFocused": false,
+            "rowTexts": [],
+            "selectedTexts": [],
+            "focusedTexts": [],
+            "message": "The active editor cannot provide outline information.",
+            "paneExpanded": true,
+            "sidebarVisible": true,
+            "currentEditor": null
+          }
+        ]
+      },
+      "sampleBytesStable": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "3446110cb379ddf421a91bfc7471379e35e1ddfd",
+      "build": {
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "fixtureSha256": "c576502e7ed2adf37015733ad300de5893466ec377eecc73469e2447698dad15",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "tree": "3446110cb379ddf421a91bfc7471379e35e1ddfd",
+        "aotSha256": "31746c093aed909a25e35d0cb4b3dcedc2a9f2c1a7a8622d9fa29a1468e4ac28",
+        "abi": 51
+      },
+      "desktop": "inactive owned WinSta0",
+      "transport": "owned main and Flutter child HWND F1, Return and End",
+      "originalWindows": 1,
+      "windowRoutes": {},
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "sourceSha256": {
+        "lib.rs": "2ae56175c38522640a569c4bdd0033986dc3fafa578d7708a3b3615bda219f91",
+        "plain.txt": "81b09656c638df96658c3ac183bd31c42e5adf28e4b8901d866656ff2deac6d2"
+      },
+      "inputDesktopStayedOutsideFixture": true,
+      "cases": {
+        "ready": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                403.488,
+                97.0,
+                1387.2,
+                796.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "source": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "coldRevealOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "coldRevealFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "coldReveal": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "warmFocusOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "warmFocusFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "warmFocus": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "hidePrimary": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                56.0,
+                97.0,
+                1336.7999999999997,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "hiddenReopensOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                56.0,
+                97.0,
+                1336.7999999999997,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "hiddenReopensFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                56.0,
+                97.0,
+                1336.7999999999997,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "hiddenReopens": {
+          "focusedPart": "sidebar",
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "selectPlain": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "documentId": 3,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "ordinary plain text\n",
+              "mirror": "ordinary plain text\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "emptySymbolsOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "documentId": 3,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "ordinary plain text\n",
+              "mirror": "ordinary plain text\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "emptySymbolsFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "documentId": 3,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "ordinary plain text\n",
+              "mirror": "ordinary plain text\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "emptySymbols": {
+          "focusedPart": "editor",
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "documentId": 3,
+              "box": [
+                391.392,
+                97.0,
+                1336.8,
+                716.8
+              ],
+              "rust": "ordinary plain text\n",
+              "mirror": "ordinary plain text\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "closeAll": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "noEditorOpened": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "noEditorFiltered": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "noEditor": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "legacyToggle": {
+          "focusedPart": null,
+          "nativeFocused": false,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "E:\\temp\\alula-p05-445-outline-focus\\windows-outline-focus-1796007910742409800",
+          "caseCount": 22,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 22,
+      "rawSha256": "a84aa3436bfe92d1caccb1fab5e7560f443d9eeaa71061380c46c36438d5a6e1"
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "3446110cb379ddf421a91bfc7471379e35e1ddfd",
+      "display": "isolated Xvfb and Xfwm4",
+      "transport": "owned native X11 main window F1, Return and End",
+      "fixtureSha256": "c576502e7ed2adf37015733ad300de5893466ec377eecc73469e2447698dad15",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "d0afe8ba2c78f9e1b51ce0ddc68c26dc794c9ae5bb5901b49fa5c96e41a4061e",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "windowRoutes": {},
+      "closeTransport": "owned _NET_CLOSE_WINDOW X11 client message",
+      "exitCode": 0,
+      "sourceSha256": {
+        "lib.rs": "2ae56175c38522640a569c4bdd0033986dc3fafa578d7708a3b3615bda219f91",
+        "plain.txt": "81b09656c638df96658c3ac183bd31c42e5adf28e4b8901d866656ff2deac6d2"
+      },
+      "diskBytesStable": true,
+      "cases": {
+        "ready": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "source": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                1,
+                1
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "sourceEnd": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "coldRevealOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "coldRevealFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "coldReveal": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "warmFocusOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "warmFocusFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "warmFocus": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "hidePrimary": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                56.0,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "hiddenReopensOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                56.0,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "hiddenReopensFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                56.0,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        },
+        "hiddenReopens": {
+          "focusedPart": "sidebar",
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "lib.rs 主编辑器",
+              "documentId": 2,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "mod outer {\n  fn inner() {}\n}\n",
+              "mirror": "mod outer {\n  fn inner() {}\n}\n",
+              "totalUtf16": 30,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                11,
+                11
+              ]
+            }
+          ],
+          "outlineFocused": true,
+          "outlineFilterVisible": true,
+          "outlineRows": [
+            "outer",
+            "inner"
+          ]
+        },
+        "selectPlain": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "documentId": 3,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "ordinary plain text\n",
+              "mirror": "ordinary plain text\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "emptySymbolsOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "documentId": 3,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "ordinary plain text\n",
+              "mirror": "ordinary plain text\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "emptySymbolsFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "documentId": 3,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "ordinary plain text\n",
+              "mirror": "ordinary plain text\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": false,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "emptySymbols": {
+          "focusedPart": "editor",
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [
+            {
+              "label": "plain.txt 主编辑器",
+              "documentId": 3,
+              "box": [
+                406.56,
+                97.0,
+                1400.0,
+                804.0
+              ],
+              "rust": "ordinary plain text\n",
+              "mirror": "ordinary plain text\n",
+              "totalUtf16": 20,
+              "stateVersion": 1,
+              "dirty": false,
+              "editorFocused": true,
+              "startUtf16": 0,
+              "selection": [
+                0,
+                0
+              ]
+            }
+          ],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "closeAll": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "noEditorOpened": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "noEditorFiltered": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": true,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "noEditor": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": true,
+          "outlineRows": []
+        },
+        "legacyToggle": {
+          "focusedPart": null,
+          "nativeFocused": true,
+          "paletteOpen": false,
+          "windowCount": 1,
+          "editors": [],
+          "outlineFocused": false,
+          "outlineFilterVisible": false,
+          "outlineRows": []
+        }
+      },
+      "runs": [
+        {
+          "variant": "default",
+          "profile": "/tmp/alula-p05-177-xvfb-p3bdmt93",
+          "caseCount": 22,
+          "exitCode": 0,
+          "diskBytesStable": true
+        }
+      ],
+      "pointerAcceptancesAfterOpenPicker": [],
+      "caseCount": 22,
+      "rawSha256": "4df0e2b3d097491a35de03ff0b37200acb798589e9e12693c66652b186e11e29"
+    }
+  },
+  "overlay": {
+    "sourceTree": "3446110cb379ddf421a91bfc7471379e35e1ddfd",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "initialFixtureIssue": {
+    "cause": "Only .txt workspace files were enumerated",
+    "sentInput": false,
+    "reusedReleaseBinaries": true,
+    "retainedReceiptSha256": {
+      "windows": "1d6dcefe168ac2166a3c7200511b986d413363e1b08b4f32aa03b42dce4393d5",
+      "linux": "fd8065f7761274118a256791fcc8c5ac9877e33f0b8a501f6ac5319ea02b9d10"
+    }
+  }
+}

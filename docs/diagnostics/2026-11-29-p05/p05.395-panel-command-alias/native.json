@@ -1,0 +1,1694 @@
+{
+  "product": "6276acbcb9fa6d6d8b0c2a7edadaa9a29c7ff360",
+  "tree": "153def97b74c360873d023791bb9d97a84d3cf95",
+  "fixtureSha256": "c8b12e1e215bbc3da9c3f8296af038330e9a48b4e0b99fca0403650ccac2c31b",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "path": "src/vs/workbench/browser/parts/panel/panelActions.ts",
+    "scope": "TogglePanelAction, lines 30–70",
+    "sha256": "96e000bac742776fee4cf4c7f896774fef06d42229915b55fdb52d50b86ae05f",
+    "canonical": "workbench.action.togglePanel",
+    "default": "CtrlCmd+J",
+    "runtime": {
+      "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+      "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+      "separateDesktop": true,
+      "operatingSystemKeyboardOrPointerEvents": 0,
+      "case": "Panel visibility focuses the active view and returns to the editor",
+      "referenceSettings": {
+        "chat.agentsControl.enabled": "hidden",
+        "chat.disableAIFeatures": true
+      },
+      "normalBounds": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "monitorBounds": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "DPI": 1.25,
+      "editorBefore": {
+        "panel": false,
+        "focusRegion": "editor",
+        "focusedRole": "textbox",
+        "focusedTag": "DIV",
+        "focusedClass": "native-edit-context",
+        "activePanel": null
+      },
+      "keyboardOpen": {
+        "panel": true,
+        "focusRegion": "panel",
+        "focusedRole": null,
+        "focusedTag": "TEXTAREA",
+        "focusedClass": "xterm-helper-textarea",
+        "activePanel": "Terminal"
+      },
+      "keyboardClose": {
+        "panel": false,
+        "focusRegion": "editor",
+        "focusedRole": "textbox",
+        "focusedTag": "DIV",
+        "focusedClass": "native-edit-context",
+        "activePanel": null
+      },
+      "titlebarOpen": {
+        "panel": true,
+        "focusRegion": "panel",
+        "focusedRole": null,
+        "focusedTag": "TEXTAREA",
+        "focusedClass": "xterm-helper-textarea",
+        "activePanel": "Terminal"
+      },
+      "titlebarClose": {
+        "panel": false,
+        "focusRegion": "editor",
+        "focusedRole": "textbox",
+        "focusedTag": "DIV",
+        "focusedClass": "native-edit-context",
+        "activePanel": null
+      },
+      "commandOpen": {
+        "panel": true,
+        "focusRegion": "panel",
+        "focusedRole": null,
+        "focusedTag": "TEXTAREA",
+        "focusedClass": "xterm-helper-textarea",
+        "activePanel": "Terminal"
+      },
+      "commandClose": {
+        "panel": false,
+        "focusRegion": "editor",
+        "focusedRole": "textbox",
+        "focusedTag": "DIV",
+        "focusedClass": "native-edit-context",
+        "activePanel": null
+      },
+      "problemsOpen": {
+        "panel": true,
+        "focusRegion": "panel",
+        "focusedRole": null,
+        "focusedTag": "DIV",
+        "focusedClass": "message-box-container",
+        "activePanel": "Problems"
+      },
+      "problemsHidden": {
+        "panel": false,
+        "focusRegion": "editor",
+        "focusedRole": "textbox",
+        "focusedTag": "DIV",
+        "focusedClass": "native-edit-context",
+        "activePanel": null
+      },
+      "lastActiveReopened": {
+        "panel": true,
+        "focusRegion": "panel",
+        "focusedRole": null,
+        "focusedTag": "DIV",
+        "focusedClass": "message-box-container",
+        "activePanel": "Problems"
+      },
+      "zenFullscreen": [
+        0,
+        0,
+        2048,
+        1152
+      ],
+      "zenInitiallyHidden": {
+        "panel": false,
+        "focusRegion": "editor",
+        "focusedRole": "textbox",
+        "focusedTag": "DIV",
+        "focusedClass": "native-edit-context",
+        "activePanel": null
+      },
+      "zenPanelOpen": {
+        "panel": true,
+        "focusRegion": "panel",
+        "focusedRole": null,
+        "focusedTag": "DIV",
+        "focusedClass": "message-box-container",
+        "activePanel": "Problems"
+      },
+      "zenPanelClose": {
+        "panel": false,
+        "focusRegion": "editor",
+        "focusedRole": "textbox",
+        "focusedTag": "DIV",
+        "focusedClass": "native-edit-context",
+        "activePanel": null
+      },
+      "normalRestored": [
+        297,
+        126,
+        1755,
+        1040
+      ],
+      "normalPanelRestored": {
+        "panel": true,
+        "focusRegion": "editor",
+        "focusedRole": "textbox",
+        "focusedTag": "DIV",
+        "focusedClass": "native-edit-context",
+        "activePanel": "Problems"
+      },
+      "normalExit": true,
+      "exitCode": 0,
+      "inputDesktopStayedOutsideFixture": true
+    }
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "153def97b74c360873d023791bb9d97a84d3cf95",
+      "build": {
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "fixtureSha256": "c8b12e1e215bbc3da9c3f8296af038330e9a48b4e0b99fca0403650ccac2c31b",
+        "abi": 51,
+        "aotSha256": "88913cc091eaa17d1613f6b66b7d100e61f1851ed6ba4ef34e0945875091372c",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "tree": "153def97b74c360873d023791bb9d97a84d3cf95"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "rendered titlebar activation, owned Win32 F7 and close",
+      "profile": "E:\\temp\\alula-p05-395-panel-command-alias\\windows-zen-center-1795895809509839900",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "legacyKeyOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          513.66
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": [
+          328.48,
+          552.66,
+          875.52,
+          220.14
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "legacyKeyClose": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "legacyServiceOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          513.66
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": [
+          328.48,
+          552.66,
+          875.52,
+          220.14
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "canonicalServiceClose": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "toolbarOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          513.66
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": [
+          328.48,
+          552.66,
+          875.52,
+          220.14
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "toolbarClose": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1204.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          328.48,
+          35.0,
+          875.5200000000001,
+          737.8
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          1093.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          401.24,
+          5.5,
+          459.52,
+          24.0
+        ],
+        "navigationBack": [
+          343.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          369.24,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1204.0,
+        "dpr": 1.25,
+        "fullscreen": false,
+        "nativeBounds": [
+          9.6,
+          9.6,
+          1226.3999999999999,
+          813.6
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          276.48,
+          737.8
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          737.8
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1130.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1156.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1182.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "153def97b74c360873d023791bb9d97a84d3cf95",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-vm_c8nq1",
+      "transport": "X11 pointer and F7, native fullscreen and close",
+      "fixtureSha256": "c8b12e1e215bbc3da9c3f8296af038330e9a48b4e0b99fca0403650ccac2c31b",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "36fb7c1baf86f37d5b97f9b03c35e2c0abf90b727ce53378156e0f032f6a0d76",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "initial": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "legacyKeyOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          518.6999999999999
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": [
+          331.59999999999997,
+          557.6999999999999,
+          885.4,
+          222.29999999999998
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "legacyKeyClose": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "legacyServiceOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          518.6999999999999
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": [
+          331.59999999999997,
+          557.6999999999999,
+          885.4,
+          222.29999999999998
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "canonicalServiceClose": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "toolbarOpen": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          518.6999999999999
+        ],
+        "panelFocused": true,
+        "focusLabel": null,
+        "panelIndex": 0,
+        "problemsFocused": true,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": [
+          331.59999999999997,
+          557.6999999999999,
+          885.4,
+          222.29999999999998
+        ],
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": false
+      },
+      "toolbarClose": {
+        "titlebar": [
+          0.0,
+          0.0,
+          1217.0,
+          35.0
+        ],
+        "panelCommand": "workbench.action.togglePanel",
+        "panelCompatibility": "workbench.action.togglePanel",
+        "sameCommand": true,
+        "panelShortcut": "F7",
+        "legacyRegistered": false,
+        "editorBounds": [
+          331.59999999999997,
+          35.0,
+          885.4,
+          745.0
+        ],
+        "panelFocused": false,
+        "focusLabel": null,
+        "panelIndex": null,
+        "problemsFocused": null,
+        "menu": [
+          986.0,
+          1.5,
+          33.0,
+          32.0
+        ],
+        "center": [
+          405.27,
+          5.5,
+          464.46000000000004,
+          24.0
+        ],
+        "navigationBack": [
+          347.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "navigationForward": [
+          373.27,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "viewportWidth": 1217.0,
+        "dpr": 1.0,
+        "fullscreen": false,
+        "nativeBounds": [
+          0.0,
+          0.0,
+          1217.0,
+          804.0
+        ],
+        "sidebar": [
+          48.0,
+          35.0,
+          279.59999999999997,
+          745.0
+        ],
+        "panel": null,
+        "secondarySidebar": null,
+        "activity": [
+          0.0,
+          35.0,
+          48.0,
+          745.0
+        ],
+        "toggles": {
+          "view.toggleSidebar": {
+            "bounds": [
+              1023.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": true,
+            "enabled": true
+          },
+          "view.togglePanel": {
+            "bounds": [
+              1049.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          },
+          "workbench.action.toggleAuxiliaryBar": {
+            "bounds": [
+              1075.0,
+              6.5,
+              22.0,
+              22.0
+            ],
+            "active": false,
+            "enabled": true
+          }
+        },
+        "editorFocused": true
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "153def97b74c360873d023791bb9d97a84d3cf95",
+    "exactTrackedRuntimeFiles": 274,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/commands.dart",
+      "app/lib/workbench/keybindings.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  }
+}

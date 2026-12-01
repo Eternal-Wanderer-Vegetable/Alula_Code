@@ -1,0 +1,330 @@
+{
+  "product": "38b90138e456a8133c27b7e6740d42907445517c",
+  "tree": "818927c00da95e765c9c02a1f0f9d617a8af74aa",
+  "ci": {
+    "id": 46567179869,
+    "sha": "38b90138e456a8133c27b7e6740d42907445517c",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46567179869",
+    "jobs": [
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142368964043,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142368964409,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142368964445,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142368964538,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46567172354,
+    "sha": "38b90138e456a8133c27b7e6740d42907445517c",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46567172354",
+    "jobs": [
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 142368940366,
+        "status": "in_progress",
+        "conclusion": "",
+        "clipboardSteps": [
+          {
+            "name": "Verify native macOS clipboard formats",
+            "status": "pending",
+            "conclusion": ""
+          }
+        ]
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 142368940747,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": [
+          {
+            "name": "Verify native Linux clipboard formats",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 142368940801,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": [
+          {
+            "name": "Verify native Windows clipboard formats",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46561189478,
+    "sha": "657846e5bcf9c4321e5202df17a98d7b3537f120",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46561189478",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142348781901,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142348782251,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142348782256,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142348782333,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      }
+    ]
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 8,
+    "affected_count": 0,
+    "changed_files": 7,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "state": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 88,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": {
+        "id": "Class:app/lib/workbench/workbench_page.dart:_WorkbenchPageState",
+        "name": "_WorkbenchPageState",
+        "type": "Class",
+        "filePath": "app/lib/workbench/workbench_page.dart"
+      },
+      "error": null,
+      "riskNote": null,
+      "candidateMatches": null
+    },
+    "register": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": {
+        "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._registerCommands#0",
+        "name": "_registerCommands",
+        "type": "Method",
+        "filePath": "app/lib/workbench/workbench_page.dart"
+      },
+      "error": null,
+      "riskNote": null,
+      "candidateMatches": null
+    },
+    "focus": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "target": {
+        "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._onWorkbenchFocusChanged#0",
+        "name": "_onWorkbenchFocusChanged",
+        "type": "Method",
+        "filePath": "app/lib/workbench/workbench_page.dart"
+      },
+      "error": null,
+      "riskNote": null,
+      "candidateMatches": null
+    },
+    "copy-focused": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 2,
+        "modules_affected": 1
+      },
+      "target": {
+        "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._copyFocusedOpenEditorPath#1",
+        "name": "_copyFocusedOpenEditorPath",
+        "type": "Method",
+        "filePath": "app/lib/workbench/workbench_page.dart"
+      },
+      "error": null,
+      "riskNote": null,
+      "candidateMatches": null
+    },
+    "shell-build": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": {
+        "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState.build#1",
+        "name": "build",
+        "type": "Method",
+        "filePath": "app/lib/workbench/workbench_page.dart"
+      },
+      "error": null,
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "candidateMatches": null
+    },
+    "bindings-class": {
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 157,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": {
+        "id": "Class:app/lib/workbench/keybindings.dart:KeybindingSet",
+        "name": "KeybindingSet",
+        "type": "Class",
+        "filePath": "app/lib/workbench/keybindings.dart"
+      },
+      "error": null,
+      "riskNote": null,
+      "candidateMatches": null
+    },
+    "binding-load": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": {
+        "id": "Constructor:app/lib/workbench/keybindings.dart:KeybindingSet.load#2",
+        "name": "load",
+        "type": "Constructor",
+        "filePath": "app/lib/workbench/keybindings.dart"
+      },
+      "error": null,
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "candidateMatches": null
+    },
+    "platform-defaults": {
+      "risk": "HIGH",
+      "summary": {
+        "direct": 4,
+        "processes_affected": 0,
+        "modules_affected": 3
+      },
+      "target": {
+        "id": "Method:app/lib/workbench/keybindings.dart:KeybindingSet.defaultsFor#1",
+        "name": "defaultsFor",
+        "type": "Method",
+        "filePath": "app/lib/workbench/keybindings.dart"
+      },
+      "error": null,
+      "riskNote": null,
+      "candidateMatches": null
+    },
+    "keybinding-test-main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": {
+        "id": "Function:app/test/keybindings_test.dart:main",
+        "name": "main",
+        "type": "Function",
+        "filePath": "app/test/keybindings_test.dart"
+      },
+      "error": null,
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "candidateMatches": null
+    },
+    "row-test-main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": {
+        "id": "Function:app/test/open_editors_view_test.dart:main",
+        "name": "main",
+        "type": "Function",
+        "filePath": "app/test/open_editors_view_test.dart"
+      },
+      "error": null,
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "candidateMatches": null
+    },
+    "locked-scroll-test-main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "target": {
+        "id": "Function:app/test/locked_scrolling_test.dart:main",
+        "name": "main",
+        "type": "Function",
+        "filePath": "app/test/locked_scrolling_test.dart"
+      },
+      "riskNote": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
+      "corroboration": "flutter test discovers the top-level main entry point"
+    }
+  },
+  "priorGateFailure": {
+    "sourceTree": "16d9f7be23b2c6785fe767b8b2cec2ef4f151dc9",
+    "test": "bound Hold syncs both axes until any key release",
+    "failedFullLogSha256": "cf990ecd7b29a673663534065816a33c696897b8c251f14e3ec1089d4f40fca6",
+    "isolatedLogSha256": "f3cb2660667703ecd44a5d82c171638afb8e053f9f462b17c854b6800a28c74d"
+  }
+}

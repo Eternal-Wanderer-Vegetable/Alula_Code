@@ -14,6 +14,8 @@ import 'package:flutter/rendering.dart' show RenderEditable, RenderObject;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 typedef _CrossWindowFixture = ({
   AlulaDoc document,
   File file,
@@ -418,9 +420,11 @@ Future<void> _sendCommandKey(
 }
 
 Future<void> _save(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('文件').first);
-  await tester.pumpAndSettle();
-  await tester.tap(find.textContaining('保存').first);
+  tester
+      .widget<TextField>(find.byType(TextField).first)
+      .focusNode!
+      .requestFocus();
+  await sendDefaultSaveChord(tester);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
 }

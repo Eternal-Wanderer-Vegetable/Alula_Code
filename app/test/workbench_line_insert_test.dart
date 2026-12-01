@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<void> _pressEnterCommand(
   WidgetTester tester,
   TargetPlatform platform, {
@@ -139,11 +141,7 @@ void main() {
           '\nfn main() { println!("linux-save-ok"); }\n\n\nfn helper() {}';
       expect(firstController.text, saved);
 
-      // The existing save command is invoked with Ctrl on every target here;
-      // this slice checks persistence, not the platform save keybinding.
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await sendDefaultSaveChord(tester);
       await tester.pump(const Duration(milliseconds: 120));
       expect(file.readAsStringSync(), saved);
       views = tester.widgetList<RustTextInputField>(fields).toList();

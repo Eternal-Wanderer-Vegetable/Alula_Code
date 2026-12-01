@@ -1,0 +1,5093 @@
+{
+  "product": "d6891220be9444ec9916bf9e0d430e493f52c081",
+  "tree": "c19b5ed7597a9155c066259a4048e8bebddd8675",
+  "fixtureSha256": "a7f00fa03af0cbcec57fe4ecfffbf2b38ecf6080bd3e8f442955655e51f5a246",
+  "reference": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "DPI": 1.25,
+    "captureSha256": "2b3d8c5ddf1f1498c2a8a37f82c8b6308b0f1a2c55f83e4f2b5c448461cdb14e",
+    "states": {
+      "SideVisible": {
+        "sidebar": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "sidebarShown": true,
+        "rail": [
+          7.800000190734863,
+          77.80000305175781,
+          36,
+          212
+        ],
+        "railShown": true,
+        "bars": [],
+        "editor": [
+          352,
+          35,
+          792,
+          868
+        ],
+        "editorFocused": true,
+        "sidebarTitle": "Explorer"
+      },
+      "SidePrimaryHidden": {
+        "sidebar": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sidebarShown": false,
+        "rail": [
+          7.800000190734863,
+          77.80000305175781,
+          36,
+          212
+        ],
+        "railShown": true,
+        "bars": [],
+        "editor": [
+          52,
+          35,
+          1092,
+          868
+        ],
+        "editorFocused": true,
+        "sidebarTitle": ""
+      },
+      "SideRestored": {
+        "sidebar": [
+          48,
+          35,
+          300,
+          868
+        ],
+        "sidebarShown": true,
+        "rail": [
+          7.800000190734863,
+          77.80000305175781,
+          36,
+          212
+        ],
+        "railShown": true,
+        "bars": [],
+        "editor": [
+          352,
+          35,
+          792,
+          868
+        ],
+        "editorFocused": true,
+        "sidebarTitle": "Explorer"
+      },
+      "TopVisible": {
+        "sidebar": [
+          4,
+          35,
+          296,
+          868
+        ],
+        "sidebarShown": true,
+        "rail": null,
+        "railShown": false,
+        "bars": [
+          {
+            "bounds": [
+              44.79999923706055,
+              35.79999923706055,
+              140,
+              32
+            ],
+            "visible": true,
+            "active": ""
+          }
+        ],
+        "editor": [
+          304,
+          35,
+          840,
+          868
+        ],
+        "editorFocused": true,
+        "sidebarTitle": "Explorer"
+      },
+      "TopPrimaryHidden": {
+        "sidebar": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sidebarShown": false,
+        "rail": null,
+        "railShown": false,
+        "bars": [
+          {
+            "bounds": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "visible": false,
+            "active": null
+          }
+        ],
+        "editor": [
+          4,
+          35,
+          1140,
+          868
+        ],
+        "editorFocused": true,
+        "sidebarTitle": ""
+      },
+      "TopRestored": {
+        "sidebar": [
+          4,
+          35,
+          296,
+          868
+        ],
+        "sidebarShown": true,
+        "rail": null,
+        "railShown": false,
+        "bars": [
+          {
+            "bounds": [
+              44.79999923706055,
+              35.79999923706055,
+              140,
+              32
+            ],
+            "visible": true,
+            "active": ""
+          }
+        ],
+        "editor": [
+          304,
+          35,
+          840,
+          868
+        ],
+        "editorFocused": true,
+        "sidebarTitle": "Explorer"
+      },
+      "BottomVisible": {
+        "sidebar": [
+          4,
+          35,
+          296,
+          868
+        ],
+        "sidebarShown": true,
+        "rail": null,
+        "railShown": false,
+        "bars": [
+          {
+            "bounds": [
+              44.79999923706055,
+              870.2000122070312,
+              140,
+              32
+            ],
+            "visible": true,
+            "active": ""
+          }
+        ],
+        "editor": [
+          304,
+          35,
+          840,
+          868
+        ],
+        "editorFocused": true,
+        "sidebarTitle": "Explorer"
+      },
+      "BottomPrimaryHidden": {
+        "sidebar": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sidebarShown": false,
+        "rail": null,
+        "railShown": false,
+        "bars": [
+          {
+            "bounds": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "visible": false,
+            "active": null
+          }
+        ],
+        "editor": [
+          4,
+          35,
+          1140,
+          868
+        ],
+        "editorFocused": true,
+        "sidebarTitle": ""
+      },
+      "BottomRestored": {
+        "sidebar": [
+          4,
+          35,
+          296,
+          868
+        ],
+        "sidebarShown": true,
+        "rail": null,
+        "railShown": false,
+        "bars": [
+          {
+            "bounds": [
+              44.79999923706055,
+              870.2000122070312,
+              140,
+              32
+            ],
+            "visible": true,
+            "active": ""
+          }
+        ],
+        "editor": [
+          304,
+          35,
+          840,
+          868
+        ],
+        "editorFocused": true,
+        "sidebarTitle": "Explorer"
+      }
+    }
+  },
+  "beforeBundle": {
+    "base": "61a16ae229e3e8caecf1382124dcd30fc23ea72c",
+    "tree": "c5693ba568ad5cacf7859cfec806531aac81806e",
+    "fixtureSha256": "a7f00fa03af0cbcec57fe4ecfffbf2b38ecf6080bd3e8f442955655e51f5a246",
+    "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+    "aotSha256": "9f83a06bec944409dd002a60f3b2d5442cad1126e5fc6509849580841b7cbeb4",
+    "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0"
+  },
+  "cases": {
+    "windows": {
+      "platform": "windows",
+      "sourceTree": "c19b5ed7597a9155c066259a4048e8bebddd8675",
+      "build": {
+        "tree": "c19b5ed7597a9155c066259a4048e8bebddd8675",
+        "abi": 51,
+        "aotSha256": "c954085f9084c3db803f633acfacb808c84bcbd77c234969d1b279fc3a3ba712",
+        "librarySha256": "4b6bdbb43917ac6ad2aecfd75f2251a1e7e45630b5c724f9f3524e3a324d628b",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "fixtureSha256": "a7f00fa03af0cbcec57fe4ecfffbf2b38ecf6080bd3e8f442955655e51f5a246",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb"
+      },
+      "testDesktop": "inactive WinSta0",
+      "transport": "rendered title control callback and owned Win32 close",
+      "profile": "E:\\temp\\alula-p05-414-horizontal-activity-visibility\\windows-horizontal-activity-1795936548603027800",
+      "cases": {
+        "start": {
+          "sidebar": [
+            48.0,
+            35.0,
+            275.52,
+            733.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "explorer",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "selectSearch": {
+          "sidebar": [
+            48.0,
+            35.0,
+            275.52,
+            733.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultConfigured": {
+          "sidebar": [
+            48.0,
+            35.0,
+            275.52,
+            733.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultLeft": {
+          "sidebar": [
+            48.0,
+            35.0,
+            275.52,
+            733.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultLeftSideShown": {
+          "sidebar": [
+            48.0,
+            35.0,
+            275.52,
+            733.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultLeftSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            48.0,
+            35.0,
+            1152.0,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftSideRestored": {
+          "sidebar": [
+            48.0,
+            35.0,
+            275.52,
+            733.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            327.52,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftTopShown": {
+          "sidebar": [
+            4.0,
+            79.0,
+            286.08,
+            689.8
+          ],
+          "activity": [
+            4.0,
+            35.0,
+            286.08,
+            44.0
+          ],
+          "editor": [
+            294.08,
+            35.0,
+            905.92,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            4.0,
+            35.0,
+            1196.0,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": null,
+          "density": null,
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftTopRestored": {
+          "sidebar": [
+            4.0,
+            79.0,
+            286.08,
+            689.8
+          ],
+          "activity": [
+            4.0,
+            35.0,
+            286.08,
+            44.0
+          ],
+          "editor": [
+            294.08,
+            35.0,
+            905.92,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftBottomShown": {
+          "sidebar": [
+            4.0,
+            35.0,
+            286.08,
+            689.8
+          ],
+          "activity": [
+            4.0,
+            724.8,
+            286.08,
+            44.0
+          ],
+          "editor": [
+            294.08,
+            35.0,
+            905.92,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            4.0,
+            35.0,
+            1196.0,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": null,
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftBottomRestored": {
+          "sidebar": [
+            4.0,
+            35.0,
+            286.08,
+            689.8
+          ],
+          "activity": [
+            4.0,
+            724.8,
+            286.08,
+            44.0
+          ],
+          "editor": [
+            294.08,
+            35.0,
+            905.92,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRight": {
+          "sidebar": [
+            913.92,
+            35.0,
+            286.08,
+            689.8
+          ],
+          "activity": [
+            913.92,
+            724.8,
+            286.08,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            905.92,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightSideShown": {
+          "sidebar": [
+            880.48,
+            35.0,
+            275.52,
+            733.8
+          ],
+          "activity": [
+            1156.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            1156.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            1152.0,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightSideRestored": {
+          "sidebar": [
+            880.48,
+            35.0,
+            275.52,
+            733.8
+          ],
+          "activity": [
+            1156.0,
+            35.0,
+            48.0,
+            733.8
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            872.4799999999999,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": null,
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightTopShown": {
+          "sidebar": [
+            913.92,
+            79.0,
+            286.08,
+            689.8
+          ],
+          "activity": [
+            913.92,
+            35.0,
+            286.08,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            905.92,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            4.0,
+            35.0,
+            1196.0,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "right",
+          "density": null,
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightTopRestored": {
+          "sidebar": [
+            913.92,
+            79.0,
+            286.08,
+            689.8
+          ],
+          "activity": [
+            913.92,
+            35.0,
+            286.08,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            905.92,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightBottomShown": {
+          "sidebar": [
+            913.92,
+            35.0,
+            286.08,
+            689.8
+          ],
+          "activity": [
+            913.92,
+            724.8,
+            286.08,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            905.92,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            4.0,
+            35.0,
+            1196.0,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightBottomRestored": {
+          "sidebar": [
+            913.92,
+            35.0,
+            286.08,
+            689.8
+          ],
+          "activity": [
+            913.92,
+            724.8,
+            286.08,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            905.92,
+            733.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactConfigured": {
+          "sidebar": [
+            915.04,
+            35.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            915.04,
+            730.8,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeft": {
+          "sidebar": [
+            0.0,
+            35.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            0.0,
+            730.8,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            288.96,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftSideShown": {
+          "sidebar": [
+            40.0,
+            35.0,
+            279.36,
+            739.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            40.0,
+            739.8
+          ],
+          "editor": [
+            319.36,
+            35.0,
+            884.64,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "left",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            40.0,
+            739.8
+          ],
+          "editor": [
+            40.0,
+            35.0,
+            1164.0,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "left",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftSideRestored": {
+          "sidebar": [
+            40.0,
+            35.0,
+            279.36,
+            739.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            40.0,
+            739.8
+          ],
+          "editor": [
+            319.36,
+            35.0,
+            884.64,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "left",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftTopShown": {
+          "sidebar": [
+            0.0,
+            79.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            288.96,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            0.0,
+            35.0,
+            1204.0,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "left",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftTopRestored": {
+          "sidebar": [
+            0.0,
+            79.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            288.96,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftBottomShown": {
+          "sidebar": [
+            0.0,
+            35.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            0.0,
+            730.8,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            288.96,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            0.0,
+            35.0,
+            1204.0,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftBottomRestored": {
+          "sidebar": [
+            0.0,
+            35.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            0.0,
+            730.8,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            288.96,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1130.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRight": {
+          "sidebar": [
+            915.04,
+            35.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            915.04,
+            730.8,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightSideShown": {
+          "sidebar": [
+            884.64,
+            35.0,
+            279.36,
+            739.8
+          ],
+          "activity": [
+            1164.0,
+            35.0,
+            40.0,
+            739.8
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            884.64,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            1164.0,
+            35.0,
+            40.0,
+            739.8
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            1164.0,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightSideRestored": {
+          "sidebar": [
+            884.64,
+            35.0,
+            279.36,
+            739.8
+          ],
+          "activity": [
+            1164.0,
+            35.0,
+            40.0,
+            739.8
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            884.64,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightTopShown": {
+          "sidebar": [
+            915.04,
+            79.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            915.04,
+            35.0,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            0.0,
+            35.0,
+            1204.0,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "right",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightTopRestored": {
+          "sidebar": [
+            915.04,
+            79.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            915.04,
+            35.0,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightBottomShown": {
+          "sidebar": [
+            915.04,
+            35.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            915.04,
+            730.8,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            0.0,
+            35.0,
+            1204.0,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightBottomRestored": {
+          "sidebar": [
+            915.04,
+            35.0,
+            288.96,
+            695.8
+          ],
+          "activity": [
+            915.04,
+            730.8,
+            288.96,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            915.04,
+            739.8
+          ],
+          "panel": null,
+          "sideToggle": [
+            1182.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.25,
+          "fullscreen": false,
+          "editorFocused": true
+        }
+      },
+      "expectsHorizontalCollapse": true,
+      "caseCount": 44,
+      "layoutAfter": {
+        "sidebar": [
+          915.04,
+          35.0,
+          288.96,
+          695.8
+        ],
+        "activity": [
+          915.04,
+          730.8,
+          288.96,
+          44.0
+        ],
+        "editor": [
+          0.0,
+          35.0,
+          915.04,
+          739.8
+        ],
+        "panel": null,
+        "sideToggle": [
+          1182.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "activityView": "search",
+        "axis": "horizontal",
+        "side": "right",
+        "density": "compact",
+        "location": "bottom",
+        "dpr": 1.25,
+        "fullscreen": false,
+        "editorFocused": true
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "inputDesktopStayedOutsideFixture": true
+    },
+    "linux": {
+      "platform": "linux",
+      "sourceTree": "c19b5ed7597a9155c066259a4048e8bebddd8675",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-l9vbk48x",
+      "transport": "actual X11 title control pointer input and close",
+      "fixtureSha256": "a7f00fa03af0cbcec57fe4ecfffbf2b38ecf6080bd3e8f442955655e51f5a246",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "440a3f80933a6ae52b2be057e68540bd414287fef4f3e2b0a1d49881d0245c7c",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "cases": {
+        "start": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "explorer",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "selectSearch": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultConfigured": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultLeft": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultLeftSideShown": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultLeftSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            48.0,
+            35.0,
+            1165.0,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftSideRestored": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftTopShown": {
+          "sidebar": [
+            4.0,
+            79.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            4.0,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            4.0,
+            35.0,
+            1209.0,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": null,
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftTopRestored": {
+          "sidebar": [
+            4.0,
+            79.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            4.0,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftBottomShown": {
+          "sidebar": [
+            4.0,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            4.0,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            4.0,
+            35.0,
+            1209.0,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": null,
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftBottomRestored": {
+          "sidebar": [
+            4.0,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            4.0,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRight": {
+          "sidebar": [
+            923.8,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightSideShown": {
+          "sidebar": [
+            890.36,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            1169.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            1169.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            1165.0,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightSideRestored": {
+          "sidebar": [
+            890.36,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            1169.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightTopShown": {
+          "sidebar": [
+            923.8,
+            79.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            4.0,
+            35.0,
+            1209.0,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "right",
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightTopRestored": {
+          "sidebar": [
+            923.8,
+            79.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightBottomShown": {
+          "sidebar": [
+            923.8,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            4.0,
+            35.0,
+            1209.0,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightBottomRestored": {
+          "sidebar": [
+            923.8,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactConfigured": {
+          "sidebar": [
+            924.92,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeft": {
+          "sidebar": [
+            0.0,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftSideShown": {
+          "sidebar": [
+            40.0,
+            35.0,
+            282.47999999999996,
+            747.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            322.47999999999996,
+            35.0,
+            894.52,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "left",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            40.0,
+            35.0,
+            1177.0,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "left",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftSideRestored": {
+          "sidebar": [
+            40.0,
+            35.0,
+            282.47999999999996,
+            747.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            322.47999999999996,
+            35.0,
+            894.52,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "left",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftTopShown": {
+          "sidebar": [
+            0.0,
+            79.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            0.0,
+            35.0,
+            1217.0,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "left",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftTopRestored": {
+          "sidebar": [
+            0.0,
+            79.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftBottomShown": {
+          "sidebar": [
+            0.0,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            0.0,
+            35.0,
+            1217.0,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftBottomRestored": {
+          "sidebar": [
+            0.0,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRight": {
+          "sidebar": [
+            924.92,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightSideShown": {
+          "sidebar": [
+            894.52,
+            35.0,
+            282.47999999999996,
+            747.0
+          ],
+          "activity": [
+            1177.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            894.52,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            1177.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            1177.0,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightSideRestored": {
+          "sidebar": [
+            894.52,
+            35.0,
+            282.47999999999996,
+            747.0
+          ],
+          "activity": [
+            1177.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            894.52,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightTopShown": {
+          "sidebar": [
+            924.92,
+            79.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            0.0,
+            35.0,
+            1217.0,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "right",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightTopRestored": {
+          "sidebar": [
+            924.92,
+            79.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightBottomShown": {
+          "sidebar": [
+            924.92,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": null,
+          "editor": [
+            0.0,
+            35.0,
+            1217.0,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": null,
+          "axis": null,
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightBottomRestored": {
+          "sidebar": [
+            924.92,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        }
+      },
+      "expectsHorizontalCollapse": true,
+      "caseCount": 44,
+      "layoutAfter": {
+        "sidebar": [
+          924.92,
+          35.0,
+          292.08,
+          703.0
+        ],
+        "activity": [
+          924.92,
+          738.0,
+          292.08,
+          44.0
+        ],
+        "editor": [
+          0.0,
+          35.0,
+          924.9200000000001,
+          747.0
+        ],
+        "panel": null,
+        "sideToggle": [
+          1075.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "activityView": "search",
+        "axis": "horizontal",
+        "side": "right",
+        "density": "compact",
+        "location": "bottom",
+        "dpr": 1.0,
+        "fullscreen": false,
+        "editorFocused": true
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    },
+    "linuxBefore": {
+      "platform": "linux",
+      "sourceTree": "c5693ba568ad5cacf7859cfec806531aac81806e",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-yrx0qnpm",
+      "transport": "actual X11 title control pointer input and close",
+      "fixtureSha256": "a7f00fa03af0cbcec57fe4ecfffbf2b38ecf6080bd3e8f442955655e51f5a246",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "9f83a06bec944409dd002a60f3b2d5442cad1126e5fc6509849580841b7cbeb4",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "cases": {
+        "start": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "explorer",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "selectSearch": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultConfigured": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultLeft": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultLeftSideShown": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": false
+        },
+        "defaultLeftSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            48.0,
+            35.0,
+            1165.0,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftSideRestored": {
+          "sidebar": [
+            48.0,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            330.64,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": null,
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftTopShown": {
+          "sidebar": [
+            4.0,
+            79.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            4.0,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            4.0,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftTopRestored": {
+          "sidebar": [
+            4.0,
+            79.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            4.0,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftBottomShown": {
+          "sidebar": [
+            4.0,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            4.0,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            4.0,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultLeftBottomRestored": {
+          "sidebar": [
+            4.0,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            4.0,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            297.2,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": null,
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRight": {
+          "sidebar": [
+            923.8,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightSideShown": {
+          "sidebar": [
+            890.36,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            1169.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            1169.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            1165.0,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightSideRestored": {
+          "sidebar": [
+            890.36,
+            35.0,
+            278.64,
+            741.0
+          ],
+          "activity": [
+            1169.0,
+            35.0,
+            48.0,
+            741.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            882.36,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": null,
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightTopShown": {
+          "sidebar": [
+            923.8,
+            79.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            923.8,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightTopRestored": {
+          "sidebar": [
+            923.8,
+            79.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightBottomShown": {
+          "sidebar": [
+            923.8,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            923.8,
+            35.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "defaultRightBottomRestored": {
+          "sidebar": [
+            923.8,
+            35.0,
+            289.2,
+            697.0
+          ],
+          "activity": [
+            923.8,
+            732.0,
+            289.2,
+            44.0
+          ],
+          "editor": [
+            4.0,
+            35.0,
+            915.7999999999998,
+            741.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": null,
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactConfigured": {
+          "sidebar": [
+            924.92,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeft": {
+          "sidebar": [
+            0.0,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftSideShown": {
+          "sidebar": [
+            40.0,
+            35.0,
+            282.47999999999996,
+            747.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            322.47999999999996,
+            35.0,
+            894.52,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "left",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            40.0,
+            35.0,
+            1177.0,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "left",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftSideRestored": {
+          "sidebar": [
+            40.0,
+            35.0,
+            282.47999999999996,
+            747.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            322.47999999999996,
+            35.0,
+            894.52,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "left",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftTopShown": {
+          "sidebar": [
+            0.0,
+            79.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftTopRestored": {
+          "sidebar": [
+            0.0,
+            79.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftBottomShown": {
+          "sidebar": [
+            0.0,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            0.0,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactLeftBottomRestored": {
+          "sidebar": [
+            0.0,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            0.0,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            292.08,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1023.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "left",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRight": {
+          "sidebar": [
+            924.92,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightSideShown": {
+          "sidebar": [
+            894.52,
+            35.0,
+            282.47999999999996,
+            747.0
+          ],
+          "activity": [
+            1177.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            894.52,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightSidePrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            1177.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            1177.0,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightSideRestored": {
+          "sidebar": [
+            894.52,
+            35.0,
+            282.47999999999996,
+            747.0
+          ],
+          "activity": [
+            1177.0,
+            35.0,
+            40.0,
+            747.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            894.52,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "vertical",
+          "side": "right",
+          "density": "compact",
+          "location": "side",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightTopShown": {
+          "sidebar": [
+            924.92,
+            79.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightTopPrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            924.92,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightTopRestored": {
+          "sidebar": [
+            924.92,
+            79.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "top",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightBottomShown": {
+          "sidebar": [
+            924.92,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightBottomPrimaryHidden": {
+          "sidebar": null,
+          "activity": [
+            924.92,
+            35.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        },
+        "compactRightBottomRestored": {
+          "sidebar": [
+            924.92,
+            35.0,
+            292.08,
+            703.0
+          ],
+          "activity": [
+            924.92,
+            738.0,
+            292.08,
+            44.0
+          ],
+          "editor": [
+            0.0,
+            35.0,
+            924.9200000000001,
+            747.0
+          ],
+          "panel": null,
+          "sideToggle": [
+            1075.0,
+            6.5,
+            22.0,
+            22.0
+          ],
+          "activityView": "search",
+          "axis": "horizontal",
+          "side": "right",
+          "density": "compact",
+          "location": "bottom",
+          "dpr": 1.0,
+          "fullscreen": false,
+          "editorFocused": true
+        }
+      },
+      "expectsHorizontalCollapse": false,
+      "caseCount": 44,
+      "layoutAfter": {
+        "sidebar": [
+          924.92,
+          35.0,
+          292.08,
+          703.0
+        ],
+        "activity": [
+          924.92,
+          738.0,
+          292.08,
+          44.0
+        ],
+        "editor": [
+          0.0,
+          35.0,
+          924.9200000000001,
+          747.0
+        ],
+        "panel": null,
+        "sideToggle": [
+          1075.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "activityView": "search",
+        "axis": "horizontal",
+        "side": "right",
+        "density": "compact",
+        "location": "bottom",
+        "dpr": 1.0,
+        "fullscreen": false,
+        "editorFocused": true
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  },
+  "overlay": {
+    "sourceTree": "c19b5ed7597a9155c066259a4048e8bebddd8675",
+    "exactTrackedRuntimeFiles": 275,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  },
+  "memory": {
+    "baseline": {
+      "platform": "linux",
+      "sourceTree": "c5693ba568ad5cacf7859cfec806531aac81806e",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-ta76v035",
+      "transport": "10 one-second mem-probe process tree samples with bottom activity position and collapsed primary sidebar",
+      "fixtureSha256": "a7f00fa03af0cbcec57fe4ecfffbf2b38ecf6080bd3e8f442955655e51f5a246",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "9f83a06bec944409dd002a60f3b2d5442cad1126e5fc6509849580841b7cbeb4",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "geometry": {
+        "sidebar": null,
+        "activity": [
+          4.0,
+          35.0,
+          289.2,
+          44.0
+        ],
+        "editor": [
+          297.2,
+          35.0,
+          915.7999999999998,
+          741.0
+        ],
+        "panel": null,
+        "sideToggle": [
+          1023.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "activityView": "explorer",
+        "axis": "horizontal",
+        "side": null,
+        "density": null,
+        "location": "bottom",
+        "dpr": 1.0,
+        "fullscreen": false,
+        "editorFocused": true
+      },
+      "previousGeometry": {
+        "sidebar": [
+          4.0,
+          35.0,
+          289.2,
+          697.0
+        ],
+        "activity": [
+          4.0,
+          732.0,
+          289.2,
+          44.0
+        ],
+        "editor": [
+          297.2,
+          35.0,
+          915.7999999999998,
+          741.0
+        ],
+        "panel": null,
+        "sideToggle": [
+          1023.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "activityView": "explorer",
+        "axis": "horizontal",
+        "side": null,
+        "density": null,
+        "location": "bottom",
+        "dpr": 1.0,
+        "fullscreen": false,
+        "editorFocused": true
+      },
+      "samples": [
+        {
+          "n_processes": 1,
+          "total_private_bytes": 257400832,
+          "total_working_set_bytes": 336760832
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 257507328,
+          "total_working_set_bytes": 336867328
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 257613824,
+          "total_working_set_bytes": 336973824
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 257720320,
+          "total_working_set_bytes": 337080320
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 257830912,
+          "total_working_set_bytes": 337190912
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 257937408,
+          "total_working_set_bytes": 337297408
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 258043904,
+          "total_working_set_bytes": 337403904
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 258150400,
+          "total_working_set_bytes": 337510400
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 258256896,
+          "total_working_set_bytes": 337616896
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 258363392,
+          "total_working_set_bytes": 337723392
+        }
+      ],
+      "total_private_bytesMedianMiB": 245.9375,
+      "total_private_bytesPeakMiB": 246.39453125,
+      "total_working_set_bytesMedianMiB": 321.62109375,
+      "total_working_set_bytesPeakMiB": 322.078125,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    },
+    "candidate": {
+      "platform": "linux",
+      "sourceTree": "c19b5ed7597a9155c066259a4048e8bebddd8675",
+      "display": "isolated Xvfb with Xfwm4",
+      "profile": "/tmp/alula-p05-177-xvfb-m9ill93n",
+      "transport": "10 one-second mem-probe process tree samples with bottom activity position and collapsed primary sidebar",
+      "fixtureSha256": "a7f00fa03af0cbcec57fe4ecfffbf2b38ecf6080bd3e8f442955655e51f5a246",
+      "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+      "aotSha256": "440a3f80933a6ae52b2be057e68540bd414287fef4f3e2b0a1d49881d0245c7c",
+      "librarySha256": "fdda3537262031eeaf80106d747529946b4fb62ccdfe7d257ce09c5707d2f2d0",
+      "geometry": {
+        "sidebar": null,
+        "activity": null,
+        "editor": [
+          4.0,
+          35.0,
+          1209.0,
+          741.0
+        ],
+        "panel": null,
+        "sideToggle": [
+          1023.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "activityView": null,
+        "axis": null,
+        "side": null,
+        "density": null,
+        "location": "bottom",
+        "dpr": 1.0,
+        "fullscreen": false,
+        "editorFocused": true
+      },
+      "previousGeometry": {
+        "sidebar": [
+          4.0,
+          35.0,
+          289.2,
+          697.0
+        ],
+        "activity": [
+          4.0,
+          732.0,
+          289.2,
+          44.0
+        ],
+        "editor": [
+          297.2,
+          35.0,
+          915.7999999999998,
+          741.0
+        ],
+        "panel": null,
+        "sideToggle": [
+          1023.0,
+          6.5,
+          22.0,
+          22.0
+        ],
+        "activityView": "explorer",
+        "axis": "horizontal",
+        "side": null,
+        "density": null,
+        "location": "bottom",
+        "dpr": 1.0,
+        "fullscreen": false,
+        "editorFocused": true
+      },
+      "samples": [
+        {
+          "n_processes": 1,
+          "total_private_bytes": 263598080,
+          "total_working_set_bytes": 342876160
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 263704576,
+          "total_working_set_bytes": 342982656
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 263811072,
+          "total_working_set_bytes": 343089152
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 263917568,
+          "total_working_set_bytes": 343195648
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 264024064,
+          "total_working_set_bytes": 343302144
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 264130560,
+          "total_working_set_bytes": 343408640
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 264237056,
+          "total_working_set_bytes": 343515136
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 264343552,
+          "total_working_set_bytes": 343621632
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 264450048,
+          "total_working_set_bytes": 343728128
+        },
+        {
+          "n_processes": 1,
+          "total_private_bytes": 264556544,
+          "total_working_set_bytes": 343834624
+        }
+      ],
+      "total_private_bytesMedianMiB": 251.84375,
+      "total_private_bytesPeakMiB": 252.30078125,
+      "total_working_set_bytesMedianMiB": 327.44921875,
+      "total_working_set_bytesPeakMiB": 327.90625,
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "exitCode": 0,
+      "diskBytesStable": true
+    }
+  }
+}

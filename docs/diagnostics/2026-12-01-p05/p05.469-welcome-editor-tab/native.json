@@ -1,0 +1,3318 @@
+{
+  "product": "1c32fd87df42a800d15506b035178fbfdb320219",
+  "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "tab": {
+      "receiptSha256": "f5caab75cf3908c87e4a598d50374e934c6656fb0571463c51d34be68a138331",
+      "states": {
+        "source": {
+          "tabs": [
+            "plain.txt"
+          ],
+          "active": "plain.txt",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top last-tab connected-tab-last connected-tab-top-row connected-tab-left-edge",
+              "selected": "true"
+            }
+          ],
+          "page": false,
+          "headings": [],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "welcome-open": {
+          "tabs": [
+            "plain.txt",
+            "Welcome"
+          ],
+          "active": "Welcome",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+              "selected": "false"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top last-tab connected-tab-last connected-tab-top-row",
+              "selected": "true"
+            }
+          ],
+          "page": true,
+          "headings": [
+            "Code - OSS Dev",
+            "Start",
+            "Recent",
+            "Walkthroughs",
+            "Get started with VS Code",
+            "Learn the Fundamentals"
+          ],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "select-source": {
+          "tabs": [
+            "plain.txt",
+            "Welcome"
+          ],
+          "active": "plain.txt",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row active selected tab-border-top connected-tab-left-edge",
+              "selected": "true"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom last-tab connected-tab-last connected-tab-top-row",
+              "selected": "false"
+            }
+          ],
+          "page": false,
+          "headings": [],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "reactivate-welcome": {
+          "tabs": [
+            "plain.txt",
+            "Welcome"
+          ],
+          "active": "Welcome",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+              "selected": "false"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom last-tab connected-tab-last connected-tab-top-row active selected tab-border-top",
+              "selected": "true"
+            }
+          ],
+          "page": true,
+          "headings": [
+            "Code - OSS Dev",
+            "Start",
+            "Recent",
+            "Walkthroughs",
+            "Get started with VS Code",
+            "Learn the Fundamentals"
+          ],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "open-another-file": {
+          "tabs": [
+            "plain.txt",
+            "Welcome",
+            "leaf.json"
+          ],
+          "active": "leaf.json",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+              "selected": "false"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+              "selected": "false"
+            },
+            {
+              "label": "leaf.json",
+              "classes": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top last-tab connected-tab-last connected-tab-top-row",
+              "selected": "true"
+            }
+          ],
+          "page": false,
+          "headings": [],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "welcome-after-another-file": {
+          "tabs": [
+            "plain.txt",
+            "Welcome",
+            "leaf.json"
+          ],
+          "active": "Welcome",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+              "selected": "false"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row active selected tab-border-top",
+              "selected": "true"
+            },
+            {
+              "label": "leaf.json",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom last-tab connected-tab-last connected-tab-top-row",
+              "selected": "false"
+            }
+          ],
+          "page": true,
+          "headings": [
+            "Code - OSS Dev",
+            "Start",
+            "Recent",
+            "Walkthroughs",
+            "Get started with VS Code",
+            "Learn the Fundamentals"
+          ],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "keyboard-close-welcome": {
+          "tabs": [
+            "plain.txt",
+            "leaf.json"
+          ],
+          "active": "leaf.json",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+              "selected": "false"
+            },
+            {
+              "label": "leaf.json",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row active selected tab-border-top last-tab connected-tab-last",
+              "selected": "true"
+            }
+          ],
+          "page": false,
+          "headings": [],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "active-source-with-welcome": {
+          "tabs": [
+            "plain.txt",
+            "leaf.json",
+            "Welcome"
+          ],
+          "active": "plain.txt",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row active selected tab-border-top connected-tab-left-edge",
+              "selected": "true"
+            },
+            {
+              "label": "leaf.json",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+              "selected": "false"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom last-tab connected-tab-last connected-tab-top-row",
+              "selected": "false"
+            }
+          ],
+          "page": false,
+          "headings": [],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "mouse-close-inactive-welcome": {
+          "tabs": [
+            "plain.txt",
+            "leaf.json"
+          ],
+          "active": "plain.txt",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row active selected tab-border-top connected-tab-left-edge",
+              "selected": "true"
+            },
+            {
+              "label": "leaf.json",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row last-tab connected-tab-last",
+              "selected": "false"
+            }
+          ],
+          "page": false,
+          "headings": [],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        }
+      }
+    },
+    "session-seed": {
+      "receiptSha256": "7464bfc7880ce3ea1b5630ef8e3ce3a211a8dd60f37f486f5aacb33de9b7825c",
+      "states": {
+        "before-welcome": {
+          "tabs": [
+            "plain.txt"
+          ],
+          "active": "plain.txt",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top last-tab connected-tab-last connected-tab-top-row connected-tab-left-edge",
+              "selected": "true"
+            }
+          ],
+          "page": false,
+          "headings": [],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "welcome-before-restart": {
+          "tabs": [
+            "plain.txt",
+            "Welcome"
+          ],
+          "active": "Welcome",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+              "selected": "false"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top last-tab connected-tab-last connected-tab-top-row",
+              "selected": "true"
+            }
+          ],
+          "page": true,
+          "headings": [
+            "Code - OSS Dev",
+            "Start",
+            "Recent",
+            "Walkthroughs",
+            "Get started with VS Code",
+            "Learn the Fundamentals"
+          ],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "source-before-restart": {
+          "tabs": [
+            "plain.txt",
+            "Welcome"
+          ],
+          "active": "plain.txt",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row active selected tab-border-top connected-tab-left-edge",
+              "selected": "true"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom last-tab connected-tab-last connected-tab-top-row",
+              "selected": "false"
+            }
+          ],
+          "page": false,
+          "headings": [],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        }
+      }
+    },
+    "session-restore": {
+      "receiptSha256": "907c65bb21e5e48bb19563f1064d94f9d681ae65d96704704872b5e7e544a548",
+      "states": {
+        "source-after-restart": {
+          "tabs": [
+            "plain.txt",
+            "Welcome"
+          ],
+          "active": "plain.txt",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon active selected tab-border-bottom tab-border-top connected-tab-top-row connected-tab-left-edge",
+              "selected": "true"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon last-tab connected-tab-last connected-tab-top-row",
+              "selected": "false"
+            }
+          ],
+          "page": false,
+          "headings": [],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        },
+        "welcome-after-restart": {
+          "tabs": [
+            "plain.txt",
+            "Welcome"
+          ],
+          "active": "Welcome",
+          "tabRoles": [
+            {
+              "label": "plain.txt",
+              "classes": "tab tab-actions-right sizing-fit has-icon tab-border-bottom connected-tab-top-row",
+              "selected": "false"
+            },
+            {
+              "label": "Welcome",
+              "classes": "tab tab-actions-right sizing-fit has-icon last-tab connected-tab-last connected-tab-top-row active selected tab-border-bottom tab-border-top",
+              "selected": "true"
+            }
+          ],
+          "page": true,
+          "headings": [
+            "Code - OSS Dev",
+            "Start",
+            "Recent",
+            "Walkthroughs",
+            "Get started with VS Code",
+            "Learn the Fundamentals"
+          ],
+          "editorFocus": true,
+          "palette": [],
+          "menus": [
+            "File",
+            "Edit",
+            "Selection",
+            "View",
+            "Go",
+            "Run",
+            "Terminal",
+            "Help",
+            "More"
+          ]
+        }
+      }
+    }
+  },
+  "fixtureSha256": {
+    "windows": "8820b50ea4c2f8691a8164e22e428c6be5749b23063379adea4cb58251b69190",
+    "linux": "676477ee7d7d05877bcd57a0c6c76439630e260e3074c300c50fbbc749ebba9f"
+  },
+  "native": {
+    "windows": {
+      "seed": {
+        "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+        "caseCount": 10,
+        "stableSamples": true,
+        "rawReceiptSha256": "9fb0299848d3e729b06c3c02e78190d711b134eca2b658ecd1c1938657ddb90c",
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "input": "owned inactive Win32 F1, Return, End, F8 custom close, and tab clicks",
+        "dpr": 1.25,
+        "clicks": [
+          {
+            "target": "source10",
+            "client": [
+              637,
+              64
+            ]
+          },
+          {
+            "target": "welcomeTab",
+            "client": [
+              777,
+              63
+            ]
+          },
+          {
+            "target": "recentFour",
+            "client": [
+              955,
+              384
+            ]
+          },
+          {
+            "target": "source10",
+            "client": [
+              637,
+              64
+            ]
+          }
+        ],
+        "results": {
+          "ready": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "source-caret": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-open-palette": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorFocused": false,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-open": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                1150.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                635.3715625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": [
+                517.71263671875,
+                292.9,
+                492.0947265625,
+                29.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-repeat-palette": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                1150.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                635.3715625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": [
+                517.71263671875,
+                292.9,
+                492.0947265625,
+                29.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-repeat": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                1150.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                635.3715625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": [
+                517.71263671875,
+                292.9,
+                492.0947265625,
+                29.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "source-reactivated": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                635.3715625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-reactivated": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                1150.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                635.3715625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": [
+                517.71263671875,
+                292.9,
+                492.0947265625,
+                29.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "recent-file-open": {
+            "active": 13,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 13,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                635.3715625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                828.693828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "source-before-normal-exit": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                570.8715625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                635.3715625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                490.53171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                828.693828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          }
+        },
+        "inputDesktopStayedOutsideFixture": true,
+        "buildProvenance": {
+          "aotSha256": "9a8f7e66d1b7c58c873f0bd86ad164008a08de9c2f269b29ac4ff760f8caf199",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "tree": "b3d0511d677c9914e421ba002cf26083578994dd",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "abi": 51,
+          "fixtureSha256": "8820b50ea4c2f8691a8164e22e428c6be5749b23063379adea4cb58251b69190"
+        }
+      },
+      "restore": {
+        "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+        "caseCount": 10,
+        "stableSamples": true,
+        "rawReceiptSha256": "450f7a77fc172aa0387eeeae1cd194474f5d75167fdd24fa4d6167c4cae57ec5",
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "input": "owned inactive Win32 F1, Return, End, F8 custom close, and tab clicks",
+        "dpr": 1.25,
+        "clicks": [
+          {
+            "target": "welcomeTab",
+            "client": [
+              645,
+              63
+            ]
+          },
+          {
+            "target": "walkthroughBack",
+            "client": [
+              354,
+              110
+            ]
+          },
+          {
+            "target": "source10",
+            "client": [
+              505,
+              64
+            ]
+          },
+          {
+            "target": "welcomeTabClose",
+            "client": [
+              670,
+              64
+            ]
+          }
+        ],
+        "results": {
+          "source-after-normal-restart": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                465.3515625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                529.8515625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                723.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "restored-welcome-activated": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                653.2,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                465.3515625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                529.8515625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                723.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": [
+                246.0,
+                260.9,
+                433.20000000000005,
+                29.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "argument-edits-same-welcome-tab": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": true,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true,
+              "step": "quick-open"
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                465.3515625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                529.8515625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                723.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": [
+                354.29999923706055,
+                626.816,
+                106.29999923706055,
+                32.0
+              ],
+              "walkthroughBack": [
+                222.0,
+                72.0,
+                122.5,
+                32.0
+              ]
+            }
+          },
+          "canonical-preserves-current-step": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": true,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true,
+              "step": "quick-open"
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                465.3515625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                529.8515625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                723.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": [
+                354.29999923706055,
+                626.816,
+                106.29999923706055,
+                32.0
+              ],
+              "walkthroughBack": [
+                222.0,
+                72.0,
+                122.5,
+                32.0
+              ]
+            }
+          },
+          "back-in-same-welcome-tab": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                653.2,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                465.3515625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                529.8515625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                723.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": [
+                246.0,
+                260.9,
+                433.20000000000005,
+                29.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "source-before-inactive-close": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                465.3515625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                529.8515625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                723.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "inactive-tab-x": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                621.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-before-keyboard-close-palette": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": false,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                621.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-before-keyboard-close": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                653.2,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                465.3515625,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                529.8515625,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                723.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": [
+                246.0,
+                260.9,
+                433.20000000000005,
+                29.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "keyboard-close-restores-source": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                193.109375,
+                9.5,
+                39.76171875,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                385.01171875,
+                43.0,
+                38.08984375,
+                17.0
+              ],
+              "source13": [
+                621.173828125,
+                43.0,
+                39.9921875,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          }
+        },
+        "inputDesktopStayedOutsideFixture": true,
+        "buildProvenance": {
+          "aotSha256": "9a8f7e66d1b7c58c873f0bd86ad164008a08de9c2f269b29ac4ff760f8caf199",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "tree": "b3d0511d677c9914e421ba002cf26083578994dd",
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "abi": 51,
+          "fixtureSha256": "8820b50ea4c2f8691a8164e22e428c6be5749b23063379adea4cb58251b69190"
+        }
+      }
+    },
+    "linux": {
+      "seed": {
+        "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+        "caseCount": 10,
+        "stableSamples": true,
+        "rawReceiptSha256": "5d297e867ad7d775d5ccab94a2889c1d8163485f7dc2e77086fb8bb9718b49bc",
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "input": "native X11 F1, Return, End, Ctrl+W, tab clicks and close",
+        "dpr": 1.0,
+        "clicks": [
+          {
+            "target": "source10",
+            "client": [
+              517.747437133789,
+              51.5
+            ]
+          },
+          {
+            "target": "welcomeTab",
+            "client": [
+              631.4445806884765,
+              50.5
+            ]
+          },
+          {
+            "target": "recentFour",
+            "client": [
+              755.9155276489257,
+              310.5
+            ]
+          },
+          {
+            "target": "source10",
+            "client": [
+              517.747437133789,
+              51.5
+            ]
+          }
+        ],
+        "results": {
+          "ready": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "source-caret": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-open-palette": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorFocused": false,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-open": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                1163.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                644.9445806884765,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": [
+                615.5206835937499,
+                297.5,
+                280.78968811035156,
+                26.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-repeat-palette": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                1163.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                644.9445806884765,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": [
+                615.5206835937499,
+                297.5,
+                280.78968811035156,
+                26.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-repeat": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                1163.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                644.9445806884765,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": [
+                615.5206835937499,
+                297.5,
+                280.78968811035156,
+                26.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "source-reactivated": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                644.9445806884765,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-reactivated": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                1163.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                644.9445806884765,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": null,
+              "recentFour": [
+                615.5206835937499,
+                297.5,
+                280.78968811035156,
+                26.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "recent-file-open": {
+            "active": 13,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 13,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                644.9445806884765,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                842.444946899414,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "source-before-normal-exit": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              21,
+              21
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                580.4445806884765,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                644.9445806884765,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                497.30029357910155,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                842.444946899414,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          }
+        },
+        "buildProvenance": {
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "4f03f0d23e228703241b61714307be34bdf815aebee4d09de91bc547c3a10b39",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        }
+      },
+      "restore": {
+        "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+        "caseCount": 10,
+        "stableSamples": true,
+        "rawReceiptSha256": "00063454107e81122b389b9a2d59a062a43b8d494ebdcba4c0764687d2743c7d",
+        "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+        "input": "native X11 F1, Return, End, Ctrl+W, tab clicks and close",
+        "dpr": 1.0,
+        "clicks": [
+          {
+            "target": "welcomeTab",
+            "client": [
+              522.8045806884766,
+              50.5
+            ]
+          },
+          {
+            "target": "walkthroughBack",
+            "client": [
+              283.25,
+              88.0
+            ]
+          },
+          {
+            "target": "source10",
+            "client": [
+              409.10743713378906,
+              51.5
+            ]
+          },
+          {
+            "target": "welcomeTabClose",
+            "client": [
+              542.3045806884766,
+              51.5
+            ]
+          }
+        ],
+        "results": {
+          "source-after-normal-restart": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                471.80458068847656,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                536.3045806884766,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                733.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "restored-welcome-activated": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                666.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                471.80458068847656,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                536.3045806884766,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                733.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": [
+                312.70068359375,
+                265.5,
+                280.78968811035156,
+                26.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "argument-edits-same-welcome-tab": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": true,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true,
+              "step": "quick-open"
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                471.80458068847656,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                536.3045806884766,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                733.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": [
+                354.29999923706055,
+                628.84,
+                106.29999923706055,
+                32.0
+              ],
+              "walkthroughBack": [
+                222.0,
+                72.0,
+                122.5,
+                32.0
+              ]
+            }
+          },
+          "canonical-preserves-current-step": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": true,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true,
+              "step": "quick-open"
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                471.80458068847656,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                536.3045806884766,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                733.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": [
+                354.29999923706055,
+                628.84,
+                106.29999923706055,
+                32.0
+              ],
+              "walkthroughBack": [
+                222.0,
+                72.0,
+                122.5,
+                32.0
+              ]
+            }
+          },
+          "back-in-same-welcome-tab": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                666.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                471.80458068847656,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                536.3045806884766,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                733.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": [
+                312.70068359375,
+                265.5,
+                280.78968811035156,
+                26.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "source-before-inactive-close": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": false
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": [
+                471.80458068847656,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                536.3045806884766,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                733.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "inactive-tab-x": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                631.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-before-keyboard-close-palette": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": false,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                631.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "welcome-before-keyboard-close": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": true,
+            "walkthrough": false,
+            "welcomeTab": true,
+            "welcomeEditor": {
+              "index": 2,
+              "active": true
+            },
+            "activeEditorInput": true,
+            "activeTextEditor": false,
+            "sourceId": null,
+            "editorSelection": null,
+            "editorFocused": null,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": [
+                666.0,
+                73.0,
+                40.0,
+                40.0
+              ],
+              "welcomeTab": [
+                471.80458068847656,
+                39.5,
+                102.0,
+                22.0
+              ],
+              "welcomeTabClose": [
+                536.3045806884766,
+                41.5,
+                12.0,
+                20.0
+              ],
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                733.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": [
+                312.70068359375,
+                265.5,
+                280.78968811035156,
+                26.0
+              ],
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          },
+          "keyboard-close-restores-source": {
+            "active": 10,
+            "docs": [
+              11,
+              10,
+              12,
+              13
+            ],
+            "sticky": [
+              11
+            ],
+            "welcome": false,
+            "walkthrough": false,
+            "welcomeTab": false,
+            "welcomeEditor": null,
+            "activeEditorInput": true,
+            "activeTextEditor": true,
+            "sourceId": 10,
+            "editorSelection": [
+              0,
+              0
+            ],
+            "editorFocused": true,
+            "boxes": {
+              "help": [
+                195.58432006835938,
+                9.5,
+                39.92411804199219,
+                16.0
+              ],
+              "helpWelcome": null,
+              "helpPicker": null,
+              "welcomeClose": null,
+              "welcomeTab": null,
+              "welcomeTabClose": null,
+              "source10": [
+                388.66029357910156,
+                43.0,
+                40.894287109375,
+                17.0
+              ],
+              "source13": [
+                631.8049468994141,
+                43.0,
+                43.07630920410156,
+                17.0
+              ],
+              "recentFour": null,
+              "walkthroughNext": null,
+              "walkthroughBack": null
+            }
+          }
+        },
+        "buildProvenance": {
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "4f03f0d23e228703241b61714307be34bdf815aebee4d09de91bc547c3a10b39",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        }
+      }
+    }
+  },
+  "initialFocusFailure": {
+    "windows": {
+      "seed": {
+        "rawReceiptSha256": "e423d86a86a92ca47aaf873834d14d222bef65a07504af41440c2729361429f2",
+        "sourceTree": "5a6f7645f57917034633be782f3095eba476cea8",
+        "recordedStates": 10,
+        "normalExit": true
+      },
+      "restore": {
+        "rawReceiptSha256": "876a0d6c524e675cc7e28d5ae3058f9f1fff963509028feb506010044e99d2de",
+        "sourceTree": "5a6f7645f57917034633be782f3095eba476cea8",
+        "recordedStates": 7,
+        "normalExit": false
+      }
+    },
+    "linux": {
+      "seed": {
+        "rawReceiptSha256": "266be5389fbe4e3674a0ac179fd1fbec9ad6231cbb444f49fb539531c344656e",
+        "sourceTree": "5a6f7645f57917034633be782f3095eba476cea8",
+        "recordedStates": 10,
+        "normalExit": true
+      },
+      "restore": {
+        "rawReceiptSha256": "3c9ea0e13b5f8b07d744be665671aaafe7477f8470cee55825a9ae3d28872ca7",
+        "sourceTree": "5a6f7645f57917034633be782f3095eba476cea8",
+        "recordedStates": 7,
+        "normalExit": false
+      }
+    }
+  },
+  "memory": {
+    "before": {
+      "sourceTree": "ec30ed550c524b89e1c9dc72fc097df9bde17bf3",
+      "rawReceiptSha256": "4924911c717e2acd5a3203a0d641d00b95a69901ba2f4691457f4e3d5c29d78c",
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "cases": 19,
+      "privateMiB": {
+        "ready": 284.5,
+        "active-1": 327.5,
+        "closed-1": 335.4,
+        "active-6": 386.3,
+        "closed-6": 393.8
+      }
+    },
+    "after": {
+      "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+      "rawReceiptSha256": "10b42ca0b4979e0c7e5f4792b0aa011be9a163e2d569d0d4ae5c9e8b1aaa3b4e",
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "cases": 19,
+      "privateMiB": {
+        "ready": 284.8,
+        "active-1": 319.4,
+        "closed-1": 326.8,
+        "active-6": 383.9,
+        "closed-6": 389.5
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "b3d0511d677c9914e421ba002cf26083578994dd",
+    "exactTrackedRuntimeFiles": 279,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "artifacts": {
+    "rawDirectory": "E:/Temp/alula-p05-469-welcome-tab",
+    "fixedScreenshotSha256": {
+      "fixed-source.png": "665fa51faec0741384cc062a342dfa9cececdc05be9db063f45b4c4c764d9a4b",
+      "fixed-welcome-open.png": "ac0b48ea0af11cc31b92f95273c40195bcae9d8dac629b00bd5be45926b736f3",
+      "fixed-select-source.png": "a87ec511d700860285667f9f0abec33109d6a406883134271a56b21a8be7d59e",
+      "fixed-reactivate-welcome.png": "b1b57facca02d10584c252fc3ab74bd06ff8cb561b0759494718dd613eabcf50",
+      "fixed-open-another-file.png": "a3eff73d147593cf17adb2bdffa156cfc7790f0a5b268d5ba1b1379070ffed9a",
+      "fixed-welcome-after-another-file.png": "0654f3e042f80d0c7dde73395b8d006f948a65ab6f709a7f322f496b0181fe05",
+      "fixed-keyboard-close-welcome.png": "7c1e3f2b6e0ad4cf7e9a1f018031207635cd37da76e61df63746137a87a19adc",
+      "fixed-active-source-with-welcome.png": "3a781bf86ff26841ff93f0032c36560a5f213a716cf14d1ff56e7341a03df21b",
+      "fixed-mouse-close-inactive-welcome.png": "b6a0437ddc7c32d8ba10df4ddbc2ccdce7945fa7028e9d4d23403fd8078821f8",
+      "fixed-before-welcome.png": "ed5c2464fbe2206b949692e239fdbf8b07f63da621dc0c9e786d92cbc53125f0",
+      "fixed-welcome-before-restart.png": "d48f6b2a511ed042dc6046663bd0da65ec1df614f2f40b0bee9e6a2614ef7bf0",
+      "fixed-source-before-restart.png": "a87ec511d700860285667f9f0abec33109d6a406883134271a56b21a8be7d59e",
+      "fixed-source-after-restart.png": "3c3c58b9fe48c4d9726df6a764e5118da79df7b1e65216916ab23486a5604d0b",
+      "fixed-welcome-after-restart.png": "ce68f84a806b1b5475fd6299df55081be1a1441fc5852e1adec09094261633a6"
+    }
+  }
+}

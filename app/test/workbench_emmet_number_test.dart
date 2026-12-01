@@ -11,16 +11,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<void> _invokeEmmetNumber(
   WidgetTester tester, {
   required String query,
   required String label,
 }) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.keyP);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.f1);
   await tester.pump(const Duration(milliseconds: 100));
   final palette = find.byType(TextField).last;
   await tester.enterText(palette, query);
@@ -147,9 +145,7 @@ void main() {
           tester.widget<TextField>(textFieldAt(1)).controller!.text, expected);
 
       await tester.tap(primary);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await sendDefaultSaveChord(tester);
       await tester.pump(const Duration(milliseconds: 120));
       expect(file.readAsBytesSync(), <int>[
         0xef,
@@ -170,9 +166,7 @@ void main() {
       await _pressUndo(tester, redo: true);
       controller = tester.widget<TextField>(primary).controller!;
       expect(controller.text, expected);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await sendDefaultSaveChord(tester);
       await tester.pump(const Duration(milliseconds: 120));
       expect(file.readAsBytesSync(), <int>[
         0xef,
