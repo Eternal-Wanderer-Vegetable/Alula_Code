@@ -30379,6 +30379,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     EditorGroup group,
     OpenDoc doc,
   ) async {
+    final path = doc.path;
+    if (path == null) return;
+    final root = _workspaceRoot;
+    final generation = _quickOpenWorkspaceGeneration;
+    bool isCurrent() =>
+        mounted &&
+        generation == _quickOpenWorkspaceGeneration &&
+        identical(_groups[group.region], group) &&
+        group.docs.contains(doc) &&
+        doc.path == path;
+
+    if (!isCurrent()) return;
     final overlay = Overlay.of(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     final localPosition = overlay.globalToLocal(details.globalPosition);
@@ -30391,22 +30403,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final action = await showMenu<String>(
       context: context,
       position: position,
-      items: [
-        if (doc.path != null)
-          const PopupMenuItem(value: 'copy-path', child: Text('复制路径')),
+      items: const [
+        PopupMenuItem(value: 'copy-path', child: Text('复制路径')),
+        PopupMenuItem(value: 'copy-relative-path', child: Text('复制相对路径')),
       ],
     );
-    if (!mounted) return;
-    switch (action) {
-      case 'copy-path':
-        final path = doc.path;
-        if (path != null) {
-          await Clipboard.setData(ClipboardData(text: path));
-          if (mounted) {
-            setState(() => _statusDetail = '已复制路径：$path');
-          }
-        }
-        break;
+    if (action == null || !isCurrent()) return;
+    final text =
+        action == 'copy-relative-path' && root != null && p.isWithin(root, path)
+        ? p.relative(path, from: root)
+        : path;
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+    } on PlatformException catch (error) {
+      if (isCurrent()) {
+        setState(() => _statusDetail = '复制路径失败：${error.message ?? error.code}');
+      }
+      return;
+    }
+    if (isCurrent()) {
+      setState(() => _statusDetail = '已复制路径：$text');
     }
   }
 

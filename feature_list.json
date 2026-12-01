@@ -6795,6 +6795,19 @@
       "evidence": "列表获焦时 PageUp 和 PageDown 先到当前视口的完全可见边缘，连续按键按实际视口高度翻页，首尾停止。该操作保留活动文件与代码光标。固定版两组共 26 个记录状态，Windows/Linux 发布构建各 16 个状态，专题 302 项通过，Flutter 2,130 项通过、2 项跳过。产品 b9814ba 的 CI 46538580587 四项及 Platform Availability 46538574577 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.473-open-editors-page-nav.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-526",
+      "name": "P05.474 LAY-11 打开的编辑器复制相对路径",
+      "description": "文件行右键菜单提供相对与绝对路径。工作区外沿用绝对路径。无路径输入和过期行不触发复制。",
+      "dependencies": [
+        "feat-099",
+        "feat-523"
+      ],
+      "status": "in-progress",
+      "evidence": "固定 Code OSS 文件、未命名与 Welcome 菜单已对照。Windows 菜单和平台消息、Linux 系统剪贴板待验收。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

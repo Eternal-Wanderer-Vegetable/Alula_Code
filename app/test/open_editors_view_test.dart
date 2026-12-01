@@ -819,6 +819,104 @@ void main() {
     expect(Focus.of(tester.element(welcome)).hasPrimaryFocus, isTrue);
   });
 
+  testWidgets('Open Editors copies the clicked path relative to the workspace',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final nested = File('${workspace.path}/子 目录/code #%.rs');
+    nested.parent.createSync(recursive: true);
+    nested.writeAsStringSync('fn nested() {}\n');
+    final external = File('${temp.path}/workspace-neighbor/code.rs');
+    external.parent.createSync();
+    external.writeAsStringSync('fn external() {}\n');
+    final saved = sessionStore.tryLoad()!;
+    final groups = saved['groups'] as List;
+    final right = groups.last as Map;
+    right['docs'] = [
+      {'id': 11, 'path': nested.path},
+      {'id': 12, 'path': external.path},
+      {'id': 13, 'text': ''},
+    ];
+    right['welcomeEditor'] = {'index': 1, 'active': false};
+    sessionStore.save(saved);
+    final captured = <String>[];
+    await mountPage(tester);
+    setUpClipboardCapture(tester, captured);
+
+    final source = _openEditorsDoc('editor', 10);
+    await tester.tap(source);
+    await tester.pumpAndSettle();
+    final input = await editDocument(tester, 10);
+    final edited = input.document.resync().content;
+    final inputs =
+        [nested, external].map((file) => file.readAsBytesSync()).toList();
+
+    Future<void> menu(String region, int id) async {
+      await tester.tap(_openEditorsDoc(region, id),
+          buttons: kSecondaryMouseButton);
+      await tester.pumpAndSettle();
+    }
+
+    await menu('editor-2', 11);
+    expect(find.text('复制路径'), findsOneWidget);
+    expect(find.text('复制相对路径'), findsOneWidget);
+    await tester.tap(find.text('复制相对路径'));
+    await tester.pumpAndSettle();
+    expect(captured, [
+      ['子 目录', 'code #%.rs'].join(Platform.pathSeparator),
+    ]);
+
+    await menu('editor-2', 12);
+    await tester.tap(find.text('复制相对路径'));
+    await tester.pumpAndSettle();
+    expect(captured.last, external.path);
+
+    await menu('editor-2', 11);
+    await tester.tap(find.text('复制路径'));
+    await tester.pumpAndSettle();
+    expect(captured.last, nested.path);
+
+    await menu('editor-2', 11);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await menu('editor-2', 13);
+    expect(find.text('复制相对路径'), findsNothing);
+    expect(find.text('复制路径'), findsNothing);
+    await tester.tap(
+      find.byKey(const ValueKey('open-editors-welcome-editor-2')),
+      buttons: kSecondaryMouseButton,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('复制相对路径'), findsNothing);
+    expect(captured, hasLength(3));
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          throw PlatformException(code: 'clipboard_busy');
+        }
+        return null;
+      },
+    );
+    await menu('editor-2', 11);
+    await tester.tap(find.text('复制相对路径'));
+    await tester.pumpAndSettle();
+    expect(find.text('复制路径失败：clipboard_busy'), findsOneWidget);
+    expect(captured, hasLength(3));
+    setUpClipboardCapture(tester, captured);
+    await menu('editor-2', 11);
+    await tester.tap(find.text('复制相对路径'));
+    await tester.pumpAndSettle();
+    expect(captured.last, ['子 目录', 'code #%.rs'].join(Platform.pathSeparator));
+    expect(captured, hasLength(4));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(sessionStore.tryLoad()?['focused'], 'editor');
+    expect(input.document.isDirty, isTrue);
+    expect(input.document.resync().content, edited);
+    expect(nested.readAsBytesSync(), inputs[0]);
+    expect(external.readAsBytesSync(), inputs[1]);
+  });
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);
