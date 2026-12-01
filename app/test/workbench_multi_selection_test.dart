@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/explorer_preview.dart';
+import 'helpers/save_chord.dart';
 
 Future<void> _pressAddCursorVertical(
   WidgetTester tester, {
@@ -1100,7 +1101,9 @@ void main() {
     ));
     await tester.pump();
     await tester.pump();
-    await _saveWithCtrlS(tester);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(file.readAsStringSync(), '🙂X\r\n🙂X\r\n🙂X');
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);

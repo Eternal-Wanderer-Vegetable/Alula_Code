@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<(Directory, File)> _openFixture(
   WidgetTester tester,
   TargetPlatform platform,
@@ -138,7 +140,9 @@ void main() {
         const TextSelection.collapsed(offset: 6),
       );
 
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), '([{}])');
       await _press(tester, LogicalKeyboardKey.keyZ, control: true);
@@ -218,7 +222,9 @@ void main() {
       _controller(tester).selection,
       const TextSelection.collapsed(offset: 3),
     );
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     final bytes = file.readAsBytesSync();
     expect(bytes.take(3).toList(), [0xef, 0xbb, 0xbf]);
@@ -309,7 +315,9 @@ void main() {
     final views = tester.widgetList<RustTextInputField>(fields).toList();
     expect(views[0].inputWindow.initialValue.text, edited);
     expect(views[1].inputWindow.initialValue.text, edited);
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(file.readAsStringSync(), edited);
   });
@@ -348,7 +356,9 @@ void main() {
         _controller(tester).selection,
         const TextSelection.collapsed(offset: 2),
       );
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), '""');
       await _press(tester, LogicalKeyboardKey.keyZ, control: true);
@@ -387,7 +397,9 @@ void main() {
       _controller(tester).selection,
       const TextSelection(baseOffset: 1, extentOffset: 3),
     );
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     final bytes = file.readAsBytesSync();
     expect(bytes.take(3).toList(), [0xef, 0xbb, 0xbf]);
@@ -424,7 +436,9 @@ void main() {
         _controller(tester).selection,
         const TextSelection(baseOffset: 1, extentOffset: source.length + 1),
       );
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), wrapped);
       await _press(tester, LogicalKeyboardKey.keyZ, control: true);
@@ -462,7 +476,9 @@ void main() {
       _controller(tester).selection,
       const TextSelection(baseOffset: 7, extentOffset: 9),
     );
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     final bytes = file.readAsBytesSync();
     expect(bytes.take(3).toList(), [0xef, 0xbb, 0xbf]);
@@ -516,7 +532,9 @@ void main() {
       views[0].inputWindow.document.resync().content,
       wrapped,
     );
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(file.readAsStringSync(), wrapped);
   });

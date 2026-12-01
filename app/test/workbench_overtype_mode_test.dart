@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<void> _pressToggle(WidgetTester tester, TargetPlatform platform) async {
   if (platform == TargetPlatform.macOS) {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
@@ -24,9 +26,7 @@ Future<void> _pressToggle(WidgetTester tester, TargetPlatform platform) async {
 }
 
 Future<void> _pressSave(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await sendDefaultSaveChord(tester);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
 }

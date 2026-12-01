@@ -16,6 +16,8 @@ import 'package:flutter/rendering.dart' show RenderEditable, RenderObject;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 typedef _DragFixture = ({
   AlulaDoc document,
   File file,
@@ -493,9 +495,7 @@ Future<void> _save(WidgetTester tester) async {
       .widget<TextField>(find.byType(TextField).first)
       .focusNode!
       .requestFocus();
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await sendDefaultSaveChord(tester);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
 }

@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<(Directory, File)> _openFixture(
   WidgetTester tester,
   TargetPlatform platform,
@@ -93,7 +95,9 @@ void main() {
       const indented = 'fn main() {\n    println!("linux-save-ok");\n}\n';
       expect(controller.text, indented);
 
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), indented.replaceAll('\n', '\r\n'));
 
@@ -114,7 +118,9 @@ void main() {
       );
       controller = tester.widget<TextField>(editor).controller!;
       expect(controller.text, indented);
-      await _press(tester, LogicalKeyboardKey.keyS, control: true);
+      await sendDefaultSaveChord(tester);
+      await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(file.readAsStringSync(), indented.replaceAll('\n', '\r\n'));
     });
@@ -216,7 +222,9 @@ void main() {
     final views = tester.widgetList<RustTextInputField>(fields).toList();
     expect(views[0].inputWindow.initialValue.text, edited);
     expect(views[1].inputWindow.initialValue.text, edited);
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(file.readAsStringSync(), edited);
   });
@@ -251,7 +259,9 @@ void main() {
     await _press(tester, LogicalKeyboardKey.tab);
     controller = tester.widget<TextField>(editor).controller!;
     expect(controller.text, '    value\n');
-    await _press(tester, LogicalKeyboardKey.keyS, control: true);
+    await sendDefaultSaveChord(tester);
+    await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     final bytes = file.readAsBytesSync();
     expect(bytes.take(3).toList(), [0xef, 0xbb, 0xbf]);

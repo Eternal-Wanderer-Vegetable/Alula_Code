@@ -860,7 +860,7 @@ void main() {
           rebound
               .bindingForChord(chord, matchesWhen: (condition) => true)
               ?.commandId,
-          'file.save',
+          saveFileCommandId,
         );
       }
     });
@@ -1298,6 +1298,35 @@ void main() {
       expect(ks.commandForChord(parseChord('ctrl+x')!), isNull,
           reason: 'meta 修饰键非法被忽略');
     });
+    test('canonical Save and legacy Save use one platform binding', () {
+      const canonical = 'workbench.action.files.save';
+      const legacy = 'file.save';
+      for (final platform in [
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+      ]) {
+        final defaultKey =
+            platform == TargetPlatform.macOS ? 'cmd+s' : 'ctrl+s';
+        final defaults = KeybindingSet.load(platform: platform);
+        final defaultChord = parseChord(defaultKey)!;
+        expect(defaults.commandForChord(defaultChord), canonical);
+        expect(defaults.shortcutFor(legacy), defaults.shortcutFor(canonical));
+
+        for (final configured in [legacy, canonical]) {
+          final rebound = KeybindingSet.load(
+            platform: platform,
+            userJson: '[{"key":"$defaultKey","command":"-$configured"},'
+                '{"key":"f7","command":"$configured"}]',
+          );
+          expect(rebound.commandForChord(defaultChord), isNull);
+          expect(rebound.commandForChord(parseChord('f7')!), canonical);
+          expect(rebound.shortcutFor(legacy), 'F7');
+          expect(rebound.shortcutFor(canonical), 'F7');
+        }
+      }
+    });
+
     test('P05.395 old and canonical panel keys share one binding', () {
       const canonical = 'workbench.action.togglePanel';
       const legacy = 'view.togglePanel';

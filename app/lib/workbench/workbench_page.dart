@@ -1360,11 +1360,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       enablement: 'mergeEditorActive',
     );
     reg(
-      'file.save',
+      saveFileCommandId,
       '文件',
       '保存',
       _saveFromWorkbenchFocus,
-      shortcut: 'Ctrl+S',
+      shortcut: _keybindings.shortcutFor(saveFileCommandId),
       when: 'editorActive || openEditorsFocus',
       enablement: 'editorActive || openEditorsFocus',
     );
@@ -4075,7 +4075,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 .resolveBindings(matchesWhen: _commands.context.matches)
                 .entries
                 .where((entry) =>
-                    entry.value.commandId == 'file.save' &&
+                    entry.value.commandId == saveFileCommandId &&
                     _commands.isEnabled(entry.value.commandId)))
               entry.key: () => _runCommand(
                     entry.value.commandId,
@@ -5225,7 +5225,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               children: _recentMenuItems(),
             ),
             const TitleMenuItem.separator(),
-            TitleMenuItem('保存(&&S)${_sc('file.save')}', commandId: 'file.save'),
+            TitleMenuItem('保存(&&S)${_sc(saveFileCommandId)}',
+                commandId: saveFileCommandId),
             TitleMenuItem('另存为…(&&A)${_sc('file.saveAs')}',
                 commandId: 'file.saveAs'),
             const TitleMenuItem.separator(),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:alula_app/workbench/command_history.dart';
 import 'package:alula_app/workbench/command_history_store.dart';
+import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
@@ -87,11 +88,11 @@ void main() {
 
     await start();
     await openConfirmation();
-    expect(store.load().commandIds, [_clear, 'file.save']);
+    expect(store.load().commandIds, [_clear, saveFileCommandId]);
     await tester.tap(find.descendant(of: dialog, matching: find.text('取消')));
     await tester.pumpAndSettle();
     expect(dialog, findsNothing);
-    expect(store.load().commandIds, [_clear, 'file.save']);
+    expect(store.load().commandIds, [_clear, saveFileCommandId]);
 
     await openConfirmation();
     await tester.tap(find.descendant(of: dialog, matching: find.text('清除')));

@@ -7,6 +7,7 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/title_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
@@ -2002,6 +2003,57 @@ void main() {
     expect(firstDraft.document.isDirty, isTrue);
     expect(secondDraft.document.isDirty, isTrue);
     expect(File('${workspace.path}/untitled.txt').existsSync(), isFalse);
+  });
+
+  testWidgets('canonical Save keeps the legacy binding and title menu hint', (
+    tester,
+  ) async {
+    const canonical = 'workbench.action.files.save';
+    const legacy = 'file.save';
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    File('${baseOf()}/keybindings.json').writeAsStringSync(
+      jsonEncode([
+        {'key': 'ctrl+s', 'command': '-$legacy'},
+        {'key': 'f7', 'command': legacy},
+      ]),
+    );
+    await mountPage(tester);
+    final alphaFile = File('${workspace.path}/alpha.rs');
+    final betaFile = File('${workspace.path}/beta.rs');
+    await tester.tap(_openEditorsDoc('editor', 10));
+    await tester.pumpAndSettle();
+    final alpha = await editDocument(tester, 10);
+    final title = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+    final command = title.commands.byId(canonical);
+    expect(command?.id, canonical);
+    expect(title.commands.byId(legacy), same(command));
+    expect(
+      title.commands.all.where((entry) => entry.title == '保存').map((e) => e.id),
+      [canonical],
+    );
+    final menu = title.menus.firstWhere((group) => group.$1.startsWith('文件'));
+    final save = menu.$2.singleWhere((item) => item.commandId == canonical);
+    expect(save.label, contains('F7'));
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    expect(alphaFile.readAsStringSync(), 'fn alpha() {}\n');
+    expect(alpha.document.isDirty, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f7);
+    await tester.pumpAndSettle();
+    expect(alphaFile.readAsStringSync(), 'dirty-10\n');
+    expect(alpha.document.isDirty, isFalse);
+
+    await tester.tap(_openEditorsDoc('editor-2', 11));
+    await tester.pumpAndSettle();
+    final beta = await editDocument(tester, 11);
+    await title.commands.execute(canonical);
+    await tester.pumpAndSettle();
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(beta.document.isDirty, isFalse);
   });
 
   testWidgets('Welcome row opens its saved step and closes through its group',

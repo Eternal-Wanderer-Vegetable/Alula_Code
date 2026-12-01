@@ -289,7 +289,7 @@ class KeybindingSet {
     exitZenModeCommandId: 'escape escape',
     'workbench.actions.view.problems': 'ctrl+shift+m',
     'workbench.action.files.newUntitledFile': 'ctrl+n',
-    'file.save': 'ctrl+s',
+    saveFileCommandId: 'ctrl+s',
     'file.saveAs': 'ctrl+shift+s',
     'workbench.action.closeActiveEditor': 'ctrl+w',
     'workbench.action.closeOtherEditors': 'ctrl+alt+t',
@@ -543,6 +543,7 @@ class KeybindingSet {
         result['workbench.action.gotoSymbol'] = 'cmd+shift+o';
         result['workbench.action.showAllSymbols'] = 'cmd+t';
         result['workbench.action.files.newUntitledFile'] = 'cmd+n';
+        result[saveFileCommandId] = 'cmd+s';
         result['workbench.action.closeActiveEditor'] = 'cmd+w';
         result['workbench.action.closeOtherEditors'] = 'cmd+alt+t';
         result['notifications.showList'] = 'cmd+k cmd+shift+n';

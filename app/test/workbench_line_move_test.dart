@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<void> _pressMoveLine(WidgetTester tester, {required bool down}) async {
   await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
   await tester.sendKeyEvent(
@@ -50,9 +52,7 @@ Future<void> _pressSelectNextOccurrence(
 }
 
 Future<void> _pressSave(WidgetTester tester) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await sendDefaultSaveChord(tester);
   await tester.pump(const Duration(milliseconds: 500));
 }
 

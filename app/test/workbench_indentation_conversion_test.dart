@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/save_chord.dart';
+
 Future<void> _invokeIndentationCommand(
   WidgetTester tester,
   String title,
@@ -157,11 +159,8 @@ void main() {
         expect(first.text, tabs);
         expect(second.text, tabs);
 
-        await _press(
-          tester,
-          LogicalKeyboardKey.keyS,
-          control: true,
-        );
+        await sendDefaultSaveChord(tester);
+        await tester.pump(const Duration(milliseconds: 120));
         await tester.pump(const Duration(milliseconds: 400));
         expect(
           file.readAsBytesSync(),
