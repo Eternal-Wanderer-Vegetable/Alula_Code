@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-12-01 更新）
 
+- P05.489 / feat-541 完成。打开的编辑器跨组多选时，另存为按列表顺序处理文档，路径和覆盖取消会停止后续询问。已写副本保留，当前编辑器焦点恢复。固定版 8 个状态，Windows 26 个、Linux 26 个原生状态，专题 373 项通过，Flutter 2,161 项通过、2 项跳过。产品 dbc920f 的 CI 46651442124 四项及 Platform Availability 46651427244 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.489-open-editors-save-as.md。
 - P05.488 / feat-540 完成。另存为使用 workbench.action.files.saveAs，旧标识可执行、移除和重绑。文件菜单显示实际键位，保存副本时保留原文件内容。固定版 7 个状态，Windows 29 个、Linux 29 个原生状态，专题 363 项通过，Flutter 2,160 项通过、2 项跳过。产品 36e439d 的 CI 46644987716 四项及 Platform Availability 46644975870 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.488-canonical-save-as.md。
 - P05.487 / feat-539 完成。命令面板保存所有文件时写入主窗各组已有文件，共享文件去重。保留未命名草稿的内容和焦点，只剩草稿时执行为空操作。固定版 4 个状态，Windows 23 个、Linux 23 个原生状态，专题 361 项通过，Flutter 2,158 项通过、2 项跳过。产品 a37f89e 的 CI 46638139249 四项及 Platform Availability 46638133427 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.487-save-files.md。
 - P05.486 / feat-538 完成。组标题菜单和命令面板共用组内全部保存。普通入口保存目标组。列表跨组选区包含各选中组的全部脏文档。先写已有文件，取消草稿路径选择后保留草稿和外部组内容。固定版 12 个状态，Windows 60 个、Linux 60 个原生状态，专题 360 项通过，Flutter 2,157 项通过、2 项跳过。产品 d0d4800 的 CI 46631545991 四项及 Platform Availability 46631540073 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.486-group-save-all.md。
