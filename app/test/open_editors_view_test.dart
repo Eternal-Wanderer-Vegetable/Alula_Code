@@ -1730,6 +1730,135 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Open Editors untitled Save writes files before asking for a path',
+    (tester) async {
+      await prepareWorkspace(tester);
+      await seedTwoGroups(tester);
+      final saved = sessionStore.tryLoad()!;
+      final left = (saved['groups'] as List).first as Map;
+      (left['docs'] as List).addAll([
+        {'id': 20, 'text': ''},
+        {'id': 21, 'text': ''},
+      ]);
+      sessionStore.save(saved);
+      await mountPage(tester);
+      final alphaFile = File('${workspace.path}/alpha.rs');
+      final output = File('${workspace.path}/chosen.txt');
+      final alpha = _openEditorsDoc('editor', 10);
+      final first = _openEditorsDoc('editor', 20);
+      final second = _openEditorsDoc('editor', 21);
+      final savedAlpha = await editDocument(tester, 10);
+      final firstDraft = await editDocument(tester, 20);
+      final secondDraft = await editDocument(tester, 21);
+      final path = find.byKey(const ValueKey('save-as-path'));
+
+      Future<void> chooseSave(Finder row) async {
+        await tester.tap(row, buttons: kSecondaryMouseButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('open-editors-save-row')));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(alpha);
+      await tester.pumpAndSettle();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.tap(first);
+      await tester.tap(second);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+      await chooseSave(second);
+
+      expect(alphaFile.readAsStringSync(), 'dirty-10\n');
+      expect(savedAlpha.document.isDirty, isFalse);
+      expect(path, findsOneWidget);
+      expect(
+        tester
+            .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+            .any((field) => field.inputWindow.document.id == 21),
+        isTrue,
+      );
+      expect(output.existsSync(), isFalse);
+      await tester.tap(find.widgetWithText(TextButton, '取消'));
+      await tester.pumpAndSettle();
+      expect(path, findsNothing);
+      expect(first, findsOneWidget);
+      expect(second, findsOneWidget);
+      expect(firstDraft.document.isDirty, isTrue);
+      expect(secondDraft.document.isDirty, isTrue);
+      expect(firstDraft.document.resync().content, 'dirty-20\n');
+      expect(secondDraft.document.resync().content, 'dirty-21\n');
+
+      await tester.tap(second);
+      await tester.pumpAndSettle();
+      await chooseSave(second);
+      await tester.enterText(path, output.path);
+      await tester.tap(find.byKey(const ValueKey('save-as-confirm')));
+      await tester.pumpAndSettle();
+      expect(path, findsNothing);
+      expect(output.readAsStringSync(), 'dirty-21\n');
+      expect(secondDraft.document.isDirty, isFalse);
+      expect(firstDraft.document.isDirty, isTrue);
+      expect(second, findsOneWidget);
+      final focused = tester
+          .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+          .firstWhere((field) => field.inputWindow.document.id == 21);
+      expect(focused.inputWindow.document, same(secondDraft.document));
+      expect(focused.focusNode?.hasPrimaryFocus, isTrue);
+    },
+  );
+
+  testWidgets('Open Editors untitled Save protects paths opened elsewhere', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final reserved = File('${workspace.path}/reserved.txt')
+      ..writeAsStringSync('previous content\n');
+    final saved = sessionStore.tryLoad()!;
+    final left = (saved['groups'] as List).first as Map;
+    (left['docs'] as List).add({'id': 20, 'text': ''});
+    sessionStore.save(saved);
+    await mountPage(tester);
+    final unnamed = _openEditorsDoc('editor', 20);
+    final item = find.byKey(const ValueKey('open-editors-save-row'));
+    final path = find.byKey(const ValueKey('save-as-path'));
+
+    Future<void> openMenu() async {
+      await tester.tap(unnamed, buttons: kSecondaryMouseButton);
+      await tester.pumpAndSettle();
+    }
+
+    await openMenu();
+    expect(tester.widget<PopupMenuItem<String>>(item).enabled, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    final draft = await editDocument(tester, 20);
+
+    Future<void> tryPath(String value) async {
+      await openMenu();
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+      await tester.enterText(path, value);
+      await tester.tap(find.byKey(const ValueKey('save-as-confirm')));
+      await tester.pumpAndSettle();
+    }
+
+    final beta = File('${workspace.path}/beta.rs');
+    await tryPath(beta.path);
+    expect(beta.readAsStringSync(), 'fn beta() {}\n');
+    expect(draft.document.isDirty, isTrue);
+    expect(find.text('该路径已在其他标签中打开'), findsOneWidget);
+
+    await tryPath(reserved.path);
+    await tester.tap(find.byKey(const ValueKey('save-as-overwrite-cancel')));
+    await tester.pumpAndSettle();
+    expect(reserved.readAsStringSync(), 'previous content\n');
+    expect(draft.document.resync().content, 'dirty-20\n');
+    expect(draft.document.isDirty, isTrue);
+    expect(unnamed, findsOneWidget);
+  });
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);

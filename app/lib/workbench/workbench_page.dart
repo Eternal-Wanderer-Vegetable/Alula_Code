@@ -30494,7 +30494,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       input,
       includeSelection: true,
     );
-    final paths = path == null ? null : _openEditorPathTargets(targets);
+    final paths = _openEditorPathTargets(targets);
     final closeEnabled =
         !_openEditorsSelection.hasMultiple ||
         _openEditorsSelection.contains('${group.region}:${input.id}');
@@ -30542,13 +30542,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       context: context,
       position: position,
       items: [
-        if (paths != null) ...[
+        if (path != null) ...[
           pathAction(copyFilePathCommandId, '复制路径'),
           pathAction(copyRelativeFilePathCommandId, '复制相对路径'),
         ],
         if (input is OpenDoc &&
-            path != null &&
-            input.diskState != DiskDocumentState.readOnly)
+            (input.isUntitled || input.diskState != DiskDocumentState.readOnly))
           PopupMenuItem(
             key: const ValueKey('open-editors-save-row'),
             value: 'save',
@@ -30570,18 +30569,52 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     switch (action) {
       case 'save':
-        if (paths != null) await _saveOpenEditorsPaths(paths, generation);
+        await _saveOpenEditorsPaths(paths, generation);
+        await _saveUntitledOpenEditorsRows(targets, generation);
       case 'close':
         await _closeOpenEditorsRows(targets, generation);
       case 'close-others' || 'close-saved' || 'close-all':
         await _closeOpenEditorsGroupRows(targets, action, generation);
       default:
-        if (paths != null) {
+        if (path != null) {
           await _copyOpenEditorPaths(
             paths,
             relative: action == copyRelativeFilePathCommandId,
           );
         }
+    }
+  }
+
+  Future<void> _saveUntitledOpenEditorsRows(
+    List<({EditorGroup group, _EditorTabInput input})> targets,
+    int generation,
+  ) async {
+    ({EditorGroup group, OpenDoc doc})? lastDraft;
+    for (final (group: owner, input: input) in targets) {
+      if (input is! OpenDoc || !input.isUntitled || !input.isDirty) continue;
+      bool isCurrent() =>
+          mounted &&
+          generation == _quickOpenWorkspaceGeneration &&
+          _openEditorsRowIsLive(owner, input) &&
+          input.isUntitled;
+
+      if (!isCurrent()) continue;
+      _activateOpenEditorsRow(owner, input);
+      lastDraft = (group: owner, doc: input);
+      await _saveAsDoc(input, isCurrent: isCurrent);
+      if (input.isUntitled) break;
+    }
+    if (lastDraft case final draft?) {
+      if (mounted &&
+          generation == _quickOpenWorkspaceGeneration &&
+          identical(_focused, draft.group) &&
+          identical(draft.group.active, draft.doc)) {
+        _focusEditorAfterLayout(
+          draft.group,
+          draft.doc,
+          scrollOffset: draft.doc._scrollOffset,
+        );
+      }
     }
   }
 

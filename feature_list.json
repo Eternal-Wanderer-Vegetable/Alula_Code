@@ -6901,6 +6901,19 @@
       "evidence": "文件行保存已有路径，跨组同一文档只处理一次，选区外的未保存项保留。磁盘冲突取消保留两份内容，实测只读失败保留缓冲区。固定版 7 个状态，Windows/Linux 各 35 个原生状态，专题 334 项通过，Flutter 2,145 项通过、2 项跳过。产品 20a9c0b 的 CI 46593362850 四项及 Platform Availability 46593358226 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.481-open-editors-row-save.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-534",
+      "name": "P05.482 LAY-11 打开的编辑器未命名行保存",
+      "description": "未命名行复用另存为，混合选区先写入选中的已有文件，再逐条选择未命名文档路径。保留取消或覆盖确认后的文档身份。",
+      "dependencies": [
+        "feat-533",
+        "feat-024"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",
