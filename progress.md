@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-12-01 更新）
 
+- P05.481 / feat-533 完成。文件行保存已有路径，跨组同一文档只处理一次，选区外的未保存项保留。磁盘冲突取消保留两份内容，实测只读失败保留缓冲区。固定版 7 个状态，Windows/Linux 各 35 个原生状态，专题 334 项通过，Flutter 2,145 项通过、2 项跳过。产品 20a9c0b 的 CI 46593362850 四项及 Platform Availability 46593358226 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.481-open-editors-row-save.md。
 - P05.480 / feat-532 完成。行菜单按选区涉及的组执行关闭其他、关闭已保存和全部关闭。保留固定标签，关闭其他也保留选中的视图并固定保留的预览标签。取消保留未保存的编辑，目标组之外的视图保持打开。固定版 11 个状态，Windows/Linux 各 29 个原生状态，专题 332 项通过，Flutter 2,143 项通过、2 项跳过。产品 7344238 的 CI 46587637259 四项及 Platform Availability 46587629132 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.480-open-editors-group-row-close.md。
 - P05.479 / feat-531 完成。文件行菜单关闭单条或选区内的视图，跨组保留未选中的共享视图及其未保存内容。取消保留所有目标，选区外的关闭项禁用。固定版 15 个状态，Windows/Linux 各 26 个原生状态，专题 330 项通过，Flutter 2,141 项通过、2 项跳过。产品 b085ddb 的 CI 46582968212 四项及 Platform Availability 46582963680 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.479-open-editors-multi-close.md。
 - P05.478 / feat-530 完成。列表支持鼠标增减选择、范围选择、键盘扩展与清除，保留活动文档。批量路径按目标置首和列表顺序写入，忽略无文件路径的行，专用活动文件组合键仍输出单条。固定版 13 个状态，Windows/Linux 各 21 个原生状态，专题 324 项通过，Flutter 2,139 项通过、2 项跳过。产品 99d4ac9 的 CI 46577126540 四项及 Platform Availability 46577118963 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.478-open-editors-multi-selection.md。
