@@ -6914,6 +6914,20 @@
       "evidence": "未命名行可从保存菜单选择路径。混合选区先写入已有文件，再从点选的未命名文档开始逐个确认。取消保留草稿和原目标文件，停止后续草稿并恢复编辑焦点。固定版 5 个状态，Windows/Linux 各 28 个原生状态，专题 336 项通过，Flutter 2,147 项通过、2 项跳过。产品 aa02524 的 CI 46599547915 四项及 Platform Availability 46599540578 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.482-open-editors-untitled-save.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-535",
+      "name": "P05.483 LAY-11 打开的编辑器列表保存快捷键",
+      "description": "列表获焦时保存符合焦点与选区规则的文件。未命名文档按照列表显示顺序选择路径，编辑区继续保存活动文件。",
+      "dependencies": [
+        "feat-524",
+        "feat-533",
+        "feat-534"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

@@ -1859,6 +1859,151 @@ void main() {
     expect(unnamed, findsOneWidget);
   });
 
+  testWidgets('Open Editors Save key uses selection and unselected focus', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedDirtyCounterOrder(tester);
+    await mountPage(tester);
+    final alpha = _openEditorsDoc('editor', 10);
+    final gamma = _openEditorsDoc('editor', 12);
+    final beta = _openEditorsDoc('editor-2', 11);
+    final alphaFile = File('${workspace.path}/alpha.rs');
+    final betaFile = File('${workspace.path}/beta.rs');
+    final gammaFile = File('${workspace.path}/gamma.rs');
+    final a = await editDocument(tester, 10);
+    final b = await editDocument(tester, 11);
+    final c = await editDocument(tester, 12);
+
+    Future<void> saveKey() async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(alpha);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(beta);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    expect(Focus.of(tester.element(beta)).hasPrimaryFocus, isTrue);
+
+    await saveKey();
+    expect(alphaFile.readAsStringSync(), 'dirty-10\n');
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(gammaFile.readAsStringSync(), 'fn gamma() {}\n');
+    expect(a.document.isDirty, isFalse);
+    expect(b.document.isDirty, isFalse);
+    expect(c.document.isDirty, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(Focus.of(tester.element(gamma)).hasPrimaryFocus, isTrue);
+    await saveKey();
+    expect(gammaFile.readAsStringSync(), 'dirty-12\n');
+    expect(c.document.isDirty, isFalse);
+    expect(Focus.of(tester.element(gamma)).hasPrimaryFocus, isTrue);
+
+    final field = tester
+        .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+        .firstWhere((field) => field.inputWindow.document.id == 10);
+    field.focusNode!.requestFocus();
+    await tester.pump();
+    const editorText = 'editor focus write\n';
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: editorText,
+        selection: TextSelection.collapsed(offset: 19),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(a.document.isDirty, isTrue);
+    await saveKey();
+    expect(alphaFile.readAsStringSync(), editorText);
+    expect(a.document.isDirty, isFalse);
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(gammaFile.readAsStringSync(), 'dirty-12\n');
+  });
+
+  testWidgets('Open Editors Save key opens untitled in displayed order', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final saved = sessionStore.tryLoad()!;
+    final left = (saved['groups'] as List).first as Map;
+    (left['docs'] as List).addAll([
+      {'id': 20, 'text': ''},
+      {'id': 21, 'text': ''},
+    ]);
+    left['welcomeEditor'] = {'index': 0, 'active': false};
+    sessionStore.save(saved);
+    await mountPage(tester);
+    final firstDraft = await editDocument(tester, 20);
+    final secondDraft = await editDocument(tester, 21);
+    final first = _openEditorsDoc('editor', 20);
+    final second = _openEditorsDoc('editor', 21);
+    final welcome = find.byKey(const ValueKey('open-editors-welcome-editor'));
+    final path = find.byKey(const ValueKey('save-as-path'));
+
+    Future<void> addSelected(Finder row) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.tap(row);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> saveKey() async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(second);
+    await tester.pumpAndSettle();
+    await addSelected(first);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(Focus.of(tester.element(second)).hasPrimaryFocus, isTrue);
+
+    await saveKey();
+    expect(path, findsOneWidget);
+    expect(
+      tester
+          .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+          .any((field) => field.inputWindow.document.id == 20),
+      isTrue,
+    );
+    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.pumpAndSettle();
+    expect(path, findsNothing);
+
+    await tester.tap(welcome);
+    await tester.pumpAndSettle();
+    await addSelected(second);
+    expect(Focus.of(tester.element(second)).hasPrimaryFocus, isTrue);
+    await saveKey();
+    expect(path, findsOneWidget);
+    expect(
+      tester
+          .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+          .any((field) => field.inputWindow.document.id == 21),
+      isTrue,
+    );
+    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.pumpAndSettle();
+    expect(path, findsNothing);
+    expect(firstDraft.document.isDirty, isTrue);
+    expect(secondDraft.document.isDirty, isTrue);
+    expect(File('${workspace.path}/untitled.txt').existsSync(), isFalse);
+  });
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);

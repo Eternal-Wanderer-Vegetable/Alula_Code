@@ -1359,8 +1359,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       when: 'mergeEditorActive',
       enablement: 'mergeEditorActive',
     );
-    reg('file.save', '文件', '保存', _saveActive,
-        shortcut: 'Ctrl+S', when: 'editorActive', enablement: 'editorActive');
+    reg(
+      'file.save',
+      '文件',
+      '保存',
+      _saveFromWorkbenchFocus,
+      shortcut: 'Ctrl+S',
+      when: 'editorActive || openEditorsFocus',
+      enablement: 'editorActive || openEditorsFocus',
+    );
     reg(
       'workbench.action.pinEditor',
       '编辑器',
@@ -21622,6 +21629,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _saveFromWorkbenchFocus() async {
+    final focused = _focusedOpenEditorsInput();
+    if (focused == null) {
+      await _saveActive();
+      return;
+    }
+    final generation = _quickOpenWorkspaceGeneration;
+    final targets = _openEditorsRowTargets(
+      focused.group,
+      focused.input,
+      includeSelection: true,
+      targetFirst: false,
+    );
+    await _saveOpenEditorsPaths(_openEditorPathTargets(targets), generation);
+    await _saveUntitledOpenEditorsRows(targets, generation);
+  }
+
   Future<void> _saveActive() async {
     final active = _active;
     if (active == null) return;
@@ -30757,26 +30781,32 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _copyFocusedOpenEditorPath({required bool relative}) async {
+  ({EditorGroup group, _EditorTabInput input})? _focusedOpenEditorsInput() {
     final focusId = _openEditorsFocusedRow;
     if (!_openEditorsListFocus.hasFocus ||
         _openEditorsRowFocus[focusId]?.hasFocus != true) {
-      return;
+      return null;
     }
     for (final group in _groups.values) {
-      final doc = group.docs
-          .where((doc) => '${group.region}:${doc.id}' == focusId)
-          .firstOrNull;
-      if (doc != null) {
-        await _copyOpenEditorPath(
-          group,
-          doc,
-          relative: relative,
-          includeSelection: true,
-        );
-        return;
+      for (final input in group._tabInputs) {
+        if ('${group.region}:${input.id}' == focusId) {
+          return (group: group, input: input);
+        }
       }
     }
+    return null;
+  }
+
+  Future<void> _copyFocusedOpenEditorPath({required bool relative}) async {
+    final target = _focusedOpenEditorsInput();
+    final input = target?.input;
+    if (target == null || input is! OpenDoc) return;
+    await _copyOpenEditorPath(
+      target.group,
+      input,
+      relative: relative,
+      includeSelection: true,
+    );
   }
 
   Future<void> _copyOpenEditorPath(
@@ -30801,20 +30831,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     EditorGroup group,
     _EditorTabInput input, {
     required bool includeSelection,
+    bool targetFirst = true,
   }) {
-    final targets = [(group: group, input: input)];
     final leadingId = '${group.region}:${input.id}';
     if (!includeSelection ||
         !_openEditorsSelection.hasMultiple ||
         !_openEditorsSelection.contains(leadingId)) {
-      return targets;
+      return [(group: group, input: input)];
     }
+    final targets = <({EditorGroup group, _EditorTabInput input})>[
+      if (targetFirst) (group: group, input: input),
+    ];
     for (final leaf in _layout.root.leaves) {
       final owner = _groups[leaf.region];
       if (owner == null) continue;
       for (final candidate in _sortedOpenEditorInputs(owner)) {
         final id = '${owner.region}:${candidate.id}';
-        if (id != leadingId && _openEditorsSelection.contains(id)) {
+        if ((!targetFirst || id != leadingId) &&
+            _openEditorsSelection.contains(id)) {
           targets.add((group: owner, input: candidate));
         }
       }
