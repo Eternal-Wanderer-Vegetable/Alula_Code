@@ -1095,6 +1095,85 @@ void main() {
     expect(captured, hasLength(2));
   });
 
+  testWidgets(
+    'active file path chord uses the active file when another row has focus',
+    (tester) async {
+      await prepareWorkspace(tester);
+      await seedTwoGroups(tester);
+      final saved = sessionStore.tryLoad()!;
+      final right = (saved['groups'] as List).last as Map;
+      (right['docs'] as List).add({'id': 12, 'text': ''});
+      sessionStore.save(saved);
+      await mountPage(tester);
+      final editor = await editDocument(tester, 11);
+      final edited = editor.document.resync().content;
+      final selection = editor.initialValue.selection;
+      final captured = <String>[];
+      setUpClipboardCapture(tester, captured);
+
+      Future<void> prefix() async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> finishPathChord() async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyP);
+        await tester.pumpAndSettle();
+      }
+
+      final beta = File('${workspace.path}/beta.rs').path;
+      final alpha = File('${workspace.path}/alpha.rs').path;
+      await prefix();
+      expect(captured, isEmpty);
+      await finishPathChord();
+      expect(captured, [beta]);
+      expect(editor.document.resync().content, edited);
+      expect(editor.initialValue.selection, selection);
+      expect(editor.document.isDirty, isTrue);
+
+      await pressOpenEditorsChord(tester);
+      final alphaFocus = Focus.of(
+        tester.element(_openEditorsDoc('editor', 10)),
+      );
+      alphaFocus.requestFocus();
+      await tester.pumpAndSettle();
+      await prefix();
+      await finishPathChord();
+      expect(captured, [beta, beta]);
+      expect(alphaFocus.hasPrimaryFocus, isTrue);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.alt);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+      expect(captured, [beta, beta, alpha]);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      final input = find.descendant(
+        of: find.byKey(const ValueKey('quick-input')),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(input, '>文件: 复制');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('qi-文件: 复制绝对路径')), findsOneWidget);
+      expect(find.byKey(const ValueKey('qi-文件: 复制活动文件路径')), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      await tester.tap(_openEditorsDoc('editor-2', 12));
+      await tester.pumpAndSettle();
+      await prefix();
+      await finishPathChord();
+      expect(captured, hasLength(3));
+      expect(File(beta).readAsStringSync(), 'fn beta() {}\n');
+    },
+  );
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);

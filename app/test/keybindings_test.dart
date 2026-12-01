@@ -1403,6 +1403,29 @@ void main() {
       );
     });
 
+    test('copy active file path has a separate two-key sequence', () {
+      const id = 'workbench.action.files.copyPathOfActiveFile';
+      for (final (platform, spec, display) in [
+        (TargetPlatform.windows, 'ctrl+k p', 'Ctrl+K P'),
+        (TargetPlatform.linux, 'ctrl+k p', 'Ctrl+K P'),
+        (TargetPlatform.macOS, 'cmd+k p', 'Meta+K P'),
+      ]) {
+        final keys = KeybindingSet.load(platform: platform);
+        final sequence = parseChordSequence(spec)!;
+        final binding = keys.bindingForSequence(sequence.chords);
+        expect(binding?.commandId, id);
+        expect(binding?.when, isNull);
+        expect(keys.shortcutFor(id), display);
+      }
+      final rebound = KeybindingSet.load(
+        platform: TargetPlatform.windows,
+        userJson: '[{"key":"f7","command":"$id"}]',
+      );
+      final original = parseChordSequence('ctrl+k p')!;
+      expect(rebound.bindingForSequence(original.chords), isNull);
+      expect(rebound.commandForChord(parseChord('f7')!), id);
+    });
+
     test(
         'Join Lines is command-palette-only on Windows/Linux and Ctrl+J on macOS',
         () {

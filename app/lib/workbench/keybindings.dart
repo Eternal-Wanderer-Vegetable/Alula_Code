@@ -251,6 +251,8 @@ const focusOpenEditorsViewCommandId =
     'workbench.files.action.focusOpenEditorsView';
 const copyFilePathCommandId = 'copyFilePath';
 const copyRelativeFilePathCommandId = 'copyRelativeFilePath';
+const copyActiveFilePathCommandId =
+    'workbench.action.files.copyPathOfActiveFile';
 const focusNextPartCommandId = 'workbench.action.focusNextPart';
 const focusPreviousPartCommandId = 'workbench.action.focusPreviousPart';
 
@@ -278,6 +280,7 @@ class KeybindingSet {
     focusOpenEditorsViewCommandId: 'ctrl+k e',
     copyFilePathCommandId: 'ctrl+alt+c',
     copyRelativeFilePathCommandId: 'ctrl+shift+alt+c',
+    copyActiveFilePathCommandId: 'ctrl+k p',
     focusNextPartCommandId: 'f6',
     focusPreviousPartCommandId: 'shift+f6',
     'workbench.action.toggleAuxiliaryBar': 'ctrl+alt+b',
@@ -574,6 +577,7 @@ class KeybindingSet {
         result[focusOpenEditorsViewCommandId] = 'cmd+k e';
         result[copyFilePathCommandId] = 'cmd+alt+c';
         result[copyRelativeFilePathCommandId] = 'cmd+shift+alt+c';
+        result[copyActiveFilePathCommandId] = 'cmd+k p';
         result['workbench.action.toggleAuxiliaryBar'] = 'cmd+alt+b';
         result['editor.action.commentLine'] = 'cmd+/';
         result[togglePanelCommandId] = 'cmd+j';

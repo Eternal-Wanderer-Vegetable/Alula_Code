@@ -1757,6 +1757,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       shortcut: _keybindings.shortcutFor(copyRelativeFilePathCommandId),
     );
     reg(
+      copyActiveFilePathCommandId,
+      '文件',
+      '复制活动文件路径',
+      () => _copyWorkbenchFilePath(relative: false, activeOnly: true),
+      shortcut: _keybindings.shortcutFor(copyActiveFilePathCommandId),
+    );
+    reg(
       focusPrimarySidebarCommandId,
       '查看',
       '将焦点移到主侧栏',
@@ -5681,6 +5688,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final available = [
       for (final c in _commands.all)
         if (c.id != 'breadcrumbs.toggleToOn' &&
+            c.id != copyActiveFilePathCommandId &&
             c.id != exitZenModeCommandId &&
             c.id != commandCenterQuickOpenCommandId &&
             c.id != movePrimarySideBarLeftCommandId &&
@@ -27337,6 +27345,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 focusOpenEditorsViewCommandId,
                 copyFilePathCommandId,
                 copyRelativeFilePathCommandId,
+                copyActiveFilePathCommandId,
                 'notifications.showList',
                 focusLeftEditorGroupCommandId,
                 focusRightEditorGroupCommandId,
@@ -30461,8 +30470,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  Future<void> _copyWorkbenchFilePath({required bool relative}) async {
-    if (_openEditorsListFocus.hasFocus) {
+  Future<void> _copyWorkbenchFilePath({
+    required bool relative,
+    bool activeOnly = false,
+  }) async {
+    if (!activeOnly && _openEditorsListFocus.hasFocus) {
       await _copyFocusedOpenEditorPath(relative: relative);
       return;
     }
