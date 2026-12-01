@@ -1565,8 +1565,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       when: 'editorActive',
       enablement: 'editorActive',
     );
-    reg('file.saveAs', '文件', '另存为…', _saveAsActive,
-        shortcut: 'Ctrl+Shift+S', when: 'editorActive', enablement: 'editorActive');
+    reg(
+      saveFileAsCommandId,
+      '文件',
+      '另存为…',
+      _saveAsActive,
+      shortcut: _keybindings.shortcutFor(saveFileAsCommandId),
+      when: 'editorActive',
+      enablement: 'editorActive',
+    );
     reg(
       'workbench.files.action.compareWithSaved',
       '文件',
@@ -5252,8 +5259,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             const TitleMenuItem.separator(),
             TitleMenuItem('保存(&&S)${_sc(saveFileCommandId)}',
                 commandId: saveFileCommandId),
-            TitleMenuItem('另存为…(&&A)${_sc('file.saveAs')}',
-                commandId: 'file.saveAs'),
+            TitleMenuItem('另存为…(&&A)${_sc(saveFileAsCommandId)}',
+                commandId: saveFileAsCommandId),
             TitleMenuItem(
               '全部保存(&&L)${_sc(saveAllEditorsCommandId)}',
               commandId: saveAllEditorsCommandId,

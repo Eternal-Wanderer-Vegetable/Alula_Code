@@ -290,7 +290,7 @@ class KeybindingSet {
     'workbench.actions.view.problems': 'ctrl+shift+m',
     'workbench.action.files.newUntitledFile': 'ctrl+n',
     saveFileCommandId: 'ctrl+s',
-    'file.saveAs': 'ctrl+shift+s',
+    saveFileAsCommandId: 'ctrl+shift+s',
     'workbench.action.closeActiveEditor': 'ctrl+w',
     'workbench.action.closeOtherEditors': 'ctrl+alt+t',
     'workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup': 'ctrl+tab',
@@ -544,6 +544,7 @@ class KeybindingSet {
         result['workbench.action.showAllSymbols'] = 'cmd+t';
         result['workbench.action.files.newUntitledFile'] = 'cmd+n';
         result[saveFileCommandId] = 'cmd+s';
+        result[saveFileAsCommandId] = 'cmd+shift+s';
         result[saveAllEditorsCommandId] = 'cmd+alt+s';
         result['workbench.action.closeActiveEditor'] = 'cmd+w';
         result['workbench.action.closeOtherEditors'] = 'cmd+alt+t';

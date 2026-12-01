@@ -2415,6 +2415,72 @@ void main() {
     expect(gammaFile.readAsStringSync(), 'dirty-12\n');
   });
 
+  testWidgets(
+    'canonical Save As rebinds the key and keeps the File menu path',
+    (tester) async {
+      const canonical = 'workbench.action.files.saveAs';
+      const legacy = 'file.saveAs';
+      await prepareWorkspace(tester);
+      await seedTwoGroups(tester);
+      File('${baseOf()}/keybindings.json').writeAsStringSync(
+        jsonEncode([
+          {'key': 'ctrl+shift+s', 'command': '-$legacy'},
+          {'key': 'f7', 'command': legacy},
+        ]),
+      );
+      await mountPage(tester);
+
+      final original = File('${workspace.path}/alpha.rs');
+      final copy = File('${workspace.path}/copy.rs');
+      final beta = File('${workspace.path}/beta.rs');
+      await tester.tap(_openEditorsDoc('editor', 10));
+      await tester.pumpAndSettle();
+      final alpha = await editDocument(tester, 10);
+      final title = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+      final command = title.commands.byId(canonical);
+      expect(command?.id, canonical);
+      expect(title.commands.byId(legacy), same(command));
+      final menu = title.menus.firstWhere((entry) => entry.$1.startsWith('文件'));
+      final saveAs = menu.$2.singleWhere((item) => item.commandId == canonical);
+      expect(saveAs.label, contains('F7'));
+      final picker = find.byKey(const ValueKey('save-as-path'));
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+      expect(picker, findsNothing);
+      expect(original.readAsStringSync(), 'fn alpha() {}\n');
+      expect(alpha.document.isDirty, isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.f7);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextFormField>(picker).initialValue, original.path);
+      await tester.enterText(picker, copy.path);
+      await tester.tap(find.byKey(const ValueKey('save-as-confirm')));
+      await tester.pumpAndSettle();
+      expect(picker, findsNothing);
+      expect(copy.readAsStringSync(), 'dirty-10\n');
+      expect(original.readAsStringSync(), 'fn alpha() {}\n');
+      expect(alpha.document.isDirty, isFalse);
+
+      await tester.tap(_openEditorsDoc('editor-2', 11));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('文件(F)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('另存为…(A)'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextFormField>(picker).initialValue, beta.path);
+      await tester.tap(find.widgetWithText(TextButton, '取消'));
+      await tester.pumpAndSettle();
+      expect(picker, findsNothing);
+      expect(beta.readAsStringSync(), 'fn beta() {}\n');
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.windows}),
+  );
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);

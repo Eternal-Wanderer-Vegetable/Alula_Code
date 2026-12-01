@@ -6985,6 +6985,20 @@
       "evidence": "命令面板保存所有文件时写入主窗各组已有文件，共享文件去重。保留未命名草稿的内容和焦点，只剩草稿时执行为空操作。固定版 4 个状态，Windows 23 个、Linux 23 个原生状态，专题 361 项通过，Flutter 2,158 项通过、2 项跳过。产品 a37f89e 的 CI 46638139249 四项及 Platform Availability 46638133427 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.487-save-files.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-540",
+      "name": "P05.488 CMD-01 / LAY-01 另存为规范标识",
+      "description": "另存为使用固定版规范标识和平台默认键位，兼容旧配置的移除与重绑。文件菜单提示和路径事务共用命令注册。",
+      "dependencies": [
+        "feat-024",
+        "feat-536",
+        "feat-539"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

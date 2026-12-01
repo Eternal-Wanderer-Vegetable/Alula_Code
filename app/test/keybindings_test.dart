@@ -1352,6 +1352,34 @@ void main() {
       expect(rebound.shortcutFor(legacyId), 'F7');
     });
 
+    test('canonical Save As and legacy Save As share the platform shortcut',
+        () {
+      const canonical = 'workbench.action.files.saveAs';
+      const legacy = 'file.saveAs';
+      for (final (platform, key) in [
+        (TargetPlatform.windows, 'ctrl+shift+s'),
+        (TargetPlatform.linux, 'ctrl+shift+s'),
+        (TargetPlatform.macOS, 'cmd+shift+s'),
+      ]) {
+        final defaults = KeybindingSet.load(platform: platform);
+        final chord = parseChord(key)!;
+        expect(defaults.commandForChord(chord), canonical);
+        expect(defaults.shortcutFor(legacy), defaults.shortcutFor(canonical));
+
+        for (final configured in [legacy, canonical]) {
+          final rebound = KeybindingSet.load(
+            platform: platform,
+            userJson: '[{"key":"$key","command":"-$configured"},'
+                '{"key":"f7","command":"$configured"}]',
+          );
+          expect(rebound.commandForChord(chord), isNull);
+          expect(rebound.commandForChord(parseChord('f7')!), canonical);
+          expect(rebound.shortcutFor(legacy), 'F7');
+          expect(rebound.shortcutFor(canonical), 'F7');
+        }
+      }
+    });
+
     test('P05.395 old and canonical panel keys share one binding', () {
       const canonical = 'workbench.action.togglePanel';
       const legacy = 'view.togglePanel';
