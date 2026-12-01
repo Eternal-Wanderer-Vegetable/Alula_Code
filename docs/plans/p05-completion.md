@@ -228,6 +228,8 @@ P05.473 已登记打开的编辑器的视口翻页和源光标保全。[原生�
 
 P05.474 已登记打开的编辑器文件行复制相对路径。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.474-open-editors-relative-path.md)。
 
+P05.475 已登记打开的编辑器文件行复制路径键位、菜单提示和用户重绑。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.475-open-editors-path-keys.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

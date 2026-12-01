@@ -8,6 +8,7 @@ Last Updated: 2026-12-01
 
 ## Current State
 
+- P05.475 / feat-527 完成。文件行获焦时支持复制路径和复制相对路径，菜单显示当前键位。跨组行复制保留活动文档和代码选区，支持重绑和移除。默认提示和菜单标签同排显示。固定版菜单 3 个状态，Windows 30 个、Linux 29 个原生状态。专题 319 项通过，Flutter 2,134 项通过、2 项跳过。产品 53e93de 的 CI 46559118430 四项及 Platform Availability 46559112472 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.475-open-editors-path-keys.md。
 - P05.474 / feat-526 完成。文件行菜单提供复制绝对和相对路径，工作区外回退到绝对路径。取消、Welcome 和未命名输入保留原剪贴板内容。固定版 3 个状态，Windows 原生菜单和平台消息及 Linux 原生菜单与系统剪贴板各 12 个状态，专题 316 项通过，Flutter 2,131 项通过、2 项跳过。产品 f91b54a 的 CI 46544834094 四项及 Platform Availability 46544829395 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.474-open-editors-relative-path.md。
 - P05.473 / feat-525 完成。列表获焦时 PageUp 和 PageDown 先到当前视口的完全可见边缘，连续按键按实际视口高度翻页，首尾停止。该操作保留活动文件与代码光标。固定版两组共 26 个记录状态，Windows/Linux 发布构建各 16 个状态，专题 302 项通过，Flutter 2,130 项通过、2 项跳过。产品 b9814ba 的 CI 46538580587 四项及 Platform Availability 46538574577 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.473-open-editors-page-nav.md。
 - P05.472 / feat-524 完成。规范命令和 Ctrl/Cmd+K 后按 E 公开列表并聚焦。上下方向键与 Home/End 在组和行中移动并揭示视口外目标，Enter 激活目标。同一编辑器状态下重开列表恢复上一行。外部切换活动编辑器后自动以新活动行为目标。固定版两组记录 25 个状态，Windows/Linux 发布构建各 26 个状态，专题 297 项通过，Flutter 2,130 项通过、2 项跳过。产品 14761a0 的 CI 46532147534 四项及 Platform Availability 46532141830 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.472-open-editors-keyboard.md。
@@ -608,6 +609,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.472 打开的编辑器聚焦与键盘导航](docs/diagnostics/2026-12-01-p05/p05.472-open-editors-keyboard.md)。
 [P05.473 打开的编辑器按视口翻页](docs/diagnostics/2026-12-01-p05/p05.473-open-editors-page-nav.md)。
 [P05.474 打开的编辑器复制相对路径](docs/diagnostics/2026-12-01-p05/p05.474-open-editors-relative-path.md)。
+[P05.475 打开的编辑器复制路径键位](docs/diagnostics/2026-12-01-p05/p05.475-open-editors-path-keys.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -873,4 +875,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.474 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。
+核对 P05.475 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。
