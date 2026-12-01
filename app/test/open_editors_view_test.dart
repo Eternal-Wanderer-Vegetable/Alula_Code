@@ -2056,6 +2056,143 @@ void main() {
     expect(beta.document.isDirty, isFalse);
   });
 
+  testWidgets('Save All writes dirty files in both groups from the toolbar', (
+    tester,
+  ) async {
+    const commandId = 'workbench.action.files.saveAll';
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final alphaFile = File('${workspace.path}/alpha.rs');
+    final betaFile = File('${workspace.path}/beta.rs');
+    final saved = sessionStore.tryLoad()!;
+    final right = (saved['groups'] as List).last as Map;
+    (right['docs'] as List).add({'id': 10, 'path': alphaFile.path});
+    sessionStore.save(saved);
+    await mountPage(tester);
+
+    AlulaTitleBar titleBar() =>
+        tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+    TitleMenuItem saveAllMenu() => titleBar()
+        .menus
+        .firstWhere((entry) => entry.$1.startsWith('文件'))
+        .$2
+        .singleWhere((item) => item.commandId == commandId);
+    final toolbar = find.byKey(const ValueKey('open-editors-save-all'));
+    expect(toolbar, findsOneWidget);
+    expect(saveAllMenu().enabled, isFalse);
+    final saveAll = titleBar().commands.byId(commandId);
+    expect(saveAll?.id, commandId);
+    expect(titleBar().commands.byId('saveAll'), same(saveAll));
+    await tester.tap(toolbar);
+    await tester.pumpAndSettle();
+    expect(alphaFile.readAsStringSync(), 'fn alpha() {}\n');
+    expect(betaFile.readAsStringSync(), 'fn beta() {}\n');
+
+    final leftAlpha = _openEditorsDoc('editor', 10);
+    await tester.tap(leftAlpha);
+    await tester.pumpAndSettle();
+    final alpha = await editDocument(tester, 10);
+    await tester.tap(_openEditorsDoc('editor-2', 11));
+    await tester.pumpAndSettle();
+    final beta = await editDocument(tester, 11);
+    await tester.tap(leftAlpha);
+    await tester.pumpAndSettle();
+    expect(saveAllMenu().enabled, isTrue);
+    expect(alphaFile.readAsStringSync(), 'fn alpha() {}\n');
+    expect(betaFile.readAsStringSync(), 'fn beta() {}\n');
+
+    await tester.tap(toolbar);
+    await tester.pumpAndSettle();
+    expect(alphaFile.readAsStringSync(), 'dirty-10\n');
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(alpha.document.isDirty, isFalse);
+    expect(beta.document.isDirty, isFalse);
+    expect(_openEditorsDoc('editor-2', 10), findsOneWidget);
+    expect(saveAllMenu().enabled, isFalse);
+  });
+
+  testWidgets('Save All writes named files before opening recent drafts', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final saved = sessionStore.tryLoad()!;
+    final groups = (saved['groups'] as List).cast<Map>();
+    (groups.first['docs'] as List).add({'id': 20, 'text': ''});
+    (groups.last['docs'] as List).add({'id': 21, 'text': ''});
+    sessionStore.save(saved);
+    await mountPage(tester);
+
+    final alphaFile = File('${workspace.path}/alpha.rs');
+    final betaFile = File('${workspace.path}/beta.rs');
+    final first = _openEditorsDoc('editor', 20);
+    final second = _openEditorsDoc('editor-2', 21);
+    final path = find.byKey(const ValueKey('save-as-path'));
+    final toolbar = find.byKey(const ValueKey('open-editors-save-all'));
+    final alpha = await editDocument(tester, 10);
+    final beta = await editDocument(tester, 11);
+    final firstDraft = await editDocument(tester, 20);
+    await tester.tap(second);
+    await tester.pumpAndSettle();
+    final secondDraft = await editDocument(tester, 21);
+
+    RustTextInputField field(int id) => tester
+        .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+        .firstWhere((field) => field.inputWindow.document.id == id);
+    Future<void> expectDraftOwner(String region, int id) async {
+      await tester.pump(const Duration(milliseconds: 550));
+      final state = sessionStore.tryLoad()!;
+      expect(state['focused'], region);
+      final group = (state['groups'] as List)
+          .cast<Map>()
+          .singleWhere((record) => record['region'] == region);
+      expect(group['active'], id);
+    }
+
+    Future<void> cancel() async {
+      await tester.tap(find.widgetWithText(TextButton, '取消'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.pumpAndSettle();
+    expect(path, findsOneWidget);
+    await expectDraftOwner('editor-2', 21);
+    expect(alphaFile.readAsStringSync(), 'dirty-10\n');
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(alpha.document.isDirty, isFalse);
+    expect(beta.document.isDirty, isFalse);
+    await cancel();
+    expect(path, findsNothing);
+    expect(field(21).focusNode!.hasPrimaryFocus, isTrue);
+    expect(firstDraft.document.isDirty, isTrue);
+    expect(secondDraft.document.isDirty, isTrue);
+    expect(workspace.listSync().length, 2);
+
+    await tester.tap(first);
+    await tester.pumpAndSettle();
+    await tester.tap(toolbar);
+    await tester.pumpAndSettle();
+    expect(path, findsOneWidget);
+    await expectDraftOwner('editor', 20);
+    final firstPath = File('${workspace.path}/first.txt');
+    await tester.enterText(path, firstPath.path);
+    await tester.tap(find.byKey(const ValueKey('save-as-confirm')));
+    await tester.pumpAndSettle();
+    expect(firstPath.readAsStringSync(), 'dirty-20\n');
+    expect(path, findsOneWidget);
+    await expectDraftOwner('editor-2', 21);
+    await cancel();
+    expect(path, findsNothing);
+    expect(firstDraft.document.isDirty, isFalse);
+    expect(secondDraft.document.isDirty, isTrue);
+    expect(secondDraft.document.resync().content, 'dirty-21\n');
+    expect(field(21).focusNode!.hasPrimaryFocus, isTrue);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);

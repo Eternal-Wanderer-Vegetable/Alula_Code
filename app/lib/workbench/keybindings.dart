@@ -544,6 +544,7 @@ class KeybindingSet {
         result['workbench.action.showAllSymbols'] = 'cmd+t';
         result['workbench.action.files.newUntitledFile'] = 'cmd+n';
         result[saveFileCommandId] = 'cmd+s';
+        result[saveAllEditorsCommandId] = 'cmd+alt+s';
         result['workbench.action.closeActiveEditor'] = 'cmd+w';
         result['workbench.action.closeOtherEditors'] = 'cmd+alt+t';
         result['notifications.showList'] = 'cmd+k cmd+shift+n';
@@ -633,6 +634,7 @@ class KeybindingSet {
             'ctrl+alt+shift+arrowdown';
         break;
       case TargetPlatform.windows:
+        result[saveAllEditorsCommandId] = 'ctrl+k s';
         result['workbench.action.closeActiveEditor'] = 'ctrl+f4,ctrl+w';
         result[copyFilePathCommandId] = 'shift+alt+c';
         result[copyRelativeFilePathCommandId] = 'ctrl+k ctrl+shift+c';

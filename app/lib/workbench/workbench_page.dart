@@ -845,6 +845,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final ScrollController _openEditorsScroll = ScrollController();
   String? _openEditorsFocusedRow;
   ({int workspaceGeneration, String focusId})? _openEditorsActiveRow;
+  bool _savingAllEditors = false;
   final FocusNode _openEditorsDirtyCountFocus =
       FocusNode(debugLabel: 'open-editors-dirty-count');
   final BreadcrumbNavigationController _breadcrumbs = BreadcrumbNavigationController();
@@ -1367,6 +1368,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       shortcut: _keybindings.shortcutFor(saveFileCommandId),
       when: 'editorActive || openEditorsFocus',
       enablement: 'editorActive || openEditorsFocus',
+    );
+    reg(
+      saveAllEditorsCommandId,
+      '文件',
+      '全部保存',
+      _saveAllEditors,
+      shortcut: _keybindings.shortcutFor(saveAllEditorsCommandId),
     );
     reg(
       'workbench.action.pinEditor',
@@ -5229,6 +5237,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 commandId: saveFileCommandId),
             TitleMenuItem('另存为…(&&A)${_sc('file.saveAs')}',
                 commandId: 'file.saveAs'),
+            TitleMenuItem(
+              '全部保存(&&L)${_sc(saveAllEditorsCommandId)}',
+              commandId: saveAllEditorsCommandId,
+              enabled: _groups.values
+                  .any((group) => group.docs.any((doc) => doc.isDirty)),
+            ),
             const TitleMenuItem.separator(),
             const TitleMenuItem('从磁盘还原(&&R)', commandId: 'file.revert'),
           ],
@@ -21630,6 +21644,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _saveAllEditors() async {
+    if (_savingAllEditors) return;
+    final generation = _quickOpenWorkspaceGeneration;
+    final groups = _groups.values.toList()
+      ..sort((a, b) => b.lastActivationOrder.compareTo(a.lastActivationOrder));
+    final targets = [
+      for (final group in groups)
+        for (final doc in EditorTabMruPolicy.order<OpenDoc>(
+          tabs: group.docs,
+          recentDocumentIds: group.recentDocIds,
+          documentId: (doc) => doc.id,
+        ))
+          if (doc.isDirty) (group: group, input: doc),
+    ];
+    if (targets.isEmpty) return;
+    _savingAllEditors = true;
+    try {
+      await _saveOpenEditorsPaths(_openEditorPathTargets(targets), generation);
+      await _saveUntitledOpenEditorsRows(targets, generation);
+    } finally {
+      _savingAllEditors = false;
+    }
+  }
+
   Future<void> _saveFromWorkbenchFocus() async {
     final focused = _focusedOpenEditorsInput();
     if (focused == null) {
@@ -30300,6 +30338,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('open-editors-save-all'),
+                    tooltip: '全部保存${_sc(saveAllEditorsCommandId)}',
+                    onPressed: () => _runCommand(saveAllEditorsCommandId),
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 24,
+                      height: 24,
+                    ),
+                    icon: const Icon(Icons.save_outlined, size: 14),
                   ),
                   PopupMenuButton<OpenEditorsSortOrder>(
                     key: const ValueKey('open-editors-sort'),

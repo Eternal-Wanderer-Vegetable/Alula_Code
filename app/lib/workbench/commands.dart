@@ -112,9 +112,11 @@ const zenHideEditorTabsCommandId = 'workbench.action.zenHideEditorTabs';
 const separatePinnedEditorTabsCommandId =
     'workbench.action.toggleSeparatePinnedEditorTabs';
 const saveFileCommandId = 'workbench.action.files.save';
+const saveAllEditorsCommandId = 'workbench.action.files.saveAll';
 
 const keybindingCommandAliases = <String, String>{
   'file.save': saveFileCommandId,
+  'saveAll': saveAllEditorsCommandId,
   ...quickAccessCommandAliases,
   'view.togglePanel': togglePanelCommandId,
   'view.toggleSidebar': togglePrimarySideBarVisibilityCommandId,

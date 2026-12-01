@@ -1327,6 +1327,31 @@ void main() {
       }
     });
 
+    test('Save All uses the platform chord and one override identity', () {
+      const commandId = 'workbench.action.files.saveAll';
+      const legacyId = 'saveAll';
+      final windows = KeybindingSet.load(platform: TargetPlatform.windows);
+      final mac = KeybindingSet.load(platform: TargetPlatform.macOS);
+      final linux = KeybindingSet.load(platform: TargetPlatform.linux);
+      final windowsChord = parseChordSequence('ctrl+k s')!.chords;
+      final macChord = parseChord('cmd+alt+s')!;
+
+      expect(windows.bindingForSequence(windowsChord)?.commandId, commandId);
+      expect(windows.shortcutFor(legacyId), 'Ctrl+K S');
+      expect(mac.commandForChord(macChord), commandId);
+      expect(linux.bindingForSequence(windowsChord), isNull);
+      expect(linux.shortcutFor(commandId), isNull);
+
+      final rebound = KeybindingSet.load(
+        platform: TargetPlatform.windows,
+        userJson: '[{"key":"ctrl+k s","command":"-$legacyId"},'
+            '{"key":"f7","command":"$commandId"}]',
+      );
+      expect(rebound.bindingForSequence(windowsChord), isNull);
+      expect(rebound.commandForChord(parseChord('f7')!), commandId);
+      expect(rebound.shortcutFor(legacyId), 'F7');
+    });
+
     test('P05.395 old and canonical panel keys share one binding', () {
       const canonical = 'workbench.action.togglePanel';
       const legacy = 'view.togglePanel';

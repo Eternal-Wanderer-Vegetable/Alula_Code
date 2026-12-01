@@ -6941,6 +6941,22 @@
       "evidence": "保存命令统一为 workbench.action.files.save。file.save 旧配置仍可执行、移除和重绑。文件菜单提示和可编辑保存对照采用实际配置。固定版 2 个状态，Windows/Linux 各 43 个原生状态，专题 354 项通过，Flutter 2,151 项通过、2 项跳过。产品 4b66214 的 CI 46616396536 四项及 Platform Availability 46616388297 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.484-canonical-save-command.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-537",
+      "name": "P05.485 LAY-01 / LAY-11 / CMD-01 主窗全部保存",
+      "description": "主窗口文件菜单、打开的编辑器工具栏、命令面板和平台键位共用全部保存。按组与标签最近活动顺序处理草稿，已有文件先写入，共享文档去重，取消保留未保存内容。",
+      "dependencies": [
+        "feat-056",
+        "feat-024",
+        "feat-533",
+        "feat-534",
+        "feat-536"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",
