@@ -1743,6 +1743,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       shortcut: _keybindings.shortcutFor(focusOpenEditorsViewCommandId),
     );
     reg(
+      copyFilePathCommandId,
+      '文件',
+      '复制路径',
+      () => _copyFocusedOpenEditorPath(relative: false),
+      shortcut: _keybindings.shortcutFor(copyFilePathCommandId),
+      when: 'openEditorsFocus',
+    );
+    reg(
+      copyRelativeFilePathCommandId,
+      '文件',
+      '复制相对路径',
+      () => _copyFocusedOpenEditorPath(relative: true),
+      shortcut: _keybindings.shortcutFor(copyRelativeFilePathCommandId),
+      when: 'openEditorsFocus',
+    );
+    reg(
       focusPrimarySidebarCommandId,
       '查看',
       '将焦点移到主侧栏',
@@ -27321,6 +27337,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               permittedCommands: const {
                 exitZenModeCommandId,
                 focusOpenEditorsViewCommandId,
+                copyFilePathCommandId,
+                copyRelativeFilePathCommandId,
                 'notifications.showList',
                 focusLeftEditorGroupCommandId,
                 focusRightEditorGroupCommandId,
@@ -27587,10 +27605,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _onWorkbenchFocusChanged() {
     if (!mounted || _disposing) return;
-    _commands.context.setValue(
-      'focusedView',
-      _sidebarViewForFocus(FocusManager.instance.primaryFocus) ?? '',
-    );
+    _commands.context.setValues({
+      'focusedView':
+          _sidebarViewForFocus(FocusManager.instance.primaryFocus) ?? '',
+      'openEditorsFocus': _openEditorsListFocus.hasFocus,
+    });
     _syncNotificationFocusContext();
   }
 
@@ -30380,6 +30399,88 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     OpenDoc doc,
   ) async {
     final path = doc.path;
+    if (path == null ||
+        !mounted ||
+        !identical(_groups[group.region], group) ||
+        !group.docs.contains(doc)) {
+      return;
+    }
+    final generation = _quickOpenWorkspaceGeneration;
+    final overlay = Overlay.of(context).context.findRenderObject();
+    if (overlay is! RenderBox) return;
+    final localPosition = overlay.globalToLocal(details.globalPosition);
+    final position = RelativeRect.fromLTRB(
+      localPosition.dx,
+      localPosition.dy,
+      overlay.size.width - localPosition.dx,
+      overlay.size.height - localPosition.dy,
+    );
+    PopupMenuItem<String> pathAction(String command, String title) {
+      final shortcut = _keybindings.shortcutFor(command);
+      return PopupMenuItem(
+        value: command,
+        child: shortcut == null
+            ? Text(title)
+            : Row(
+                children: [
+                  Text(title),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      shortcut,
+                      textAlign: TextAlign.end,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+      );
+    }
+
+    final action = await showMenu<String>(
+      context: context,
+      position: position,
+      items: [
+        pathAction(copyFilePathCommandId, '复制路径'),
+        pathAction(copyRelativeFilePathCommandId, '复制相对路径'),
+      ],
+    );
+    if (action == null ||
+        !mounted ||
+        generation != _quickOpenWorkspaceGeneration ||
+        doc.path != path) {
+      return;
+    }
+    await _copyOpenEditorPath(
+      group,
+      doc,
+      relative: action == copyRelativeFilePathCommandId,
+    );
+  }
+
+  Future<void> _copyFocusedOpenEditorPath({required bool relative}) async {
+    final focusId = _openEditorsFocusedRow;
+    if (!_openEditorsListFocus.hasFocus ||
+        _openEditorsRowFocus[focusId]?.hasFocus != true) {
+      return;
+    }
+    for (final group in _groups.values) {
+      final doc = group.docs
+          .where((doc) => '${group.region}:${doc.id}' == focusId)
+          .firstOrNull;
+      if (doc != null) {
+        await _copyOpenEditorPath(group, doc, relative: relative);
+        return;
+      }
+    }
+  }
+
+  Future<void> _copyOpenEditorPath(
+    EditorGroup group,
+    OpenDoc doc, {
+    required bool relative,
+  }) async {
+    final path = doc.path;
     if (path == null) return;
     final root = _workspaceRoot;
     final generation = _quickOpenWorkspaceGeneration;
@@ -30391,26 +30492,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc.path == path;
 
     if (!isCurrent()) return;
-    final overlay = Overlay.of(context).context.findRenderObject();
-    if (overlay is! RenderBox) return;
-    final localPosition = overlay.globalToLocal(details.globalPosition);
-    final position = RelativeRect.fromLTRB(
-      localPosition.dx,
-      localPosition.dy,
-      overlay.size.width - localPosition.dx,
-      overlay.size.height - localPosition.dy,
-    );
-    final action = await showMenu<String>(
-      context: context,
-      position: position,
-      items: const [
-        PopupMenuItem(value: 'copy-path', child: Text('复制路径')),
-        PopupMenuItem(value: 'copy-relative-path', child: Text('复制相对路径')),
-      ],
-    );
-    if (action == null || !isCurrent()) return;
-    final text =
-        action == 'copy-relative-path' && root != null && p.isWithin(root, path)
+    final text = relative && root != null && p.isWithin(root, path)
         ? p.relative(path, from: root)
         : path;
     try {

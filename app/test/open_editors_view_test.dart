@@ -8,6 +8,8 @@ import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart'
     show kMiddleMouseButton, kSecondaryMouseButton;
 import 'package:flutter/material.dart';
@@ -916,6 +918,121 @@ void main() {
     expect(nested.readAsBytesSync(), inputs[0]);
     expect(external.readAsBytesSync(), inputs[1]);
   });
+
+  for (final platform in [TargetPlatform.windows, TargetPlatform.linux]) {
+    testWidgets('Open Editors copies the focused file by key on $platform', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await prepareWorkspace(tester);
+      await seedTwoGroups(tester);
+      final nested = File('${workspace.path}/子目录/code #%.rs');
+      nested.parent.createSync();
+      nested.writeAsStringSync('fn nested() {}\n');
+      final saved = sessionStore.tryLoad()!;
+      final groups = saved['groups'] as List;
+      final first = groups.first as Map;
+      first['docs'] = [
+        {'id': 10, 'path': nested.path},
+        {'id': 12, 'text': ''},
+      ];
+      first['welcomeEditor'] = {'index': 1, 'active': false};
+      sessionStore.save(saved);
+      await mountPage(tester);
+      final active = await editDocument(tester, 11);
+      final edited = active.document.resync().content;
+      final selection = active.initialValue.selection;
+      final captured = <String>[];
+      setUpClipboardCapture(tester, captured);
+
+      Future<void> press(
+        LogicalKeyboardKey key,
+        List<LogicalKeyboardKey> modifiers,
+      ) async {
+        for (final modifier in modifiers) {
+          await tester.sendKeyDownEvent(modifier);
+        }
+        await tester.sendKeyEvent(key);
+        for (final modifier in modifiers.reversed) {
+          await tester.sendKeyUpEvent(modifier);
+        }
+        await tester.pumpAndSettle();
+      }
+
+      final absoluteModifiers = [
+        if (platform == TargetPlatform.windows)
+          LogicalKeyboardKey.shift
+        else
+          LogicalKeyboardKey.control,
+        LogicalKeyboardKey.alt,
+      ];
+
+      await press(LogicalKeyboardKey.keyC, absoluteModifiers);
+      expect(captured, isEmpty);
+
+      await pressOpenEditorsChord(tester);
+      final row = _openEditorsDoc('editor', 10);
+      final rowFocus = Focus.of(tester.element(row));
+      rowFocus.requestFocus();
+      await tester.pumpAndSettle();
+      expect(rowFocus.hasPrimaryFocus, isTrue);
+      await press(LogicalKeyboardKey.keyC, absoluteModifiers);
+      expect(captured, [nested.path]);
+      expect(rowFocus.hasPrimaryFocus, isTrue);
+
+      if (platform == TargetPlatform.windows) {
+        await press(LogicalKeyboardKey.keyK, [LogicalKeyboardKey.control]);
+        expect(captured, hasLength(1));
+      }
+      await press(LogicalKeyboardKey.keyC, [
+        LogicalKeyboardKey.control,
+        LogicalKeyboardKey.shift,
+        if (platform == TargetPlatform.linux) LogicalKeyboardKey.alt,
+      ]);
+      expect(captured, [
+        nested.path,
+        ['子目录', 'code #%.rs'].join(Platform.pathSeparator),
+      ]);
+
+      await tester.tap(row, buttons: kSecondaryMouseButton);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          platform == TargetPlatform.windows ? 'Shift+Alt+C' : 'Ctrl+Alt+C',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          platform == TargetPlatform.windows
+              ? 'Ctrl+K Ctrl+Shift+C'
+              : 'Ctrl+Shift+Alt+C',
+        ),
+        findsOneWidget,
+      );
+      await press(LogicalKeyboardKey.escape, []);
+      expect(captured, hasLength(2));
+
+      for (final row in [
+        _openEditorsDoc('editor', 12),
+        find.byKey(const ValueKey('open-editors-welcome-editor')),
+        find.byKey(const ValueKey('open-editors-group-editor')),
+      ]) {
+        Focus.of(tester.element(row)).requestFocus();
+        await tester.pumpAndSettle();
+        await press(LogicalKeyboardKey.keyC, absoluteModifiers);
+      }
+      expect(captured, hasLength(2));
+      expect(active.document.resync().content, edited);
+      expect(active.initialValue.selection, selection);
+      expect(active.document.isDirty, isTrue);
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(sessionStore.tryLoad()?['focused'], 'editor-2');
+      expect(nested.readAsStringSync(), 'fn nested() {}\n');
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
 
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {

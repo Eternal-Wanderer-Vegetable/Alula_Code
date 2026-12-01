@@ -1328,6 +1328,53 @@ void main() {
       expect(mixed.shortcutFor(legacy), 'F7');
     });
 
+    test('Open Editors path bindings are platform-specific and scoped', () {
+      const absolute = 'copyFilePath';
+      const relative = 'copyRelativeFilePath';
+      for (final (platform, copy, copyRelative) in [
+        (TargetPlatform.windows, 'shift+alt+c', 'ctrl+k ctrl+shift+c'),
+        (TargetPlatform.linux, 'ctrl+alt+c', 'ctrl+shift+alt+c'),
+        (TargetPlatform.macOS, 'cmd+alt+c', 'cmd+shift+alt+c'),
+      ]) {
+        final bindings = KeybindingSet.load(platform: platform);
+        bool matchesList(String? when) => when == 'openEditorsFocus';
+        final copyBinding = bindings.bindingForChord(
+          parseChord(copy)!,
+          matchesWhen: matchesList,
+        );
+        expect(copyBinding?.commandId, absolute);
+        expect(
+          bindings
+              .bindingForChord(
+                parseChord(copy)!,
+                matchesWhen: (condition) => condition == null,
+              )
+              ?.commandId,
+          isNot(absolute),
+        );
+
+        final sequence = parseChordSequence(copyRelative);
+        final relativeBinding = sequence == null
+            ? bindings.bindingForChord(
+                parseChord(copyRelative)!,
+                matchesWhen: matchesList,
+              )
+            : bindings.bindingForSequence(sequence.chords);
+        expect(relativeBinding?.commandId, relative);
+        expect(relativeBinding?.when, 'openEditorsFocus');
+      }
+
+      final rebound = KeybindingSet.load(
+        platform: TargetPlatform.windows,
+        userJson:
+            '[{"key":"f7","command":"copyFilePath"},'
+            '{"key":"ctrl+k ctrl+shift+c","command":"-copyRelativeFilePath"}]',
+      );
+      expect(rebound.commandForChord(parseChord('f7')!), absolute);
+      expect(rebound.shortcutFor(absolute), 'F7');
+      expect(rebound.shortcutFor(relative), isNull);
+    });
+
     test(
         'Join Lines is command-palette-only on Windows/Linux and Ctrl+J on macOS',
         () {

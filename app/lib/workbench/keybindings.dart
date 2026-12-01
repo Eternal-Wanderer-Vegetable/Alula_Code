@@ -249,6 +249,8 @@ const closeMarkersNavigationCommandId = 'closeMarkersNavigation';
 const focusPrimarySidebarCommandId = 'workbench.action.focusSideBar';
 const focusOpenEditorsViewCommandId =
     'workbench.files.action.focusOpenEditorsView';
+const copyFilePathCommandId = 'copyFilePath';
+const copyRelativeFilePathCommandId = 'copyRelativeFilePath';
 const focusNextPartCommandId = 'workbench.action.focusNextPart';
 const focusPreviousPartCommandId = 'workbench.action.focusPreviousPart';
 
@@ -269,6 +271,8 @@ class KeybindingSet {
     togglePrimarySideBarVisibilityCommandId: 'ctrl+b',
     focusPrimarySidebarCommandId: 'ctrl+0',
     focusOpenEditorsViewCommandId: 'ctrl+k e',
+    copyFilePathCommandId: 'ctrl+alt+c',
+    copyRelativeFilePathCommandId: 'ctrl+shift+alt+c',
     focusNextPartCommandId: 'f6',
     focusPreviousPartCommandId: 'shift+f6',
     'workbench.action.toggleAuxiliaryBar': 'ctrl+alt+b',
@@ -377,6 +381,8 @@ class KeybindingSet {
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
     exitZenModeCommandId: 'inZenMode',
+    copyFilePathCommandId: 'openEditorsFocus',
+    copyRelativeFilePathCommandId: 'openEditorsFocus',
     'editor.action.revealDefinition': 'editorTextFocus',
     'editor.action.marker.nextInFiles': 'editorTextFocus',
     'editor.action.marker.prevInFiles': 'editorTextFocus',
@@ -561,6 +567,8 @@ class KeybindingSet {
         result[togglePrimarySideBarVisibilityCommandId] = 'cmd+b';
         result[focusPrimarySidebarCommandId] = 'cmd+0';
         result[focusOpenEditorsViewCommandId] = 'cmd+k e';
+        result[copyFilePathCommandId] = 'cmd+alt+c';
+        result[copyRelativeFilePathCommandId] = 'cmd+shift+alt+c';
         result['workbench.action.toggleAuxiliaryBar'] = 'cmd+alt+b';
         result['editor.action.commentLine'] = 'cmd+/';
         result[togglePanelCommandId] = 'cmd+j';
@@ -616,6 +624,8 @@ class KeybindingSet {
         break;
       case TargetPlatform.windows:
         result['workbench.action.closeActiveEditor'] = 'ctrl+f4,ctrl+w';
+        result[copyFilePathCommandId] = 'shift+alt+c';
+        result[copyRelativeFilePathCommandId] = 'ctrl+k ctrl+shift+c';
         break;
       default:
         break;
