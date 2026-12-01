@@ -1745,18 +1745,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg(
       copyFilePathCommandId,
       '文件',
-      '复制路径',
-      () => _copyFocusedOpenEditorPath(relative: false),
+      '复制绝对路径',
+      () => _copyWorkbenchFilePath(relative: false),
       shortcut: _keybindings.shortcutFor(copyFilePathCommandId),
-      when: 'openEditorsFocus',
     );
     reg(
       copyRelativeFilePathCommandId,
       '文件',
       '复制相对路径',
-      () => _copyFocusedOpenEditorPath(relative: true),
+      () => _copyWorkbenchFilePath(relative: true),
       shortcut: _keybindings.shortcutFor(copyRelativeFilePathCommandId),
-      when: 'openEditorsFocus',
     );
     reg(
       focusPrimarySidebarCommandId,
@@ -27605,10 +27603,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _onWorkbenchFocusChanged() {
     if (!mounted || _disposing) return;
+    final focus = FocusManager.instance.primaryFocus;
+    final focusContext = focus?.context;
     _commands.context.setValues({
-      'focusedView':
-          _sidebarViewForFocus(FocusManager.instance.primaryFocus) ?? '',
+      'focusedView': _sidebarViewForFocus(focus) ?? '',
       'openEditorsFocus': _openEditorsListFocus.hasFocus,
+      'activeEditorTextFocus':
+          focusContext?.mounted == true &&
+          focusContext!.findAncestorWidgetOfExactType<RustTextInputField>() !=
+              null,
     });
     _syncNotificationFocusContext();
   }
@@ -30456,6 +30459,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       doc,
       relative: action == copyRelativeFilePathCommandId,
     );
+  }
+
+  Future<void> _copyWorkbenchFilePath({required bool relative}) async {
+    if (_openEditorsListFocus.hasFocus) {
+      await _copyFocusedOpenEditorPath(relative: relative);
+      return;
+    }
+    final group = _focused;
+    final doc = group.active;
+    if (doc != null) {
+      await _copyOpenEditorPath(group, doc, relative: relative);
+    }
   }
 
   Future<void> _copyFocusedOpenEditorPath({required bool relative}) async {

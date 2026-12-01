@@ -1328,51 +1328,79 @@ void main() {
       expect(mixed.shortcutFor(legacy), 'F7');
     });
 
-    test('Open Editors path bindings are platform-specific and scoped', () {
+    test('File path defaults select the current platform and focus', () {
       const absolute = 'copyFilePath';
       const relative = 'copyRelativeFilePath';
-      for (final (platform, copy, copyRelative) in [
-        (TargetPlatform.windows, 'shift+alt+c', 'ctrl+k ctrl+shift+c'),
-        (TargetPlatform.linux, 'ctrl+alt+c', 'ctrl+shift+alt+c'),
-        (TargetPlatform.macOS, 'cmd+alt+c', 'cmd+shift+alt+c'),
+      for (final (platform, copy, copyRelative, modifier) in [
+        (TargetPlatform.windows, 'shift+alt+c', 'ctrl+k ctrl+shift+c', 'ctrl'),
+        (TargetPlatform.linux, 'ctrl+alt+c', 'ctrl+shift+alt+c', 'ctrl'),
+        (TargetPlatform.macOS, 'cmd+alt+c', 'cmd+shift+alt+c', 'cmd'),
       ]) {
         final bindings = KeybindingSet.load(platform: platform);
-        bool matchesList(String? when) => when == 'openEditorsFocus';
-        final copyBinding = bindings.bindingForChord(
-          parseChord(copy)!,
-          matchesWhen: matchesList,
-        );
-        expect(copyBinding?.commandId, absolute);
+        const windowsWhen = 'openEditorsFocus || activeEditorTextFocus';
+        bool editor(String? when) =>
+            when == windowsWhen || when == 'activeEditorTextFocus';
+        bool outside(String? when) =>
+            when == windowsWhen || when == 'openEditorsFocus';
+
         expect(
           bindings
-              .bindingForChord(
-                parseChord(copy)!,
-                matchesWhen: (condition) => condition == null,
-              )
+              .bindingForChord(parseChord(copy)!, matchesWhen: outside)
               ?.commandId,
-          isNot(absolute),
+          absolute,
         );
-
-        final sequence = parseChordSequence(copyRelative);
-        final relativeBinding = sequence == null
-            ? bindings.bindingForChord(
-                parseChord(copyRelative)!,
-                matchesWhen: matchesList,
-              )
-            : bindings.bindingForSequence(sequence.chords);
-        expect(relativeBinding?.commandId, relative);
-        expect(relativeBinding?.when, 'openEditorsFocus');
+        if (platform == TargetPlatform.windows) {
+          expect(
+            bindings
+                .bindingForChord(parseChord(copy)!, matchesWhen: editor)
+                ?.commandId,
+            absolute,
+          );
+          final sequence = parseChordSequence(copyRelative)!;
+          final binding = bindings.bindingForSequence(sequence.chords);
+          expect(binding?.commandId, relative);
+          expect(binding?.when, windowsWhen);
+        } else {
+          for (final (command, keys) in [
+            (absolute, copy),
+            (relative, copyRelative),
+          ]) {
+            expect(
+              bindings
+                  .bindingForChord(parseChord(keys)!, matchesWhen: outside)
+                  ?.commandId,
+              command,
+            );
+            expect(
+              bindings
+                  .bindingForChord(parseChord(keys)!, matchesWhen: editor)
+                  ?.commandId,
+              isNot(command),
+            );
+            final sequence = parseChordSequence('$modifier+k $keys')!;
+            final binding = bindings.bindingForSequence(sequence.chords);
+            expect(binding?.commandId, command);
+            expect(binding?.when, 'activeEditorTextFocus');
+          }
+        }
       }
 
       final rebound = KeybindingSet.load(
-        platform: TargetPlatform.windows,
+        platform: TargetPlatform.linux,
         userJson:
             '[{"key":"f7","command":"copyFilePath"},'
-            '{"key":"ctrl+k ctrl+shift+c","command":"-copyRelativeFilePath"}]',
+            '{"key":"ctrl+k ctrl+shift+alt+c","command":"-copyRelativeFilePath"}]',
       );
       expect(rebound.commandForChord(parseChord('f7')!), absolute);
       expect(rebound.shortcutFor(absolute), 'F7');
-      expect(rebound.shortcutFor(relative), isNull);
+      final absoluteSequence = parseChordSequence('ctrl+k ctrl+alt+c')!;
+      final relativeSequence = parseChordSequence('ctrl+k ctrl+shift+alt+c')!;
+      expect(rebound.bindingForSequence(absoluteSequence.chords), isNull);
+      expect(rebound.bindingForSequence(relativeSequence.chords), isNull);
+      expect(
+        rebound.commandForChord(parseChord('ctrl+shift+alt+c')!),
+        relative,
+      );
     });
 
     test(

@@ -260,6 +260,11 @@ class KeybindingSet {
 
   static const int _maxChordBindings = 64;
 
+  static const _pathCopyCommands = {
+    copyFilePathCommandId,
+    copyRelativeFilePathCommandId,
+  };
+
   /// 默认键位表（命令 id → 键位串，逗号分隔可给一条命令多个键位）。
   static const Map<String, String> defaults = {
     showCommandsCommandId: 'ctrl+shift+p,f1',
@@ -642,10 +647,15 @@ class KeybindingSet {
     final map = <KeyChord, List<KeybindingBinding>>{};
     final sequences = <KeyChordSequence, KeybindingBinding>{};
     final targetPlatform = platform ?? defaultTargetPlatform;
-    for (final e in defaultsFor(targetPlatform).entries) {
+    final platformDefaults = defaultsFor(targetPlatform);
+    for (final e in platformDefaults.entries) {
       final binding = KeybindingBinding(
         commandId: e.key,
-        when: defaultWhen[e.key],
+        when:
+            targetPlatform == TargetPlatform.windows &&
+                _pathCopyCommands.contains(e.key)
+            ? 'openEditorsFocus || activeEditorTextFocus'
+            : defaultWhen[e.key],
       );
       for (final spec in e.value.split(',')) {
         final trimmed = spec.trim();
@@ -666,6 +676,18 @@ class KeybindingSet {
       for (final spec in e.value.split(',')) {
         final chord = parseChord(spec.trim());
         if (chord != null) _appendChordBinding(map, chord, binding);
+      }
+    }
+    if (targetPlatform != TargetPlatform.windows) {
+      final prefix = targetPlatform == TargetPlatform.macOS
+          ? 'cmd+k'
+          : 'ctrl+k';
+      for (final id in _pathCopyCommands) {
+        final sequence = parseChordSequence('$prefix ${platformDefaults[id]}')!;
+        sequences[sequence] = KeybindingBinding(
+          commandId: id,
+          when: 'activeEditorTextFocus',
+        );
       }
     }
     _applyUserJson(map, sequences, userJson);

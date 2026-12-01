@@ -6821,6 +6821,19 @@
       "evidence": "文件行获焦时支持复制路径和复制相对路径，菜单显示当前键位。跨组行复制保留活动文档和代码选区，支持重绑和移除。默认提示和菜单标签同排显示。固定版菜单 3 个状态，Windows 30 个、Linux 29 个原生状态。专题 319 项通过，Flutter 2,134 项通过、2 项跳过。产品 53e93de 的 CI 46559118430 四项及 Platform Availability 46559112472 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.475-open-editors-path-keys.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-528",
+      "name": "P05.476 LAY-11 / CMD-01 活动编辑器路径命令",
+      "description": "主窗编辑器输入焦点下复制活动文件绝对和相对路径并接入命令面板。列表焦点沿用文件行目标。",
+      "dependencies": [
+        "feat-527",
+        "feat-057"
+      ],
+      "status": "in-progress",
+      "evidence": null,
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

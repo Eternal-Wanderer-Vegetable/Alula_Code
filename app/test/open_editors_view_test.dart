@@ -969,7 +969,21 @@ void main() {
       ];
 
       await press(LogicalKeyboardKey.keyC, absoluteModifiers);
-      expect(captured, isEmpty);
+      if (platform == TargetPlatform.linux) {
+        expect(captured, isEmpty);
+        await press(LogicalKeyboardKey.keyK, [LogicalKeyboardKey.control]);
+        await press(LogicalKeyboardKey.keyC, absoluteModifiers);
+      }
+      final activePath = File('${workspace.path}/beta.rs').path;
+      expect(captured, [activePath]);
+      await press(LogicalKeyboardKey.keyK, [LogicalKeyboardKey.control]);
+      await press(LogicalKeyboardKey.keyC, [
+        LogicalKeyboardKey.control,
+        LogicalKeyboardKey.shift,
+        if (platform == TargetPlatform.linux) LogicalKeyboardKey.alt,
+      ]);
+      expect(captured, [activePath, 'beta.rs']);
+      captured.clear();
 
       await pressOpenEditorsChord(tester);
       final row = _openEditorsDoc('editor', 10);
@@ -1033,6 +1047,53 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
   }
+
+  testWidgets('File palette copies the active path and keeps editor focus', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final saved = sessionStore.tryLoad()!;
+    final right = (saved['groups'] as List).last as Map;
+    (right['docs'] as List).add({'id': 12, 'text': ''});
+    sessionStore.save(saved);
+    await mountPage(tester);
+    final active = await editDocument(tester, 11);
+    final before = active.document.resync().content;
+    final selection = active.initialValue.selection;
+    final captured = <String>[];
+    setUpClipboardCapture(tester, captured);
+
+    Future<void> runPaletteCommand(String label) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      final input = find.descendant(
+        of: find.byKey(const ValueKey('quick-input')),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(input, '>$label');
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('qi-$label')), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+    }
+
+    await runPaletteCommand('文件: 复制绝对路径');
+    await runPaletteCommand('文件: 复制相对路径');
+    expect(captured, [File('${workspace.path}/beta.rs').path, 'beta.rs']);
+    expect(active.document.resync().content, before);
+    expect(active.initialValue.selection, selection);
+    expect(active.document.isDirty, isTrue);
+    final editor = tester
+        .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+        .firstWhere((field) => field.inputWindow.document.id == 11);
+    expect(editor.focusNode?.hasFocus, isTrue);
+
+    await tester.tap(_openEditorsDoc('editor-2', 12));
+    await tester.pumpAndSettle();
+    await runPaletteCommand('文件: 复制绝对路径');
+    expect(captured, hasLength(2));
+  });
 
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
