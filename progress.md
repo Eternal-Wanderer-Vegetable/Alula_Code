@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-12-01 更新）
 
+- P05.483 / feat-535 完成。列表获焦时，焦点在选区内便保存选中项。焦点移到选区外时仅保存获焦行。草稿按显示顺序询问路径，编辑区保存活动文件。固定版 8 个状态，Windows/Linux 各 38 个原生状态，专题 338 项通过，Flutter 2,149 项通过、2 项跳过。产品 c5e039d 的 CI 46606030611 四项及 Platform Availability 46606023819 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.483-open-editors-save-keys.md。
 - P05.482 / feat-534 完成。未命名行可从保存菜单选择路径。混合选区先写入已有文件，再从点选的未命名文档开始逐个确认。取消保留草稿和原目标文件，停止后续草稿并恢复编辑焦点。固定版 5 个状态，Windows/Linux 各 28 个原生状态，专题 336 项通过，Flutter 2,147 项通过、2 项跳过。产品 aa02524 的 CI 46599547915 四项及 Platform Availability 46599540578 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.482-open-editors-untitled-save.md。
 - P05.481 / feat-533 完成。文件行保存已有路径，跨组同一文档只处理一次，选区外的未保存项保留。磁盘冲突取消保留两份内容，实测只读失败保留缓冲区。固定版 7 个状态，Windows/Linux 各 35 个原生状态，专题 334 项通过，Flutter 2,145 项通过、2 项跳过。产品 20a9c0b 的 CI 46593362850 四项及 Platform Availability 46593358226 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.481-open-editors-row-save.md。
 - P05.480 / feat-532 完成。行菜单按选区涉及的组执行关闭其他、关闭已保存和全部关闭。保留固定标签，关闭其他也保留选中的视图并固定保留的预览标签。取消保留未保存的编辑，目标组之外的视图保持打开。固定版 11 个状态，Windows/Linux 各 29 个原生状态，专题 332 项通过，Flutter 2,143 项通过、2 项跳过。产品 7344238 的 CI 46587637259 四项及 Platform Availability 46587629132 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.480-open-editors-group-row-close.md。

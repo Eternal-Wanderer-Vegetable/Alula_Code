@@ -244,6 +244,8 @@ P05.481 已登记打开的编辑器行菜单保存已有文件、选区范围及
 
 P05.482 已登记打开的编辑器未命名行保存、混合选区顺序和取消。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.482-open-editors-untitled-save.md)。
 
+P05.483 已登记打开的编辑器列表保存快捷键和草稿顺序。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.483-open-editors-save-keys.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。
