@@ -6804,8 +6804,8 @@
         "feat-099",
         "feat-523"
       ],
-      "status": "in-progress",
-      "evidence": "固定 Code OSS 文件、未命名与 Welcome 菜单已对照。Windows 菜单和平台消息、Linux 系统剪贴板待验收。",
+      "status": "done",
+      "evidence": "文件行菜单提供复制绝对和相对路径，工作区外回退到绝对路径。取消、Welcome 和未命名输入保留原剪贴板内容。固定版 3 个状态，Windows 原生菜单和平台消息及 Linux 原生菜单与系统剪贴板各 12 个状态，专题 316 项通过，Flutter 2,131 项通过、2 项跳过。产品 f91b54a 的 CI 46544834094 四项及 Platform Availability 46544829395 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.474-open-editors-relative-path.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }
