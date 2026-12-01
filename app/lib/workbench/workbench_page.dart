@@ -15900,8 +15900,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// fixture 工程的跨平台探测（演示/测试默认值）。
   static String _defaultFolderSuggestion() {
-    final rel =
-        Directory('${Directory.current.path}/../tests/fixtures/rust-mini');
+    final rel = Directory('${Directory.current.path}/test/fixtures/rust-mini');
     if (rel.existsSync()) return rel.path;
     return Directory.current.path;
   }

@@ -457,7 +457,7 @@ if (!$exe) { throw "alula_app.exe was not found under $ArtifactDirectory" }
 if (!(Test-Path (Join-Path $exe.DirectoryName 'alula_core.dll'))) { throw 'Artifact is missing alula_core.dll' }
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$fixtureFile = Join-Path $repoRoot 'tests/fixtures/rust-mini/src/main.rs'
+$fixtureFile = Join-Path $repoRoot 'app/test/fixtures/rust-mini/src/main.rs'
 $sampleText = 'fn main() { println!("linux-save-ok"); }'
 $fixtureBackup = $null
 $interactionResult = [ordered]@{
@@ -634,7 +634,7 @@ try {
         $workspaceSnapshot = [AlulaArtifactMsaa]::Capture($child)
         $interactionResult.workspaceTreeNames = @($workspaceSnapshot.Nodes | ForEach-Object { $_.Name } | Where-Object { $_ })
         if (@($interactionResult.workspaceTreeNames | Where-Object { $_ -like '*rust-mini*' -or $_ -eq 'src' -or $_ -eq 'Cargo.toml' }).Count -eq 0) {
-          throw "Opening tests/fixtures/rust-mini did not populate the accessible workspace tree; names: $($interactionResult.workspaceTreeNames -join ' | ')"
+          throw "Opening app/test/fixtures/rust-mini did not populate the accessible workspace tree; names: $($interactionResult.workspaceTreeNames -join ' | ')"
         }
         if (@($interactionResult.workspaceTreeNames | Where-Object { $_ -eq 'src' }).Count -gt 0) {
           [void](Click-ArtifactAccessibleNode 'src')

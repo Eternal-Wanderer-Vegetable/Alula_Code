@@ -95,8 +95,7 @@ Future<void> openP025Note(
 // 换行符（字符串拼接用，避免脚本转义问题）
 const String kNL = '\n';
 
-final fixtureRoot =
-    '${Directory.current.parent.path}/tests/fixtures/rust-mini';
+final fixtureRoot = '${Directory.current.path}/test/fixtures/rust-mini';
 
 void main() {
   // 布局与会话 journal 都指向临时文件：测试不读写真实 ~/.alula/*

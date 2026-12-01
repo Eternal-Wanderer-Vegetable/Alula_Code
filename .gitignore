@@ -39,7 +39,10 @@ Thumbs.db
 # GitNexus 本地索引（运行 npx gitnexus analyze 重建）
 .gitnexus/
 
-# skills CLI 的 npm 缓存（npx skills add 产生）
+# 本地代理技能、技能安装缓存和旧的本地样例位置
 npm-cache/
+/.agents/skills/
+/.claude/skills/
+/tests/fixtures/rust-mini/
 
 _migrate_*.py

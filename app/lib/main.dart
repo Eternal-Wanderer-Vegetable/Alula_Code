@@ -73,8 +73,7 @@ Future<void> main(List<String> args) async {
 
 /// 演示模式（--lsp-auto）自动打开的 fixture 工程（跨平台探测）。
 String? _demoFolder() {
-  final rel =
-      Directory('${Directory.current.path}/../tests/fixtures/rust-mini');
+  final rel = Directory('${Directory.current.path}/test/fixtures/rust-mini');
   if (rel.existsSync()) return rel.path;
   return null;
 }

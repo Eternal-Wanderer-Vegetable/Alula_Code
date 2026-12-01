@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Continue'
 $code = 'C:\Users\Vegetable\AppData\Local\Programs\Microsoft VS Code\Code.exe'
-$fixture = 'E:\Alula_Code\tests\fixtures\rust-mini'
+$fixture = Join-Path (Split-Path -Parent $PSScriptRoot) 'app/test/fixtures/rust-mini'
 $probe = 'E:\Alula_Code\target\release\mem-probe.exe'
 
 function Test-Run($label, $extDir, $outPrefix) {

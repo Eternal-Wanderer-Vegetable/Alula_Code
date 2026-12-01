@@ -13,8 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers/explorer_preview.dart';
 import 'helpers/file_paths.dart';
 
-final String _fixtureRoot =
-    '${Directory.current.parent.path}/tests/fixtures/rust-mini';
+final String _fixtureRoot = '${Directory.current.path}/test/fixtures/rust-mini';
 
 String _uri(String fileName) => workbenchFileUri('$_fixtureRoot/$fileName');
 

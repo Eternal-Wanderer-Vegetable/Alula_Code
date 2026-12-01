@@ -5,7 +5,13 @@ on:
     branches: [main]
   pull_request:
 
-# Rust 与 Flutter 各自的全量缓存很大；默认权限够用，不需要额外 token
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   rust:
     name: Rust (${{ matrix.os }})
@@ -37,8 +43,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-  flutter:
-    name: Flutter (analyze + test)
+  flutter-native:
+    name: Flutter native test dependencies
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +57,39 @@ jobs:
       # core_sync_test 走真实 FFI：先构建核心动态库到 app/native/
       - name: Build Rust core (libalula_core.so)
         run: bash scripts/build_core.sh
+      # tar 保留模拟语言服务器的执行权限。
+      - name: Archive native test dependencies
+        run: >-
+          tar -cf "$RUNNER_TEMP/flutter-test-native.tar"
+          app/native/libalula_core.so target/debug/async_completion_fake_lsp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flutter-test-native
+          path: ${{ runner.temp }}/flutter-test-native.tar
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  flutter:
+    name: Flutter (shard ${{ matrix.shard }})
+    needs: flutter-native
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flutter-test-native
+          path: ${{ runner.temp }}
+      - name: Restore native test dependencies
+        working-directory: .
+        run: tar -xf "$RUNNER_TEMP/flutter-test-native.tar"
       - uses: subosito/flutter-action@v2
         with:
           # 固定到与其他 workflow 一致的 3.47.8：Flutter 3.50 起
@@ -60,16 +99,26 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-        working-directory: app
       - name: Analyze
-        run: flutter analyze
-        working-directory: app
+        if: matrix.shard == 0
+        run: flutter analyze --no-pub
       - name: Tests
-        run: flutter test
-        working-directory: app
+        run: flutter test --no-pub --total-shards=${{ strategy.job-total }} --shard-index=${{ matrix.shard }}
       - name: Verify native locale-aware Open Editors collation
+        if: matrix.shard == 0
         run: flutter test --no-pub --dart-define=intl4x.brittle_i18n_testing=true test/open_editors_sort_order_test.dart
-        working-directory: app
+
+  flutter-result:
+    name: Flutter (analyze + test)
+    needs: [flutter-native, flutter]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all Flutter jobs passed
+        env:
+          NATIVE_RESULT: ${{ needs.flutter-native.result }}
+          TEST_RESULT: ${{ needs.flutter.result }}
+        run: test "$NATIVE_RESULT" = success && test "$TEST_RESULT" = success
 
   harness:
     name: Harness 文档结构校验
@@ -77,4 +126,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate harness（AGENTS/feature_list/progress/init）
-        run: node .agents/skills/harness-creator/scripts/validate-harness.mjs --target .
+        run: node scripts/validate_harness.mjs

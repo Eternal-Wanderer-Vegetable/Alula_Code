@@ -15,8 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/native_drag_drop.dart';
 
-final String _fixtureRoot =
-    '${Directory.current.parent.path}/tests/fixtures/rust-mini';
+final String _fixtureRoot = '${Directory.current.path}/test/fixtures/rust-mini';
 
 String _repeatAscii(int units) {
   const blockSize = 4096;
