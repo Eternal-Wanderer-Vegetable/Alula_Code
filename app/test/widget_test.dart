@@ -95,8 +95,7 @@ Future<void> openP025Note(
 // 换行符（字符串拼接用，避免脚本转义问题）
 const String kNL = '\n';
 
-final fixtureRoot =
-    '${Directory.current.parent.path}/tests/fixtures/rust-mini';
+final fixtureRoot = '${Directory.current.path}/test/fixtures/rust-mini';
 
 void main() {
   // 布局与会话 journal 都指向临时文件：测试不读写真实 ~/.alula/*
@@ -3233,6 +3232,7 @@ void main() {
   });
 
   testWidgets('feat-git 面板：视图切换/状态/暂存/提交', (tester) async {
+    mockNativeDragDrop();
     // 真实 git 子进程需要 runAsync（widget 测试默认假 async zone）
     await tester.runAsync(() async {
       final repo = await createTempRepo(

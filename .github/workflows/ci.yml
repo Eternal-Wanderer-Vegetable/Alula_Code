@@ -5,7 +5,13 @@ on:
     branches: [main]
   pull_request:
 
-# Rust 与 Flutter 各自的全量缓存很大；默认权限够用，不需要额外 token
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   rust:
     name: Rust (${{ matrix.os }})
@@ -13,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows 是第一交付平台；Linux 用于 PSS 口径与 mem-probe 跨平台验证
+        # Windows is the primary delivery platform. Linux covers PSS and mem-probe.
         os: [windows-latest, ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +29,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Format
         run: cargo fmt --check
-      - name: Clippy（-D warnings）
+      - name: Clippy (-D warnings)
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests
         run: cargo test --workspace
@@ -37,8 +43,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-  flutter:
-    name: Flutter (analyze + test)
+  flutter-native:
+    name: Flutter native test dependencies
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,33 +54,99 @@ jobs:
           workspaces: .
       - name: Build fake LSP fixture for real-FFI tests
         run: cargo build -p editor-core --bin async_completion_fake_lsp
-      # core_sync_test 走真实 FFI：先构建核心动态库到 app/native/
+      # core_sync_test loads the real shared library from app/native/.
       - name: Build Rust core (libalula_core.so)
         run: bash scripts/build_core.sh
+      # tar preserves the executable bit on the fake language server.
+      - name: Archive native test dependencies
+        run: >-
+          tar -cf "$RUNNER_TEMP/flutter-test-native.tar"
+          app/native/libalula_core.so target/debug/async_completion_fake_lsp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flutter-test-native
+          path: ${{ runner.temp }}/flutter-test-native.tar
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  flutter:
+    name: Flutter Shard ${{ matrix.shard }} (${{ matrix.coverage }})
+    needs: flutter-native
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Coverage labels highlight representative suites in each round-robin group.
+        include:
+          - shard: 0
+            coverage: Editing, Search, and Diffs
+          - shard: 1
+            coverage: Git, Sessions, and Symbol Navigation
+          - shard: 2
+            coverage: Window Layout, Explorer, and FFI
+          - shard: 3
+            coverage: Clipboard, Snippets, and Workbench Commands
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flutter-test-native
+          path: ${{ runner.temp }}
+      - name: Restore native test dependencies
+        working-directory: .
+        run: tar -xf "$RUNNER_TEMP/flutter-test-native.tar"
       - uses: subosito/flutter-action@v2
         with:
-          # 固定到与其他 workflow 一致的 3.47.8：Flutter 3.50 起
-          # package:flutter/material.dart 触发 deprecated_member_use，
-          # 迁移 material_ui 属独立工作项，未完成前不跟随最新 stable。
+          # Match the other workflows until the material_ui migration is complete.
+          # Flutter 3.50 flags the current package:flutter/material.dart usage.
           flutter-version: 3.47.8
           channel: stable
           cache: true
       - run: flutter pub get
-        working-directory: app
       - name: Analyze
-        run: flutter analyze
-        working-directory: app
+        if: matrix.shard == 0
+        run: flutter analyze --no-pub
       - name: Tests
-        run: flutter test
-        working-directory: app
+        shell: bash
+        env:
+          SHARD_COUNT: ${{ strategy.job-total }}
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: |
+          # Keep each Dart test suite intact, including its native mock setup.
+          mapfile -d '' -t test_files < <(find test -type f -name '*_test.dart' -print0 | LC_ALL=C sort -z)
+          shard_files=()
+          for ((i = SHARD_INDEX; i < ${#test_files[@]}; i += SHARD_COUNT)); do
+            shard_files+=("${test_files[i]}")
+          done
+          if ((${#shard_files[@]} == 0)); then
+            echo "No Flutter test files assigned to shard $SHARD_INDEX" >&2
+            exit 1
+          fi
+          flutter test --no-pub "${shard_files[@]}"
       - name: Verify native locale-aware Open Editors collation
+        if: matrix.shard == 0
         run: flutter test --no-pub --dart-define=intl4x.brittle_i18n_testing=true test/open_editors_sort_order_test.dart
-        working-directory: app
+
+  flutter-result:
+    name: Flutter (analyze + test)
+    needs: [flutter-native, flutter]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all Flutter jobs passed
+        env:
+          NATIVE_RESULT: ${{ needs.flutter-native.result }}
+          TEST_RESULT: ${{ needs.flutter.result }}
+        run: test "$NATIVE_RESULT" = success && test "$TEST_RESULT" = success
 
   harness:
-    name: Harness 文档结构校验
+    name: Repository Harness Validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate harness（AGENTS/feature_list/progress/init）
-        run: node .agents/skills/harness-creator/scripts/validate-harness.mjs --target .
+      - name: Validate project instructions, feature tracking, and verification scripts
+        run: node scripts/validate_harness.mjs

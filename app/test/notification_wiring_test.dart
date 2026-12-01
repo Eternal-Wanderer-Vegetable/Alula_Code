@@ -8,12 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/native_drag_drop.dart';
+
 late Directory temp;
 late LayoutStore layoutStore;
 late SessionStore sessionStore;
 late NotificationCenter notifications;
 
 void main() {
+  setUp(mockNativeDragDrop);
+
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('alula_notification_wiring');
     final root = temp.path.replaceAll(r'\', '/');

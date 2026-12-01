@@ -1,48 +1,25 @@
-# alula_app — Alula Code MVP（原型 B）
+# Alula Code Flutter 工作台
 
-Flutter 工作台 + Rust 核心的最小闭环（对应 docs/03 Phase 0 任务 0-1）。
+[项目中文说明](../README.zh-CN.md) · [English overview](../README.md)
 
-每次在编辑区输入，应用会：
-1. 对前后文本做 diff，得到增量操作（UTF-16 口径，见 `lib/editor/text_diff.dart`）；
-2. 通过 FFI 提交给 Rust 核心（`crates/editor-core`，Ropey 缓冲区）；
-3. Rust 应用后回执新版本号，状态栏显示「已同步 vN」与耗时；
-4. 「校验一致性」按钮会从 Rust 拉取权威全文与本地逐字符比对。
+工作台负责桌面窗口、布局和编辑交互。它经 Dart FFI 向 Rust 编辑核心提交增量编辑。跨语言的文本偏移和长度使用 UTF-16 code unit。
 
-## 运行步骤
+- [`lib/workbench/`](lib/workbench/) 实现文件导航、编辑器组、面板和命令。
+- [`lib/editor/`](lib/editor/) 实现编辑视图、差异显示和文本交互。
+- [`lib/bridge/`](lib/bridge/) 封装动态库加载、版本化 ABI 和编辑协议。
+- [`test/`](test/) 包含单元、组件和真实 FFI 测试。[Rust 示例工作区](test/fixtures/rust-mini/)供需要打开本地文件的测试使用。
+- [`integration_test/`](integration_test/) 包含桌面集成测试。
 
-前置：安装 Flutter SDK（3.24+，含 Dart），`flutter doctor` 通过；Rust 工具链在位。
+## 开发与测试
 
-```powershell
-# 1. 生成平台目录（windows/ 等；不会覆盖已存在的 lib/、pubspec.yaml、test/）
-cd app
-flutter create --platforms=windows --project-name alula_app .
+安装环境和启动命令见[从源码运行](../README.zh-CN.md#从源码运行)。平台 runner 已包含在仓库中。运行 Flutter 前，先从仓库根目录执行 `bash scripts/build_core.sh`，或在 Windows PowerShell 中运行 `.\scripts\build_core.ps1`。
 
-# 2. 构建并拷贝核心动态库（在仓库根目录）
-cd ..
-.\scripts\build_core.ps1        # Linux/macOS: bash scripts/build_core.sh
+单独运行 Flutter 测试前，先在仓库根目录执行 `cargo build -p editor-core --bin async_completion_fake_lsp`，为真实 FFI 测试准备模拟语言服务器。随后在 `app/` 中运行：
 
-# 3. 运行
-cd app
-flutter run -d windows          # 或 -d linux / -d macos
-
-# 4. 测试
-flutter test                    # text_diff_test 纯 Dart；core_sync_test 走真实 FFI
+```bash
+flutter pub get
+flutter analyze --no-pub
+flutter test --no-pub
 ```
 
-## 目录
-
-```
-lib/
-├── main.dart               # 最小工作台：编辑区 + 同步状态栏
-├── bridge/alula_ffi.dart   # dart:ffi 原始绑定 + 动态库加载
-├── bridge/alula_core.dart  # 协议封装：TextOp、版本管理、失配/重同步
-└── editor/text_diff.dart   # 前后文本 diff → op（MVP 过渡，见 docs/02 §5）
-```
-
-## 已知边界（MVP 刻意为之）
-
-- 编辑控件是 `TextField` + 前后 diff，不是真正的代码编辑器组件；
-  Phase 0 组件评测（CodeForge/Re-Editor 等）完成后再替换（docs/03 §1.2）。
-- FFI 为手写 C ABI + JSON 承载语义，未用 flutter_rust_bridge 代码生成；
-  ABI 面窄，后续迁移 FRB 时只替换 `lib/bridge/`（docs/02 §2.2）。
-- 单文档（id=1），无文件打开/保存——文件系统属 editor-workspace（Phase 1）。
+在仓库根目录运行 `bash init.sh` 也会准备这些依赖并执行全量 Flutter 测试。

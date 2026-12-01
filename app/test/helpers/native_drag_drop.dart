@@ -6,10 +6,10 @@ import 'package:irondash_message_channel/irondash_message_channel.dart';
 import 'package:super_native_extensions/src/native/context.dart'
     show setContextOverride;
 
-/// Registers the native drag/drop channels for workbench widget tests.
+/// Registers native drag/drop and long-press menu channels for widget tests.
 void mockNativeDragDrop() {
   final context = MockMessageChannelContext();
-  for (final channel in ['DragManager', 'DropManager']) {
+  for (final channel in ['DragManager', 'DropManager', 'MenuManager']) {
     context.registerMockChannelHandler(channel, (_) async => ['ok', null]);
   }
   setContextOverride(context);

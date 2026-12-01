@@ -3,7 +3,16 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-01 更新）
+## Current State（当前状态，2026-12-02 更新）
+
+### CI 和 README 命名（2026-12-02）
+
+- 英文版为 `README.md`，简体中文版为 `README.zh-CN.md`。四个 Flutter 文件分片的英文标题列出所含的代表性测试，分配与检查命令沿用上一版。
+
+### CI 和仓库维护（2026-12-01）
+
+- `main` 的 [CI 基线](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46672498912)用时 21 分 57 秒，Flutter 测试步骤用时 19 分 04 秒。新工作流共用一次 Rust 动态库和模拟 LSP 构建，再并行运行四个 Flutter 分片。`Flutter (analyze + test)` 汇总各分片和原生依赖任务的结果。
+- `.agents/skills/`、`.claude/skills/` 和旧 `tests/fixtures/rust-mini/` 由 Git 忽略。自动化使用 `scripts/validate_harness.mjs` 和 `app/test/fixtures/rust-mini/`。`actionlint`、README 相对链接和 harness 校验已通过，PR 的 CI 运行记录用于比较托管耗时。
 
 - P05.489 / feat-541 完成。打开的编辑器跨组多选时，另存为按列表顺序处理文档，路径和覆盖取消会停止后续询问。已写副本保留，当前编辑器焦点恢复。固定版 8 个状态，Windows 26 个、Linux 26 个原生状态，专题 373 项通过，Flutter 2,161 项通过、2 项跳过。产品 dbc920f 的 CI 46651442124 四项及 Platform Availability 46651427244 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.489-open-editors-save-as.md。
 - P05.488 / feat-540 完成。另存为使用 workbench.action.files.saveAs，旧标识可执行、移除和重绑。文件菜单显示实际键位，保存副本时保留原文件内容。固定版 7 个状态，Windows 29 个、Linux 29 个原生状态，专题 363 项通过，Flutter 2,160 项通过、2 项跳过。产品 36e439d 的 CI 46644987716 四项及 Platform Availability 46644975870 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.488-canonical-save-as.md。
