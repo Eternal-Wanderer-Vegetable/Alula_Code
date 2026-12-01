@@ -113,6 +113,7 @@ const separatePinnedEditorTabsCommandId =
     'workbench.action.toggleSeparatePinnedEditorTabs';
 const saveFileCommandId = 'workbench.action.files.save';
 const saveAllEditorsCommandId = 'workbench.action.files.saveAll';
+const saveAllInGroupCommandId = 'workbench.files.action.saveAllInGroup';
 
 const keybindingCommandAliases = <String, String>{
   'file.save': saveFileCommandId,

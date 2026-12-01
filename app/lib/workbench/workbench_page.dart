@@ -1377,6 +1377,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       shortcut: _keybindings.shortcutFor(saveAllEditorsCommandId),
     );
     reg(
+      saveAllInGroupCommandId,
+      '文件',
+      '组内全部保存',
+      () => _runGroupSaveAll(
+        _groupSaveAllArgumentsForFocus(FocusManager.instance.primaryFocus),
+      ),
+      shortcut: _keybindings.shortcutFor(saveAllInGroupCommandId),
+      runWithArguments: _runGroupSaveAll,
+    );
+    reg(
       'workbench.action.pinEditor',
       '编辑器',
       '固定编辑器',
@@ -5750,6 +5760,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       description: _keybindings.shortcutFor(id) ?? byId[id]!.shortcut,
       commandId: id,
       arguments: switch (id) {
+        saveAllInGroupCommandId => _groupSaveAllArgumentsForFocus(previousFocus),
         focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
         _increaseViewSizeCommandId || _decreaseViewSizeCommandId =>
           (part: sourcePart),
@@ -21644,19 +21655,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _saveAllEditors() async {
+  Future<void> _saveAllEditors({List<EditorGroup>? groups}) async {
     if (_savingAllEditors) return;
     final generation = _quickOpenWorkspaceGeneration;
-    final groups = _groups.values.toList()
-      ..sort((a, b) => b.lastActivationOrder.compareTo(a.lastActivationOrder));
+    final owners = groups ??
+        (_groups.values.toList()
+          ..sort((a, b) =>
+              b.lastActivationOrder.compareTo(a.lastActivationOrder)));
     final targets = [
-      for (final group in groups)
-        for (final doc in EditorTabMruPolicy.order<OpenDoc>(
-          tabs: group.docs,
-          recentDocumentIds: group.recentDocIds,
-          documentId: (doc) => doc.id,
-        ))
-          if (doc.isDirty) (group: group, input: doc),
+      for (final group in owners)
+        if (identical(_groups[group.region], group))
+          for (final doc in EditorTabMruPolicy.order<OpenDoc>(
+            tabs: group.docs,
+            recentDocumentIds: group.recentDocIds,
+            documentId: (doc) => doc.id,
+          ))
+            if (doc.isDirty) (group: group, input: doc),
     ];
     if (targets.isEmpty) return;
     _savingAllEditors = true;
@@ -21665,6 +21679,48 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await _saveUntitledOpenEditorsRows(targets, generation);
     } finally {
       _savingAllEditors = false;
+    }
+  }
+
+  ({List<EditorGroup> groups, int generation}) _groupSaveAllArguments(
+    EditorGroup leading, {
+    bool includeSelection = true,
+  }) {
+    final groups = <EditorGroup>[
+      leading,
+      if (includeSelection && _openEditorsSelection.hasMultiple)
+        for (final leaf in _layout.root.leaves)
+          if (_groups[leaf.region] case final group? when group != leading)
+            if (_openEditorsSelection.contains('${group.region}:group') ||
+                group._tabInputs.any((input) => _openEditorsSelection.contains(
+                      '${group.region}:${input.id}',
+                    )))
+              group,
+    ];
+    return (groups: groups, generation: _quickOpenWorkspaceGeneration);
+  }
+
+  ({List<EditorGroup> groups, int generation}) _groupSaveAllArgumentsForFocus(
+    FocusNode? focus,
+  ) {
+    final fromList = focus == _openEditorsListFocus ||
+        (focus?.ancestors.contains(_openEditorsListFocus) ?? false);
+    final owner =
+        fromList ? _groups[_openEditorsFocusedRow?.split(':').first] : null;
+    return _groupSaveAllArguments(
+      owner ?? _focused,
+      includeSelection: fromList,
+    );
+  }
+
+  Future<void> _runGroupSaveAll(Object? arguments) async {
+    if (!mounted) return;
+    if (arguments
+        case (
+          groups: final List<EditorGroup> groups,
+          generation: final int generation,
+        ) when generation == _quickOpenWorkspaceGeneration) {
+      await _saveAllEditors(groups: groups);
     }
   }
 
@@ -30518,22 +30574,31 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final overlay = Overlay.of(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     final localPosition = overlay.globalToLocal(details.globalPosition);
+    final saveAll = _groupSaveAllArguments(group);
     final action = await showMenu<String>(
       context: context,
       position: RelativeRect.fromRect(
         localPosition & Size.zero,
         Offset.zero & overlay.size,
       ),
-      items: const [
-        PopupMenuItem(
+      items: [
+        const PopupMenuItem(
           key: ValueKey('open-editors-group-close-saved'),
           value: 'close-saved',
           child: Text('关闭已保存'),
         ),
-        PopupMenuItem(
+        const PopupMenuItem(
           key: ValueKey('open-editors-group-close-all'),
           value: 'close-all',
           child: Text('全部关闭'),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          key: const ValueKey('open-editors-group-save-all'),
+          value: saveAllInGroupCommandId,
+          enabled: _groups.values
+              .any((group) => group.docs.any((doc) => doc.isDirty)),
+          child: const Text('全部保存'),
         ),
       ],
     );
@@ -30552,6 +30617,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         break;
       case 'close-all':
         await _closeNonStickyGroupEditors(group);
+        break;
+      case saveAllInGroupCommandId:
+        _openEditorsRowFocus['${group.region}:group']?.requestFocus();
+        _runCommand(saveAllInGroupCommandId, arguments: saveAll);
         break;
     }
   }

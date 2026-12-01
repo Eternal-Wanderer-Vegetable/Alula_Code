@@ -2193,6 +2193,153 @@ void main() {
     expect(field(21).focusNode!.hasPrimaryFocus, isTrue);
   }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 
+  testWidgets('group Save All follows the clicked group and dirty enablement', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedDirtyCounterOrder(tester);
+    await mountPage(tester);
+
+    final rightGroup =
+        find.byKey(const ValueKey('open-editors-group-editor-2'));
+    final action = find.byKey(const ValueKey('open-editors-group-save-all'));
+    final alphaFile = File('${workspace.path}/alpha.rs');
+    final betaFile = File('${workspace.path}/beta.rs');
+
+    Future<void> openMenu() async {
+      await tester.tap(rightGroup, buttons: kSecondaryMouseButton);
+      await tester.pumpAndSettle();
+    }
+
+    await openMenu();
+    expect(action, findsOneWidget);
+    expect(tester.widget<PopupMenuItem<String>>(action).enabled, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    final alpha = await editDocument(tester, 10);
+    await openMenu();
+    expect(tester.widget<PopupMenuItem<String>>(action).enabled, isTrue);
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(alphaFile.readAsStringSync(), 'fn alpha() {}\n');
+    expect(alpha.document.isDirty, isTrue);
+
+    final beta = await editDocument(tester, 11);
+    await tester.tap(_openEditorsDoc('editor', 10));
+    await tester.pumpAndSettle();
+    await openMenu();
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(alphaFile.readAsStringSync(), 'fn alpha() {}\n');
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(alpha.document.isDirty, isTrue);
+    expect(beta.document.isDirty, isFalse);
+  });
+
+  testWidgets('group Save All includes all documents in selected row groups', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedDirtyCounterOrder(tester);
+    await mountPage(tester);
+    final alpha = await editDocument(tester, 10);
+    final gamma = await editDocument(tester, 12);
+    final beta = await editDocument(tester, 11);
+    final rightGroup =
+        find.byKey(const ValueKey('open-editors-group-editor-2'));
+
+    await tester.tap(_openEditorsDoc('editor', 10));
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(_openEditorsDoc('editor-2', 11));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    await tester.tap(rightGroup, buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-editors-group-save-all')));
+    await tester.pumpAndSettle();
+
+    for (final (name, doc, id) in [
+      ('alpha.rs', alpha, 10),
+      ('gamma.rs', gamma, 12),
+      ('beta.rs', beta, 11),
+    ]) {
+      expect(File('${workspace.path}/$name').readAsStringSync(), 'dirty-$id\n');
+      expect(doc.document.isDirty, isFalse);
+    }
+  });
+
+  testWidgets('group Save All captures editor or list focus before palette', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedDirtyCounterOrder(tester);
+    await mountPage(tester);
+    final alpha = await editDocument(tester, 10);
+    final gamma = await editDocument(tester, 12);
+    final beta = await editDocument(tester, 11);
+    final alphaRow = _openEditorsDoc('editor', 10);
+    final betaRow = _openEditorsDoc('editor-2', 11);
+    final alphaFile = File('${workspace.path}/alpha.rs');
+    final betaFile = File('${workspace.path}/beta.rs');
+    final gammaFile = File('${workspace.path}/gamma.rs');
+    final palette = find.byKey(const ValueKey('quick-input'));
+    final commandInput = find.descendant(
+      of: palette,
+      matching: find.byType(TextField),
+    );
+    Future<void> chooseSaveAllInGroup() async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      await tester.enterText(commandInput, '组内全部保存');
+      await tester.pumpAndSettle();
+      final item = find.descendant(
+        of: palette,
+        matching: find.text('文件: 组内全部保存'),
+      );
+      expect(item, findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(palette, findsNothing);
+    }
+
+    await tester.tap(alphaRow);
+    await tester.pumpAndSettle();
+    final alphaField = tester
+        .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+        .firstWhere((field) => field.inputWindow.document.id == 10);
+    alphaField.focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    await chooseSaveAllInGroup();
+    expect(alphaFile.readAsStringSync(), 'dirty-10\n');
+    expect(gammaFile.readAsStringSync(), 'dirty-12\n');
+    expect(betaFile.readAsStringSync(), 'fn beta() {}\n');
+    expect(beta.document.isDirty, isTrue);
+    expect(gamma.document.isDirty, isFalse);
+
+    const revised = 'edited after palette\n';
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: revised,
+        selection: TextSelection.collapsed(offset: 21),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(alpha.document.isDirty, isTrue);
+    await tester.tap(alphaRow);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(betaRow);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    await chooseSaveAllInGroup();
+    expect(alphaFile.readAsStringSync(), revised);
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(alpha.document.isDirty, isFalse);
+    expect(beta.document.isDirty, isFalse);
+  });
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);
