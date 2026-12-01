@@ -114,6 +114,7 @@ const separatePinnedEditorTabsCommandId =
 const saveFileCommandId = 'workbench.action.files.save';
 const saveAllEditorsCommandId = 'workbench.action.files.saveAll';
 const saveAllInGroupCommandId = 'workbench.files.action.saveAllInGroup';
+const saveAllFilesCommandId = 'workbench.action.files.saveFiles';
 
 const keybindingCommandAliases = <String, String>{
   'file.save': saveFileCommandId,

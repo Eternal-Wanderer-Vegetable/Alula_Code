@@ -2340,6 +2340,81 @@ void main() {
     expect(beta.document.isDirty, isFalse);
   });
 
+  testWidgets('Save All Files saves paths and preserves both untitled drafts', (
+    tester,
+  ) async {
+    const commandId = 'workbench.action.files.saveFiles';
+    await prepareWorkspace(tester);
+    await seedDirtyCounterOrder(tester);
+    final alphaFile = File('${workspace.path}/alpha.rs');
+    final betaFile = File('${workspace.path}/beta.rs');
+    final gammaFile = File('${workspace.path}/gamma.rs');
+    final saved = sessionStore.tryLoad()!;
+    final groups = (saved['groups'] as List).cast<Map>();
+    (groups.first['docs'] as List).add({'id': 20, 'text': ''});
+    (groups.last['docs'] as List).addAll([
+      {'id': 10, 'path': alphaFile.path},
+      {'id': 21, 'text': ''},
+    ]);
+    sessionStore.save(saved);
+    await mountPage(tester);
+
+    final alpha = await editDocument(tester, 10);
+    final gamma = await editDocument(tester, 12);
+    final beta = await editDocument(tester, 11);
+    final firstDraft = await editDocument(tester, 20);
+    await tester.tap(_openEditorsDoc('editor-2', 21));
+    await tester.pumpAndSettle();
+    final secondDraft = await editDocument(tester, 21);
+    final palette = find.byKey(const ValueKey('quick-input'));
+    final pathDialog = find.byKey(const ValueKey('save-as-path'));
+
+    Future<void> saveFiles() async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(of: palette, matching: find.byType(TextField)),
+        '保存所有文件',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: palette, matching: find.text('文件: 保存所有文件')),
+        findsOneWidget,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(palette, findsNothing);
+      expect(pathDialog, findsNothing);
+      final focusedDraft = tester
+          .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+          .singleWhere((field) => field.inputWindow.document.id == 21);
+      expect(focusedDraft.focusNode!.hasPrimaryFocus, isTrue);
+      expect(firstDraft.document.isDirty, isTrue);
+      expect(secondDraft.document.isDirty, isTrue);
+      expect(firstDraft.document.resync().content, 'dirty-20\n');
+      expect(secondDraft.document.resync().content, 'dirty-21\n');
+      expect(workspace.listSync().length, 3);
+    }
+
+    await saveFiles();
+    final title = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+    final command = title.commands.byId(commandId);
+    expect(command?.id, commandId);
+    expect(command?.shortcut, isNull);
+    expect(alphaFile.readAsStringSync(), 'dirty-10\n');
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(gammaFile.readAsStringSync(), 'dirty-12\n');
+    for (final file in [alpha, beta, gamma]) {
+      expect(file.document.isDirty, isFalse);
+    }
+    expect(_openEditorsDoc('editor-2', 10), findsOneWidget);
+
+    await saveFiles();
+    expect(alphaFile.readAsStringSync(), 'dirty-10\n');
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(gammaFile.readAsStringSync(), 'dirty-12\n');
+  });
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);

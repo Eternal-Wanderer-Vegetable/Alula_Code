@@ -1387,6 +1387,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       runWithArguments: _runGroupSaveAll,
     );
     reg(
+      saveAllFilesCommandId,
+      '文件',
+      '保存所有文件',
+      () => _saveAllEditors(includeUntitled: false),
+      shortcut: _keybindings.shortcutFor(saveAllFilesCommandId),
+    );
+    reg(
       'workbench.action.pinEditor',
       '编辑器',
       '固定编辑器',
@@ -21655,7 +21662,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _saveAllEditors({List<EditorGroup>? groups}) async {
+  Future<void> _saveAllEditors({
+    List<EditorGroup>? groups,
+    bool includeUntitled = true,
+  }) async {
     if (_savingAllEditors) return;
     final generation = _quickOpenWorkspaceGeneration;
     final owners = groups ??
@@ -21670,13 +21680,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             recentDocumentIds: group.recentDocIds,
             documentId: (doc) => doc.id,
           ))
-            if (doc.isDirty) (group: group, input: doc),
+            if (doc.isDirty && (includeUntitled || !doc.isUntitled))
+              (group: group, input: doc),
     ];
     if (targets.isEmpty) return;
     _savingAllEditors = true;
     try {
       await _saveOpenEditorsPaths(_openEditorPathTargets(targets), generation);
-      await _saveUntitledOpenEditorsRows(targets, generation);
+      if (includeUntitled) {
+        await _saveUntitledOpenEditorsRows(targets, generation);
+      }
     } finally {
       _savingAllEditors = false;
     }
