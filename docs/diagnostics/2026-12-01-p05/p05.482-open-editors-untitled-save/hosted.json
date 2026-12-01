@@ -1,0 +1,369 @@
+{
+  "product": "aa02524fbf9bae74185af31d7d25e07328838624",
+  "tree": "8598cc3bee61e5d1c93d4041fa4b176e61beeeb8",
+  "ci": {
+    "id": 46599547915,
+    "sha": "aa02524fbf9bae74185af31d7d25e07328838624",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46599547915",
+    "jobs": [
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142477015635,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142477015985,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142477016020,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142477016051,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      }
+    ]
+  },
+  "platformAvailability": {
+    "id": 46599540578,
+    "sha": "aa02524fbf9bae74185af31d7d25e07328838624",
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": "",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46599540578",
+    "jobs": [
+      {
+        "name": "Windows x64 build and launch smoke",
+        "databaseId": 142476994801,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": [
+          {
+            "name": "Verify native Windows clipboard formats",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "macOS build, launch smoke, and app package",
+        "databaseId": 142476995128,
+        "status": "in_progress",
+        "conclusion": "",
+        "clipboardSteps": [
+          {
+            "name": "Verify native macOS clipboard formats",
+            "status": "pending",
+            "conclusion": ""
+          }
+        ]
+      },
+      {
+        "name": "Linux x64 build and launch smoke",
+        "databaseId": 142476995187,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": [
+          {
+            "name": "Verify native Linux clipboard formats",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "previousEvidenceCi": {
+    "id": 46595993026,
+    "sha": "2a102e4e002a9b636e4f677361dd3b7fe6e9a306",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/46595993026",
+    "jobs": [
+      {
+        "name": "Rust (windows-latest)",
+        "databaseId": 142472827779,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Flutter (analyze + test)",
+        "databaseId": 142472829828,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Rust (ubuntu-latest)",
+        "databaseId": 142472830887,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      },
+      {
+        "name": "Harness 文档结构校验",
+        "databaseId": 142472880689,
+        "status": "completed",
+        "conclusion": "success",
+        "clipboardSteps": []
+      }
+    ]
+  },
+  "previousEvidenceCiFirstFailure": {
+    "head": "2a102e4e002a9b636e4f677361dd3b7fe6e9a306",
+    "ci": 46595993026,
+    "attempt": 1,
+    "job": 142465129617,
+    "step": "Repeat async LSP workspace shutdown fixture on Windows",
+    "iteration": 4,
+    "test": "completion_is_async_versioned_cancellable_and_bounded",
+    "failure": "ShutdownFailed after waiting 1000 ms for the LSP shutdown response",
+    "logSha256": "486d95d43a46e820ddb7b2e689f4f68f51212ce6bffc274e06f0ec23de1b5521",
+    "localReplay": {
+      "iterations": 10,
+      "passed": 10,
+      "logSha256": "41885ef5340ec9e7e51fde66f6fc937bd2af902033dfa15a634c75566f672a2b"
+    },
+    "rerun": {
+      "attempt": 2,
+      "job": 142472827779,
+      "conclusion": "success",
+      "head": "2a102e4e002a9b636e4f677361dd3b7fe6e9a306"
+    }
+  },
+  "physicalMacOS": "deferred",
+  "graph": {
+    "changed_count": 6,
+    "affected_count": 0,
+    "changed_files": 4,
+    "risk_level": "low"
+  },
+  "preEditImpact": {
+    "state": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 2,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "File:app/lib/main.dart",
+          "name": "main.dart",
+          "filePath": "app/lib/main.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "File:app/tool/auxiliary_focus_native_smoke.dart",
+          "name": "auxiliary_focus_native_smoke.dart",
+          "filePath": "app/tool/auxiliary_focus_native_smoke.dart",
+          "relationType": "IMPORTS",
+          "confidence": 1,
+          "processes": []
+        }
+      ],
+      "processes": []
+    },
+    "menu": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 0,
+        "modules_affected": 1
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildOpenEditorsSection#0",
+          "name": "_buildOpenEditorsSection",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        }
+      ],
+      "processes": []
+    },
+    "save-paths": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 0,
+        "modules_affected": 1
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._showOpenEditorsContextMenu#3",
+          "name": "_showOpenEditorsContextMenu",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        }
+      ],
+      "processes": []
+    },
+    "save-as": {
+      "risk": "MEDIUM",
+      "summary": {
+        "direct": 7,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._acceptMergeResult#1",
+          "name": "_acceptMergeResult",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildDiskStateBanner#1",
+          "name": "_buildDiskStateBanner",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._closeMergeResultDocument#6",
+          "name": "_closeMergeResultDocument",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._notifySaveFailure#2",
+          "name": "_notifySaveFailure",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._requestCloseEditorViews#3",
+          "name": "_requestCloseEditorViews",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._saveAsActive#0",
+          "name": "_saveAsActive",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._saveDocToPath#4",
+          "name": "_saveDocToPath",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        }
+      ],
+      "processes": [
+        {
+          "name": "_registerCommands",
+          "type": "Function",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "affected_process_count": 2,
+          "total_hits": 2,
+          "earliest_broken_step": 1
+        }
+      ]
+    },
+    "row-activate": {
+      "risk": "LOW",
+      "summary": {
+        "direct": 3,
+        "processes_affected": 1,
+        "modules_affected": 1
+      },
+      "directCalls": [
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._buildOpenEditorsSection#0",
+          "name": "_buildOpenEditorsSection",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._openDiagnostic#4",
+          "name": "_openDiagnostic",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        },
+        {
+          "depth": 1,
+          "id": "Method:app/lib/workbench/workbench_page.dart:_WorkbenchPageState._openFirstDirtyOpenEditorsEditor#0",
+          "name": "_openFirstDirtyOpenEditorsEditor",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "relationType": "CALLS",
+          "confidence": 0.85,
+          "processes": []
+        }
+      ],
+      "processes": [
+        {
+          "name": "_registerCommands",
+          "type": "Function",
+          "filePath": "app/lib/workbench/workbench_page.dart",
+          "affected_process_count": 2,
+          "total_hits": 2,
+          "earliest_broken_step": 1
+        }
+      ]
+    },
+    "test-main": {
+      "risk": "UNKNOWN",
+      "summary": {
+        "direct": 0,
+        "processes_affected": 0,
+        "modules_affected": 0
+      },
+      "directCalls": [],
+      "processes": []
+    }
+  }
+}
