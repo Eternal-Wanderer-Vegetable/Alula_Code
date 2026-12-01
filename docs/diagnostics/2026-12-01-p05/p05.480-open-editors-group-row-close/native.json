@@ -1,0 +1,4535 @@
+{
+  "product": "73442389fdadc77f94f5a0b9dbcd9dddd671b71b",
+  "sourceTree": "95d225cf0e14cae01f7d0fbacebb0698c8b0a3f2",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "states": {
+      "two-groups-before-close-others": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            },
+            {
+              "name": "plain.txt",
+              "dirty": false,
+              "sticky": false
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "sticky": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": false,
+              "sticky": false
+            }
+          ],
+          [
+            {
+              "name": "leaf.json",
+              "dirty": false,
+              "sticky": false
+            },
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "plain.txt",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": true,
+            "focused": true
+          }
+        ],
+        "part": "workbench.parts.editor"
+      },
+      "two-selected-owners": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            },
+            {
+              "name": "plain.txt",
+              "dirty": false,
+              "sticky": false
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "sticky": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": false,
+              "sticky": false
+            }
+          ],
+          [
+            {
+              "name": "leaf.json",
+              "dirty": false,
+              "sticky": false
+            },
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "plain.txt",
+            "selected": true,
+            "focused": false
+          },
+          {
+            "label": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": true,
+            "focused": true
+          }
+        ],
+        "part": "workbench.parts.sidebar"
+      },
+      "close-others-menu": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            },
+            {
+              "name": "plain.txt",
+              "dirty": false,
+              "sticky": false
+            },
+            {
+              "name": "Welcome",
+              "dirty": false,
+              "sticky": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": false,
+              "sticky": false
+            }
+          ],
+          [
+            {
+              "name": "leaf.json",
+              "dirty": false,
+              "sticky": false
+            },
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "label": "Welcome",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": true,
+            "focused": false
+          }
+        ],
+        "part": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare Selected",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "close-others-result": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            },
+            {
+              "name": "plain.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ],
+          [
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "part": "workbench.parts.sidebar"
+      },
+      "close-saved-menu": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            },
+            {
+              "name": "plain.txt",
+              "dirty": true,
+              "sticky": false
+            },
+            {
+              "name": "leaf.json",
+              "dirty": false,
+              "sticky": false
+            }
+          ],
+          [
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "label": "leaf.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "part": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare with Saved",
+          "Select for Compare",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "close-saved-result": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            },
+            {
+              "name": "plain.txt",
+              "dirty": true,
+              "sticky": false
+            }
+          ],
+          [
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "part": "workbench.parts.sidebar"
+      },
+      "close-all-menu": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            },
+            {
+              "name": "plain.txt",
+              "dirty": true,
+              "sticky": false
+            }
+          ],
+          [
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "part": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare with Saved",
+          "Select for Compare",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "close-all-dirty-prompt": {
+        "text": "Save\nDon't Save\nCancel\nDo you want to save the changes you made to plain.txt?\nYour changes will be lost if you don't save them."
+      },
+      "close-all-cancel": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            },
+            {
+              "name": "plain.txt",
+              "dirty": true,
+              "sticky": false
+            }
+          ],
+          [
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "part": "workbench.parts.sidebar"
+      },
+      "close-all-repeat-menu": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            },
+            {
+              "name": "plain.txt",
+              "dirty": true,
+              "sticky": false
+            }
+          ],
+          [
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "plain.txt",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "part": null,
+        "actions": [
+          "Open to the Side",
+          "Reveal in File Explorer",
+          "Copy Path",
+          "Copy Relative Path",
+          "Reopen Editor With...",
+          "Save",
+          "Revert File",
+          "Compare with Saved",
+          "Select for Compare",
+          "Close",
+          "Close Others",
+          "Close Saved",
+          "Close All"
+        ]
+      },
+      "close-all-discard-result": {
+        "groups": [
+          [
+            {
+              "name": "symbols.json",
+              "dirty": false,
+              "sticky": true
+            }
+          ],
+          [
+            {
+              "name": "right.txt",
+              "dirty": false,
+              "sticky": false
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "label": "Group 1",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "symbols.json",
+            "selected": true,
+            "focused": true
+          },
+          {
+            "label": "Group 2",
+            "selected": false,
+            "focused": false
+          },
+          {
+            "label": "right.txt",
+            "selected": false,
+            "focused": false
+          }
+        ],
+        "part": "workbench.parts.editor"
+      }
+    },
+    "sha256": "382749a3ce2a2947df42eb4db0fe46bf6606baa086923305bf1f3ad58227f37c",
+    "screenshotSha256": {
+      "fixed-close-all-discard-result": "6476367c46ae6932dda8158bf141c3119d30ef469e0fc40581a2e6c36bf5921f",
+      "fixed-close-all-menu": "6f65a8eac44e362113826a02e60259d340bb903b9b457bc796d8cfde8e87e521",
+      "fixed-close-all-repeat-menu": "6f65a8eac44e362113826a02e60259d340bb903b9b457bc796d8cfde8e87e521",
+      "fixed-close-others-menu": "d110779e558fcc246ab9144fb130e17178df6087d20d59f3c8986da74e532a6d",
+      "fixed-close-others-result": "c31b941005b422be799171cca9c2b8c37ae89a3694a38a9c468404070bf5d35f",
+      "fixed-close-saved-menu": "80080261042c6b54bb6df77029470c2cbabb30e2f06ce828332f00e23edf7d56"
+    }
+  },
+  "fixtureSha256": "e75713f040d7b0a5b7024d2f1f667c6d651e022539363f9467c3eae78c4251a3",
+  "native": {
+    "windows": {
+      "sourceTree": "95d225cf0e14cae01f7d0fbacebb0698c8b0a3f2",
+      "caseCount": 29,
+      "transport": "owned inactive Win32 native modifier clicks, editor deletion and menu dismissal",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "observedInputDesktopOutsideFixture": true,
+      "fileHashes": {
+        "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+        "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+        "sticky.txt": "5baf0880be7a83d390bbfc812ed6b774efb7b99e1db77ce99d6f3f261c1536b6",
+        "other.txt": "13f03ed541ea262a76de91ed6562c24184f318363b8040eafa3bf0ecd9a275cd",
+        "preview.txt": "f5c54a5a1dc4cd4cd4ca18dc94aaaab81aa2fed764fcb7c64ac02356555ed6ee",
+        "reopen.txt": "08e92402096a94373856bc941facde164cbbd6254e3e2c348f533b9cc9ec7fda"
+      },
+      "build": {
+        "abi": 51,
+        "aotSha256": "e22898dfeacb6e13f26509ce8dc3bf59064eb2ecb1ad2a34209a4d02342c1a66",
+        "fixtureSha256": "e75713f040d7b0a5b7024d2f1f667c6d651e022539363f9467c3eae78c4251a3",
+        "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+        "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+        "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+        "tree": "95d225cf0e14cae01f7d0fbacebb0698c8b0a3f2"
+      },
+      "screenshotSha256": {
+        "close-all-confirmation": "91966ff3791b32b2c1fb10a5ec3f857f1f1047141dbbc00b21dfe4cef6eb0515",
+        "close-all-result": "7418028603a520ae8c3e08022a7dbc8ce006e5414c9c9627fecb0ef1673c71eb",
+        "close-others-menu": "48e7cf6186864886386fd203ae75880d69fdc761075b6a7f3cb4eea96de14c81",
+        "close-saved-menu": "180f44a6badc6e56976341dc99a98600aab273423964c644c787e99237aa3546",
+        "kept-preview-is-pinned": "ef75a4d953ecee971041ff104fdf00a8b100ac64f8cbd40c1066b7fb0c8d8876"
+      },
+      "reportSha256": "eaada9e790b6e75a24aec869a1811c557dd24625d560bc2978f635c724537e0a",
+      "states": {
+        "ready": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "right-shared-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "left-owner-active": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "preview-open": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "preview-selected": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "two-owners-selected": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-others-menu": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-others-menu-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-others-two-groups": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "pinned-preview-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "reopen-clean-file": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": true
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 15,
+              "activeLabel": "reopen.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "clean file reopened after group action\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "selected-left-file-active": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "both-groups-dirty": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dirty-file-selected": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-saved-menu": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-saved-menu-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-saved-clean-only": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-menu": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-dirty-confirmation": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": "“preview.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dirty-prompt-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": "“preview.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-cancelled": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-repeat": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-repeat-confirmation": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": "“preview.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-keeps-sticky-and-other-group": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "final-groups-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "right-group-remains-editable": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "fixture-cleanup-menu": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "fixture-cleanup-confirmation": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": "“beta.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "fixture-cleanup-complete": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            }
+          }
+        }
+      }
+    },
+    "linux": {
+      "sourceTree": "95d225cf0e14cae01f7d0fbacebb0698c8b0a3f2",
+      "caseCount": 29,
+      "transport": "isolated X11 native modifier clicks, editor deletion and menu dismissal",
+      "exitCode": 0,
+      "diskBytesStable": true,
+      "observedInputDesktopOutsideFixture": null,
+      "fileHashes": {
+        "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+        "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+        "sticky.txt": "5baf0880be7a83d390bbfc812ed6b774efb7b99e1db77ce99d6f3f261c1536b6",
+        "other.txt": "13f03ed541ea262a76de91ed6562c24184f318363b8040eafa3bf0ecd9a275cd",
+        "preview.txt": "f5c54a5a1dc4cd4cd4ca18dc94aaaab81aa2fed764fcb7c64ac02356555ed6ee",
+        "reopen.txt": "08e92402096a94373856bc941facde164cbbd6254e3e2c348f533b9cc9ec7fda"
+      },
+      "build": {
+        "fixtureSha256": "e75713f040d7b0a5b7024d2f1f667c6d651e022539363f9467c3eae78c4251a3",
+        "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+        "aotSha256": "ea1104247766050921f85442c4e290bfd57d9e3c8d56128f4e8141c4d3444713",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+      },
+      "screenshotSha256": {
+        "close-all-confirmation": "948b7c81d7fc32caf5790291dd64e1812ad8a9b6209348bb75b383827f51b11f",
+        "close-all-result": "54c12b1b35a144241619689515634288255e0518273899f14d71b76a54929ff8",
+        "close-others-menu": "a3bae476476a829a04d502c7c7d47bd977d136824f1e670c69f20fb270b2d9ff",
+        "close-saved-menu": "2d2a82918bf7b6aa6386b6ab015b8f05716f56409abfa9438bdc93d9f9e340aa",
+        "kept-preview-is-pinned": "303fd2dc73689fb052a110ad61cbcc7f74bd274736dc423c693c57bf93ac5b8e"
+      },
+      "reportSha256": "5fd75d26938b3f98052aacacdbbf5c54c923827e1836c1ba5fc8389b3e8231e7",
+      "states": {
+        "ready": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "beta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "right-shared-file-dirty": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "left-owner-active": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 10,
+              "activeLabel": "alpha.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "alpha 中文 🐙\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "preview-open": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": true
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "preview-selected": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "two-owners-selected": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-others-menu": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-others-menu-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-10": {
+              "label": "alpha.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-welcome-editor": {
+              "label": "欢迎",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-13": {
+              "label": "other.txt",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                10,
+                11,
+                14
+              ],
+              "welcome": {
+                "index": 2,
+                "active": false
+              },
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11,
+                13
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-others-two-groups": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "pinned-preview-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "reopen-clean-file": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": true
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 15,
+              "activeLabel": "reopen.txt",
+              "preview": true,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "clean file reopened after group action\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "selected-left-file-active": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "preview 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "both-groups-dirty": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dirty-file-selected": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-saved-menu": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-saved-menu-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-15": {
+              "label": "reopen.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14,
+                15
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-saved-clean-only": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-menu": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-dirty-confirmation": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": "“preview.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "dirty-prompt-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": "“preview.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-cancelled": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": true
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-repeat": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-repeat-confirmation": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-14": {
+              "label": "preview.txt •",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": "“preview.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 14,
+              "activeLabel": "preview.txt •",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12,
+                14
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "review 🚀\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "close-all-keeps-sticky-and-other-group": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "final-groups-capture": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": true,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": false,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "right-group-remains-editable": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": true
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "fixture-cleanup-menu": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": true,
+            "saved": true,
+            "all": true
+          },
+          "confirmation": null,
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "fixture-cleanup-confirmation": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": false,
+              "focused": false
+            },
+            "open-editors-doc-editor-2-11": {
+              "label": "beta.txt •",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": "“beta.txt” 有未保存的更改。关闭前要保存吗？",
+          "focusedRegion": "editor-2",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            },
+            "editor-2": {
+              "active": 11,
+              "activeLabel": "beta.txt •",
+              "preview": false,
+              "sticky": [],
+              "docs": [
+                11
+              ],
+              "welcome": null,
+              "focused": false,
+              "dirty": true,
+              "text": "eta sample\n",
+              "rustEqual": true
+            }
+          }
+        },
+        "fixture-cleanup-complete": {
+          "rows": {
+            "open-editors-doc-editor-12": {
+              "label": "sticky.txt",
+              "selected": true,
+              "focused": false
+            }
+          },
+          "groupActions": {
+            "others": null,
+            "saved": null,
+            "all": null
+          },
+          "confirmation": null,
+          "focusedRegion": "editor",
+          "regions": {
+            "editor": {
+              "active": 12,
+              "activeLabel": "sticky.txt",
+              "preview": false,
+              "sticky": [
+                12
+              ],
+              "docs": [
+                12
+              ],
+              "welcome": null,
+              "focused": true,
+              "dirty": false,
+              "text": "sticky example\n",
+              "rustEqual": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "95d225cf0e14cae01f7d0fbacebb0698c8b0a3f2",
+    "exactTrackedRuntimeFiles": 280,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "rawDirectory": "E:/Temp/alula-p05-480-open-editors-group-row-close"
+}

@@ -238,6 +238,8 @@ P05.478 已登记打开的编辑器多选、范围选择与批量路径复制。
 
 P05.479 已登记打开的编辑器行菜单关闭、跨组共享文档与取消。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.479-open-editors-multi-close.md)。
 
+P05.480 已登记打开的编辑器行菜单按组关闭及预览、固定标签和取消。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.480-open-editors-group-row-close.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

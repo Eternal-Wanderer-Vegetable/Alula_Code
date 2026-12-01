@@ -6883,8 +6883,8 @@
         "feat-139",
         "feat-531"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "行菜单按选区涉及的组执行关闭其他、关闭已保存和全部关闭。保留固定标签，关闭其他也保留选中的视图并固定保留的预览标签。取消保留未保存的编辑，目标组之外的视图保持打开。固定版 11 个状态，Windows/Linux 各 29 个原生状态，专题 332 项通过，Flutter 2,143 项通过、2 项跳过。产品 7344238 的 CI 46587637259 四项及 Platform Availability 46587629132 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.480-open-editors-group-row-close.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }
