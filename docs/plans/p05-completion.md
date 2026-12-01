@@ -234,6 +234,8 @@ P05.476 已登记活动编辑器路径命令、平台键位和命令面板入口
 
 P05.477 已登记活动文件绝对路径组合键及列表焦点验证。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.477-active-path-chord.md)。
 
+P05.478 已登记打开的编辑器多选、范围选择与批量路径复制。[原生与托管证据](../diagnostics/2026-12-01-p05/p05.478-open-editors-multi-selection.md)。
+
 ## 验收账本
 
 每项以 docs/03 status + feature_list evidence + diagnostic report 为准。每个矩阵行最终需列：实现、测试、正常/边界/失败/取消/恢复、各平台结果、截图/diff、剩余差异；普通进度不请求批准，遇到只能由用户决策的外部阻塞再说明。

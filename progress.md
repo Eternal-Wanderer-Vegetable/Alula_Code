@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-12-01 更新）
 
+- P05.478 / feat-530 完成。列表支持鼠标增减选择、范围选择、键盘扩展与清除，保留活动文档。批量路径按目标置首和列表顺序写入，忽略无文件路径的行，专用活动文件组合键仍输出单条。固定版 13 个状态，Windows/Linux 各 21 个原生状态，专题 324 项通过，Flutter 2,139 项通过、2 项跳过。产品 99d4ac9 的 CI 46577126540 四项及 Platform Availability 46577118963 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.478-open-editors-multi-selection.md。
 - P05.477 / feat-529 完成。Ctrl/Cmd+K 后按 P 复制活动文件的绝对路径。列表焦点维持在原行，普通复制键继续使用获焦文件。未命名文档保持剪贴板。命令面板保留两个路径入口。固定版键位表 1 个状态，Windows/Linux 原生各 17 个状态，专题 322 项通过，Flutter 2,137 项通过、2 项跳过。产品 1441c48 的 CI 46571699652 四项及 Platform Availability 46571689665 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.477-active-path-chord.md。
 - P05.476 / feat-528 完成。主窗编辑器输入焦点下复制活动文件路径，命令面板提供绝对与相对路径命令。打开的编辑器列表键位继续使用获焦文件行，未命名文档保留剪贴板。固定版 2 个面板状态，Windows 21 个、Linux 23 个原生状态，专题 320 项通过，Flutter 2,135 项通过、2 项跳过。产品 38b9013 的 CI 46567179869 四项及 Platform Availability 46567172354 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.476-active-file-path.md。
 - P05.475 / feat-527 完成。文件行获焦时支持复制路径和复制相对路径，菜单显示当前键位。跨组行复制保留活动文档和代码选区，支持重绑和移除。默认提示和菜单标签同排显示。固定版菜单 3 个状态，Windows 30 个、Linux 29 个原生状态。专题 319 项通过，Flutter 2,134 项通过、2 项跳过。产品 53e93de 的 CI 46559118430 四项及 Platform Availability 46559112472 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.475-open-editors-path-keys.md。
