@@ -6995,8 +6995,8 @@
         "feat-536",
         "feat-539"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "另存为使用 workbench.action.files.saveAs，旧标识可执行、移除和重绑。文件菜单显示实际键位，保存副本时保留原文件内容。固定版 7 个状态，Windows 29 个、Linux 29 个原生状态，专题 363 项通过，Flutter 2,160 项通过、2 项跳过。产品 36e439d 的 CI 46644987716 四项及 Platform Availability 46644975870 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.488-canonical-save-as.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

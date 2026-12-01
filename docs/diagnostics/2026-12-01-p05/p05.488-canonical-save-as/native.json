@@ -1,0 +1,3458 @@
+{
+  "product": "36e439dd7d0838a55a77a2819440527fe4d08d73",
+  "sourceTree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "atomicRegistrationId": "command:workbench.action.files.saveAs:6092f594107032e9",
+    "states": {
+      "save-as-default": {
+        "command": "workbench.action.files.saveAs",
+        "keys": [
+          "Ctrl",
+          "Shift",
+          "S"
+        ],
+        "row": "File: Save As...\nCtrl\n+\nShift\n+\nS\n-\nSystem"
+      },
+      "default-opens-current-path": {
+        "command": "workbench.action.files.saveAs",
+        "path": "E:\\temp\\alula-p05-488-canonical-save-as\\code-oss-fe49f68bef6d4248a3d1959665e2ddb4\\workspace\\plain.txt",
+        "originalSha256": "899a1732c463bf6ad2c3618cc2ea3fcec26b22c57e34d6cbebc52159bf3a34c4"
+      },
+      "file-menu-opens-current-path": {
+        "command": "workbench.action.files.saveAs",
+        "path": "E:\\temp\\alula-p05-488-canonical-save-as\\code-oss-fe49f68bef6d4248a3d1959665e2ddb4\\workspace\\plain.txt",
+        "originalSha256": "899a1732c463bf6ad2c3618cc2ea3fcec26b22c57e34d6cbebc52159bf3a34c4"
+      },
+      "save-as-rebound": {
+        "command": "workbench.action.files.saveAs",
+        "keys": [
+          "F7"
+        ],
+        "row": "File: Save As...\nF7\n-\nUser"
+      },
+      "removed-default-keeps-draft": {
+        "command": "workbench.action.files.saveAs",
+        "originalUnchanged": true
+      },
+      "rebound-opens-current-path": {
+        "command": "workbench.action.files.saveAs",
+        "path": "E:\\temp\\alula-p05-488-canonical-save-as\\code-oss-fe49f68bef6d4248a3d1959665e2ddb4\\workspace\\plain.txt",
+        "originalSha256": "899a1732c463bf6ad2c3618cc2ea3fcec26b22c57e34d6cbebc52159bf3a34c4"
+      },
+      "named-copy-created": {
+        "command": "workbench.action.files.saveAs",
+        "name": "save-as-copy.txt",
+        "sha256": "14554fe95d3cd7defc256c08ef45e022ce0456a2d9b80a0b4eed8b0009fc2b2f",
+        "originalUnchanged": true
+      }
+    },
+    "sha256": "0614eabfe8c0b47c3ab672ad17f6caa46054ae39044226edd9a1571b75d70d29",
+    "screenshotSha256": {
+      "fixed-save-as-default": "fae430aac85b303b8c998562aca9c61e7e1d12207c0c0bac7ffe6b70be4465e7",
+      "fixed-save-as-new-path": "aa625bc469665b84ab23d0d80597f28f247e12e9818fab4de9e8079d849cd957",
+      "fixed-save-as-rebound": "1976d4c09d1fa164db155c906fd3c617466a6bcbc316933568afc20975836fae"
+    }
+  },
+  "fixtureSha256": "f8cdd120849fb30388f1669126168a9bd18df416d1d6474a0a1c827509c22d3c",
+  "native": {
+    "windows": {
+      "restore": {
+        "sourceTree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+        "caseCount": 9,
+        "transport": "owned inactive Win32 native key events, Save As key events, File menu and distinct path write",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": true,
+        "fileHashes": {
+          "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+          "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+          "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c"
+        },
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "abi": 51,
+          "tree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "aotSha256": "644b83a99237450d5d56446fd624850ccf28816bc1abdfde4760357e59c21add",
+          "fixtureSha256": "f8cdd120849fb30388f1669126168a9bd18df416d1d6474a0a1c827509c22d3c"
+        },
+        "screenshotSha256": {
+          "copy-saved": "e9368dc9a0510e314cdcf3beb661c7fc5840eff06fb5dbc58c439c725279e11a",
+          "file-menu-save-as": "92f9aed5c265ef798ff5f021ea8d83b3acf48491554e275100f9a11c91701f35",
+          "shortcut-picker": "191356d86879396ca6f815e33c63340aa560080af304ae81ff59a34fdd60d3e4"
+        },
+        "reportSha256": "ea34f2d6ccb497411c7a250c7143566070df2f5d73709864ae7e0cebdf1bd8be",
+        "states": {
+          "ready": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-active": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": true
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-dirty": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "shortcut-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126986482579900\\workspace\\alpha.txt",
+            "saveAsValue": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126986482579900\\workspace\\alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "cancel-preserves-source-and-buffer": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-save-as": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126986482579900\\workspace\\alpha.txt",
+            "saveAsValue": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126986482579900\\workspace\\alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "new-copy-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126986482579900\\workspace\\alpha.txt",
+            "saveAsValue": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126986482579900\\workspace\\alpha.tx",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "copy-saved-original-preserved": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.tx",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.tx",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          }
+        }
+      },
+      "legacy": {
+        "sourceTree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+        "caseCount": 10,
+        "transport": "owned inactive Win32 native key events, Save As key events, File menu and distinct path write",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": true,
+        "fileHashes": {
+          "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+          "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+          "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c"
+        },
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "abi": 51,
+          "tree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "aotSha256": "644b83a99237450d5d56446fd624850ccf28816bc1abdfde4760357e59c21add",
+          "fixtureSha256": "f8cdd120849fb30388f1669126168a9bd18df416d1d6474a0a1c827509c22d3c"
+        },
+        "screenshotSha256": {
+          "copy-saved": "abc6187919be17eaab94f508fae2858aeeaa3ee15d3c25fa0fea8d89d12d5d4f",
+          "file-menu-save-as": "4e529b49f32e85f7486d9a1e7a41a9be805ddecac423b0fc3f9629581815d558",
+          "shortcut-picker": "cb46b6ea6b41b0f8f38adc9118e0e429fa49e9d363c34a82af65fcac09dd1a80"
+        },
+        "reportSha256": "4c11d85c4ecb89049fa390c67454fd0758c4de8acb3aa9487b2dafd887f4279e",
+        "states": {
+          "ready": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-active": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": true
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-dirty": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "removed-default-opens-no-picker": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "shortcut-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126996542680600\\workspace\\alpha.txt",
+            "saveAsValue": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126996542680600\\workspace\\alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "cancel-preserves-source-and-buffer": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-save-as": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126996542680600\\workspace\\alpha.txt",
+            "saveAsValue": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126996542680600\\workspace\\alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "new-copy-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126996542680600\\workspace\\alpha.txt",
+            "saveAsValue": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796126996542680600\\workspace\\alpha.tx",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "copy-saved-original-preserved": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.tx",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.tx",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          }
+        }
+      },
+      "canonical": {
+        "sourceTree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+        "caseCount": 10,
+        "transport": "owned inactive Win32 native key events, Save As key events, File menu and distinct path write",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": true,
+        "fileHashes": {
+          "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+          "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+          "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c"
+        },
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "abi": 51,
+          "tree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "aotSha256": "644b83a99237450d5d56446fd624850ccf28816bc1abdfde4760357e59c21add",
+          "fixtureSha256": "f8cdd120849fb30388f1669126168a9bd18df416d1d6474a0a1c827509c22d3c"
+        },
+        "screenshotSha256": {
+          "copy-saved": "d1d0eff7dd27c49be5759b7b9ca89dabc8933e05548861cbb70c1fad249305eb",
+          "file-menu-save-as": "d37199789554c04080c455e8ea183eefdd46f06e0411b178dbc66fdf11f93538",
+          "shortcut-picker": "c0826b5b07ef05e6ec3378143afcb2a5bccc7afa2538fcc0bcb5c59f4a59a922"
+        },
+        "reportSha256": "b6bb79362e2157048545493e4f26f99a36b6c7d05ee239b2af419dda80ddba8b",
+        "states": {
+          "ready": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-active": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": true
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-dirty": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "removed-default-opens-no-picker": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "shortcut-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796127007212294400\\workspace\\alpha.txt",
+            "saveAsValue": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796127007212294400\\workspace\\alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "cancel-preserves-source-and-buffer": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-save-as": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796127007212294400\\workspace\\alpha.txt",
+            "saveAsValue": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796127007212294400\\workspace\\alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "new-copy-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796127007212294400\\workspace\\alpha.txt",
+            "saveAsValue": "E:\\Temp\\alula-p05-488-canonical-save-as\\windows-canonical-save-as-1796127007212294400\\workspace\\alpha.tx",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "copy-saved-original-preserved": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.tx",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.tx",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          }
+        }
+      }
+    },
+    "linux": {
+      "restore": {
+        "sourceTree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+        "caseCount": 9,
+        "transport": "isolated X11 native key events, Save As key events, File menu and distinct path write",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": null,
+        "fileHashes": {
+          "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+          "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+          "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c"
+        },
+        "build": {
+          "fixtureSha256": "f8cdd120849fb30388f1669126168a9bd18df416d1d6474a0a1c827509c22d3c",
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "a2528b18bf58279f7b686a1fd4a9ab8ddef963aac94a6cef2e8c9298def032e2",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        },
+        "screenshotSha256": {
+          "copy-saved": "2cb31f91e71544e245603319891fc9e3d7b1288b2533dc304e5310ad6585736a",
+          "file-menu-save-as": "74ec0589664c7c355b93fda8ef6b10c0f1bcca529c4bf2ba746fe10dc7a21496",
+          "shortcut-picker": "3125a83858451d567fb830193bbe6107fa9e2f42cc20f69a3e00f34019bc8d42"
+        },
+        "reportSha256": "3363ed2927bd5467982f3c7745341b9be75199aefe893e4eeeb27ec97a698717",
+        "states": {
+          "ready": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-active": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": true
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-dirty": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "shortcut-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "/tmp/alula-p05-488-xvfb-y3bteh2g/workspace/alpha.txt",
+            "saveAsValue": "/tmp/alula-p05-488-xvfb-y3bteh2g/workspace/alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "cancel-preserves-source-and-buffer": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-save-as": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "/tmp/alula-p05-488-xvfb-y3bteh2g/workspace/alpha.txt",
+            "saveAsValue": "/tmp/alula-p05-488-xvfb-y3bteh2g/workspace/alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "new-copy-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "/tmp/alula-p05-488-xvfb-y3bteh2g/workspace/alpha.txt",
+            "saveAsValue": "/tmp/alula-p05-488-xvfb-y3bteh2g/workspace/alpha.tx",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "copy-saved-original-preserved": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.tx",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "Ctrl+Shift+S",
+            "menuLabel": "另存为…(&&A)    Ctrl+Shift+S",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.tx",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          }
+        }
+      },
+      "legacy": {
+        "sourceTree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+        "caseCount": 10,
+        "transport": "isolated X11 native key events, Save As key events, File menu and distinct path write",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": null,
+        "fileHashes": {
+          "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+          "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+          "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c"
+        },
+        "build": {
+          "fixtureSha256": "f8cdd120849fb30388f1669126168a9bd18df416d1d6474a0a1c827509c22d3c",
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "a2528b18bf58279f7b686a1fd4a9ab8ddef963aac94a6cef2e8c9298def032e2",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        },
+        "screenshotSha256": {
+          "copy-saved": "7f0723514f6a56467e33a425bea37176f84f912d878caeba21fdf41f9533bc39",
+          "file-menu-save-as": "c06d34792e0dc0eededcfad9d0120103681047a040b22e46e5148bf092655870",
+          "shortcut-picker": "da4a35b47598b84d879c8d11bcc93b167ed182452837731b7d4dcb7a42fc565d"
+        },
+        "reportSha256": "bf8cae4517a81a66c2a2377ded7ebc0580a75b9ac8ac935be9eb12b7964dcf2e",
+        "states": {
+          "ready": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-active": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": true
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-dirty": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "removed-default-opens-no-picker": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "shortcut-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "/tmp/alula-p05-488-xvfb-c1034we9/workspace/alpha.txt",
+            "saveAsValue": "/tmp/alula-p05-488-xvfb-c1034we9/workspace/alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "cancel-preserves-source-and-buffer": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-save-as": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "/tmp/alula-p05-488-xvfb-c1034we9/workspace/alpha.txt",
+            "saveAsValue": "/tmp/alula-p05-488-xvfb-c1034we9/workspace/alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "new-copy-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "/tmp/alula-p05-488-xvfb-c1034we9/workspace/alpha.txt",
+            "saveAsValue": "/tmp/alula-p05-488-xvfb-c1034we9/workspace/alpha.tx",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "copy-saved-original-preserved": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.tx",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.tx",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          }
+        }
+      },
+      "canonical": {
+        "sourceTree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+        "caseCount": 10,
+        "transport": "isolated X11 native key events, Save As key events, File menu and distinct path write",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": null,
+        "fileHashes": {
+          "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+          "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d",
+          "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c"
+        },
+        "build": {
+          "fixtureSha256": "f8cdd120849fb30388f1669126168a9bd18df416d1d6474a0a1c827509c22d3c",
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "a2528b18bf58279f7b686a1fd4a9ab8ddef963aac94a6cef2e8c9298def032e2",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        },
+        "screenshotSha256": {
+          "copy-saved": "c2884cc1a668547dd3492eeb87e6028821bc5f2000354e7453d9eea9c1e6f604",
+          "file-menu-save-as": "d774951c429fffe7a3016dd7dc2d169cb4b79a8dbc17fa0ac60a466f36447582",
+          "shortcut-picker": "ba660e6529a0d07072ef6657764bc88a7de6540cefb10b577c52bebabd6590c2"
+        },
+        "reportSha256": "35113fa638bc414d377013cd89352fff0db14d325a4bf5d68e16793d370d5ab5",
+        "states": {
+          "ready": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-active": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt",
+                "selected": true,
+                "focused": true
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "alpha-dirty": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "removed-default-opens-no-picker": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "shortcut-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "/tmp/alula-p05-488-xvfb-0_zs4ytu/workspace/alpha.txt",
+            "saveAsValue": "/tmp/alula-p05-488-xvfb-0_zs4ytu/workspace/alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "cancel-preserves-source-and-buffer": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-save-as": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-opens-current-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "/tmp/alula-p05-488-xvfb-0_zs4ytu/workspace/alpha.txt",
+            "saveAsValue": "/tmp/alula-p05-488-xvfb-0_zs4ytu/workspace/alpha.txt",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "new-copy-path": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.txt •",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": "/tmp/alula-p05-488-xvfb-0_zs4ytu/workspace/alpha.txt",
+            "saveAsValue": "/tmp/alula-p05-488-xvfb-0_zs4ytu/workspace/alpha.tx",
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "copy-saved-original-preserved": {
+            "rows": {
+              "open-editors-doc-editor-10": {
+                "label": "alpha.tx",
+                "selected": true,
+                "focused": false
+              },
+              "open-editors-doc-editor-2-11": {
+                "label": "beta.txt",
+                "selected": false,
+                "focused": false
+              }
+            },
+            "command": "workbench.action.files.saveAs",
+            "legacyAlias": true,
+            "shortcut": "F7",
+            "menuLabel": "另存为…(&&A)    F7",
+            "focusedRegion": "editor",
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.tx",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "saveAsPath": null,
+            "saveAsValue": null,
+            "fileHashes": {
+              "alpha.tx": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          }
+        }
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "dbdffbf6e749358dd20ec1637b659a5b9948e924",
+    "exactTrackedRuntimeFiles": 280,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": [
+      "app/lib/workbench/commands.dart",
+      "app/lib/workbench/keybindings.dart",
+      "app/lib/workbench/workbench_page.dart"
+    ]
+  },
+  "rawDirectory": "E:/Temp/alula-p05-488-canonical-save-as",
+  "initialFailureSha256": {
+    "first-fixed-run": "cacc025ab278b0e4865da470fc8b524259268deb7ed3b130e060a8accfd592d4",
+    "second-fixed-run": "559042a4f20939e2f361aa7cceb1a93b510077ba10fbd213eab011c091472770"
+  }
+}
