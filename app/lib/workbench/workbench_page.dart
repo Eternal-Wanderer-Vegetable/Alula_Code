@@ -30546,6 +30546,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           pathAction(copyFilePathCommandId, '复制路径'),
           pathAction(copyRelativeFilePathCommandId, '复制相对路径'),
         ],
+        if (input is OpenDoc &&
+            path != null &&
+            input.diskState != DiskDocumentState.readOnly)
+          PopupMenuItem(
+            key: const ValueKey('open-editors-save-row'),
+            value: 'save',
+            enabled: closeEnabled && input.isDirty,
+            child: const Text('保存'),
+          ),
         closeAction('close', '关闭'),
         closeAction('close-others', '关闭其他'),
         closeAction('close-saved', '关闭已保存'),
@@ -30560,6 +30569,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     switch (action) {
+      case 'save':
+        if (paths != null) await _saveOpenEditorsPaths(paths, generation);
       case 'close':
         await _closeOpenEditorsRows(targets, generation);
       case 'close-others' || 'close-saved' || 'close-all':
@@ -30571,6 +30582,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             relative: action == copyRelativeFilePathCommandId,
           );
         }
+    }
+  }
+
+  Future<void> _saveOpenEditorsPaths(
+    List<({EditorGroup group, OpenDoc doc, String path})> targets,
+    int generation,
+  ) async {
+    final savedIds = <int>{};
+    for (final (group: owner, doc: doc, path: path) in targets) {
+      bool isCurrent() =>
+          mounted &&
+          generation == _quickOpenWorkspaceGeneration &&
+          _openEditorsRowIsLive(owner, doc) &&
+          doc.path == path;
+
+      if (!isCurrent() ||
+          !doc.isDirty ||
+          doc.diskState == DiskDocumentState.readOnly ||
+          !savedIds.add(doc.id)) {
+        continue;
+      }
+      await _saveDocToPath(doc, path, isCurrent: isCurrent);
     }
   }
 

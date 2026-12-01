@@ -1604,6 +1604,132 @@ void main() {
     },
   );
 
+  testWidgets('Open Editors row Save writes only the selected file documents', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedDirtyCounterOrder(tester);
+    final alphaFile = File('${workspace.path}/alpha.rs');
+    final betaFile = File('${workspace.path}/beta.rs');
+    final gammaFile = File('${workspace.path}/gamma.rs');
+    final originalAlpha = [
+      0xef,
+      0xbb,
+      0xbf,
+      ...utf8.encode('fn alpha() {}\r\n'),
+    ];
+    alphaFile.writeAsBytesSync(originalAlpha);
+    final originalGamma = gammaFile.readAsBytesSync();
+    final saved = sessionStore.tryLoad()!;
+    final left = (saved['groups'] as List).first as Map;
+    (left['docs'] as List).add({'id': 11, 'path': betaFile.path});
+    sessionStore.save(saved);
+    await mountPage(tester);
+    final alpha = _openEditorsDoc('editor', 10);
+    final beta = _openEditorsDoc('editor-2', 11);
+    final sharedBeta = _openEditorsDoc('editor', 11);
+    final gamma = _openEditorsDoc('editor', 12);
+    final save = find.byKey(const ValueKey('open-editors-save-row'));
+
+    Future<void> menu(Finder row) async {
+      await tester.tap(row, buttons: kSecondaryMouseButton);
+      await tester.pumpAndSettle();
+    }
+
+    await menu(alpha);
+    expect(tester.widget<PopupMenuItem<String>>(save).enabled, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    final leftEdited = await editDocument(tester, 10);
+    final rightEdited = await editDocument(tester, 11);
+    final unrelated = await editDocument(tester, 12);
+    expect(alphaFile.readAsBytesSync(), originalAlpha);
+    expect(betaFile.readAsStringSync(), 'fn beta() {}\n');
+
+    await tester.tap(alpha);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(sharedBeta);
+    await tester.tap(beta);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    await menu(gamma);
+    expect(tester.widget<PopupMenuItem<String>>(save).enabled, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    await menu(alpha);
+    expect(tester.widget<PopupMenuItem<String>>(save).enabled, isTrue);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(alphaFile.readAsBytesSync(), [
+      0xef,
+      0xbb,
+      0xbf,
+      ...utf8.encode('dirty-10\r\n'),
+    ]);
+    expect(betaFile.readAsStringSync(), 'dirty-11\n');
+    expect(gammaFile.readAsBytesSync(), originalGamma);
+    expect(leftEdited.document.isDirty, isFalse);
+    expect(rightEdited.document.isDirty, isFalse);
+    expect(unrelated.document.isDirty, isTrue);
+    expect(leftEdited.document.resync().content, 'dirty-10\n');
+    expect(rightEdited.document.resync().content, 'dirty-11\n');
+    expect(unrelated.document.resync().content, 'dirty-12\n');
+    await tester.pump(const Duration(milliseconds: 650));
+    expect(sessionStore.tryLoad()?['focused'], 'editor');
+  });
+
+  testWidgets(
+    'Open Editors row Save protects both sides of an external conflict',
+    (tester) async {
+      await prepareWorkspace(tester);
+      await seedTwoGroups(tester);
+      await tester.runAsync(() async {
+        await mountPage(tester);
+        final edited = await editDocument(tester, 10);
+        final local = edited.document.resync().content;
+        final alphaFile = File('${workspace.path}/alpha.rs');
+        final alpha = _openEditorsDoc('editor', 10);
+        final save = find.byKey(const ValueKey('open-editors-save-row'));
+        const external = 'external bytes 🐙\r\n';
+        alphaFile.writeAsStringSync(external);
+        await Future<void>.delayed(const Duration(milliseconds: 1900));
+        await tester.pump();
+        expect(find.byKey(const ValueKey('disk-state-10')), findsOneWidget);
+
+        Future<void> chooseSave() async {
+          await tester.tap(alpha, buttons: kSecondaryMouseButton);
+          await tester.pumpAndSettle();
+          await tester.tap(save);
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('external-conflict-dialog')),
+            findsOneWidget,
+          );
+        }
+
+        await chooseSave();
+        await tester.tap(
+          find.byKey(const ValueKey('external-conflict-cancel')),
+        );
+        await tester.pumpAndSettle();
+        expect(alphaFile.readAsStringSync(), external);
+        expect(edited.document.resync().content, local);
+        expect(edited.document.isDirty, isTrue);
+
+        await chooseSave();
+        await tester.tap(
+          find.byKey(const ValueKey('external-conflict-confirm-overwrite')),
+        );
+        await tester.pumpAndSettle();
+        expect(alphaFile.readAsStringSync(), local);
+        expect(edited.document.isDirty, isFalse);
+        expect(alpha, findsOneWidget);
+      });
+    },
+  );
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);
