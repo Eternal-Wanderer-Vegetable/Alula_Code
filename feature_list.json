@@ -6860,6 +6860,20 @@
       "evidence": "列表支持鼠标增减选择、范围选择、键盘扩展与清除，保留活动文档。批量路径按目标置首和列表顺序写入，忽略无文件路径的行，专用活动文件组合键仍输出单条。固定版 13 个状态，Windows/Linux 各 21 个原生状态，专题 324 项通过，Flutter 2,139 项通过、2 项跳过。产品 99d4ac9 的 CI 46577126540 四项及 Platform Availability 46577118963 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.478-open-editors-multi-selection.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-531",
+      "name": "P05.479 LAY-11 / LAY-16 打开的编辑器行菜单关闭",
+      "description": "按文件行菜单目标关闭单条或多选。复用未保存确认，验证选区外保护、选区内目标与跨组共享文件保全。",
+      "dependencies": [
+        "feat-530",
+        "feat-188",
+        "feat-523"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

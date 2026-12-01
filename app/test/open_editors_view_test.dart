@@ -884,6 +884,8 @@ void main() {
     await menu('editor-2', 13);
     expect(find.text('复制相对路径'), findsNothing);
     expect(find.text('复制路径'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(const ValueKey('open-editors-welcome-editor-2')),
       buttons: kSecondaryMouseButton,
@@ -891,6 +893,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('复制相对路径'), findsNothing);
     expect(captured, hasLength(3));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
       (call) async {
@@ -1346,6 +1350,123 @@ void main() {
     expect(sessionStore.tryLoad()?['focused'], 'editor');
     final group = (sessionStore.tryLoad()!['groups'] as List).first as Map;
     expect(group['active'], 10);
+  });
+
+  testWidgets('Open Editors closes selected views in both groups', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final betaFile = File('${workspace.path}/beta.rs');
+    final saved = sessionStore.tryLoad()!;
+    final first = (saved['groups'] as List).first as Map;
+    (first['docs'] as List).add({'id': 11, 'path': betaFile.path});
+    sessionStore.save(saved);
+    await mountPage(tester);
+    final sharedWindow = await editDocument(tester, 11);
+    final pending = sharedWindow.document.resync().content;
+    final alpha = _openEditorsDoc('editor', 10);
+    final leftBeta = _openEditorsDoc('editor', 11);
+    final rightBeta = _openEditorsDoc('editor-2', 11);
+    final scratch = _openEditorsDoc('editor-2', 1);
+    expect(scratch, findsOneWidget);
+    final close = find.byKey(const ValueKey('open-editors-close-row'));
+
+    await tester.tap(alpha);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(rightBeta);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+
+    await tester.tap(leftBeta, buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PopupMenuItem<String>>(close).enabled, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(alpha, findsOneWidget);
+    expect(rightBeta, findsOneWidget);
+
+    await tester.tap(alpha, buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('editor-close-dirty-dialog')),
+      findsNothing,
+    );
+    expect(alpha, findsNothing);
+    expect(rightBeta, findsNothing);
+    expect(leftBeta, findsOneWidget);
+    expect(scratch, findsOneWidget);
+    final editor = tester.widget<RustTextInputField>(
+      find.byType(RustTextInputField).first,
+    );
+    expect(editor.inputWindow.document, same(sharedWindow.document));
+    expect(editor.inputWindow.document.resync().content, pending);
+    expect(editor.inputWindow.document.isDirty, isTrue);
+    expect(editor.focusNode?.hasPrimaryFocus, isTrue);
+    expect(betaFile.readAsStringSync(), 'fn beta() {}\n');
+  });
+
+  testWidgets('Open Editors cancel keeps the selected dirty file and Welcome', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final saved = sessionStore.tryLoad()!;
+    final first = (saved['groups'] as List).first as Map;
+    first['welcomeEditor'] = {'index': 1, 'active': false};
+    sessionStore.save(saved);
+    await mountPage(tester);
+    final edited = await editDocument(tester, 10);
+    final content = edited.document.resync().content;
+    final alpha = _openEditorsDoc('editor', 10);
+    final welcome = find.byKey(const ValueKey('open-editors-welcome-editor'));
+    final beta = _openEditorsDoc('editor-2', 11);
+    final close = find.byKey(const ValueKey('open-editors-close-row'));
+
+    await tester.tap(alpha);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(welcome);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+
+    await tester.tap(alpha, buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+    final confirm = find.byKey(const ValueKey('editor-close-dirty-dialog'));
+    expect(confirm, findsOneWidget);
+    expect(welcome, findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('editor-close-cancel')));
+    await tester.pumpAndSettle();
+    expect(alpha, findsOneWidget);
+    expect(welcome, findsOneWidget);
+    expect(edited.document.resync().content, content);
+    expect(edited.document.isDirty, isTrue);
+    expect(
+      File('${workspace.path}/alpha.rs').readAsStringSync(),
+      'fn alpha() {}\n',
+    );
+
+    await tester.tap(welcome, buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+    expect(confirm, findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('editor-close-discard')));
+    await tester.pumpAndSettle();
+
+    expect(alpha, findsNothing);
+    expect(welcome, findsNothing);
+    expect(beta, findsOneWidget);
+    expect(
+      File('${workspace.path}/alpha.rs').readAsStringSync(),
+      'fn alpha() {}\n',
+    );
   });
 
   testWidgets('Welcome row opens its saved step and closes through its group',

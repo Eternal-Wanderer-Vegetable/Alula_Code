@@ -30152,13 +30152,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         Focus.of(rowContext).requestFocus();
                         if (!changePointerSelection(focusId)) activate();
                       },
-                      onSecondaryTapUp: doc == null
-                          ? null
-                          : (details) => _showOpenEditorsContextMenu(
-                              details,
-                              group,
-                              doc,
-                            ),
+                      onSecondaryTapUp: (details) =>
+                          _showOpenEditorsContextMenu(details, group, input),
                       child: Container(
                         foregroundDecoration: _openEditorsFocusOutline(
                           rowContext,
@@ -30489,17 +30484,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _showOpenEditorsContextMenu(
     TapUpDetails details,
     EditorGroup group,
-    OpenDoc doc,
+    _EditorTabInput input,
   ) async {
-    final path = doc.path;
-    if (path == null ||
-        !mounted ||
-        !identical(_groups[group.region], group) ||
-        !group.docs.contains(doc)) {
-      return;
-    }
+    if (!mounted || !_openEditorsRowIsLive(group, input)) return;
+    final path = input.path;
     final generation = _quickOpenWorkspaceGeneration;
-    final targets = _openEditorPathTargets(group, doc, includeSelection: true);
+    final targets = _openEditorsRowTargets(
+      group,
+      input,
+      includeSelection: true,
+    );
+    final paths = path == null ? null : _openEditorPathTargets(targets);
+    final closeEnabled =
+        !_openEditorsSelection.hasMultiple ||
+        _openEditorsSelection.contains('${group.region}:${input.id}');
     final overlay = Overlay.of(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     final localPosition = overlay.globalToLocal(details.globalPosition);
@@ -30535,21 +30533,90 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       context: context,
       position: position,
       items: [
-        pathAction(copyFilePathCommandId, '复制路径'),
-        pathAction(copyRelativeFilePathCommandId, '复制相对路径'),
+        if (paths != null) ...[
+          pathAction(copyFilePathCommandId, '复制路径'),
+          pathAction(copyRelativeFilePathCommandId, '复制相对路径'),
+        ],
+        PopupMenuItem(
+          key: const ValueKey('open-editors-close-row'),
+          value: 'close',
+          enabled: closeEnabled,
+          child: const Text('关闭'),
+        ),
       ],
     );
     if (action == null ||
         !mounted ||
         generation != _quickOpenWorkspaceGeneration ||
-        doc.path != path) {
+        input.path != path ||
+        !_openEditorsRowIsLive(group, input)) {
       return;
     }
-    await _copyOpenEditorPaths(
-      targets,
-      relative: action == copyRelativeFilePathCommandId,
-    );
+    if (action == 'close') {
+      await _closeOpenEditorsRows(targets, generation);
+    } else if (paths != null) {
+      await _copyOpenEditorPaths(
+        paths,
+        relative: action == copyRelativeFilePathCommandId,
+      );
+    }
   }
+
+  Future<void> _closeOpenEditorsRows(
+    List<({EditorGroup group, _EditorTabInput input})> targets,
+    int generation,
+  ) async {
+    final textTargets = <_EditorCloseTarget>[
+      for (final (group: owner, input: target) in targets)
+        if (target is OpenDoc) (group: owner, doc: target),
+    ];
+    final welcomeTargets = [
+      for (final target in targets)
+        if (target.input is _WelcomeEditorInput) target,
+    ];
+    bool isCurrent() =>
+        mounted &&
+        generation == _quickOpenWorkspaceGeneration &&
+        welcomeTargets.every(
+          (target) => _openEditorsRowIsLive(target.group, target.input),
+        );
+
+    if (!isCurrent() ||
+        textTargets.any(
+          (target) =>
+              !_openEditorsRowIsLive(target.group, target.doc) ||
+              _editorCloseInProgress.contains(target.doc._shared) ||
+              _auxiliaryTransferSourceLocks.containsKey(target.doc.id),
+        )) {
+      return;
+    }
+
+    final activeGroup = _focused;
+    final activeId = activeGroup._activeInputId;
+    final closesActive = targets.any(
+      (target) =>
+          identical(target.group, activeGroup) && target.input.id == activeId,
+    );
+    await _requestCloseEditorViews(textTargets, isCurrent: isCurrent);
+    if (!isCurrent() ||
+        textTargets.any((target) => target.group.docs.contains(target.doc))) {
+      return;
+    }
+    for (final target in welcomeTargets) {
+      _closeWelcomeTab(target.group, preserveKeyboardFocus: true);
+    }
+    if (closesActive &&
+        (identical(_focused, activeGroup) ||
+            !identical(_groups[activeGroup.region], activeGroup))) {
+      _focusActiveEditorGroup();
+    }
+  }
+
+  bool _openEditorsRowIsLive(EditorGroup group, _EditorTabInput input) =>
+      identical(_groups[group.region], group) &&
+      (input is OpenDoc
+          ? group.docs.contains(input)
+          : identical(group._welcomeInput, input));
 
   Future<void> _copyWorkbenchFilePath({
     required bool relative,
@@ -30594,19 +30661,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required bool relative,
     bool includeSelection = false,
   }) => _copyOpenEditorPaths(
-    _openEditorPathTargets(group, doc, includeSelection: includeSelection),
+    doc.path == null
+        ? const []
+        : _openEditorPathTargets(
+            _openEditorsRowTargets(
+              group,
+              doc,
+              includeSelection: includeSelection,
+            ),
+          ),
     relative: relative,
   );
 
-  List<({EditorGroup group, OpenDoc doc, String path})> _openEditorPathTargets(
+  List<({EditorGroup group, _EditorTabInput input})> _openEditorsRowTargets(
     EditorGroup group,
-    OpenDoc doc, {
+    _EditorTabInput input, {
     required bool includeSelection,
   }) {
-    final path = doc.path;
-    if (path == null) return const [];
-    final targets = [(group: group, doc: doc, path: path)];
-    final leadingId = '${group.region}:${doc.id}';
+    final targets = [(group: group, input: input)];
+    final leadingId = '${group.region}:${input.id}';
     if (!includeSelection ||
         !_openEditorsSelection.hasMultiple ||
         !_openEditorsSelection.contains(leadingId)) {
@@ -30615,19 +30688,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final leaf in _layout.root.leaves) {
       final owner = _groups[leaf.region];
       if (owner == null) continue;
-      for (final input in _sortedOpenEditorInputs(owner)) {
-        if (input is! OpenDoc) continue;
-        final id = '${owner.region}:${input.id}';
-        final inputPath = input.path;
-        if (id != leadingId &&
-            _openEditorsSelection.contains(id) &&
-            inputPath != null) {
-          targets.add((group: owner, doc: input, path: inputPath));
+      for (final candidate in _sortedOpenEditorInputs(owner)) {
+        final id = '${owner.region}:${candidate.id}';
+        if (id != leadingId && _openEditorsSelection.contains(id)) {
+          targets.add((group: owner, input: candidate));
         }
       }
     }
     return targets;
   }
+
+  List<({EditorGroup group, OpenDoc doc, String path})> _openEditorPathTargets(
+    List<({EditorGroup group, _EditorTabInput input})> targets,
+  ) => [
+    for (final (group: owner, input: input) in targets)
+      if (input case OpenDoc(path: final path?))
+        (group: owner, doc: input, path: path),
+  ];
 
   Future<void> _copyOpenEditorPaths(
     List<({EditorGroup group, OpenDoc doc, String path})> targets, {
