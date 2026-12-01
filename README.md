@@ -1,23 +1,23 @@
 # Alula Code
 
-中文 · [English](README.en.md)
+English · [简体中文](README.zh-CN.md)
 
-Alula Code 是一个面向低内存场景的桌面代码编辑器。Flutter 提供窗口、编辑器视图和工作台交互，Rust 负责文本缓冲、文件保存、语法分析和语言服务。项目以固定版本的 VS Code 默认工作流为参考，当前优先完善功能与稳定性，内存目标及实测结果见[性能预算和基准](docs/04-性能预算与测试基准.md)。
+Alula Code is a desktop code editor designed for a small memory footprint. Flutter provides the windows, editor views, and workbench. Rust handles text buffers, file saving, syntax analysis, and language services. The project uses the built-in workflows of a fixed VS Code version as a reference. Current work focuses on features and stability. See the [performance budgets and benchmarks](docs/04-性能预算与测试基准.md) for targets and measured results.
 
-## 当前功能
+## Current features
 
-- 打开文件和文件夹，在文件树与打开的编辑器列表中导航，使用多标签和拆分编辑器组。工作台支持恢复会话与布局。
-- 使用命令面板、Quick Open 和工作区搜索定位文件、命令与文本。编辑器支持多光标、查找替换、撤销重做和原子保存。
-- 使用 Tree-sitter 语法高亮。配置相应的语言服务器后，可使用 LSP 补全、诊断、定义跳转和符号导航。
-- 查看 Git 状态与变更，比较文件并处理合并冲突。
+- Open files and folders, navigate the file tree and Open Editors, and work across tabs and split editor groups. Restore workbench layout and session state.
+- Find files, commands, and text through the Command Palette, Quick Open, and workspace search. Edit with multiple cursors, find and replace, undo and redo, and atomic file saves.
+- Use Tree-sitter syntax highlighting. With a language server configured, use LSP completions, diagnostics, go to definition, and symbol navigation.
+- Inspect Git status and changes, compare files, and resolve merge conflicts.
 
-Windows、Linux 和 macOS 是目标平台。各平台验证进度和仍在开发的能力见[里程碑](docs/03-里程碑计划与验收标准.md)与[功能对照矩阵](docs/11-VSCode功能对照矩阵.md)。
+Windows, Linux, and macOS are the target platforms. See the [milestones](docs/03-里程碑计划与验收标准.md) and [feature matrix](docs/11-VSCode功能对照矩阵.md) for platform validation and work in progress.
 
-## 从源码运行
+## Run from source
 
-安装 Git、稳定版 Rust、Flutter 3.47.8，以及目标平台的桌面构建工具。先用 `flutter doctor -v` 检查工具链。Windows 需要 Visual Studio 的 C++ 桌面开发工具，Linux 需要 Clang、CMake、Ninja、pkg-config 和 GTK 3 开发库，macOS 需要 Xcode。以下命令从仓库根目录执行。
+Install Git, stable Rust, Flutter 3.47.8, and the desktop build tools for your platform. Run `flutter doctor -v` to check your setup. Windows requires Visual Studio's Desktop development with C++ workload. Linux requires Clang, CMake, Ninja, pkg-config, and the GTK 3 development libraries. macOS requires Xcode. Start in the repository root.
 
-**Windows（PowerShell）**
+**Windows (PowerShell)**
 
 ```powershell
 .\scripts\build_core.ps1
@@ -32,21 +32,21 @@ flutter run -d windows
 bash scripts/build_core.sh
 cd app
 flutter pub get
-flutter run -d linux   # macOS 改用 -d macos
+flutter run -d linux   # on macOS, use -d macos
 ```
 
-应用启动后，可从「文件 → 打开文件夹」进入项目。语言功能依赖对应的外部 LSP 服务器，普通编辑和保存可直接使用。
+Choose **File → Open Folder** to open a project. Language features use an external LSP server for the relevant language. Basic editing and saving are available on their own.
 
-## 开发
+## Development
 
-| 路径 | 内容 |
+| Path | Contents |
 |---|---|
-| [`app/`](app/README.md) | Flutter 工作台、编辑视图及 Dart FFI 绑定 |
-| [`crates/`](crates/) | Rust 编辑核心、工作区、保存、语法高亮与 LSP |
-| [`scripts/`](scripts/) | 核心库构建与仓库校验 |
-| [`tools/`](tools/) | 性能采集、诊断和平台验证 |
-| [`docs/`](docs/) | [架构](docs/01-目标与总体架构.md)、[技术设计](docs/02-关键技术设计.md)与验收证据 |
+| [`app/`](app/README.md) | Flutter workbench, editor views, and Dart FFI bindings |
+| [`crates/`](crates/) | Rust editor core, workspace, saving, syntax highlighting, and LSP |
+| [`scripts/`](scripts/) | Core library builds and repository checks |
+| [`tools/`](tools/) | Profiling, diagnostics, and platform validation |
+| [`docs/`](docs/) | [Architecture](docs/01-目标与总体架构.md), [technical design](docs/02-关键技术设计.md), and validation evidence |
 
-在仓库根目录运行 `bash init.sh` 可执行 Rust 测试、Clippy、核心库构建和 Flutter 测试。[工作台开发说明](app/README.md)列出了独立运行各检查的命令。
+From the repository root, run `bash init.sh` for Rust tests, Clippy, the core library build, and Flutter tests. See the [workbench developer guide](app/README.md) for individual commands.
 
-[MIT 许可证](LICENSE)。
+[MIT license](LICENSE).

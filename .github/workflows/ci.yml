@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows 是第一交付平台；Linux 用于 PSS 口径与 mem-probe 跨平台验证
+        # Windows is the primary delivery platform. Linux covers PSS and mem-probe.
         os: [windows-latest, ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Format
         run: cargo fmt --check
-      - name: Clippy（-D warnings）
+      - name: Clippy (-D warnings)
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests
         run: cargo test --workspace
@@ -54,10 +54,10 @@ jobs:
           workspaces: .
       - name: Build fake LSP fixture for real-FFI tests
         run: cargo build -p editor-core --bin async_completion_fake_lsp
-      # core_sync_test 走真实 FFI：先构建核心动态库到 app/native/
+      # core_sync_test loads the real shared library from app/native/.
       - name: Build Rust core (libalula_core.so)
         run: bash scripts/build_core.sh
-      # tar 保留模拟语言服务器的执行权限。
+      # tar preserves the executable bit on the fake language server.
       - name: Archive native test dependencies
         run: >-
           tar -cf "$RUNNER_TEMP/flutter-test-native.tar"
@@ -71,13 +71,22 @@ jobs:
           overwrite: true
 
   flutter:
-    name: Flutter (shard ${{ matrix.shard }})
+    name: Flutter Shard ${{ matrix.shard }} (${{ matrix.coverage }})
     needs: flutter-native
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        # Coverage labels highlight representative suites in each round-robin group.
+        include:
+          - shard: 0
+            coverage: Editing, Search, and Diffs
+          - shard: 1
+            coverage: Git, Sessions, and Symbol Navigation
+          - shard: 2
+            coverage: Window Layout, Explorer, and FFI
+          - shard: 3
+            coverage: Clipboard, Snippets, and Workbench Commands
     defaults:
       run:
         working-directory: app
@@ -92,9 +101,8 @@ jobs:
         run: tar -xf "$RUNNER_TEMP/flutter-test-native.tar"
       - uses: subosito/flutter-action@v2
         with:
-          # 固定到与其他 workflow 一致的 3.47.8：Flutter 3.50 起
-          # package:flutter/material.dart 触发 deprecated_member_use，
-          # 迁移 material_ui 属独立工作项，未完成前不跟随最新 stable。
+          # Match the other workflows until the material_ui migration is complete.
+          # Flutter 3.50 flags the current package:flutter/material.dart usage.
           flutter-version: 3.47.8
           channel: stable
           cache: true
@@ -136,9 +144,9 @@ jobs:
         run: test "$NATIVE_RESULT" = success && test "$TEST_RESULT" = success
 
   harness:
-    name: Harness 文档结构校验
+    name: Repository Harness Validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate harness（AGENTS/feature_list/progress/init）
+      - name: Validate project instructions, feature tracking, and verification scripts
         run: node scripts/validate_harness.mjs

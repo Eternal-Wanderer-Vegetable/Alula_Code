@@ -1,10 +1,10 @@
 # Session Handoff
 
-Last Updated: 2026-12-01
+Last Updated: 2026-12-02
 
 ## Current Objective
 
-本次维护范围为优化 CI、移除三处本地目录的 Git 跟踪，以及更新中英文 README。P05 的功能状态和验收范围继续以 `docs/03` 为准。
+PR #29 优化 CI、移除三处本地目录的 Git 跟踪、更新中英文 README。后续调整将英文版设为 `README.md`，给四个 Flutter 文件分片加上英文测试主题。P05 的功能状态和验收范围继续以 `docs/03` 为准。
 
 ### P05 主线交接背景
 
@@ -907,4 +907,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-维护工作先核对 PR 的四个 Flutter 分片和汇总检查，再与 `progress.md` 中的主线 CI 基线比较耗时。涉及 `.github/workflows/ci.yml`、`scripts/validate_harness.mjs`、`app/test/fixtures/rust-mini/` 和中英文 README。PR #3 已进入 `main`。继续产品工作时按 `docs/03` 核对 P05.489 证据并选择依赖已满足的子项。macOS 实机验证仍暂缓。
+PR #29 的文件分片 CI 已通过，9 项检查用时 6 分 39 秒，证据为 Actions run 46687054806。后续以 PR 最新提交的 CI 结果核对英文任务名和 README 链接。继续产品工作时按 `docs/03` 核对 P05.489 证据并选择依赖已满足的子项。macOS 实机验证仍暂缓。

@@ -1,6 +1,6 @@
 # Alula Code Flutter 工作台
 
-[项目首页](../README.md) · [English overview](../README.en.md)
+[项目中文说明](../README.zh-CN.md) · [English overview](../README.md)
 
 工作台负责桌面窗口、布局和编辑交互。它经 Dart FFI 向 Rust 编辑核心提交增量编辑。跨语言的文本偏移和长度使用 UTF-16 code unit。
 
@@ -12,7 +12,7 @@
 
 ## 开发与测试
 
-安装环境和启动命令见[项目首页](../README.md#从源码运行)。平台 runner 已包含在仓库中。运行 Flutter 前，先从仓库根目录执行 `bash scripts/build_core.sh`，或在 Windows PowerShell 中运行 `.\scripts\build_core.ps1`。
+安装环境和启动命令见[从源码运行](../README.zh-CN.md#从源码运行)。平台 runner 已包含在仓库中。运行 Flutter 前，先从仓库根目录执行 `bash scripts/build_core.sh`，或在 Windows PowerShell 中运行 `.\scripts\build_core.ps1`。
 
 单独运行 Flutter 测试前，先在仓库根目录执行 `cargo build -p editor-core --bin async_completion_fake_lsp`，为真实 FFI 测试准备模拟语言服务器。随后在 `app/` 中运行：
 

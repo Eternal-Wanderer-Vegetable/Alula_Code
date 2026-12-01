@@ -264,7 +264,7 @@
       "description": "GitHub Actions（Rust+Flutter 双矩阵）、GitNexus 图谱、AGENTS.md/feature_list/progress/init.sh harness",
       "dependencies": [],
       "status": "done",
-      "evidence": "2026-10-26：GitNexus 索引（796 符号/1681 关系）、harness validator 100/100、init.sh 端到端全绿、CI 和 Release 工作流语法校验通过。2026-12-01：CI 将 Flutter 全量测试拆为四个分片并共用真实 FFI 构建。基线 Actions run 46672498912。新工作流通过 actionlint，自包含的 scripts/validate_harness.mjs 保持 100/100。",
+      "evidence": "2026-10-26：GitNexus 索引（796 符号/1681 关系）、harness validator 100/100、init.sh 端到端全绿、CI 和 Release 工作流语法校验通过。2026-12-01/02：CI 将 Flutter 全量测试按文件分成四组并共用真实 FFI 构建。基线 Actions run 46672498912 用时 21 分 57 秒，优化后 run 46687054806 的 9 项检查均通过，用时 6 分 39 秒。新工作流通过 actionlint，自包含的 scripts/validate_harness.mjs 保持 100/100。",
       "track": "legacy-prototype",
       "superseded_by_packages": []
     },
