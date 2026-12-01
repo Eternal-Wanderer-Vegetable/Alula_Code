@@ -13,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/native_drag_drop.dart';
+
 const _reveal = 'breadcrumbs.revealFocused';
 const _original = 'fn main() {\r\n    // 😀\r\n}\r\n';
 const _library = 'fn library() {}\n';
@@ -58,6 +60,8 @@ Future<void> _key(WidgetTester tester, LogicalKeyboardKey key) async {
 }
 
 void main() {
+  setUp(mockNativeDragDrop);
+
   late File mainFile;
   late File libFile;
   late File otherFile;

@@ -103,7 +103,22 @@ jobs:
         if: matrix.shard == 0
         run: flutter analyze --no-pub
       - name: Tests
-        run: flutter test --no-pub --total-shards=${{ strategy.job-total }} --shard-index=${{ matrix.shard }}
+        shell: bash
+        env:
+          SHARD_COUNT: ${{ strategy.job-total }}
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: |
+          # Keep each Dart test suite intact, including its native mock setup.
+          mapfile -d '' -t test_files < <(find test -type f -name '*_test.dart' -print0 | LC_ALL=C sort -z)
+          shard_files=()
+          for ((i = SHARD_INDEX; i < ${#test_files[@]}; i += SHARD_COUNT)); do
+            shard_files+=("${test_files[i]}")
+          done
+          if ((${#shard_files[@]} == 0)); then
+            echo "No Flutter test files assigned to shard $SHARD_INDEX" >&2
+            exit 1
+          fi
+          flutter test --no-pub "${shard_files[@]}"
       - name: Verify native locale-aware Open Editors collation
         if: matrix.shard == 0
         run: flutter test --no-pub --dart-define=intl4x.brittle_i18n_testing=true test/open_editors_sort_order_test.dart

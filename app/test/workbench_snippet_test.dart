@@ -12,13 +12,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:irondash_message_channel/irondash_message_channel.dart';
 
+import 'helpers/native_drag_drop.dart';
 import 'helpers/save_chord.dart';
-// Test fixtures need the package's native-channel override, which is test-only.
-// ignore: implementation_imports
-import 'package:super_native_extensions/src/native/context.dart'
-    show setContextOverride;
 
 Future<(Directory, File)> _openSnippetFixture(
   WidgetTester tester,
@@ -104,22 +100,7 @@ Future<void> _press(
 }
 
 void main() {
-  setUpAll(() {
-    final mockContext = MockMessageChannelContext();
-    for (final channel in ['DragManager', 'DropManager']) {
-      mockContext.registerMockChannelHandler(
-        channel,
-        (_) async => ['ok', null],
-      );
-    }
-    setContextOverride(mockContext);
-    TestWidgetsFlutterBinding.ensureInitialized()
-        .defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('dev.irondash.engine_context'),
-          (call) async => call.method == 'getEngineHandle' ? 1 : null,
-        );
-  });
+  setUp(mockNativeDragDrop);
 
   for (final platform in [
     TargetPlatform.windows,

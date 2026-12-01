@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/native_drag_drop.dart';
+
 Future<void> _pressChord(
   WidgetTester tester,
   LogicalKeyboardKey key, {
@@ -73,6 +75,8 @@ Future<File> _launchFindWorkspace(
 }
 
 void main() {
+  setUp(mockNativeDragDrop);
+
   testWidgets('Shift+Enter finds previous; Enter still finds next',
       (tester) async {
     final temp =

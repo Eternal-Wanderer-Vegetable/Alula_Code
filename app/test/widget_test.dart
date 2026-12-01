@@ -3232,6 +3232,7 @@ void main() {
   });
 
   testWidgets('feat-git 面板：视图切换/状态/暂存/提交', (tester) async {
+    mockNativeDragDrop();
     // 真实 git 子进程需要 runAsync（widget 测试默认假 async zone）
     await tester.runAsync(() async {
       final repo = await createTempRepo(
