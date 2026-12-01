@@ -846,6 +846,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _openEditorsFocusedRow;
   ({int workspaceGeneration, String focusId})? _openEditorsActiveRow;
   bool _savingAllEditors = false;
+  bool _savingOpenEditorsAs = false;
   final FocusNode _openEditorsDirtyCountFocus =
       FocusNode(debugLabel: 'open-editors-dirty-count');
   final BreadcrumbNavigationController _breadcrumbs = BreadcrumbNavigationController();
@@ -1569,10 +1570,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       saveFileAsCommandId,
       '文件',
       '另存为…',
-      _saveAsActive,
+      _saveAsFromWorkbenchFocus,
       shortcut: _keybindings.shortcutFor(saveFileAsCommandId),
-      when: 'editorActive',
-      enablement: 'editorActive',
+      when: 'editorActive || openEditorsFocus',
+      enablement: 'editorActive || openEditorsFocus',
     );
     reg(
       'workbench.files.action.compareWithSaved',
@@ -21771,25 +21772,70 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     await _saveDocToPath(active, active.path!);
   }
 
+  Future<void> _saveAsFromWorkbenchFocus() async {
+    if (_savingOpenEditorsAs) return;
+    final focused = _focusedOpenEditorsInput();
+    if (focused == null) {
+      await _saveAsActive();
+      return;
+    }
+    final generation = _quickOpenWorkspaceGeneration;
+    final targets = _openEditorsRowTargets(
+      focused.group,
+      focused.input,
+      includeSelection: true,
+      targetFirst: false,
+    );
+    final visited = <int>{};
+    ({EditorGroup group, OpenDoc doc})? last;
+    _savingOpenEditorsAs = true;
+    try {
+      for (final (group: group, input: input) in targets) {
+        if (input is! OpenDoc) continue;
+        bool isCurrent() =>
+            mounted &&
+            generation == _quickOpenWorkspaceGeneration &&
+            _openEditorsRowIsLive(group, input);
+        if (!isCurrent() || !visited.add(input.id)) continue;
+        _activateOpenEditorsRow(group, input);
+        last = (group: group, doc: input);
+        if (!await _saveAsDoc(input, isCurrent: isCurrent)) break;
+      }
+      if (last case final target?
+          when mounted &&
+              generation == _quickOpenWorkspaceGeneration &&
+              identical(_focused, target.group) &&
+              identical(target.group.active, target.doc)) {
+        _focusEditorAfterLayout(
+          target.group,
+          target.doc,
+          scrollOffset: target.doc._scrollOffset,
+        );
+      }
+    } finally {
+      _savingOpenEditorsAs = false;
+    }
+  }
+
   Future<void> _saveAsActive() async {
     final active = _active;
     if (active == null) return;
     await _saveAsDoc(active);
   }
 
-  Future<void> _saveAsDoc(OpenDoc doc, {bool Function()? isCurrent}) async {
+  Future<bool> _saveAsDoc(OpenDoc doc, {bool Function()? isCurrent}) async {
     final path = await _showSaveAsDialog(doc);
-    if (path == null || isCurrent?.call() == false) return;
-    await _saveDocToPath(doc, path, isCurrent: isCurrent);
+    if (path == null || isCurrent?.call() == false) return false;
+    return _saveDocToPath(doc, path, isCurrent: isCurrent);
   }
 
-  Future<void> _saveDocToPath(
+  Future<bool> _saveDocToPath(
     OpenDoc doc,
     String requestedPath, {
     TextFileOptions? options,
     bool Function()? isCurrent,
   }) async {
-    if (isCurrent?.call() == false) return;
+    if (isCurrent?.call() == false) return false;
     for (final view in _viewsOf(doc).toList(growable: false)) {
       _flushInput(view, commitComposition: true);
     }
@@ -21801,11 +21847,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     if (!pathChanged && doc.diskState == DiskDocumentState.missing) {
       setState(() => _statusDetail = '${doc.name} 已不在原路径；缓冲区仍保留，请使用“另存为”保存');
-      return;
+      return false;
     }
     if (!pathChanged && doc.diskState == DiskDocumentState.unavailable) {
       setState(() => _statusDetail = '无法核对 ${doc.name} 的磁盘版本；请重试读取或使用“另存为”');
-      return;
+      return false;
     }
     if (!pathChanged && doc.diskState == DiskDocumentState.conflict) {
       final action = await showDialog<_ConflictSaveAction>(
@@ -21838,12 +21884,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ],
         ),
       );
-      if (!mounted || isCurrent?.call() == false) return;
+      if (!mounted || isCurrent?.call() == false) return false;
       if (action == _ConflictSaveAction.saveAs) {
-        await _saveAsDoc(doc, isCurrent: isCurrent);
-        return;
+        return _saveAsDoc(doc, isCurrent: isCurrent);
       }
-      if (action != _ConflictSaveAction.overwrite) return;
+      if (action != _ConflictSaveAction.overwrite) return false;
     }
 
     if (pathChanged &&
@@ -21852,7 +21897,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             other.path != null &&
             _canonicalPath(other.path!) == _canonicalPath(targetPath))) {
       setState(() => _statusDetail = '该路径已在其他标签中打开');
-      return;
+      return false;
     }
 
     if (pathChanged && File(targetPath).existsSync()) {
@@ -21875,12 +21920,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ],
         ),
       );
-      if (overwrite != true) return;
+      if (overwrite != true) return false;
     }
 
     try {
       var mergeSessionOutOfSync = false;
-      if (isCurrent?.call() == false) return;
+      if (isCurrent?.call() == false) return false;
       doc.doc.saveFile(targetPath, options: targetOptions);
       doc.doc.markSaved();
       try {
@@ -21933,6 +21978,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           doc.doc.core.lsp.didSave(doc.id);
         } catch (_) {}
       }
+      return true;
     } on AlulaException catch (e) {
       setState(() {
         _state = WbSyncState.error;
@@ -21942,6 +21988,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       });
       _notifySaveFailure(doc, e);
+      return false;
     }
   }
 

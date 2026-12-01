@@ -2481,6 +2481,110 @@ void main() {
     variant: const TargetPlatformVariant({TargetPlatform.windows}),
   );
 
+  testWidgets(
+      'Open Editors Save As sequences selected paths and stops on cancel',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    await mountPage(tester);
+    final alpha = await editDocument(tester, 10);
+    await tester.tap(_openEditorsDoc('editor-2', 11));
+    await tester.pumpAndSettle();
+    final beta = await editDocument(tester, 11);
+    final alphaRow = _openEditorsDoc('editor', 10);
+    final betaRow = _openEditorsDoc('editor-2', 11);
+    final originalAlpha = File('${workspace.path}/alpha.rs');
+    final originalBeta = File('${workspace.path}/beta.rs');
+    final occupied = File('${workspace.path}/occupied.rs')
+      ..writeAsStringSync('already present\n');
+    final copy = File('${workspace.path}/alpha-copy.rs');
+    final picker = find.byKey(const ValueKey('save-as-path'));
+
+    Future<void> selectBoth() async {
+      await tester.tap(alphaRow);
+      await tester.pumpAndSettle();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.tap(betaRow);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+      expect(Focus.of(tester.element(betaRow)).hasPrimaryFocus, isTrue);
+    }
+
+    Future<void> saveAs() async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> cancelPath() async {
+      await tester.tap(find.widgetWithText(TextButton, '取消'));
+      await tester.pumpAndSettle();
+    }
+
+    String? proposedPath() {
+      expect(picker, findsOneWidget);
+      return tester.widget<TextFormField>(picker).initialValue;
+    }
+
+    void checkOriginals() {
+      expect(originalAlpha.readAsStringSync(), 'fn alpha() {}\n');
+      expect(originalBeta.readAsStringSync(), 'fn beta() {}\n');
+      expect(occupied.readAsStringSync(), 'already present\n');
+    }
+
+    await selectBoth();
+    await saveAs();
+    expect(proposedPath(), originalAlpha.path);
+    await cancelPath();
+    expect(picker, findsNothing);
+    expect(alpha.document.isDirty, isTrue);
+    expect(beta.document.isDirty, isTrue);
+    expect(copy.existsSync(), isFalse);
+    checkOriginals();
+
+    await selectBoth();
+    await saveAs();
+    expect(proposedPath(), originalAlpha.path);
+    await tester.enterText(picker, occupied.path);
+    await tester.tap(find.byKey(const ValueKey('save-as-confirm')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save-as-overwrite-cancel')));
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    expect(alpha.document.isDirty, isTrue);
+    expect(beta.document.isDirty, isTrue);
+    checkOriginals();
+
+    await selectBoth();
+    await saveAs();
+    expect(proposedPath(), originalAlpha.path);
+    await tester.enterText(picker, copy.path);
+    await tester.tap(find.byKey(const ValueKey('save-as-confirm')));
+    await tester.pumpAndSettle();
+    expect(copy.readAsStringSync(), 'dirty-10\n');
+    expect(proposedPath(), originalBeta.path);
+    await cancelPath();
+    expect(picker, findsNothing);
+    expect(alpha.document.isDirty, isFalse);
+    expect(beta.document.isDirty, isTrue);
+    expect(beta.document.resync().content, 'dirty-11\n');
+    checkOriginals();
+
+    final focused = tester
+        .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+        .singleWhere((field) => field.inputWindow.document.id == 11);
+    expect(focused.focusNode!.hasPrimaryFocus, isTrue);
+    await saveAs();
+    expect(proposedPath(), originalBeta.path);
+    await cancelPath();
+    expect(picker, findsNothing);
+    expect(copy.readAsStringSync(), 'dirty-10\n');
+    checkOriginals();
+  });
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);
