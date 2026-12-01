@@ -6847,6 +6847,19 @@
       "evidence": "Ctrl/Cmd+K 后按 P 复制活动文件的绝对路径。列表焦点维持在原行，普通复制键继续使用获焦文件。未命名文档保持剪贴板。命令面板保留两个路径入口。固定版键位表 1 个状态，Windows/Linux 原生各 17 个状态，专题 322 项通过，Flutter 2,137 项通过、2 项跳过。产品 1441c48 的 CI 46571699652 四项及 Platform Availability 46571689665 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.477-active-path-chord.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-530",
+      "name": "P05.478 LAY-11 / LAY-16 打开的编辑器多选复制路径",
+      "description": "文件行支持增减选择、鼠标范围选择、键盘扩展、全选与取消。复制有效文件的绝对或相对路径，目标在前，保留活动编辑器。",
+      "dependencies": [
+        "feat-529",
+        "feat-524"
+      ],
+      "status": "in-progress",
+      "evidence": null,
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

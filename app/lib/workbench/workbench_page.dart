@@ -109,6 +109,7 @@ import 'problems_table.dart';
 import 'quick_open_query.dart';
 import 'document_symbol_problems.dart';
 import 'document_symbols.dart';
+import 'open_editors_selection.dart';
 import 'open_editors_sort_order.dart';
 import 'breadcrumb_navigation.dart';
 import 'call_hierarchy.dart';
@@ -837,6 +838,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // Open Editors 区段折叠态（上游 openEditorsView 的可见性/展开持久化）。
   bool _openEditorsCollapsed = false;
   OpenEditorsSortOrder _openEditorsSortOrder = OpenEditorsSortOrder.editorOrder;
+  final _openEditorsSelection = OpenEditorsSelection();
   final Map<String, FocusNode> _openEditorsRowFocus = {};
   final FocusNode _openEditorsListFocus =
       FocusNode(debugLabel: 'open-editors-list');
@@ -29801,11 +29803,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_openEditorsActiveRow != activeRow) {
       _openEditorsFocusedRow = activeRow.focusId;
       _openEditorsActiveRow = activeRow;
+      _openEditorsSelection.selectOnly(activeRow.focusId);
     }
 
     void rememberListActivation(String id) {
-      _openEditorsActiveRow = activeIdentity();
-      _openEditorsFocusedRow = id;
+      setState(() {
+        _openEditorsActiveRow = activeIdentity();
+        _openEditorsFocusedRow = id;
+        _openEditorsSelection.selectOnly(id);
+      });
     }
 
     void focusRow(int index) {
@@ -29887,16 +29893,66 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return visibleEdge(next);
     }
 
+
+    bool changePointerSelection(String id) {
+      final keyboard = HardwareKeyboard.instance;
+      if (keyboard.isShiftPressed) {
+        final ids = rows
+            .map((row) => row.focusId)
+            .nonNulls
+            .toList(growable: false);
+        setState(() {
+          _openEditorsSelection.extendByPointer(
+            ids,
+            id,
+            _openEditorsFocusedRow,
+          );
+        });
+        return true;
+      }
+      final multiSelect = defaultTargetPlatform == TargetPlatform.macOS
+          ? keyboard.isMetaPressed
+          : keyboard.isControlPressed;
+      if (!multiSelect) return false;
+      setState(() => _openEditorsSelection.toggle(id));
+      return true;
+    }
+
     KeyEventResult onListKey(FocusNode _, KeyEvent event) {
       if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
         return KeyEventResult.ignored;
       }
       final keyboard = HardwareKeyboard.instance;
-      if (keyboard.isControlPressed ||
-          keyboard.isMetaPressed ||
-          keyboard.isAltPressed ||
-          keyboard.isShiftPressed) {
+      final key = event.logicalKey;
+      final useMeta = defaultTargetPlatform == TargetPlatform.macOS;
+      final selectModifier = useMeta
+          ? keyboard.isMetaPressed && !keyboard.isControlPressed
+          : keyboard.isControlPressed && !keyboard.isMetaPressed;
+      if (selectModifier &&
+          !keyboard.isAltPressed &&
+          !keyboard.isShiftPressed &&
+          key == LogicalKeyboardKey.keyA) {
+        setState(() {
+          _openEditorsSelection.selectAll(
+            rows.map((row) => row.focusId).nonNulls,
+          );
+        });
+        return KeyEventResult.handled;
+      }
+      if (keyboard.isAltPressed ||
+          keyboard.isControlPressed ||
+          keyboard.isMetaPressed) {
         return KeyEventResult.ignored;
+      }
+      final shift = keyboard.isShiftPressed;
+      if (shift &&
+          key != LogicalKeyboardKey.arrowUp &&
+          key != LogicalKeyboardKey.arrowDown) {
+        return KeyEventResult.ignored;
+      }
+      if (key == LogicalKeyboardKey.escape && !_openEditorsSelection.isEmpty) {
+        setState(() => _openEditorsSelection.selectOnly(null));
+        return KeyEventResult.handled;
       }
       final first = rows.indexWhere((row) => row.focusId != null);
       if (first < 0) return KeyEventResult.ignored;
@@ -29904,16 +29960,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final current = rows.indexWhere(
         (row) => row.focusId != null && row.focusId == _openEditorsFocusedRow,
       );
-      final index = switch (event.logicalKey) {
+      final index = switch (key) {
         LogicalKeyboardKey.arrowUp => (current - 1).clamp(first, last),
         LogicalKeyboardKey.arrowDown => (current + 1).clamp(first, last),
         LogicalKeyboardKey.home => first,
         LogicalKeyboardKey.end => last,
         LogicalKeyboardKey.pageUp => pageRow(current, first, last, down: false),
-        LogicalKeyboardKey.pageDown => pageRow(current, first, last, down: true),
+        LogicalKeyboardKey.pageDown => pageRow(
+          current,
+          first,
+          last,
+          down: true,
+        ),
         _ => null,
       };
       if (index == null) return KeyEventResult.ignored;
+      final next = rows[index].focusId!;
+      if (shift) {
+        setState(() {
+          _openEditorsSelection.extendByKeyboard(_openEditorsFocusedRow, next);
+        });
+      } else {
+        _openEditorsSelection.moveAnchor(next);
+      }
       focusRow(index);
       return KeyEventResult.handled;
     }
@@ -29950,12 +30019,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ? null
             : () {
                 groupFocus.requestFocus();
-                activateGroup();
+                if (!changePointerSelection(groupFocusId!)) activateGroup();
               },
         behavior: HitTestBehavior.opaque,
         onSecondaryTapUp: (details) =>
             unawaited(_showOpenEditorsGroupContextMenu(details, group)),
         child: Container(
+          color: _openEditorsSelection.contains(groupFocusId)
+              ? const Color(0xFF22262D)
+              : Colors.transparent,
           padding: const EdgeInsets.only(left: 8, top: 3, bottom: 2),
           child: Row(
             children: [
@@ -30009,7 +30081,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 return DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: _openEditorsFocusOutline(context),
-                  child: body,
+                  child: Semantics(
+                    selected: _openEditorsSelection.contains(groupFocusId),
+                    child: body,
+                  ),
                 );
               },
             ),
@@ -30017,20 +30092,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         );
       }
       rows.add((focusId: groupFocusId, child: groupRow));
-      for (final input in sortOpenEditors(
-        group._tabInputs,
-        _openEditorsSortOrder,
-        uriOf: (input) => switch (input) {
-          _WelcomeEditorInput() => 'walkThrough://vscode_getting_started_page',
-          OpenDoc(:final path, :final uri) =>
-            path == null
-                ? uri
-                : Uri.file(path, windows: Platform.isWindows).toString(),
-          _ => null,
-        },
-        nameOf: (input) => input.name,
-        compareNames: compareOpenEditorsNames,
-      )) {
+      for (final input in _sortedOpenEditorInputs(group)) {
         final doc = input is OpenDoc ? input : null;
         final welcome = input is _WelcomeEditorInput ? input : null;
         final active = group._activeInputId == input.id;
@@ -30078,7 +30140,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 onFocusChange: (focused) => rememberRow(focusId, focused),
                 child: Builder(
                   builder: (rowContext) {
-                    return InkWell(
+                    final selected = _openEditorsSelection.contains(focusId);
+                    final row = InkWell(
                       key: ValueKey(
                         welcome != null
                             ? 'open-editors-welcome-${group.region}'
@@ -30087,7 +30150,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       canRequestFocus: false,
                       onTap: () {
                         Focus.of(rowContext).requestFocus();
-                        activate();
+                        if (!changePointerSelection(focusId)) activate();
                       },
                       onSecondaryTapUp: doc == null
                           ? null
@@ -30100,7 +30163,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         foregroundDecoration: _openEditorsFocusOutline(
                           rowContext,
                         ),
-                        color: active
+                        color: selected
                             ? const Color(0xFF22262D)
                             : Colors.transparent,
                         padding: const EdgeInsets.symmetric(
@@ -30134,7 +30197,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     fontStyle: group.previewDocId == input.id
                                         ? FontStyle.italic
                                         : FontStyle.normal,
-                                    color: active
+                                    color: active || selected
                                         ? Colors.white
                                         : Colors.grey.shade400,
                                   ),
@@ -30162,6 +30225,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         ),
                       ),
                     );
+                    return Semantics(selected: selected, child: row);
                   },
                 ),
               ),
@@ -30171,6 +30235,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
     final liveFocusIds = rows.map((row) => row.focusId).nonNulls.toSet();
+    _openEditorsSelection.retain(liveFocusIds);
     final detached = [
       for (final id in _openEditorsRowFocus.keys.toList(growable: false))
         if (!liveFocusIds.contains(id)) _openEditorsRowFocus.remove(id)!,
@@ -30304,6 +30369,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  List<_EditorTabInput> _sortedOpenEditorInputs(EditorGroup group) =>
+      sortOpenEditors(
+        group._tabInputs,
+        _openEditorsSortOrder,
+        uriOf: (input) => switch (input) {
+          _WelcomeEditorInput() => 'walkThrough://vscode_getting_started_page',
+          OpenDoc(:final path, :final uri) =>
+            path == null
+                ? uri
+                : Uri.file(path, windows: Platform.isWindows).toString(),
+          _ => null,
+        },
+        nameOf: (input) => input.name,
+        compareNames: compareOpenEditorsNames,
+      );
+
   Future<void> _closeOpenEditorsGroup(EditorGroup group) async {
     final root = _workspaceRoot;
     final workspaceGeneration = _quickOpenWorkspaceGeneration;
@@ -30418,6 +30499,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final generation = _quickOpenWorkspaceGeneration;
+    final targets = _openEditorPathTargets(group, doc, includeSelection: true);
     final overlay = Overlay.of(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     final localPosition = overlay.globalToLocal(details.globalPosition);
@@ -30463,9 +30545,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc.path != path) {
       return;
     }
-    await _copyOpenEditorPath(
-      group,
-      doc,
+    await _copyOpenEditorPaths(
+      targets,
       relative: action == copyRelativeFilePathCommandId,
     );
   }
@@ -30496,7 +30577,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           .where((doc) => '${group.region}:${doc.id}' == focusId)
           .firstOrNull;
       if (doc != null) {
-        await _copyOpenEditorPath(group, doc, relative: relative);
+        await _copyOpenEditorPath(
+          group,
+          doc,
+          relative: relative,
+          includeSelection: true,
+        );
         return;
       }
     }
@@ -30506,22 +30592,76 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     EditorGroup group,
     OpenDoc doc, {
     required bool relative,
-  }) async {
+    bool includeSelection = false,
+  }) => _copyOpenEditorPaths(
+    _openEditorPathTargets(group, doc, includeSelection: includeSelection),
+    relative: relative,
+  );
+
+  List<({EditorGroup group, OpenDoc doc, String path})> _openEditorPathTargets(
+    EditorGroup group,
+    OpenDoc doc, {
+    required bool includeSelection,
+  }) {
     final path = doc.path;
-    if (path == null) return;
+    if (path == null) return const [];
+    final targets = [(group: group, doc: doc, path: path)];
+    final leadingId = '${group.region}:${doc.id}';
+    if (!includeSelection ||
+        !_openEditorsSelection.hasMultiple ||
+        !_openEditorsSelection.contains(leadingId)) {
+      return targets;
+    }
+    for (final leaf in _layout.root.leaves) {
+      final owner = _groups[leaf.region];
+      if (owner == null) continue;
+      for (final input in _sortedOpenEditorInputs(owner)) {
+        if (input is! OpenDoc) continue;
+        final id = '${owner.region}:${input.id}';
+        final inputPath = input.path;
+        if (id != leadingId &&
+            _openEditorsSelection.contains(id) &&
+            inputPath != null) {
+          targets.add((group: owner, doc: input, path: inputPath));
+        }
+      }
+    }
+    return targets;
+  }
+
+  Future<void> _copyOpenEditorPaths(
+    List<({EditorGroup group, OpenDoc doc, String path})> targets, {
+    required bool relative,
+  }) async {
+    if (targets.isEmpty) return;
     final root = _workspaceRoot;
     final generation = _quickOpenWorkspaceGeneration;
-    bool isCurrent() =>
-        mounted &&
-        generation == _quickOpenWorkspaceGeneration &&
-        identical(_groups[group.region], group) &&
-        group.docs.contains(doc) &&
-        doc.path == path;
+    bool isCurrent() {
+      if (!mounted || generation != _quickOpenWorkspaceGeneration) return false;
+      final groupDocs = targets.length > 1
+          ? <EditorGroup, Set<OpenDoc>>{}
+          : null;
+      return targets.every((target) {
+        final group = target.group;
+        if (!identical(_groups[group.region], group) ||
+            target.doc.path != target.path) {
+          return false;
+        }
+        final live =
+            groupDocs?.putIfAbsent(group, group.docs.toSet) ?? group.docs;
+        return live.contains(target.doc);
+      });
+    }
 
     if (!isCurrent()) return;
-    final text = relative && root != null && p.isWithin(root, path)
-        ? p.relative(path, from: root)
-        : path;
+    final text = targets
+        .map((target) {
+          final path = target.path;
+          return relative && root != null && p.isWithin(root, path)
+              ? p.relative(path, from: root)
+              : path;
+        })
+        .join(Platform.isWindows ? '\r\n' : '\n');
     try {
       await Clipboard.setData(ClipboardData(text: text));
     } on PlatformException catch (error) {
@@ -30531,7 +30671,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     if (isCurrent()) {
-      setState(() => _statusDetail = '已复制路径：$text');
+      setState(() {
+        _statusDetail = targets.length == 1
+            ? '已复制路径：$text'
+            : '已复制 ${targets.length} 条路径';
+      });
     }
   }
 

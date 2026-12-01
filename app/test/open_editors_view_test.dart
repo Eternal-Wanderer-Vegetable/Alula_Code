@@ -1174,6 +1174,180 @@ void main() {
     },
   );
 
+  testWidgets('Open Editors copies a multi-selection with the target first', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final outside = File('${temp.path}/workspace-neighbor/outside.rs');
+    outside.parent.createSync();
+    outside.writeAsStringSync('fn outside() {}\n');
+    final saved = sessionStore.tryLoad()!;
+    final groups = saved['groups'] as List;
+    ((groups.last as Map)['docs'] as List).add({
+      'id': 15,
+      'path': outside.path,
+    });
+    sessionStore.save(saved);
+    await mountPage(tester);
+    final captured = <String>[];
+    setUpClipboardCapture(tester, captured);
+
+    final alpha = _openEditorsDoc('editor', 10);
+    final beta = _openEditorsDoc('editor-2', 11);
+    final external = _openEditorsDoc('editor-2', 15);
+    final absoluteAlpha = File('${workspace.path}/alpha.rs').path;
+    final absoluteBeta = File('${workspace.path}/beta.rs').path;
+    final lineEnd = Platform.isWindows ? '\r\n' : '\n';
+
+    Future<void> toggle(Finder row) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.tap(row);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> copy({bool relative = false}) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.alt);
+      if (relative) {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      if (relative) {
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+      }
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(beta);
+    await tester.pumpAndSettle();
+    await toggle(alpha);
+    await copy();
+    expect(captured.last, [absoluteAlpha, absoluteBeta].join(lineEnd));
+    expect(Focus.of(tester.element(alpha)).hasPrimaryFocus, isTrue);
+
+    await toggle(external);
+    await copy(relative: true);
+    expect(captured.last, [outside.path, 'alpha.rs', 'beta.rs'].join(lineEnd));
+
+    await tester.tap(alpha, buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('复制相对路径'));
+    await tester.pumpAndSettle();
+    expect(captured.last, ['alpha.rs', 'beta.rs', outside.path].join(lineEnd));
+
+    await pressOpenEditorsChord(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyP);
+    await tester.pumpAndSettle();
+    expect(captured.last, absoluteBeta);
+
+    await toggle(alpha);
+    await copy();
+    expect(captured.last, absoluteAlpha);
+    expect(Focus.of(tester.element(alpha)).hasPrimaryFocus, isTrue);
+    expect(captured, hasLength(5));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(sessionStore.tryLoad()?['focused'], 'editor-2');
+    expect(File(absoluteAlpha).readAsStringSync(), 'fn alpha() {}\n');
+    expect(outside.readAsStringSync(), 'fn outside() {}\n');
+  });
+
+  testWidgets('Open Editors keyboard selection extends and shrinks in place', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final gammaFile = File('${workspace.path}/gamma.rs')
+      ..writeAsStringSync('fn gamma() {}\n');
+    final saved = sessionStore.tryLoad()!;
+    final first = (saved['groups'] as List).first as Map;
+    (first['docs'] as List).addAll([
+      {'id': 13, 'path': gammaFile.path},
+      {'id': 14, 'text': ''},
+    ]);
+    first['welcomeEditor'] = {'index': 1, 'active': false};
+    sessionStore.save(saved);
+    await mountPage(tester);
+    final captured = <String>[];
+    setUpClipboardCapture(tester, captured);
+
+    final alpha = _openEditorsDoc('editor', 10);
+    final gamma = _openEditorsDoc('editor', 13);
+    final welcome = find.byKey(const ValueKey('open-editors-welcome-editor'));
+    final untitled = _openEditorsDoc('editor', 14);
+    final beta = _openEditorsDoc('editor-2', 11);
+    final rowKeys = [alpha, welcome, gamma, untitled, beta];
+
+    bool selected(Finder row) =>
+        (tester.widget<InkWell>(row).child! as Container).color !=
+        Colors.transparent;
+
+    Future<void> arrow(LogicalKeyboardKey key, {bool shift = false}) async {
+      if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+      await tester.sendKeyEvent(key);
+      if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(alpha);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await tester.tap(gamma);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    await tester.pumpAndSettle();
+    expect(rowKeys.map(selected), [true, true, true, false, false]);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await tester.tap(welcome);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    await tester.pumpAndSettle();
+    expect(rowKeys.map(selected), [true, true, false, false, false]);
+
+    await tester.tap(alpha);
+    await tester.pumpAndSettle();
+    await arrow(LogicalKeyboardKey.arrowDown, shift: true);
+    expect(rowKeys.map(selected), [true, true, false, false, false]);
+    await arrow(LogicalKeyboardKey.arrowDown, shift: true);
+    expect(rowKeys.map(selected), [true, true, true, false, false]);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.alt);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    final lineEnd = Platform.isWindows ? '\r\n' : '\n';
+    expect(captured, [
+      ['gamma.rs', 'alpha.rs'].join(lineEnd),
+    ]);
+
+    await arrow(LogicalKeyboardKey.arrowUp, shift: true);
+    expect(rowKeys.map(selected), [true, true, false, false, false]);
+    await arrow(LogicalKeyboardKey.arrowDown);
+    expect(Focus.of(tester.element(gamma)).hasPrimaryFocus, isTrue);
+    expect(rowKeys.map(selected), [true, true, false, false, false]);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    expect(rowKeys.map(selected), [true, true, true, true, true]);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(rowKeys.map(selected), [false, false, false, false, false]);
+    expect(Focus.of(tester.element(gamma)).hasPrimaryFocus, isTrue);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(sessionStore.tryLoad()?['focused'], 'editor');
+    final group = (sessionStore.tryLoad()!['groups'] as List).first as Map;
+    expect(group['active'], 10);
+  });
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);
