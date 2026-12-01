@@ -6953,8 +6953,8 @@
         "feat-534",
         "feat-536"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "文件菜单、打开的编辑器工具栏、命令面板及平台键位可保存主窗各组脏文档。已命名文件先写入，共享文档去重。草稿按组和标签最近活动顺序询问路径，取消保留未保存草稿。固定版 9 个状态，Windows 44 个、Linux 39 个原生状态，专题 357 项通过，Flutter 2,154 项通过、2 项跳过。产品 be2b54c 的 CI 46624131678 四项及 Platform Availability 46624123193 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.485-save-all.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

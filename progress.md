@@ -5,6 +5,7 @@
 
 ## Current State（当前状态，2026-12-01 更新）
 
+- P05.485 / feat-537 完成。文件菜单、打开的编辑器工具栏、命令面板及平台键位可保存主窗各组脏文档。已命名文件先写入，共享文档去重。草稿按组和标签最近活动顺序询问路径，取消保留未保存草稿。固定版 9 个状态，Windows 44 个、Linux 39 个原生状态，专题 357 项通过，Flutter 2,154 项通过、2 项跳过。产品 be2b54c 的 CI 46624131678 四项及 Platform Availability 46624123193 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.485-save-all.md。
 - P05.484 / feat-536 完成。保存命令统一为 workbench.action.files.save。file.save 旧配置仍可执行、移除和重绑。文件菜单提示和可编辑保存对照采用实际配置。固定版 2 个状态，Windows/Linux 各 43 个原生状态，专题 354 项通过，Flutter 2,151 项通过、2 项跳过。产品 4b66214 的 CI 46616396536 四项及 Platform Availability 46616388297 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.484-canonical-save-command.md。
 - P05.483 / feat-535 完成。列表获焦时，焦点在选区内便保存选中项。焦点移到选区外时仅保存获焦行。草稿按显示顺序询问路径，编辑区保存活动文件。固定版 8 个状态，Windows/Linux 各 38 个原生状态，专题 338 项通过，Flutter 2,149 项通过、2 项跳过。产品 c5e039d 的 CI 46606030611 四项及 Platform Availability 46606023819 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.483-open-editors-save-keys.md。
 - P05.482 / feat-534 完成。未命名行可从保存菜单选择路径。混合选区先写入已有文件，再从点选的未命名文档开始逐个确认。取消保留草稿和原目标文件，停止后续草稿并恢复编辑焦点。固定版 5 个状态，Windows/Linux 各 28 个原生状态，专题 336 项通过，Flutter 2,147 项通过、2 项跳过。产品 aa02524 的 CI 46599547915 四项及 Platform Availability 46599540578 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.482-open-editors-untitled-save.md。
