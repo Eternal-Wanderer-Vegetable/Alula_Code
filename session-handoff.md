@@ -8,6 +8,7 @@ Last Updated: 2026-12-01
 
 ## Current State
 
+- P05.487 / feat-539 完成。命令面板保存所有文件时写入主窗各组已有文件，共享文件去重。保留未命名草稿的内容和焦点，只剩草稿时执行为空操作。固定版 4 个状态，Windows 23 个、Linux 23 个原生状态，专题 361 项通过，Flutter 2,158 项通过、2 项跳过。产品 a37f89e 的 CI 46638139249 四项及 Platform Availability 46638133427 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.487-save-files.md。
 - P05.486 / feat-538 完成。组标题菜单和命令面板共用组内全部保存。普通入口保存目标组。列表跨组选区包含各选中组的全部脏文档。先写已有文件，取消草稿路径选择后保留草稿和外部组内容。固定版 12 个状态，Windows 60 个、Linux 60 个原生状态，专题 360 项通过，Flutter 2,157 项通过、2 项跳过。产品 d0d4800 的 CI 46631545991 四项及 Platform Availability 46631540073 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.486-group-save-all.md。
 - P05.485 / feat-537 完成。文件菜单、打开的编辑器工具栏、命令面板及平台键位可保存主窗各组脏文档。已命名文件先写入，共享文档去重。草稿按组和标签最近活动顺序询问路径，取消保留未保存草稿。固定版 9 个状态，Windows 44 个、Linux 39 个原生状态，专题 357 项通过，Flutter 2,154 项通过、2 项跳过。产品 be2b54c 的 CI 46624131678 四项及 Platform Availability 46624123193 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.485-save-all.md。
 - P05.484 / feat-536 完成。保存命令统一为 workbench.action.files.save。file.save 旧配置仍可执行、移除和重绑。文件菜单提示和可编辑保存对照采用实际配置。固定版 2 个状态，Windows/Linux 各 43 个原生状态，专题 354 项通过，Flutter 2,151 项通过、2 项跳过。产品 4b66214 的 CI 46616396536 四项及 Platform Availability 46616388297 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.484-canonical-save-command.md。
@@ -632,6 +633,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.484 保存命令规范标识](docs/diagnostics/2026-12-01-p05/p05.484-canonical-save-command.md)。
 [P05.485 主窗全部保存](docs/diagnostics/2026-12-01-p05/p05.485-save-all.md)。
 [P05.486 组内全部保存](docs/diagnostics/2026-12-01-p05/p05.486-group-save-all.md)。
+[P05.487 保存所有文件](docs/diagnostics/2026-12-01-p05/p05.487-save-files.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -897,4 +899,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.486 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。
+核对 P05.487 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。
