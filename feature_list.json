@@ -6874,6 +6874,19 @@
       "evidence": "文件行菜单关闭单条或选区内的视图，跨组保留未选中的共享视图及其未保存内容。取消保留所有目标，选区外的关闭项禁用。固定版 15 个状态，Windows/Linux 各 26 个原生状态，专题 330 项通过，Flutter 2,141 项通过、2 项跳过。产品 b085ddb 的 CI 46582968212 四项及 Platform Availability 46582963680 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.479-open-editors-multi-close.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-532",
+      "name": "P05.480 LAY-11 / LAY-10 打开的编辑器行菜单按组关闭",
+      "description": "行菜单中的关闭其他、关闭已保存和全部关闭使用选区所涉及的组。支持固定项、已选输入及未保存确认规则。",
+      "dependencies": [
+        "feat-139",
+        "feat-531"
+      ],
+      "status": "in-progress",
+      "evidence": "",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

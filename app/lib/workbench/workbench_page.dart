@@ -30529,6 +30529,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
 
+    PopupMenuItem<String> closeAction(String id, String title) => PopupMenuItem(
+      key: ValueKey(
+        id == 'close' ? 'open-editors-close-row' : 'open-editors-$id',
+      ),
+      value: id,
+      enabled: closeEnabled,
+      child: Text(title),
+    );
+
     final action = await showMenu<String>(
       context: context,
       position: position,
@@ -30537,12 +30546,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           pathAction(copyFilePathCommandId, '复制路径'),
           pathAction(copyRelativeFilePathCommandId, '复制相对路径'),
         ],
-        PopupMenuItem(
-          key: const ValueKey('open-editors-close-row'),
-          value: 'close',
-          enabled: closeEnabled,
-          child: const Text('关闭'),
-        ),
+        closeAction('close', '关闭'),
+        closeAction('close-others', '关闭其他'),
+        closeAction('close-saved', '关闭已保存'),
+        closeAction('close-all', '全部关闭'),
       ],
     );
     if (action == null ||
@@ -30552,14 +30559,65 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !_openEditorsRowIsLive(group, input)) {
       return;
     }
-    if (action == 'close') {
-      await _closeOpenEditorsRows(targets, generation);
-    } else if (paths != null) {
-      await _copyOpenEditorPaths(
-        paths,
-        relative: action == copyRelativeFilePathCommandId,
-      );
+    switch (action) {
+      case 'close':
+        await _closeOpenEditorsRows(targets, generation);
+      case 'close-others' || 'close-saved' || 'close-all':
+        await _closeOpenEditorsGroupRows(targets, action, generation);
+      default:
+        if (paths != null) {
+          await _copyOpenEditorPaths(
+            paths,
+            relative: action == copyRelativeFilePathCommandId,
+          );
+        }
     }
+  }
+
+  Future<void> _closeOpenEditorsGroupRows(
+    List<({EditorGroup group, _EditorTabInput input})> selected,
+    String action,
+    int generation,
+  ) async {
+    final selectedByGroup = <EditorGroup, Set<int>>{};
+    for (final (group: owner, input: input) in selected) {
+      if (!_openEditorsRowIsLive(owner, input)) return;
+      selectedByGroup.putIfAbsent(owner, () => {}).add(input.id);
+    }
+
+    final keepSelection = action == 'close-others';
+    final savedOnly = action == 'close-saved';
+    final toPin = <EditorGroup>[];
+    final targets = <({EditorGroup group, _EditorTabInput input})>[];
+    for (final MapEntry(key: group, value: selectedIds)
+        in selectedByGroup.entries) {
+      if (keepSelection && selectedIds.contains(group.previewDocId)) {
+        toPin.add(group);
+      }
+      for (final input in group._tabInputs) {
+        if (group.stickyDocIds.contains(input.id) ||
+            (keepSelection && selectedIds.contains(input.id))) {
+          continue;
+        }
+        if (savedOnly && input is OpenDoc) {
+          for (final view in _viewsOf(input).toList(growable: false)) {
+            _flushInput(view, commitComposition: true);
+          }
+          _updateDirty(input);
+          if (input.isDirty) continue;
+        }
+        targets.add((group: group, input: input));
+      }
+    }
+    if (toPin.isNotEmpty) {
+      setState(() {
+        for (final group in toPin) {
+          group.previewDocId = null;
+        }
+      });
+      _scheduleStateSave();
+    }
+    if (targets.isNotEmpty) await _closeOpenEditorsRows(targets, generation);
   }
 
   Future<void> _closeOpenEditorsRows(

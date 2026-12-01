@@ -1469,6 +1469,141 @@ void main() {
     );
   });
 
+  testWidgets('Open Editors row Close Others uses each selected owner group', (
+    tester,
+  ) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final stickyFile = File('${workspace.path}/sticky.rs')
+      ..writeAsStringSync('fn sticky() {}\n');
+    final other = File('${workspace.path}/other.rs')
+      ..writeAsStringSync('fn other() {}\n');
+    final saved = sessionStore.tryLoad()!;
+    final groups = saved['groups'] as List;
+    final left = groups.first as Map;
+    (left['docs'] as List).addAll([
+      {'id': 11, 'path': '${workspace.path}/beta.rs'},
+      {'id': 12, 'path': stickyFile.path},
+    ]);
+    left['sticky'] = [12];
+    left['welcomeEditor'] = {'index': 2, 'active': false};
+    ((groups.last as Map)['docs'] as List).add({'id': 15, 'path': other.path});
+    sessionStore.save(saved);
+    await mountPage(tester);
+    final alpha = _openEditorsDoc('editor', 10);
+    final leftBeta = _openEditorsDoc('editor', 11);
+    final rightBeta = _openEditorsDoc('editor-2', 11);
+    final sticky = _openEditorsDoc('editor', 12);
+    final unselected = _openEditorsDoc('editor-2', 15);
+    final welcome = find.byKey(const ValueKey('open-editors-welcome-editor'));
+    expect(leftBeta, findsOneWidget);
+    expect(unselected, findsOneWidget);
+    expect(welcome, findsOneWidget);
+    final edited = await editDocument(tester, 11);
+    final content = edited.document.resync().content;
+
+    await tester.tap(alpha);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(rightBeta);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    await tester.tap(alpha, buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-editors-close-others')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('editor-close-dirty-dialog')),
+      findsNothing,
+    );
+    expect(alpha, findsOneWidget);
+    expect(rightBeta, findsOneWidget);
+    expect(sticky, findsOneWidget);
+    expect(leftBeta, findsNothing);
+    expect(unselected, findsNothing);
+    expect(welcome, findsNothing);
+    expect(edited.document.resync().content, content);
+    expect(edited.document.isDirty, isTrue);
+    expect(
+      File('${workspace.path}/beta.rs').readAsStringSync(),
+      'fn beta() {}\n',
+    );
+    expect(other.readAsStringSync(), 'fn other() {}\n');
+  });
+
+  testWidgets(
+    'Open Editors row Close Saved and Close All respect group scope',
+    (tester) async {
+      await prepareWorkspace(tester);
+      await seedDirtyCounterOrder(tester);
+      final clean = File('${workspace.path}/clean.rs')
+        ..writeAsStringSync('fn clean() {}\n');
+      final saved = sessionStore.tryLoad()!;
+      final left = (saved['groups'] as List).first as Map;
+      (left['docs'] as List).add({'id': 13, 'path': clean.path});
+      left['sticky'] = [12];
+      left['welcomeEditor'] = {'index': 2, 'active': false};
+      sessionStore.save(saved);
+      await mountPage(tester);
+      final edited = await editDocument(tester, 10);
+      final content = edited.document.resync().content;
+      final alpha = _openEditorsDoc('editor', 10);
+      final sticky = _openEditorsDoc('editor', 12);
+      final cleanRow = _openEditorsDoc('editor', 13);
+      final beta = _openEditorsDoc('editor-2', 11);
+      final welcome = find.byKey(const ValueKey('open-editors-welcome-editor'));
+      final dialog = find.byKey(const ValueKey('editor-close-dirty-dialog'));
+      expect(cleanRow, findsOneWidget);
+      expect(welcome, findsOneWidget);
+
+      Future<void> choose(String action) async {
+        await tester.tap(alpha, buttons: kSecondaryMouseButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('open-editors-close-$action')));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(alpha);
+      await tester.pumpAndSettle();
+      await choose('saved');
+      expect(dialog, findsNothing);
+      expect(cleanRow, findsNothing);
+      expect(welcome, findsNothing);
+      expect(alpha, findsOneWidget);
+      expect(sticky, findsOneWidget);
+      expect(beta, findsOneWidget);
+      expect(edited.document.resync().content, content);
+
+      await choose('all');
+      expect(dialog, findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('editor-close-cancel')));
+      await tester.pumpAndSettle();
+      expect(alpha, findsOneWidget);
+      expect(sticky, findsOneWidget);
+      expect(beta, findsOneWidget);
+      expect(edited.document.resync().content, content);
+      expect(edited.document.isDirty, isTrue);
+
+      await choose('all');
+      expect(dialog, findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('editor-close-discard')));
+      await tester.pumpAndSettle();
+      expect(alpha, findsNothing);
+      expect(sticky, findsOneWidget);
+      expect(beta, findsOneWidget);
+      expect(
+        File('${workspace.path}/alpha.rs').readAsStringSync(),
+        'fn alpha() {}\n',
+      );
+      expect(clean.readAsStringSync(), 'fn clean() {}\n');
+      expect(
+        File('${workspace.path}/beta.rs').readAsStringSync(),
+        'fn beta() {}\n',
+      );
+    },
+  );
+
   testWidgets('Welcome row opens its saved step and closes through its group',
       (tester) async {
     await prepareWorkspace(tester);
