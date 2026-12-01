@@ -8,6 +8,7 @@ Last Updated: 2026-12-01
 
 ## Current State
 
+- P05.484 / feat-536 完成。保存命令统一为 workbench.action.files.save。file.save 旧配置仍可执行、移除和重绑。文件菜单提示和可编辑保存对照采用实际配置。固定版 2 个状态，Windows/Linux 各 43 个原生状态，专题 354 项通过，Flutter 2,151 项通过、2 项跳过。产品 4b66214 的 CI 46616396536 四项及 Platform Availability 46616388297 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.484-canonical-save-command.md。
 - P05.483 / feat-535 完成。列表获焦时，焦点在选区内便保存选中项。焦点移到选区外时仅保存获焦行。草稿按显示顺序询问路径，编辑区保存活动文件。固定版 8 个状态，Windows/Linux 各 38 个原生状态，专题 338 项通过，Flutter 2,149 项通过、2 项跳过。产品 c5e039d 的 CI 46606030611 四项及 Platform Availability 46606023819 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.483-open-editors-save-keys.md。
 - P05.482 / feat-534 完成。未命名行可从保存菜单选择路径。混合选区先写入已有文件，再从点选的未命名文档开始逐个确认。取消保留草稿和原目标文件，停止后续草稿并恢复编辑焦点。固定版 5 个状态，Windows/Linux 各 28 个原生状态，专题 336 项通过，Flutter 2,147 项通过、2 项跳过。产品 aa02524 的 CI 46599547915 四项及 Platform Availability 46599540578 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.482-open-editors-untitled-save.md。
 - P05.481 / feat-533 完成。文件行保存已有路径，跨组同一文档只处理一次，选区外的未保存项保留。磁盘冲突取消保留两份内容，实测只读失败保留缓冲区。固定版 7 个状态，Windows/Linux 各 35 个原生状态，专题 334 项通过，Flutter 2,145 项通过、2 项跳过。产品 20a9c0b 的 CI 46593362850 四项及 Platform Availability 46593358226 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.481-open-editors-row-save.md。
@@ -626,6 +627,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 [P05.481 打开的编辑器行菜单保存已有文件](docs/diagnostics/2026-12-01-p05/p05.481-open-editors-row-save.md)。
 [P05.482 打开的编辑器未命名行保存](docs/diagnostics/2026-12-01-p05/p05.482-open-editors-untitled-save.md)。
 [P05.483 打开的编辑器列表保存快捷键](docs/diagnostics/2026-12-01-p05/p05.483-open-editors-save-keys.md)。
+[P05.484 保存命令规范标识](docs/diagnostics/2026-12-01-p05/p05.484-canonical-save-command.md)。
 [P05.358 本地链接修饰键悬停反馈](docs/diagnostics/2026-11-28-p05/p05.358-link-hover.md)。
 [P05.357 本地链接修饰键点击与侧开](docs/diagnostics/2026-11-28-p05/p05.357-link-pointer.md)。
 [P05.356 光标下本地文件链接](docs/diagnostics/2026-11-28-p05/p05.356-local-file-link.md)。
@@ -891,4 +893,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 P05.483 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。
+核对 P05.484 收尾 CI 和本地基线，再按 docs/03 选择依赖已满足的 P05 子项。PR #3 保持草稿。macOS 实机暂缓。

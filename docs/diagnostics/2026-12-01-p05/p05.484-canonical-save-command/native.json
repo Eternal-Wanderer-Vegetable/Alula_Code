@@ -1,0 +1,4537 @@
+{
+  "product": "4b66214d98ec637749bbb1ea47ba245013183834",
+  "sourceTree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "reference": {
+    "command": "workbench.action.files.save",
+    "atomicRegistrationId": "command:workbench.action.files.save:6092f594107032e9",
+    "states": {
+      "canonical-save-command": {
+        "command": "workbench.action.files.save",
+        "keys": [
+          "Ctrl",
+          "S"
+        ],
+        "row": "File: Save\nCtrl\n+\nS\n-\nSystem"
+      },
+      "canonical-save-rebound": {
+        "command": "workbench.action.files.save",
+        "keys": [
+          "F7"
+        ],
+        "row": "File: Save\nF7\n-\nUser"
+      }
+    },
+    "sha256": "99e4bf8c2429d9ffdc07402e8d7cdba60be7f71a46a30c660e81c47f3712c89d",
+    "screenshotSha256": {
+      "fixed-canonical-save-command": "c9ec738b8bf38ca56a5cecf9c423df056d7650deb4deff9270f0fdd94bed7968",
+      "fixed-canonical-save-rebound": "028ea08eac7eaaf68fb05f18843072ce076278f2b3b2b5737dc67f3bfbce33ac"
+    }
+  },
+  "fixtureSha256": "378214a243a2fe733dc4e23a01bd4df28b1ccbb9aecad282d129810925a6a5f4",
+  "native": {
+    "windows": {
+      "restore": {
+        "sourceTree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+        "caseCount": 13,
+        "transport": "owned inactive Win32 native key events, File menu clicks and saved diff edits",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": true,
+        "fileHashes": {
+          "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+          "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+        },
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "tree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "aotSha256": "248dd5dab6a7d38c890d6eef1954101ee0c850c5124b743aebd0569f34a28b90",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "fixtureSha256": "378214a243a2fe733dc4e23a01bd4df28b1ccbb9aecad282d129810925a6a5f4"
+        },
+        "screenshotSha256": {
+          "file-menu-save-key": "27c8ebec0d2303592d50ec524e777aa9625a8e65e7d72ae7821345e58621193f",
+          "saved-compare-rebound": "1e1f3892a604edce624d5c2ca75cc3e8e08a9a90a35f5bf2f1e7b73c9032591c"
+        },
+        "reportSha256": "60073f52a6dc41adb1a4e79334d1a8bb3008651ad9deaeacad3741c49f79a70a",
+        "states": {
+          "ready": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-visible": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-saves-left-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "normalized-key-saves-right-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-owner-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-opened": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "lpha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-edited": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "normalized-key-saves-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-closed": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          }
+        }
+      },
+      "legacy": {
+        "sourceTree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+        "caseCount": 15,
+        "transport": "owned inactive Win32 native key events, File menu clicks and saved diff edits",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": true,
+        "fileHashes": {
+          "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+          "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+        },
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "tree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "aotSha256": "248dd5dab6a7d38c890d6eef1954101ee0c850c5124b743aebd0569f34a28b90",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "fixtureSha256": "378214a243a2fe733dc4e23a01bd4df28b1ccbb9aecad282d129810925a6a5f4"
+        },
+        "screenshotSha256": {
+          "file-menu-save-key": "3726c7af5432dd87baeccff36fe91f2476b3a746d1919d2f3e1dd64b39b10ae8",
+          "saved-compare-rebound": "a98acd3a3b9939d8ea06a874dd7165d318e2c535339aefac1d623a8b0b34dedf"
+        },
+        "reportSha256": "d42517a0203bbef92a68aa67dece19fbb6631f139554bd8f1b5b57ec5037c00a",
+        "states": {
+          "ready": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-visible": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-saves-left-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "old-key-does-not-save": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "normalized-key-saves-right-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-owner-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-opened": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "lpha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-edited": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "old-key-does-not-save-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "normalized-key-saves-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-closed": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          }
+        }
+      },
+      "canonical": {
+        "sourceTree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+        "caseCount": 15,
+        "transport": "owned inactive Win32 native key events, File menu clicks and saved diff edits",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": true,
+        "fileHashes": {
+          "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+          "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+        },
+        "build": {
+          "releaseAppSha256": "cffb2fe21977ac2a4f3468746e3db937d1034a0fae411370e34fd656ceee54f7",
+          "tree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+          "librarySha256": "c42665e9242df2217e72d2d1f803bbd4c464bb2da5c6f79d29e67cd3fb4a77bb",
+          "aotSha256": "248dd5dab6a7d38c890d6eef1954101ee0c850c5124b743aebd0569f34a28b90",
+          "abi": 51,
+          "fontSha256": "4b4440320a2ec5f6682aa4d7ad19311df7e94f1e4bf8e76a7915cd8c50113acb",
+          "fixtureSha256": "378214a243a2fe733dc4e23a01bd4df28b1ccbb9aecad282d129810925a6a5f4"
+        },
+        "screenshotSha256": {
+          "file-menu-save-key": "a052afde44d6ad34cdad02a5d35f1318e378476bef635c7f129827c584074608",
+          "saved-compare-rebound": "a98acd3a3b9939d8ea06a874dd7165d318e2c535339aefac1d623a8b0b34dedf"
+        },
+        "reportSha256": "2ea10d53e6401d060e7afd106d9682c57858e8da4a7870a0bcda47cd8d1343d2",
+        "states": {
+          "ready": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-visible": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-saves-left-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "old-key-does-not-save": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "normalized-key-saves-right-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-owner-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-opened": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "lpha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-edited": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "old-key-does-not-save-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "normalized-key-saves-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-closed": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          }
+        }
+      }
+    },
+    "linux": {
+      "restore": {
+        "sourceTree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+        "caseCount": 13,
+        "transport": "isolated X11 native key events, File menu clicks and saved diff edits",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": null,
+        "fileHashes": {
+          "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+          "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+        },
+        "build": {
+          "fixtureSha256": "378214a243a2fe733dc4e23a01bd4df28b1ccbb9aecad282d129810925a6a5f4",
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "52eb3d7918a4fd7f0febcb8a6752bd8e37544e00dba3a12afcd7d46886e7bde5",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        },
+        "screenshotSha256": {
+          "file-menu-save-key": "499427960c2db139daaa7269572af4af88663aef19de77e009628fced6b808ae",
+          "saved-compare-rebound": "2fac375f050bbffb00f355389da816ddf7a8d4227797cb9d470f7333be703734"
+        },
+        "reportSha256": "95f80bbd1e0a144d2f6d457d329cce36af70a753df9733fa649c6019e36b36a0",
+        "states": {
+          "ready": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-visible": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-saves-left-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "normalized-key-saves-right-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-owner-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-opened": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "lpha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-edited": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "normalized-key-saves-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-closed": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "Ctrl+S",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    Ctrl+S"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          }
+        }
+      },
+      "legacy": {
+        "sourceTree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+        "caseCount": 15,
+        "transport": "isolated X11 native key events, File menu clicks and saved diff edits",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": null,
+        "fileHashes": {
+          "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+          "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+        },
+        "build": {
+          "fixtureSha256": "378214a243a2fe733dc4e23a01bd4df28b1ccbb9aecad282d129810925a6a5f4",
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "52eb3d7918a4fd7f0febcb8a6752bd8e37544e00dba3a12afcd7d46886e7bde5",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        },
+        "screenshotSha256": {
+          "file-menu-save-key": "c19f0f0e3b7eb95c18aac75cff47c72689277d7fe10df9a4ad5f0c21d4b8969d",
+          "saved-compare-rebound": "2fac375f050bbffb00f355389da816ddf7a8d4227797cb9d470f7333be703734"
+        },
+        "reportSha256": "cffc6e3696711620379c93d1fda92a28d1018a400f7cbf8d7079771c8347a30f",
+        "states": {
+          "ready": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-visible": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-saves-left-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "old-key-does-not-save": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "normalized-key-saves-right-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-owner-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-opened": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "lpha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-edited": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "old-key-does-not-save-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "normalized-key-saves-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-closed": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          }
+        }
+      },
+      "canonical": {
+        "sourceTree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+        "caseCount": 15,
+        "transport": "isolated X11 native key events, File menu clicks and saved diff edits",
+        "exitCode": 0,
+        "exactDiskResult": true,
+        "observedInputDesktopOutsideFixture": null,
+        "fileHashes": {
+          "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+          "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+        },
+        "build": {
+          "fixtureSha256": "378214a243a2fe733dc4e23a01bd4df28b1ccbb9aecad282d129810925a6a5f4",
+          "exeSha256": "62766897a5b03fd574f194e97423a6af06bfca9e443c615ba80f0bea1aee945e",
+          "aotSha256": "52eb3d7918a4fd7f0febcb8a6752bd8e37544e00dba3a12afcd7d46886e7bde5",
+          "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+        },
+        "screenshotSha256": {
+          "file-menu-save-key": "4f348f46df353952e4c5d243e6ff671bfcc5ade95f2deda54d8357e512b18d1a",
+          "saved-compare-rebound": "2fac375f050bbffb00f355389da816ddf7a8d4227797cb9d470f7333be703734"
+        },
+        "reportSha256": "70ffdde126bf67e4d4ea5b454e285a9d668454635ef3a8f94a6bf0f0f3e214d2",
+        "states": {
+          "ready": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "alpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "left-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "file-menu-visible": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c1d8cf01e008b8bfeba53a92dc8fc84f0d5d2ea9c9bbb689b6cf718b0bad99e",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "menu-saves-left-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "beta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "right-file-dirty": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "old-key-does-not-save": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": true,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "a56c49541072263584757fb77e7bf735c9f8bae367cfbc0cc9220c30533a154d"
+            }
+          },
+          "normalized-key-saves-right-file": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-owner-active": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-opened": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "lpha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "lpha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "saved-compare-edited": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "old-key-does-not-save-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt •",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": true,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": true,
+            "fileHashes": {
+              "alpha.txt": "4c7b902139750ad343a0566b6cd9eb1a192c6a927d81151f7e8911dfaff1ad1c",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "normalized-key-saves-compare": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": "pha 中文 🐙\n",
+            "compareDirty": false,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          },
+          "compare-closed": {
+            "command": "workbench.action.files.save",
+            "legacyAlias": true,
+            "visibleSaveCommands": [
+              "workbench.action.files.save"
+            ],
+            "shortcut": "F7",
+            "fileMenuActions": [
+              {
+                "id": "workbench.action.files.save",
+                "label": "保存(&&S)    F7"
+              }
+            ],
+            "regions": {
+              "editor": {
+                "active": 10,
+                "activeLabel": "alpha.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  10
+                ],
+                "welcome": null,
+                "focused": true,
+                "dirty": false,
+                "text": "pha 中文 🐙\n",
+                "rustEqual": true
+              },
+              "editor-2": {
+                "active": 11,
+                "activeLabel": "beta.txt",
+                "preview": false,
+                "sticky": [],
+                "docs": [
+                  11
+                ],
+                "welcome": null,
+                "focused": false,
+                "dirty": false,
+                "text": "eta sample\n",
+                "rustEqual": true
+              }
+            },
+            "compareText": null,
+            "compareDirty": null,
+            "fileHashes": {
+              "alpha.txt": "2adaa05866c0af4cdb32842e128959d27344de0c1473bf9afeb6036b3ada9de7",
+              "beta.txt": "5464568a9349c4ecda84c2bf66fa1605dd173a2555af4c61e25ccc8ba916347d"
+            }
+          }
+        }
+      }
+    }
+  },
+  "windowsRuntimeOverlay": {
+    "sourceTree": "e45e993c28c0e42bbd545cfebf8a25da8d7265fa",
+    "exactTrackedRuntimeFiles": 280,
+    "comparedAreas": [
+      "app/lib",
+      "app/windows",
+      "app/packages",
+      "app/assets",
+      "crates",
+      "scripts",
+      "Cargo.toml",
+      "Cargo.lock",
+      "app/pubspec.yaml",
+      "app/pubspec.lock"
+    ],
+    "changedContentFiles": 0,
+    "updatedToCandidate": []
+  },
+  "rawDirectory": "E:/Temp/alula-p05-484-canonical-save-command",
+  "initialFailureSha256": {
+    "diagnostic-fixed-run": "60328e0e00832a1cb414b64a5383a2ef242a552595e8ce5f0d22244458213ca2",
+    "first-fixed-run": "f358771cdddee983aeda55b1b000f65fc97fba9fc1e458be33e1dff40529ae6f",
+    "metadata-initial-fixed-run": "e75471b969e0f0f48bc6175504a21c636266d556a63f91f3ec55e3c78a53a90f",
+    "second-fixed-run": "557814c4605db596167ada77ca69fc2870ce3e30daa7da77acb64f9d4eaef13f",
+    "first-native-linux-native-canonical-save-after-restore": "7b8bef1418a503b32d444e8a143169337a2191ab9386dd4c0970ac8081833180",
+    "first-native-windows-native-canonical-save-after-restore": "4e1f9911320e3675869ae26a1531f1a84f9bc6d9c3430fd045c527a7cab02d30",
+    "first-native-windows-run": "e7659f23607b027edee0460387c4febdad0acdb58c8167bcbb68b85448378913",
+    "first-p05-484-candidate-tree": "dfad1005d68014956378e3ebdb4ba83f38b42c01aaaadbb4703b037fc6faaaca",
+    "first-p05-484-save-identity-green": "8f604b30c9b809921bef2a271515061a9f9e3e0f797f15c9bd17c3f886009494",
+    "first-p05-484-full": "b53a03ac031c5f8d169caaf34ca3d5ee2edc130777016ff563749f651554dfbb",
+    "first-p05-484-linux-build-native-session": "ba427d78cd7e031933f17240573b206200ff2c45654bedfbedbe33bb8cccfa2b",
+    "initialFullFixtureRun": "b53a03ac031c5f8d169caaf34ca3d5ee2edc130777016ff563749f651554dfbb",
+    "fixedInitialMetadata": "b9bdf4aaef6e57b101adc2a6fe5e0d5197f2e2f39700502495328806812c1151",
+    "pre-platform-adjustment-linux-native-canonical-save-after-canonical": "9f4fa26faa7098a234274b8d60cd580b4af057ad957c3ece8bf0e3136ebb3478",
+    "pre-platform-adjustment-linux-native-canonical-save-after-legacy": "47512ec46a38393af8d9cae8e23acb3bb63c42a49dc42c01a8c8cf59783bae02",
+    "pre-platform-adjustment-linux-native-canonical-save-after-restore": "4d59cc4a4e9f8dbf243269fd0bba0dfd48f6781a44d3d1e03e6b0229d07e8d80",
+    "pre-platform-adjustment-windows-native-canonical-save-after-canonical": "8b0e8f5edfda15db0cb5c510fc0b5a4eeb3e941c234ced26734202c4cf21ef27",
+    "pre-platform-adjustment-windows-native-canonical-save-after-legacy": "a4b8ff9a94ff851ed34fd04ff8b10036a94cec1dbbba95d8f60be0b5dceed78e",
+    "pre-platform-adjustment-windows-native-canonical-save-after-restore": "54c7e74cfcd611a23938b1caeb7fcd0478eab1df5f4a8269d2027e3fa6f7dc3e"
+  }
+}

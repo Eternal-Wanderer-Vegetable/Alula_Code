@@ -6937,8 +6937,8 @@
         "feat-535",
         "feat-024"
       ],
-      "status": "in-progress",
-      "evidence": "",
+      "status": "done",
+      "evidence": "保存命令统一为 workbench.action.files.save。file.save 旧配置仍可执行、移除和重绑。文件菜单提示和可编辑保存对照采用实际配置。固定版 2 个状态，Windows/Linux 各 43 个原生状态，专题 354 项通过，Flutter 2,151 项通过、2 项跳过。产品 4b66214 的 CI 46616396536 四项及 Platform Availability 46616388297 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-12-01-p05/p05.484-canonical-save-command.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }
