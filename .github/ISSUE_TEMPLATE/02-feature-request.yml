@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose a change to an editor or workbench workflow.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What are you trying to do?
+      description: Describe the workflow and what makes it difficult today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What behavior would help?
+      description: Describe the result you would expect as a user.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Alternatives and references
+      description: Include any workarounds, related issues, or reference behavior. Include the VS Code version if relevant.

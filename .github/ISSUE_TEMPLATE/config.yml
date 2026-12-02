@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/blob/main/SECURITY.md
+    about: Follow the security policy to send a private report to the maintainers.
