@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-02 更新）
 
+### P05.498 / feat-550 首选项入口与模态编辑器交接（2026-12-02）
+
+- Issue #12 完成。Settings JSON 可按模式进入模态，Keys JSON 按固定版使用标签组。取消关闭和移回标签保留原文档及选区。Windows 和 Linux 新增专项各 7 项通过，Linux X11 发布构建六个路由通过。Linux 完整门禁 Flutter 2,231 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.498-preference-modal-routes.md)
+- 下一步的页面提供程序归 P07（图形设置、键位、Profiles）、P13（Extensions）及 P14（Workspace Trust）。
+
 ### P05.497 / feat-549 辅助窗口标签、组与文档交接（2026-12-02）
 
 - Issue #11 实现多标签、多组和跨窗移动、共享复制、重开。ABI 53 保持同一 Rust 文档身份，主窗保留撤销栈，关窗确认整窗接收后回收引用。

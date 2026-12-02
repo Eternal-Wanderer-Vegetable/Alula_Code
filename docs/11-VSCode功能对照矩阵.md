@@ -132,7 +132,7 @@
 | LAY-10 / parity-lay-10 | 标签交互与关闭菜单 | 拖放/跨组/复制/中键/overflow/MRU、关闭左右其他已保存及脏确认正确 |
 | LAY-11 / parity-lay-11 | Open Editors与面包屑 | 各组树、路径/符号picker、排序/键盘/复制/随光标定位一致 |
 | LAY-12 / parity-lay-12 | 浮动辅助窗口 | 拖标签新窗、组/焦点同步、compact/pin-top/移回/关闭恢复一致 |
-| LAY-13 / parity-lay-13 | Modal Editor | workbench.editor.useModal=off/some/all；Settings/Keys/Profiles/Trust/Extensions、Esc/外点/最大化/移回tab/focus trap逐项对照 |
+| LAY-13 / parity-lay-13 | Modal Editor | workbench.editor.useModal=off/some/all；Settings/Keys/Profiles/Trust/Extensions、Esc/外点/最大化/移回tab/focus trap逐项对照。[P05 已验收入口与提供程序依赖](diagnostics/2026-12-02-p05/p05.498-preference-modal-routes.md) |
 | LAY-14 / parity-lay-14 | Zen全屏居中和密度 | 进入退出/Esc/toolbar/window zoom/palette位置/compact状态可恢复 |
 | LAY-15 / parity-lay-15 | 跨编辑器锁定滚动 | Toggle/Hold locked scrolling及状态栏、不同文档长度/组/窗口正确 |
 | LAY-16 / parity-lay-16 | 列表树表格控件 | 多选/range/键盘/type navigation/filter/列resize/右键/hover状态一致 |
