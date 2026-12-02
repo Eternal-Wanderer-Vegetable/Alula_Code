@@ -1,0 +1,345 @@
+{
+  "base": "08676e58ed591b510ae1de14c2fbe5af36a03393",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "issue": 4,
+  "probeSha256": "c70efc55a4d9ffac65ccfc8605e2866b4eba479eed155d43089a7ae1d19dca79",
+  "productBlobIds": {
+    "app/lib/workbench/keybindings.dart": "5892d2667ee8918715fd38b47655b47e2bd0fd4d",
+    "app/lib/workbench/title_bar.dart": "570932dc12e467242ff0ac820d139a9a1116d15c",
+    "app/lib/workbench/workbench_page.dart": "404417eaa7a46d2c785b35b40179e382216abb43"
+  },
+  "platforms": {
+    "windows": {
+      "transport": "Win32 mouse and keyboard messages to the fixture FLUTTERVIEW on the private desktop",
+      "display": "inactive WinSta0",
+      "devicePixelRatio": 1.25,
+      "releaseHashes": {
+        "exeSha256": "9020f9114864df6c78cbe8b66c4241e90fb155e0d55a7269bc3e339c82179f7a",
+        "aotSha256": "12b510c76fcbeb62cbdb0f906564e678404b7c94b5d356d7b94d1e427eadc228",
+        "coreSha256": "cf9ac8dd646a843cb28258c7f30fd3f278b6d6f6e83655423e1293b46d87c23e"
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "diskBytesStable": true,
+      "exitCode": 0,
+      "observations": {
+        "classic": {
+          "mode": "classic",
+          "editorFocused": true,
+          "goToLineVisible": false,
+          "groups": [
+            "文件(F)",
+            "编辑(E)",
+            "选择(S)",
+            "查看(V)",
+            "转到(G)",
+            "帮助(H)"
+          ]
+        },
+        "classic-file-mouse": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "保存(S)    Ctrl+S": {
+              "enabled": true
+            },
+            "另存为…(A)    Ctrl+Shift+S": {
+              "enabled": true
+            },
+            "全部保存(L)    Ctrl+K S": {
+              "enabled": false
+            },
+            "关闭编辑器(C)    Ctrl+F4": {
+              "enabled": true
+            }
+          }
+        },
+        "classic-file-esc": {
+          "mode": "classic",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "classic-selection-access-key": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "全选(S)    Ctrl+A": {
+              "enabled": true
+            }
+          }
+        },
+        "classic-selection-execute": {
+          "mode": "classic",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "classic-go-access-key": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "后退(B)    Alt+Arrow Left": {
+              "enabled": false
+            },
+            "前进(F)    Alt+Arrow Right": {
+              "enabled": false
+            },
+            "转到行/列…(L)    Ctrl+Alt+K": {
+              "enabled": true
+            }
+          }
+        },
+        "classic-go-esc": {
+          "mode": "classic",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "classic-view-access-key": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false
+        },
+        "classic-appearance-access-key": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "菜单栏(M)": {
+              "enabled": true,
+              "checked": true
+            },
+            "切换侧栏(S)    Ctrl+B": {
+              "enabled": true,
+              "checked": true
+            },
+            "切换面板(P)    Ctrl+J": {
+              "enabled": true,
+              "checked": false
+            }
+          }
+        },
+        "switch-to-compact": {
+          "mode": "compact",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "compact-mouse": {
+          "mode": "compact",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "groups": [
+            "文件(F)",
+            "编辑(E)",
+            "选择(S)",
+            "查看(V)",
+            "转到(G)",
+            "帮助(H)"
+          ]
+        },
+        "compact-go-access-key": {
+          "mode": "compact",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "后退(B)    Alt+Arrow Left": {
+              "enabled": false
+            },
+            "前进(F)    Alt+Arrow Right": {
+              "enabled": false
+            },
+            "转到行/列…(L)    Ctrl+Alt+K": {
+              "enabled": true
+            }
+          }
+        },
+        "compact-go-execute": {
+          "mode": "compact",
+          "editorFocused": false,
+          "goToLineVisible": true
+        },
+        "compact-go-editor-return": {
+          "mode": "compact",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "compact-mouse-reopen": {
+          "mode": "compact",
+          "editorFocused": false,
+          "goToLineVisible": false
+        },
+        "compact-escape": {
+          "mode": "compact",
+          "editorFocused": true,
+          "goToLineVisible": false
+        }
+      }
+    },
+    "linux": {
+      "transport": "X11 pointer and keyboard, isolated Xvfb with Xfwm4",
+      "display": "isolated Xvfb with Xfwm4",
+      "devicePixelRatio": 1.0,
+      "releaseHashes": {
+        "exeSha256": "a10d4a18e6b85e385dc602f8c709d67f195a4851bea97774475b366509e61768",
+        "aotSha256": "6cc811c955c2b6fefe8d2b410bc9a2e02c34ef29a961b987f0b2056b7c553840",
+        "librarySha256": "97b977ab0c18c1bda4185684258c687dde0c63cdbf6f6cdcf3ac310b6ed57a1d"
+      },
+      "sourceSha256": "affeaae1d4778858f015b874a77e0b751efc889f457448284f9878e9ccc659c9",
+      "diskBytesStable": true,
+      "exitCode": 0,
+      "observations": {
+        "classic": {
+          "mode": "classic",
+          "editorFocused": true,
+          "goToLineVisible": false,
+          "groups": [
+            "文件(F)",
+            "编辑(E)",
+            "选择(S)",
+            "查看(V)",
+            "转到(G)",
+            "帮助(H)"
+          ]
+        },
+        "classic-file-mouse": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "保存(S)    Ctrl+S": {
+              "enabled": true
+            },
+            "另存为…(A)    Ctrl+Shift+S": {
+              "enabled": true
+            },
+            "全部保存(L)": {
+              "enabled": false
+            },
+            "关闭编辑器(C)    Ctrl+W": {
+              "enabled": true
+            }
+          }
+        },
+        "classic-file-esc": {
+          "mode": "classic",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "classic-selection-access-key": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "全选(S)    Ctrl+A": {
+              "enabled": true
+            }
+          }
+        },
+        "classic-selection-execute": {
+          "mode": "classic",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "classic-go-access-key": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "后退(B)    Ctrl+Alt+-": {
+              "enabled": false
+            },
+            "前进(F)    Ctrl+Shift+-": {
+              "enabled": false
+            },
+            "转到行/列…(L)    Ctrl+Alt+K": {
+              "enabled": true
+            }
+          }
+        },
+        "classic-go-esc": {
+          "mode": "classic",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "classic-view-mouse": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false
+        },
+        "classic-appearance-hover": {
+          "mode": "classic",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "菜单栏(M)": {
+              "enabled": true,
+              "checked": true
+            },
+            "切换侧栏(S)    Ctrl+B": {
+              "enabled": true,
+              "checked": true
+            },
+            "切换面板(P)    Ctrl+J": {
+              "enabled": true,
+              "checked": false
+            }
+          }
+        },
+        "switch-to-compact": {
+          "mode": "compact",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "compact-mouse": {
+          "mode": "compact",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "groups": [
+            "文件(F)",
+            "编辑(E)",
+            "选择(S)",
+            "查看(V)",
+            "转到(G)",
+            "帮助(H)"
+          ]
+        },
+        "compact-go-access-key": {
+          "mode": "compact",
+          "editorFocused": false,
+          "goToLineVisible": false,
+          "menuItems": {
+            "后退(B)    Ctrl+Alt+-": {
+              "enabled": false
+            },
+            "前进(F)    Ctrl+Shift+-": {
+              "enabled": false
+            },
+            "转到行/列…(L)    Ctrl+Alt+K": {
+              "enabled": true
+            }
+          }
+        },
+        "compact-go-execute": {
+          "mode": "compact",
+          "editorFocused": false,
+          "goToLineVisible": true
+        },
+        "compact-go-editor-return": {
+          "mode": "compact",
+          "editorFocused": true,
+          "goToLineVisible": false
+        },
+        "compact-mouse-reopen": {
+          "mode": "compact",
+          "editorFocused": false,
+          "goToLineVisible": false
+        },
+        "compact-escape": {
+          "mode": "compact",
+          "editorFocused": true,
+          "goToLineVisible": false
+        }
+      }
+    }
+  }
+}

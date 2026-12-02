@@ -4,7 +4,7 @@ Last Updated: 2026-12-02
 
 ## Current Objective
 
-PR #29 优化 CI、移除三处本地目录的 Git 跟踪、更新中英文 README。后续调整将英文版设为 `README.md`，给四个 Flutter 文件分片加上英文测试主题。P05 的功能状态和验收范围继续以 `docs/03` 为准。
+Issue #4 对应 P05.490 / feat-542。主窗经典与紧凑菜单共用命令目录，Windows 与 Linux 发布构建各通过 16 个原生交互状态。实施分支是从远端 main `08676e58` 建立的 `codex/issue-4-workbench-menus`。Linux 完整 DoD 通过，Flutter 2,162 项通过、2 项跳过。
 
 ### P05 主线交接背景
 
@@ -12,6 +12,7 @@ PR #29 优化 CI、移除三处本地目录的 Git 跟踪、更新中英文 READ
 
 ## Current State
 
+- P05.490 / feat-542 已实现。File、Edit、Selection、View、Go、Help 共享命令、实际键位和上下文。macOS Window 角色经组件测试核对。详见 [菜单验收记录](docs/diagnostics/2026-12-02-p05/p05.490-main-window-menus.md)。
 - P05.489 / feat-541 完成。打开的编辑器跨组多选时，另存为按列表顺序处理文档，路径和覆盖取消会停止后续询问。已写副本保留，当前编辑器焦点恢复。固定版 8 个状态，Windows 26 个、Linux 26 个原生状态，专题 373 项通过，Flutter 2,161 项通过、2 项跳过。产品 dbc920f 的 CI 46651442124 四项及 Platform Availability 46651427244 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.489-open-editors-save-as.md。
 - P05.488 / feat-540 完成。另存为使用 workbench.action.files.saveAs，旧标识可执行、移除和重绑。文件菜单显示实际键位，保存副本时保留原文件内容。固定版 7 个状态，Windows 29 个、Linux 29 个原生状态，专题 363 项通过，Flutter 2,160 项通过、2 项跳过。产品 36e439d 的 CI 46644987716 四项及 Platform Availability 46644975870 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.488-canonical-save-as.md。
 - P05.487 / feat-539 完成。命令面板保存所有文件时写入主窗各组已有文件，共享文件去重。保留未命名草稿的内容和焦点，只剩草稿时执行为空操作。固定版 4 个状态，Windows 23 个、Linux 23 个原生状态，专题 361 项通过，Flutter 2,158 项通过、2 项跳过。产品 a37f89e 的 CI 46638139249 四项及 Platform Availability 46638133427 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.487-save-files.md。
@@ -501,6 +502,7 @@ PR #29 优化 CI、移除三处本地目录的 Git 跟踪、更新中英文 READ
 
 ## Blockers / Limits
 
+- Issue #4 的 Windows 与 Linux 原生门禁已通过。Windows 全套基线原有测试失败，Linux 承担完整回归。macOS 实机验收继续依赖设备。Run 与 Terminal 各依赖 P11 和 P10。
 需要 Windows 实测时先通知用户，再开启 Computer Use。实测结束后退出隔离窗口、结束 Computer Use 会话，并通知用户桌面可正常操作。
 
 P05.184 的 macOS 托管原生 Quit 观察与 P05.182 第二轮相同，在 20 秒上限达到时 app 与 open 仍存活。P05.183 同一托管检查通过。
@@ -510,6 +512,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- `app/lib/workbench/workbench_page.dart`、`app/lib/workbench/title_bar.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.490 原生回执](docs/diagnostics/2026-12-02-p05/p05.490-native.json)。
 
 [P05.359 本地链接悬停提示与直接打开](docs/diagnostics/2026-11-28-p05/p05.359-link-hint.md)。
 [P05.360 本地文件链接行列与区间定位](docs/diagnostics/2026-11-28-p05/p05.360-file-link-location.md)。
@@ -907,4 +911,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-PR #29 的文件分片 CI 已通过，9 项检查用时 6 分 39 秒，证据为 Actions run 46687054806。后续以 PR 最新提交的 CI 结果核对英文任务名和 README 链接。继续产品工作时按 `docs/03` 核对 P05.489 证据并选择依赖已满足的子项。macOS 实机验证仍暂缓。
+重启先检查 `codex/issue-4-workbench-menus` 的最新提交及 P05.490 的验收记录。后续产品项按 `docs/03` 和新的任务范围选择。macOS 实机验收继续依赖设备。

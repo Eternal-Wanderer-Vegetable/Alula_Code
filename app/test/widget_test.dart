@@ -129,7 +129,7 @@ void main() {
     expect(find.text('外观(A)'), findsOneWidget);
     await tester.tap(find.text('外观(A)'));
     await tester.pumpAndSettle();
-    expect(find.text('切换侧栏(S)'), findsOneWidget,
+    expect(find.textContaining('切换侧栏(S)'), findsOneWidget,
         reason: '工作台菜单应提供真实的 View > Appearance 子菜单');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
@@ -159,7 +159,11 @@ void main() {
       expect(find.textContaining('保存(S)'), findsOneWidget,
           reason: 'the startup untitled document is an active editor');
       expect(find.textContaining('另存为…(A)'), findsOneWidget);
-      expect(find.text('从磁盘还原(R)'), findsNothing);
+      final revert = find.ancestor(
+        of: find.textContaining('从磁盘还原(R)'),
+        matching: find.byType(MenuItemButton),
+      );
+      expect(tester.widget<MenuItemButton>(revert).onPressed, isNull);
       expect(
         tester.getTopLeft(newTextFile).dy,
         lessThan(tester.getTopLeft(find.text('打开文件夹(O)')).dy),
@@ -168,8 +172,8 @@ void main() {
         find.byWidgetPredicate(
           (widget) => widget is Padding && widget.child is Divider,
         ),
-        findsNWidgets(2),
-        reason: 'New, Open, and Save occupy separate visible groups',
+        findsNWidgets(3),
+        reason: 'New, Open, Save, and Close occupy separate visible groups',
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump(const Duration(milliseconds: 300));
@@ -212,6 +216,88 @@ void main() {
       expect(find.textContaining('选择行尾'), findsNothing);
     });
   });
+
+  testWidgets('主窗经典和紧凑菜单共享导航、选择和用户键位', (tester) async {
+    mockNativeDragDrop();
+    final workspace = createP025Workspace(tmp, content: 'A中文🐙\r\nB\r\n');
+    File(keybindings.resolvePath()).writeAsStringSync('''[
+      {"key":"ctrl+alt+k","command":"workbench.action.gotoLine"}
+    ]''');
+
+    Finder input() => find.descendant(
+      of: find.byType(RustTextInputField),
+      matching: find.byType(EditableText),
+    ).first;
+    Finder label(String prefix) =>
+        find.textContaining(prefix, findRichText: true);
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.runAsync(() async {
+      await openP025Note(tester, workspace, store, session, keybindings);
+      await tester.tap(input());
+      await tester.pumpAndSettle();
+    });
+    final field = tester.widget<EditableText>(input());
+    final title = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
+    expect(title.menus.map((menu) => menu.$1), [
+      '文件(&&F)', '编辑(&&E)', '选择(&&S)', '查看(&&V)', '转到(&&G)', '帮助(&&H)',
+    ]);
+
+    await pressChord(tester, LogicalKeyboardKey.keyS, alt: true);
+    await tester.pumpAndSettle();
+    expect(label('全选(S)'), findsOneWidget);
+    // The open menu's access key wins over the top-level Selection access key.
+    await press(LogicalKeyboardKey.keyS);
+    expect(label('全选(S)'), findsNothing);
+    expect(field.focusNode.hasFocus, isTrue);
+    expect(field.controller.selection.start, 0);
+    expect(field.controller.selection.end, field.controller.text.length);
+
+    final gotoLine = label('转到行/列…(L)    Ctrl+Alt+K');
+    await pressChord(tester, LogicalKeyboardKey.keyG, alt: true);
+    await tester.pumpAndSettle();
+    expect(gotoLine, findsOneWidget);
+    final back = find.ancestor(of: label('后退(B)'), matching: find.byType(MenuItemButton));
+    expect(tester.widget<MenuItemButton>(back).onPressed, isNull);
+    await press(LogicalKeyboardKey.escape);
+    expect(gotoLine, findsNothing);
+    expect(field.focusNode.hasFocus, isTrue);
+
+    expect(await title.commands.execute(toggleMenuBarCommandId),
+        CommandExecutionStatus.executed);
+    await tester.pumpAndSettle();
+    final compact = find.byKey(const ValueKey('activity-application-menu'));
+    await tester.tap(compact);
+    await tester.pumpAndSettle();
+    await press(LogicalKeyboardKey.keyG);
+    expect(gotoLine, findsOneWidget);
+    await press(LogicalKeyboardKey.keyL);
+    expect(gotoLine, findsNothing);
+    final quickInput = find.byWidgetPredicate((widget) =>
+        widget is TextField && widget.controller?.text == ':');
+    expect(quickInput, findsOneWidget);
+    await press(LogicalKeyboardKey.escape);
+    expect(field.focusNode.hasFocus, isTrue);
+
+    await tester.tap(compact);
+    await tester.pumpAndSettle();
+    await press(LogicalKeyboardKey.escape);
+    expect(label('转到(G)'), findsNothing);
+    expect(field.focusNode.hasFocus, isTrue);
+
+    await tester.tap(compact);
+    await tester.pumpAndSettle();
+    await press(LogicalKeyboardKey.keyV);
+    await press(LogicalKeyboardKey.keyA);
+    expect(label('菜单栏(M)'), findsOneWidget);
+    await press(LogicalKeyboardKey.keyM);
+    expect(compact, findsNothing);
+    expect(label('转到(G)'), findsOneWidget);
+    expect(field.focusNode.hasFocus, isTrue);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 
   testWidgets('New Text File creates independent documents in the focused group',
       (tester) async {
@@ -1279,7 +1365,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观(A)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('切换面板(P)'));
+    await tester.tap(find.textContaining('切换面板(P)'));
     await tester.pumpAndSettle();
     expectProblemsFocus();
     await shortcut();
@@ -2800,7 +2886,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观(A)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('切换面板(P)'));
+    await tester.tap(find.textContaining('切换面板(P)'));
     await tester.pumpAndSettle();
     expect(panelRegion, findsNothing);
     expect(statusPanelCollapsed(), isTrue, reason: '外观菜单折叠应同步状态栏');

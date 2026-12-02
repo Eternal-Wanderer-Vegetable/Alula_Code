@@ -500,7 +500,7 @@ void main() {
     expect(find.byType(MenuBar), findsNothing);
     expect(
       platformMenus.menus.whereType<PlatformMenu>().map((menu) => menu.label),
-      ['Alula Code', '文件', '查看'],
+      ['Alula Code', '文件', '查看', '窗口'],
     );
 
     var nativeItems = _allPlatformMenuItems(platformMenus.menus).toList();

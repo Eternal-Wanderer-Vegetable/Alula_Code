@@ -156,7 +156,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(welcome, findsOneWidget);
 
-      await tester.tap(find.text('帮助(H)'));
+      final help = find.text('帮助(H)');
+      await tester.ensureVisible(help);
+      await tester.pumpAndSettle();
+      await tester.tap(help);
       await tester.pumpAndSettle();
       await tester.tap(find.text('欢迎(W)'));
       await tester.pumpAndSettle();
