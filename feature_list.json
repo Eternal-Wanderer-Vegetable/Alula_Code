@@ -7041,6 +7041,21 @@
       "evidence": "四种视图的 24 条跨区域入口路线及 6 项分组、拆出、排序、复位与恢复测试。Linux 完整门禁 2,174 项通过、2 项跳过。Windows 和 Linux 的 30 项矩阵测试通过。Windows 125% 缩放的前台原生拖放、分组、复位和重启恢复通过。平台与图谱范围见 docs/diagnostics/2026-12-02-p05/p05.491-view-container-matrix.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-544",
+      "name": "P05.492 LAY-05/06/14 工作台分隔线、折叠和缩放恢复",
+      "description": "Issue #6。验证主次侧栏和四向面板的拖动限位、双击、折叠记忆和恢复，覆盖窗口尺寸、DPI、密度、Zen 与重启焦点。",
+      "dependencies": [
+        "feat-079",
+        "feat-103",
+        "feat-459",
+        "feat-479"
+      ],
+      "status": "done",
+      "evidence": "11 项网格回归在基线复现差异。Windows 专项 150 项通过，含密度、Zen 与重启焦点测试。Linux 和原生窗口证据见 docs/diagnostics/2026-12-02-p05/p05.492-layout-sash-recovery.md。系统窗口缩放及跨显示器 DPI 热切换归 P15。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

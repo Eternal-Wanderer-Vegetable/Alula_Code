@@ -1,0 +1,48 @@
+{
+  "platform": "Linux",
+  "surface": "Xvfb with Xfwm4 and native X11 pointer/keyboard",
+  "aotSha256": "80e027af6ea6c185928ecbdf1603f21c4396f60818c08ed84c5c2f4c9c86615b",
+  "checks": {
+    "reset": {
+      "sidebarLogicalWidth": 300.00000000000006,
+      "panelLogicalHeight": 360.00000000000006
+    },
+    "zenAndDensityShares": [
+      0.4981992797118849,
+      0.4981992797118849,
+      0.4981992797118848
+    ],
+    "focusTypedAndSavedAfterFold": true,
+    "focusTypedAndSavedAfterRestart": true,
+    "panelWeights": {
+      "beforeFold": 0.4981992797118849,
+      "collapsed": 0.4981992797118849,
+      "afterRestartAndReopen": 0.4981992797118849
+    }
+  },
+  "exitCodes": [
+    0,
+    0
+  ],
+  "wide": {
+    "dpr": 1.0,
+    "physical": [
+      1400.0,
+      900.0
+    ]
+  },
+  "narrow": {
+    "dpr": 1.0,
+    "physical": [
+      1020.0,
+      670.0
+    ]
+  },
+  "hidpi": {
+    "dpr": 2.0,
+    "physical": [
+      2200.0,
+      1440.0
+    ]
+  }
+}

@@ -263,8 +263,12 @@ class WorkbenchLayout extends ChangeNotifier {
 
   /// Double-click reset for a rendered sash; successful resets notify the
   /// grid so persisted layout and dependent projections can be synchronized.
-  bool resetDivider(WbSplit split, int index, double totalExtent) {
-    if (!split.resetDivider(index, totalExtent)) return false;
+  bool resetDivider(WbSplit split, int index, double totalExtent,
+      {double? preferredExtent, bool preferSecond = false}) {
+    if (!split.resetDivider(index, totalExtent,
+        preferredExtent: preferredExtent, preferSecond: preferSecond)) {
+      return false;
+    }
     notifyListeners();
     return true;
   }

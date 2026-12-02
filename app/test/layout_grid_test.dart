@@ -209,10 +209,7 @@ void main() {
     );
     expect(tester.getSize(sidebarSash).width, kDividerThickness);
     await _doubleTap(tester, sidebarSash);
-    expect(
-      rect('sidebar').width,
-      closeTo(rect('editor-2').right - rect('editor').left, 1),
-    );
+    expect(rect('sidebar').width, closeTo(300, 1));
     expectGaps(0);
 
     expect(layout.toggleEditorGroupMaximization('editor'), true);
@@ -257,9 +254,10 @@ void main() {
         reason: '编辑器应等量收窄（其余兄弟像素不变）');
   });
 
-  testWidgets('双击分割条：平分两侧区域，保留固定/折叠兄弟和缩放比例', (tester) async {
+  testWidgets('双击侧栏分割条：复位目标宽度并保留固定区域和缩放比例', (tester) async {
     addTearDown(tester.view.reset);
     tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 600);
     final layout = WorkbenchLayout();
     addTearDown(layout.dispose);
     await tester.pumpWidget(_host(layout));
@@ -269,14 +267,13 @@ void main() {
       const ValueKey('wb-div-sidebar-panel-alignment-column'),
     );
     final beforeSecondary = layout.root.leafOf('secondarySidebar')!.weight;
-    expect(
-        _width(tester, 'sidebar'), isNot(closeTo(_width(tester, 'editor'), 1)));
+    expect(_width(tester, 'sidebar'), isNot(closeTo(300, 1)));
     expect(layout.resetDivider(layout.root, 0, 1000), isFalse,
         reason: 'an invalid direct model index is a safe no-op');
 
     await _doubleTap(tester, divider);
 
-    expect(_width(tester, 'sidebar'), closeTo(_width(tester, 'editor'), 1.5));
+    expect(_width(tester, 'sidebar'), closeTo(300, 1.5));
     expect(_width(tester, 'activity'), 48,
         reason: 'the fixed Activity Bar stays unchanged');
     expect(layout.root.leafOf('secondarySidebar')!.collapsed, isTrue);
@@ -288,12 +285,12 @@ void main() {
     );
     final mainRow = restored.root.children
         .singleWhere((node) => node is WbSplit) as WbSplit;
-    expect(
-        mainRow.children[1].weight, closeTo(mainRow.children[2].weight, 1e-9));
+    const resetRatio = 300 / (800 - 48 - kDividerThickness);
+    expect(mainRow.children[1].weight, closeTo(resetRatio, 1e-9));
 
     tester.view.physicalSize = const Size(1000, 600);
     await tester.pump();
-    expect(_width(tester, 'sidebar'), closeTo(_width(tester, 'editor'), 1.5),
+    expect(_width(tester, 'sidebar'), closeTo(948 * resetRatio, 1.5),
         reason: 'the reset ratio survives a viewport resize');
     expect(_width(tester, 'activity'), 48);
     restored.dispose();
@@ -308,7 +305,7 @@ void main() {
       find.byKey(
         const ValueKey('wb-div-sidebar-panel-alignment-column'),
       ),
-      const Offset(-2000, 0),
+      Offset(170 - _width(tester, 'sidebar') - 30, 0),
     );
     await tester.pump();
 
@@ -346,7 +343,8 @@ void main() {
     await tester.pump();
     expect(_height(tester, 'panel'), closeTo((900 - 4) * 0.3 + 60, 2.0));
 
-    await tester.drag(divFinder, const Offset(0, 2000));
+    await tester.drag(divFinder,
+        Offset(0, _height(tester, 'panel') - panelMinimumHeight + 20));
     await tester.pump();
     expect(_height(tester, 'panel'), closeTo(panelMinimumHeight, 1.5),
         reason: 'Top/Bottom sash drag must respect the Panel minimum height');
@@ -355,6 +353,77 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('probe-panel')), findsNothing);
   });
+
+  for (final position in PanelPosition.values) {
+    for (final density in WorkbenchLayoutDensity.values) {
+      testWidgets('Panel $position snap and restart with $density',
+          (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(1400, 900);
+        addTearDown(tester.view.reset);
+        final layout = WorkbenchLayout()
+          ..setPanelPosition(position)
+          ..setLayoutDensity(density)
+          ..showRegion('panel');
+        addTearDown(layout.dispose);
+        await tester.pumpWidget(_host(layout));
+        await tester.pump();
+
+        final horizontal =
+            position == PanelPosition.left || position == PanelPosition.right;
+        final leading =
+            position == PanelPosition.left || position == PanelPosition.top;
+        final labels = switch (position) {
+          PanelPosition.left => 'panel-main-row',
+          PanelPosition.right => 'main-row-panel',
+          PanelPosition.top => 'panel-panel-alignment-editor-row',
+          PanelPosition.bottom => 'panel-alignment-editor-row-panel',
+        };
+        final sash = find.byKey(ValueKey('wb-div-$labels'));
+        final edge = find.byKey(ValueKey('wb-edge-$labels'));
+        Offset delta(double grow) {
+          final signed = leading ? grow : -grow;
+          return horizontal ? Offset(signed, 0) : Offset(0, signed);
+        }
+
+        double extent() =>
+            horizontal ? _width(tester, 'panel') : _height(tester, 'panel');
+
+        await _doubleTap(tester, sash);
+        final minimum = horizontal ? panelMinimumWidth : panelMinimumHeight;
+        expect(extent(), closeTo(horizontal ? 300 : 360, 1));
+        await tester.drag(sash, delta(70));
+        await tester.pump();
+        final remembered = extent();
+        final weight = layout.leafOf('panel')!.weight;
+
+        await tester.drag(sash, delta(minimum / 3 - remembered));
+        await tester.pump();
+        expect(layout.isCollapsed('panel'), isTrue);
+        expect(layout.leafOf('panel')!.lastWeight, closeTo(weight, 1e-9));
+        expect(sash, findsNothing);
+        expect(edge, findsOneWidget);
+
+        final restored = WorkbenchLayout(
+          root: WbNode.fromJson(layout.root.toJson()) as WbSplit,
+        );
+        addTearDown(restored.dispose);
+        tester.view.devicePixelRatio = 1.25;
+        tester.view.physicalSize = const Size(1125, 750); // 900 × 600 logical.
+        await tester.pumpWidget(_host(restored));
+        await tester.pump();
+        expect(restored.isCollapsed('panel'), isTrue);
+        expect(tester.takeException(), isNull);
+
+        tester.view.physicalSize = const Size(1750, 1125);
+        await tester.pump();
+        await tester.drag(edge, delta(minimum / 2 + 20));
+        await tester.pump();
+        expect(restored.isCollapsed('panel'), isFalse);
+        expect(extent(), closeTo(remembered, 1));
+      });
+    }
+  }
 
   testWidgets('侧停 Panel resize 时保持 300px 最小宽度并恢复原权重', (tester) async {
     tester.view.physicalSize = const Size(1200, 900);
@@ -415,6 +484,70 @@ void main() {
     expect(_width(tester, 'sidebar'), closeTo(748 * 0.24, 1.5),
         reason: '恢复时应还原折叠前权重');
   });
+
+  testWidgets('resizing the editor beside a hidden sidebar preserves its share',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1400, 900);
+    addTearDown(tester.view.reset);
+    final layout = WorkbenchLayout()..showRegion('secondarySidebar');
+    addTearDown(layout.dispose);
+    await tester.pumpWidget(_host(layout));
+    await tester.pump();
+
+    double secondaryWidth() => tester
+        .getSize(find.byKey(const ValueKey('wb-region-secondarySidebar')))
+        .width;
+    final original = secondaryWidth();
+    layout.setRegionCollapsed('secondarySidebar', true);
+    await tester.pump();
+    final sash =
+        find.byKey(const ValueKey('wb-div-sidebar-panel-alignment-column'));
+    await tester.drag(sash, const Offset(50, 0));
+    await tester.pump();
+    await _doubleTap(tester, sash);
+    layout.showRegion('secondarySidebar');
+    await tester.pump();
+    expect(secondaryWidth(), closeTo(original, 1));
+  });
+
+  for (final region in ['sidebar', 'secondarySidebar']) {
+    testWidgets('$region snaps at the outer limit and restores its width',
+        (tester) async {
+      tester.view.devicePixelRatio = 1.5;
+      tester.view.physicalSize = const Size(2100, 1350);
+      addTearDown(tester.view.reset);
+      final layout = WorkbenchLayout()..showRegion('secondarySidebar');
+      addTearDown(layout.dispose);
+      await tester.pumpWidget(_host(layout));
+      await tester.pump();
+      final primary = region == 'sidebar';
+      final labels = primary
+          ? 'sidebar-panel-alignment-column'
+          : 'panel-alignment-column-secondarySidebar';
+      final sash = find.byKey(ValueKey('wb-div-$labels'));
+      final edge = find.byKey(ValueKey('wb-edge-$labels'));
+      final regionFinder = find.byKey(ValueKey('wb-region-$region'));
+      final before = tester.getSize(regionFinder).width;
+      final offset = Offset((primary ? -1 : 1) * (before - 40), 0);
+
+      final pointer = await tester.startGesture(tester.getCenter(sash));
+      await pointer.moveBy(offset);
+      await tester.pump();
+      expect(tester.getSize(regionFinder).width, closeTo(170, 1));
+      await pointer.cancel();
+      await tester.pump();
+      expect(tester.getSize(regionFinder).width, closeTo(before, 1));
+
+      await tester.drag(sash, offset);
+      await tester.pump();
+      expect(layout.isCollapsed(region), isTrue);
+      await tester.drag(edge, Offset(primary ? 110 : -110, 0));
+      await tester.pump();
+      expect(layout.isCollapsed(region), isFalse);
+      expect(tester.getSize(regionFinder).width, closeTo(before, 1));
+    });
+  }
 
   testWidgets('固定活动栏可隐藏为零宽并恢复原固定尺寸', (tester) async {
     final layout = WorkbenchLayout();
@@ -481,9 +614,8 @@ void main() {
       final grid = tester.getRect(find.byType(WorkbenchGrid));
       final editor = rect('editor');
       final before = {for (final id in outerRegions) id: rect(id)};
-      final panelBefore = region('panel').evaluate().isEmpty
-          ? null
-          : rect('panel');
+      final panelBefore =
+          region('panel').evaluate().isEmpty ? null : rect('panel');
       final expectPanel = Rect.fromLTRB(
         editor.left,
         grid.top,
@@ -493,7 +625,8 @@ void main() {
 
       expect(layout.togglePanelMaximization(), isTrue);
       await tester.pump();
-      expect(rect('panel'), rectMoreOrLessEquals(expectPanel, epsilon: 0.000001));
+      expect(
+          rect('panel'), rectMoreOrLessEquals(expectPanel, epsilon: 0.000001));
       expect(region('editor'), findsNothing);
       expect(editorMounts, [1]);
       expect(panelMounts, [1]);
