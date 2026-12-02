@@ -1,0 +1,1060 @@
+{
+  "mode": "breadcrumb",
+  "display": "Linux X11, isolated Xvfb/Xfwm4",
+  "transport": "native X11 mouse and keyboard",
+  "aotSha256": "cd6e3720a19cb437b33fb0fe79442e003a5855f310a9f0ded457ee18759523a2",
+  "states": {
+    "ready": {
+      "request": "ready",
+      "rows": [],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": true,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "workspace-root-files-in-order": {
+      "request": "workspace-root-files-in-order",
+      "rows": [
+        "folder2/",
+        "folder10/",
+        "main.rs",
+        "other.txt",
+        "plain.txt",
+        "target.txt"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "file-escape-restores-focus": {
+      "request": "file-escape-restores-focus",
+      "rows": [],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": true,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "whole-outline-source-order": {
+      "request": "whole-outline-source-order",
+      "rows": [
+        "fn zeta",
+        "fn alpha"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "symbol-preview-keeps-current-document": {
+      "request": "symbol-preview-keeps-current-document",
+      "rows": [
+        "fn zeta",
+        "fn alpha"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "symbol-escape-restores-group-and-selection": {
+      "request": "symbol-escape-restores-group-and-selection",
+      "rows": [],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": true,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "symbol-picker-before-file-click": {
+      "request": "symbol-picker-before-file-click",
+      "rows": [
+        "fn zeta",
+        "fn alpha"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "single-click-changes-file": {
+      "request": "single-click-changes-file",
+      "rows": [],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 11,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 11,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": true,
+            "text": "line 1\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "file-picker-before-group-click": {
+      "request": "file-picker-before-group-click",
+      "rows": [
+        "folder2/",
+        "folder10/",
+        "main.rs",
+        "other.txt",
+        "plain.txt",
+        "target.txt"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 11,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 11,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 1\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "single-click-changes-group": {
+      "request": "single-click-changes-group",
+      "rows": [],
+      "focusedRegion": "editor-2",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 11,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 11,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 1\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": true,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "file-picker-before-keyboard-group-switch": {
+      "request": "file-picker-before-keyboard-group-switch",
+      "rows": [
+        "folder2/",
+        "folder10/",
+        "main.rs",
+        "other.txt",
+        "plain.txt",
+        "target.txt"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 11,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 11,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 1\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "keyboard-changes-group": {
+      "request": "keyboard-changes-group",
+      "rows": [],
+      "focusedRegion": "editor-2",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 11,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 11,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 1\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": true,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "file-picker-before-mouse-side-open": {
+      "request": "file-picker-before-mouse-side-open",
+      "rows": [
+        "folder2/",
+        "folder10/",
+        "main.rs",
+        "other.txt",
+        "plain.txt",
+        "target.txt"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 11,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 11,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 1\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 12,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "control-click-reuses-right-group": {
+      "request": "control-click-reuses-right-group",
+      "rows": [],
+      "focusedRegion": "editor-2",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 11,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 11,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 1\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "target.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 13,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": true,
+            "text": "line 3\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "source-before-symbol-side-open": {
+      "request": "source-before-symbol-side-open",
+      "rows": [],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": true,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "target.txt",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 13,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "line 3\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "control-enter-opens-shared-symbol-view": {
+      "request": "control-enter-opens-shared-symbol-view",
+      "rows": [],
+      "focusedRegion": "editor-2",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "documents": [
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "plain.txt",
+              "dirty": false
+            },
+            {
+              "id": 1,
+              "name": "Untitled",
+              "dirty": true
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              0,
+              0
+            ],
+            "focused": false,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 10,
+          "documents": [
+            {
+              "id": 12,
+              "name": "other.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "target.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "main.rs",
+              "dirty": false
+            }
+          ],
+          "view": {
+            "id": 10,
+            "version": 1,
+            "dirty": false,
+            "selection": [
+              20,
+              20
+            ],
+            "focused": true,
+            "text": "// 🦊\nfn zeta() {}\n\nfn alpha() {}\n"
+          }
+        }
+      ]
+    }
+  },
+  "initialDiskHashes": {
+    "other.txt": "68ff1d2992123ba224385862d95c41bb1a9a20a6713ad6666464d7c8864151ad",
+    "plain.txt": "8d16d0cb6512925ce2d013cf8df8f4223699559162e405928d877ad56bf20e49",
+    "target.txt": "028c9a124672d9fc21a902cc162090f94291c9a104c159e6e19f92c78ad2b886",
+    "main.rs": "7eb26e8f3124c3bd7ad565aa10dbcc91203673b92226f3e8cd628c8966a9abf1"
+  },
+  "finalDiskHashes": {
+    "other.txt": "68ff1d2992123ba224385862d95c41bb1a9a20a6713ad6666464d7c8864151ad",
+    "plain.txt": "8d16d0cb6512925ce2d013cf8df8f4223699559162e405928d877ad56bf20e49",
+    "target.txt": "028c9a124672d9fc21a902cc162090f94291c9a104c159e6e19f92c78ad2b886",
+    "main.rs": "7eb26e8f3124c3bd7ad565aa10dbcc91203673b92226f3e8cd628c8966a9abf1"
+  },
+  "exactDiskResult": true,
+  "exitCode": 0,
+  "passed": true,
+  "sourceLfSha256": {
+    "app/lib/workbench/breadcrumb_navigation.dart": "daea5941286f4a013b452256009a47fa4980729095bff9964b0cccca44b37bf7",
+    "app/lib/workbench/workbench_page.dart": "53c75058885c5cffc6aadb7cdc5bf440ccbe2977754ea6129acf1d42747cace4"
+  }
+}

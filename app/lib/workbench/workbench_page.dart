@@ -856,7 +856,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _breadcrumbsEnabled = true;
   bool _breadcrumbPickerOpen = false;
   bool _breadcrumbPickerFocused = false;
-  ModalRoute<dynamic>? _breadcrumbPickerRoute;
+  BreadcrumbPickerRoute? _breadcrumbPickerRoute;
+  bool Function()? _breadcrumbPickerOwnerCurrent;
   // LAY-12a：本进程创建的辅助窗口 id（关闭恢复入口用）。
   final Set<String> _auxiliaryWindowIds = {};
   final AuxiliaryWindowBoundsRegistry _auxiliaryWindowBounds =
@@ -4892,6 +4893,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncCommandContext() {
+    final pickerOwnerCurrent = _breadcrumbPickerOwnerCurrent;
+    if (pickerOwnerCurrent != null && !pickerOwnerCurrent()) {
+      final cancel = _breadcrumbs.cancelPicker;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!pickerOwnerCurrent()) cancel?.call();
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
     final maximizedGroup = _layout.maximizedEditorRegion;
     if (maximizedGroup != null &&
         (maximizedGroup != _focusedRegion || _groups.length < 2)) {
@@ -4969,9 +4978,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'cursorCanRedo': active?.selectionHistory.canRedo ?? false,
       'workspaceOpen': _workspaceRoot != null,
       'config.breadcrumbs.enabled': _breadcrumbsEnabled,
-      'breadcrumbsPossible': active?.path != null && _workspaceRoot != null,
-      'breadcrumbsVisible':
-          _breadcrumbsEnabled && active?.path != null && _workspaceRoot != null,
+      'breadcrumbsPossible': active?.path != null,
+      'breadcrumbsVisible': _breadcrumbsEnabled && active?.path != null,
       'breadcrumbsActive': _breadcrumbsEnabled && _breadcrumbs.isActive,
       'breadcrumbsPickerOpen': _breadcrumbPickerOpen,
       'breadcrumbsPickerFocused': _breadcrumbPickerFocused,
@@ -24672,23 +24680,64 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _storeBreadcrumbSymbolPath(group, '', const []);
         continue;
       }
-      try {
-        final line = view.doc.lineBoundary(view.selection.extentOffset).line + 1;
-        _storeBreadcrumbSymbolPath(
-          group,
-          key,
-          documentSymbolPathAtLine(_outlineSymbols, line)
-              .map((symbol) => (
-                    id: symbol.id,
-                    name: symbol.name,
-                    startUtf16: symbol.startUtf16,
-                  ))
-              .toList(growable: false),
-        );
-      } on AlulaException catch (_) {
-        _storeBreadcrumbSymbolPath(group, key, const []);
-      }
+      _setBreadcrumbSymbolPath(group, view, key, _outlineSymbols);
     }
+  }
+
+  void _setBreadcrumbSymbolPath(
+    EditorGroup group,
+    OpenDoc view,
+    String key,
+    List<DocumentSymbolNode> roots,
+  ) {
+    try {
+      final line = view.doc.lineBoundary(view.selection.extentOffset).line + 1;
+      final symbols = documentSymbolPathAtLine(roots, line);
+      _storeBreadcrumbSymbolPath(group, key, [
+        for (final symbol in symbols)
+          (id: symbol.id, name: symbol.name, startUtf16: symbol.startUtf16),
+        if (symbols.isEmpty && roots.isNotEmpty)
+          (id: null, name: '…', startUtf16: 0),
+      ]);
+    } on AlulaException {
+      _storeBreadcrumbSymbolPath(group, key, const []);
+    }
+  }
+
+  List<DocumentSymbolNode> _readBreadcrumbSymbolRoots(OpenDoc doc, int version) {
+    final snapshot = doc.doc.core.lsp.symbols(doc.id);
+    if (snapshot == null || snapshot.version != version) return const [];
+    try {
+      return buildDocumentSymbolTree(snapshot.symbols);
+    } on ArgumentError {
+      return const [];
+    }
+  }
+
+  void _scheduleInactiveBreadcrumbSymbols(EditorGroup group) {
+    if (group.breadcrumbSymbolRefreshPending) return;
+    group.breadcrumbSymbolRefreshPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      group.breadcrumbSymbolRefreshPending = false;
+      if (!mounted ||
+          _disposing ||
+          !_breadcrumbsEnabled ||
+          _focusedRegion == group.region ||
+          !identical(_groups[group.region], group)) {
+        return;
+      }
+      final doc = group.active;
+      if (doc == null || doc.path == null) return;
+      final version = doc.doc.version;
+      final key = '${doc.id}#$version';
+      if (group.breadcrumbSymbolDocumentKey == key) return;
+      _setBreadcrumbSymbolPath(
+        group,
+        doc,
+        key,
+        _readBreadcrumbSymbolRoots(doc, version),
+      );
+    });
   }
 
   void _storeBreadcrumbSymbolPath(
@@ -32318,27 +32367,36 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _breadcrumbs.focusLast(group.region, select: true);
   }
 
-  /// 面包屑（W2-3）：工作区相对路径拆段；点文件夹段在文件树中展开该目录。
   Widget _buildBreadcrumb(EditorGroup g) {
     final active = g.active;
-    if (!_breadcrumbsEnabled ||
-        active == null ||
-        active.path == null ||
-        _workspaceRoot == null) {
+    final filePath = active?.path;
+    if (!_breadcrumbsEnabled || active == null || filePath == null) {
       return const SizedBox.shrink();
     }
-    final normRoot = _normPath(_workspaceRoot!).replaceAll(RegExp(r'/+$'), '');
-    final normPath = _normPath(active.path!);
-    var rel = normPath.startsWith('$normRoot/')
-        ? normPath.substring(normRoot.length + 1)
-        : normPath;
-    final pathSegments = rel.split('/');
+    final root = _workspaceRoot;
+    final normalizedRoot = root == null ? null : p.normalize(root);
+    final paths = <String>[];
+    var path = p.normalize(File(filePath).absolute.path);
+    while (normalizedRoot == null || !_pathsEqual(path, normalizedRoot)) {
+      final parent = p.dirname(path);
+      if (parent != path || Platform.isWindows) paths.add(path);
+      if (parent == path) break;
+      path = parent;
+    }
+    final pathSegments = paths.reversed.toList(growable: false);
     final symbolDocumentKey = '${active.id}#${active.doc.version}';
+    if (_focusedRegion != g.region &&
+        g.breadcrumbSymbolDocumentKey != symbolDocumentKey) {
+      _scheduleInactiveBreadcrumbSymbols(g);
+    }
     final symbolPath = g.breadcrumbSymbolDocumentKey == symbolDocumentKey
         ? g.breadcrumbSymbolPath
         : const <BreadcrumbSymbolPathEntry>[];
     final segments = [
-      ...pathSegments,
+      for (final path in pathSegments)
+        p.basename(path).isEmpty
+            ? _normPath(path).replaceFirst(RegExp(r'/+$'), '')
+            : p.basename(path),
       for (final symbol in symbolPath) symbol.name,
     ];
     return Container(
@@ -32349,13 +32407,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       child: BreadcrumbNavigation(
         key: ValueKey('breadcrumb-navigation-${g.region}'),
         region: g.region,
-        resource: (active, active.path, _workspaceRoot),
+        resource: (active, filePath, root),
         segments: segments,
         editorSegmentIndex: pathSegments.length - 1,
         controller: _breadcrumbs,
         onSelect: (index) {
           if (index < pathSegments.length) {
-            return _onBreadcrumbSegmentTap(g, pathSegments, index);
+            return _onBreadcrumbSegmentTap(g, pathSegments[index]);
           }
           return _showBreadcrumbSymbolPicker(
             g,
@@ -32376,16 +32434,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             }
             return;
           }
-          var directory = File(active.path!).parent;
-          for (var depth = pathSegments.length - 2; depth > index; depth--) {
-            directory = directory.parent;
-          }
+          final directory = pathSegments[index];
           final node = TreeNode(
-              name: pathSegments[index], path: directory.path, isDir: true);
+              name: p.basename(directory), path: directory, isDir: true);
           await _showBreadcrumbFolderPicker(g, node);
         },
         onSelectEditor: () {
-          if (!identical(_groups[g.region], g) || !identical(g.active, active)) return;
+          if (!identical(_groups[g.region], g) || !identical(g.active, active)) {
+            return;
+          }
           setState(() => _focusedRegion = g.region);
           _focusNodeFor(g, active).requestFocus();
           _syncCommandContext();
@@ -32431,20 +32488,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   /// 从所选路径的父目录加载同级项，并初选该文件或目录。
   Future<void> _onBreadcrumbSegmentTap(
     EditorGroup group,
-    List<String> segments,
-    int index,
+    String selectedPath,
   ) async {
-    final filePath = group.active?.path;
-    if (filePath == null) return;
-    var selectedPath = filePath;
-    var parent = File(filePath).parent;
-    for (var segment = segments.length - 1; segment > index; segment--) {
-      selectedPath = parent.path;
-      parent = parent.parent;
-    }
+    final parent = p.dirname(selectedPath);
     await _showBreadcrumbFolderPicker(
       group,
-      TreeNode(name: parent.path, path: parent.path, isDir: true),
+      TreeNode(name: p.basename(parent), path: parent, isDir: true),
       initialFocusPath: selectedPath,
     );
   }
@@ -32454,11 +32503,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     OpenDoc doc,
     List<PopupMenuEntry<String>> items, {
     String? initialValue,
+    bool focusFirst = true,
     ValueChanged<String>? onItemFocus,
     Set<String>? expandedSymbols,
     List<PopupMenuItem<String>> Function(String path)? loadFolder,
   }) async {
-    if (!identical(_groups[group.region], group) || !identical(group.active, doc)) return null;
+    if (!identical(_groups[group.region], group) ||
+        !identical(group.active, doc)) {
+      return null;
+    }
     final root = _workspaceRoot;
     final path = doc.path;
     final version = doc.doc.version;
@@ -32471,29 +32524,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     var visible = true;
     var openAside = false;
     final navigator = Navigator.of(context);
-    ModalRoute<dynamic>? pickerRoute;
-    var pickerFocusSyncScheduled = false;
+    late final BreadcrumbPickerRoute route;
+    bool ownerCurrent() =>
+        mounted &&
+        !_disposing &&
+        root == _workspaceRoot &&
+        path == doc.path &&
+        _focusedRegion == group.region &&
+        identical(_groups[group.region], group) &&
+        identical(group.active, doc) &&
+        doc.doc.version == version;
     final typeNavigation = BreadcrumbPickerTypeNavigation();
     void escape() {
-      final route = pickerRoute;
-      if (!visible || route == null || !route.isCurrent) return;
+      if (!visible || !route.isCurrent) return;
       visible = false;
       escaped = true;
       navigator.pop();
     }
+
     void cancel() {
-      final route = pickerRoute;
-      if (!visible || route == null || !route.isActive) return;
+      if (!visible || !route.isActive) return;
       visible = false;
       route.navigator?.removeRoute(route);
     }
+
     void revealAside(String value) {
-      final route = pickerRoute;
-      if (!visible || route == null || !route.isCurrent) return;
+      if (!visible || !route.isCurrent) return;
       openAside = true;
       visible = false;
       navigator.pop(value);
     }
+
     KeyEventResult handlePickerKeyEvent(KeyEvent event) {
       if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
         return KeyEventResult.ignored;
@@ -32521,109 +32582,97 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         alt: keyboard.isAltPressed,
         meta: keyboard.isMetaPressed,
       );
-      KeybindingBinding? binding;
-      for (final entry in _keybindings
-          .resolveBindings(matchesWhen: _commands.context.matches)
-          .entries) {
-        final activator = entry.key;
-        if (activator.trigger == chord.key &&
-            activator.control == chord.control &&
-            activator.shift == chord.shift &&
-            activator.alt == chord.alt &&
-            activator.meta == chord.meta) {
-          binding = entry.value;
-          break;
-        }
-      }
-      if (binding == null ||
-          (binding.commandId != 'breadcrumbs.focusNextWithPicker' &&
-              binding.commandId != 'breadcrumbs.focusPreviousWithPicker') ||
-          !_commands.isEnabled(binding.commandId)) {
+      final binding = _keybindings.bindingForChord(
+        chord,
+        matchesWhen: _commands.context.matches,
+      );
+      if (binding == null || !_commands.isEnabled(binding.commandId)) {
         return KeyEventResult.ignored;
       }
-      _runCommand(binding.commandId, arguments: binding.arguments);
+      final id = binding.commandId;
+      if (id == 'breadcrumbs.focusNextWithPicker' ||
+          id == 'breadcrumbs.focusPreviousWithPicker') {
+        _runCommand(id, arguments: binding.arguments);
+      } else if (id == focusActiveEditorGroupCommandId ||
+          editorGroupEndTitles.containsKey(id) ||
+          numberedEditorGroupCommands.containsKey(id) ||
+          editorGroupCycleTitles.containsKey(id) ||
+          directionalEditorGroupFocusTitles.containsKey(id) ||
+          id == 'workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup' ||
+          id == 'workbench.action.quickOpenLeastRecentlyUsedEditorInGroup') {
+        cancel();
+        _runShortcutCommand(binding,
+            event: event is KeyDownEvent ? event : null);
+      } else {
+        return KeyEventResult.ignored;
+      }
       return KeyEventResult.handled;
     }
 
+    route = BreadcrumbPickerRoute(
+      position: placement.position,
+      width: placement.width,
+      onOutside: cancel,
+      typeNavigation: typeNavigation,
+      onKeyEvent: (event) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.escape) {
+          escape();
+          return KeyEventResult.handled;
+        }
+        return handlePickerKeyEvent(event);
+      },
+      themes: InheritedTheme.capture(from: context, to: navigator.context),
+      items: [
+        for (var i = 0; i < items.length; i++)
+          if (items[i] case final PopupMenuItem<String> item)
+            BreadcrumbMenuEntry(
+              item: item,
+              first: initialValue == null
+                  ? focusFirst && i == 0
+                  : item.represents(initialValue),
+              onEscape: escape,
+              typeNavigation: typeNavigation,
+              onKeyEvent: handlePickerKeyEvent,
+              onRevealAside: revealAside,
+              onAsideClick: () => openAside = true,
+              loadFolder: loadFolder,
+              expandedSymbols: expandedSymbols,
+              onItemFocus: onItemFocus == null
+                  ? null
+                  : (value) {
+                      if (visible && route.isCurrent && ownerCurrent()) {
+                        onItemFocus(value);
+                      }
+                    },
+            ),
+      ],
+    );
     _breadcrumbs.closePicker = escape;
     _breadcrumbs.cancelPicker = cancel;
+    _breadcrumbPickerRoute = route;
+    _breadcrumbPickerOwnerCurrent = ownerCurrent;
     try {
       _setBreadcrumbPickerOpen(true);
       _setBreadcrumbPickerFocused(false);
       FocusManager.instance.addListener(_syncBreadcrumbPickerFocus);
-      final action = await showMenu<String>(
-        context: context,
-        position: placement.position,
-        constraints: BoxConstraints.tightFor(width: placement.width),
-        initialValue: initialValue,
-        items: [
-          for (var i = 0; i < items.length; i++)
-            if (items[i] case final PopupMenuItem<String> item)
-              BreadcrumbMenuEntry(
-                item: item,
-                first: initialValue == null
-                    ? i == 0
-                    : item.represents(initialValue),
-                onEscape: escape,
-                typeNavigation: typeNavigation,
-                onKeyEvent: handlePickerKeyEvent,
-                onRevealAside: revealAside,
-                loadFolder: loadFolder,
-                expandedSymbols: expandedSymbols,
-                onItemFocus: onItemFocus == null
-                    ? null
-                    : (value) {
-                        if (mounted &&
-                            !_disposing &&
-                            visible &&
-                            pickerRoute?.isCurrent == true &&
-                            root == _workspaceRoot &&
-                            path == doc.path &&
-                            identical(_groups[group.region], group) &&
-                            identical(group.active, doc) &&
-                            doc.doc.version == version) {
-                          onItemFocus(value);
-                        }
-                      },
-                onRoute: (route) {
-                  pickerRoute ??= route;
-                  if (route == null) return;
-                  _breadcrumbPickerRoute = route;
-                  if (pickerFocusSyncScheduled) return;
-                  pickerFocusSyncScheduled = true;
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    pickerFocusSyncScheduled = false;
-                    if (mounted && identical(_breadcrumbPickerRoute, route)) {
-                      _syncBreadcrumbPickerFocus();
-                    }
-                  });
-                },
-              ),
-        ],
-      );
+      final action = await navigator.push(route);
       visible = false;
-      if (!mounted || root != _workspaceRoot || path != doc.path ||
-          !identical(_groups[group.region], group) ||
-          !identical(group.active, doc)) {
-        return null;
-      }
+      if (!ownerCurrent()) return null;
       if (escaped) {
         _breadcrumbs.selectEditor();
         _focusEditorAfterLayout(group, doc);
-        WidgetsBinding.instance.scheduleFrame();
+        WidgetsBinding.instance.ensureVisualUpdate();
       }
-      return doc.doc.version == version && action != null
-          ? (value: action, openAside: openAside)
-          : null;
+      return action == null ? null : (value: action, openAside: openAside);
     } finally {
       visible = false;
       typeNavigation.dispose();
       _breadcrumbs.closePicker = null;
       _breadcrumbs.cancelPicker = null;
       FocusManager.instance.removeListener(_syncBreadcrumbPickerFocus);
-      if (identical(_breadcrumbPickerRoute, pickerRoute)) {
-        _breadcrumbPickerRoute = null;
-      }
+      _breadcrumbPickerRoute = null;
+      _breadcrumbPickerOwnerCurrent = null;
       _setBreadcrumbPickerFocused(false);
       _setBreadcrumbPickerOpen(false);
     }
@@ -32746,34 +32795,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final childPath = selection.value.substring('open:'.length);
     setState(() => _focusedRegion = group.region);
     _syncCommandContext();
-    if (selection.openAside) {
-      final sourceRegion = group.region;
-      _splitFocusedGroup();
-      if (!mounted || _focusedRegion == sourceRegion) return;
-      await _openFileByPath(childPath);
-      final targetGroup = _focused;
-      final targetDoc = targetGroup.active;
-      if (targetDoc?.path == null ||
-          _canonicalPath(targetDoc!.path!) != _canonicalPath(childPath)) {
-        return;
-      }
-      _focusEditorAfterLayout(targetGroup, targetDoc);
+    EditorGroup? destination;
+    await _openFileByPath(
+      childPath,
+      asPreview: !selection.openAside,
+      targetForOpen: (existing) => destination =
+          selection.openAside ? _quickAccessSideGroup(group, existing) : group,
+    );
+    final target = destination;
+    final opened = target?.active;
+    if (!mounted ||
+        workspace != _workspaceRoot ||
+        target == null ||
+        !identical(target, _focused) ||
+        opened?.path == null ||
+        !_pathsEqual(opened!.path!, childPath)) {
       return;
     }
-    await _openFileByPath(childPath, asPreview: true);
-    if (!mounted || workspace != _workspaceRoot ||
-        !identical(_groups[group.region], group) ||
-        _focusedRegion != group.region) {
-      return;
-    }
-    final opened = group.active;
-    if (opened?.path == null ||
-        _canonicalPath(opened!.path!) != _canonicalPath(childPath)) {
-      return;
-    }
-    _breadcrumbs.selectEditor();
-    _focusEditorAfterLayout(group, opened);
-    WidgetsBinding.instance.scheduleFrame();
+    _focusEditorAfterLayout(target, opened);
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _showBreadcrumbSymbolPicker(
@@ -32788,12 +32828,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final version = doc.doc.version;
-    // 点击时直查 LSP（不依赖大纲缓存，任意组即时可用）。
-    final snapshot = doc.doc.core.lsp.symbols(doc.id);
-    final roots = snapshot != null && snapshot.version == version
-        ? buildDocumentSymbolTree(snapshot.symbols)
-        : const <DocumentSymbolNode>[];
-    final selectedValue = 'symbol:${selectedSymbol.id}';
+    final roots = _readBreadcrumbSymbolRoots(doc, version);
+    if (roots.isEmpty) return;
+    final selectedValue =
+        selectedSymbol.id == null ? '' : 'symbol:${selectedSymbol.id}';
     final symbols = <String, DocumentSymbolNode>{};
     final expandedSymbols = <String>{};
     BreadcrumbSymbolMenuItem menuItem(DocumentSymbolNode node) {
@@ -32811,8 +32849,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final items = <PopupMenuItem<String>>[
-      if (roots.isEmpty)
-        const PopupMenuItem(enabled: false, child: Text('未发现符号')),
       for (final root in roots) menuItem(root),
     ];
     final previewField = doc.inputFieldKey.currentState;
@@ -32823,6 +32859,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc,
         items,
         initialValue: symbols.containsKey(selectedValue) ? selectedValue : null,
+        focusFirst: false,
         expandedSymbols: expandedSymbols,
         onItemFocus: (value) {
           final symbol = symbols[value];
@@ -32841,30 +32878,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || selection == null) return;
     final selected = symbols[selection.value];
     if (selected == null) return;
-    final sourceVersion = doc.doc.version;
-    final sourceRegion = group.region;
+    EditorGroup? targetGroup = group;
     if (selection.openAside) {
-      _splitFocusedGroup();
-      if (!mounted || _focusedRegion == sourceRegion) return;
+      final path = doc.path;
+      if (path == null) return;
+      await _openFileByPath(
+        path,
+        targetForOpen: (existing) =>
+            targetGroup = _quickAccessSideGroup(group, existing),
+      );
     }
-    final targetGroup = selection.openAside ? _focused : group;
-    final targetDoc = targetGroup.active;
-    if (targetDoc == null ||
+    final target = targetGroup;
+    final targetDoc = target?.active;
+    if (!mounted ||
+        target == null ||
+        !identical(target, _focused) ||
+        targetDoc == null ||
         !targetDoc.sameDocumentAs(doc) ||
-        targetDoc.doc.version != sourceVersion) {
+        targetDoc.doc.version != version) {
       return;
     }
     // 上游 _onSelectEvent：picker 交互先激活所属组，再 reveal。
     setState(() {
-      targetGroup.activeDocId = targetDoc.id;
-      _noteActiveDocument(targetGroup, targetDoc.id);
-      _focusedRegion = targetGroup.region;
+      target.activeDocId = targetDoc.id;
+      _noteActiveDocument(target, targetDoc.id);
+      _focusedRegion = target.region;
     });
     _setDocSelection(
       targetDoc,
       TextSelection.collapsed(offset: selected.startUtf16),
     );
-    _focusNodeFor(targetGroup, targetDoc).requestFocus();
+    _focusEditorAfterLayout(target, targetDoc);
+    WidgetsBinding.instance.ensureVisualUpdate();
     setState(() {});
     _syncCommandContext();
     _scheduleStateSave();
@@ -40695,8 +40740,8 @@ enum _DirtyEditorCloseDecision { save, discard, cancel }
 
 typedef _EditorCloseTarget = ({EditorGroup group, OpenDoc doc});
 
-/// Small breadcrumb copy of a symbol's identity, label, and UTF-16 start.
-typedef BreadcrumbSymbolPathEntry = ({String id, String name, int startUtf16});
+/// A symbol crumb has a UTF-16 start. A null ID represents the outline root.
+typedef BreadcrumbSymbolPathEntry = ({String? id, String name, int startUtf16});
 
 class _PanelHostedViewDrag {
   const _PanelHostedViewDrag(this.view);
@@ -40733,6 +40778,7 @@ class EditorGroup {
   int? previewDocId;
   List<BreadcrumbSymbolPathEntry> breadcrumbSymbolPath = const [];
   String breadcrumbSymbolDocumentKey = '';
+  bool breadcrumbSymbolRefreshPending = false;
 
   int? get activeDocId => _welcomeInputActive ? null : _activeDocId;
 

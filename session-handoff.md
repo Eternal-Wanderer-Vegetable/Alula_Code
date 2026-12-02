@@ -4,6 +4,10 @@ Last Updated: 2026-12-02
 
 ## Current Objective
 
+Issue #9 对应 P05.495 / feat-547，已完成。独立分支 `codex/issue-9-breadcrumbs` 基于 `main` 的 `583b8a2f`。Linux 完整门禁 Flutter 2,220 项通过、2 项跳过，Windows 专项 81 项通过。 固定版和 Linux 发布夹具的切换、侧开、取消与焦点证据见 [P05.495](docs/diagnostics/2026-12-02-p05/p05.495-breadcrumb-picker-state.md)。P07 保留正式设置，macOS 原生与像素黄金图未验收。
+
+下个会话从最新 `main` 读取待办 issue 与 docs/03，再按接续项启动。主要改动在 `app/lib/workbench/breadcrumb_navigation.dart`、`app/lib/workbench/workbench_page.dart` 和两个面包屑专项测试文件。
+
 Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-open-editors` 基于 `main` 的 `5e09bc02`。菜单作用域、空组、保存进行中、取消焦点及磁盘取证见 [P05.494](docs/diagnostics/2026-12-02-p05/p05.494-open-editors-row-group-menus.md)。
 
 ### P05 主线交接背景

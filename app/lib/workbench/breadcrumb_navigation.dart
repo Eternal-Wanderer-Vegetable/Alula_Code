@@ -21,6 +21,7 @@ int compareBreadcrumbFileNames(String first, String second) {
 class BreadcrumbNavigationController extends ChangeNotifier {
   final Map<String, _BreadcrumbNavigationState> _groups = {};
   _BreadcrumbNavigationState? _active;
+  _BreadcrumbNavigationState? _pendingSelection;
   bool _pickerShowing = false;
   bool _disposed = false;
 
@@ -70,6 +71,109 @@ class BreadcrumbNavigationController extends ChangeNotifier {
   }
 }
 
+/// The picker takes keyboard focus while leaving other editor groups and tabs
+/// clickable. An outside pointer dismisses it and continues to its target.
+class BreadcrumbPickerRoute extends PopupRoute<String> {
+  BreadcrumbPickerRoute({
+    required this.position,
+    required this.width,
+    required this.items,
+    required this.onOutside,
+    required this.onKeyEvent,
+    required this.typeNavigation,
+    required this.themes,
+  });
+
+  final RelativeRect position;
+  final double width;
+  final List<PopupMenuEntry<String>> items;
+  final VoidCallback onOutside;
+  final KeyEventResult Function(KeyEvent) onKeyEvent;
+  final BreadcrumbPickerTypeNavigation typeNavigation;
+  final CapturedThemes themes;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  bool get barrierDismissible => false;
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildModalBarrier() => const SizedBox.shrink();
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final maxHeight =
+          (constraints.maxHeight - 8 - position.top).clamp(0.0, 300.0);
+      return Stack(
+        children: [
+          Positioned(
+            left: position.left,
+            top: position.top,
+            width: width,
+            child: TapRegion(
+              onTapUpOutside: (_) => scheduleMicrotask(onOutside),
+              child: themes.wrap(
+                FocusScope(
+                  autofocus: true,
+                  onKeyEvent: (scope, event) {
+                    if (scope.hasPrimaryFocus && event is KeyDownEvent) {
+                      final key = event.logicalKey;
+                      final keys = HardwareKeyboard.instance;
+                      if (!keys.isControlPressed &&
+                          !keys.isMetaPressed &&
+                          !keys.isAltPressed &&
+                          !keys.isShiftPressed &&
+                          (key == LogicalKeyboardKey.arrowDown ||
+                              key == LogicalKeyboardKey.arrowUp)) {
+                        typeNavigation._focusBoundary(
+                          last: key == LogicalKeyboardKey.arrowUp,
+                        );
+                        return KeyEventResult.handled;
+                      }
+                    }
+                    return onKeyEvent(event);
+                  },
+                  child: Material(
+                    type: MaterialType.card,
+                    elevation: 8,
+                    clipBehavior: Clip.antiAlias,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: maxHeight),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Semantics(
+                          role: SemanticsRole.menu,
+                          explicitChildNodes: true,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: items,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+}
+
 class BreadcrumbPickerMenuItem extends PopupMenuItem<String> {
   const BreadcrumbPickerMenuItem({
     super.key,
@@ -90,6 +194,14 @@ class BreadcrumbPickerTypeNavigation {
   void dispose() {
     _clearPrefix?.cancel();
     _labels.clear();
+  }
+
+  void _focusBoundary({required bool last}) {
+    final node = last ? _labels.keys.lastOrNull : _labels.keys.firstOrNull;
+    final context = node?.context;
+    if (node == null || context == null) return;
+    node.requestFocus();
+    Scrollable.ensureVisible(context);
   }
 
   double? _rowTop(FocusNode node) {
@@ -187,8 +299,8 @@ class BreadcrumbMenuEntry extends PopupMenuEntry<String> {
     required this.item,
     required this.onEscape,
     required this.onKeyEvent,
-    required this.onRoute,
     required this.onRevealAside,
+    required this.onAsideClick,
     required this.first,
     required this.typeNavigation,
     this.loadFolder,
@@ -203,8 +315,8 @@ class BreadcrumbMenuEntry extends PopupMenuEntry<String> {
   final BreadcrumbPickerTypeNavigation typeNavigation;
   final VoidCallback onEscape;
   final KeyEventResult Function(KeyEvent event) onKeyEvent;
-  final ValueChanged<ModalRoute<dynamic>?> onRoute;
   final ValueChanged<String> onRevealAside;
+  final VoidCallback onAsideClick;
   final List<PopupMenuItem<String>> Function(String path)? loadFolder;
   final VoidCallback? focusParent;
   final ValueChanged<String>? onItemFocus;
@@ -225,6 +337,15 @@ class _BreadcrumbMenuEntryState extends State<BreadcrumbMenuEntry> {
   final _rowFocus = FocusNode();
   List<PopupMenuItem<String>>? _children;
   bool _initialFocusRevealed = false;
+
+  bool get _sideModifier {
+    final keys = HardwareKeyboard.instance;
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    return !keys.isAltPressed &&
+        !keys.isShiftPressed &&
+        keys.isMetaPressed == isMac &&
+        keys.isControlPressed != isMac;
+  }
 
   BreadcrumbSymbolMenuItem? get _symbol =>
       widget.item is BreadcrumbSymbolMenuItem
@@ -369,13 +490,7 @@ class _BreadcrumbMenuEntryState extends State<BreadcrumbMenuEntry> {
         key == LogicalKeyboardKey.enter &&
         widget.item.enabled &&
         widget.item.value != null) {
-      final isMac = defaultTargetPlatform == TargetPlatform.macOS;
-      final primaryModifier =
-          isMac ? keyboard.isMetaPressed : keyboard.isControlPressed;
-      final otherModifier = isMac
-          ? keyboard.isControlPressed || keyboard.isAltPressed
-          : keyboard.isMetaPressed || keyboard.isAltPressed;
-      if (primaryModifier && !otherModifier && !keyboard.isShiftPressed) {
+      if (_sideModifier) {
         widget.onRevealAside(widget.item.value!);
         return KeyEventResult.handled;
       }
@@ -385,7 +500,6 @@ class _BreadcrumbMenuEntryState extends State<BreadcrumbMenuEntry> {
 
   @override
   Widget build(BuildContext context) {
-    widget.onRoute(ModalRoute.of(context));
     Widget label = widget.item.child!;
     final symbol = _symbol;
     final children = _visibleChildren;
@@ -426,26 +540,20 @@ class _BreadcrumbMenuEntryState extends State<BreadcrumbMenuEntry> {
       canRequestFocus: false,
       skipTraversal: true,
       onKeyEvent: _handleKeyEvent,
-      onFocusChange: widget.onItemFocus == null
-          ? null
-          : (focused) {
-              final value = widget.item.value;
-              if (focused && widget.item.enabled && value != null) {
-                widget.onItemFocus!(value);
-                if (widget.first &&
-                    widget.depth > 0 &&
-                    !_initialFocusRevealed) {
-                  _initialFocusRevealed = true;
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    final rowContext = _rowFocus.context;
-                    if (mounted && _rowFocus.hasFocus && rowContext != null) {
-                      Scrollable.ensureVisible(rowContext, alignment: 0.5);
-                    }
-                  });
-                  WidgetsBinding.instance.scheduleFrame();
-                }
-              }
-            },
+      onFocusChange: (focused) {
+        final value = widget.item.value;
+        if (!focused || !widget.item.enabled || value == null) return;
+        widget.onItemFocus?.call(value);
+        if (widget.first && !_initialFocusRevealed) {
+          _initialFocusRevealed = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final rowContext = _rowFocus.context;
+            if (mounted && _rowFocus.hasFocus && rowContext != null) {
+              Scrollable.ensureVisible(rowContext, alignment: 0.5);
+            }
+          });
+        }
+      },
       child: _directory
           ? _BreadcrumbDirectoryMenuItem(
               value: widget.item.value,
@@ -456,6 +564,9 @@ class _BreadcrumbMenuEntryState extends State<BreadcrumbMenuEntry> {
           : PopupMenuItem<String>(
               value: widget.item.value,
               enabled: widget.item.enabled,
+              onTap: () {
+                if (_sideModifier) widget.onAsideClick();
+              },
               child: content,
             ),
     );
@@ -471,8 +582,8 @@ class _BreadcrumbMenuEntryState extends State<BreadcrumbMenuEntry> {
             item: item,
             onEscape: widget.onEscape,
             onKeyEvent: widget.onKeyEvent,
-            onRoute: widget.onRoute,
             onRevealAside: widget.onRevealAside,
+            onAsideClick: widget.onAsideClick,
             first: item is BreadcrumbSymbolMenuItem && item.focusedOnOpen,
             typeNavigation: widget.typeNavigation,
             loadFolder: widget.loadFolder,
@@ -582,9 +693,8 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
     // adjustment that the reveal callback will apply after the frame.
     final position = _scroll.position;
     final delta = position.pixels - _revealOffset(segment);
-    final horizontal = position.axisDirection == AxisDirection.left
-        ? -delta
-        : delta;
+    final horizontal =
+        position.axisDirection == AxisDirection.left ? -delta : delta;
     final segmentBounds = MatrixUtils.transformRect(
       segment.getTransformTo(null),
       Offset(horizontal, 0) & segment.size,
@@ -667,8 +777,13 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
     if (index == null ||
         index < 0 ||
         index >= widget.segments.length ||
-        _opening ||
-        widget.controller._pickerShowing) {
+        _opening) {
+      return;
+    }
+    final controller = widget.controller;
+    if (controller._pickerShowing) {
+      controller._pendingSelection = this;
+      controller.cancelPicker?.call();
       return;
     }
     await _openPicker(index, widget.onSelect);
@@ -716,7 +831,12 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
     } finally {
       _replacePicker = false;
       _opening = false;
+      final pending = controller._pendingSelection;
+      controller._pendingSelection = null;
       controller.setPickerShowing(false);
+      if (pending != null && pending.mounted) {
+        unawaited(pending.selectFocused());
+      }
     }
   }
 
@@ -783,10 +903,16 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                     button: true,
                     child: GestureDetector(
                       onTap: () {
+                        final previous = _index;
                         setState(() => _index = i);
                         _focus.requestFocus();
                         _scheduleReveal();
-                        selectFocused();
+                        if (_opening) {
+                          _replacePicker = previous != i;
+                          widget.controller.cancelPicker?.call();
+                        } else {
+                          unawaited(selectFocused());
+                        }
                       },
                       child: DecoratedBox(
                         key: _segmentKeys[i],

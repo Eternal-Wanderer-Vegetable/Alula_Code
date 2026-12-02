@@ -7088,6 +7088,19 @@
       "evidence": "Linux 完整门禁 Flutter 2,215 项通过、2 项跳过，Windows 专项 102 项通过。固定版菜单和 Linux 发布夹具 15 个原生状态证据见 docs/diagnostics/2026-12-02-p05/p05.494-open-editors-row-group-menus.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-547",
+      "name": "P05.495 LAY-11 / CMD-06 面包屑路径与符号选择器状态",
+      "description": "Issue #9。核对文件和符号顺序、根目录、独立与外部文件、长路径、符号版本变化、无提供程序、鼠标与键盘切换、侧开及焦点恢复。",
+      "dependencies": [
+        "feat-294",
+        "feat-545"
+      ],
+      "status": "done",
+      "evidence": "Linux 完整门禁 Flutter 2,220 项通过、2 项跳过，Windows 专项 81 项通过。 固定版 14 个状态与 Linux 发布夹具 16 个状态见 docs/diagnostics/2026-12-02-p05/p05.495-breadcrumb-picker-state.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",
