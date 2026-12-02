@@ -111,6 +111,7 @@ import 'document_symbol_problems.dart';
 import 'document_symbols.dart';
 import 'open_editors_selection.dart';
 import 'open_editors_sort_order.dart';
+import 'outline_view_state.dart';
 import 'breadcrumb_navigation.dart';
 import 'call_hierarchy.dart';
 import 'definition_peek.dart';
@@ -411,6 +412,7 @@ class WorkbenchPage extends StatefulWidget {
     this.definitionRequest,
     this.referencesRequest,
     this.workspaceSymbolRequest,
+    this.documentSymbolRequest,
     this.savedCompareFileStat,
     this.beforeDocumentWrite,
     this.overtypeOnPaste = true,
@@ -459,6 +461,14 @@ class WorkbenchPage extends StatefulWidget {
   final Future<List<Map<String, Object?>>?> Function(
           int documentId, String query, Future<void> cancelSignal)?
       workspaceSymbolRequest;
+
+  /// Deterministic Outline provider fixture; production uses attached LSP.
+  @visibleForTesting
+  final Future<DocumentSymbolSnapshot?> Function(
+    int documentId,
+    int version,
+    Future<void> cancelSignal,
+  )? documentSymbolRequest;
 
   /// Optional file-stat provider for deterministic saved-compare fixtures.
   final Future<FileStat> Function(String path)? savedCompareFileStat;
@@ -826,7 +836,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _outlineActiveSymbol;
   String? _outlineError;
   String _outlineDocKey = '';
-  String _outlineRequestKey = '';
+  final _outlineViewStates = OutlineViewStates();
+  _OutlineTarget? _outlineTarget;
+  OutlineResource? _outlineResource;
+  Completer<void>? _outlineCancellation;
+  bool _outlineLoading = false;
+  List<DocumentSymbolNode> _syntaxOutlineSymbols = const [];
+  String _syntaxOutlineKey = '';
+  String? _syntaxOutlineError;
   Timer? _outlineTimer;
   Timer? _outlineTypeTimer;
   String _outlineTypePrefix = '';
@@ -4932,15 +4949,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _noteActiveDocument(_focused, active.id);
       }
     }
-    if (active != null) {
-      final key = '${active.id}#${active.doc.version}';
-      if ((_sidebarView == 'outline' || _secondarySidebarView == 'outline') &&
-          !_outlineDocKey.startsWith('${active.id}#')) {
-        _refreshOutline();
-      } else if (_outlineRequestKey != key) {
-        _scheduleOutlineRefresh();
-      }
-    }
+    _syncOutline();
     _updateOutlineCursor();
     _updateBreadcrumbSymbolPathsForCurrentDocument();
     final mergeSession = active?.mergeResultSession;
@@ -20422,6 +20431,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           } catch (_) {}
         }
       }
+      setState(_syncOutline);
       _updateLanguageServicePolling();
     } catch (e) {
       setState(() {
@@ -24613,46 +24623,191 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 大纲视图 ----------
 
-  /// 刷新当前焦点文档的符号大纲（FFI；按版本去重）。
+  bool get _outlineVisible => _outlinePaneKey.currentContext?.mounted == true;
+
+  _OutlineTarget? _currentOutlineTarget({required bool visible}) {
+    final doc = _active;
+    if (doc == null) return null;
+    final remote = visible &&
+        doc.path != null &&
+        _languageIdOf(doc.path!) == 'rust' &&
+        (widget.documentSymbolRequest != null || doc.lspAttached);
+    return (
+      doc: doc,
+      version: doc.doc.version,
+      workspace: _quickOpenWorkspaceGeneration,
+      remote: remote,
+    );
+  }
+
+  void _syncOutline() {
+    final visible = _outlineVisible;
+    final target = _currentOutlineTarget(visible: visible);
+    final previous = _outlineTarget;
+    if (previous == target) return;
+    _changeOutlineTarget(target);
+    if (target == null ||
+        (visible &&
+            (previous?.doc != target.doc ||
+                previous?.workspace != target.workspace ||
+                previous?.remote != target.remote))) {
+      _loadOutline(target);
+    } else {
+      _scheduleOutlineRefresh();
+    }
+  }
+
+  // Explicit view commands also refresh before the first layout of the pane.
   void _refreshOutline() {
+    final target = _currentOutlineTarget(visible: true);
+    if (target != null) _outlineHasShownDocument = true;
+    if (target != _outlineTarget) _changeOutlineTarget(target);
+    _outlineTimer?.cancel();
+    _outlineTimer = null;
+    if ((_outlineDocKey.isNotEmpty && _outlineError == null) ||
+        _outlineCancellation != null) {
+      return;
+    }
+    _loadOutline(target);
+  }
+
+  void _changeOutlineTarget(_OutlineTarget? target) {
+    _outlineTimer?.cancel();
+    _outlineTimer = null;
+    _cancelOutlineRequest();
+    final resource = _outlineResource;
+    if (resource != null) {
+      _outlineViewStates.remember(resource, _outlineSymbols, _outlineCollapsed,
+          _outlineActiveSymbol, _outlineKeyboardSymbolId);
+    }
+    _outlineTarget = target;
+    _outlineResource = null;
+    _outlineDocKey = '';
+    _outlineSymbols = const [];
+    _outlineCollapsed.clear();
+    _outlineKeyboardFocus = null;
+    _outlineFocusBeforeFiltering = null;
+    _outlineError = null;
+    _outlineLoading = target?.remote ?? false;
+    _clearOutlineFollowSelection();
+  }
+
+  void _cancelOutlineRequest() {
+    _outlineCancellation?.complete();
+    _outlineCancellation = null;
+  }
+
+  void _loadOutline(_OutlineTarget? target) {
+    _refreshSyntaxOutline();
+    if (target == null) return;
+    if (_outlineVisible) _outlineHasShownDocument = true;
+    if (target.remote) {
+      unawaited(_requestProviderOutline(target));
+    } else {
+      _applyOutline(target, _syntaxOutlineSymbols);
+      _outlineError = _syntaxOutlineError;
+    }
+  }
+
+  void _applyOutline(_OutlineTarget target, List<DocumentSymbolNode> symbols) {
+    final resource = (
+      workspace: target.workspace,
+      document: target.doc.uri ?? target.doc.id,
+      provider: target.remote,
+    );
+    final state = _outlineViewStates.restore(resource, symbols);
+    _outlineResource = resource;
+    _outlineDocKey = '${target.doc.id}#${target.version}';
+    _outlineSymbols = symbols;
+    _outlineCollapsed
+      ..clear()
+      ..addAll(state.collapsed);
+    _outlineActiveSymbol = state.selected;
+    final focused = state.focused;
+    _outlineKeyboardFocus = focused == null
+        ? null
+        : (documentKey: _outlineDocKey, symbolId: focused);
+    _outlineLoading = false;
+    _outlineError = null;
+    _updateOutlineCursor();
+  }
+
+  Future<void> _requestProviderOutline(_OutlineTarget target) async {
+    final cancellation = Completer<void>();
+    _outlineCancellation = cancellation;
+    _outlineLoading = true;
+    final doc = target.doc;
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        identical(_outlineCancellation, cancellation) &&
+        _outlineTarget == target &&
+        identical(_active, doc) &&
+        doc.doc.version == target.version &&
+        _quickOpenWorkspaceGeneration == target.workspace;
+    try {
+      final override = widget.documentSymbolRequest;
+      final snapshot = override == null
+          ? await doc.doc.core.lsp.documentSymbols(doc.id,
+              cancelSignal: cancellation.future)
+          : await override(doc.id, target.version, cancellation.future);
+      if (!current()) return;
+      final symbols = snapshot != null && snapshot.version == target.version
+          ? buildProviderOutline(snapshot.symbols, (kind) =>
+              _workspaceSymbolKindId(kind).substring('symbol-'.length).replaceAll('-', ''))
+          : const <DocumentSymbolNode>[];
+      setState(() {
+        _applyOutline(target, symbols);
+        if (snapshot == null || snapshot.version != target.version) {
+          _outlineError = '文档符号暂不可用';
+        }
+      });
+    } on AlulaException {
+      if (current()) {
+        setState(() {
+          _applyOutline(target, const []);
+          _outlineError = '无法加载文档符号';
+        });
+      }
+    } on ArgumentError {
+      if (current()) {
+        setState(() {
+          _applyOutline(target, const []);
+          _outlineError = '符号结果超出预算或格式无效';
+        });
+      }
+    } finally {
+      if (identical(_outlineCancellation, cancellation)) {
+        _cancelOutlineRequest();
+      }
+    }
+  }
+
+  // Breadcrumbs and the offline Outline share the existing syntax snapshot.
+  void _refreshSyntaxOutline() {
     final active = _active;
     if (active == null) {
-      _outlineSymbols.clear();
-      _outlineDocKey = '';
-      _outlineRequestKey = '';
-      _clearOutlineFollowSelection();
+      _syntaxOutlineSymbols = const [];
+      _syntaxOutlineKey = '';
       return;
     }
-    if (_outlinePaneKey.currentContext?.mounted == true ||
-        _focusedSidebarView == 'outline') {
-      _outlineHasShownDocument = true;
+    final key = '${active.id}#${active.doc.version}';
+    if (key != _syntaxOutlineKey) {
+      _syntaxOutlineSymbols = const [];
+      _syntaxOutlineError = null;
+      final snapshot = active.doc.core.lsp.symbols(active.id);
+      if (snapshot == null || snapshot.version != active.doc.version) {
+        _syntaxOutlineKey = '';
+        _clearBreadcrumbSymbolPaths(active.id);
+        return;
+      }
+      try {
+        _syntaxOutlineSymbols = buildDocumentSymbolTree(snapshot.symbols);
+      } on ArgumentError {
+        _syntaxOutlineError = '符号结果超出预算';
+      }
+      _syntaxOutlineKey = key;
     }
-    final currentKey = '${active.id}#${active.doc.version}';
-    _outlineRequestKey = currentKey;
-    final r = active.doc.core.lsp.symbols(active.id);
-    if (r == null || r.version != active.doc.version) {
-      _outlineSymbols = [];
-      _outlineDocKey = '';
-      _clearOutlineFollowSelection();
-      _clearBreadcrumbSymbolPaths(active.id);
-      return;
-    }
-    final key = '${active.id}#${r.version}';
-    if (key == _outlineDocKey) {
-      _updateBreadcrumbSymbolPathsForDocument(active.id, key);
-      return;
-    }
-    _outlineDocKey = key;
-    _outlineCollapsed.clear();
-    _clearOutlineFollowSelection();
-    _outlineError = null;
-    try {
-      _outlineSymbols = buildDocumentSymbolTree(r.symbols);
-    } on ArgumentError catch (error) {
-      _outlineSymbols = [];
-      _outlineError = '符号结果超出预算：${error.message}';
-    }
-    _updateOutlineCursor();
     _updateBreadcrumbSymbolPathsForDocument(active.id, key);
   }
 
@@ -24660,7 +24815,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final active = _active;
     if (active == null) return;
     final key = '${active.id}#${active.doc.version}';
-    if (_outlineDocKey != key) return;
+    if (_syntaxOutlineKey != key) return;
     _updateBreadcrumbSymbolPathsForDocument(active.id, key);
   }
 
@@ -24669,7 +24824,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (active == null ||
         active.id != documentId ||
         key != '${active.id}#${active.doc.version}' ||
-        key != _outlineDocKey) {
+        key != _syntaxOutlineKey) {
       return;
     }
     final version = active.doc.version;
@@ -24680,7 +24835,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _storeBreadcrumbSymbolPath(group, '', const []);
         continue;
       }
-      _setBreadcrumbSymbolPath(group, view, key, _outlineSymbols);
+      _setBreadcrumbSymbolPath(group, view, key, _syntaxOutlineSymbols);
     }
   }
 
@@ -24813,17 +24968,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 编辑后防抖刷新大纲。
   void _scheduleOutlineRefresh() {
-    final active = _active;
-    _outlineRequestKey =
-        active == null ? '' : '${active.id}#${active.doc.version}';
+    final target = _currentOutlineTarget(visible: _outlineVisible);
+    if (target != _outlineTarget) _changeOutlineTarget(target);
+    if (target == null || _outlineDocKey.isNotEmpty || _outlineCancellation != null) {
+      return;
+    }
+    // Edit and undo routes may schedule after syncing command context.
     _outlineTimer?.cancel();
     _outlineTimer = Timer(const Duration(milliseconds: 500), () {
       _outlineTimer = null;
-      if (!mounted) return;
-      if (_sidebarView == 'outline' || _secondarySidebarView == 'outline') {
-        setState(_refreshOutline);
+      if (!mounted || _disposing || _outlineTarget != target) return;
+      if (_outlineVisible) {
+        setState(() => _loadOutline(target));
       } else {
-        _refreshOutline();
+        _loadOutline(target);
       }
     });
   }
@@ -27843,6 +28001,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _findQuery.dispose();
     _replaceInput.dispose();
     _outlineTimer?.cancel();
+    _cancelOutlineRequest();
     _outlineTypeTimer?.cancel();
     _outlineSymbolsFocus.dispose();
     _outlineFindFocus.dispose();
@@ -29122,7 +29281,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() => _statusDetail = '大纲排序保存失败');
       return;
     }
-    setState(() => _outlineSort = sort);
+    setState(() {
+      _outlineSort = sort;
+      final target = _outlineKeyboardSymbolId ?? _outlineActiveSymbol;
+      if (target != null) {
+        final row = _outlineRows.where((row) => row.symbol.id == target).firstOrNull;
+        if (row != null) _outlineReveal = _OutlineRevealRequest(row.symbol);
+      }
+    });
   }
 
   void _setAllOutlineBranchesCollapsed(bool collapsed) {
@@ -29377,6 +29543,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  String _outlineEmptyMessage(OpenDoc? active) {
+    if (active == null) return '无打开文档';
+    if (_outlineLoading) return '正在加载文档符号…';
+    if (_outlineError case final error?) return error;
+    if (_outlineSymbols.isNotEmpty) return '无匹配符号';
+    final path = active.path;
+    if (path == null || _languageIdOf(path) != 'rust') {
+      return '当前编辑器不提供大纲信息';
+    }
+    return '未发现符号：${active.name}';
+  }
+
   Widget _buildOutlinePanel() {
     const rowHeight = 22.0;
     const symbolLabelStyle = TextStyle(fontSize: 13);
@@ -29384,6 +29562,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     const inactiveSelectionColor = Color(0xFF2C2D2E);
     final treeHasFocus = _outlineSymbolsFocus.hasPrimaryFocus;
     final active = _active;
+    final snapshot = _outlineSymbols;
+    if (_currentOutlineTarget(visible: true) != _outlineTarget) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_disposing && _outlineVisible) setState(_syncOutline);
+      });
+    }
     final problems = active == null || !_hasCurrentOutlineSymbols
         ? const <DocumentSymbolNode, DocumentSymbolProblem>{}
         : _outlineProblemsFor(active);
@@ -29397,10 +29581,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _outlineOwnsListFocus ? _outlineKeyboardSymbolId : null;
     final empty = Center(
       child: Text(
-        active == null
-            ? '无打开文档'
-            : (_outlineError ??
-                (_outlineSymbols.isEmpty ? '未发现符号（仅支持 Rust）' : '无匹配符号')),
+        _outlineEmptyMessage(active),
         textAlign: TextAlign.center,
         style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
       ),
@@ -29521,18 +29702,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 _outlineSymbolsFocus.requestFocus();
                               }
 
+                              bool currentRow() =>
+                                  identical(_active, active) &&
+                                  identical(_outlineSymbols, snapshot) &&
+                                  _outlineDocKey ==
+                                      '${active.id}#${active.doc.version}';
+
                               void revealSymbol({bool selectRange = false}) {
-                                if (_outlineDocKey !=
-                                    '${active.id}#${active.doc.version}') {
-                                  return;
-                                }
+                                if (!currentRow()) return;
                                 if (sticky) {
                                   setState(selectSymbol);
                                   return;
                                 }
                                 selectSymbol();
                                 _jumpToSymbol(
-                                  sym.startUtf16,
+                                  selectRange
+                                      ? sym.rangeStartUtf16 ?? sym.startUtf16
+                                      : sym.startUtf16,
                                   endUtf16: selectRange ? sym.endUtf16 : null,
                                 );
                                 if (selectRange) {
@@ -29552,6 +29738,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                       iconSize: 16,
                                       tooltip: collapsed ? '展开符号' : '折叠符号',
                                       onPressed: () => setState(() {
+                                        if (!currentRow()) return;
                                         if (sticky) {
                                           selectSymbol();
                                         } else {
@@ -32350,10 +32537,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final documentKey = '${active.id}#${active.doc.version}';
     final staleSymbols = group.breadcrumbSymbolDocumentKey == documentKey &&
         group.breadcrumbSymbolPath.isNotEmpty &&
-        _outlineDocKey != documentKey;
+        _syntaxOutlineKey != documentKey;
     if (staleSymbols || _breadcrumbRebuildPending) {
       setState(() {
-        if (staleSymbols) _refreshOutline();
+        if (staleSymbols) _refreshSyntaxOutline();
       });
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted ||
@@ -39734,6 +39921,13 @@ const _outlineRowRadius = BorderRadius.all(Radius.circular(4));
 const _outlineListBackground = Color(0xFF191A1B);
 
 /// 打开的文档（有路径的文件，或未命名草稿）。
+typedef _OutlineTarget = ({
+  OpenDoc doc,
+  int version,
+  int workspace,
+  bool remote,
+});
+
 class _OutlineSymbolList extends StatefulWidget {
   const _OutlineSymbolList({
     super.key,

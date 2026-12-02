@@ -1,0 +1,32 @@
+{
+  "command": "mem-probe tree",
+  "platform": "WSL2 Ubuntu Linux Flutter widget host",
+  "baselineCommit": "3db33ca132e771f8edbb113c936f0bd8a83a313c",
+  "languageServer": false,
+  "documents": 12,
+  "symbolsPerDocument": 35,
+  "documentVisits": 24,
+  "sampleIntervalSeconds": 1,
+  "baseline": {
+    "privateMiBSamples": [
+      364.4,
+      364.4,
+      364.4,
+      355.0,
+      355.0,
+      355.0
+    ],
+    "medianPrivateMiB": 359.7
+  },
+  "candidate": {
+    "privateMiBSamples": [
+      362.4,
+      362.4,
+      362.5,
+      362.5,
+      362.5,
+      362.5
+    ],
+    "medianPrivateMiB": 362.5
+  }
+}

@@ -19,6 +19,8 @@ use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor, Supervised
 use serde::{Deserialize, Serialize};
 
 mod diagnostic_navigation;
+mod document_symbols;
+pub use document_symbols::extract_document_symbols;
 mod hierarchy;
 pub use diagnostic_navigation::{
     WorkspaceDiagnosticCandidate, WorkspaceDiagnosticCounts, WorkspaceDiagnosticCursor,
@@ -585,6 +587,7 @@ impl LspServer {
             "capabilities": {
                 "general": {"positionEncodings": ["utf-16"]},
                 "textDocument": {
+                    "documentSymbol": {"hierarchicalDocumentSymbolSupport": true},
                     "definition": {"linkSupport": true},
                     "declaration": {"linkSupport": true},
                     "implementation": {"linkSupport": true},

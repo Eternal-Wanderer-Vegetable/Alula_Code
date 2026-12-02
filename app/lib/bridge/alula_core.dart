@@ -23,7 +23,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 51;
+const int expectedAbiVersion = 52;
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;
@@ -773,6 +773,12 @@ class LspDiagnosticSubscription {
   }
 }
 
+/// Symbols and ranges from a single version of the Rust document.
+typedef DocumentSymbolSnapshot = ({
+  int version,
+  List<Map<String, Object?>> symbols,
+});
+
 /// LSP / 语法能力的语义封装，见 docs/02 §2.2。
 class AlulaLsp {
   final AlulaCore _core;
@@ -1218,7 +1224,56 @@ class AlulaLsp {
     return (r['items'] as List).cast<String>();
   }
 
-  /// 文档符号定义（大纲/sticky scroll）：
+  /// Empty snapshots are definitive provider results. A null snapshot means
+  /// the request was unavailable, superseded or timed out.
+  Future<DocumentSymbolSnapshot?> documentSymbols(
+    int id, {
+    int timeoutMs = 8000,
+    required Future<void> cancelSignal,
+  }) async {
+    final ffi = _core._ffi;
+    final startJson = ffi.documentSymbolsStartJson(id, timeoutMs);
+    _check(startJson);
+    final start = jsonDecode(startJson) as Map<String, Object?>;
+    final requestId = start['requestId'] as int?;
+    if (requestId == null) return null;
+    var cancelled = false;
+    var finished = false;
+    unawaited(cancelSignal.then((_) {
+      cancelled = true;
+      if (!finished) ffi.documentSymbolsCancelJson(requestId);
+    }));
+    try {
+      while (!cancelled) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (cancelled) return null;
+        final pollJson = ffi.documentSymbolsPollJson(requestId);
+        _check(pollJson);
+        final poll = jsonDecode(pollJson) as Map<String, Object?>;
+        switch (poll['status']) {
+          case 'pending':
+            continue;
+          case 'completed':
+            return (
+              version: poll['version'] as int,
+              symbols: (poll['symbols'] as List).cast<Map<String, Object?>>(),
+            );
+          case 'stale':
+          case 'timeout':
+          case 'cancelled':
+            return null;
+          default:
+            throw StateError('未知文档符号请求状态：${poll['status']}');
+        }
+      }
+      return null;
+    } finally {
+      finished = true;
+      ffi.documentSymbolsCancelJson(requestId);
+    }
+  }
+
+  /// 文档语法符号（大纲离线、面包屑与 sticky scroll）：
   /// [{kind, name, start_utf16, line, end_line}]。
   ({int version, List<Map<String, Object?>> symbols})? symbols(int id) {
     final r = jsonDecode(_core._ffi.symbolsJson(id)) as Map<String, Object?>;

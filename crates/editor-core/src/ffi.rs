@@ -28,9 +28,9 @@ use editor_buffer::{
 use editor_doc::{LineEnding, TextEncoding, TextFileOptions};
 use editor_lsp::{
     decode_semantic_tokens, extract_completion_labels, extract_definition_targets,
-    extract_hierarchy_entries, extract_reference_targets, extract_workspace_symbols,
-    HierarchyDirection, HierarchyKind, LspPendingRequest, LspRequestOutcome, LspServer,
-    SemanticToken, SemanticTokenLegend, SymbolLocationKind,
+    extract_document_symbols, extract_hierarchy_entries, extract_reference_targets,
+    extract_workspace_symbols, HierarchyDirection, HierarchyKind, LspPendingRequest,
+    LspRequestOutcome, LspServer, SemanticToken, SemanticTokenLegend, SymbolLocationKind,
 };
 use editor_merge::{
     combine_conflict, CombinationError, CombinationLimits, InputSide, MergeError, MergeProjection,
@@ -43,7 +43,7 @@ use crate::file_links::file_link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 51;
+pub const ALULA_ABI_VERSION: u32 = 52;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -269,6 +269,7 @@ static PENDING_SEMANTIC_TOKENS: OnceLock<Mutex<HashMap<u64, PendingSemanticToken
     OnceLock::new();
 static PENDING_DEFINITIONS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_REFERENCES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_DOCUMENT_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_HIERARCHY: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_WORKSPACE_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
     OnceLock::new();
@@ -405,6 +406,7 @@ enum LocationQuery {
     Definition,
     References,
     Hierarchy,
+    DocumentSymbols,
 }
 
 #[derive(Clone, Copy)]
@@ -423,6 +425,10 @@ impl LocationQuery {
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner()),
+            Self::DocumentSymbols => PENDING_DOCUMENT_SYMBOLS
+                .get_or_init(|| Mutex::new(HashMap::new()))
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()),
             Self::Hierarchy => PENDING_HIERARCHY
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
@@ -435,7 +441,12 @@ impl LocationQuery {
             Self::Definition => "DefinitionFailed",
             Self::References => "ReferencesFailed",
             Self::Hierarchy => "HierarchyFailed",
+            Self::DocumentSymbols => "DocumentSymbolsFailed",
         }
+    }
+
+    fn checks_server_identity(self) -> bool {
+        matches!(self, Self::Hierarchy | Self::DocumentSymbols)
     }
 
     fn cancel_matching(self, matches: impl Fn(&PendingDefinition) -> bool) {
@@ -461,6 +472,7 @@ fn cancel_definitions_for_doc(id: u64) {
     LocationQuery::Definition.cancel_matching(matches);
     LocationQuery::References.cancel_matching(matches);
     LocationQuery::Hierarchy.cancel_matching(matches);
+    LocationQuery::DocumentSymbols.cancel_matching(matches);
 }
 
 pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
@@ -469,6 +481,7 @@ pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
     LocationQuery::Definition.cancel_matching(matches);
     LocationQuery::References.cancel_matching(matches);
     LocationQuery::Hierarchy.cancel_matching(matches);
+    LocationQuery::DocumentSymbols.cancel_matching(matches);
 }
 
 fn cancel_all_definitions() {
@@ -476,6 +489,7 @@ fn cancel_all_definitions() {
     LocationQuery::Definition.cancel_matching(|_| true);
     LocationQuery::References.cancel_matching(|_| true);
     LocationQuery::Hierarchy.cancel_matching(|_| true);
+    LocationQuery::DocumentSymbols.cancel_matching(|_| true);
 }
 
 fn semantic_token_ranges(
@@ -3099,7 +3113,7 @@ fn start_location_query(
 fn location_request_is_current(query: LocationQuery, pending: &PendingDefinition) -> bool {
     let reg = registry_lock();
     reg.version_of(pending.document_id) == Some(pending.document_version)
-        && (query != LocationQuery::Hierarchy
+        && (!query.checks_server_identity()
             || reg
                 .lsp_of(pending.document_id)
                 .is_some_and(|server| Arc::ptr_eq(&server, &pending.server)))
@@ -3110,7 +3124,7 @@ fn queue_location_request(
     mut pending: PendingDefinition,
 ) -> Result<u64, *mut c_char> {
     let mut requests = query.pending();
-    if query == LocationQuery::Hierarchy && !location_request_is_current(query, &pending) {
+    if query.checks_server_identity() && !location_request_is_current(query, &pending) {
         drop(requests);
         let _ = pending.request.cancel();
         return Err(to_c_ptr(
@@ -3207,6 +3221,42 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                     };
                     reply["references"] = json!(targets);
                 }
+                LocationQuery::DocumentSymbols => {
+                    let reg = registry_lock();
+                    if reg.version_of(pending.document_id) != Some(pending.document_version)
+                        || !reg
+                            .lsp_of(pending.document_id)
+                            .is_some_and(|server| Arc::ptr_eq(&server, &pending.server))
+                    {
+                        return status("stale");
+                    }
+                    let Some(uri) = reg.uri_of(pending.document_id) else {
+                        return status("stale");
+                    };
+                    let mut lines = HashMap::new();
+                    let symbols = extract_document_symbols(&response, &uri, |line, character| {
+                        let id = pending.document_id;
+                        let boundary = match lines.entry(line) {
+                            std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
+                            std::collections::hash_map::Entry::Vacant(entry) => {
+                                let start = reg
+                                    .line_offset_utf16(id, usize::try_from(line).ok()?)?
+                                    .ok()?;
+                                entry.insert(reg.line_boundary_utf16(id, start.offset_utf16)?.ok()?)
+                            }
+                        };
+                        let offset = boundary
+                            .start_utf16
+                            .checked_add(usize::try_from(character).ok()?)?;
+                        (offset <= boundary.end_utf16
+                            && reg.line_col(id, offset) == Some((line, character)))
+                        .then_some(offset)
+                    });
+                    reply["symbols"] = match symbols {
+                        Ok(symbols) => json!(symbols),
+                        Err(error) => return err_json(query.error_code(), json!(error)),
+                    };
+                }
                 LocationQuery::Hierarchy => {
                     let entries =
                         match extract_hierarchy_entries(response, pending.hierarchy_direction) {
@@ -3231,6 +3281,62 @@ fn cancel_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
         let _ = pending.request.cancel();
     }
     to_c_ptr(json!({ "ok": true, "requestId": request_id }).to_string())
+}
+
+/// Start a versioned query for the attached document-symbol provider.
+#[no_mangle]
+pub extern "C" fn alula_document_symbols_start(id: u64, timeout_ms: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let (uri, server, version) = {
+            let reg = registry_lock();
+            let (Some(uri), Some(server), Some(version)) =
+                (reg.uri_of(id), reg.lsp_of(id), reg.version_of(id))
+            else {
+                return to_c_ptr(json!({"ok": true, "supported": false}).to_string());
+            };
+            (uri, server, version)
+        };
+        let query = LocationQuery::DocumentSymbols;
+        let request = match server.document_symbols_async(&uri) {
+            Ok(Some(request)) => request,
+            Ok(None) => return to_c_ptr(json!({"ok": true, "supported": false}).to_string()),
+            Err(error) => return err_json(query.error_code(), json!(error)),
+        };
+        let pending = PendingDefinition {
+            document_id: id,
+            document_version: version,
+            server,
+            request,
+            deadline: Instant::now() + Duration::from_millis(timeout_ms.min(60_000)),
+            hierarchy_direction: None,
+        };
+        match queue_location_request(query, pending) {
+            Ok(request_id) => to_c_ptr(
+                json!({
+                    "ok": true, "supported": true, "requestId": request_id, "version": version
+                })
+                .to_string(),
+            ),
+            Err(reply) => reply,
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_document_symbols_start")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_document_symbols_poll(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        poll_location_query(request_id, LocationQuery::DocumentSymbols)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_document_symbols_poll")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_document_symbols_cancel(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        cancel_location_query(request_id, LocationQuery::DocumentSymbols)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_document_symbols_cancel")))
 }
 
 /// Start a bounded, cancellable LSP definition request. `offset_utf16` is an
@@ -3879,7 +3985,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 51);
+        assert_eq!(alula_abi_version(), 52);
     }
 
     #[test]
