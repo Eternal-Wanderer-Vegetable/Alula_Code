@@ -1295,7 +1295,8 @@ void main() {
               '{"key": "ctrl+y", "command": "view.togglePanel"}]');
       expect(ks.commandForChord(parseChord('ctrl+y')!), togglePanelCommandId,
           reason: '合法条目生效');
-      expect(ks.commandForChord(parseChord('ctrl+x')!), isNull,
+      expect(ks.commandForChord(parseChord('ctrl+x')!),
+          KeybindingSet.load().commandForChord(parseChord('ctrl+x')!),
           reason: 'meta 修饰键非法被忽略');
     });
     test('canonical Save and legacy Save use one platform binding', () {

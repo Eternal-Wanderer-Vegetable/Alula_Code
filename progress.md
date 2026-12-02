@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-02 更新）
 
+### P05.490 / feat-542：主窗菜单（2026-12-02）
+
+- Issue #4 的菜单实现已完成。Windows 和 Linux 各通过 16 个原生状态。Linux 完整 DoD 通过，Flutter 2,162 项通过、2 项跳过。详见 [p05.490-main-window-menus.md](docs/diagnostics/2026-12-02-p05/p05.490-main-window-menus.md)。
+
 ### CI 和 README 命名（2026-12-02）
 
 - 英文版为 `README.md`，简体中文版为 `README.zh-CN.md`。四个 Flutter 文件分片的英文标题列出所含的代表性测试，分配与检查命令沿用上一版。

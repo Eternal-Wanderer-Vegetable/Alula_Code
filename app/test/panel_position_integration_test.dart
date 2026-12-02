@@ -46,7 +46,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('外观(A)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('面板位置(M)'));
+      await tester.tap(find.text('面板位置(I)'));
       await tester.pumpAndSettle();
     }
 

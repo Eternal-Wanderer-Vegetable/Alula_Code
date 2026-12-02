@@ -656,7 +656,7 @@ void main() {
 
     await tester.tap(find.text('文件(F)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('打开最近'));
+    await tester.tap(find.text('打开最近(T)'));
     await tester.pumpAndSettle();
     final openRecent = find.textContaining('needle-recent.txt — ');
     expect(openRecent, findsOneWidget);

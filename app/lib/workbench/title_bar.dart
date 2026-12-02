@@ -32,11 +32,14 @@ class TitleMenuItem {
       {required this.commandId,
       this.arguments,
       this.restorePreviousFocus = true,
-      this.enabled = true,
+      bool enabled = true,
+      this.enabledBuilder,
+      this.showWhenDisabled = false,
       this.checked,
       this.checkedBuilder,
       this.checkedListenable})
       : assert(commandId != null),
+        _enabled = enabled,
         children = const [],
         kind = TitleMenuItemKind.command;
 
@@ -44,7 +47,9 @@ class TitleMenuItem {
       : commandId = null,
         arguments = null,
         restorePreviousFocus = true,
-        enabled = true,
+        _enabled = true,
+        enabledBuilder = null,
+        showWhenDisabled = false,
         checked = null,
         checkedBuilder = null,
         checkedListenable = null,
@@ -55,7 +60,9 @@ class TitleMenuItem {
         commandId = null,
         arguments = null,
         restorePreviousFocus = true,
-        enabled = true,
+        _enabled = true,
+        enabledBuilder = null,
+        showWhenDisabled = false,
         checked = null,
         checkedBuilder = null,
         checkedListenable = null,
@@ -68,7 +75,12 @@ class TitleMenuItem {
   final bool restorePreviousFocus;
 
   /// Keeps an informational menu entry visible while preventing invocation.
-  final bool enabled;
+  final bool _enabled;
+  final bool Function()? enabledBuilder;
+  bool get enabled => _enabled && (enabledBuilder?.call() ?? true);
+
+  /// Keep a registered action in this menu when its command context is false.
+  final bool showWhenDisabled;
 
   /// Optional fixed checked state for a toggle entry.
   final bool? checked;
@@ -303,7 +315,9 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
           !hasOtherModifier &&
           !_isModifierKey(event.logicalKey)) {
         final pressedKey = event.logicalKey.keyLabel.toLowerCase();
-        if (_activateMenuMnemonic(pressedKey)) return true;
+        if (_activateMenuMnemonic(pressedKey, preferTopLevel: true)) {
+          return true;
+        }
       }
     } else if (event is KeyUpEvent && isAlt) {
       final bareAlt = _altKeyDown && !_altChordHasKey && !_altPointerActivity;
@@ -358,13 +372,14 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
 
     if (event.logicalKey == LogicalKeyboardKey.escape &&
-        _mnemonicsVisible &&
+        (_mnemonicsVisible || _focusToReturn != null) &&
         !_menuControllers.any((controller) => controller.isOpen)) {
       _restoreWorkbenchFocus();
       return KeyEventResult.handled;
     }
 
-    if (!_mnemonicsVisible ||
+    if ((!_mnemonicsVisible &&
+            !_menuControllers.any((menu) => menu.isOpen)) ||
         !widget.enableMenuBarMnemonics ||
         _menuPlatform == TargetPlatform.macOS ||
         HardwareKeyboard.instance.isAltPressed ||
@@ -379,7 +394,23 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
         : KeyEventResult.ignored;
   }
 
-  bool _activateMenuMnemonic(String pressedKey) {
+  bool _activateMenuMnemonic(String pressedKey, {bool preferTopLevel = false}) {
+    final openTopMenu = _menuControllers.indexWhere((menu) => menu.isOpen);
+    bool activateInsideMenu() =>
+        openTopMenu >= 0 &&
+        _activateTitleMenuItemMnemonic(
+          pressedKey,
+          widget.menus[openTopMenu].$2,
+          widget.commands,
+          (path) => _submenuControllers.putIfAbsent(
+            _menuControllerKey(openTopMenu, path),
+            MenuController.new,
+          ),
+          _executeMnemonic,
+        );
+
+    if (!preferTopLevel && openTopMenu >= 0) return activateInsideMenu();
+
     int? matchingTopMenu;
     for (var index = 0; index < widget.menus.length; index++) {
       if (_codeOssMnemonicKey(widget.menus[index].$1) == pressedKey &&
@@ -389,7 +420,6 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       }
     }
 
-    final openTopMenu = _menuControllers.indexWhere((menu) => menu.isOpen);
     if (matchingTopMenu != null) {
       if (widget.hideMenuBarUntilAlt && !_mnemonicsVisible) {
         setState(() => _mnemonicsVisible = true);
@@ -412,83 +442,27 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       if (mounted) setState(() => _mnemonicsVisible = true);
       return true;
     }
-    if (openTopMenu < 0) return false;
-
-    final submenuPath = _deepestOpenSubmenuPath(
-      openTopMenu,
-      widget.menus[openTopMenu].$2,
-      const [],
-    );
-    final currentItems = _itemsAtPath(
-      widget.menus[openTopMenu].$2,
-      submenuPath,
-    );
-    _IndexedTitleMenuItem? matchingItem;
-    for (final candidate
-        in _visibleTitleMenuItems(currentItems, widget.commands)) {
-      final item = candidate.item;
-      if (!item.isSeparator &&
-          _codeOssMnemonicKey(item.label) == pressedKey &&
-          (item.isSubmenu ||
-              (item.enabled && widget.commands.isEnabled(item.commandId!)))) {
-        matchingItem = candidate;
-      }
-    }
-    if (matchingItem == null) return false;
-
-    final item = matchingItem.item;
-    final itemPath = [...submenuPath, matchingItem.sourceIndex];
-    if (item.isSubmenu) {
-      _submenuControllers
-          .putIfAbsent(
-            _menuControllerKey(openTopMenu, itemPath),
-            MenuController.new,
-          )
-          .open();
-    } else {
-      unawaited(_executeMnemonic(item));
-    }
-    return true;
-  }
-
-  List<int> _deepestOpenSubmenuPath(
-    int rootIndex,
-    List<TitleMenuItem> items,
-    List<int> parentPath,
-  ) {
-    for (var index = 0; index < items.length; index++) {
-      final item = items[index];
-      if (!item.isSubmenu) continue;
-      final path = [...parentPath, index];
-      final controller =
-          _submenuControllers[_menuControllerKey(rootIndex, path)];
-      if (controller?.isOpen ?? false) {
-        return _deepestOpenSubmenuPath(rootIndex, item.children, path);
-      }
-    }
-    return parentPath;
-  }
-
-  List<TitleMenuItem> _itemsAtPath(
-    List<TitleMenuItem> rootItems,
-    List<int> path,
-  ) {
-    var items = rootItems;
-    for (final index in path) {
-      if (index < 0 || index >= items.length) return const [];
-      final item = items[index];
-      if (!item.isSubmenu) return const [];
-      items = item.children;
-    }
-    return items;
+    return activateInsideMenu();
   }
 
   Future<void> _executeMnemonic(TitleMenuItem item) async {
+    final target = _focusToReturn;
+    _restoreWorkbenchFocus(false);
+    if (target?.context?.mounted == true) {
+      target!.requestFocus();
+      FocusManager.instance.applyFocusChangesIfNeeded();
+    }
     await widget.commands.execute(
       item.commandId!,
       arguments: item.arguments,
     );
-    _restoreWorkbenchFocus(item.restorePreviousFocus);
+  }
+
+  void _onClassicMenuClosed() {
+    if (HardwareKeyboard.instance.logicalKeysPressed
+        .contains(LogicalKeyboardKey.escape)) {
+      _restoreWorkbenchFocus();
+    }
   }
 
   void _restoreWorkbenchFocus([bool restorePreviousFocus = true]) {
@@ -724,47 +698,50 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
               ),
             ),
           LayoutId(
-            id: _TitleBarPart.menus,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (showFlutterMenuBar)
-                  Theme(
-                    data: Theme.of(context)
-                        .copyWith(platform: chrome.targetPlatform),
-                    child: Focus(
-                      focusNode: _menuBarFocusNode,
-                      onKeyEvent: _handleMenuKeyEvent,
-                      child: ListenableBuilder(
-                        listenable: widget.commands,
-                        builder: (context, _) => MenuBar(
-                          style: _menuBarStyle,
-                          children: [
-                            for (var index = 0;
-                                index < widget.menus.length;
-                                index++)
-                              _MenuButton(
-                                title: widget.menus[index].$1,
-                                items: widget.menus[index].$2,
-                                commands: widget.commands,
-                                controller: _menuControllers[index],
-                                submenuControllerForPath: (path) =>
-                                    _submenuControllers.putIfAbsent(
-                                  _menuControllerKey(index, path),
-                                  MenuController.new,
-                                ),
-                                enableMnemonics: widget.enableMenuBarMnemonics,
-                                persistentMnemonics: _mnemonicsVisible,
-                                onCommandExecuted: _restoreWorkbenchFocus,
+                id: _TitleBarPart.menus,
+                child: showFlutterMenuBar
+                    ? Theme(
+                        data: Theme.of(context).copyWith(platform: chrome.targetPlatform),
+                        child: Focus(
+                          focusNode: _menuBarFocusNode,
+                          onKeyEvent: _handleMenuKeyEvent,
+                          child: ListenableBuilder(
+                            listenable: widget.commands,
+                            builder: (context, _) => Listener(
+                              onPointerDown: (_) {
+                                if (!_menuControllers.any((menu) => menu.isOpen)) {
+                                  _focusToReturn = FocusManager.instance.primaryFocus;
+                                }
+                              },
+                              child: MenuBar(
+                                style: _menuBarStyle,
+                                children: [
+                                  for (var index = 0;
+                                      index < widget.menus.length;
+                                      index++)
+                                    _MenuButton(
+                                      title: widget.menus[index].$1,
+                                      items: widget.menus[index].$2,
+                                      commands: widget.commands,
+                                      controller: _menuControllers[index],
+                                      submenuControllerForPath: (path) =>
+                                          _submenuControllers.putIfAbsent(
+                                        _menuControllerKey(index, path),
+                                        MenuController.new,
+                                      ),
+                                      enableMnemonics: widget.enableMenuBarMnemonics,
+                                      persistentMnemonics: _mnemonicsVisible,
+                                      executeCommand: _executeMnemonic,
+                                      onClose: _onClassicMenuClosed,
+                                    ),
+                                ],
                               ),
-                          ],
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
           if (chrome.isCustom)
             LayoutId(
               id: _TitleBarPart.leadingDragArea,
@@ -1053,6 +1030,18 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     for (final (label, source) in widget.menus) {
       final title = _plainTitleMenuLabel(label);
       final isHelpMenu = title == '帮助' || title.toLowerCase() == 'help';
+      if (isHelpMenu && widget.windowControls) {
+        menus.add(const PlatformMenu(label: '窗口', menus: [
+          PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.minimizeWindow),
+          PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.zoomWindow),
+          PlatformMenuItemGroup(members: [
+            PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.arrangeWindowsInFront),
+          ]),
+        ]));
+      }
       final items = _buildMacPlatformMenuItems(
         isHelpMenu
             ? source.where((item) => item.commandId != 'help.about').toList()
@@ -1332,9 +1321,15 @@ class _TitleBarLayout extends MultiChildLayoutDelegate {
         layoutChild(_TitleBarPart.trailing, BoxConstraints.loose(size));
     final trailingStart = size.width - trailing.width;
     final leadingInset = math.min(10.0, trailingStart);
+    final leadingAvailable = trailingStart - leadingInset;
+    final preferredCommandWidth = math.min(600.0, size.width * 0.38) +
+        2 + (showNavigationControls ? _navigationControlsWidth : 0);
+    final commandReserve = hasChild(_TitleBarPart.commandCenter)
+        ? math.min(preferredCommandWidth, leadingAvailable * 0.45)
+        : 0.0;
     final menu = layoutChild(
       _TitleBarPart.menus,
-      BoxConstraints.loose(Size(trailingStart - leadingInset, size.height)),
+      BoxConstraints.loose(Size(leadingAvailable - commandReserve, size.height)),
     );
 
     void place(_TitleBarPart part, Size child, double start) {
@@ -1355,12 +1350,10 @@ class _TitleBarLayout extends MultiChildLayoutDelegate {
         size.height,
         math.max(0.0, available - size.height),
       );
-      final preferredWidth = math.min(600.0, size.width * 0.38) +
-          2 + (showNavigationControls ? _navigationControlsWidth : 0);
       final command = layoutChild(
         _TitleBarPart.commandCenter,
         BoxConstraints.tightFor(
-          width: math.min(preferredWidth, available - reservedDragWidth),
+          width: math.min(preferredCommandWidth, available - reservedDragWidth),
         ),
       );
       final minimumStart = leadingEnd + spacing;
@@ -1432,7 +1425,6 @@ class _WindowButton extends StatelessWidget {
   }
 }
 
-
 /// The compact form of the existing application menu, anchored in Activity Bar.
 class AlulaCompactApplicationMenu extends StatefulWidget {
   const AlulaCompactApplicationMenu({
@@ -1460,7 +1452,14 @@ class _AlulaCompactApplicationMenuState
   FocusNode? _focusToReturn;
 
   @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_handleMenuKey);
+  }
+
+  @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleMenuKey);
     _buttonFocus.dispose();
     super.dispose();
   }
@@ -1471,10 +1470,58 @@ class _AlulaCompactApplicationMenuState
         MenuController.new,
       );
 
-  void _restoreFocus(bool restore) {
+  void _onMenuClosed() {
     final target = _focusToReturn;
     _focusToReturn = null;
-    if (restore && target?.context?.mounted == true) target!.requestFocus();
+    if (target == null) return;
+    final dismissedByEscape = HardwareKeyboard.instance.logicalKeysPressed
+        .contains(LogicalKeyboardKey.escape);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          !_controller.isOpen &&
+          (dismissedByEscape || _buttonFocus.hasFocus) &&
+          target.context?.mounted == true) {
+        target.requestFocus();
+      }
+    });
+  }
+
+  Future<void> _executeCommand(TitleMenuItem item) async {
+    final target = _focusToReturn;
+    _focusToReturn = null;
+    _controller.close();
+    if (target?.context?.mounted == true) {
+      target!.requestFocus();
+      FocusManager.instance.applyFocusChangesIfNeeded();
+    }
+    await widget.commands.execute(item.commandId!, arguments: item.arguments);
+  }
+
+  bool _handleMenuKey(KeyEvent event) {
+    if (!_controller.isOpen || event is! KeyDownEvent) {
+      return false;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
+      _controller.close();
+      return true;
+    }
+    if (defaultTargetPlatform == TargetPlatform.macOS) return false;
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isControlPressed ||
+        keyboard.isMetaPressed ||
+        keyboard.isShiftPressed) {
+      return false;
+    }
+    return _activateTitleMenuItemMnemonic(
+      event.logicalKey.keyLabel.toLowerCase(),
+      [
+        for (final (label, items) in widget.menus)
+          TitleMenuItem.submenu(label, children: items)
+      ],
+      widget.commands,
+      (path) => _submenu(path.first, path.sublist(1)),
+      _executeCommand,
+    );
   }
 
   @override
@@ -1487,6 +1534,7 @@ class _AlulaCompactApplicationMenuState
         builder: (context, _) => MenuAnchor(
           controller: _controller,
           childFocusNode: _buttonFocus,
+          onClose: _onMenuClosed,
           style: _MenuButton._popupMenuStyle,
           menuChildren: [
             for (final (index, menu) in widget.menus.indexed)
@@ -1499,7 +1547,7 @@ class _AlulaCompactApplicationMenuState
                   submenuControllerForPath: (path) => _submenu(index, path),
                   enableMnemonics: false,
                   persistentMnemonics: false,
-                  onCommandExecuted: _restoreFocus,
+                  executeCommand: _executeCommand,
                 ),
           ],
           builder: (context, controller, _) => Listener(
@@ -1512,11 +1560,13 @@ class _AlulaCompactApplicationMenuState
               icon: const Icon(Icons.menu, size: 19),
               visualDensity: VisualDensity.compact,
               onPressed: () {
-                _focusToReturn = _pointerFocus;
+                final previous =
+                    _pointerFocus ?? FocusManager.instance.primaryFocus;
                 _pointerFocus = null;
                 if (controller.isOpen) {
                   controller.close();
                 } else {
+                  _focusToReturn = previous;
                   controller.open();
                 }
               },
@@ -1537,7 +1587,8 @@ class _MenuButton extends StatelessWidget {
     required this.submenuControllerForPath,
     required this.enableMnemonics,
     required this.persistentMnemonics,
-    required this.onCommandExecuted,
+    required this.executeCommand,
+    this.onClose,
   });
 
   final String title;
@@ -1547,7 +1598,8 @@ class _MenuButton extends StatelessWidget {
   final MenuController Function(List<int> path) submenuControllerForPath;
   final bool enableMnemonics;
   final bool persistentMnemonics;
-  final ValueChanged<bool> onCommandExecuted;
+  final Future<void> Function(TitleMenuItem) executeCommand;
+  final VoidCallback? onClose;
 
   static const ButtonStyle _barButtonStyle = ButtonStyle(
     foregroundColor: WidgetStatePropertyAll(Color(0xFFE0E0E0)),
@@ -1579,6 +1631,7 @@ class _MenuButton extends StatelessWidget {
       message: _plainTitleMenuLabel(title),
       child: SubmenuButton(
         controller: controller,
+        onClose: onClose,
         style: _barButtonStyle,
         menuStyle: _popupMenuStyle,
         menuChildren: _buildMenuChildren(
@@ -1632,8 +1685,9 @@ class _MenuButton extends StatelessWidget {
   Widget _buildCommandMenuItem(BuildContext context, TitleMenuItem item) {
     Widget buildButton() => MenuItemButton(
           style: _popupMenuItemStyle,
+          closeOnActivate: false,
           onPressed: item.enabled && commands.isEnabled(item.commandId!)
-              ? () => unawaited(_execute(item))
+              ? () => unawaited(executeCommand(item))
               : null,
           leadingIcon: item.currentChecked == true
               ? const Icon(Icons.check, size: 16)
@@ -1651,14 +1705,44 @@ class _MenuButton extends StatelessWidget {
       builder: (context, _) => buildButton(),
     );
   }
+}
 
-  Future<void> _execute(TitleMenuItem item) async {
-    await commands.execute(
-      item.commandId!,
-      arguments: item.arguments,
-    );
-    onCommandExecuted(item.restorePreviousFocus);
+bool _activateTitleMenuItemMnemonic(
+  String key,
+  List<TitleMenuItem> items,
+  CommandService commands,
+  MenuController Function(List<int> path) controllerFor,
+  Future<void> Function(TitleMenuItem) execute, [
+  List<int> parent = const [],
+]) {
+  final visible = _visibleTitleMenuItems(items, commands);
+  for (final entry in visible) {
+    if (!entry.item.isSubmenu) continue;
+    final path = [...parent, entry.sourceIndex];
+    if (controllerFor(path).isOpen) {
+      return _activateTitleMenuItemMnemonic(
+        key,
+        entry.item.children,
+        commands,
+        controllerFor,
+        execute,
+        path,
+      );
+    }
   }
+  for (final entry in visible.reversed) {
+    final item = entry.item;
+    if (item.isSeparator || _codeOssMnemonicKey(item.label) != key) continue;
+    if (item.isSubmenu) {
+      controllerFor([...parent, entry.sourceIndex]).open();
+      return true;
+    }
+    if (item.enabled && commands.isEnabled(item.commandId!)) {
+      unawaited(execute(item));
+      return true;
+    }
+  }
+  return false;
 }
 
 List<_IndexedTitleMenuItem> _visibleTitleMenuItems(
@@ -1676,7 +1760,9 @@ List<_IndexedTitleMenuItem> _visibleTitleMenuItems(
 
     final itemIsVisible = item.isSubmenu
         ? _visibleTitleMenuItems(item.children, commands).isNotEmpty
-        : commands.isVisible(item.commandId!);
+        : item.showWhenDisabled
+            ? commands.byId(item.commandId!) != null
+            : commands.isVisible(item.commandId!);
     if (!itemIsVisible) continue;
 
     if (separatorPending) {

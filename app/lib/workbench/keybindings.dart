@@ -331,6 +331,12 @@ class KeybindingSet {
     // （要在焦点链第一站抢占原生 UndoHistory），此处供菜单/面板展示。
     'editor.undo': 'ctrl+z',
     'editor.redo': 'ctrl+shift+z,ctrl+y',
+    'editor.action.clipboardCutAction': 'ctrl+x',
+    'editor.action.clipboardCopyAction': 'ctrl+c',
+    'editor.action.clipboardPasteAction': 'ctrl+v',
+    'editor.action.selectAll': 'ctrl+a',
+    'workbench.view.explorer': 'ctrl+shift+e',
+    'workbench.view.scm': 'ctrl+shift+g',
     'editor.find': 'ctrl+f',
     'editor.action.commentLine': 'ctrl+/',
     'editor.action.blockComment': 'alt+shift+a',
@@ -388,6 +394,10 @@ class KeybindingSet {
 
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
+    'editor.action.clipboardCutAction': 'activeEditorTextFocus',
+    'editor.action.clipboardCopyAction': 'activeEditorTextFocus',
+    'editor.action.clipboardPasteAction': 'activeEditorTextFocus',
+    'editor.action.selectAll': 'activeEditorTextFocus',
     exitZenModeCommandId: 'inZenMode',
     copyFilePathCommandId: 'openEditorsFocus',
     copyRelativeFilePathCommandId: 'openEditorsFocus',
@@ -547,6 +557,12 @@ class KeybindingSet {
         result[saveFileAsCommandId] = 'cmd+shift+s';
         result[saveAllEditorsCommandId] = 'cmd+alt+s';
         result['workbench.action.closeActiveEditor'] = 'cmd+w';
+        result['editor.action.clipboardCutAction'] = 'cmd+x';
+        result['editor.action.clipboardCopyAction'] = 'cmd+c';
+        result['editor.action.clipboardPasteAction'] = 'cmd+v';
+        result['editor.action.selectAll'] = 'cmd+a';
+        result['workbench.view.explorer'] = 'cmd+shift+e';
+        result['workbench.view.scm'] = 'ctrl+shift+g';
         result['workbench.action.closeOtherEditors'] = 'cmd+alt+t';
         result['notifications.showList'] = 'cmd+k cmd+shift+n';
         result['workbench.action.closeUnmodifiedEditors'] = 'cmd+k u';

@@ -292,7 +292,7 @@ void main() {
     try {
       await tester.tap(find.text('文件(F)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('打开最近'));
+      await tester.tap(find.text('打开最近(T)'));
       await tester.pumpAndSettle();
 
       final workspaceItem = find.textContaining('recent-project');
@@ -325,7 +325,7 @@ void main() {
     try {
       await tester.tap(find.text('文件(F)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('打开最近'));
+      await tester.tap(find.text('打开最近(T)'));
       await tester.pumpAndSettle();
 
       final placeholder = find.text('暂无最近项目');
@@ -358,7 +358,7 @@ void main() {
     try {
       await tester.tap(find.text('文件(F)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('打开最近'));
+      await tester.tap(find.text('打开最近(T)'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('project-').evaluate(), hasLength(10));
