@@ -4,7 +4,7 @@ Last Updated: 2026-12-02
 
 ## Current Objective
 
-Issue #7 对应 P05.493 / feat-545。独立分支 `codex/issue-7-editor-groups` 基于 `main` 的 `97ddd15c`。邻组、关闭焦点及跨组标签组合证据见 [P05.493](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。
+Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-open-editors` 基于 `main` 的 `5e09bc02`。菜单作用域、空组、保存进行中、取消焦点及磁盘取证见 [P05.494](docs/diagnostics/2026-12-02-p05/p05.494-open-editors-row-group-menus.md)。
 
 ### P05 主线交接背景
 
@@ -503,6 +503,7 @@ Issue #7 对应 P05.493 / feat-545。独立分支 `codex/issue-7-editor-groups` 
 
 ## Blockers / Limits
 
+- P05.494 的正式排序配置归 P07，替代编辑器选择依赖 provider。macOS 实机和系统文件管理器可见选中效果见本项验收记录。
 - P05.493 的平台覆盖与图谱分析范围见 [验收记录](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。
 - P05.492 的系统窗口缩放、跨显示器 DPI 热切换及 macOS 原生设备归 P15。图谱流程抽样和各平台验证见 [P05.492](docs/diagnostics/2026-12-02-p05/p05.492-layout-sash-recovery.md)。
 
@@ -518,6 +519,9 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Files
 
+- docs/diagnostics/2026-12-02-p05/p05.494-open-editors-row-group-menus.md
+- app/lib/workbench/workbench_page.dart
+- app/test/open_editors_view_test.dart
 - P05.493 涉及 `app/lib/workbench/workbench_page.dart` 和 `app/test/workbench_directional_editor_group_focus_test.dart`。 [验收记录](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。
 
 - P05.492 涉及 `layout_grid.dart`、`layout_model.dart`、`layout_controller.dart`、`panel_alignment.dart`、`workbench_page.dart` 和布局、Zen 测试。 [验收证据](docs/diagnostics/2026-12-02-p05/p05.492-layout-sash-recovery.md)。
@@ -921,4 +925,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 Issue #7 的关联 PR 与 [P05.493 验收记录](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。后续产品项按 docs/03 和新任务范围选择。
+核对 Issue #8 的关联 PR 与 [P05.494 验收记录](docs/diagnostics/2026-12-02-p05/p05.494-open-editors-row-group-menus.md)。后续产品项按 docs/03 和新任务范围选择。

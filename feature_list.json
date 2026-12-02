@@ -7072,6 +7072,22 @@
       "evidence": "基线复现三处差异，新增四项回归通过。Linux Flutter 2,208 项通过、2 项跳过，Windows 专项 75 项。原生与固定版轨迹见 docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-546",
+      "name": "P05.494 LAY-11 Open Editors 行与组菜单状态",
+      "description": "Issue #8。验证普通行、组标题与跨组选区的菜单显隐、命令目标、保存进行中、取消和磁盘结果。",
+      "dependencies": [
+        "feat-139",
+        "feat-531",
+        "feat-538",
+        "feat-541",
+        "feat-545"
+      ],
+      "status": "done",
+      "evidence": "Linux 完整门禁 Flutter 2,215 项通过、2 项跳过，Windows 专项 102 项通过。固定版菜单和 Linux 发布夹具 15 个原生状态证据见 docs/diagnostics/2026-12-02-p05/p05.494-open-editors-row-group-menus.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-02 更新）
 
+### P05.494 / feat-546 Open Editors 行与组菜单状态（2026-12-02）
+
+- Issue #8 已完成。普通行补齐侧开、磁盘还原和文件比较入口，组菜单按点击组和跨组选区定位。Close All 移除已空组，Close Saved 等待共享文档写入并按结果处理。取消恢复原有效焦点和选区。
+- Linux 完整门禁通过，Flutter 2,215 项通过、2 项跳过，Windows 专项 102 项通过。固定版菜单采样与 Linux 发布夹具覆盖空组、焦点和实际 CRLF 写盘。正式排序配置归 P07。[验收记录](docs/diagnostics/2026-12-02-p05/p05.494-open-editors-row-group-menus.md)
+
 ### P05.493 / feat-545 编辑器组方向与标签组合（2026-12-02）
 
 - Issue #7 将方向聚焦、移动和侧开目标收敛到共享边界与 MRU。关闭后台组的活动标签后，组内候选更新时保留组的实际激活次序。固定版与 Alula 发布构建重放非对称网格、锁组固定及预览标签多选拖放、脏关闭取消和共享撤销。[记录](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。
