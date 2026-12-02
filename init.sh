@@ -36,7 +36,9 @@ if [ -z "$FLUTTER" ]; then
   bad "未找到 flutter（设 FLUTTER_BIN 或加入 PATH）"
 else
   FLUTTER="$(cd "$(dirname "$FLUTTER")" && pwd)/$(basename "$FLUTTER")"  # 转绝对路径：下面要 cd app
-  if (cd app && "$FLUTTER" test); then
+  # Tests spawning Dart must inherit the SDK selected above, even off PATH.
+  dart_bin="$(dirname "$FLUTTER")/cache/dart-sdk/bin"
+  if (cd app && PATH="$dart_bin:$PATH" "$FLUTTER" test); then
     ok "flutter test"
   else
     bad "flutter test"

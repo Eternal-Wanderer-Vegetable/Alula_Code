@@ -3345,13 +3345,11 @@ void main() {
         sessionStore: session,
         keybindingsStore: keybindings,
       ));
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      await tester.pump();
-
-      // 活动栏切到源代码管理
+      await _waitForWidget(tester, find.text('hello.py'),
+          reason: 'Explorer has loaded the temporary workspace before switching');
       await tester.tap(find.byTooltip('源代码管理'));
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      await tester.pump();
+      await _waitForWidget(tester, find.byKey(const ValueKey('git-w-hello.py')),
+          reason: 'Git status has published the untracked fixture row');
 
       expect(find.text('源代码管理'), findsWidgets);
       expect(find.text('main'), findsOneWidget, reason: '分支名展示');
@@ -3393,6 +3391,7 @@ void main() {
 
   testWidgets('Git changes list opens resources without staging on Space',
       (tester) async {
+    mockNativeDragDrop();
     await tester.runAsync(() async {
       final repo = await createTempRepo(
         prefix: 'alula_git_keyboard',
@@ -3898,6 +3897,7 @@ void main() {
   });
 
   testWidgets('feat-outline 大纲：符号列表与点击跳转', (tester) async {
+    mockNativeDragDrop();
     await tester.runAsync(() async {
       final repo = await createTempRepo(
           prefix: 'alula_outline_widget',
