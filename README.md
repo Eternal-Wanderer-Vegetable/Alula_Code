@@ -49,4 +49,6 @@ Choose **File → Open Folder** to open a project. Language features use an exte
 
 From the repository root, run `bash init.sh` for Rust tests, Clippy, the core library build, and Flutter tests. See the [workbench developer guide](app/README.md) for individual commands.
 
+See the [contributing guide](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [security policy](SECURITY.md).
+
 [MIT license](LICENSE).

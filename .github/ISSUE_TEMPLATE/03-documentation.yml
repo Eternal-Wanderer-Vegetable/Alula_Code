@@ -1,0 +1,23 @@
+name: Documentation issue
+description: Flag missing, inaccurate, or unclear documentation.
+labels: [documentation]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Page, file, or section
+      description: Share a link or path. For missing documentation, name the topic.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What needs clarification or correction?
+      description: Describe what you were trying to learn or do and where you got stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: suggested-change
+    attributes:
+      label: Suggested change
+      description: Share proposed wording, steps, or a reference if you have one.

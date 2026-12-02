@@ -49,4 +49,6 @@ flutter run -d linux   # macOS 改用 -d macos
 
 在仓库根目录运行 `bash init.sh` 可执行 Rust 测试、Clippy、核心库构建和 Flutter 测试。[工作台开发说明](app/README.md)列出了独立运行各检查的命令。
 
+参与项目请参阅[贡献指南](CONTRIBUTING.md)、[行为准则](CODE_OF_CONDUCT.md)和[安全政策](SECURITY.md)。
+
 [MIT 许可证](LICENSE)。
