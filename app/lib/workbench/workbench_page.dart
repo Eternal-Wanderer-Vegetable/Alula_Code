@@ -589,9 +589,6 @@ class _EditorGroupBounds {
   final double top;
   final double right;
   final double bottom;
-
-  double get centerX => (left + right) / 2;
-  double get centerY => (top + bottom) / 2;
 }
 
 typedef _VisibleLockedScrollPositions = ({
@@ -19801,10 +19798,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _semanticTokensVersionByDoc = nextSemanticTokensVersion;
       if (nextWelcome != null) {
         owner._activateWelcomeInput();
-        _noteActiveDocument(owner, nextWelcome.id);
+        _noteActiveDocument(
+          owner,
+          nextWelcome.id,
+          activateGroup: owner.region == _focusedRegion,
+        );
       } else if (wasActive) {
         owner.activeDocId = nextActiveId;
-        _noteActiveDocument(owner, nextActiveId);
+        _noteActiveDocument(
+          owner,
+          nextActiveId,
+          activateGroup: owner.region == _focusedRegion,
+        );
       }
       // 组空且不是唯一的组 → 摘除该组（布局树自动折叠）
       if (owner.docs.isEmpty &&
@@ -19899,86 +19904,68 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return bounds;
   }
 
-  double _intervalGap(
-    double firstStart,
-    double firstEnd,
-    double secondStart,
-    double secondEnd,
-  ) {
-    if (firstEnd < secondStart) return secondStart - firstEnd;
-    if (secondEnd < firstStart) return firstStart - secondEnd;
-    return 0;
-  }
-
   String? _adjacentEditorRegion(
     String sourceRegion,
-    _EditorGroupMoveDirection direction,
-  ) {
+    _EditorGroupMoveDirection direction, {
+    bool wrap = false,
+  }) {
+    const tolerance = 1e-9;
     final bounds = _layoutRegionBounds();
     final source = bounds[sourceRegion];
-    if (source == null) return null;
-
-    String? bestRegion;
-    var bestAlongGap = double.infinity;
-    var bestAcrossGap = double.infinity;
-    var bestAcrossCenter = double.infinity;
-    for (final region in _groups.keys) {
-      if (region == sourceRegion || !_isEditorRegion(region)) continue;
-      final candidate = bounds[region];
-      if (candidate == null ||
-          candidate.right - candidate.left <= 1e-9 ||
-          candidate.bottom - candidate.top <= 1e-9) {
-        continue;
-      }
-
-      final sourceCenter =
-          direction.axis == Axis.horizontal ? source.centerX : source.centerY;
-      final candidateCenter = direction.axis == Axis.horizontal
-          ? candidate.centerX
-          : candidate.centerY;
-      final pointsInDirection = direction.insertBefore
-          ? candidateCenter < sourceCenter
-          : candidateCenter > sourceCenter;
-      if (!pointsInDirection) continue;
-
-      final alongGap = switch (direction) {
-        _EditorGroupMoveDirection.left =>
-          (source.left - candidate.right).clamp(0.0, double.infinity),
-        _EditorGroupMoveDirection.right =>
-          (candidate.left - source.right).clamp(0.0, double.infinity),
-        _EditorGroupMoveDirection.up =>
-          (source.top - candidate.bottom).clamp(0.0, double.infinity),
-        _EditorGroupMoveDirection.down =>
-          (candidate.top - source.bottom).clamp(0.0, double.infinity),
-      };
-      final acrossGap = direction.axis == Axis.horizontal
-          ? _intervalGap(
-              source.top, source.bottom, candidate.top, candidate.bottom)
-          : _intervalGap(
-              source.left, source.right, candidate.left, candidate.right);
-      final acrossCenter = direction.axis == Axis.horizontal
-          ? (source.centerY - candidate.centerY).abs()
-          : (source.centerX - candidate.centerX).abs();
-
-      final candidateActivationOrder =
-          _groups[region]?.lastActivationOrder ?? -1;
-      final bestActivationOrder =
-          _groups[bestRegion]?.lastActivationOrder ?? -1;
-      final closer = alongGap < bestAlongGap - 1e-9 ||
-          (alongGap - bestAlongGap).abs() <= 1e-9 &&
-              (acrossGap < bestAcrossGap - 1e-9 ||
-                  (acrossGap - bestAcrossGap).abs() <= 1e-9 &&
-                      (acrossCenter < bestAcrossCenter - 1e-9 ||
-                          (acrossCenter - bestAcrossCenter).abs() <= 1e-9 &&
-                              candidateActivationOrder >
-                                  bestActivationOrder));
-      if (!closer) continue;
-      bestRegion = region;
-      bestAlongGap = alongGap;
-      bestAcrossGap = acrossGap;
-      bestAcrossCenter = acrossCenter;
+    if (source == null ||
+        source.right - source.left <= tolerance ||
+        source.bottom - source.top <= tolerance) {
+      return null;
     }
-    return bestRegion;
+    final horizontal = direction.axis == Axis.horizontal;
+    final before = direction.insertBefore;
+    double start(_EditorGroupBounds box) => horizontal ? box.left : box.top;
+    double end(_EditorGroupBounds box) => horizontal ? box.right : box.bottom;
+    double crossStart(_EditorGroupBounds box) => horizontal ? box.top : box.left;
+    double crossEnd(_EditorGroupBounds box) => horizontal ? box.bottom : box.right;
+
+    final groups = [
+      for (final MapEntry(:key, :value) in bounds.entries)
+        if (_groups[key] case final group?
+            when value.right - value.left > tolerance &&
+                value.bottom - value.top > tolerance)
+          (group: group, box: value),
+    ];
+    if (groups.isEmpty) return null;
+    var boundary = before ? start(source) : end(source);
+    if (wrap) {
+      final first = groups.reduce((a, b) => start(a.box) <= start(b.box) ? a : b);
+      final last = groups.reduce((a, b) => end(a.box) >= end(b.box) ? a : b);
+      final outerEdge = before ? start(first.box) : end(last.box);
+      if ((boundary - outerEdge).abs() <= tolerance &&
+          start(first.box).abs() <= tolerance) {
+        // Ignore the sash padding of collapsed regions when checking the origin.
+        final grid = _workbenchGridKey.currentContext?.findRenderObject();
+        final atWindowTop = grid is RenderBox &&
+            grid.attached &&
+            grid.hasSize &&
+            grid.localToGlobal(Offset.zero).dy.abs() <= tolerance;
+        if (horizontal || atWindowTop) {
+          boundary = before ? end(last.box) : start(first.box);
+        }
+      }
+    }
+
+    // Every group sharing a nonzero part of the requested edge is a neighbour.
+    // Choose by activation order, regardless of the overlap or centre distance.
+    EditorGroup? target;
+    for (final (:group, :box) in groups) {
+      final opposingEdge = before ? end(box) : start(box);
+      final overlap = math.min(crossEnd(box), crossEnd(source)) -
+          math.max(crossStart(box), crossStart(source));
+      if ((opposingEdge - boundary).abs() <= tolerance &&
+          overlap > tolerance &&
+          (target == null ||
+              group.lastActivationOrder > target.lastActivationOrder)) {
+        target = group;
+      }
+    }
+    return target?.region;
   }
 
   void _focusEditorAfterLayout(
@@ -27243,57 +27230,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _layout.maximizedEditorRegion != null) {
       return;
     }
-
-    const tolerance = 1e-9;
-    final bounds = _layoutRegionBounds();
-    final source = bounds[_focusedRegion];
-    if (source == null) return;
-    final horizontal = direction.axis == Axis.horizontal;
-    final before = direction.insertBefore;
-    double start(_EditorGroupBounds box) => horizontal ? box.left : box.top;
-    double end(_EditorGroupBounds box) => horizontal ? box.right : box.bottom;
-    double crossStart(_EditorGroupBounds box) => horizontal ? box.top : box.left;
-    double crossEnd(_EditorGroupBounds box) => horizontal ? box.bottom : box.right;
-
-    final groups = [
-      for (final MapEntry(:key, :value) in bounds.entries)
-        if (_groups[key] case final group?
-            when value.right - value.left > tolerance &&
-                value.bottom - value.top > tolerance)
-          (group: group, box: value),
-    ];
-    if (groups.isEmpty) return;
-    final first = groups.reduce((a, b) => start(a.box) <= start(b.box) ? a : b);
-    final last = groups.reduce((a, b) => end(a.box) >= end(b.box) ? a : b);
-    var boundary = before ? start(source) : end(source);
-    final outerEdge = before ? start(first.box) : end(last.box);
-    if ((boundary - outerEdge).abs() <= tolerance &&
-        start(first.box).abs() <= tolerance) {
-      // Use the workbench origin and the occupied leaves, excluding sash
-      // padding left over from collapsed regions.
-      final grid = _workbenchGridKey.currentContext?.findRenderObject();
-      final atWindowTop = grid is RenderBox &&
-          grid.attached &&
-          grid.hasSize &&
-          grid.localToGlobal(Offset.zero).dy.abs() <= tolerance;
-      if (horizontal || atWindowTop) {
-        boundary = before ? end(last.box) : start(first.box);
-      }
-    }
-
-    EditorGroup? target;
-    for (final (:group, :box) in groups) {
-      final opposingEdge = before ? end(box) : start(box);
-      final overlap = math.min(crossEnd(box), crossEnd(source)) -
-          math.max(crossStart(box), crossStart(source));
-      if ((opposingEdge - boundary).abs() <= tolerance &&
-          overlap > tolerance &&
-          (target == null ||
-              group.lastActivationOrder > target.lastActivationOrder)) {
-        target = group;
-      }
-    }
-    if (target != null) _focusEditorGroupTarget(target);
+    final region = _adjacentEditorRegion(_focusedRegion, direction, wrap: true);
+    final destination = _groups[region];
+    if (destination != null) _focusEditorGroupTarget(destination);
   }
 
   Iterable<EditorGroup> _editorGroupsInVisualOrder() => _layout.root.leaves

@@ -1,0 +1,1214 @@
+{
+  "issue": 7,
+  "baseCommit": "97ddd15c",
+  "reference": {
+    "commit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "executableSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "windowsDevicePixelRatio": 1.25,
+    "isolatedDesktop": true,
+    "transport": "Code-OSS renderer keyboard and pointer events over CDP",
+    "exitCodes": [
+      0,
+      0
+    ],
+    "diskBytesStable": true
+  },
+  "alula": {
+    "transport": "native X11 mouse and keyboard",
+    "display": "Linux X11, isolated Xvfb/Xfwm4",
+    "aotSha256": "09bc18fcad465e4eda810c1fe1b80809beeca8befae5c149bb56ddc189678bf6",
+    "fixtureSha256": "2857694232786a1acf73ddc3cc18d372d1535ecef77bdc91aae0e144500aa8db",
+    "workbenchSha256Lf": "ea3785164d926ba0fca19680016b3b4285f78fc1f20785e00464662676391b73",
+    "regressionTestSha256Lf": "ae80ba326d497d25a6aaef4add49ea6e2f4fe2900c114f895778b0c3fc1f6007",
+    "exitCodes": [
+      0,
+      0
+    ],
+    "diskBytesStable": true,
+    "diskSha256": {
+      "third.txt": "68ff1d2992123ba224385862d95c41bb1a9a20a6713ad6666464d7c8864151ad",
+      "preview.txt": "f636b497d2123f8b156636499babb84e58575b05d9dc9ee4a8c1a179e031cea2",
+      "second.txt": "8d16d0cb6512925ce2d013cf8df8f4223699559162e405928d877ad56bf20e49",
+      "first.txt": "d18fd68df613442e2990aaa15506e8c3048f0f31ea1909cc433c0ef3836eec64"
+    }
+  },
+  "asymmetricGroups": {
+    "referenceInitialBounds": [
+      [
+        352.8000183105469,
+        35.79999923706055,
+        395,
+        838.4000244140625
+      ],
+      [
+        747.7999877929688,
+        35.79999923706055,
+        395.3999938964844,
+        168
+      ],
+      [
+        747.7999877929688,
+        203.8000030517578,
+        395.3999938964844,
+        670.4000244140625
+      ]
+    ],
+    "codeOss": {
+      "focus-right-uses-mru": [
+        {
+          "bounds": [
+            352.8000183105469,
+            35.79999923706055,
+            395,
+            838.4000244140625
+          ],
+          "tabs": [
+            "first.txt",
+            "second.txt",
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": false,
+          "textFocus": false
+        },
+        {
+          "bounds": [
+            747.7999877929688,
+            35.79999923706055,
+            395.3999938964844,
+            168
+          ],
+          "tabs": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": true,
+          "textFocus": true
+        },
+        {
+          "bounds": [
+            747.7999877929688,
+            203.8000030517578,
+            395.3999938964844,
+            670.4000244140625
+          ],
+          "tabs": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": false,
+          "textFocus": false
+        }
+      ],
+      "move-right-uses-mru": [
+        {
+          "bounds": [
+            352.8000183105469,
+            35.79999923706055,
+            395,
+            838.4000244140625
+          ],
+          "tabs": [
+            "first.txt",
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": false,
+          "textFocus": false
+        },
+        {
+          "bounds": [
+            747.7999877929688,
+            35.79999923706055,
+            395.3999938964844,
+            168
+          ],
+          "tabs": [
+            "third.txt",
+            "second.txt"
+          ],
+          "active": "second.txt",
+          "focus": true,
+          "textFocus": true
+        },
+        {
+          "bounds": [
+            747.7999877929688,
+            203.8000030517578,
+            395.3999938964844,
+            670.4000244140625
+          ],
+          "tabs": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": false,
+          "textFocus": false
+        }
+      ],
+      "close-active-group-restores-mru-input": [
+        {
+          "bounds": [
+            352.8000183105469,
+            35.79999923706055,
+            395.3999938964844,
+            838.4000244140625
+          ],
+          "tabs": [
+            "first.txt",
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": false,
+          "textFocus": false
+        },
+        {
+          "bounds": [
+            748.2000122070312,
+            35.79999923706055,
+            395,
+            838.4000244140625
+          ],
+          "tabs": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": true,
+          "textFocus": true
+        }
+      ],
+      "immediate-input-after-close": [
+        {
+          "bounds": [
+            352.8000183105469,
+            35.79999923706055,
+            395.3999938964844,
+            838.4000244140625
+          ],
+          "tabs": [
+            "first.txt",
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": false,
+          "textFocus": false
+        },
+        {
+          "bounds": [
+            748.2000122070312,
+            35.79999923706055,
+            395,
+            838.4000244140625
+          ],
+          "tabs": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": true,
+          "textFocus": true
+        }
+      ],
+      "undo-after-close": [
+        {
+          "bounds": [
+            352.8000183105469,
+            35.79999923706055,
+            395.3999938964844,
+            838.4000244140625
+          ],
+          "tabs": [
+            "first.txt",
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": false,
+          "textFocus": false
+        },
+        {
+          "bounds": [
+            748.2000122070312,
+            35.79999923706055,
+            395,
+            838.4000244140625
+          ],
+          "tabs": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "focus": true,
+          "textFocus": true
+        }
+      ]
+    },
+    "alula": {
+      "focus-right-uses-mru": [
+        {
+          "region": "editor",
+          "tabs": [
+            "first.txt",
+            "second.txt",
+            "third.txt"
+          ],
+          "selected": [
+            "second.txt"
+          ],
+          "active": "second.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "line 1"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 94.6,
+          "firstLine": "line 2"
+        },
+        {
+          "region": "editor-3",
+          "tabs": [
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 540.4,
+          "firstLine": "line 2"
+        }
+      ],
+      "move-right-uses-mru": [
+        {
+          "region": "editor",
+          "tabs": [
+            "first.txt",
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "line 2"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "second.txt"
+          ],
+          "active": "second.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 94.6,
+          "firstLine": "line 1"
+        },
+        {
+          "region": "editor-3",
+          "tabs": [
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 540.4,
+          "firstLine": "line 2"
+        }
+      ],
+      "close-active-group-restores-mru-input": [
+        {
+          "region": "editor",
+          "tabs": [
+            "first.txt",
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "line 2"
+        },
+        {
+          "region": "editor-3",
+          "tabs": [
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "line 2"
+        }
+      ],
+      "immediate-input-after-close": [
+        {
+          "region": "editor",
+          "tabs": [
+            "first.txt",
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 2"
+        },
+        {
+          "region": "editor-3",
+          "tabs": [
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 2"
+        }
+      ],
+      "undo-after-close": [
+        {
+          "region": "editor",
+          "tabs": [
+            "first.txt",
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "line 2"
+        },
+        {
+          "region": "editor-3",
+          "tabs": [
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "line 2"
+        }
+      ]
+    }
+  },
+  "lockedGroupTabCombination": {
+    "sameTargetViewReused": true,
+    "dialogCodeOss": "Save\nDon't Save\nCancel\nDo you want to save the changes you made to first.txt?\nYour changes will be lost if you don't save them.",
+    "dialogAlula": "“first.txt” 有未保存的更改。关闭前要保存吗？",
+    "codeOss": {
+      "selected-sticky-and-preview": [
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "active": "preview.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "firstLine": "preview sample"
+        },
+        {
+          "tabs": [
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "firstLine": "ine 2"
+        }
+      ],
+      "copied-to-locked-group": [
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": false,
+          "firstLine": "ine 2"
+        },
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": true,
+          "firstLine": "ine 2"
+        }
+      ],
+      "before-cancel-selected-batch": [
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt",
+            "preview.txt",
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [
+            "third.txt",
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "firstLine": "ine 0"
+        },
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "firstLine": "ine 2"
+        }
+      ],
+      "after-cancel": [
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt",
+            "preview.txt",
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [
+            "third.txt",
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "firstLine": "ine 0"
+        },
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "firstLine": "ine 2"
+        }
+      ],
+      "shared-dirty-before-undo": [
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [
+            "third.txt",
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": false,
+          "firstLine": "ine 0"
+        },
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": true,
+          "firstLine": "ine 2"
+        }
+      ],
+      "shared-undo-in-copy": [
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": false,
+          "firstLine": "ine 0"
+        },
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": true,
+          "firstLine": "line 2"
+        }
+      ],
+      "source-sees-shared-undo": [
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "firstLine": "line 2"
+        },
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "firstLine": "line 2"
+        }
+      ],
+      "source-unshared-undo": [
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "firstLine": "line 0"
+        },
+        {
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "firstLine": "line 2"
+        }
+      ]
+    },
+    "alula": {
+      "selected-sticky-and-preview": [
+        {
+          "region": "editor",
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "active": "preview.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "preview sample"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 2"
+        }
+      ],
+      "copied-to-locked-group": [
+        {
+          "region": "editor",
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 2"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 2"
+        }
+      ],
+      "before-cancel-selected-batch": [
+        {
+          "region": "editor",
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt",
+            "preview.txt",
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [
+            "third.txt",
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 0"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 2"
+        }
+      ],
+      "after-cancel": [
+        {
+          "region": "editor",
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt",
+            "preview.txt",
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [
+            "third.txt",
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 0"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 2"
+        }
+      ],
+      "shared-dirty-before-undo": [
+        {
+          "region": "editor",
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt",
+            "preview.txt",
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [
+            "third.txt",
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 0"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "third.txt"
+          ],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 2"
+        }
+      ],
+      "shared-undo-in-copy": [
+        {
+          "region": "editor",
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt",
+            "preview.txt",
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "ine 0"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "line 2"
+        }
+      ],
+      "source-sees-shared-undo": [
+        {
+          "region": "editor",
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [
+            "first.txt"
+          ],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "line 2"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "line 2"
+        }
+      ],
+      "source-unshared-undo": [
+        {
+          "region": "editor",
+          "tabs": [
+            "third.txt",
+            "preview.txt",
+            "first.txt",
+            "second.txt"
+          ],
+          "selected": [
+            "first.txt"
+          ],
+          "active": "first.txt",
+          "dirty": [],
+          "sticky": [
+            "third.txt"
+          ],
+          "preview": "preview.txt",
+          "locked": false,
+          "focused": true,
+          "textFocus": true,
+          "bodyHeight": 693.0,
+          "firstLine": "line 0"
+        },
+        {
+          "region": "editor-2",
+          "tabs": [
+            "third.txt",
+            "preview.txt"
+          ],
+          "selected": [
+            "third.txt"
+          ],
+          "active": "third.txt",
+          "dirty": [],
+          "sticky": [],
+          "preview": null,
+          "locked": true,
+          "focused": false,
+          "textFocus": false,
+          "bodyHeight": 693.0,
+          "firstLine": "line 2"
+        }
+      ]
+    }
+  }
+}
