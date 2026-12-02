@@ -882,8 +882,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final Map<int, ({FocusNode node, bool canRequestFocus})>
       _auxiliaryTransferSourceLocks = {};
   int _auxiliaryTransferSequence = 0;
+  final Map<int, OpenDoc> _auxiliarySharedDocuments = {};
+  final Map<int, ({int version, bool dirty, String? path, String name})>
+      _auxiliaryDocumentUpdates = {};
+  final Map<int, int> _auxiliaryHistoryVersions = {};
   final Set<String> _auxiliaryTabReturnsInFlight = {};
-  final Map<String, ({int sequence, OpenDoc? document})>
+  final Map<String, ({int sequence, List<OpenDoc> documents})>
       _auxiliaryCloseReceipts = {};
   StreamSubscription<void>? _auxiliaryWindowsSubscription;
   final AuxiliaryFocusContextRegistry _auxiliaryFocusRegistry =
@@ -8295,12 +8299,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 编辑同步 ----------
 
-  void _updateDirty(OpenDoc doc) {
+  void _updateDirty(OpenDoc doc, {bool publishToAuxiliary = true}) {
     doc.dirtyDisk = doc.doc.isDirty ||
         doc.fileOptions != doc.savedFileOptions ||
         doc.path != null &&
             (doc.diskState == DiskDocumentState.missing ||
                 doc.diskState == DiskDocumentState.unavailable);
+    if (publishToAuxiliary && _auxiliarySharedDocuments.containsKey(doc.id)) {
+      _publishSharedDocumentChange(doc);
+    }
     if (!doc.isDirty) return;
     var pinnedPreview = false;
     for (final group in _groups.values) {
@@ -17242,9 +17249,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final previous = _active;
     if (previous != null) _flushInput(previous, commitComposition: true);
-    // 同一文件在不同组打开时共享 Rust 文档，但为组创建独立视图状态。
-    for (final g in _groups.values) {
-      final existing = g.docs
+    // Reopen the same Rust document even when its only visible tab is auxiliary.
+    for (final g in <EditorGroup?>[..._groups.values, null]) {
+      final candidates = g?.docs ?? _auxiliarySharedDocuments.values;
+      final existing = candidates
           .where((d) => d.path != null &&
               _canonicalPath(d.path!) == _canonicalPath(path))
           .firstOrNull;
@@ -18549,6 +18557,32 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (call.method == auxiliaryWindowCloseReturnMethod) {
           return _confirmAuxiliaryCloseReturn(call.arguments);
         }
+        if (call.method == auxiliaryEditorGroupsMethod) {
+          return [
+            for (final (index, region) in _groups.keys.indexed)
+              {'id': region, 'label': '编辑器组 ${index + 1}'},
+          ];
+        }
+        if (call.method == auxiliaryReceiveViewMethod) {
+          return _receiveSharedAuxiliaryView(call.arguments);
+        }
+        if (call.method == auxiliaryDocumentChangedMethod) {
+          _receiveSharedDocumentChange(call.arguments);
+          return null;
+        }
+        if (call.method == auxiliaryDocumentActionMethod) {
+          return _handleAuxiliaryDocumentAction(call.arguments);
+        }
+        if (call.method == auxiliaryViewReleasedMethod) {
+          final value = call.arguments;
+          if (value is Map &&
+              _auxiliaryWindowIds.contains(value['windowId']) &&
+              value['documentId'] is int) {
+            unawaited(_releaseUnusedAuxiliaryDocuments(
+                onlyId: value['documentId'] as int));
+          }
+          return null;
+        }
         if (call.method == auxiliaryEditorGroupOrdinalMethod) {
           final arguments = call.arguments;
           if (arguments is! Map) return null;
@@ -18669,6 +18703,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 .snapshotChanged ||
             snapshotChanged;
       }
+      if (removedWindow) unawaited(_releaseUnusedAuxiliaryDocuments());
       if (removedWindow && _isLockedScrolling) {
         _refreshLockedScrollAnchors(force: true);
       }
@@ -18681,46 +18716,365 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  /// 将编辑器移入新的辅助窗口：文本随启动载荷传递，源组移除该视图
-  /// （上游移动保留状态，不做脏确认——无数据丢失）。
-  Future<void> _moveEditorToNewWindow(EditorGroup group, OpenDoc doc) async {
-    await _auxiliaryWindowHandlersReady.future;
-    if (!mounted || _closingWorkbenchWindow) return;
-    if (_auxiliaryWindowIds.length + _auxiliaryWindowCreationsInProgress >=
-        maxAuxiliaryFocusWindows) {
-      setState(() => _statusDetail =
-          '辅助窗口数量已达到上限（$maxAuxiliaryFocusWindows）');
+  Future<void> _moveEditorToNewWindow(EditorGroup group, OpenDoc doc) =>
+      _sendMainEditorView(group, doc, target: null, copy: false);
+
+  bool _receiveSharedAuxiliaryView(Object? value) {
+    if (value is! Map ||
+        _disposing ||
+        !mounted ||
+        value['document'] is! Map ||
+        !_auxiliaryWindowIds.contains(value['windowId'])) {
+      return false;
+    }
+    final groupId = value['group'];
+    final group = groupId == null ? _focused : _groups[groupId];
+    if (group == null) return false;
+    return _adoptAuxiliaryTab(
+            group, value['document'] as Map, null, false, null) !=
+        null;
+  }
+
+  void _trackAuxiliaryDocument(OpenDoc doc) {
+    // The owner keeps the existing undo stack and document metadata alive while
+    // the last visible workbench tab is in an auxiliary engine.
+    _auxiliarySharedDocuments.putIfAbsent(doc.id, () => OpenDoc.viewOf(doc));
+    _auxiliaryDocumentUpdates.putIfAbsent(
+        doc.id, () => _sharedDocumentState(doc));
+    _auxiliaryHistoryVersions.putIfAbsent(doc.id, () => doc.doc.version);
+  }
+
+  Future<void> _releaseUnusedAuxiliaryDocuments({int? onlyId}) async {
+    for (final entry in _auxiliarySharedDocuments.entries.toList()) {
+      if (onlyId != null && entry.key != onlyId) continue;
+      var stillOpen = false;
+      for (final window in _auxiliaryWindowIds.toList()) {
+        try {
+          if (await WindowController.fromWindowId(window)
+                  .invokeMethod<bool>(auxiliaryViewReadyMethod, entry.key)
+                  .timeout(const Duration(milliseconds: 500)) ==
+              true) {
+            stillOpen = true;
+            break;
+          }
+        } on Object {
+          stillOpen = true;
+          break;
+        }
+      }
+      if (stillOpen ||
+          !identical(_auxiliarySharedDocuments[entry.key], entry.value)) {
+        continue;
+      }
+      _auxiliarySharedDocuments.remove(entry.key);
+      _auxiliaryDocumentUpdates.remove(entry.key);
+      _auxiliaryHistoryVersions.remove(entry.key);
+      entry.value.disposeView();
+    }
+  }
+
+  ({int version, bool dirty, String? path, String name}) _sharedDocumentState(
+          OpenDoc doc) =>
+      (
+        version: doc.doc.version,
+        dirty: doc.isDirty,
+        path: doc.path,
+        name: doc.name
+      );
+
+  void _publishSharedDocumentChange(OpenDoc doc) {
+    final next = _sharedDocumentState(doc);
+    _auxiliaryHistoryVersions[doc.id] = next.version;
+    if (_auxiliaryDocumentUpdates[doc.id] == next) return;
+    _auxiliaryDocumentUpdates[doc.id] = next;
+    unawaited(_relaySharedDocumentChange(doc.id, document: doc));
+  }
+
+  Future<void> _relaySharedDocumentChange(
+    int id, {
+    String? except,
+    OpenDoc? document,
+  }) async {
+    for (final windowId in _auxiliaryWindowIds.toList()) {
+      if (windowId == except || _auxiliaryCloseReceipts.containsKey(windowId)) {
+        continue;
+      }
+      try {
+        await WindowController.fromWindowId(windowId)
+            .invokeMethod<void>(auxiliaryDocumentChangedMethod, {
+          'documentId': id,
+          if (document != null) 'path': document.path ?? '',
+          if (document != null) 'name': document.name,
+        }).timeout(const Duration(milliseconds: 500));
+      } on Object {
+        // Closing windows release their own view references.
+      }
+    }
+  }
+
+  void _receiveSharedDocumentChange(Object? value) {
+    if (value is! Map || !mounted || _disposing) return;
+    final windowId = value['windowId'];
+    final id = value['documentId'];
+    if (windowId is! String ||
+        id is! int ||
+        !_auxiliaryWindowIds.contains(windowId)) {
       return;
     }
-    _flushInput(doc, commitComposition: true);
-    _auxiliaryWindowCreationsInProgress++;
-    final payload = AuxiliaryWindowPayload.forDocument(
-      path: doc.path,
-      mainWindowId: _mainWindowController?.windowId,
-      documentId: _nextDocId++,
-      name: doc.name,
-      text: doc.text,
-      dirty: doc.isDirty,
-    );
+    final previousVersion = _auxiliaryHistoryVersions[id];
+    final tracked = _findOrTrackAuxiliaryDocument(id, value);
+    if (tracked != null) {
+      final latest = tracked.doc.lineOffset(0);
+      final operations = _parseAuxiliaryOperations(value['operations']);
+      final inverse = _parseAuxiliaryOperations(value['inverse']);
+      final version = value['version'];
+      final before = value['before'];
+      final after = value['after'];
+      if (version is int &&
+          version <= latest.version &&
+          operations != null &&
+          operations.isNotEmpty &&
+          inverse != null &&
+          inverse.isNotEmpty &&
+          before is int &&
+          after is int &&
+          (previousVersion == null || version > previousVersion)) {
+        if (previousVersion != null &&
+            version - operations.length != previousVersion) {
+          // A missing edit invalidates the coordinates of older history.
+          tracked.undoStack.clear();
+        }
+        tracked.undoStack.pushOperations(
+          forward: operations,
+          inverse: inverse,
+          caret: before,
+          redoCaret: after,
+          coalesce: false,
+          encoding: tracked.fileOptions.encoding.id,
+          bom: tracked.fileOptions.bom,
+          lineEnding: tracked.fileOptions.lineEnding.id,
+        );
+        tracked.lastEditAt = null;
+        _auxiliaryHistoryVersions[id] = version;
+      }
+      final total = latest.totalUtf16Length;
+      for (final view in _viewsOf(tracked)) {
+        final input = view.inputWindow;
+        if (input.version == latest.version ||
+            input.pendingCount != 0 ||
+            input.hasComposition) {
+          continue;
+        }
+        final selection = view.selection;
+        view.replaceInputWindow(
+          selection.extentOffset.clamp(0, total),
+          selection: TextSelection(
+            baseOffset: selection.baseOffset.clamp(0, total),
+            extentOffset: selection.extentOffset.clamp(0, total),
+          ),
+        );
+      }
+      _updateDirty(tracked, publishToAuxiliary: false);
+      _auxiliaryDocumentUpdates[id] = _sharedDocumentState(tracked);
+      if (_active?.id == id) {
+        _syncCommandContext();
+        _scheduleOutlineRefresh();
+      }
+      _scheduleSyntaxRefresh(id);
+      _scheduleStateSave();
+      setState(() {});
+    }
+    unawaited(
+        _relaySharedDocumentChange(id, except: windowId, document: tracked));
+  }
+
+  OpenDoc? _findOrTrackAuxiliaryDocument(int id, Map value) {
+    final tracked = _auxiliarySharedDocuments[id];
+    if (tracked != null) return tracked;
+    final visible = _allDocs.where((doc) => doc.id == id).firstOrNull;
+    if (visible != null) {
+      _trackAuxiliaryDocument(visible);
+      return _auxiliarySharedDocuments[id];
+    }
+    final name = value['name'];
+    final path = value['path'];
+    if (name is! String || path is! String || value['version'] is! int) {
+      return null;
+    }
+    OpenDoc? document;
     try {
-      final controller = await WindowController.create(
-        WindowConfiguration(arguments: payload.toArguments()),
-      );
-      _auxiliaryWindowIds.add(controller.windowId);
-      await controller.show();
-    } on Object catch (error) {
-      setState(() => _statusDetail = '辅助窗口创建失败：$error');
-      return;
+      document = _createAuxiliaryTransferReturnDocument({
+        'documentId': id,
+        'sharedDocument': true,
+        'version': value['version'],
+        'name': name,
+        'path': path,
+        'text': '',
+        'dirty': false,
+      });
+      if (document == null) return null;
+      document.dirtyDisk = document.doc.isDirty;
+      _trackAuxiliaryDocument(document);
+      return _auxiliarySharedDocuments[id];
+    } on AlulaException {
+      return null;
     } finally {
-      _auxiliaryWindowCreationsInProgress--;
-      if (_auxiliaryWindowCreationsInProgress == 0) {
+      document?.disposeView();
+    }
+  }
+
+  List<TextOp>? _parseAuxiliaryOperations(Object? value) {
+    if (value is! List || value.length > 256) return null;
+    final operations = <TextOp>[];
+    var retainedChars = 0;
+    for (final item in value) {
+      if (item is! Map) return null;
+      final offset = item['offset_utf16'];
+      if (offset is! int || offset < 0) return null;
+      final text = item['text'];
+      final length = item['len_utf16'];
+      if (item['type'] == 'insert' && text is String) {
+        retainedChars += text.length;
+        if (retainedChars > _undoHistoryBudget.maxTotalChars) return null;
+        operations.add(TextOp.insert(offset, text));
+      } else if (item['type'] == 'delete' && length is int && length > 0) {
+        operations.add(TextOp.delete(offset, length));
+      } else {
+        return null;
+      }
+    }
+    return operations;
+  }
+
+  Future<bool> _handleAuxiliaryDocumentAction(Object? value) async {
+    if (value is! Map ||
+        !mounted ||
+        _disposing ||
+        !_auxiliaryWindowIds.contains(value['windowId'])) {
+      return false;
+    }
+    final id = value['documentId'];
+    final version = value['version'];
+    if (id is! int || version is! int) return false;
+    final doc = _findOrTrackAuxiliaryDocument(id, value);
+    if (doc == null || doc.doc.lineOffset(0).version != version) return false;
+    final action = value['action'];
+    if (action == 'save' || action == 'saveAs') {
+      final path = doc.path;
+      if (path == null || action == 'saveAs') {
+        await windowManager.focus();
+        return _saveAsDoc(doc);
+      }
+      // Hidden auxiliary views may be outside the workspace watcher scope.
+      // Recheck the file against the same Rust savepoint before writing.
+      try {
+        final disk = _readDiskDocument(doc.doc.core, path);
+        if (!doc.doc.savepointMatches(disk.content) ||
+            disk.options != doc.savedFileOptions) {
+          return false;
+        }
+      } on Object {
+        return false;
+      }
+      return _saveDocToPath(doc, path);
+    }
+    if (action != 'undo' && action != 'redo') return false;
+    if (_auxiliaryHistoryVersions[id] != version) return false;
+    final redo = action == 'redo';
+    final entry = redo
+        ? doc.undoStack.peekOperationRedo()
+        : doc.undoStack.peekOperationUndo();
+    if (entry == null || entry.isLinkedWorkspaceTransaction) return false;
+    if (_viewsOf(doc).any((view) =>
+        view.inputWindow.pendingCount != 0 ||
+        view.inputWindow.hasComposition)) {
+      return false;
+    }
+    final operations = _applyHistoryBatches(
+        doc, redo ? entry.forwardBatches : entry.inverseBatches);
+    if (redo) {
+      doc.undoStack.takeOperationRedo();
+      _restoreRedoFileOptions(doc, entry);
+      doc.replaceInputWindow(entry.redoCaret);
+    } else {
+      entry.redoEncoding = doc.fileOptions.encoding.id;
+      entry.redoBom = doc.fileOptions.bom;
+      entry.redoLineEnding = doc.fileOptions.lineEnding.id;
+      doc.undoStack.takeOperationUndo();
+      _restoreFileOptionsFromUndo(doc, entry);
+      doc.replaceInputWindow(entry.caret);
+    }
+    if (operations.isNotEmpty) _refreshSiblingViews(doc, operations);
+    _finishHistoryChange(doc, redo ? '已重做' : '已撤销');
+    return true;
+  }
+
+  Future<void> _sendMainEditorView(
+    EditorGroup group,
+    OpenDoc doc, {
+    required AuxiliaryGroupTarget? target,
+    required bool copy,
+  }) async {
+    await _auxiliaryWindowHandlersReady.future;
+    if (!mounted || _closingWorkbenchWindow || !group.docs.contains(doc)) {
+      return;
+    }
+    final opening = target == null;
+    if (opening &&
+        _auxiliaryWindowIds.length + _auxiliaryWindowCreationsInProgress >=
+            maxAuxiliaryFocusWindows) {
+      setState(() => _statusDetail = '辅助窗口数量已达到上限（$maxAuxiliaryFocusWindows）');
+      return;
+    }
+    if (!_lockAuxiliaryTransferSource(group, doc)) return;
+    if (opening) _auxiliaryWindowCreationsInProgress++;
+    var accepted = false;
+    try {
+      _flushInput(doc, commitComposition: true);
+      final payload = AuxiliaryWindowPayload.forDocument(
+        mainWindowId: _mainWindowController?.windowId,
+        path: doc.path,
+        documentId: doc.id,
+        sharedDocument: true,
+        selection: doc.selection,
+        name: doc.name,
+        text: '',
+        dirty: doc.isDirty,
+      );
+      _trackAuxiliaryDocument(doc);
+      if (target == null) {
+        final controller = await openSharedAuxiliaryEditorWindow(payload);
+        if (controller != null) {
+          _auxiliaryWindowIds.add(controller.windowId);
+          accepted = true;
+        }
+      } else if (_auxiliaryWindowIds.contains(target.window.windowId)) {
+        accepted =
+            await target.window.invokeMethod<bool>(auxiliaryReceiveViewMethod, {
+                  'windowId': _mainWindowController?.windowId,
+                  'group': target.groupId,
+                  'document': payload.toMap()..['version'] = doc.doc.version,
+                }).timeout(const Duration(seconds: 2)) ==
+                true;
+      }
+    } on Object {
+      // The source stays open unless the target has retained its own view.
+    } finally {
+      _unlockAuxiliaryTransferSource(doc);
+      if (opening && --_auxiliaryWindowCreationsInProgress == 0) {
         _auxiliaryWindowCreationDrain?.complete();
         _auxiliaryWindowCreationDrain = null;
       }
     }
-    _closeDocNow(group, doc);
-    _syncCommandContext();
-    _scheduleStateSave();
+    if (!mounted) return;
+    if (accepted && !copy) {
+      _closeDocNow(group, doc);
+      _syncCommandContext();
+      _scheduleStateSave();
+    } else if (!accepted) {
+      setState(() => _statusDetail = '目标组未接收文档，源标签已保留');
+      unawaited(_releaseUnusedAuxiliaryDocuments());
+    }
   }
 
   OpenDoc? _createAuxiliaryTransferReturnDocument(Object? value) {
@@ -18733,11 +19087,35 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final dirty = args['dirty'] == true;
     final core = _core;
     if (core == null) return null;
-    final decoded = path == null ? null : _readDiskDocument(core, path);
-    final id = _nextDocId++;
-    final coreDoc = core.openDoc(id, text);
+    final sharedId = args['sharedDocument'] == true ? args['documentId'] : null;
+    if (args['sharedDocument'] == true && sharedId is! int) return null;
+    final tracked =
+        sharedId is int ? _auxiliarySharedDocuments[sharedId] : null;
+    if (tracked != null) {
+      if (tracked.doc.lineOffset(0).version != args['version']) return null;
+      return tracked._copyTab();
+    }
+    DecodedTextFile? decoded;
+    if (path != null) {
+      try {
+        decoded = _readDiskDocument(core, path);
+      } on Object {
+        if (sharedId == null) rethrow;
+      }
+    }
+    final id = sharedId is int ? sharedId : _nextDocId++;
+    if (sharedId is int && sharedId >= _nextDocId) _nextDocId = sharedId + 1;
+    final coreDoc =
+        sharedId is int ? core.retainDocumentView(id) : core.openDoc(id, text);
     try {
-      coreDoc.setSavepoint(decoded?.content ?? (dirty ? '' : text));
+      if (sharedId is int) {
+        if (coreDoc.version != args['version']) {
+          coreDoc.close();
+          return null;
+        }
+      } else {
+        coreDoc.setSavepoint(decoded?.content ?? (dirty ? '' : text));
+      }
       return OpenDoc(
         id: id,
         name: name,
@@ -18771,6 +19149,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     AuxiliaryTabDragTicket ticket, {
     OpenDoc? anchor,
     required bool insertAfter,
+    bool copy = false,
     _EditorGroupMoveDirection? split,
   }) async {
     if (!_canReceiveAuxiliaryTab(group, ticket)) return;
@@ -18805,13 +19184,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (var attempt = 0; attempt < (adopted ? 2 : 1); attempt++) {
         try {
           acknowledged =
-              await source
-                  .invokeMethod<bool>(auxiliaryTabReturnFinishMethod, {
+              await source.invokeMethod<bool>(auxiliaryTabReturnFinishMethod, {
                     'sequence': ticket.sequence,
                     'accepted': adopted,
-                  })
-                  .timeout(deadline) ==
-              true;
+                    if (copy) 'copy': true,
+                  }).timeout(deadline) ==
+                  true;
           break;
         } on Object {
           // The source retains its document until it receives an acknowledgement.
@@ -18820,7 +19198,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _auxiliaryTabReturnsInFlight.remove(ticket.windowId);
       if (adopted && mounted && !_disposing) {
         if (!acknowledged && _auxiliaryWindowIds.contains(ticket.windowId)) {
-          setState(() => _statusDetail = '文档已接收，仍待辅助窗口确认关闭');
+          setState(() => _statusDetail = '文档已接收，仍待源窗口确认');
         } else {
           try {
             await windowManager.focus();
@@ -18851,23 +19229,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         base is! int ||
         extent is! int ||
         base < 0 ||
-        base > text.length ||
         extent < 0 ||
-        extent > text.length) {
+        (snapshot['sharedDocument'] != true &&
+            (base > text.length || extent > text.length))) {
       return null;
     }
     final anchorIndex = anchor == null ? -1 : group.docs.indexOf(anchor);
     if (anchor != null && anchorIndex < 0) return null;
 
-    final previous = path is String && path.isNotEmpty
-        ? _groups.values
-              .expand((candidate) => candidate.docs)
-              .where((doc) => doc.path != null && _pathsEqual(doc.path!, path))
-              .firstOrNull
+    final sharedId =
+        snapshot['sharedDocument'] == true ? snapshot['documentId'] : null;
+    if (snapshot['sharedDocument'] == true && sharedId is! int) return null;
+    final views = _groups.values.expand((candidate) => candidate.docs);
+    final shared = sharedId is int
+        ? _auxiliarySharedDocuments[sharedId] ??
+            views.where((doc) => doc.id == sharedId).firstOrNull
         : null;
+    final samePath = path is String && path.isNotEmpty
+        ? views
+            .where((doc) => doc.path != null && _pathsEqual(doc.path!, path))
+            .firstOrNull
+        : null;
+    final previous = shared ?? samePath;
     if (previous != null) {
       _flushInput(previous, commitComposition: true);
-      if (previous.text != text || previous.isDirty != snapshot['dirty']) {
+      if (sharedId is int
+          ? previous.id != sharedId ||
+              previous.doc.lineOffset(0).version != snapshot['version']
+          : previous.text != text || previous.isDirty != snapshot['dirty']) {
         setState(() => _statusDetail = '主窗口已打开不同版本的同一文件，两边的内容已保留');
         return null;
       }
@@ -18887,6 +19276,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     if (existing == null) {
       try {
+        if (sharedId is int) {
+          final length = doc.doc.lineOffset(0).totalUtf16Length;
+          if (base > length || extent > length) {
+            doc.disposeView();
+            return null;
+          }
+        }
         doc.replaceInputWindow(
           extent,
           selection: TextSelection(baseOffset: base, extentOffset: extent),
@@ -18900,8 +19296,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // transfer must leave both the source window and the destination intact.
     final target = split == null ? group : _splitEmptyEditorGroup(group, split);
     if (target == null) {
-      doc.disposeView();
+      if (existing == null) doc.disposeView();
       return null;
+    }
+    if (sharedId is int) {
+      _trackAuxiliaryDocument(doc);
+      _updateDirty(doc, publishToAuxiliary: false);
     }
     setState(() {
       if (existing == null) {
@@ -18932,32 +19332,35 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Widget child, {
     OpenDoc? anchor,
     RenderBox? Function()? bodyBox,
-  }) => AuxiliaryTabDropTarget(
-    keyPrefix: bodyBox != null
-        ? 'auxiliary-return-body-${group.region}'
-        : anchor == null
-            ? 'auxiliary-return-group-${group.region}'
-            : 'auxiliary-return-tab-${group.region}-${anchor.id}',
-    mode: anchor == null
-        ? EditorDropOverlayMode.group
-        : EditorDropOverlayMode.tab,
-    bodyOverlayAt: bodyBox == null
-        ? null
-        : (position, disableSplit) => _overlayForBodyDrop(
-              disableSplit ? null : _bodyDropZone(bodyBox(), position),
-            ),
-    canAccept: (ticket) => _canReceiveAuxiliaryTab(group, ticket),
-    onDrop: (ticket, insertAfter, position, disableSplit) => _receiveAuxiliaryTab(
-      group,
-      ticket,
-      anchor: anchor,
-      insertAfter: insertAfter,
-      split: bodyBox == null || disableSplit
-          ? null
-          : _bodyDropZone(bodyBox(), position),
-    ),
-    child: child,
-  );
+  }) =>
+      AuxiliaryTabDropTarget(
+        keyPrefix: bodyBox != null
+            ? 'auxiliary-return-body-${group.region}'
+            : anchor == null
+                ? 'auxiliary-return-group-${group.region}'
+                : 'auxiliary-return-tab-${group.region}-${anchor.id}',
+        mode: anchor == null
+            ? EditorDropOverlayMode.group
+            : EditorDropOverlayMode.tab,
+        bodyOverlayAt: bodyBox == null
+            ? null
+            : (position, disableSplit) => _overlayForBodyDrop(
+                  disableSplit ? null : _bodyDropZone(bodyBox(), position),
+                ),
+        canAccept: (ticket) => _canReceiveAuxiliaryTab(group, ticket),
+        onDrop: (ticket, insertAfter, position, disableSplit, copy) =>
+            _receiveAuxiliaryTab(
+          group,
+          ticket,
+          anchor: anchor,
+          insertAfter: insertAfter,
+          copy: copy,
+          split: bodyBox == null || disableSplit
+              ? null
+              : _bodyDropZone(bodyBox(), position),
+        ),
+        child: child,
+      );
 
   void _addAuxiliaryTransferReturnDocument(
     EditorGroup sourceGroup,
@@ -19020,11 +19423,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final sourcePayload = AuxiliaryWindowPayload.forDocument(
         path: doc.path,
         mainWindowId: mainWindowId,
-        documentId: _nextDocId++,
+        documentId: doc.id,
+        sharedDocument: true,
+        selection: doc.selection,
         name: doc.name,
         text: doc.text,
         dirty: doc.isDirty,
       );
+      _trackAuxiliaryDocument(doc);
       final requestId =
           '${mainWindowId ?? 'main'}:${++_auxiliaryTransferSequence}';
       final target = WindowController.fromWindowId(targetWindowId);
@@ -19035,7 +19441,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           auxiliaryDocumentTransferPrepareMethod,
           {
             'requestId': requestId,
-            'document': sourcePayload.toMap(),
+            'document': sourcePayload.toMap()..['version'] = doc.doc.version,
           },
         );
         if (response is Map) {
@@ -19220,26 +19626,90 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final receipt = _auxiliaryCloseReceipts[windowId];
     if (receipt != null) {
-      final previous = receipt.document;
-      if (previous == null && receipt.sequence == sequence) return true;
-      if (previous != null &&
-          _groups.values.any((group) => group.docs.contains(previous))) {
+      if (receipt.documents.every(
+        (doc) => _groups.values.any((group) => group.docs.contains(doc)),
+      )) {
         return receipt.sequence == sequence;
       }
       _auxiliaryCloseReceipts.remove(windowId);
     }
 
+    if (snapshot['documents'] case final List documents) {
+      if (!_canRestoreAuxiliaryDocuments(documents)) return false;
+      final group = _focused;
+      final received = <OpenDoc>[];
+      for (final item in documents.cast<Map>()) {
+        final doc = _adoptAuxiliaryTab(group, item, null, false, null);
+        if (doc == null) return false;
+        received.add(doc);
+      }
+      _auxiliaryCloseReceipts[windowId] = (sequence: sequence, documents: received);
+      _auxiliaryWindowBounds.remove(windowId);
+      return true;
+    }
     final path = snapshot['path'];
     OpenDoc? document;
-    if (path is String && path.isNotEmpty && snapshot['dirty'] == false) {
+    if (path is String &&
+        path.isNotEmpty &&
+        snapshot['dirty'] == false &&
+        snapshot['sharedDocument'] != true) {
       // Clean named editors are reopened from disk as before.
       unawaited(_openFileByPath(path, pinPreview: false));
     } else {
       document = _adoptAuxiliaryTab(_focused, snapshot, null, false, null);
       if (document == null) return false;
     }
-    _auxiliaryCloseReceipts[windowId] = (sequence: sequence, document: document);
+    _auxiliaryCloseReceipts[windowId] = (
+      sequence: sequence,
+      documents: [if (document != null) document],
+    );
     _auxiliaryWindowBounds.remove(windowId);
+    return true;
+  }
+
+  bool _canRestoreAuxiliaryDocuments(List documents) {
+    final core = _core;
+    if (core == null || documents.isEmpty || documents.length > 64) return false;
+    final byPath = <String, int>{
+      for (final doc in _allDocs)
+        if (doc.path != null) _canonicalPath(doc.path!): doc.id,
+    };
+    for (final item in documents) {
+      if (item is! Map ||
+          item['businessId'] != AuxiliaryWindowPayload.businessId ||
+          item['sharedDocument'] != true ||
+          item['name'] is! String ||
+          item['dirty'] is! bool ||
+          item['text'] is! String) {
+        return false;
+      }
+      final id = item['documentId'];
+      final path = item['path'];
+      final version = item['version'];
+      final base = item['selectionBase'];
+      final extent = item['selectionExtent'];
+      if (id is! int || id <= 0 || path is! String || version is! int ||
+          base is! int || extent is! int || base < 0 || extent < 0) {
+        return false;
+      }
+      if (path.isNotEmpty && byPath.putIfAbsent(_canonicalPath(path), () => id) != id) {
+        return false;
+      }
+      AlulaDoc? view;
+      try {
+        view = core.retainDocumentView(id);
+        final line = view.lineOffset(0);
+        if (line.version != version ||
+            base > line.totalUtf16Length ||
+            extent > line.totalUtf16Length) {
+          return false;
+        }
+      } on AlulaException {
+        return false;
+      } finally {
+        view?.close();
+      }
+    }
     return true;
   }
 
@@ -27980,6 +28450,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _detachedModalDocuments.clear();
     _auxiliaryTransferSourceLocks.clear();
+    for (final doc in _auxiliarySharedDocuments.values) {
+      doc.disposeView();
+    }
+    _auxiliarySharedDocuments.clear();
+    _auxiliaryDocumentUpdates.clear();
+    _auxiliaryHistoryVersions.clear();
     _discardCallHierarchy();
     _definitionPeekFocus.dispose();
     for (final n in _editorFocusNodes.values) {
@@ -33210,6 +33686,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
         const PopupMenuDivider(),
         const PopupMenuItem(value: 'new-window', child: Text('在新窗口打开')),
+        const PopupMenuItem(
+            value: 'copy-new-window', child: Text('在新窗口打开共享视图')),
+        if (_auxiliaryWindowIds.isNotEmpty) ...[
+          const PopupMenuItem(
+              value: 'move-window-group', child: Text('移动到辅助窗口编辑器组…')),
+          const PopupMenuItem(
+              value: 'copy-window-group', child: Text('复制到辅助窗口编辑器组…')),
+        ],
         const PopupMenuItem(value: 'close', child: Text('关闭')),
         const PopupMenuItem(value: 'close-others', child: Text('关闭其他编辑器')),
         const PopupMenuItem(value: 'close-left', child: Text('关闭左侧编辑器')),
@@ -33227,6 +33711,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         break;
       case 'new-window':
         await _moveEditorToNewWindow(group, doc);
+        break;
+      case 'copy-new-window':
+        await _sendMainEditorView(group, doc, target: null, copy: true);
+        break;
+      case 'move-window-group':
+      case 'copy-window-group':
+        final target = await chooseAuxiliaryEditorGroup(
+          context,
+          excludedGroup: (
+            windowId: _mainWindowController?.windowId,
+            groupId: group.region
+          ),
+          auxiliaryOnly: true,
+        );
+        if (target != null && mounted) {
+          await _sendMainEditorView(group, doc,
+              target: target, copy: action == 'copy-window-group');
+        }
         break;
       case 'close':
         await _closeEditorTabSelection(group, doc);

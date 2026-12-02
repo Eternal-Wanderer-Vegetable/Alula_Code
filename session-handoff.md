@@ -4,6 +4,10 @@ Last Updated: 2026-12-02
 
 ## Current Objective
 
+Issue #11 对应 P05.497 / feat-549，已完成。分支 `codex/issue-11-auxiliary-editors` 基于 `main` 的 `c75d58ed`。Windows 原生 Debug、Linux X11 Release 与 Windows 专项 90 项通过。Linux 完整门禁通过，Flutter 2,224 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.497-auxiliary-editor-handoff.md)。
+
+交接文件集中于辅助窗和主工作台的文档消息、Rust ABI 53 引用计数、组件测试和原生夹具。Windows 基线已有 Flutter 全量失败，Linux Release 通过多引擎关闭和回读。Linux Debug Impeller 的 X11/GLX 路径仍有图形错误，macOS实机和像素验收保留。接续时从最新 `main` 核对下一独立 issue。
+
 Issue #10 对应 P05.496 / feat-548，已完成。分支 `codex/issue-10-outline` 基于 `main` 的 `3db33ca1`。Linux Flutter 2,222 项通过、3 项跳过，Windows 专项 135 项通过。 ABI 52 的文档符号 transport、引用焦点回归、Windows 与 Linux 真实提供程序快照见 [P05.496](docs/diagnostics/2026-12-02-p05/p05.496-outline-snapshots.md)。
 
 本项主要涉及 `crates/editor-lsp/src/document_symbols.rs`、`crates/editor-core/src/ffi.rs`、Dart bridge、`app/lib/workbench/outline_view_state.dart` 和 Outline 宿主。接续时从最新 `main` 查看下一个独立 issue。其他随附语言提供程序归 P08，macOS 实机及跨平台像素黄金图保留验收。

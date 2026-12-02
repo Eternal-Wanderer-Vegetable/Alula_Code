@@ -1225,7 +1225,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final untitled = File('${temp.path}/journal-copy.txt')
+      final untitled = File('${temp.path}/workspace/journal-copy.txt')
         ..writeAsStringSync('moved body');
       File('${baseOf()}/session.json').writeAsStringSync(jsonEncode({
         'v': 1,
@@ -1291,6 +1291,7 @@ void main() {
       messenger.setMockMethodCallHandler(messages, (call) async {
         if (call.method != 'invokeMethod') return null;
         final request = call.arguments as Map;
+        if (request['method'] == auxiliaryViewReadyMethod) return true;
         if (request['method'] != auxiliaryWindowCloseWithOwnerMethod) {
           return null;
         }
@@ -1389,6 +1390,7 @@ void main() {
             if (call.method == 'getWindowDefinition') {
               return {'windowId': 'main', 'windowArgument': ''};
             }
+            if (call.method == 'getAllWindows') return <Object?>[];
             return null;
           },
         );
@@ -1399,6 +1401,7 @@ void main() {
               final request = Map<String, Object?>.from(
                 call.arguments as Map,
               );
+              if (request['method'] == auxiliaryViewReadyMethod) return true;
               if (request['method'] == auxiliaryLockedScrollingMethod) {
                 expect(request['channel'], 'mixin.one/window_controller/aux-1');
                 scrollSnapshots.add(
@@ -1455,10 +1458,15 @@ void main() {
         );
         expect(parsed.isAuxiliary, isTrue);
         expect(parsed.mainWindowId, 'main');
-        expect(parsed.documentId, greaterThan(10));
+        expect(parsed.documentId, 10);
         expect(parsed.name, 'journal-copy.txt');
-        expect(parsed.text, 'moved body',
-            reason: 'the document text travels with the window');
+        expect(parsed.sharedDocument, isTrue);
+        final retained = AlulaCore.load().retainDocumentView(parsed.documentId!);
+        try {
+          expect(retained.resync().content, 'moved body');
+        } finally {
+          retained.close();
+        }
         expect(find.byKey(const ValueKey('tab-10')), findsNothing,
             reason: 'the source group loses the moved view');
         final groups = (sessionStore.tryLoad()?['groups'] as List).cast<Map>();
@@ -1606,6 +1614,11 @@ void main() {
         expect(status, findsNothing);
         await setAuxiliaryHold(1, true);
         expect(status, findsNothing, reason: 'late begin cannot restore a released lease');
+
+        await tester.tap(find.text('journal-copy.txt'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('tab-10')), findsOneWidget,
+            reason: 'a reopen from Explorer must reuse the auxiliary document');
         await tester.pumpWidget(const SizedBox.shrink());
         expect(windowManager.listeners, isNot(contains(mainWindowState)),
             reason: 'the main focus listener must be removed on dispose');

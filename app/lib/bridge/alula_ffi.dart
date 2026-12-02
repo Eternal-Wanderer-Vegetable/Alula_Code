@@ -243,6 +243,11 @@ class AlulaFfi {
     'alula_doc_minimap_sample',
   );
 
+  late final Pointer<Utf8> Function(int) _docRetainView = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64), Pointer<Utf8> Function(int)>(
+    'alula_doc_retain_view',
+  );
+
   late final Pointer<Utf8> Function(int) _docClose = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64), Pointer<Utf8> Function(int)>(
     'alula_doc_close',
@@ -795,6 +800,8 @@ class AlulaFfi {
       ));
 
   String docMinimapSampleJson(int id) => _takeJson(_docMinimapSample(id));
+
+  String docRetainViewJson(int id) => _takeJson(_docRetainView(id));
 
   String docCloseJson(int id) => _takeJson(_docClose(id));
 

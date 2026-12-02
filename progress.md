@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-02 更新）
 
+### P05.497 / feat-549 辅助窗口标签、组与文档交接（2026-12-02）
+
+- Issue #11 实现多标签、多组和跨窗移动、共享复制、重开。ABI 53 保持同一 Rust 文档身份，主窗保留撤销栈，关窗确认整窗接收后回收引用。
+- Windows 原生 Debug、Linux X11 Release 双辅助窗及 Windows 专项 90 项通过。核对脏草稿、目标组拒收、撤销重做、精确写盘和 journal。Linux 完整门禁通过，Flutter 2,224 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.497-auxiliary-editor-handoff.md)。
+
 ### P05.496 / feat-548 Outline 活动编辑器与版本恢复（2026-12-02）
 
 - Issue #10 完成。当前文件和组绑定可取消的符号请求，结果同时核对提供程序和 Rust 文档版本。折叠随资源与符号身份恢复。

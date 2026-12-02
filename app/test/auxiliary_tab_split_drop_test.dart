@@ -93,6 +93,7 @@ void main() {
       messenger.setMockMethodCallHandler(windowChannel, (call) async {
         return switch (call.method) {
           'createWindow' => 'aux-1',
+          'getAllWindows' => <Object?>[],
           'getWindowDefinition' => {'windowId': 'main', 'windowArgument': ''},
           _ => null,
         };
@@ -108,6 +109,8 @@ void main() {
         if (call.method != 'invokeMethod') return null;
         final request = call.arguments as Map;
         switch (request['method']) {
+          case auxiliaryViewReadyMethod:
+            return true;
           case auxiliaryTabReturnPrepareMethod:
             return {
               'businessId': AuxiliaryWindowPayload.businessId,

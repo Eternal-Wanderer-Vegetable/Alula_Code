@@ -43,7 +43,7 @@ use crate::file_links::file_link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 52;
+pub const ALULA_ABI_VERSION: u32 = 53;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -2372,23 +2372,33 @@ pub extern "C" fn alula_doc_minimap_sample(id: u64) -> *mut c_char {
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_doc_minimap_sample")))
 }
 
-/// 关闭文档并释放其缓冲区。
+/// Retain another view of the same process-wide document and return its version.
+#[no_mangle]
+pub extern "C" fn alula_doc_retain_view(id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| match registry_lock().retain_view(id) {
+        Some(version) => to_c_ptr(json!({ "ok": true, "version": version }).to_string()),
+        None => err_json("UnknownDoc", json!(id)),
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_doc_retain_view")))
+}
+
+/// 关闭一个文档视图，最后一个视图退出时释放缓冲区。
 #[no_mangle]
 pub extern "C" fn alula_doc_close(id: u64) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
+        let (server, uri, removed) = {
+            let mut reg = registry_lock();
+            if reg.release_additional_view(id) {
+                return to_c_ptr(json!({ "ok": true, "removed": false }).to_string());
+            }
+            (reg.lsp_of(id), reg.uri_of(id), reg.close(id))
+        };
         cancel_completions_for_doc(id);
         cancel_semantic_tokens_for_doc(id);
         cancel_definitions_for_doc(id);
-        let (server, uri) = {
-            let reg = registry_lock();
-            (reg.lsp_of(id), reg.uri_of(id))
-        };
         if let (Some(server), Some(uri)) = (server, uri) {
-            // A tab can close while its workspace server remains shared by
-            // other documents, so notify the server before dropping the URI.
             let _ = server.did_close(&uri);
         }
-        let removed = registry_lock().close(id);
         to_c_ptr(json!({ "ok": true, "removed": removed }).to_string())
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_doc_close")))
@@ -3985,7 +3995,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 52);
+        assert_eq!(alula_abi_version(), 53);
     }
 
     #[test]

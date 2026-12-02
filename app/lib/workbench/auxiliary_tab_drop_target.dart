@@ -28,6 +28,7 @@ class AuxiliaryTabDropTarget extends StatefulWidget {
     bool insertAfter,
     Offset position,
     bool disableSplit,
+    bool copy,
   ) onDrop;
   final Widget child;
 
@@ -41,16 +42,19 @@ class _AuxiliaryTabDropTargetState extends State<AuxiliaryTabDropTarget> {
   EditorDropOverlayMode? _hoverMode;
   int _hoverRevision = 0;
 
-  AuxiliaryTabDragTicket? _acceptedTicket(DropSession session) {
+  DropOperation _dropOperation(DropSession session) {
     final keyboard = HardwareKeyboard.instance;
     final copy = defaultTargetPlatform == TargetPlatform.macOS
         ? keyboard.isAltPressed
         : keyboard.isControlPressed;
-    if (copy ||
-        session.items.length != 1 ||
-        !session.allowedOperations.contains(DropOperation.move)) {
-      return null;
-    }
+    final operation = copy ? DropOperation.copy : DropOperation.move;
+    return session.allowedOperations.contains(operation)
+        ? operation
+        : DropOperation.none;
+  }
+
+  AuxiliaryTabDragTicket? _acceptedTicket(DropSession session) {
+    if (session.items.length != 1) return null;
     final ticket =
         AuxiliaryTabDragTicket.tryParse(session.items.single.localData);
     return ticket != null && widget.canAccept(ticket) ? ticket : null;
@@ -89,7 +93,9 @@ class _AuxiliaryTabDropTargetState extends State<AuxiliaryTabDropTarget> {
       formats: const [],
       hitTestBehavior: HitTestBehavior.opaque,
       onDropOver: (event) async {
-        if (_acceptedTicket(event.session) == null) {
+        final operation = _dropOperation(event.session);
+        if (operation == DropOperation.none ||
+            _acceptedTicket(event.session) == null) {
           _clearHover();
           return DropOperation.none;
         }
@@ -101,14 +107,17 @@ class _AuxiliaryTabDropTargetState extends State<AuxiliaryTabDropTarget> {
         _setHoverMode(
             bodyOverlayAt?.call(event.position.global, disableSplit) ??
                 widget.mode);
-        return DropOperation.move;
+        return operation;
       },
       onDropLeave: (_) => _clearHover(),
       onDropEnded: (_) => _clearHover(),
       onPerformDrop: (event) async {
         _clearHover();
         final ticket = _acceptedTicket(event.session);
-        if (ticket == null || event.acceptedOperation != DropOperation.move) {
+        final operation = event.acceptedOperation;
+        if (ticket == null ||
+            (operation != DropOperation.move &&
+                operation != DropOperation.copy)) {
           return;
         }
         final insertAfter = widget.mode == EditorDropOverlayMode.tab &&
@@ -121,6 +130,7 @@ class _AuxiliaryTabDropTargetState extends State<AuxiliaryTabDropTarget> {
           insertAfter,
           event.position.global,
           disableSplit,
+          operation == DropOperation.copy,
         );
       },
       child: Stack(
