@@ -297,6 +297,7 @@ void main() {
           if (call.method == 'getWindowDefinition') {
             return {'windowId': 'main', 'windowArgument': ''};
           }
+          if (call.method == 'getAllWindows') return <Object?>[];
           return null;
         },
       );
@@ -314,6 +315,7 @@ void main() {
           }
           final windowId = channel.substring(windowChannel.length);
           final method = envelope['method'] as String?;
+          if (method == auxiliaryViewReadyMethod) return true;
           if (method == auxiliaryWindowBoundsQueryMethod) {
             final bounds = nativeAuxiliaryBounds[windowId];
             return bounds == null
@@ -516,7 +518,8 @@ void main() {
         expect(payload.isAuxiliary, isTrue);
         expect(payload.path, documentPath);
         expect(payload.name, 'tear.rs');
-        expect(payload.text, 'unsaved body');
+        expect(payload.documentId, 10);
+        expect(payload.sharedDocument, isTrue);
         expect(payload.dirty, isTrue);
         expect(find.byKey(const ValueKey('tab-10')), findsNothing);
         final groups = sessionStore.tryLoad()?['groups'] as List;

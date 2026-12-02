@@ -23,7 +23,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 52;
+const int expectedAbiVersion = 53;
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;
@@ -2270,7 +2270,11 @@ class AlulaDoc {
     throw AlulaException(err['code'] as String, jsonEncode(err['detail']));
   }
 
+  bool _closed = false;
+
   void close() {
+    if (_closed) return;
+    _closed = true;
     core._ffi.docCloseJson(id);
   }
 }
@@ -2455,6 +2459,18 @@ class AlulaCore {
       throw StateError('Alula 核心 ABI 版本不匹配：期望 $expectedAbiVersion，实际 $actual。'
           '请重新运行 scripts/build_core。');
     }
+  }
+
+  /// Open another view of an existing process-wide Rust buffer.
+  AlulaDoc retainDocumentView(int id) {
+    final result =
+        jsonDecode(_ffi.docRetainViewJson(id)) as Map<String, Object?>;
+    if (result['ok'] != true) {
+      final error = result['error']! as Map<String, Object?>;
+      throw AlulaException(
+          error['code'] as String, jsonEncode(error['detail']));
+    }
+    return AlulaDoc._(this, id, result['version'] as int);
   }
 
   /// 打开文档（初始全量传输仅此一次）。

@@ -1,6 +1,7 @@
 import 'dart:collection';
 
-import 'package:flutter/painting.dart';
+import 'package:desktop_multi_window/desktop_multi_window.dart';
+import 'package:flutter/material.dart';
 
 const auxiliaryWindowBoundsMethod = 'alula_auxiliary_window_bounds';
 const auxiliaryWindowBoundsQueryMethod = 'alula_auxiliary_window_bounds_query';
@@ -13,7 +14,8 @@ const auxiliaryDocumentTransferAbortMethod =
 const auxiliaryDocumentTransferStatusMethod =
     'alula_auxiliary_document_transfer_status';
 const auxiliaryWindowCloseReturnMethod = 'alula_auxiliary_closed';
-const auxiliaryWindowCloseWithOwnerMethod = 'alula_auxiliary_close_with_owner_v1';
+const auxiliaryWindowCloseWithOwnerMethod =
+    'alula_auxiliary_close_with_owner_v1';
 const auxiliaryTabReturnPrepareMethod = 'alula_auxiliary_tab_return_prepare';
 const auxiliaryTabReturnFinishMethod = 'alula_auxiliary_tab_return_finish';
 const maxAuxiliaryWindowBounds = 32;
@@ -149,4 +151,71 @@ class AuxiliaryWindowBoundsRegistry {
     }
     return match;
   }
+}
+
+const auxiliaryEditorGroupsMethod = 'alula_auxiliary_editor_groups_v1';
+const auxiliaryReceiveViewMethod = 'alula_auxiliary_receive_view_v1';
+const auxiliaryDocumentChangedMethod = 'alula_auxiliary_document_changed_v1';
+const auxiliaryViewReadyMethod = 'alula_auxiliary_view_ready_v1';
+const auxiliaryDocumentActionMethod = 'alula_auxiliary_document_action_v1';
+const auxiliaryViewReleasedMethod = 'alula_auxiliary_view_released_v1';
+
+typedef AuxiliaryGroupTarget = ({WindowController window, String groupId});
+
+Future<AuxiliaryGroupTarget?> chooseAuxiliaryEditorGroup(
+  BuildContext context, {
+  required ({String? windowId, String groupId}) excludedGroup,
+  bool auxiliaryOnly = false,
+}) async {
+  final List<WindowController> windows;
+  try {
+    windows =
+        await WindowController.getAll().timeout(const Duration(seconds: 1));
+  } on Object {
+    return null;
+  }
+  final targets = <({AuxiliaryGroupTarget target, String label})>[];
+  var auxiliaryOrdinal = 0;
+  for (final window in windows) {
+    final isMain = window.arguments.isEmpty;
+    if (isMain && auxiliaryOnly) continue;
+    final label = isMain ? '主窗口' : '辅助窗口 ${++auxiliaryOrdinal}';
+    try {
+      final response = await window
+          .invokeMethod<List<Object?>>(auxiliaryEditorGroupsMethod)
+          .timeout(const Duration(milliseconds: 600));
+      for (final item in response ?? const []) {
+        if (item is! Map || item['id'] is! String || item['label'] is! String) {
+          continue;
+        }
+        final groupId = item['id'] as String;
+        if (window.windowId == excludedGroup.windowId &&
+            groupId == excludedGroup.groupId) {
+          continue;
+        }
+        targets.add((
+          target: (window: window, groupId: groupId),
+          label: '$label · ${item['label']}',
+        ));
+      }
+    } on Object {
+      // A window can close while its groups are being enumerated.
+    }
+  }
+  if (!context.mounted) return null;
+  return showDialog<AuxiliaryGroupTarget>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: const Text('选择目标编辑器组'),
+      children: [
+        if (targets.isEmpty)
+          const Padding(padding: EdgeInsets.all(16), child: Text('没有可用的目标组')),
+        for (final entry in targets)
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop(entry.target),
+            child: Text(entry.label),
+          ),
+      ],
+    ),
+  );
 }

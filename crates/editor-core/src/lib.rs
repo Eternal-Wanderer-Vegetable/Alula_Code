@@ -84,6 +84,7 @@ impl From<BufferError> for ApplyError {
 /// 文档注册表：MVP 阶段内存态；journal/原子保存由后续的 editor-doc 承接。
 pub struct DocRegistry {
     docs: HashMap<u64, TextBuffer>,
+    additional_views: HashMap<u64, usize>,
     uris: HashMap<u64, String>,
     lsp: HashMap<u64, Arc<LspServer>>,
 }
@@ -92,6 +93,7 @@ impl DocRegistry {
     pub fn new() -> Self {
         DocRegistry {
             docs: HashMap::new(),
+            additional_views: HashMap::new(),
             uris: HashMap::new(),
             lsp: HashMap::new(),
         }
@@ -455,7 +457,27 @@ impl DocRegistry {
             .collect()
     }
 
+    pub fn retain_view(&mut self, id: u64) -> Option<u64> {
+        let version = self.docs.get(&id)?.version();
+        let views = self.additional_views.entry(id).or_default();
+        *views = views.checked_add(1)?;
+        Some(version)
+    }
+
+    /// Returns true when another view still owns the document.
+    pub fn release_additional_view(&mut self, id: u64) -> bool {
+        let Some(views) = self.additional_views.get_mut(&id) else {
+            return false;
+        };
+        *views -= 1;
+        if *views == 0 {
+            self.additional_views.remove(&id);
+        }
+        true
+    }
+
     pub fn close(&mut self, id: u64) -> bool {
+        self.additional_views.remove(&id);
         self.uris.remove(&id);
         self.lsp.remove(&id);
         self.docs.remove(&id).is_some()
