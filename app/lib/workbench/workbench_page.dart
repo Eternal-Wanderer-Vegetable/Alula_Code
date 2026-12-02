@@ -1678,6 +1678,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '查看',
       '移动聚焦的视图…',
       _showMoveFocusedSidebarViewPicker,
+      runWithArguments: _showMoveFocusedSidebarViewPicker,
     );
     reg(
       'workbench.action.resetFocusedViewLocation',
@@ -6202,6 +6203,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       commandId: id,
       arguments: switch (id) {
         saveAllInGroupCommandId => _groupSaveAllArgumentsForFocus(previousFocus),
+        'workbench.action.moveFocusedView' => (focus: previousFocus),
         focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
         _increaseViewSizeCommandId || _decreaseViewSizeCommandId =>
           (part: sourcePart),
@@ -7656,7 +7658,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'pinnedTabSizing': _editorPinnedTabSizing.value.name,
         'preventPinnedEditorClose': _pinnedEditorCloseProtection.value.name,
         if (_activePanelHostedView case final view?)
-          'activePanelHostedView': view,
+          'activePanelHostedView': view
+        else if (_panelTab.index != PanelViewTab.diagnostics.index)
+          'activeStandardPanelTab': PanelViewTab.values[_panelTab.index].name,
+        if (_searchQuery.text.isNotEmpty) 'searchViewQuery': _searchQuery.text,
+        if (_searchCaseSensitive) 'searchViewCaseSensitive': true,
         'focused': _focusedRegion,
         'openEditorsCollapsed': _openEditorsCollapsed,
         'openEditorsSortOrder': _openEditorsSortOrder.name,
@@ -8097,7 +8103,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           : -1;
       if (panelIndex >= 0) {
         _panelTab.index = _standardPanelTabCount + panelIndex;
+      } else {
+        final standard = data['activeStandardPanelTab'];
+        _panelTab.index = PanelViewTab.values
+                .where((tab) => tab.name == standard)
+                .firstOrNull
+                ?.index ??
+            PanelViewTab.diagnostics.index;
       }
+      final searchQuery = data['searchViewQuery'];
+      if (searchQuery is String) _searchQuery.text = searchQuery;
+      _searchCaseSensitive = data['searchViewCaseSensitive'] == true;
     } catch (_) {
       // journal 损坏：忽略（组状态保持空，按全新会话继续）
     }
@@ -26844,15 +26860,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  void _showPanelHostedView(String view) {
+  void _showPanelHostedView(String view, {bool revealPane = true}) {
     final container = _layout.root.sidebarViewPlacements[view]?.container;
     final standaloneIndex = _panelHostedViews.indexOf(container ?? view);
     final groupedTab = _layout.root.panelViewPlacements[view]?.tab;
     if (groupedTab == null && standaloneIndex < 0) return;
-    if (groupedTab != null) {
-      _layout.setPanelGroupPaneCollapsed(groupedTab, view, false);
-    } else if (container != null) {
-      _layout.setSidebarGroupPaneCollapsed(view, false);
+    if (revealPane) {
+      if (groupedTab != null) {
+        _layout.setPanelGroupPaneCollapsed(groupedTab, view, false);
+      } else {
+        _layout.setSidebarGroupPaneCollapsed(view, false);
+      }
     }
     if (view == 'outline') _refreshOutline();
     _panelTab.index =
@@ -26863,7 +26881,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _pendingPanelSearchFocus = container;
     } else {
       _pendingPanelSearchFocus = null;
-      _focusMovedSearchView(view, panelSidebarViewLocation);
+      if (!_layout.root.sidebarGroupCollapsedPanes.contains(view)) {
+        _focusMovedSearchView(view, panelSidebarViewLocation);
+      }
     }
   }
 
@@ -26943,9 +26963,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return view;
   }
 
-  Future<void> _showMoveFocusedSidebarViewPicker() async {
-    final restore = QuickInput.externalFocus();
-    final view = _sidebarViewForFocus(restore) ?? _focusedSidebarView;
+  Future<void> _showMoveFocusedSidebarViewPicker([Object? origin]) async {
+    final restore = origin is ({FocusNode? focus})
+        ? origin.focus
+        : QuickInput.externalFocus();
+    final view = _sidebarViewForFocus(restore) ??
+        switch (_workbenchFocusPartFor(restore)) {
+          _WorkbenchFocusPart.activityBar ||
+          _WorkbenchFocusPart.primarySidebar => _sidebarView,
+          _WorkbenchFocusPart.secondarySidebar => _secondarySidebarView,
+          _WorkbenchFocusPart.panel => _activePanelHostedView,
+          _ => null,
+        };
     if (view == null || !activityBarViewOrder.contains(view)) return;
     await _showMoveSidebarViewDestination(view, restoreFocus: restore);
   }
@@ -26966,6 +26995,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       {FocusNode? restoreFocus}) async {
     if (!mounted) return;
     final current = _layout.sidebarViewLocation(view);
+    final placements = _layout.root.sidebarViewPlacements;
+    final currentContainer = placements[view]?.container ?? view;
+    final currentTab = _layout.root.panelViewPlacements[view]?.tab;
+    final inGroup = currentContainer != view ||
+        currentTab != null ||
+        _hasSidebarGroup(view);
+    const locations = [
+      primarySidebarViewLocation,
+      secondarySidebarViewLocation,
+      panelSidebarViewLocation,
+    ];
     final restore = restoreFocus ?? QuickInput.externalFocus();
     await QuickInput.show(
       context,
@@ -26973,24 +27013,53 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       restoreFocus: restore,
       onBack: () => _showMoveSidebarViewPickerStep(restoreFocus: restore),
       items: [
-        for (final destination in const [
-          primarySidebarViewLocation,
-          secondarySidebarViewLocation,
-        ])
+        for (final destination in locations)
+          if (destination != panelSidebarViewLocation ||
+              current != destination ||
+              inGroup)
+            QuickItem(
+              label: destination == panelSidebarViewLocation
+                  ? '新建面板入口'
+                  : _sidebarViewLocationLabel(destination),
+              description: destination == current && !inGroup ? '当前位置' : null,
+              onRun: () async {
+                _moveSidebarView(view, destination, detachFromSidebarGroup: true);
+              },
+            ),
+        for (final destination in locations) ...[
           QuickItem(
             label: _sidebarViewLocationLabel(destination),
-            description: destination == current ? '当前位置' : null,
-            onRun: () async {
-              _moveSidebarView(view, destination);
-            },
+            kind: QuickItemKind.separator,
           ),
-        if (current != panelSidebarViewLocation)
-          QuickItem(
-            label: '新建面板入口',
-            onRun: () async {
-              _moveSidebarView(view, panelSidebarViewLocation);
-            },
-          ),
+          for (final container in _layout.sidebarEntries(destination))
+            if (container != currentContainer &&
+                (destination != primarySidebarViewLocation ||
+                    _layout.activityBarPinnedViews.contains(container) ||
+                    container == _sidebarView))
+              QuickItem(
+                label: _sidebarViewLabel(container),
+                onRun: () async {
+                  _moveSidebarView(
+                    view,
+                    destination,
+                    sidebarPlacement: (container: container, before: false),
+                  );
+                },
+              ),
+          if (destination == panelSidebarViewLocation)
+            for (final tab in PanelViewTab.values)
+              if (tab != currentTab)
+                QuickItem(
+                  label: _standardPanelTitle(tab),
+                  onRun: () async {
+                    _moveSidebarView(
+                      view,
+                      destination,
+                      panelPlacement: (tab: tab, before: false),
+                    );
+                  },
+                ),
+        ],
       ],
     );
   }
@@ -27001,16 +27070,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool fromDrag = false,
     bool detachFromSidebarGroup = false,
     bool moveSidebarGroup = false,
-    bool preserveSourceSidebarGroup = false,
+    bool preserveSourceSidebarGroup = true,
     List<String>? activityBarOrder,
+    SidebarViewPlacement? sidebarPlacement,
+    PanelViewPlacement? panelPlacement,
+    ({String view, bool before})? entryTarget,
   }) {
     if (!_layout.moveSidebarView(
       view,
       destination,
+      sidebarPlacement: sidebarPlacement,
+      panelPlacement: panelPlacement,
       detachFromSidebarGroup: detachFromSidebarGroup,
       moveSidebarGroup: moveSidebarGroup,
       preserveSourceSidebarGroup: preserveSourceSidebarGroup,
       activityBarOrder: activityBarOrder,
+      entryTarget: entryTarget,
     )) {
       return false;
     }
@@ -27020,7 +27095,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _focusedSidebarView = view;
     });
     if (destination == panelSidebarViewLocation) {
-      _showPanelHostedView(view);
+      _showPanelHostedView(view, revealPane: !moveSidebarGroup);
       return true;
     }
     final region = destination == primarySidebarViewLocation
@@ -27037,7 +27112,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       });
     } else {
-      _focusMovedSearchView(view, destination);
+      if (!moveSidebarGroup) _layout.setSidebarGroupPaneCollapsed(view, false);
+      if (!_layout.root.sidebarGroupCollapsedPanes.contains(view)) {
+        _focusMovedSearchView(view, destination);
+      }
     }
     return true;
   }
@@ -29617,6 +29695,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                     ),
+                    onChanged: (_) => _scheduleStateSave(),
                     onSubmitted: (_) => _runSearch(),
                   ),
                 ),
@@ -29625,6 +29704,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   onPressed: () {
                     setState(
                         () => _searchCaseSensitive = !_searchCaseSensitive);
+                    _scheduleStateSave();
                   },
                   icon: Text('Aa',
                       style: TextStyle(
@@ -29816,6 +29896,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final original = _buildSidebarViewRegion(
       location,
       container,
+      acceptStandalonePanelDrop: !grouped,
       autofocusSearch: !grouped,
       useLocationFocus: expandedFocusView == null ? null : false,
     );
@@ -29868,11 +29949,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _layout.setSidebarGroupPaneWeights(container, weights),
         onSetCollapsed: _layout.setSidebarGroupPaneCollapsed,
         onFocus: (view) => _focusSidebarRegion(location, view),
-        externalSourceFor: (data) => location == panelSidebarViewLocation
-            ? null
-            : _viewForSidebarDrop(location, data, container: container),
+        externalSourceFor: (data) =>
+            _viewForSidebarDrop(location, data, container: container),
         onReorder: (source, target, before) {
-          if (_layout.sidebarViewLocation(source) != location) {
+          if (source != container &&
+              _layout.root.sidebarViewPlacements[source]?.container != container) {
             _moveViewIntoSidebarBody(
               source,
               location,
@@ -29891,12 +29972,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         },
       );
     }
-    if (location == panelSidebarViewLocation) return original;
     return Stack(
       fit: StackFit.expand,
       children: [
         original,
-        Column(
+        Flex(
+          direction: location == panelSidebarViewLocation &&
+                  (_layout.panelPosition == PanelPosition.top ||
+                      _layout.panelPosition == PanelPosition.bottom)
+              ? Axis.horizontal
+              : Axis.vertical,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final before in const [true, false])
@@ -29914,18 +29999,48 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Object drag, {
     String? container,
   }) {
-    if (container != null && _layout.sidebarSelection(location) != container) {
+    final source = _builtinViewForDrop(drag);
+    if (source == null || container == null) return null;
+    final currentContainer = location == panelSidebarViewLocation
+        ? _activePanelHostedView
+        : _layout.sidebarSelection(location);
+    final sourceContainer = _layout.root.sidebarViewPlacements[source]?.container;
+    if (currentContainer != container ||
+        source == container ||
+        sourceContainer == container) {
       return null;
     }
-    if (drag is _PanelHostedViewDrag &&
-        _layout.root.panelViewPlacements.containsKey(drag.view)) {
-      return drag.view;
+    // A standalone panel tab can still create a separate entry when dropped
+    // onto an ungrouped sidebar body.
+    if (location != panelSidebarViewLocation &&
+        drag is BuiltinViewContainerDrag &&
+        drag.sourceLocation == panelSidebarViewLocation &&
+        !_hasSidebarGroup(source) &&
+        !_hasSidebarGroup(container)) {
+      return null;
     }
-    if (drag is SidebarGroupPaneDrag &&
-        (container == null || drag.location != location)) {
-      return _sidebarGroupViewForDrop(drag);
+    return source;
+  }
+
+  String? _builtinViewForDrop(Object drag) {
+    switch (drag) {
+      case ActivityBarViewDrag(:final view)
+          when _layout.sidebarViewLocation(view) == primarySidebarViewLocation &&
+              !_layout.root.sidebarViewPlacements.containsKey(view):
+        return view;
+      case BuiltinViewContainerDrag(:final view, :final sourceLocation)
+          when _layout.sidebarViewLocation(view) == sourceLocation &&
+              !_layout.root.sidebarViewPlacements.containsKey(view) &&
+              !_layout.root.panelViewPlacements.containsKey(view):
+        return view;
+      case _PanelHostedViewDrag(:final view)
+          when _layout.root.panelViewPlacements[view]?.tab.index == _panelTab.index:
+        return view;
+      case SidebarGroupPaneDrag drag:
+        return _sidebarGroupViewForDrop(drag);
+      default:
+        return null;
     }
-    return null;
   }
 
   String? _sidebarGroupViewForDrop(SidebarGroupPaneDrag drag) {
@@ -29952,7 +30067,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       view,
       location,
       sidebarPlacement: (container: container, before: before),
-      sidebarTarget: sidebarTarget,
+      sidebarTarget: sidebarTarget ?? container,
+      moveSidebarGroup: _hasSidebarGroup(view),
+      preserveSourceSidebarGroup: true,
     )) {
       return;
     }
@@ -29962,6 +30079,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _focusedSidebarView = container;
       if (view == 'outline') _refreshOutline();
     });
+    if (location == panelSidebarViewLocation) return;
     final focus = location == primarySidebarViewLocation
         ? _primarySidebarFocus
         : _secondarySidebarFocus;
@@ -30059,19 +30177,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (view != _secondarySidebarView) {
             _selectSidebarView(view);
           }
-          _focusSidebarRegion(secondarySidebarViewLocation, null);
-          _focusMovedSearchView(view, secondarySidebarViewLocation);
+          _focusSecondarySidebar();
         },
         child: Text(label),
       ),
     );
-    return _hasSidebarGroup(view)
-        ? _buildViewDrag(
-            BuiltinViewContainerDrag(view, secondarySidebarViewLocation),
-            label,
-            entry,
-          )
-        : entry;
+    return _buildBuiltinEntryDropTarget(
+      secondarySidebarViewLocation,
+      view,
+      _buildViewDrag(
+        BuiltinViewContainerDrag(view, secondarySidebarViewLocation),
+        label,
+        entry,
+      ),
+    );
   }
 
   bool _hasSidebarGroup(String view) =>
@@ -30085,8 +30204,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final view = drag.view;
     if ((drag.sourceLocation != secondarySidebarViewLocation &&
             drag.sourceLocation != panelSidebarViewLocation) ||
-        _layout.sidebarViewLocation(view) != drag.sourceLocation ||
-        !_hasSidebarGroup(view)) {
+        _builtinViewForDrop(drag) == null) {
       return;
     }
     _moveSidebarView(
@@ -30099,26 +30217,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildSidebarEntryDropTarget(String location, Widget child) {
     String? viewFor(Object drag) {
-      if (location == secondarySidebarViewLocation) {
-        final (view, source) = switch (drag) {
-          ActivityBarViewDrag(:final view) => (
-              view,
-              primarySidebarViewLocation
-            ),
-          BuiltinViewContainerDrag(
-            :final view,
-            sourceLocation: panelSidebarViewLocation,
-          ) =>
-            (view, panelSidebarViewLocation),
-          _ => (null, null),
-        };
-        if (view != null &&
-            _layout.sidebarViewLocation(view) == source &&
-            _hasSidebarGroup(view)) {
-          return view;
-        }
+      final view = _builtinViewForDrop(drag);
+      if (view == null) return null;
+      final source = _layout.sidebarViewLocation(view);
+      if (source == location &&
+          !_layout.root.sidebarViewPlacements.containsKey(view)) {
+        return null;
       }
-      return _viewForSidebarDrop(location, drag);
+      // The Activity Bar itself supplies relative insertion for containers.
+      if (location == primarySidebarViewLocation &&
+          drag is BuiltinViewContainerDrag) {
+        return null;
+      }
+      return view;
     }
 
     return DragTarget<Object>(
@@ -30127,11 +30238,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       onAcceptWithDetails: (details) {
         final view = viewFor(details.data);
         if (view == null) return;
-        final moveGroup = details.data is ActivityBarViewDrag ||
-            details.data is BuiltinViewContainerDrag;
+        final moveGroup = _hasSidebarGroup(view);
         _moveSidebarView(
           view,
           location,
+          fromDrag: moveGroup,
           detachFromSidebarGroup: !moveGroup,
           moveSidebarGroup: moveGroup,
         );
@@ -30157,6 +30268,67 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ],
       ),
     );
+  }
+
+  Widget _buildBuiltinEntryDropTarget(
+    String location,
+    String target,
+    Widget child,
+  ) {
+    return Builder(builder: (context) {
+      String? sourceFor(Object data) {
+        final source = _builtinViewForDrop(data);
+        return source == target ? null : source;
+      }
+
+      return DragTarget<Object>(
+        onWillAcceptWithDetails: (details) => sourceFor(details.data) != null,
+        onAcceptWithDetails: (details) {
+          final source = sourceFor(details.data);
+          final box = context.findRenderObject();
+          if (source == null || box is! RenderBox || !box.hasSize) return;
+          final entryTarget = (
+            view: target,
+            before: box.globalToLocal(details.offset).dx < box.size.width / 2,
+          );
+          if (_layout.sidebarEntries(location).contains(source)) {
+            _layout.moveSidebarView(source, location, entryTarget: entryTarget);
+          } else {
+            final moveGroup = _hasSidebarGroup(source);
+            _moveSidebarView(
+              source,
+              location,
+              fromDrag: true,
+              detachFromSidebarGroup: !moveGroup,
+              moveSidebarGroup: moveGroup,
+              entryTarget: entryTarget,
+            );
+          }
+        },
+        builder: (context, candidates, _) => Stack(
+          fit: StackFit.passthrough,
+          children: [
+            child,
+            if (candidates.isNotEmpty)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    key: ValueKey(location == panelSidebarViewLocation
+                        ? 'panel-view-title-drop-highlight'
+                        : 'grouped-panel-view-entry-highlight-$location'),
+                    decoration: const BoxDecoration(
+                      color: Color(0x30007ACC),
+                      border: Border.fromBorderSide(
+                        BorderSide(color: Color(0xFF55B8FF)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _buildPanelGroupSearchView() {
@@ -30188,6 +30360,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String location,
     String? view, {
     bool autofocusSearch = true,
+    bool acceptStandalonePanelDrop = false,
     bool? useLocationFocus,
   }) {
     final title = _sidebarViewLocationLabel(location);
@@ -30215,19 +30388,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       },
     );
     if (location == panelSidebarViewLocation || groupMember) return child;
-    return DragTarget<_PanelHostedViewDrag>(
+    String? standaloneView(Object drag) {
+      final dragged = _builtinViewForDrop(drag);
+      if (dragged == null || _layout.sidebarViewLocation(dragged) == location) {
+        return null;
+      }
+      if (view == null ||
+          (acceptStandalonePanelDrop &&
+              drag is BuiltinViewContainerDrag &&
+              drag.sourceLocation == panelSidebarViewLocation &&
+              !_hasSidebarGroup(dragged))) {
+        return dragged;
+      }
+      return null;
+    }
+
+    return DragTarget<Object>(
       key: ValueKey('sidebar-panel-view-drop-$location'),
-      onWillAcceptWithDetails: (details) =>
-          _layout.sidebarViewLocation(details.data.view) ==
-              panelSidebarViewLocation &&
-          !_layout.root.panelViewPlacements.containsKey(details.data.view),
+      onWillAcceptWithDetails: (details) => standaloneView(details.data) != null,
       onAcceptWithDetails: (details) {
-        final view = details.data.view;
-        if (_layout.sidebarViewLocation(view) != panelSidebarViewLocation ||
-            _layout.root.panelViewPlacements.containsKey(view)) {
-          return;
-        }
-        _moveSidebarView(view, location, fromDrag: true);
+        final view = standaloneView(details.data);
+        if (view == null) return;
+        _moveSidebarView(
+          view,
+          location,
+          fromDrag: true,
+          moveSidebarGroup: _hasSidebarGroup(view),
+        );
       },
       builder: (context, candidates, _) => Stack(
         fit: StackFit.passthrough,
@@ -35669,13 +35856,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       key: ValueKey('panel-builtin-view-$view'),
       text: _sidebarViewLabel(view),
     );
-    return _hasSidebarGroup(view)
-        ? _buildViewDrag(
-            BuiltinViewContainerDrag(view, panelSidebarViewLocation),
-            _sidebarViewLabel(view),
-            tab,
-          )
-        : _buildPanelHostedViewDrag(view, tab);
+    return _buildBuiltinEntryDropTarget(
+      panelSidebarViewLocation,
+      view,
+      _buildViewDrag(
+        BuiltinViewContainerDrag(view, panelSidebarViewLocation),
+        _sidebarViewLabel(view),
+        tab,
+      ),
+    );
   }
 
   Widget _buildPanelHostedViewDrag(String view, Widget child) => _buildViewDrag(
@@ -35704,14 +35893,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildPanelViewDropTarget(Widget tabs) {
     String? viewFor(Object drag) {
-      if (drag is BuiltinViewContainerDrag &&
-          drag.sourceLocation == secondarySidebarViewLocation &&
-          _layout.sidebarViewLocation(drag.view) ==
-              secondarySidebarViewLocation &&
-          _hasSidebarGroup(drag.view)) {
-        return drag.view;
-      }
-      return _sidebarViewForPanelDrop(drag);
+      final view = _builtinViewForDrop(drag);
+      return view != null && !_panelHostedViews.contains(view) ? view : null;
     }
 
     return DragTarget<Object>(
@@ -35723,9 +35906,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _moveSidebarView(
           view,
           panelSidebarViewLocation,
-          moveSidebarGroup: (details.data is ActivityBarViewDrag ||
-                  details.data is BuiltinViewContainerDrag) &&
-              _hasSidebarGroup(view),
+          detachFromSidebarGroup: !_hasSidebarGroup(view),
+          moveSidebarGroup: _hasSidebarGroup(view),
         );
       },
       builder: (context, candidates, _) => Stack(
@@ -35971,15 +36153,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   String? _sidebarViewForPanelDrop(Object drag, {PanelViewTab? tab}) {
     if (tab != null && _panelTab.index != tab.index) return null;
-    if (drag is ActivityBarViewDrag &&
-        _layout.sidebarViewLocation(drag.view) == primarySidebarViewLocation) {
-      return drag.view;
-    }
-    if (drag is SidebarGroupPaneDrag &&
-        drag.location != panelSidebarViewLocation) {
-      return _sidebarGroupViewForDrop(drag);
-    }
-    return null;
+    return _builtinViewForDrop(drag);
   }
 
   void _moveSidebarViewToPanelBody(
@@ -35993,12 +36167,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       view,
       panelSidebarViewLocation,
       panelPlacement: (tab: tab, before: before),
-      panelTarget: panelTarget,
+      panelTarget: panelTarget ?? panelGroupOriginalPane,
+      moveSidebarGroup: _hasSidebarGroup(view),
+      preserveSourceSidebarGroup: true,
     )) {
       return;
     }
     setState(() {
       _sidebarView = _layout.primarySidebarView;
+      _secondarySidebarView = _layout.secondarySidebarView;
       if (_focusedSidebarView == view) {
         _focusedSidebarView = _sidebarView ?? _secondarySidebarView;
       }

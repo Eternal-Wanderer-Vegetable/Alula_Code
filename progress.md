@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-02 更新）
 
+### P05.491 / feat-543 内置视图容器移动与恢复（2026-12-02）
+
+- Issue #5 补齐四种内置视图的 24 条跨区域入口路线。拖放和命令支持现有容器分组、拆出和排序，恢复容器位置、选中项、比例、折叠及搜索查询。Linux 完整门禁 2,174 项通过、2 项跳过。Windows 和 Linux 的 30 项矩阵测试通过。Windows 前台原生复验通过跨区域拖放、整组移动、分隔线、折叠、重启恢复和复位。详见 [P05.491 证据](docs/diagnostics/2026-12-02-p05/p05.491-view-container-matrix.md)。
+
 ### P05.490 / feat-542：主窗菜单（2026-12-02）
 
 - Issue #4 的菜单实现已完成。Windows 和 Linux 各通过 16 个原生状态。Linux 完整 DoD 通过，Flutter 2,162 项通过、2 项跳过。详见 [p05.490-main-window-menus.md](docs/diagnostics/2026-12-02-p05/p05.490-main-window-menus.md)。

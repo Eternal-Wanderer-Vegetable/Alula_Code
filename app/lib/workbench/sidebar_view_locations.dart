@@ -8,10 +8,8 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
   /// Built-in views assigned to a side. Legacy layouts put all four views in
   /// the Primary Side Bar.
   List<String> sidebarViews(String location) {
-    final normalized = normalizeSidebarViewLocations(
-      root.sidebarViewLocations,
-    );
-    if (location == panelSidebarViewLocation) {
+    final normalized = normalizeSidebarViewLocations(root.sidebarViewLocations);
+    if (location != primarySidebarViewLocation) {
       return [
         for (final entry in normalized.entries)
           if (entry.value == location) entry.key,
@@ -23,6 +21,13 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
     ];
   }
 
+  Iterable<String> sidebarEntries(String location) =>
+      sidebarViews(location).where(
+        (view) =>
+            !root.sidebarViewPlacements.containsKey(view) &&
+            !root.panelViewPlacements.containsKey(view),
+      );
+
   String sidebarViewLocation(String view) {
     if (!activityBarViewOrder.contains(view)) {
       throw ArgumentError.value(view, 'view', 'unknown built-in view');
@@ -32,17 +37,13 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
 
   /// Current Primary selection; malformed or stale values fall back to the
   /// first assigned view. An empty side has no selection.
-  String? get primarySidebarView => _selectedView(
-        root.primarySidebarView,
-        primarySidebarViewLocation,
-      );
+  String? get primarySidebarView =>
+      _selectedView(root.primarySidebarView, primarySidebarViewLocation);
 
   /// Current Secondary selection; malformed or stale values fall back to the
   /// first assigned view. An empty side has no selection.
-  String? get secondarySidebarView => _selectedView(
-        root.secondarySidebarView,
-        secondarySidebarViewLocation,
-      );
+  String? get secondarySidebarView =>
+      _selectedView(root.secondarySidebarView, secondarySidebarViewLocation);
 
   String? sidebarSelection(String location) => switch (location) {
         primarySidebarViewLocation => primarySidebarView,
@@ -152,7 +153,9 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
 
   /// Persist the committed pane proportions for the current group only.
   bool setSidebarGroupPaneWeights(
-      String container, Map<String, double> weights) {
+    String container,
+    Map<String, double> weights,
+  ) {
     final panes = {
       container,
       ...groupedSidebarViews(container, before: true),
@@ -211,11 +214,12 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
   /// source side's selection. When [panelTarget] or [sidebarTarget] identifies
   /// a pane in the destination group, place the view adjacent to that pane.
   /// [detachFromSidebarGroup] allows a grouped member to become an independent
-  /// entry on its current side. [moveSidebarGroup] moves a sidebar container
-  /// together with its panes and their existing layout. [activityBarOrder]
-  /// saves the launcher order as part of a group move to the primary sidebar.
+  /// entry in its current region. [moveSidebarGroup] transfers the panes as
+  /// a block, including their weights and collapse state. [activityBarOrder]
+  /// places a container in the Activity Bar as part of the move. [entryTarget]
+  /// inserts beside an independent entry in the Secondary Side Bar or Panel.
   /// [preserveSourceSidebarGroup] keeps the remaining panes together when
-  /// the source pane is their container.
+  /// their container is moved as a single view.
   bool moveSidebarView(
     String view,
     String destination, {
@@ -227,6 +231,7 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
     bool moveSidebarGroup = false,
     bool preserveSourceSidebarGroup = false,
     List<String>? activityBarOrder,
+    ({String view, bool before})? entryTarget,
   }) {
     if (!activityBarViewOrder.contains(view)) return false;
     if (destination != primarySidebarViewLocation &&
@@ -235,7 +240,8 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
       return false;
     }
 
-    if (panelPlacement != null && destination != panelSidebarViewLocation) {
+    if (panelPlacement != null &&
+        (destination != panelSidebarViewLocation || sidebarPlacement != null)) {
       return false;
     }
     if (activityBarOrder != null &&
@@ -243,46 +249,76 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
       return false;
     }
 
-    final locations = normalizeSidebarViewLocations(
-      root.sidebarViewLocations,
-    );
+    final locations = normalizeSidebarViewLocations(root.sidebarViewLocations);
     final source = locations[view]!;
+    final sourcePanelTab = root.panelViewPlacements[view]?.tab;
+    final sourceContainer = root.sidebarViewPlacements[view]?.container;
+    final sourcePanes = _sidebarGroupOrder(view);
+    final isGroup = sourcePanes.length > 1;
     if (moveSidebarGroup &&
-        (source == destination ||
-            (source == panelSidebarViewLocation &&
-                !root.sidebarViewPlacements.values.any(
-                  (placement) => placement.container == view,
-                )) ||
-            root.panelViewPlacements.containsKey(view) ||
-            panelPlacement != null ||
-            sidebarPlacement != null ||
+        (sourcePanelTab != null ||
+            sourceContainer != null ||
             detachFromSidebarGroup ||
-            root.sidebarViewPlacements.containsKey(view))) {
+            (source == panelSidebarViewLocation &&
+                !isGroup &&
+                activityBarOrder == null &&
+                entryTarget == null) ||
+            (panelPlacement != null && panelTarget == null) ||
+            (sidebarPlacement != null && sidebarTarget == null))) {
       return false;
     }
-    if (source == destination &&
-        (!detachFromSidebarGroup ||
-            sidebarPlacement != null ||
-            !root.sidebarViewPlacements.containsKey(view))) {
-      return false;
+    final canDetach = sourceContainer != null ||
+        sourcePanelTab != null ||
+        (preserveSourceSidebarGroup && isGroup);
+    if (entryTarget != null) {
+      if (destination == primarySidebarViewLocation ||
+          panelPlacement != null ||
+          sidebarPlacement != null ||
+          entryTarget.view == view ||
+          !sidebarEntries(destination).contains(entryTarget.view)) {
+        return false;
+      }
+      if (source == destination &&
+          sourceContainer == null &&
+          sourcePanelTab == null) {
+        final order = sidebarEntries(destination).toList();
+        if (!_reorderPane(order, view, entryTarget.view, entryTarget.before)) {
+          return false;
+        }
+        root.sidebarViewLocations = _insertEntry(locations, view, entryTarget);
+        notifyLayoutChanged();
+        return true;
+      }
+    }
+    if (source == destination) {
+      if (panelPlacement != null) {
+        if (sourcePanelTab == panelPlacement.tab) return false;
+      } else if (sidebarPlacement != null) {
+        if ((sourceContainer ?? view) == sidebarPlacement.container) {
+          return false;
+        }
+      } else if (!detachFromSidebarGroup || !canDetach) {
+        return false;
+      }
     }
     if (sidebarPlacement != null) {
       final container = sidebarPlacement.container;
-      if (destination == panelSidebarViewLocation ||
-          container == view ||
+      if (container == view ||
           locations[container] != destination ||
-          root.sidebarViewPlacements.containsKey(container)) {
+          root.sidebarViewPlacements.containsKey(container) ||
+          root.panelViewPlacements.containsKey(container)) {
         return false;
       }
     }
 
+    final moving = moveSidebarGroup ? sourcePanes : [view];
     List<String>? panelOrder;
     if (panelTarget != null) {
       if (panelPlacement == null) return false;
       final order = _panelGroupOrder(panelPlacement.tab);
       final index = order.indexOf(panelTarget);
       if (index < 0) return false;
-      order.insert(panelPlacement.before ? index : index + 1, view);
+      order.insertAll(panelPlacement.before ? index : index + 1, moving);
       panelOrder = order;
     }
 
@@ -292,40 +328,52 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
       final order = _sidebarGroupOrder(sidebarPlacement.container);
       final index = order.indexOf(sidebarTarget);
       if (index < 0) return false;
-      order.insert(sidebarPlacement.before ? index : index + 1, view);
+      order.insertAll(sidebarPlacement.before ? index : index + 1, moving);
       sidebarOrder = order;
     }
 
     final sourceSelection =
         source == panelSidebarViewLocation ? null : sidebarSelection(source);
-    final remainingPanes = preserveSourceSidebarGroup
-        ? _sidebarGroupOrder(view).where((pane) => pane != view).toList()
+    final remainingPanes = preserveSourceSidebarGroup && !moveSidebarGroup
+        ? sourcePanes.where((pane) => pane != view).toList()
         : const <String>[];
-    if (destination == panelSidebarViewLocation) {
-      locations.remove(view);
+    for (final pane in moving) {
+      if (destination == panelSidebarViewLocation) locations.remove(pane);
+      locations[pane] = destination;
     }
-    locations[view] = destination;
-    if (moveSidebarGroup) {
-      for (final entry in root.sidebarViewPlacements.entries) {
-        if (entry.value.container == view) locations[entry.key] = destination;
-      }
-    } else {
+    if (!moveSidebarGroup || panelOrder != null || sidebarOrder != null) {
       root.sidebarViewPlacements.remove(view);
       root.sidebarViewPlacements.removeWhere(
         (_, placement) => placement.container == view,
       );
-      root.sidebarGroupPaneWeights.remove(view);
-      root.sidebarGroupCollapsedPanes.remove(view);
+      if (!moveSidebarGroup) {
+        root.sidebarGroupPaneWeights.remove(view);
+        root.sidebarGroupCollapsedPanes.remove(view);
+      }
       if (remainingPanes.length > 1) {
         _setSidebarGroupOrder(remainingPanes.first, remainingPanes);
       }
     }
-    root.sidebarViewLocations = locations;
+    root.sidebarViewLocations = entryTarget == null
+        ? locations
+        : _insertEntry(locations, view, entryTarget);
     if (sidebarPlacement != null) {
       if (sidebarOrder == null) {
         root.sidebarViewPlacements[view] = sidebarPlacement;
       } else {
         _setSidebarGroupOrder(sidebarPlacement.container, sidebarOrder);
+      }
+    }
+    if (moveSidebarGroup && panelOrder != null) {
+      final tab = panelPlacement!.tab;
+      for (final pane in moving) {
+        final weight = root.sidebarGroupPaneWeights[pane];
+        if (weight != null) {
+          (root.panelGroupPaneWeights[tab] ??= {})[pane] = weight;
+        }
+        if (root.sidebarGroupCollapsedPanes.contains(pane)) {
+          (root.panelGroupCollapsedPanes[tab] ??= {}).add(pane);
+        }
       }
     }
     final stillGrouped = root.sidebarGroupedPaneIds;
@@ -402,9 +450,7 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
   }
 
   String? _selectedView(String? raw, String location) {
-    final available = sidebarViews(location)
-        .where((view) => !root.sidebarViewPlacements.containsKey(view))
-        .toList();
+    final available = sidebarEntries(location).toList();
     if (available.isEmpty) return null;
     final entry = root.sidebarViewPlacements[raw]?.container ?? raw;
     if (entry != null && available.contains(entry)) return entry;
@@ -412,7 +458,10 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
   }
 
   String? _firstViewAt(String location, Map<String, String> locations) {
-    for (final id in normalizeActivityBarViewOrder(root.activityBarOrder)) {
+    final order = location == primarySidebarViewLocation
+        ? normalizeActivityBarViewOrder(root.activityBarOrder)
+        : locations.keys;
+    for (final id in order) {
       if (locations[id] == location &&
           !root.sidebarViewPlacements.containsKey(id)) {
         return id;
@@ -420,6 +469,21 @@ extension WorkbenchSidebarViewLocations on WorkbenchLayout {
     }
     return null;
   }
+}
+
+Map<String, String> _insertEntry(
+  Map<String, String> locations,
+  String view,
+  ({String view, bool before}) target,
+) {
+  return {
+    for (final entry in locations.entries)
+      if (entry.key != view) ...{
+        if (entry.key == target.view && target.before) view: locations[view]!,
+        entry.key: entry.value,
+        if (entry.key == target.view && !target.before) view: locations[view]!,
+      },
+  };
 }
 
 bool _reorderPane(
