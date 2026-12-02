@@ -12,7 +12,7 @@ Issue #5 对应 P05.491 / feat-543。分支为从远端 main 27e46c14 建立的 
 
 ## Current State
 
-- P05.491 的 Linux 完整门禁为 2,174 项 Flutter 测试通过、2 项跳过。新矩阵在 Windows 和 Linux 各 30 项通过，覆盖 24 条入口路线及分组、取消、复位、排序和重启。
+- P05.491 的 Linux 完整门禁为 2,174 项 Flutter 测试通过、2 项跳过。新矩阵在 Windows 和 Linux 各 30 项通过，覆盖 24 条入口路线及分组、取消、复位、排序和重启。Windows 前台原生复验通过分组与独立入口的移动、分隔比例、折叠、重启和复位。
 - P05.490 / feat-542 已实现。File、Edit、Selection、View、Go、Help 共享命令、实际键位和上下文。macOS Window 角色经组件测试核对。详见 [菜单验收记录](docs/diagnostics/2026-12-02-p05/p05.490-main-window-menus.md)。
 - P05.489 / feat-541 完成。打开的编辑器跨组多选时，另存为按列表顺序处理文档，路径和覆盖取消会停止后续询问。已写副本保留，当前编辑器焦点恢复。固定版 8 个状态，Windows 26 个、Linux 26 个原生状态，专题 373 项通过，Flutter 2,161 项通过、2 项跳过。产品 dbc920f 的 CI 46651442124 四项及 Platform Availability 46651427244 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.489-open-editors-save-as.md。
 - P05.488 / feat-540 完成。另存为使用 workbench.action.files.saveAs，旧标识可执行、移除和重绑。文件菜单显示实际键位，保存副本时保留原文件内容。固定版 7 个状态，Windows 29 个、Linux 29 个原生状态，专题 363 项通过，Flutter 2,160 项通过、2 项跳过。产品 36e439d 的 CI 46644987716 四项及 Platform Availability 46644975870 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-12-01-p05/p05.488-canonical-save-as.md。
