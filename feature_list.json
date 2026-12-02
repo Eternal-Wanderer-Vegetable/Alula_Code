@@ -7128,6 +7128,20 @@
       "evidence": "Linux 完整门禁 Flutter 2,224 项通过、3 项跳过，Windows 专项 90 项通过。Windows 原生 Debug 与 Linux X11 Release 双辅助窗通过。证据见 docs/diagnostics/2026-12-02-p05/p05.497-auxiliary-editor-handoff.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-552",
+      "name": "P05.500 LAY-16 SCM 同路径双组",
+      "description": "Issue #14。按 (path, staged) 区分行、打开比较与刷新目标；同路径两侧可独立折叠、选择及执行操作。真实 Git 验证 index 与工作区不同字节。",
+      "dependencies": [
+        "feat-132",
+        "feat-133",
+        "feat-135"
+      ],
+      "status": "done",
+      "evidence": "Windows SCM 专项 44 项通过。Linux cargo fmt、workspace tests、Clippy、核心构建、flutter analyze 通过；离线依赖下 init.sh 全绿，Flutter 2,226 通过、3 跳过。 见 app/test/git_changes_list_test.dart、app/test/git_integration_test.dart。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

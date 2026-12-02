@@ -27480,13 +27480,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _showGitDiff(GitStatusEntry e,
-      {required bool preserveFocus}) async {
+      {required bool preserveFocus, required bool staged}) async {
     final git = _git;
     if (git == null) return;
     final root = _workspaceRoot;
     final generation = ++_gitDiffGeneration;
     final sourceFocus = FocusManager.instance.primaryFocus;
-    final staged = e.hasStagedChanges && !e.hasUnstagedChanges;
     try {
       final d = await git.diff(path: e.path, staged: staged);
       if (!mounted || generation != _gitDiffGeneration ||

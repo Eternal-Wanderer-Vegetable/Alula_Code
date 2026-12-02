@@ -4,6 +4,9 @@ Last Updated: 2026-12-02
 
 ## Current Objective
 
+P05.500 / feat-552 SCM 同路径双组 已完成。Issue #14。按 (path, staged) 区分行、打开比较与刷新目标；同路径两侧可独立折叠、选择及执行操作。真实 Git 验证 index 与工作区不同字节。Windows SCM 专项 44 项通过。Linux cargo fmt、workspace tests、Clippy、核心构建、flutter analyze 通过；离线依赖下 init.sh 全绿，Flutter 2,226 通过、3 跳过。 涉及 GitChangesList、workbench_page.dart 及两个 SCM 专项测试。无实现阻塞；下次从最新 main 查看下一独立 issue，批量 Git 操作继续归 P09。
+
+
 Issue #11 对应 P05.497 / feat-549，已完成。分支 `codex/issue-11-auxiliary-editors` 基于 `main` 的 `c75d58ed`。Windows 原生 Debug、Linux X11 Release 与 Windows 专项 90 项通过。Linux 完整门禁通过，Flutter 2,224 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.497-auxiliary-editor-handoff.md)。
 
 交接文件集中于辅助窗和主工作台的文档消息、Rust ABI 53 引用计数、组件测试和原生夹具。Windows 基线已有 Flutter 全量失败，Linux Release 通过多引擎关闭和回读。Linux Debug Impeller 的 X11/GLX 路径仍有图形错误，macOS实机和像素验收保留。接续时从最新 `main` 核对下一独立 issue。

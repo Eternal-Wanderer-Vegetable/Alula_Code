@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-02 更新）
 
+### P05.500 / feat-552 SCM 同路径双组
+
+Issue #14。按 (path, staged) 区分行、打开比较与刷新目标；同路径两侧可独立折叠、选择及执行操作。真实 Git 验证 index 与工作区不同字节。Windows SCM 专项 44 项通过。Linux cargo fmt、workspace tests、Clippy、核心构建、flutter analyze 通过；离线依赖下 init.sh 全绿，Flutter 2,226 通过、3 跳过。 Windows fast 基线 2,206 通过、3 跳过、18 失败，未用该基线宣称全绿。
+
+
 ### P05.497 / feat-549 辅助窗口标签、组与文档交接（2026-12-02）
 
 - Issue #11 实现多标签、多组和跨窗移动、共享复制、重开。ABI 53 保持同一 Rust 文档身份，主窗保留撤销栈，关窗确认整窗接收后回收引用。
