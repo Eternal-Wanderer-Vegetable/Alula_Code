@@ -1,0 +1,349 @@
+{
+  "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+  "separateDesktop": true,
+  "inputDesktopStayedOutsideFixture": true,
+  "normalBounds": [
+    297,
+    126,
+    1755,
+    1040
+  ],
+  "DPI": 1.25,
+  "operatingSystemKeyboardOrPointerEvents": 0,
+  "states": {
+    "workspace-root-file-and-outline-entry": {
+      "groups": [
+        {
+          "active": "symbols.json",
+          "crumbs": [
+            "symbols.json",
+            "…"
+          ],
+          "editableFocused": true,
+          "visibleLine": "{"
+        }
+      ],
+      "rows": [],
+      "pickerFocused": false
+    },
+    "root-folder-order": {
+      "groups": [
+        {
+          "active": "symbols.json",
+          "crumbs": [
+            "symbols.json",
+            "…"
+          ],
+          "editableFocused": false,
+          "visibleLine": "{"
+        }
+      ],
+      "rows": [
+        {
+          "label": "folder2",
+          "focused": false
+        },
+        {
+          "label": "folder10",
+          "focused": false
+        },
+        {
+          "label": "long-qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+          "focused": false
+        },
+        {
+          "label": "leaf.json",
+          "focused": false
+        },
+        {
+          "label": "plain.txt",
+          "focused": false
+        },
+        {
+          "label": "symbols.json",
+          "focused": true
+        }
+      ],
+      "pickerFocused": true
+    },
+    "file-escape": {
+      "groups": [
+        {
+          "active": "symbols.json",
+          "crumbs": [
+            "symbols.json",
+            "…"
+          ],
+          "editableFocused": true,
+          "visibleLine": "{"
+        }
+      ],
+      "rows": [],
+      "pickerFocused": false
+    },
+    "outline-position-order-from-outside-symbol": {
+      "groups": [
+        {
+          "active": "symbols.json",
+          "crumbs": [
+            "symbols.json",
+            "…"
+          ],
+          "editableFocused": false,
+          "visibleLine": "{"
+        }
+      ],
+      "rows": [
+        {
+          "label": "outer (module)",
+          "focused": false
+        },
+        {
+          "label": "unrelated (number)",
+          "focused": false
+        }
+      ],
+      "pickerFocused": true
+    },
+    "symbol-preview": {
+      "groups": [
+        {
+          "active": "symbols.json",
+          "crumbs": [
+            "symbols.json",
+            "…"
+          ],
+          "editableFocused": false,
+          "visibleLine": "{"
+        }
+      ],
+      "rows": [
+        {
+          "label": "outer (module)",
+          "focused": true
+        },
+        {
+          "label": "unrelated (number)",
+          "focused": false
+        }
+      ],
+      "pickerFocused": true
+    },
+    "symbol-escape": {
+      "groups": [
+        {
+          "active": "symbols.json",
+          "crumbs": [
+            "symbols.json",
+            "…"
+          ],
+          "editableFocused": true,
+          "visibleLine": "{"
+        }
+      ],
+      "rows": [],
+      "pickerFocused": false
+    },
+    "plain-file-without-symbol-provider": {
+      "groups": [
+        {
+          "active": "plain.txt",
+          "crumbs": [
+            "plain.txt"
+          ],
+          "editableFocused": true,
+          "visibleLine": "plain text without symbols"
+        }
+      ],
+      "rows": [],
+      "pickerFocused": false
+    },
+    "mouse-switch-group": {
+      "groups": [
+        {
+          "active": "plain.txt",
+          "crumbs": [
+            "plain.txt"
+          ],
+          "editableFocused": false,
+          "visibleLine": "plain text without symbols"
+        },
+        {
+          "active": "leaf.json",
+          "crumbs": [
+            "leaf.json",
+            "…"
+          ],
+          "editableFocused": true,
+          "visibleLine": "{\"leaf\":1}"
+        }
+      ],
+      "rows": [],
+      "pickerFocused": false
+    },
+    "keyboard-switch-group": {
+      "groups": [
+        {
+          "active": "plain.txt",
+          "crumbs": [
+            "plain.txt"
+          ],
+          "editableFocused": false,
+          "visibleLine": "plain text without symbols"
+        },
+        {
+          "active": "leaf.json",
+          "crumbs": [
+            "leaf.json",
+            "…"
+          ],
+          "editableFocused": true,
+          "visibleLine": "{\"leaf\":1}"
+        }
+      ],
+      "rows": [],
+      "pickerFocused": false
+    },
+    "file-control-click-side-to-existing-group": {
+      "groups": [
+        {
+          "active": "plain.txt",
+          "crumbs": [
+            "plain.txt"
+          ],
+          "editableFocused": false,
+          "visibleLine": "plain text without symbols"
+        },
+        {
+          "active": "symbols.json",
+          "crumbs": [
+            "symbols.json",
+            "…"
+          ],
+          "editableFocused": true,
+          "visibleLine": "{"
+        }
+      ],
+      "rows": [],
+      "pickerFocused": false
+    },
+    "external-no-provider": {
+      "groups": [
+        {
+          "active": "plain.txt",
+          "crumbs": [
+            "plain.txt"
+          ],
+          "editableFocused": false,
+          "visibleLine": "plain text without symbols"
+        },
+        {
+          "active": "external.txt",
+          "crumbs": [
+            "E:",
+            "temp",
+            "alula-issue8-reference",
+            "<fixture>",
+            "outside",
+            "external.txt"
+          ],
+          "editableFocused": true,
+          "visibleLine": "external plain text"
+        }
+      ],
+      "rows": [],
+      "pickerFocused": false
+    },
+    "external-file-siblings": {
+      "groups": [
+        {
+          "active": "plain.txt",
+          "crumbs": [
+            "plain.txt"
+          ],
+          "editableFocused": false,
+          "visibleLine": "plain text without symbols"
+        },
+        {
+          "active": "external.txt",
+          "crumbs": [
+            "E:",
+            "temp",
+            "alula-issue8-reference",
+            "<fixture>",
+            "outside",
+            "external.txt"
+          ],
+          "editableFocused": false,
+          "visibleLine": "external plain text"
+        }
+      ],
+      "rows": [
+        {
+          "label": "external.txt",
+          "focused": true
+        }
+      ],
+      "pickerFocused": true
+    },
+    "long-path-segments": {
+      "groups": [
+        {
+          "active": "plain.txt",
+          "crumbs": [
+            "plain.txt"
+          ],
+          "editableFocused": false,
+          "visibleLine": "plain text without symbols"
+        },
+        {
+          "active": "deep.txt",
+          "crumbs": [
+            "long-qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+            "deep.txt"
+          ],
+          "editableFocused": true,
+          "visibleLine": "long path fixture"
+        }
+      ],
+      "rows": [],
+      "pickerFocused": false
+    },
+    "long-path-picker": {
+      "groups": [
+        {
+          "active": "plain.txt",
+          "crumbs": [
+            "plain.txt"
+          ],
+          "editableFocused": false,
+          "visibleLine": "plain text without symbols"
+        },
+        {
+          "active": "deep.txt",
+          "crumbs": [
+            "long-qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+            "deep.txt"
+          ],
+          "editableFocused": false,
+          "visibleLine": "long path fixture"
+        }
+      ],
+      "rows": [
+        {
+          "label": "deep.txt",
+          "focused": true
+        }
+      ],
+      "pickerFocused": true,
+      "pickerBounds": {
+        "left": 1064.112548828125,
+        "right": 1408.4749755859375,
+        "viewportWidth": 1444
+      }
+    }
+  },
+  "exactDiskResult": true,
+  "exitCode": 0
+}

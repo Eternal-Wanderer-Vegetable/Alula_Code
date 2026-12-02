@@ -357,7 +357,8 @@ void main() {
       await tester.pumpAndSettle();
       if (tester
           .widgetList<RustTextInputField>(find.byType(RustTextInputField))
-          .any((field) => field.semanticsLabel?.startsWith('sibling.rs') == true)) {
+          .any((field) =>
+              field.semanticsLabel?.startsWith('sibling.rs') == true)) {
         break;
       }
     }
@@ -424,6 +425,94 @@ void main() {
     expect(otherFile.readAsStringSync(), 'fn other() {}\n');
   });
 
+  testWidgets('one mouse click switches files or groups from an open picker',
+      (tester) async {
+    await mount(tester);
+    final main = _field(tester, 10);
+    final original = main.inputWindow.document.resync();
+    final disk = mainFile.readAsBytesSync();
+    final editable = find.descendant(
+      of: find.byKey(main.key!),
+      matching: find.byType(EditableText),
+    );
+    final selection =
+        tester.widget<EditableText>(editable).controller.selection;
+    await tester.tap(_segment('editor', 2));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('main'), findsWidgets);
+    expect(_pickerRows(), findsWidgets);
+
+    await tester
+        .tap(find.byKey(const ValueKey('editor-tab-label-editor-2-20')));
+    await tester.pumpAndSettle();
+    expect(_pickerRows(), findsNothing);
+    expect(_field(tester, 20).focusNode!.hasFocus, isTrue);
+    expect(
+        tester.widget<EditableText>(editable).controller.selection, selection);
+    expect(main.inputWindow.document.resync().content, original.content);
+    expect(main.inputWindow.document.version, original.version);
+    expect(mainFile.readAsBytesSync(), disk);
+
+    await tester.tap(_segment('editor', 1));
+    await tester.pumpAndSettle();
+    expect(find.text('lib.rs'), findsWidgets);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tap(find.descendant(
+      of: _pickerRows(),
+      matching: find.text('lib.rs'),
+    ));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+
+    expect(_pickerRows(), findsNothing);
+    expect(find.byKey(const ValueKey('breadcrumb-editor-3')), findsNothing);
+    expect(find.byKey(const ValueKey('tab-20')), findsOneWidget);
+    final focused = tester
+        .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+        .singleWhere((field) => field.focusNode!.hasFocus);
+    expect(focused.semanticsLabel, startsWith('lib.rs'));
+    expect(main.inputWindow.document.resync().content, original.content);
+    expect(main.inputWindow.document.version, original.version);
+    expect(mainFile.readAsBytesSync(), disk);
+  });
+
+  testWidgets('clicking a crumb in another group replaces the picker',
+      (tester) async {
+    await mount(tester);
+    await tester.tap(_segment('editor', 1));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: _pickerRows(), matching: find.text('lib.rs')),
+        findsOneWidget);
+
+    await tester.tap(_segment('editor-2', 1));
+    await tester.pumpAndSettle();
+    expect(
+        find.descendant(
+            of: _pickerRows(), matching: find.textContaining('other')),
+        findsOneWidget);
+    expect(find.descendant(of: _pickerRows(), matching: find.text('lib.rs')),
+        findsNothing);
+    await key(tester, LogicalKeyboardKey.escape);
+    expect(_field(tester, 20).focusNode!.hasFocus, isTrue);
+  });
+
+  testWidgets('numbered group key dismisses a picker and focuses its target',
+      (tester) async {
+    await mount(tester);
+    await tester.tap(_segment('editor', 1));
+    await tester.pumpAndSettle();
+    expect(_pickerRows(), findsWidgets);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit2);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+
+    expect(_pickerRows(), findsNothing);
+    expect(_field(tester, 20).focusNode!.hasFocus, isTrue);
+    expect(commands.context['breadcrumbsPickerOpen'], isFalse);
+    expect(commands.context['breadcrumbsPickerFocused'], isFalse);
+  });
+
   testWidgets('Tab focuses a picker item and Escape still returns to its owner',
       (tester) async {
     await mount(tester);
@@ -485,14 +574,12 @@ void main() {
     expect(dialogRoute.isCurrent, isTrue,
         reason: 'invalidation removes the captured picker, not the top dialog');
     expect(pickerRoute.isActive, isFalse);
-    expect(
-        _pickerRows(skipOffstage: false), findsNothing);
+    expect(_pickerRows(skipOffstage: false), findsNothing);
     await tester.tap(find.text('Dismiss cover'));
     await tester.pumpAndSettle();
     await dialogClosed;
     expect(dialog, findsNothing);
-    expect(
-        _pickerRows(skipOffstage: false), findsNothing);
+    expect(_pickerRows(skipOffstage: false), findsNothing);
     expect(oldFocus.hasFocus, isFalse);
     expect(commands.context['breadcrumbsActive'], isFalse);
     expect(commands.context['breadcrumbsPickerOpen'], isFalse);

@@ -153,6 +153,56 @@ void main() {
     return 10;
   }
 
+  testWidgets('opens a standalone file path without a symbol provider',
+      (tester) async {
+    await prepareWorkspace(tester);
+    final file = File('${baseOf()}/standalone.txt')
+      ..writeAsStringSync('plain text\r\n');
+    sessionStore.save({
+      'v': 1,
+      'editorTabMode': 'multiple',
+      'focused': 'editor',
+      'groups': [
+        {
+          'region': 'editor',
+          'active': 10,
+          'docs': [
+            {'id': 10, 'path': file.path},
+          ],
+        },
+      ],
+    });
+    await tester.pumpWidget(MaterialApp(
+      home: WorkbenchPage(
+        layoutStore: layoutStore,
+        sessionStore: sessionStore,
+        keybindingsStore:
+            KeybindingsStore(path: '${baseOf()}/keybindings.json'),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pumpAndSettle();
+
+    expect(_breadcrumbSegment('editor', '…'), findsNothing);
+    final segment = _breadcrumbSegment('editor', 'standalone.txt');
+    await tester.ensureVisible(segment);
+    await tester.pumpAndSettle();
+    await tester.tap(segment);
+    await tester.pumpAndSettle();
+    final row = find.descendant(
+      of: find.byType(PopupMenuItem<String>),
+      matching: find.text('standalone.txt'),
+    );
+    expect(row, findsOneWidget);
+    expect(Focus.of(tester.element(row)).hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(row, findsNothing);
+    expect(_fieldForDocument(tester, 10).focusNode!.hasFocus, isTrue);
+    expect(file.readAsStringSync(), 'plain text\r\n');
+  });
+
   testWidgets(
     'the folder breadcrumb lists siblings and focuses the current folder',
     (tester) async {
@@ -318,7 +368,45 @@ void main() {
       expect(inner['start_utf16'], utf16Offset('fn inner'));
       final siblingStart = utf16Offset('fn sibling');
 
-      // The initial caret is on the comment line, outside all symbols.
+      // The initial caret lies outside every symbol. The outline entry still
+      // exposes the whole tree in source order, with no preselected row.
+      await tester.tap(_breadcrumbSegment('editor', '…'));
+      await tester.pumpAndSettle();
+      final rootRows = find.byType(PopupMenuItem<String>);
+      expect(rootRows, findsNWidgets(2));
+      expect(
+          find.descendant(
+              of: rootRows.at(0), matching: find.textContaining('outer')),
+          findsOneWidget);
+      expect(
+          find.descendant(
+              of: rootRows.at(1), matching: find.textContaining('sibling')),
+          findsOneWidget);
+      expect(
+        find
+            .descendant(
+              of: rootRows.at(0),
+              matching: find.byWidgetPredicate((widget) => widget is Focus),
+            )
+            .evaluate()
+            .any((element) =>
+                (element.widget as Focus).focusNode?.hasPrimaryFocus ?? false),
+        isFalse,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(
+        Focus.of(tester.element(find.textContaining('outer').last))
+            .hasPrimaryFocus,
+        isTrue,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(rootRows, findsNothing);
+      expect(field.focusNode!.hasFocus, isTrue);
+      expect(document.version, version);
+      expect(file.readAsBytesSync(), utf8.encode(source));
+
       expect(_breadcrumbSegment('editor', 'outer'), findsNothing);
       final editor = find.descendant(
         of: find.byKey(field.key!),
@@ -1082,6 +1170,34 @@ void main() {
       expect(_fieldForDocument(tester, 10).focusNode!.hasFocus, isTrue);
     },
   );
+
+  testWidgets('a replaced symbol snapshot cannot preview or open a stale row',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedWorkspaceAndOpen(tester);
+    await mountPage(tester);
+    final source = _fieldForDocument(tester, 10);
+    final doc = source.inputWindow.document;
+    final original = doc.resync();
+    final file = File('${workspace.path}/src/main.rs');
+    final disk = file.readAsBytesSync();
+
+    await tester.tap(_breadcrumbSegment('editor', 'main'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
+    const replacement = '// new snapshot 😀\n';
+    doc.apply(const [TextOp.insert(0, replacement)]);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PopupMenuItem<String>), findsNothing);
+    expect(find.byKey(const ValueKey('breadcrumb-editor-2')), findsNothing);
+    expect(doc.version, greaterThan(original.version));
+    expect(doc.resync().content, replacement + original.content);
+    expect(file.readAsBytesSync(), disk);
+  });
 
   testWidgets(
     'Ctrl+Enter ignores a breadcrumb file picker after its document changes',
