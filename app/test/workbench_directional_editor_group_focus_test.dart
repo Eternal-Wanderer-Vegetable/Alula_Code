@@ -64,6 +64,164 @@ Future<void> _chord(
 }
 
 void main() {
+  final asymmetricCase = ValueVariant<String>({
+    'recent neighbour',
+    'no shared edge',
+    'background close',
+    'close active group',
+  });
+  testWidgets(
+    'asymmetric editor groups respect shared edges and activation order',
+    variant: asymmetricCase,
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 960);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final temp = Directory.systemTemp.createTempSync('alula-group-edge-');
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        temp.deleteSync(recursive: true);
+      });
+      final base = temp.path.replaceAll(r'\', '/');
+      final layout = LayoutStore(path: '$base/layout.json');
+      final root = defaultLayout();
+      root.splitLeaf('editor', 'editor-2', Axis.horizontal);
+      root.splitLeaf('editor-2', 'editor-3', Axis.vertical);
+      final right = root.parentSplitOf('editor-2')!;
+      right.children[0].weight = .22;
+      right.children[1].weight = .78;
+      layout.save(root);
+
+      final files = [
+        for (var i = 0; i < 5; i++)
+          File('$base/group-$i.txt')..writeAsStringSync('X group $i 🐙\n'),
+      ];
+      final session = SessionStore(path: '$base/session.json');
+      const left = 'editor';
+      const top = 'editor-2';
+      const bottom = 'editor-3';
+      session.save({
+        'v': 1,
+        'focused': left,
+        'groups': [
+          for (final (region, indexes) in [
+            (left, [0, 1]),
+            (top, [2]),
+            (
+              bottom,
+              [3, if (asymmetricCase.currentValue == 'background close') 4],
+            ),
+          ])
+            {
+              'region': region,
+              'active': 20 + indexes.last,
+              'docs': [
+                for (final i in indexes) {'id': 20 + i, 'path': files[i].path},
+              ],
+            },
+        ],
+      });
+      late CommandService commands;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: WorkbenchPage(
+            layoutStore: layout,
+            sessionStore: session,
+            keybindingsStore: KeybindingsStore(path: '$base/keybindings.json'),
+            onCommandServiceReady: (service) => commands = service,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Finder body(String region) => find.descendant(
+        of: find.byKey(ValueKey('wb-region-$region')),
+        matching: find.byType(RustTextInputField),
+      );
+      RustTextInputField view(String region) =>
+          tester.widget<RustTextInputField>(body(region));
+      Future<void> focus(String region) async {
+        await tester.tapAt(
+          tester.getTopLeft(body(region)) + const Offset(70, 15),
+        );
+        await tester.pumpAndSettle();
+        expect(view(region).focusNode!.hasPrimaryFocus, isTrue);
+      }
+
+      Future<void> execute(String id) async {
+        final outcome = commands.execute(id);
+        await tester.pumpAndSettle();
+        expect(await outcome, CommandExecutionStatus.executed);
+        await tester.pumpAndSettle();
+      }
+
+      expect(
+        tester.getSize(body(top)).height,
+        lessThan(tester.getSize(body(bottom)).height),
+      );
+      if (asymmetricCase.currentValue == 'no shared edge') {
+        await focus(left);
+        final moving = view(left).inputWindow.document.id;
+        await execute('workbench.action.moveEditorToAboveGroup');
+        expect(view(top).inputWindow.document.id, 22);
+        expect(view('editor-4').inputWindow.document.id, moving);
+        expect(view('editor-4').focusNode!.hasPrimaryFocus, isTrue);
+        return;
+      }
+      await focus(bottom);
+      await focus(top);
+      if (asymmetricCase.currentValue == 'recent neighbour') {
+        await focus(left);
+        final moving = view(left).inputWindow.document.id;
+        await execute(_right);
+        expect(view(top).focusNode!.hasPrimaryFocus, isTrue);
+        await execute(_left);
+        await execute('workbench.action.moveEditorToRightGroup');
+        expect(view(top).inputWindow.document.id, moving);
+        expect(view(top).focusNode!.hasPrimaryFocus, isTrue);
+        return;
+      }
+      if (asymmetricCase.currentValue == 'background close') {
+        await focus(left);
+        await tester.tap(find.byKey(const ValueKey('close-tab-editor-3-24')));
+        await tester.pumpAndSettle();
+        expect(view(bottom).inputWindow.document.id, 23);
+        expect(view(left).focusNode!.hasPrimaryFocus, isTrue);
+        await execute(_right);
+        expect(view(top).focusNode!.hasPrimaryFocus, isTrue);
+        return;
+      }
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await tester.pumpAndSettle();
+      final palette = find.byKey(const ValueKey('quick-input'));
+      await tester.enterText(
+        find.descendant(of: palette, matching: find.byType(TextField)),
+        '关闭所有编辑器（保留固定项）',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('qi-编辑器: 关闭所有编辑器（保留固定项）')),
+        findsOneWidget,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(palette, findsNothing);
+      expect(body(top), findsNothing);
+      expect(view(bottom).focusNode!.hasPrimaryFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+      await tester.pumpAndSettle();
+      expect(
+        view(bottom).inputWindow.document.readRange(0, maxLenUtf16: 100).text,
+        ' group 3 🐙\n',
+      );
+      expect(files[3].readAsStringSync(), 'X group 3 🐙\n');
+    },
+  );
+
   testWidgets(
     'P05.438 directional editor group focus follows shared edges and group recency',
     (tester) async {

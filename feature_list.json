@@ -7056,6 +7056,22 @@
       "evidence": "11 项网格回归在基线复现差异。Windows 专项 150 项通过，含密度、Zen 与重启焦点测试。Linux 和原生窗口证据见 docs/diagnostics/2026-12-02-p05/p05.492-layout-sash-recovery.md。系统窗口缩放及跨显示器 DPI 热切换归 P15。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-545",
+      "name": "P05.493 LAY-07/08/09/10 编辑器组方向与标签组合",
+      "description": "Issue #7。验证非对称网格的邻组和关闭焦点，以及锁组、固定与预览标签、多选、脏文档和共享视图的组合。",
+      "dependencies": [
+        "feat-081",
+        "feat-098",
+        "feat-185",
+        "feat-192",
+        "feat-490"
+      ],
+      "status": "done",
+      "evidence": "基线复现三处差异，新增四项回归通过。Linux Flutter 2,208 项通过、2 项跳过，Windows 专项 75 项。原生与固定版轨迹见 docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

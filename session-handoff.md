@@ -4,7 +4,7 @@ Last Updated: 2026-12-02
 
 ## Current Objective
 
-Issue #6 对应 P05.492 / feat-544，分支为 `codex/issue-6-layout-sash`，基于 `main` 的 `aa5a74ad`。主次侧栏、四向面板及密度、Zen、活动编辑器恢复证据见 [P05.492](docs/diagnostics/2026-12-02-p05/p05.492-layout-sash-recovery.md)。
+Issue #7 对应 P05.493 / feat-545。独立分支 `codex/issue-7-editor-groups` 基于 `main` 的 `97ddd15c`。邻组、关闭焦点及跨组标签组合证据见 [P05.493](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。
 
 ### P05 主线交接背景
 
@@ -503,6 +503,7 @@ Issue #6 对应 P05.492 / feat-544，分支为 `codex/issue-6-layout-sash`，基
 
 ## Blockers / Limits
 
+- P05.493 的平台覆盖与图谱分析范围见 [验收记录](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。
 - P05.492 的系统窗口缩放、跨显示器 DPI 热切换及 macOS 原生设备归 P15。图谱流程抽样和各平台验证见 [P05.492](docs/diagnostics/2026-12-02-p05/p05.492-layout-sash-recovery.md)。
 
 - P05.491 的 macOS 实机待验证。标准面板作为现有落点，业务 provider 的归属见 [P05.491](docs/diagnostics/2026-12-02-p05/p05.491-view-container-matrix.md)。
@@ -516,6 +517,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- P05.493 涉及 `app/lib/workbench/workbench_page.dart` 和 `app/test/workbench_directional_editor_group_focus_test.dart`。 [验收记录](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。
 
 - P05.492 涉及 `layout_grid.dart`、`layout_model.dart`、`layout_controller.dart`、`panel_alignment.dart`、`workbench_page.dart` 和布局、Zen 测试。 [验收证据](docs/diagnostics/2026-12-02-p05/p05.492-layout-sash-recovery.md)。
 
@@ -918,4 +921,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 `codex/issue-6-layout-sash` 的关联 PR 和 [P05.492 证据](docs/diagnostics/2026-12-02-p05/p05.492-layout-sash-recovery.md)。后续产品项按 docs/03 和新任务范围选择。
+核对 Issue #7 的关联 PR 与 [P05.493 验收记录](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。后续产品项按 docs/03 和新任务范围选择。
