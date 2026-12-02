@@ -246,7 +246,8 @@ void main() {
     final panelDivider = find.byKey(
       const ValueKey('wb-div-panel-alignment-editor-row-panel'),
     );
-    await tester.drag(panelDivider, const Offset(0, 2000));
+    await tester.drag(panelDivider,
+        Offset(0, _rect(tester, 'panel').height - panelMinimumHeight + 20));
     await tester.pump();
     expect(_rect(tester, 'panel').height, closeTo(panelMinimumHeight, 1.5),
         reason: 'center-alignment projection must keep the Panel height floor');
@@ -254,16 +255,15 @@ void main() {
     final sidebarWidthBeforeReset = _rect(tester, 'sidebar').width;
     final secondaryWidthBeforeReset = _rect(tester, 'secondarySidebar').width;
     await _doubleTap(tester, panelDivider);
-    expect(_rect(tester, 'panel').height,
-        closeTo(_rect(tester, 'editor').height, 2));
+    expect(_rect(tester, 'panel').height, closeTo(400, 1));
     expect(_rect(tester, 'sidebar').width, closeTo(sidebarWidthBeforeReset, 2));
     expect(_rect(tester, 'secondarySidebar').width,
         closeTo(secondaryWidthBeforeReset, 2));
 
     tester.view.physicalSize = const Size(1400, 1100);
     await tester.pump();
-    expect(_rect(tester, 'panel').height,
-        closeTo(_rect(tester, 'editor').height, 2),
+    const expectedHeight = 1096 * 400 / 996;
+    expect(_rect(tester, 'panel').height, closeTo(expectedHeight, 1),
         reason: 'the projected reset ratio survives a viewport resize');
 
     final restored = WorkbenchLayout(
@@ -271,11 +271,7 @@ void main() {
     );
     expect(restored.root.toJson(), layout.root.toJson());
     expect(restored.panelAlignment, PanelAlignment.center);
-    final restoredMainRow = restored.root.children
-        .singleWhere((node) => node is WbSplit) as WbSplit;
-    final restoredPanel = restored.root.leafOf('panel')!;
-    expect(restoredMainRow.weight, closeTo(restoredPanel.weight, 1e-9));
-    expect(restored.root.extentsFor(1096), [548, 548]);
+    expect(restored.root.extentsFor(1096).last, closeTo(expectedHeight, 1));
     restored.dispose();
     layout.dispose();
   });

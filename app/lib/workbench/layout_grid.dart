@@ -4,7 +4,7 @@
 /// 便于对布局行为单独做 widget 测试。
 ///
 /// 分割条规则：只渲染在两个相邻「弹性」节点之间（固定叶子如活动栏、
-/// 折叠叶子边缘没有分割条）；拖拽回调走 WorkbenchLayout.dragDivider。
+/// 折叠区域使用不占布局空间的边缘命中区。
 library;
 
 import 'dart:math' as math;
@@ -15,6 +15,7 @@ import 'package:flutter/gestures.dart'
         PointerDeviceKind,
         kDoubleTapSlop,
         kDoubleTapTimeout,
+        kPrimaryButton,
         kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard;
@@ -243,10 +244,14 @@ class WorkbenchGrid extends StatefulWidget {
     required this.layout,
     required this.builders,
     this.centeredEditorArea,
+    this.onSashVisibilityChanged,
+    this.showCollapsedSashes = true,
   });
 
   final WorkbenchLayout layout;
   final Map<String, WidgetBuilder> builders;
+  final void Function(String region, bool collapsed)? onSashVisibilityChanged;
+  final bool showCollapsedSashes;
 
   // Null uses the ordinary grid. An inactive layout keeps the editor
   // wrapper mounted when centering is temporarily suspended.
@@ -329,6 +334,24 @@ List<int> _dividerSlots(WbSplit split) => [
             isFlexibleNode(split.children[i]))
           i,
     ];
+
+WbLeaf? _sashRegion(WbNode node, Axis axis) {
+  if (axis == Axis.horizontal &&
+      node is WbSplit &&
+      node.axis == Axis.vertical &&
+      node.children.length == 2 &&
+      node.leafOf('activity') != null) {
+    return node.leafOf('sidebar');
+  }
+  if (node is WbLeaf && !node.isFixed) {
+    switch (node.region) {
+      case 'sidebar' || 'secondarySidebar' when axis == Axis.horizontal:
+      case 'panel':
+        return node;
+    }
+  }
+  return null;
+}
 
 List<int> _gapSlots(WbSplit split, List<int> dividers, bool compact) {
   if (!compact) return dividers;
@@ -987,6 +1010,11 @@ class _NodeView extends StatelessWidget {
     // 先确定哪些位置有可拖拽分割条，分割条占位要从弹性池里扣除
     final dividerSlots = _dividerSlots(split);
     final gapSlots = _gapSlots(split, dividerSlots, compact);
+    final workbench = context.findAncestorWidgetOfExactType<WorkbenchGrid>()!;
+    final showCollapsedSashes = workbench.showCollapsedSashes &&
+        omitRegion == null &&
+        !layout.topPanelEditorAreaHidden;
+    final viewportHeight = MediaQuery.sizeOf(context).height;
 
     return LayoutBuilder(builder: (context, constraints) {
       final total = axis == Axis.horizontal
@@ -1008,7 +1036,16 @@ class _NodeView extends StatelessWidget {
       final sashOverlays = <Widget>[];
       var offset = 0.0;
       for (var i = 0; i < split.children.length; i++) {
-        if (dividerSlots.contains(i)) {
+        final showDivider = dividerSlots.contains(i);
+        final showEdge = showCollapsedSashes &&
+            !showDivider &&
+            i > 0 &&
+            (isFlexibleNode(split.children[i - 1]) &&
+                    _sashRegion(split.children[i], axis)?.collapsed == true ||
+                isFlexibleNode(split.children[i]) &&
+                    _sashRegion(split.children[i - 1], axis)?.collapsed ==
+                        true);
+        if (showDivider || showEdge) {
           final hasGap = gapSlots.contains(i);
           final gap = gapAt(i);
           if (occupied != null && i > occupied.first && i <= occupied.last) {
@@ -1025,7 +1062,9 @@ class _NodeView extends StatelessWidget {
             final before = _nodeKey(target.split.children[target.index]);
             final after = _nodeKey(target.split.children[target.index + 1]);
             final divider = _Divider(
-              key: ValueKey('wb-div-$before-$after'),
+              key: ValueKey(showEdge
+                  ? 'wb-edge-$before-$after'
+                  : 'wb-div-$before-$after'),
               axis: axis,
               index: target.index,
               split: target.split,
@@ -1033,6 +1072,10 @@ class _NodeView extends StatelessWidget {
               innerExtent: target.inner,
               layout: layout,
               projection: projection,
+              edge: showEdge,
+              viewportHeight: viewportHeight,
+              onVisibilityChanged:
+                  workbench.onSashVisibilityChanged ?? layout.setRegionCollapsed,
             );
             if (hasGap) {
               items.add(divider);
@@ -1142,6 +1185,9 @@ class _Divider extends StatefulWidget {
     required this.innerExtent,
     required this.layout,
     required this.projection,
+    required this.edge,
+    required this.viewportHeight,
+    required this.onVisibilityChanged,
   });
 
   final Axis axis;
@@ -1151,12 +1197,36 @@ class _Divider extends StatefulWidget {
   final double innerExtent;
   final WorkbenchLayout layout;
   final PanelAlignmentProjection? projection;
+  final bool edge;
+  final double viewportHeight;
+  final void Function(String region, bool collapsed) onVisibilityChanged;
 
   @override
   State<_Divider> createState() => _DividerState();
 }
 
+class _DividerDrag {
+  _DividerDrag(_Divider divider)
+      : innerExtent = divider.innerExtent,
+        weights = divider.split.children.map((child) => child.weight).toList(),
+        extents = divider.split.extentsFor(divider.innerExtent),
+        minimums = divider.split.minsFor();
+
+  final double innerExtent;
+  final List<double> weights;
+  final List<double> extents;
+  final List<double> minimums;
+  double delta = 0;
+
+  void restoreWeights(WbSplit split) {
+    for (var i = 0; i < weights.length; i++) {
+      split.children[i].weight = weights[i];
+    }
+  }
+}
+
 class _DividerState extends State<_Divider> {
+  _DividerDrag? _gesture;
   int? _activePointer;
   Offset? _pointerDownPosition;
   bool _pointerMoved = false;
@@ -1171,7 +1241,7 @@ class _DividerState extends State<_Divider> {
   }
 
   void _onPointerDown(PointerDownEvent event) {
-    if (_activePointer != null) return;
+    if (_activePointer != null || event.buttons != kPrimaryButton) return;
     _activePointer = event.pointer;
     _pointerDownPosition = event.position;
     _pointerMoved = false;
@@ -1192,6 +1262,7 @@ class _DividerState extends State<_Divider> {
     _pointerDownPosition = null;
     _pointerMoved = false;
     _clearTapState();
+    _finishDrag(canceled: true);
   }
 
   void _onPointerUp(PointerUpEvent event) {
@@ -1227,20 +1298,92 @@ class _DividerState extends State<_Divider> {
   }
 
   void _drag(double deltaPx) {
-    widget.layout.dragDivider(
-      widget.split,
-      widget.index,
-      deltaPx,
-      widget.innerExtent,
+    if (_gesture?.innerExtent != widget.innerExtent) {
+      _gesture = _DividerDrag(widget);
+    }
+    final drag = _gesture!;
+    drag.delta += deltaPx;
+    if (widget.edge) return;
+
+    final extents = moveDivider(
+      extents: drag.extents,
+      minExtents: drag.minimums,
+      index: widget.index,
+      deltaPx: drag.delta,
     );
+    if (extents[widget.index] == drag.extents[widget.index]) {
+      drag.restoreWeights(widget.split);
+    } else {
+      widget.split.applyChildExtents(extents);
+    }
     widget.projection?.syncAfterDividerDrag(widget.split);
+    widget.layout.notifyLayoutChanged();
+  }
+
+  void _finishDrag({bool canceled = false}) {
+    final drag = _gesture;
+    _gesture = null;
+    if (drag == null) return;
+    if (canceled) {
+      if (!widget.edge) {
+        drag.restoreWeights(widget.split);
+        widget.projection?.syncAfterDividerDrag(widget.split);
+        widget.layout.notifyLayoutChanged();
+      }
+      return;
+    }
+
+    for (final index in [widget.index, widget.index + 1]) {
+      final leaf = _sashRegion(widget.split.children[index], widget.axis);
+      if (leaf == null) continue;
+      final before = index == widget.index;
+      final shrink = before ? -drag.delta : drag.delta;
+      final other = before ? index + 1 : index - 1;
+      final minimum = leaf.region == 'panel'
+          ? math.max(
+              widget.axis == Axis.horizontal
+                  ? panelMinimumWidth
+                  : panelMinimumHeight,
+              leaf.minExtent,
+            )
+          : leaf.minExtent;
+      if (leaf.collapsed) {
+        if (widget.edge &&
+            -shrink >= (minimum / 2).floor() &&
+            drag.extents[other] - drag.minimums[other] >= minimum) {
+          widget.onVisibilityChanged(leaf.region, false);
+          return;
+        }
+      } else if (!widget.edge &&
+          drag.extents[index] + drag.extents[other] >=
+              drag.minimums[index] + drag.minimums[other] &&
+          shrink > drag.extents[index] - minimum + (minimum / 2).floor()) {
+        // Keep the pre-drag proportions so reopening recovers the useful size.
+        drag.restoreWeights(widget.split);
+        widget.projection?.syncAfterDividerDrag(widget.split);
+        widget.onVisibilityChanged(leaf.region, true);
+        return;
+      }
+    }
   }
 
   void _reset() {
+    if (widget.edge) return;
+    final children = widget.split.children;
+    final before = _sashRegion(children[widget.index], widget.axis);
+    final after = _sashRegion(children[widget.index + 1], widget.axis);
+    final preferred = before ?? after;
+    final preferredExtent = preferred == null
+        ? null
+        : widget.axis == Axis.vertical
+            ? (widget.viewportHeight * 0.4).roundToDouble()
+            : 300.0;
     if (!widget.layout.resetDivider(
       widget.split,
       widget.index,
       widget.innerExtent,
+      preferredExtent: preferredExtent,
+      preferSecond: before == null,
     )) {
       return;
     }
@@ -1253,6 +1396,11 @@ class _DividerState extends State<_Divider> {
     if (!identical(oldWidget.split, widget.split) ||
         oldWidget.index != widget.index) {
       _clearTapState();
+    }
+    if (oldWidget.axis != widget.axis ||
+        oldWidget.index != widget.index ||
+        oldWidget.split.children.length != widget.split.children.length) {
+      _gesture = null;
     }
   }
 
@@ -1269,7 +1417,8 @@ class _DividerState extends State<_Divider> {
         cursor: widget.axis == Axis.horizontal
             ? SystemMouseCursors.resizeLeftRight
             : SystemMouseCursors.resizeUpDown,
-        child: Listener(
+        child: TextFieldTapRegion(
+            child: Listener(
           onPointerDown: _onPointerDown,
           onPointerMove: _onPointerMove,
           onPointerUp: _onPointerUp,
@@ -1282,9 +1431,19 @@ class _DividerState extends State<_Divider> {
             onVerticalDragUpdate: widget.axis == Axis.vertical
                 ? (d) => _drag(d.primaryDelta ?? 0)
                 : null,
-            child: Center(child: line),
+            onHorizontalDragEnd:
+                widget.axis == Axis.horizontal ? (_) => _finishDrag() : null,
+            onVerticalDragEnd:
+                widget.axis == Axis.vertical ? (_) => _finishDrag() : null,
+            onHorizontalDragCancel: widget.axis == Axis.horizontal
+                ? () => _finishDrag(canceled: true)
+                : null,
+            onVerticalDragCancel: widget.axis == Axis.vertical
+                ? () => _finishDrag(canceled: true)
+                : null,
+            child: widget.edge ? null : Center(child: line),
           ),
-        ),
+        )),
       ),
     );
   }

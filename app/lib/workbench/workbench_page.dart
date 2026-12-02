@@ -8114,6 +8114,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final searchQuery = data['searchViewQuery'];
       if (searchQuery is String) _searchQuery.text = searchQuery;
       _searchCaseSensitive = data['searchViewCaseSensitive'] == true;
+      final group = _focused;
+      final editor = group.active;
+      if (editor != null && !_layout.isCollapsed(group.region)) {
+        _focusEditorAfterLayout(group, editor);
+      }
     } catch (_) {
       // journal 损坏：忽略（组状态保持空，按全新会话继续）
     }
@@ -27570,6 +27575,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _focusWorkbenchEditor();
   }
 
+  void _setSashRegionCollapsed(String region, bool collapsed) {
+    if (!collapsed) {
+      _showLayoutRegionForFocus(region);
+      return;
+    }
+    final part = switch (region) {
+      'sidebar' => _WorkbenchFocusPart.primarySidebar,
+      secondarySidebarRegion => _WorkbenchFocusPart.secondarySidebar,
+      _ => _WorkbenchFocusPart.panel,
+    };
+    final hadFocus = _workbenchFocusPartFor(FocusManager.instance.primaryFocus) ==
+        part;
+    _zenFocusReveals.remove(region);
+    _layout.setRegionCollapsed(region, true);
+    if (!hadFocus) return;
+    if (!_layout.isCollapsed('panel') &&
+        (_layout.topPanelEditorAreaHidden || _layout.panelMaximized)) {
+      _focusVisiblePanel();
+    } else {
+      _focusWorkbenchEditor();
+    }
+  }
+
   void _togglePrimarySidebarVisibility() {
     final sidebar = _layout.leafOf('sidebar');
     if (sidebar == null) return;
@@ -28096,6 +28124,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     key: _workbenchGridKey,
                     layout: _layout,
                     centeredEditorArea: _centeredEditorLayout,
+                    onSashVisibilityChanged: _setSashRegionCollapsed,
+                    showCollapsedSashes: !_zenMode,
                     builders: {
                       'activity': (_) => _padActivityBar(_buildSidebarEntryDropTarget(
                             primarySidebarViewLocation,

@@ -972,13 +972,7 @@ extension WbSplitLayout on WbSplit {
         .every((unchanged) => unchanged)) {
       return;
     }
-    final flexTotal = moved.fold(0.0, (s, e) => s + e); // 含固定像素；固定叶子不写回权重
-    if (flexTotal <= 0) return;
-    for (var i = 0; i < children.length; i++) {
-      final child = children[i];
-      if (!isFlexibleNode(child)) continue;
-      child.weight = moved[i] / flexTotal;
-    }
+    applyChildExtents(moved);
   }
 
   /// Resize a child using the currently allocated extent.
@@ -1012,10 +1006,12 @@ extension WbSplitLayout on WbSplit {
     }
   }
 
-  /// Reset the sash at [index] by balancing its adjacent flexible children.
+  /// Resize the preferred child at [index] or [index + 1], or balance the pair
+  /// when neither has a preferred extent.
   /// Other siblings keep their current pixel extents. Returns whether the
   /// persisted weights changed.
-  bool resetDivider(int index, double totalExtent) {
+  bool resetDivider(int index, double totalExtent,
+      {double? preferredExtent, bool preferSecond = false}) {
     if (totalExtent <= 0 || index < 0 || index + 1 >= children.length) {
       return false;
     }
@@ -1030,8 +1026,13 @@ extension WbSplitLayout on WbSplit {
     final minSecond = nodeMinExtent(children[index + 1], axis);
     if (pairExtent < minFirst + minSecond) return false;
 
+    final target = preferredExtent == null
+        ? pairExtent / 2
+        : preferSecond
+            ? pairExtent - preferredExtent
+            : preferredExtent;
     final firstExtent =
-        (pairExtent / 2).clamp(minFirst, pairExtent - minSecond).toDouble();
+        target.clamp(minFirst, pairExtent - minSecond).toDouble();
     final secondExtent = pairExtent - firstExtent;
     if (firstExtent == current[index] && secondExtent == current[index + 1]) {
       return false;
@@ -1040,13 +1041,7 @@ extension WbSplitLayout on WbSplit {
     final reset = List<double>.of(current)
       ..[index] = firstExtent
       ..[index + 1] = secondExtent;
-    final flexTotal = reset.fold<double>(0, (sum, extent) => sum + extent);
-    if (flexTotal <= 0) return false;
-    for (var i = 0; i < children.length; i++) {
-      final child = children[i];
-      if (!isFlexibleNode(child)) continue;
-      child.weight = reset[i] / flexTotal;
-    }
+    applyChildExtents(reset);
     return true;
   }
 }

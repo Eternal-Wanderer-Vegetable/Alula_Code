@@ -266,12 +266,7 @@ double _sumFlexibleWeights(Iterable<WbNode> nodes) => nodes.fold(
       (sum, node) => sum + _flexibleWeight(node),
     );
 
-double _flexibleWeight(WbNode node) {
-  if (node case WbLeaf(:final fixedExtent, :final collapsed)) {
-    if (fixedExtent != null || collapsed) return 0;
-  }
-  return node.weight;
-}
+double _flexibleWeight(WbNode node) => isFlexibleNode(node) ? node.weight : 0;
 
 void _syncAggregateWeight(List<WbNode> nodes, double targetWeight) {
   final currentWeight = _sumFlexibleWeights(nodes);

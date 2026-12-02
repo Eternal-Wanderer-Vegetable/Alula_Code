@@ -1123,6 +1123,60 @@ void main() {
     expect(requested(), isFalse);
   });
 
+  testWidgets('sash size and editor focus survive density, Zen and restart',
+      (tester) async {
+    await prepareWorkspace(tester, regions: {'sidebar': true, 'panel': true});
+    final editor = await openEditor(tester);
+    const toggleZen = 'workbench.action.toggleZenMode';
+    const focusPanel = 'workbench.action.focusPanel';
+    final panel = find.byKey(const ValueKey('wb-region-panel'));
+    final editorRegion = find.byKey(const ValueKey('wb-region-editor'));
+    final sash = find.byKey(
+      const ValueKey('wb-div-panel-alignment-editor-row-panel'),
+    );
+    double height(Finder target) => tester.getSize(target).height;
+    double panelShare() => height(panel) / (height(panel) + height(editorRegion));
+
+    await tester.drag(sash, const Offset(0, -65));
+    await tester.pump();
+    final share = panelShare();
+    expect(editor.widget.focusNode!.hasFocus, isTrue);
+
+    await execute(tester, compactLayoutDensityCommandId);
+    tester.view.devicePixelRatio = 1.25;
+    tester.view.physicalSize = const Size(1250, 800);
+    await tester.pump();
+    expect(panelShare(), closeTo(share, 0.002));
+    await execute(tester, toggleZen);
+    expect(panel, findsNothing);
+    await execute(tester, toggleZen);
+    expect(panelShare(), closeTo(share, 0.002));
+    expect(editor.widget.focusNode!.hasFocus, isTrue);
+
+    await execute(tester, focusPanel);
+    expect(editor.widget.focusNode!.hasFocus, isFalse);
+    await tester.drag(sash, Offset(0, height(panel) - 20));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(panel, findsNothing);
+    expect(editor.widget.focusNode!.hasFocus, isTrue);
+    expect(layoutStore.tryLoad()?.leafOf('panel')?.collapsed, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 400));
+    await mountPage(tester);
+    expect(panel, findsNothing);
+    final restored =
+        tester.state<RustTextInputFieldState>(find.byType(RustTextInputField));
+    expect(restored.widget.focusNode!.hasFocus, isTrue);
+    await tester.drag(
+      find.byKey(const ValueKey('wb-edge-panel-alignment-editor-row-panel')),
+      const Offset(0, -65),
+    );
+    await tester.pump();
+    expect(panelShare(), closeTo(share, 0.002));
+    expect(restored.widget.focusNode!.hasFocus, isTrue);
+  });
+
   testWidgets('centered margin sashes resize together, with Alt, and reset',
       (tester) async {
     await prepareWorkspace(tester);
