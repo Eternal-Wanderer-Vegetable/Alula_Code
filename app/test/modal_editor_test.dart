@@ -184,7 +184,7 @@ void main() {
         .expand((group) => (group['docs'] as List).cast<Map<String, Object?>>())
         .where((entry) =>
             entry['path'] is String &&
-            File(entry['path'] as String).absolute.path == file.absolute.path)
+            File(entry['path'] as String).absolute.uri == file.absolute.uri)
         .toList();
   }
 
