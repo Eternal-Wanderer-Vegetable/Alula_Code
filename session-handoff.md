@@ -4,6 +4,10 @@ Last Updated: 2026-12-02
 
 ## Current Objective
 
+Issue #12 对应 P05.498 / feat-550，已完成。分支 `codex/issue-12-modal-editor` 基于 `main` 的 `8d660657`。固定版 15 个入口状态、Linux X11 发布构建六个路由、Windows 和 Linux 新增专项各 7 项通过。Linux 完整门禁 Flutter 2,231 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.498-preference-modal-routes.md)
+
+涉及 `app/lib/workbench/workbench_page.dart` 和 `app/test/workbench_preference_modal_routes_test.dart`。图形设置、键位和 Profiles 由 P07 提供，Extensions 由 P13 提供，Workspace Trust 由 P14 提供。下一会话从最新 `main` 核对下一个独立 issue 与 `docs/03`。
+
 Issue #11 对应 P05.497 / feat-549，已完成。分支 `codex/issue-11-auxiliary-editors` 基于 `main` 的 `c75d58ed`。Windows 原生 Debug、Linux X11 Release 与 Windows 专项 90 项通过。Linux 完整门禁通过，Flutter 2,224 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.497-auxiliary-editor-handoff.md)。
 
 交接文件集中于辅助窗和主工作台的文档消息、Rust ABI 53 引用计数、组件测试和原生夹具。Windows 基线已有 Flutter 全量失败，Linux Release 通过多引擎关闭和回读。Linux Debug Impeller 的 X11/GLX 路径仍有图形错误，macOS实机和像素验收保留。接续时从最新 `main` 核对下一独立 issue。
