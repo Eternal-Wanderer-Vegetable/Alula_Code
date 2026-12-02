@@ -431,6 +431,18 @@ class AlulaFfi {
       lib.lookupFunction<Pointer<Utf8> Function(Uint64),
           Pointer<Utf8> Function(int)>('alula_workspace_symbols_cancel');
 
+  late final Pointer<Utf8> Function(int, int) _documentSymbolsStart =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64),
+          Pointer<Utf8> Function(int, int)>('alula_document_symbols_start');
+
+  late final Pointer<Utf8> Function(int) _documentSymbolsPoll =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64),
+          Pointer<Utf8> Function(int)>('alula_document_symbols_poll');
+
+  late final Pointer<Utf8> Function(int) _documentSymbolsCancel =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64),
+          Pointer<Utf8> Function(int)>('alula_document_symbols_cancel');
+
   late final Pointer<Utf8> Function(int, int) _semanticTokensStart =
       lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64),
           Pointer<Utf8> Function(int, int)>('alula_semantic_tokens_start');
@@ -960,6 +972,15 @@ class AlulaFfi {
       _takeJson(_workspaceSymbolsPoll(requestId));
   String workspaceSymbolsCancelJson(int requestId) =>
       _takeJson(_workspaceSymbolsCancel(requestId));
+
+  String documentSymbolsStartJson(int id, int timeoutMs) =>
+      _takeJson(_documentSymbolsStart(id, timeoutMs));
+
+  String documentSymbolsPollJson(int requestId) =>
+      _takeJson(_documentSymbolsPoll(requestId));
+
+  String documentSymbolsCancelJson(int requestId) =>
+      _takeJson(_documentSymbolsCancel(requestId));
 
   String semanticTokensStartJson(int id, int timeoutMs) =>
       _takeJson(_semanticTokensStart(id, timeoutMs));

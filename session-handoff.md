@@ -4,6 +4,10 @@ Last Updated: 2026-12-02
 
 ## Current Objective
 
+Issue #10 对应 P05.496 / feat-548，已完成。分支 `codex/issue-10-outline` 基于 `main` 的 `3db33ca1`。Linux Flutter 2,222 项通过、3 项跳过，Windows 专项 135 项通过。 ABI 52 的文档符号 transport、引用焦点回归、Windows 与 Linux 真实提供程序快照见 [P05.496](docs/diagnostics/2026-12-02-p05/p05.496-outline-snapshots.md)。
+
+本项主要涉及 `crates/editor-lsp/src/document_symbols.rs`、`crates/editor-core/src/ffi.rs`、Dart bridge、`app/lib/workbench/outline_view_state.dart` 和 Outline 宿主。接续时从最新 `main` 查看下一个独立 issue。其他随附语言提供程序归 P08，macOS 实机及跨平台像素黄金图保留验收。
+
 Issue #9 对应 P05.495 / feat-547，已完成。独立分支 `codex/issue-9-breadcrumbs` 基于 `main` 的 `583b8a2f`。Linux 完整门禁 Flutter 2,220 项通过、2 项跳过，Windows 专项 81 项通过。 固定版和 Linux 发布夹具的切换、侧开、取消与焦点证据见 [P05.495](docs/diagnostics/2026-12-02-p05/p05.495-breadcrumb-picker-state.md)。P07 保留正式设置，macOS 原生与像素黄金图未验收。
 
 下个会话从最新 `main` 读取待办 issue 与 docs/03，再按接续项启动。主要改动在 `app/lib/workbench/breadcrumb_navigation.dart`、`app/lib/workbench/workbench_page.dart` 和两个面包屑专项测试文件。

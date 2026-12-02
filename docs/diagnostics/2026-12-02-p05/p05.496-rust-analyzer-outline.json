@@ -1,0 +1,80 @@
+{
+  "windows": {
+    "rustAnalyzerVersion": "1.97.1 (8bab26f4 2026-07-14)",
+    "provider": "rust-analyzer",
+    "bufferEol": "LF",
+    "diskEol": "CRLF",
+    "version": 1,
+    "field": {
+      "end_line": 2,
+      "end_utf16": 48,
+      "kind": 8,
+      "line": 2,
+      "name": "field",
+      "parent_index": 0,
+      "range_start_utf16": 25,
+      "start_utf16": 38
+    },
+    "selection": [
+      38,
+      38
+    ],
+    "editedVersion": 3,
+    "renamedField": {
+      "end_line": 3,
+      "end_utf16": 65,
+      "kind": 8,
+      "line": 3,
+      "name": "renamed_field",
+      "parent_index": 0,
+      "range_start_utf16": 34,
+      "start_utf16": 47
+    },
+    "editedSelection": [
+      47,
+      47
+    ],
+    "focusAfterClick": "outline",
+    "focusAfterEnter": "editor",
+    "bomCrlfAndDiskBytesStable": true
+  },
+  "linux": {
+    "rustAnalyzerVersion": "1.99.1 (58cf8f9 2026-10-13)",
+    "provider": "rust-analyzer",
+    "bufferEol": "LF",
+    "diskEol": "CRLF",
+    "version": 1,
+    "field": {
+      "end_line": 2,
+      "end_utf16": 48,
+      "kind": 8,
+      "line": 2,
+      "name": "field",
+      "parent_index": 0,
+      "range_start_utf16": 25,
+      "start_utf16": 38
+    },
+    "selection": [
+      38,
+      38
+    ],
+    "editedVersion": 3,
+    "renamedField": {
+      "end_line": 3,
+      "end_utf16": 65,
+      "kind": 8,
+      "line": 3,
+      "name": "renamed_field",
+      "parent_index": 0,
+      "range_start_utf16": 34,
+      "start_utf16": 47
+    },
+    "editedSelection": [
+      47,
+      47
+    ],
+    "focusAfterClick": "outline",
+    "focusAfterEnter": "editor",
+    "bomCrlfAndDiskBytesStable": true
+  }
+}

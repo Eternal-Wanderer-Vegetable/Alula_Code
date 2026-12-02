@@ -11,6 +11,7 @@ class DocumentSymbolNode {
     required this.line,
     required this.endLine,
     this.endUtf16,
+    this.rangeStartUtf16,
     List<DocumentSymbolNode> children = const [],
   }) : children = List.unmodifiable(children);
 
@@ -19,6 +20,7 @@ class DocumentSymbolNode {
   final int startUtf16;
   // Older symbol payloads contain only a start and line range.
   final int? endUtf16;
+  final int? rangeStartUtf16;
   final int line;
   final int endLine;
   final List<DocumentSymbolNode> children;
@@ -303,7 +305,8 @@ int _compare(
   DocumentSymbolSort sort,
 ) {
   if (sort == DocumentSymbolSort.position) {
-    final position = a.startUtf16.compareTo(b.startUtf16);
+    final position = (a.rangeStartUtf16 ?? a.startUtf16)
+        .compareTo(b.rangeStartUtf16 ?? b.startUtf16);
     if (position != 0) return position;
   }
   if (sort == DocumentSymbolSort.kind) {

@@ -1,0 +1,374 @@
+{
+  "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+  "separateDesktop": true,
+  "operatingSystemKeyboardOrPointerEvents": 0,
+  "case": "Outline active groups, empty results, collapse restoration and sorting",
+  "referenceSettings": {
+    "chat.agentsControl.enabled": "hidden",
+    "chat.disableAIFeatures": true,
+    "workbench.activityBar.location": "default",
+    "workbench.sideBar.location": "left",
+    "workbench.statusBar.visible": true,
+    "workbench.panel.defaultLocation": "bottom",
+    "window.menuBarVisibility": "compact",
+    "workbench.editor.enablePreview": false,
+    "workbench.editor.showTabs": "multiple",
+    "workbench.editor.pinnedTabsOnSeparateRow": false,
+    "zenMode.fullScreen": false,
+    "zenMode.hideStatusBar": true,
+    "zenMode.silentNotifications": true,
+    "zenMode.centerLayout": false
+  },
+  "normalBounds": [
+    297,
+    126,
+    1755,
+    1040
+  ],
+  "monitorBounds": [
+    0,
+    0,
+    2048,
+    1152
+  ],
+  "DPI": 1.25,
+  "states": {
+    "source-position-order": {
+      "part": "workbench.parts.editor",
+      "rows": [
+        {
+          "text": "top",
+          "aria": "true",
+          "id": "0",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+        },
+        {
+          "text": "alpha1",
+          "aria": null,
+          "id": "1",
+          "twistie": "monaco-tl-twistie"
+        },
+        {
+          "text": "beta",
+          "aria": "true",
+          "id": "2",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+        },
+        {
+          "text": "inner2",
+          "aria": null,
+          "id": "3",
+          "twistie": "monaco-tl-twistie"
+        },
+        {
+          "text": "second",
+          "aria": "true",
+          "id": "4",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+        },
+        {
+          "text": "0",
+          "aria": null,
+          "id": "5",
+          "twistie": "monaco-tl-twistie"
+        }
+      ],
+      "actions": [
+        {
+          "role": "button",
+          "label": "Collapse All",
+          "title": null,
+          "classes": "action-label codicon codicon-collapse-all",
+          "visible": false
+        },
+        {
+          "role": "button",
+          "label": "More Actions...",
+          "title": null,
+          "classes": "action-label codicon codicon-toolbar-more",
+          "visible": false
+        }
+      ],
+      "message": null,
+      "editor": "symbols.json"
+    },
+    "right-group": {
+      "part": "workbench.parts.editor",
+      "rows": [
+        {
+          "text": "leaf1",
+          "aria": null,
+          "id": "0",
+          "twistie": "monaco-tl-twistie"
+        }
+      ],
+      "actions": [
+        {
+          "role": "button",
+          "label": "Expand All",
+          "title": null,
+          "classes": "action-label codicon codicon-expand-all",
+          "visible": false
+        },
+        {
+          "role": "button",
+          "label": "More Actions...",
+          "title": null,
+          "classes": "action-label codicon codicon-toolbar-more",
+          "visible": false
+        }
+      ],
+      "message": null,
+      "editor": "leaf.json"
+    },
+    "left-group": {
+      "part": "workbench.parts.editor",
+      "rows": [
+        {
+          "text": "top",
+          "aria": "true",
+          "id": "0",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+        },
+        {
+          "text": "alpha1",
+          "aria": null,
+          "id": "1",
+          "twistie": "monaco-tl-twistie"
+        },
+        {
+          "text": "beta",
+          "aria": "true",
+          "id": "2",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+        },
+        {
+          "text": "inner2",
+          "aria": null,
+          "id": "3",
+          "twistie": "monaco-tl-twistie"
+        },
+        {
+          "text": "second",
+          "aria": "true",
+          "id": "4",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+        },
+        {
+          "text": "0",
+          "aria": null,
+          "id": "5",
+          "twistie": "monaco-tl-twistie"
+        }
+      ],
+      "actions": [
+        {
+          "role": "button",
+          "label": "Expand All",
+          "title": null,
+          "classes": "action-label codicon codicon-expand-all",
+          "visible": false
+        },
+        {
+          "role": "button",
+          "label": "More Actions...",
+          "title": null,
+          "classes": "action-label codicon codicon-toolbar-more",
+          "visible": false
+        }
+      ],
+      "message": null,
+      "editor": "symbols.json"
+    },
+    "provider-empty": {
+      "part": "workbench.parts.editor",
+      "rows": [],
+      "actions": [
+        {
+          "role": "button",
+          "label": "Expand All",
+          "title": null,
+          "classes": "action-label codicon codicon-expand-all",
+          "visible": false
+        },
+        {
+          "role": "button",
+          "label": "More Actions...",
+          "title": null,
+          "classes": "action-label codicon codicon-toolbar-more",
+          "visible": false
+        }
+      ],
+      "message": "No symbols found in document 'empty.json'",
+      "editor": "empty.json"
+    },
+    "no-provider": {
+      "part": "workbench.parts.editor",
+      "rows": [],
+      "actions": [
+        {
+          "role": "button",
+          "label": "Expand All",
+          "title": null,
+          "classes": "action-label codicon codicon-expand-all",
+          "visible": false
+        },
+        {
+          "role": "button",
+          "label": "More Actions...",
+          "title": null,
+          "classes": "action-label codicon codicon-toolbar-more",
+          "visible": false
+        }
+      ],
+      "message": "No symbols found in document 'plain.txt'",
+      "editor": "plain.txt"
+    },
+    "collapsed": {
+      "part": "workbench.parts.sidebar",
+      "rows": [
+        {
+          "text": "top",
+          "aria": "false",
+          "id": "0",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+        },
+        {
+          "text": "second",
+          "aria": "true",
+          "id": "1",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+        },
+        {
+          "text": "0",
+          "aria": null,
+          "id": "2",
+          "twistie": "monaco-tl-twistie"
+        },
+        {
+          "text": "1",
+          "aria": null,
+          "id": "3",
+          "twistie": "monaco-tl-twistie"
+        }
+      ],
+      "actions": [
+        {
+          "role": "button",
+          "label": "Collapse All",
+          "title": null,
+          "classes": "action-label codicon codicon-collapse-all",
+          "visible": true
+        },
+        {
+          "role": "button",
+          "label": "More Actions...",
+          "title": null,
+          "classes": "action-label codicon codicon-toolbar-more",
+          "visible": true
+        }
+      ],
+      "message": null,
+      "editor": "symbols.json"
+    },
+    "restored-after-switch": {
+      "part": "workbench.parts.editor",
+      "rows": [
+        {
+          "text": "top",
+          "aria": "false",
+          "id": "0",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+        },
+        {
+          "text": "second",
+          "aria": "true",
+          "id": "1",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+        },
+        {
+          "text": "0",
+          "aria": null,
+          "id": "2",
+          "twistie": "monaco-tl-twistie"
+        },
+        {
+          "text": "1",
+          "aria": null,
+          "id": "3",
+          "twistie": "monaco-tl-twistie"
+        }
+      ],
+      "actions": [
+        {
+          "role": "button",
+          "label": "Expand All",
+          "title": null,
+          "classes": "action-label codicon codicon-expand-all",
+          "visible": false
+        },
+        {
+          "role": "button",
+          "label": "More Actions...",
+          "title": null,
+          "classes": "action-label codicon codicon-toolbar-more",
+          "visible": false
+        }
+      ],
+      "message": null,
+      "editor": "symbols.json"
+    },
+    "name-sort-while-collapsed": {
+      "part": "workbench.parts.editor",
+      "rows": [
+        {
+          "text": "second",
+          "aria": "true",
+          "id": "0",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible"
+        },
+        {
+          "text": "0",
+          "aria": null,
+          "id": "1",
+          "twistie": "monaco-tl-twistie"
+        },
+        {
+          "text": "1",
+          "aria": null,
+          "id": "2",
+          "twistie": "monaco-tl-twistie"
+        },
+        {
+          "text": "top",
+          "aria": "false",
+          "id": "3",
+          "twistie": "monaco-tl-twistie codicon codicon-tree-item-expanded collapsible collapsed"
+        }
+      ],
+      "actions": [
+        {
+          "role": "button",
+          "label": "Collapse All",
+          "title": null,
+          "classes": "action-label codicon codicon-collapse-all",
+          "visible": false
+        },
+        {
+          "role": "button",
+          "label": "More Actions...",
+          "title": null,
+          "classes": "action-label codicon codicon-toolbar-more",
+          "visible": false
+        }
+      ],
+      "message": null,
+      "editor": "symbols.json"
+    }
+  },
+  "sampleBytesStable": true,
+  "normalExit": true,
+  "exitCode": 0,
+  "inputDesktopStayedOutsideFixture": true
+}
