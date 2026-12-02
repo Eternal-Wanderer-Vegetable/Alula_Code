@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/editor/rust_text_input_window.dart';
+import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
@@ -45,7 +47,11 @@ void main() {
 
   String baseOf() => temp.path.replaceAll(r'\', '/');
 
-  Future<void> mountPage(WidgetTester tester) async {
+  Future<void> mountPage(
+    WidgetTester tester, {
+    void Function(CommandService)? onCommandServiceReady,
+    Future<void> Function(String)? beforeDocumentWrite,
+  }) async {
     tester.view.physicalSize = const Size(2400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -53,6 +59,8 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: WorkbenchPage(
         autoFolder: workspace.path,
+        onCommandServiceReady: onCommandServiceReady,
+        beforeDocumentWrite: beforeDocumentWrite,
         layoutStore: layoutStore,
         sessionStore: sessionStore,
         keybindingsStore:
@@ -779,10 +787,10 @@ void main() {
       expect(editor.widget.inputWindow.document.id, 10);
     }
 
-    await page(LogicalKeyboardKey.pageDown, 18, 11);
-    await page(LogicalKeyboardKey.pageDown, 28, 231);
-    await page(LogicalKeyboardKey.pageUp, 20, 231);
-    await page(LogicalKeyboardKey.pageUp, 10, 11);
+    await page(LogicalKeyboardKey.pageDown, 19, 11);
+    await page(LogicalKeyboardKey.pageDown, 29, 231);
+    await page(LogicalKeyboardKey.pageUp, 21, 231);
+    await page(LogicalKeyboardKey.pageUp, 11, 11);
     await page(LogicalKeyboardKey.pageUp, 10, 0);
     await page(LogicalKeyboardKey.pageUp, 10, 0);
     await tester.sendKeyEvent(LogicalKeyboardKey.end);
@@ -1470,6 +1478,324 @@ void main() {
     );
   });
 
+  Finder rowAction(String id) => find.byKey(ValueKey('open-editors-$id-row'));
+
+  Future<void> openRowMenu(WidgetTester tester, Finder row) async {
+    await tester.ensureVisible(row);
+    await tester.tap(row, buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> chooseRowAction(WidgetTester tester, String id) async {
+    await tester.tap(rowAction(id));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Open Editors Close All removes an already empty group',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    late CommandService commands;
+    await mountPage(tester, onCommandServiceReady: (value) => commands = value);
+    await commands.execute('workbench.action.newGroupRight');
+    await tester.pumpAndSettle();
+
+    final heading = find.byKey(const ValueKey('open-editors-group-editor-3'));
+    expect(heading, findsOneWidget);
+    await openRowMenu(tester, heading);
+    await tester
+        .tap(find.byKey(const ValueKey('open-editors-group-close-saved')));
+    await tester.pumpAndSettle();
+    expect(heading, findsOneWidget);
+    await openRowMenu(tester, heading);
+    await tester
+        .tap(find.byKey(const ValueKey('open-editors-group-close-all')));
+    await tester.pumpAndSettle();
+
+    expect(heading, findsNothing);
+    expect(find.byKey(const ValueKey('open-editors-group-editor')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('open-editors-group-editor-2')),
+        findsOneWidget);
+    expect(_openEditorsDoc('editor', 10), findsOneWidget);
+    expect(File('${workspace.path}/alpha.rs').readAsStringSync(),
+        'fn alpha() {}\n');
+  });
+
+  testWidgets('Open Editors row menu distinguishes named files and drafts',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final state = sessionStore.tryLoad()!;
+    final left = (state['groups'] as List).first as Map;
+    (left['docs'] as List).add({'id': 20, 'text': ''});
+    sessionStore.save(state);
+    await mountPage(tester);
+    final alpha = _openEditorsDoc('editor', 10);
+    final draft = _openEditorsDoc('editor', 20);
+    final beta = _openEditorsDoc('editor-2', 11);
+
+    bool enabled(String id) =>
+        tester.widget<PopupMenuItem<String>>(rowAction(id)).enabled;
+
+    await openRowMenu(tester, alpha);
+    expect(rowAction('open-side'), findsOneWidget);
+    expect(rowAction('reveal'), findsOneWidget);
+    expect(enabled('save'), isFalse);
+    expect(enabled('revert'), isFalse);
+    expect(enabled('compare-saved'), isFalse);
+    expect(rowAction('select-compare'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    final edited = await editDocument(tester, 20);
+    await openRowMenu(tester, draft);
+    expect(enabled('save'), isTrue);
+    expect(rowAction('revert'), findsNothing);
+    expect(rowAction('reveal'), findsNothing);
+    expect(rowAction('compare-saved'), findsNothing);
+    expect(rowAction('select-compare'), findsOneWidget);
+    expect(find.text('复制路径'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    await tester.tap(beta);
+    await tester.pumpAndSettle();
+    await openRowMenu(tester, draft);
+    await chooseRowAction(tester, 'open-side');
+    expect(_tabIn('editor', 20), findsOneWidget);
+    expect(_tabIn('editor-3', 20), findsOneWidget);
+    final copy = tester
+        .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+        .firstWhere((field) =>
+            field.inputWindow.document.id == 20 &&
+            field.focusNode!.hasPrimaryFocus);
+    expect(copy.inputWindow.document, same(edited.document));
+    expect(copy.inputWindow.document.resync().content, 'dirty-20\n');
+    expect(File('${workspace.path}/alpha.rs').readAsStringSync(),
+        'fn alpha() {}\n');
+    expect(
+        File('${workspace.path}/beta.rs').readAsStringSync(), 'fn beta() {}\n');
+  });
+
+  testWidgets(
+      'Open Editors named Revert uses the selected row and preserves focus on Cancel',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    await mountPage(tester);
+    final alpha = _openEditorsDoc('editor', 10);
+    final beta = _openEditorsDoc('editor-2', 11);
+    final edited = await editDocument(tester, 10);
+    await tester.tap(alpha);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(beta);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    final betaFocus = Focus.of(tester.element(beta));
+    expect(betaFocus.hasPrimaryFocus, isTrue);
+
+    await openRowMenu(tester, alpha);
+    expect(rowAction('compare-selected'), findsOneWidget);
+    expect(rowAction('compare-saved'), findsNothing);
+    await chooseRowAction(tester, 'revert');
+    await tester.tap(find.byKey(const ValueKey('revert-cancel')));
+    await tester.pumpAndSettle();
+    expect(edited.document.resync().content, 'dirty-10\n');
+    expect(edited.document.isDirty, isTrue);
+    expect(betaFocus.hasPrimaryFocus, isTrue);
+
+    await openRowMenu(tester, alpha);
+    expect(rowAction('compare-selected'), findsOneWidget);
+    await chooseRowAction(tester, 'revert');
+    await tester.tap(find.byKey(const ValueKey('revert-confirm')));
+    await tester.pumpAndSettle();
+    expect(edited.document.resync().content, 'fn alpha() {}\n');
+    expect(edited.document.isDirty, isFalse);
+    expect(File('${workspace.path}/alpha.rs').readAsStringSync(),
+        'fn alpha() {}\n');
+    expect(
+        File('${workspace.path}/beta.rs').readAsStringSync(), 'fn beta() {}\n');
+  });
+
+  for (final succeeds in [true, false]) {
+    testWidgets(
+      'Open Editors awaits a pending shared save before Close Saved (success=$succeeds)',
+      (tester) async {
+        await prepareWorkspace(tester);
+        await seedTwoGroups(tester);
+        final alphaFile = File('${workspace.path}/alpha.rs');
+        final original = [0xef, 0xbb, 0xbf, ...utf8.encode('start\r\n')];
+        alphaFile.writeAsBytesSync(original);
+        final session = sessionStore.tryLoad()!;
+        final groups = session['groups'] as List;
+        final left = groups.first as Map;
+        final right = groups.last as Map;
+        (left['docs'] as List).add({'id': 20, 'text': ''});
+        (right['docs'] as List).add({'id': 10, 'path': alphaFile.path});
+        sessionStore.save(session);
+
+        final write = Completer<void>();
+        final writes = <String>[];
+        late CommandService commands;
+        await mountPage(
+          tester,
+          onCommandServiceReady: (value) => commands = value,
+          beforeDocumentWrite: (path) {
+            writes.add(path);
+            return write.future;
+          },
+        );
+        final draft = await editDocument(tester, 20);
+        final alpha = await editDocument(tester, 10);
+        final leftRow = _openEditorsDoc('editor', 10);
+        final rightRow = _openEditorsDoc('editor-2', 10);
+        final saving = commands.execute('workbench.action.files.save');
+        await tester.pumpAndSettle();
+        expect(writes, [alphaFile.absolute.path]);
+        expect(alphaFile.readAsBytesSync(), original);
+
+        await openRowMenu(tester, rightRow);
+        for (final action in ['save', 'revert', 'compare-saved']) {
+          expect(
+              tester.widget<PopupMenuItem<String>>(rowAction(action)).enabled,
+              isFalse,
+              reason:
+                  '$action is disabled on the other view of the same pending write');
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+
+        final heading = find.byKey(const ValueKey('open-editors-group-editor'));
+        await openRowMenu(tester, heading);
+        await tester
+            .tap(find.byKey(const ValueKey('open-editors-group-close-saved')));
+        await tester.pumpAndSettle();
+        expect(leftRow, findsOneWidget);
+        expect(rightRow, findsOneWidget);
+
+        final backup = File('${workspace.path}/alpha-original.rs');
+        if (!succeeds) {
+          alphaFile.renameSync(backup.path);
+          Directory(alphaFile.path).createSync();
+        }
+        write.complete();
+        await saving;
+        await tester.pumpAndSettle();
+
+        expect(leftRow, succeeds ? findsNothing : findsOneWidget);
+        expect(rightRow, findsOneWidget);
+        expect(_openEditorsDoc('editor', 20), findsOneWidget);
+        expect(draft.document.isDirty, isTrue);
+        expect(draft.document.resync().content, 'dirty-20\n');
+        expect(alpha.document.isDirty, !succeeds);
+        expect(alpha.document.resync().content, 'dirty-10\n');
+        expect(find.byKey(const ValueKey('editor-close-dirty-dialog')),
+            findsNothing);
+        expect(writes, hasLength(1));
+        if (succeeds) {
+          expect(alphaFile.readAsBytesSync(),
+              [0xef, 0xbb, 0xbf, ...utf8.encode('dirty-10\r\n')]);
+        } else {
+          expect(backup.readAsBytesSync(), original);
+          expect(Directory(alphaFile.path).existsSync(), isTrue);
+        }
+      },
+    );
+  }
+
+  testWidgets('Open Editors compares selected buffers in clicked-row order',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    final session = sessionStore.tryLoad()!;
+    final left = (session['groups'] as List).first as Map;
+    (left['docs'] as List).add({'id': 20, 'text': ''});
+    sessionStore.save(session);
+    await mountPage(tester);
+    await editDocument(tester, 20);
+    await tester.tap(_openEditorsDoc('editor-2', 11));
+    await tester.pumpAndSettle();
+    final beta = await editDocument(tester, 11);
+    final draft = _openEditorsDoc('editor', 20);
+    final named = _openEditorsDoc('editor-2', 11);
+
+    await tester.tap(draft);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(named);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    await openRowMenu(tester, draft);
+    await chooseRowAction(tester, 'compare-selected');
+
+    final modified = find.descendant(
+      of: find.byKey(const ValueKey('open-editors-compare-modified-editor')),
+      matching: find.byType(RustTextInputField),
+    );
+    expect(modified, findsOneWidget);
+    expect(tester.widget<RustTextInputField>(modified).inputWindow.document,
+        same(beta.document));
+    expect(find.textContaining('dirty-20', findRichText: true), findsWidgets);
+    expect(
+        File('${workspace.path}/beta.rs').readAsStringSync(), 'fn beta() {}\n');
+  });
+
+  testWidgets(
+      'Open Editors group menu closes selected groups and keeps their selection on Cancel',
+      (tester) async {
+    await prepareWorkspace(tester);
+    await seedTwoGroups(tester);
+    await mountPage(tester);
+    final alphaRow = _openEditorsDoc('editor', 10);
+    final betaRow = _openEditorsDoc('editor-2', 11);
+    final alpha = await editDocument(tester, 10);
+    final input = tester
+        .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+        .firstWhere((field) => field.inputWindow == alpha);
+
+    final leftHeading = find.byKey(const ValueKey('open-editors-group-editor'));
+    const closeAll = ValueKey('open-editors-group-close-all');
+
+    expect(input.focusNode!.hasPrimaryFocus, isTrue);
+    await openRowMenu(tester, leftHeading);
+    await tester.tap(find.byKey(closeAll));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(input.focusNode!.hasPrimaryFocus, isTrue);
+
+    await tester.tap(alphaRow);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.tap(betaRow);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.pumpAndSettle();
+    final betaFocus = Focus.of(tester.element(betaRow));
+
+    await openRowMenu(tester, leftHeading);
+    await tester.tap(find.byKey(closeAll));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('editor-close-cancel')));
+    await tester.pumpAndSettle();
+    expect(betaFocus.hasPrimaryFocus, isTrue);
+    expect(alphaRow, findsOneWidget);
+    expect(betaRow, findsOneWidget);
+    expect(alpha.document.resync().content, 'dirty-10\n');
+
+    await openRowMenu(tester, leftHeading);
+    await tester.tap(find.byKey(closeAll));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('editor-close-discard')));
+    await tester.pumpAndSettle();
+    expect(alphaRow, findsNothing);
+    expect(betaRow, findsNothing);
+    expect(File('${workspace.path}/alpha.rs').readAsStringSync(),
+        'fn alpha() {}\n');
+    expect(
+        File('${workspace.path}/beta.rs').readAsStringSync(), 'fn beta() {}\n');
+  });
   testWidgets('Open Editors row Close Others uses each selected owner group', (
     tester,
   ) async {

@@ -6,6 +6,7 @@ class OpenEditorsSelection {
   bool get isEmpty => _selected.isEmpty;
 
   bool get hasMultiple => _selected.length > 1;
+  bool get hasExactlyTwo => _selected.length == 2;
 
   bool contains(String? id) => _selected.contains(id);
 

@@ -412,6 +412,7 @@ class WorkbenchPage extends StatefulWidget {
     this.referencesRequest,
     this.workspaceSymbolRequest,
     this.savedCompareFileStat,
+    this.beforeDocumentWrite,
     this.overtypeOnPaste = true,
     this.pasteAsConfiguration = const PasteAsConfiguration(),
     this.findReplaceHistoryConfiguration =
@@ -461,6 +462,10 @@ class WorkbenchPage extends StatefulWidget {
 
   /// Optional file-stat provider for deterministic saved-compare fixtures.
   final Future<FileStat> Function(String path)? savedCompareFileStat;
+
+  /// Allows a save to remain pending in deterministic workbench tests.
+  @visibleForTesting
+  final Future<void> Function(String path)? beforeDocumentWrite;
 
   /// Mirrors VS Code's editor.overtypeOnPaste default. User settings will be
   /// wired into this editor option when P07 adds the settings store.
@@ -836,6 +841,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _openEditorsCollapsed = false;
   OpenEditorsSortOrder _openEditorsSortOrder = OpenEditorsSortOrder.editorOrder;
   final _openEditorsSelection = OpenEditorsSelection();
+  ({int generation, int id})? _openEditorsCompareSource;
   final Map<String, FocusNode> _openEditorsRowFocus = {};
   final FocusNode _openEditorsListFocus =
       FocusNode(debugLabel: 'open-editors-list');
@@ -3623,6 +3629,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _compareActiveFileWithSaved() async {
     final doc = _active;
     if (doc == null) return;
+    await _compareDocumentWithSaved(doc, () => identical(_active, doc));
+  }
+
+  Future<void> _compareDocumentWithSaved(
+    OpenDoc doc,
+    bool Function() isCurrent,
+  ) async {
     if (doc.inputWindow.hasComposition) {
       _showSavedCompareStatus('输入法组合输入中，比较已取消');
       return;
@@ -3653,14 +3666,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
       final stat =
           await (widget.savedCompareFileStat?.call(path) ?? File(path).stat());
-      if (!_isSavedCompareSnapshotCurrent(
-        doc,
-        documentId,
-        documentPath,
-        documentUri,
-        documentName,
-        documentVersion,
-      )) {
+      if (!isCurrent() ||
+          !_isSavedCompareSnapshotCurrent(
+            doc,
+            documentId,
+            documentPath,
+            documentUri,
+            documentName,
+            documentVersion,
+          )) {
         _showSavedCompareStatus('比较已取消：读取磁盘期间活动文件已变化');
         return;
       }
@@ -3682,14 +3696,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         path,
         preferredEncoding: documentEncoding,
       );
-      if (!_isSavedCompareSnapshotCurrent(
-        doc,
-        documentId,
-        documentPath,
-        documentUri,
-        documentName,
-        documentVersion,
-      )) {
+      if (!isCurrent() ||
+          !_isSavedCompareSnapshotCurrent(
+            doc,
+            documentId,
+            documentPath,
+            documentUri,
+            documentName,
+            documentVersion,
+          )) {
         _showSavedCompareStatus('比较已取消：读取磁盘期间活动文件已变化');
         return;
       }
@@ -3699,7 +3714,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
 
       final documentText = _readDocumentRange(doc, 0, documentLength);
-      if (doc.doc.version != documentVersion ||
+      if (!isCurrent() ||
+          doc.doc.version != documentVersion ||
           !_isSavedCompareSnapshotCurrent(
             doc,
             documentId,
@@ -3750,7 +3766,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     int documentVersion,
   ) =>
       mounted &&
-      identical(_active, doc) &&
       _allDocViews.any((view) => identical(view, doc)) &&
       doc.id == documentId &&
       doc.path == documentPath &&
@@ -22268,7 +22283,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     TextFileOptions? options,
     bool Function()? isCurrent,
   }) async {
-    if (isCurrent?.call() == false) return false;
+    final generation = _quickOpenWorkspaceGeneration;
+    bool canSave() =>
+        mounted &&
+        generation == _quickOpenWorkspaceGeneration &&
+        !doc._shared.closed &&
+        isCurrent?.call() != false;
+
+    if (!canSave() || doc._shared.pendingSave != null) return false;
     for (final view in _viewsOf(doc).toList(growable: false)) {
       _flushInput(view, commitComposition: true);
     }
@@ -22317,9 +22339,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ],
         ),
       );
-      if (!mounted || isCurrent?.call() == false) return false;
+      if (!mounted || !canSave()) return false;
       if (action == _ConflictSaveAction.saveAs) {
-        return _saveAsDoc(doc, isCurrent: isCurrent);
+        return _saveAsDoc(doc, isCurrent: canSave);
       }
       if (action != _ConflictSaveAction.overwrite) return false;
     }
@@ -22356,9 +22378,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (overwrite != true) return false;
     }
 
+    if (!canSave() || doc._shared.pendingSave != null) return false;
+    final pending = Completer<void>();
+    setState(() {
+      doc._shared.pendingSave = pending.future;
+    });
     try {
       var mergeSessionOutOfSync = false;
-      if (isCurrent?.call() == false) return false;
+      if (widget.beforeDocumentWrite case final beforeWrite?) {
+        await beforeWrite(targetPath);
+        if (!mounted || !canSave()) return false;
+        for (final view in _viewsOf(doc).toList(growable: false)) {
+          _flushInput(view, commitComposition: true);
+        }
+      }
       doc.doc.saveFile(targetPath, options: targetOptions);
       doc.doc.markSaved();
       try {
@@ -22422,6 +22455,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       });
       _notifySaveFailure(doc, e);
       return false;
+    } finally {
+      doc._shared.pendingSave = null;
+      pending.complete();
+      if (mounted) setState(() {});
     }
   }
 
@@ -22478,6 +22515,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() => _statusDetail = '未命名文档没有磁盘版本可还原');
       return;
     }
+    await _revertDocument(doc, () => !doc._shared.closed);
+  }
+
+  Future<bool> _revertDocument(OpenDoc doc, bool Function() isCurrent) async {
+    final path = doc.path;
+    if (path == null || !isCurrent() || doc._shared.pendingSave != null) {
+      return false;
+    }
+    for (final view in _viewsOf(doc).toList(growable: false)) {
+      _flushInput(view, commitComposition: true);
+    }
+    _updateDirty(doc);
     if (doc.dirtyDisk) {
       final discard = await showDialog<bool>(
         context: context,
@@ -22498,14 +22547,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ],
         ),
       );
-      if (discard != true) return;
+      if (discard != true) return false;
     }
 
+    if (!mounted ||
+        !isCurrent() ||
+        doc.path != path ||
+        doc._shared.pendingSave != null) {
+      return false;
+    }
     try {
-      _flushInput(doc, commitComposition: true);
       final diskFile = _readDiskDocument(
         doc.doc.core,
-        doc.path!,
+        path,
         preferredEncoding: doc.savedFileOptions.encoding,
       );
       final diskText = diskFile.content;
@@ -22530,6 +22584,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _scheduleStateSave();
       _syncCommandContext();
       setState(() => _statusDetail = '已从磁盘还原 ${doc.name}');
+      return true;
     } on AlulaException catch (e) {
       setState(() {
         _state = WbSyncState.error;
@@ -22538,6 +22593,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           doc.diskState = DiskDocumentState.missing;
         }
       });
+      return false;
     }
   }
 
@@ -30858,7 +30914,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
         );
       }
-      rows.add((focusId: groupFocusId, child: groupRow));
+      if (groupFocusId != null) {
+        rows.add((focusId: groupFocusId, child: groupRow));
+      }
       for (final input in _sortedOpenEditorInputs(group)) {
         final doc = input is OpenDoc ? input : null;
         final welcome = input is _WelcomeEditorInput ? input : null;
@@ -30953,7 +31011,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 overflow: TextOverflow.ellipsis,
                                 text: TextSpan(
                                   text:
-                                      '${input.name}${input.isDirty ? " •" : ""}',
+                                      '${input.name}${input.isDirty && doc?._shared.pendingSave == null ? " •" : ""}',
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontStyle: group.previewDocId == input.id
@@ -31129,12 +31187,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 skipTraversal: true,
                 onFocusChange: restoreListFocus,
                 onKeyEvent: onListKey,
-                child: ListView(
-                  controller: _openEditorsScroll,
-                  itemExtent: rowExtent,
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.only(bottom: 4),
-                  children: [for (final row in rows) row.child],
+                child: TextFieldTapRegion(
+                  child: ListView(
+                    controller: _openEditorsScroll,
+                    itemExtent: rowExtent,
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.only(bottom: 4),
+                    children: [for (final row in rows) row.child],
+                  ),
                 ),
               ),
             ),
@@ -31214,15 +31274,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _restoreOpenEditorsMenuFocus(FocusNode? previous) {
+    if (!mounted ||
+        previous == null ||
+        previous.parent == null ||
+        previous.context?.mounted != true) {
+      return;
+    }
+    previous.requestFocus();
+  }
+
   Future<void> _showOpenEditorsGroupContextMenu(
     TapUpDetails details,
     EditorGroup group,
   ) async {
-    final workspaceRoot = _workspaceRoot;
     final overlay = Overlay.of(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     final localPosition = overlay.globalToLocal(details.globalPosition);
     final saveAll = _groupSaveAllArguments(group);
+    final previousFocus = FocusManager.instance.primaryFocus;
     final action = await showMenu<String>(
       context: context,
       position: RelativeRect.fromRect(
@@ -31230,6 +31300,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         Offset.zero & overlay.size,
       ),
       items: [
+        PopupMenuItem(
+          key: const ValueKey('open-editors-group-save-all'),
+          value: saveAllInGroupCommandId,
+          enabled: _allDocs.any((doc) => doc.isDirty),
+          child: const Text('全部保存'),
+        ),
+        const PopupMenuDivider(),
         const PopupMenuItem(
           key: ValueKey('open-editors-group-close-saved'),
           value: 'close-saved',
@@ -31240,37 +31317,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           value: 'close-all',
           child: Text('全部关闭'),
         ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          key: const ValueKey('open-editors-group-save-all'),
-          value: saveAllInGroupCommandId,
-          enabled: _groups.values
-              .any((group) => group.docs.any((doc) => doc.isDirty)),
-          child: const Text('全部保存'),
-        ),
       ],
     );
-    if (!mounted ||
-        workspaceRoot != _workspaceRoot ||
-        !identical(_groups[group.region], group)) {
+    bool isCurrent() =>
+        mounted &&
+        saveAll.generation == _quickOpenWorkspaceGeneration &&
+        identical(_groups[group.region], group);
+    if (!isCurrent()) return;
+    _restoreOpenEditorsMenuFocus(previousFocus);
+    if (action == null) return;
+    if (action == saveAllInGroupCommandId) {
+      _runCommand(saveAllInGroupCommandId, arguments: saveAll);
       return;
     }
-    switch (action) {
-      case 'close-saved':
-        final anchor = group.docs.firstOrNull;
-        if (anchor != null) {
-          await _closeTabsForAction(
-              group, anchor, EditorTabCloseOperation.closeSaved);
-        }
-        break;
-      case 'close-all':
-        await _closeNonStickyGroupEditors(group);
-        break;
-      case saveAllInGroupCommandId:
-        _openEditorsRowFocus['${group.region}:group']?.requestFocus();
-        _runCommand(saveAllInGroupCommandId, arguments: saveAll);
-        break;
-    }
+    final closed = await _closeOpenEditorsGroups(
+      {for (final owner in saveAll.groups) owner: <int>{}},
+      action,
+      saveAll.generation,
+    );
+    if (!closed && isCurrent()) _restoreOpenEditorsMenuFocus(previousFocus);
   }
 
   Future<void> _showOpenEditorsContextMenu(
@@ -31287,9 +31352,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       includeSelection: true,
     );
     final paths = _openEditorPathTargets(targets);
-    final closeEnabled =
-        !_openEditorsSelection.hasMultiple ||
+    final closeEnabled = !_openEditorsSelection.hasMultiple ||
         _openEditorsSelection.contains('${group.region}:${input.id}');
+    final groupTargets =
+        _groupSaveAllArguments(group, includeSelection: closeEnabled).groups;
+    final doc = input is OpenDoc ? input : null;
+    final canSave = doc != null &&
+        (doc.isUntitled || doc.diskState != DiskDocumentState.readOnly);
+    final dirty = doc != null && doc.isDirty && doc._shared.pendingSave == null;
+    final doubleSelection = _openEditorsSelection.hasExactlyTwo;
+    final compareTargets = [
+      if (doubleSelection && closeEnabled)
+        for (final target in targets)
+          if (target.input case final OpenDoc selected) selected,
+    ];
+    final compareSource = _openEditorsCompareSource;
+    final original = compareSource?.generation == generation
+        ? _allDocs.where((doc) => doc.id == compareSource!.id).firstOrNull
+        : null;
     final overlay = Overlay.of(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     final localPosition = overlay.globalToLocal(details.globalPosition);
@@ -31322,51 +31402,113 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     PopupMenuItem<String> closeAction(String id, String title) => PopupMenuItem(
-      key: ValueKey(
-        id == 'close' ? 'open-editors-close-row' : 'open-editors-$id',
-      ),
-      value: id,
-      enabled: closeEnabled,
-      child: Text(title),
-    );
+          key: ValueKey(
+            id == 'close' ? 'open-editors-close-row' : 'open-editors-$id',
+          ),
+          value: id,
+          enabled: closeEnabled,
+          child: Text(title),
+        );
 
+    PopupMenuItem<String> rowAction(
+      String id,
+      String title, {
+      bool enabled = true,
+    }) =>
+        PopupMenuItem(
+          key: ValueKey('open-editors-$id-row'),
+          value: id,
+          enabled: enabled,
+          child: Text(title),
+        );
+
+    bool isCurrent() =>
+        mounted &&
+        generation == _quickOpenWorkspaceGeneration &&
+        input.path == path &&
+        _openEditorsRowIsLive(group, input);
+
+    final previousFocus = FocusManager.instance.primaryFocus;
     final action = await showMenu<String>(
       context: context,
       position: position,
       items: [
+        if (doc != null) rowAction('open-side', '在侧边打开'),
         if (path != null) ...[
+          rowAction('reveal', '在系统文件管理器中显示'),
           pathAction(copyFilePathCommandId, '复制路径'),
           pathAction(copyRelativeFilePathCommandId, '复制相对路径'),
         ],
-        if (input is OpenDoc &&
-            (input.isUntitled || input.diskState != DiskDocumentState.readOnly))
-          PopupMenuItem(
-            key: const ValueKey('open-editors-save-row'),
-            value: 'save',
-            enabled: closeEnabled && input.isDirty,
-            child: const Text('保存'),
-          ),
+        if (canSave) ...[
+          rowAction('save', '保存', enabled: closeEnabled && dirty),
+          if (path != null)
+            rowAction('revert', '还原文件', enabled: closeEnabled && dirty),
+        ],
+        if (doc != null && !doubleSelection) ...[
+          if (path != null)
+            rowAction('compare-saved', '与已保存版本比较', enabled: dirty),
+          if (original != null) rowAction('compare-with-selected', '与已选项比较'),
+          rowAction('select-compare', '选择以进行比较'),
+        ],
+        if (compareTargets.length == 2) rowAction('compare-selected', '比较所选项'),
         closeAction('close', '关闭'),
         closeAction('close-others', '关闭其他'),
         closeAction('close-saved', '关闭已保存'),
         closeAction('close-all', '全部关闭'),
       ],
     );
-    if (action == null ||
-        !mounted ||
-        generation != _quickOpenWorkspaceGeneration ||
-        input.path != path ||
-        !_openEditorsRowIsLive(group, input)) {
-      return;
-    }
+    if (!isCurrent()) return;
+    _restoreOpenEditorsMenuFocus(previousFocus);
+    if (action == null) return;
     switch (action) {
+      case 'open-side':
+        _openEditorsRowsToSide(targets);
+      case 'reveal':
+        await _revealOpenEditorsPaths(paths, isCurrent);
       case 'save':
         await _saveOpenEditorsPaths(paths, generation);
         await _saveUntitledOpenEditorsRows(targets, generation);
+      case 'revert':
+        final seen = <int>{};
+        for (final (group: owner, doc: target, path: targetPath) in paths) {
+          bool isLive() =>
+              isCurrent() &&
+              _openEditorsRowIsLive(owner, target) &&
+              target.path == targetPath;
+          if (!isLive() || !seen.add(target.id)) continue;
+          if (!await _revertDocument(target, isLive)) {
+            if (isCurrent()) _restoreOpenEditorsMenuFocus(previousFocus);
+            break;
+          }
+        }
+      case 'compare-saved':
+        await _compareDocumentWithSaved(doc!, isCurrent);
+      case 'select-compare':
+        _openEditorsCompareSource = (generation: generation, id: doc!.id);
+        _showSavedCompareStatus('已选择 ${doc.name} 进行比较');
+      case 'compare-with-selected':
+        if (_openEditorsCompareSource == compareSource &&
+            _ownerOfView(original!) != null) {
+          await _compareOpenEditorsDocuments(original, doc!);
+        }
+      case 'compare-selected':
+        if (compareTargets.every((target) => _ownerOfView(target) != null)) {
+          await _compareOpenEditorsDocuments(
+            compareTargets.first,
+            compareTargets.last,
+          );
+        }
       case 'close':
-        await _closeOpenEditorsRows(targets, generation);
+        final closed = await _closeOpenEditorsRows(targets, generation);
+        if (!closed && isCurrent()) _restoreOpenEditorsMenuFocus(previousFocus);
       case 'close-others' || 'close-saved' || 'close-all':
-        await _closeOpenEditorsGroupRows(targets, action, generation);
+        final closed = await _closeOpenEditorsGroupRows(
+          targets,
+          groupTargets,
+          action,
+          generation,
+        );
+        if (!closed && isCurrent()) _restoreOpenEditorsMenuFocus(previousFocus);
       default:
         if (path != null) {
           await _copyOpenEditorPaths(
@@ -31375,6 +31517,141 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
         }
     }
+  }
+
+  Future<void> _revealOpenEditorsPaths(
+    List<({EditorGroup group, OpenDoc doc, String path})> targets,
+    bool Function() isCurrent,
+  ) async {
+    final seen = <String>{};
+    for (final (group: group, doc: doc, path: path) in targets) {
+      if (!isCurrent()) return;
+      if (!_openEditorsRowIsLive(group, doc) ||
+          doc.path != path ||
+          !seen.add(_canonicalPath(path))) {
+        continue;
+      }
+      try {
+        if (Platform.isWindows) {
+          await Process.start('explorer.exe', ['/select,', path],
+              mode: ProcessStartMode.detached);
+        } else if (Platform.isMacOS) {
+          final result = await Process.run('/usr/bin/open', ['-R', path]);
+          if (result.exitCode != 0 && isCurrent()) {
+            _showSavedCompareStatus('无法在 Finder 中显示 ${doc.name}');
+          }
+        } else if (Platform.isLinux) {
+          final uri = Uri.file(path).toString().replaceAll("'", '%27');
+          var revealed = false;
+          try {
+            final result = await Process.run('gdbus', [
+              'call',
+              '--session',
+              '--timeout',
+              '3',
+              '--dest',
+              'org.freedesktop.FileManager1',
+              '--object-path',
+              '/org/freedesktop/FileManager1',
+              '--method',
+              'org.freedesktop.FileManager1.ShowItems',
+              "['$uri']",
+              "''",
+            ]);
+            revealed = result.exitCode == 0;
+          } on ProcessException {
+            // Some desktop environments only support opening the directory.
+          }
+          if (!revealed && isCurrent()) {
+            await Process.start('xdg-open', [p.dirname(path)],
+                mode: ProcessStartMode.detached);
+          }
+        }
+      } on ProcessException {
+        if (isCurrent()) _showSavedCompareStatus('无法在文件管理器中显示 ${doc.name}');
+      }
+    }
+  }
+
+  void _openEditorsRowsToSide(
+    List<({EditorGroup group, _EditorTabInput input})> targets,
+  ) {
+    final seen = <int>{};
+    final selected = [
+      for (final (group: group, input: input) in targets)
+        if (input is OpenDoc &&
+            _openEditorsRowIsLive(group, input) &&
+            seen.add(input.id))
+          input,
+    ];
+    if (selected.isEmpty) return;
+    final documents = [
+      ...selected.where((doc) => !doc.isUntitled),
+      ...selected.where((doc) => doc.isUntitled),
+    ];
+    final previous = _active;
+    if (previous != null) _flushInput(previous, commitComposition: true);
+    final target = _quickAccessSideGroup(
+      _focused,
+      documents.length == 1 ? documents.single : null,
+    );
+    if (target == null) return;
+    setState(() {
+      for (final doc in documents) {
+        _flushInput(doc, commitComposition: true);
+        if (!target.docs.any(doc.sameDocumentAs)) {
+          target.docs.add(doc._copyTab());
+        }
+        if (target.previewDocId == doc.id) target.previewDocId = null;
+      }
+      target.activeDocId = documents.first.id;
+      _focusedRegion = target.region;
+      _noteActiveDocument(target, target.activeDocId);
+    });
+    _syncCommandContext();
+    _scheduleStateSave();
+    _focusActiveEditorGroup();
+  }
+
+  Future<void> _compareOpenEditorsDocuments(
+    OpenDoc original,
+    OpenDoc modified,
+  ) async {
+    if (original.sameDocumentAs(modified)) {
+      _showSavedCompareStatus('无法将同一文档与自身比较');
+      return;
+    }
+    for (final doc in [original, modified]) {
+      if (doc.inputWindow.hasComposition) {
+        _showSavedCompareStatus('输入法组合输入中，比较已取消');
+        return;
+      }
+      _flushInput(doc);
+    }
+    final originalLength =
+        original.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+    final modifiedLength =
+        modified.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+    if (originalLength + modifiedLength > _maxExplorerCompareUtf16) {
+      _showSavedCompareStatus('比较已取消：两侧合计超过 2,000,000 UTF-16 单元');
+      return;
+    }
+    final originalText = _readDocumentRange(original, 0, originalLength);
+    final modifiedText = _readDocumentRange(modified, 0, modifiedLength);
+    final diff = computeDiffViewModel(originalText, modifiedText);
+    if (diff.isApproximate) {
+      _showSavedCompareStatus('比较已取消：差异超过当前预览预算，未显示部分结果');
+      return;
+    }
+    await _showEditableSnapshotCompare(
+      source: modified,
+      title: '${original.name} ↔ ${modified.name}',
+      originalLabel: original.name,
+      modifiedLabel: modified.name,
+      originalText: originalText,
+      initialDiff: diff,
+      keyPrefix: 'open-editors-compare',
+    );
   }
 
   Future<void> _saveUntitledOpenEditorsRows(
@@ -31432,53 +31709,96 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _closeOpenEditorsGroupRows(
+  Future<bool> _closeOpenEditorsGroupRows(
     List<({EditorGroup group, _EditorTabInput input})> selected,
+    List<EditorGroup> groups,
     String action,
     int generation,
   ) async {
-    final selectedByGroup = <EditorGroup, Set<int>>{};
+    final selectedByGroup = {for (final group in groups) group: <int>{}};
     for (final (group: owner, input: input) in selected) {
-      if (!_openEditorsRowIsLive(owner, input)) return;
+      if (!_openEditorsRowIsLive(owner, input)) return false;
       selectedByGroup.putIfAbsent(owner, () => {}).add(input.id);
     }
 
+    return _closeOpenEditorsGroups(selectedByGroup, action, generation);
+  }
+
+  Future<bool> _closeOpenEditorsGroups(
+    Map<EditorGroup, Set<int>> selectedByGroup,
+    String action,
+    int generation,
+  ) async {
+    bool isCurrent() => mounted && generation == _quickOpenWorkspaceGeneration;
+
     final keepSelection = action == 'close-others';
     final savedOnly = action == 'close-saved';
+    final emptyGroups = <EditorGroup>[];
     final toPin = <EditorGroup>[];
     final targets = <({EditorGroup group, _EditorTabInput input})>[];
     for (final MapEntry(key: group, value: selectedIds)
         in selectedByGroup.entries) {
+      if (!identical(_groups[group.region], group)) return false;
       if (keepSelection && selectedIds.contains(group.previewDocId)) {
         toPin.add(group);
       }
-      for (final input in group._tabInputs) {
+      final inputs = group._tabInputs;
+      if (action == 'close-all' && inputs.isEmpty) emptyGroups.add(group);
+      for (final input in inputs) {
         if (group.stickyDocIds.contains(input.id) ||
             (keepSelection && selectedIds.contains(input.id))) {
           continue;
         }
-        if (savedOnly && input is OpenDoc) {
-          for (final view in _viewsOf(input).toList(growable: false)) {
-            _flushInput(view, commitComposition: true);
-          }
-          _updateDirty(input);
-          if (input.isDirty) continue;
-        }
         targets.add((group: group, input: input));
       }
+    }
+
+    if (savedOnly) {
+      final pendingSaves = {
+        for (final target in targets)
+          if (target.input case OpenDoc(:final _shared))
+            if (_shared.pendingSave case final pending?) pending,
+      };
+      if (pendingSaves.isNotEmpty) await Future.wait(pendingSaves);
+      if (!isCurrent()) return false;
+      targets.removeWhere((target) {
+        if (!_openEditorsRowIsLive(target.group, target.input) ||
+            target.group.stickyDocIds.contains(target.input.id)) {
+          return true;
+        }
+        final input = target.input;
+        if (input is! OpenDoc) return false;
+        for (final view in _viewsOf(input).toList(growable: false)) {
+          _flushInput(view, commitComposition: true);
+        }
+        _updateDirty(input);
+        return input.isDirty || input._shared.pendingSave != null;
+      });
+    }
+    if (!await _closeOpenEditorsRows(targets, generation) || !isCurrent()) {
+      return false;
+    }
+    for (final group in emptyGroups) {
+      if (group._tabInputs.isNotEmpty) continue;
+      final wasFocused = identical(group, _focused);
+      await _closeOpenEditorsGroup(group);
+      if (!isCurrent()) return false;
+      if (wasFocused && !identical(group, _focused)) _focusActiveEditorGroup();
     }
     if (toPin.isNotEmpty) {
       setState(() {
         for (final group in toPin) {
-          group.previewDocId = null;
+          if (selectedByGroup[group]!.contains(group.previewDocId)) {
+            group.previewDocId = null;
+          }
         }
       });
       _scheduleStateSave();
     }
-    if (targets.isNotEmpty) await _closeOpenEditorsRows(targets, generation);
+    return true;
   }
 
-  Future<void> _closeOpenEditorsRows(
+  Future<bool> _closeOpenEditorsRows(
     List<({EditorGroup group, _EditorTabInput input})> targets,
     int generation,
   ) async {
@@ -31504,7 +31824,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               _editorCloseInProgress.contains(target.doc._shared) ||
               _auxiliaryTransferSourceLocks.containsKey(target.doc.id),
         )) {
-      return;
+      return false;
     }
 
     final activeGroup = _focused;
@@ -31516,7 +31836,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     await _requestCloseEditorViews(textTargets, isCurrent: isCurrent);
     if (!isCurrent() ||
         textTargets.any((target) => target.group.docs.contains(target.doc))) {
-      return;
+      return false;
     }
     for (final target in welcomeTargets) {
       _closeWelcomeTab(target.group, preserveKeyboardFocus: true);
@@ -31526,6 +31846,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             !identical(_groups[activeGroup.region], activeGroup))) {
       _focusActiveEditorGroup();
     }
+    return true;
   }
 
   bool _openEditorsRowIsLive(EditorGroup group, _EditorTabInput input) =>
@@ -39851,6 +40172,7 @@ class _SharedOpenDocState {
   bool insertSpaces = true;
   int tabSize = 4;
   DateTime? lastEditAt;
+  Future<void>? pendingSave;
   bool undoRedoBusy = false;
   int viewCount = 0;
   bool closed = false;

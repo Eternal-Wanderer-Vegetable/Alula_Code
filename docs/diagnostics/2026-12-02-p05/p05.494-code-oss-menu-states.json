@@ -1,0 +1,491 @@
+{
+  "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+  "separateDesktop": true,
+  "operatingSystemKeyboardOrPointerEvents": 0,
+  "case": "Open Editors row and group menu states and closing an empty group",
+  "referenceSettings": {
+    "chat.agentsControl.enabled": "hidden",
+    "chat.disableAIFeatures": true,
+    "workbench.activityBar.location": "default",
+    "workbench.sideBar.location": "left",
+    "workbench.statusBar.visible": true,
+    "workbench.panel.defaultLocation": "bottom",
+    "window.menuBarVisibility": "classic",
+    "window.titleBarStyle": "custom",
+    "window.dialogStyle": "custom",
+    "files.simpleDialog.enable": true,
+    "workbench.editor.untitled.labelFormat": "name",
+    "workbench.startupEditor": "none",
+    "workbench.editor.enablePreview": false,
+    "workbench.editor.showTabs": "multiple",
+    "explorer.openEditors.visible": 9,
+    "explorer.openEditors.sortOrder": "editorOrder",
+    "workbench.editor.pinnedTabsOnSeparateRow": false,
+    "zenMode.fullScreen": false,
+    "zenMode.hideStatusBar": true,
+    "zenMode.silentNotifications": true,
+    "zenMode.centerLayout": false
+  },
+  "normalBounds": [
+    297,
+    126,
+    1755,
+    1040
+  ],
+  "DPI": 1.25,
+  "states": {
+    "clean-named": [
+      {
+        "name": "Open to the Side\nCtrl+Enter",
+        "enabled": true
+      },
+      {
+        "name": "Reveal in File Explorer\nShift+Alt+R",
+        "enabled": true
+      },
+      {
+        "name": "Copy Path\nShift+Alt+C",
+        "enabled": true
+      },
+      {
+        "name": "Copy Relative Path\nCtrl+K Ctrl+Shift+C",
+        "enabled": true
+      },
+      {
+        "name": "Reopen Editor With...",
+        "enabled": true
+      },
+      {
+        "name": "Save\nCtrl+S",
+        "enabled": false
+      },
+      {
+        "name": "Revert File",
+        "enabled": false
+      },
+      {
+        "name": "Compare with Saved\nCtrl+K D",
+        "enabled": false
+      },
+      {
+        "name": "Select for Compare",
+        "enabled": true
+      },
+      {
+        "name": "Close\nCtrl+F4",
+        "enabled": true
+      },
+      {
+        "name": "Close Others",
+        "enabled": true
+      },
+      {
+        "name": "Close Saved\nCtrl+K U",
+        "enabled": true
+      },
+      {
+        "name": "Close All\nCtrl+K W",
+        "enabled": true
+      }
+    ],
+    "clean-group": [
+      {
+        "name": "Save All",
+        "enabled": false
+      },
+      {
+        "name": "Close Saved\nCtrl+K U",
+        "enabled": true
+      },
+      {
+        "name": "Close All\nCtrl+K W",
+        "enabled": true
+      }
+    ],
+    "clean-untitled": [
+      {
+        "name": "Open to the Side\nCtrl+Enter",
+        "enabled": true
+      },
+      {
+        "name": "Reopen Editor With...",
+        "enabled": true
+      },
+      {
+        "name": "Save\nCtrl+S",
+        "enabled": false
+      },
+      {
+        "name": "Select for Compare",
+        "enabled": true
+      },
+      {
+        "name": "Close\nCtrl+F4",
+        "enabled": true
+      },
+      {
+        "name": "Close Others",
+        "enabled": true
+      },
+      {
+        "name": "Close Saved\nCtrl+K U",
+        "enabled": true
+      },
+      {
+        "name": "Close All\nCtrl+K W",
+        "enabled": true
+      }
+    ],
+    "dirty-untitled": [
+      {
+        "name": "Open to the Side\nCtrl+Enter",
+        "enabled": true
+      },
+      {
+        "name": "Reopen Editor With...",
+        "enabled": true
+      },
+      {
+        "name": "Save\nCtrl+S",
+        "enabled": true
+      },
+      {
+        "name": "Select for Compare",
+        "enabled": true
+      },
+      {
+        "name": "Close\nCtrl+F4",
+        "enabled": true
+      },
+      {
+        "name": "Close Others",
+        "enabled": true
+      },
+      {
+        "name": "Close Saved\nCtrl+K U",
+        "enabled": true
+      },
+      {
+        "name": "Close All\nCtrl+K W",
+        "enabled": true
+      }
+    ],
+    "dirty-named": [
+      {
+        "name": "Open to the Side\nCtrl+Enter",
+        "enabled": true
+      },
+      {
+        "name": "Reveal in File Explorer\nShift+Alt+R",
+        "enabled": true
+      },
+      {
+        "name": "Copy Path\nShift+Alt+C",
+        "enabled": true
+      },
+      {
+        "name": "Copy Relative Path\nCtrl+K Ctrl+Shift+C",
+        "enabled": true
+      },
+      {
+        "name": "Reopen Editor With...",
+        "enabled": true
+      },
+      {
+        "name": "Save\nCtrl+S",
+        "enabled": true
+      },
+      {
+        "name": "Revert File",
+        "enabled": true
+      },
+      {
+        "name": "Compare with Saved\nCtrl+K D",
+        "enabled": true
+      },
+      {
+        "name": "Select for Compare",
+        "enabled": true
+      },
+      {
+        "name": "Close\nCtrl+F4",
+        "enabled": true
+      },
+      {
+        "name": "Close Others",
+        "enabled": true
+      },
+      {
+        "name": "Close Saved\nCtrl+K U",
+        "enabled": true
+      },
+      {
+        "name": "Close All\nCtrl+K W",
+        "enabled": true
+      }
+    ],
+    "selected-draft-with-file": [
+      {
+        "name": "Open to the Side\nCtrl+Enter",
+        "enabled": true
+      },
+      {
+        "name": "Reopen Editor With...",
+        "enabled": true
+      },
+      {
+        "name": "Save\nCtrl+S",
+        "enabled": true
+      },
+      {
+        "name": "Compare Selected",
+        "enabled": true
+      },
+      {
+        "name": "Close\nCtrl+F4",
+        "enabled": true
+      },
+      {
+        "name": "Close Others",
+        "enabled": true
+      },
+      {
+        "name": "Close Saved\nCtrl+K U",
+        "enabled": true
+      },
+      {
+        "name": "Close All\nCtrl+K W",
+        "enabled": true
+      }
+    ],
+    "outside-cross-group-selection": [
+      {
+        "name": "Open to the Side\nCtrl+Enter",
+        "enabled": true
+      },
+      {
+        "name": "Reveal in File Explorer\nShift+Alt+R",
+        "enabled": true
+      },
+      {
+        "name": "Copy Path\nShift+Alt+C",
+        "enabled": true
+      },
+      {
+        "name": "Copy Relative Path\nCtrl+K Ctrl+Shift+C",
+        "enabled": true
+      },
+      {
+        "name": "Reopen Editor With...",
+        "enabled": true
+      },
+      {
+        "name": "Save\nCtrl+S",
+        "enabled": false
+      },
+      {
+        "name": "Revert File",
+        "enabled": false
+      },
+      {
+        "name": "Compare Selected",
+        "enabled": true
+      },
+      {
+        "name": "Close\nCtrl+F4",
+        "enabled": true
+      },
+      {
+        "name": "Close Others",
+        "enabled": true
+      },
+      {
+        "name": "Close Saved\nCtrl+K U",
+        "enabled": true
+      },
+      {
+        "name": "Close All\nCtrl+K W",
+        "enabled": true
+      }
+    ],
+    "before-empty-close-all": {
+      "groups": [
+        [
+          {
+            "name": "plain.txt",
+            "dirty": true,
+            "active": false
+          },
+          {
+            "name": "leaf.json",
+            "dirty": false,
+            "active": true
+          }
+        ],
+        [],
+        [
+          {
+            "name": "plain.txt",
+            "dirty": true,
+            "active": false
+          },
+          {
+            "name": "symbols.json",
+            "dirty": false,
+            "active": false
+          },
+          {
+            "name": "Untitled-1",
+            "dirty": true,
+            "active": true
+          }
+        ]
+      ],
+      "rows": [
+        {
+          "name": "Group 1",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "plain.txt",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "leaf.json",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "Group 2",
+          "selected": true,
+          "focused": true
+        },
+        {
+          "name": "Group 3",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "plain.txt",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "symbols.json",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "Untitled-1",
+          "selected": false,
+          "focused": false
+        }
+      ],
+      "pickerValue": null,
+      "focus": "workbench.parts.sidebar",
+      "sha256": {
+        "leaf.json": "6e4b3d0940a9256c85586071640a8cb2b5bcc62ff7f28473b7ffc7660b5d36de",
+        "plain.txt": "899a1732c463bf6ad2c3618cc2ea3fcec26b22c57e34d6cbebc52159bf3a34c4",
+        "symbols.json": "df68b076791601cab968a5e8fe26f954160dce08796b9d9f1d5b768fb8ffedaf"
+      }
+    },
+    "empty-group": [
+      {
+        "name": "Save All",
+        "enabled": true
+      },
+      {
+        "name": "Close Saved\nCtrl+K U",
+        "enabled": true
+      },
+      {
+        "name": "Close All\nCtrl+K W",
+        "enabled": true
+      }
+    ],
+    "after-empty-close-all": {
+      "groups": [
+        [
+          {
+            "name": "plain.txt",
+            "dirty": true,
+            "active": false
+          },
+          {
+            "name": "leaf.json",
+            "dirty": false,
+            "active": true
+          }
+        ],
+        [
+          {
+            "name": "plain.txt",
+            "dirty": true,
+            "active": false
+          },
+          {
+            "name": "symbols.json",
+            "dirty": false,
+            "active": false
+          },
+          {
+            "name": "Untitled-1",
+            "dirty": true,
+            "active": true
+          }
+        ]
+      ],
+      "rows": [
+        {
+          "name": "Group 1",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "plain.txt",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "leaf.json",
+          "selected": true,
+          "focused": true
+        },
+        {
+          "name": "Group 2",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "plain.txt",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "symbols.json",
+          "selected": false,
+          "focused": false
+        },
+        {
+          "name": "Untitled-1",
+          "selected": false,
+          "focused": false
+        }
+      ],
+      "pickerValue": null,
+      "focus": "workbench.parts.sidebar",
+      "sha256": {
+        "leaf.json": "6e4b3d0940a9256c85586071640a8cb2b5bcc62ff7f28473b7ffc7660b5d36de",
+        "plain.txt": "899a1732c463bf6ad2c3618cc2ea3fcec26b22c57e34d6cbebc52159bf3a34c4",
+        "symbols.json": "df68b076791601cab968a5e8fe26f954160dce08796b9d9f1d5b768fb8ffedaf"
+      }
+    }
+  },
+  "exactDiskResult": true,
+  "normalExit": true,
+  "exitCode": 0,
+  "inputDesktopStayedOutsideFixture": true
+}

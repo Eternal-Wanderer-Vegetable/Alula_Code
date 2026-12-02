@@ -1,0 +1,1189 @@
+{
+  "mode": "menu",
+  "display": "Linux X11, isolated Xvfb/Xfwm4",
+  "transport": "native X11 mouse and keyboard",
+  "aotSha256": "a5b21f670317d5b203e09165c89b0147f3092c17a5585ae85aacd61617300efb",
+  "states": {
+    "ready": {
+      "request": "ready",
+      "dialog": null,
+      "menu": {},
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor-2",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 13,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            13
+          ],
+          "view": {
+            "id": 13,
+            "focused": false,
+            "text": "preview sample"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": true,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "clean-file-menu": {
+      "request": "clean-file-menu",
+      "dialog": null,
+      "menu": {
+        "open-editors-open-side-row": true,
+        "open-editors-reveal-row": true,
+        "open-editors-save-row": false,
+        "open-editors-revert-row": false,
+        "open-editors-compare-saved-row": false,
+        "open-editors-select-compare-row": true,
+        "open-editors-close-row": true,
+        "open-editors-close-others": true,
+        "open-editors-close-saved": true,
+        "open-editors-close-all": true
+      },
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor-2",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 13,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            13
+          ],
+          "view": {
+            "id": 13,
+            "focused": false,
+            "text": "preview sample"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "named-file-edited": {
+      "request": "named-file-edited",
+      "dialog": null,
+      "menu": {},
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": true
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": true,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "dirty-file-menu": {
+      "request": "dirty-file-menu",
+      "dialog": null,
+      "menu": {
+        "open-editors-open-side-row": true,
+        "open-editors-reveal-row": true,
+        "open-editors-save-row": true,
+        "open-editors-revert-row": true,
+        "open-editors-compare-saved-row": true,
+        "open-editors-select-compare-row": true,
+        "open-editors-close-row": true,
+        "open-editors-close-others": true,
+        "open-editors-close-saved": true,
+        "open-editors-close-all": true
+      },
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": true
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": false,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "after-file-menu-escape": {
+      "request": "after-file-menu-escape",
+      "dialog": null,
+      "menu": {},
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": true
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": true,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "dirty-group-menu": {
+      "request": "dirty-group-menu",
+      "dialog": null,
+      "menu": {
+        "open-editors-group-save-all": true,
+        "open-editors-group-close-saved": true,
+        "open-editors-group-close-all": true
+      },
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": true
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": false,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "group-close-confirm": {
+      "request": "group-close-confirm",
+      "dialog": "“first.txt” 有未保存的更改。关闭前要保存吗？",
+      "menu": {},
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": true
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": false,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "after-cancel": {
+      "request": "after-cancel",
+      "dialog": null,
+      "menu": {},
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": true
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": true,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "row-save-menu": {
+      "request": "row-save-menu",
+      "dialog": null,
+      "menu": {
+        "open-editors-open-side-row": true,
+        "open-editors-reveal-row": true,
+        "open-editors-save-row": true,
+        "open-editors-revert-row": true,
+        "open-editors-compare-saved-row": true,
+        "open-editors-select-compare-row": true,
+        "open-editors-close-row": true,
+        "open-editors-close-others": true,
+        "open-editors-close-saved": true,
+        "open-editors-close-all": true
+      },
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": true
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": false,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "after-row-save": {
+      "request": "after-row-save",
+      "dialog": null,
+      "menu": {},
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": true,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    },
+    "new-empty-group": {
+      "request": "new-empty-group",
+      "dialog": null,
+      "menu": {},
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor-3",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": false,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-3",
+          "active": null,
+          "locked": false,
+          "sticky": [],
+          "preview": null,
+          "documents": [],
+          "selected": [],
+          "view": null
+        }
+      ]
+    },
+    "empty-group-menu": {
+      "request": "empty-group-menu",
+      "dialog": null,
+      "menu": {
+        "open-editors-group-save-all": false,
+        "open-editors-group-close-saved": true,
+        "open-editors-group-close-all": true
+      },
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor-3",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": false,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-3",
+          "active": null,
+          "locked": false,
+          "sticky": [],
+          "preview": null,
+          "documents": [],
+          "selected": [],
+          "view": null
+        }
+      ]
+    },
+    "empty-group-close-saved": {
+      "request": "empty-group-close-saved",
+      "dialog": null,
+      "menu": {},
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor-3",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": false,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-3",
+          "active": null,
+          "locked": false,
+          "sticky": [],
+          "preview": null,
+          "documents": [],
+          "selected": [],
+          "view": null
+        }
+      ]
+    },
+    "empty-group-close-all-menu": {
+      "request": "empty-group-close-all-menu",
+      "dialog": null,
+      "menu": {
+        "open-editors-group-save-all": false,
+        "open-editors-group-close-saved": true,
+        "open-editors-group-close-all": true
+      },
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor-3",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": false,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-3",
+          "active": null,
+          "locked": false,
+          "sticky": [],
+          "preview": null,
+          "documents": [],
+          "selected": [],
+          "view": null
+        }
+      ]
+    },
+    "empty-group-removed": {
+      "request": "empty-group-removed",
+      "dialog": null,
+      "menu": {},
+      "previews": [
+        "editor:13"
+      ],
+      "focusedRegion": "editor",
+      "groups": [
+        {
+          "region": "editor",
+          "active": 10,
+          "locked": false,
+          "sticky": [
+            12
+          ],
+          "preview": 13,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            },
+            {
+              "id": 13,
+              "name": "preview.txt",
+              "dirty": false
+            },
+            {
+              "id": 10,
+              "name": "first.txt",
+              "dirty": false
+            },
+            {
+              "id": 11,
+              "name": "second.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            10
+          ],
+          "view": {
+            "id": 10,
+            "focused": true,
+            "text": "ine 0\nsecond line\n"
+          }
+        },
+        {
+          "region": "editor-2",
+          "active": 12,
+          "locked": true,
+          "sticky": [],
+          "preview": null,
+          "documents": [
+            {
+              "id": 12,
+              "name": "third.txt",
+              "dirty": false
+            }
+          ],
+          "selected": [
+            12
+          ],
+          "view": {
+            "id": 12,
+            "focused": false,
+            "text": "line 2\nsecond line\n"
+          }
+        }
+      ]
+    }
+  },
+  "initialDiskHashes": {
+    "third.txt": "68ff1d2992123ba224385862d95c41bb1a9a20a6713ad6666464d7c8864151ad",
+    "preview.txt": "f636b497d2123f8b156636499babb84e58575b05d9dc9ee4a8c1a179e031cea2",
+    "second.txt": "8d16d0cb6512925ce2d013cf8df8f4223699559162e405928d877ad56bf20e49",
+    "first.txt": "d18fd68df613442e2990aaa15506e8c3048f0f31ea1909cc433c0ef3836eec64"
+  },
+  "finalDiskHashes": {
+    "third.txt": "68ff1d2992123ba224385862d95c41bb1a9a20a6713ad6666464d7c8864151ad",
+    "preview.txt": "f636b497d2123f8b156636499babb84e58575b05d9dc9ee4a8c1a179e031cea2",
+    "second.txt": "8d16d0cb6512925ce2d013cf8df8f4223699559162e405928d877ad56bf20e49",
+    "first.txt": "f78d28a1e66423f6c3b6932f40cc92edca0d005860d3ea9396be41bdabee5760"
+  },
+  "exactDiskResult": true,
+  "exitCode": 0,
+  "passed": true,
+  "workbenchSourceSha256": "69b1f2fba8a2c920f944fe02624c3274c4578629c94589b5faebe5036342e017"
+}
