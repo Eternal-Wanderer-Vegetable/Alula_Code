@@ -7027,6 +7027,20 @@
       "evidence": "Windows 和 Linux 各通过 16 个原生状态。Linux 完整 DoD 通过，Flutter 2,162 项通过、2 项跳过。macOS 实机待验证。 docs/diagnostics/2026-12-02-p05/p05.490-main-window-menus.md",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-543",
+      "name": "P05.491 LAY-03–06 内置视图容器移动与恢复",
+      "description": "Issue #5。核对四种已支持视图的 24 条跨区域入口路线、容器分组与拆出、取消、复位和重启恢复。",
+      "dependencies": [
+        "feat-196",
+        "feat-225",
+        "feat-477"
+      ],
+      "status": "done",
+      "evidence": "四种视图的 24 条跨区域入口路线及 6 项分组、拆出、排序、复位与恢复测试。Linux 完整门禁 2,174 项通过、2 项跳过。Windows 和 Linux 的 30 项矩阵测试通过。平台与图谱范围见 docs/diagnostics/2026-12-02-p05/p05.491-view-container-matrix.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",
