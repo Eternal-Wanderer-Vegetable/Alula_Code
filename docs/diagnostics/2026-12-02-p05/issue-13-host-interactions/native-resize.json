@@ -1,0 +1,1118 @@
+{
+  "linux-problems-table-resize-call-report": {
+    "tree": "9b63ee057b8f893da65c525e18123fd38c30d5b1",
+    "aotSha256": "974e9025c356b3a633fcdc7b8161fd56d3325b4bd25bcd6a9e88b4781c932d4a",
+    "fixtureSha256": "c218e2e12377d27250362a173dbdb8cf5ab3554df511c98cdc59a239b1820c06",
+    "providerVersion": "rust-analyzer 1.99.1 (58cf8f9 2026-10-13)",
+    "exit": 0,
+    "passed": true,
+    "sourceSha256": {
+      "Cargo.toml": "9a9dcbc845b2f4439f580474893f503e65b498cbbf5812dd0ab7d455ccc4057d",
+      "src/lib.rs": "3b33d2b24954ef7241a206b580406c2a47efe32e48b3bc99d24ba5a02ebd7ff5",
+      "src/left/other.rs": "f928ce8f705f86936c484177eae8a7438e8dbe5cffbf9c7bf9a78c7ec8b0c64d",
+      "src/right/other.rs": "21e9d1855fc09f5484baacea6650be773b34e97e19e05d23f8b68ab1c2a8f0ef"
+    },
+    "steps": {
+      "ready": {
+        "document": 3,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "editor-caret-established": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "provider-ready-with-lsp-code": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "default-tree-has-mode-button": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "both-file-groups-collapsed-before-switch": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "filter-has-focus-before-view-switch": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [],
+        "focusedRows": []
+      },
+      "tree-filter-matches-one-collapsed-group": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [],
+        "focusedRows": []
+      },
+      "filtered-table-shows-diagnostic-from-collapsed-group": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          104.18,
+          416.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": []
+      },
+      "flat-table-shows-all-three-markers": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [
+          36.0,
+          104.18,
+          416.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": []
+      },
+      "code-drag-resizes-header-and-each-row": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          180.18,
+          340.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": []
+      },
+      "single-click-keeps-the-dragged-width": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          180.18,
+          340.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": []
+      },
+      "double-click-resets-the-code-column": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          104.18,
+          416.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": []
+      },
+      "middle-sash-resizes-message-and-file": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          104.18,
+          454.72,
+          170.36,
+          104.18
+        ],
+        "focusedRows": []
+      },
+      "middle-double-click-restores-the-constrained-default": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          104.18,
+          416.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": []
+      },
+      "later-sash-grows-source-and-retains-code": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          104.18,
+          405.08,
+          120.0,
+          204.18
+        ],
+        "focusedRows": []
+      },
+      "later-double-click-resets-its-own-file-column": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          104.18,
+          405.08,
+          208.36,
+          115.82
+        ],
+        "focusedRows": []
+      },
+      "dragging-beyond-the-code-maximum-is-clamped": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          300.0,
+          209.26,
+          208.36,
+          115.82
+        ],
+        "focusedRows": []
+      },
+      "dragging-below-the-code-minimum-is-clamped": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          409.26,
+          208.36,
+          115.82
+        ],
+        "focusedRows": []
+      },
+      "resized-table-before-keyboard-entry": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          409.26,
+          208.36,
+          115.82
+        ],
+        "focusedRows": []
+      },
+      "resize-preserves-filter-focus-entry": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [
+          36.0,
+          100.0,
+          409.26,
+          208.36,
+          115.82
+        ],
+        "focusedRows": []
+      },
+      "ctrl-down-focuses-first-table-row": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          409.26,
+          208.36,
+          115.82
+        ],
+        "focusedRows": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ]
+      },
+      "end-focuses-right-file-row-in-table": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          409.26,
+          208.36,
+          115.82
+        ],
+        "focusedRows": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ]
+      },
+      "up-uses-flat-table-row-order": {
+        "document": 3,
+        "utf16": [
+          71,
+          72
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          409.26,
+          208.36,
+          115.82
+        ],
+        "focusedRows": [
+          "src/left/other.rs [Ln 2, Col 27]"
+        ]
+      },
+      "down-returns-to-right-file-row": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          409.26,
+          208.36,
+          115.82
+        ],
+        "focusedRows": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ]
+      },
+      "table-enter-opens-utf16-marker-range": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          409.26,
+          208.36,
+          115.82
+        ],
+        "focusedRows": []
+      },
+      "return-to-tree-restores-collapsed-file-groups": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "return-to-table-restores-flat-rows": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          104.18,
+          416.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": []
+      }
+    }
+  },
+  "linux-problems-table-resize-restore-report": {
+    "tree": "9b63ee057b8f893da65c525e18123fd38c30d5b1",
+    "aotSha256": "974e9025c356b3a633fcdc7b8161fd56d3325b4bd25bcd6a9e88b4781c932d4a",
+    "fixtureSha256": "c218e2e12377d27250362a173dbdb8cf5ab3554df511c98cdc59a239b1820c06",
+    "providerVersion": "rust-analyzer 1.99.1 (58cf8f9 2026-10-13)",
+    "exit": 0,
+    "passed": true,
+    "sourceSha256": {
+      "Cargo.toml": "9a9dcbc845b2f4439f580474893f503e65b498cbbf5812dd0ab7d455ccc4057d",
+      "src/lib.rs": "3b33d2b24954ef7241a206b580406c2a47efe32e48b3bc99d24ba5a02ebd7ff5",
+      "src/left/other.rs": "f928ce8f705f86936c484177eae8a7438e8dbe5cffbf9c7bf9a78c7ec8b0c64d",
+      "src/right/other.rs": "21e9d1855fc09f5484baacea6650be773b34e97e19e05d23f8b68ab1c2a8f0ef"
+    },
+    "steps": {
+      "restored-session-ready": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "restored-mode-title-before-any-toggle": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "provider-restores-table-rows": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          104.18,
+          416.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": []
+      },
+      "restored-table-filter-focus": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [
+          36.0,
+          104.18,
+          416.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": []
+      },
+      "restored-table-keyboard-row-entry": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          104.18,
+          416.72,
+          208.36,
+          104.18
+        ],
+        "focusedRows": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ]
+      }
+    }
+  },
+  "windows-problems-table-resize-call-report": {
+    "tree": "9b63ee057b8f893da65c525e18123fd38c30d5b1",
+    "aotSha256": "717c3e616ebe7ef47f050c18fbca3cfcd95596a6743951f1fd0846962a65e159",
+    "fixtureSha256": "c218e2e12377d27250362a173dbdb8cf5ab3554df511c98cdc59a239b1820c06",
+    "providerVersion": "rust-analyzer 1.97.1 (8bab26f4 2026-07-14)",
+    "exit": 0,
+    "passed": true,
+    "sourceSha256": {
+      "Cargo.toml": "9a9dcbc845b2f4439f580474893f503e65b498cbbf5812dd0ab7d455ccc4057d",
+      "src/lib.rs": "3b33d2b24954ef7241a206b580406c2a47efe32e48b3bc99d24ba5a02ebd7ff5",
+      "src/left/other.rs": "f928ce8f705f86936c484177eae8a7438e8dbe5cffbf9c7bf9a78c7ec8b0c64d",
+      "src/right/other.rs": "21e9d1855fc09f5484baacea6650be773b34e97e19e05d23f8b68ab1c2a8f0ef"
+    },
+    "steps": {
+      "ready": {
+        "document": 3,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "editor-caret-established": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "provider-ready-with-lsp-code": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "default-tree-has-mode-button": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "both-file-groups-collapsed-before-switch": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "filter-has-focus-before-view-switch": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [],
+        "focusedRows": []
+      },
+      "tree-filter-matches-one-collapsed-group": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [],
+        "focusedRows": []
+      },
+      "filtered-table-shows-diagnostic-from-collapsed-group": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          297.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": []
+      },
+      "flat-table-shows-all-three-markers": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [
+          36.0,
+          100.0,
+          297.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": []
+      },
+      "code-drag-resizes-header-and-each-row": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          176.0,
+          221.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": []
+      },
+      "single-click-keeps-the-dragged-width": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          176.0,
+          221.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": []
+      },
+      "double-click-resets-the-code-column": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          297.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": []
+      },
+      "middle-sash-resizes-message-and-file": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          336.26,
+          127.55,
+          100.0
+        ],
+        "focusedRows": []
+      },
+      "middle-double-click-restores-the-constrained-default": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          297.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": []
+      },
+      "later-sash-grows-source-and-retains-code": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          243.81,
+          120.0,
+          200.0
+        ],
+        "focusedRows": []
+      },
+      "later-double-click-resets-its-own-file-column": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          243.81,
+          165.95,
+          154.05
+        ],
+        "focusedRows": []
+      },
+      "dragging-beyond-the-code-maximum-is-clamped": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          300.0,
+          120.0,
+          120.0,
+          123.81
+        ],
+        "focusedRows": []
+      },
+      "dragging-below-the-code-minimum-is-clamped": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          320.0,
+          120.0,
+          123.81
+        ],
+        "focusedRows": []
+      },
+      "resized-table-before-keyboard-entry": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          320.0,
+          120.0,
+          123.81
+        ],
+        "focusedRows": []
+      },
+      "resize-preserves-filter-focus-entry": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [
+          36.0,
+          100.0,
+          320.0,
+          120.0,
+          123.81
+        ],
+        "focusedRows": []
+      },
+      "ctrl-down-focuses-first-table-row": {
+        "document": 3,
+        "utf16": [
+          7,
+          7
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          320.0,
+          120.0,
+          123.81
+        ],
+        "focusedRows": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ]
+      },
+      "end-focuses-right-file-row-in-table": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          320.0,
+          120.0,
+          123.81
+        ],
+        "focusedRows": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ]
+      },
+      "up-uses-flat-table-row-order": {
+        "document": 3,
+        "utf16": [
+          71,
+          72
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          320.0,
+          120.0,
+          123.81
+        ],
+        "focusedRows": [
+          "src/left/other.rs [Ln 2, Col 27]"
+        ]
+      },
+      "down-returns-to-right-file-row": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          320.0,
+          120.0,
+          123.81
+        ],
+        "focusedRows": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ]
+      },
+      "table-enter-opens-utf16-marker-range": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          320.0,
+          120.0,
+          123.81
+        ],
+        "focusedRows": []
+      },
+      "return-to-tree-restores-collapsed-file-groups": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "return-to-table-restores-flat-rows": {
+        "document": 4,
+        "utf16": [
+          35,
+          40
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          297.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": []
+      }
+    }
+  },
+  "windows-problems-table-resize-restore-report": {
+    "tree": "9b63ee057b8f893da65c525e18123fd38c30d5b1",
+    "aotSha256": "717c3e616ebe7ef47f050c18fbca3cfcd95596a6743951f1fd0846962a65e159",
+    "fixtureSha256": "c218e2e12377d27250362a173dbdb8cf5ab3554df511c98cdc59a239b1820c06",
+    "providerVersion": "rust-analyzer 1.97.1 (8bab26f4 2026-07-14)",
+    "exit": 0,
+    "passed": true,
+    "sourceSha256": {
+      "Cargo.toml": "9a9dcbc845b2f4439f580474893f503e65b498cbbf5812dd0ab7d455ccc4057d",
+      "src/lib.rs": "3b33d2b24954ef7241a206b580406c2a47efe32e48b3bc99d24ba5a02ebd7ff5",
+      "src/left/other.rs": "f928ce8f705f86936c484177eae8a7438e8dbe5cffbf9c7bf9a78c7ec8b0c64d",
+      "src/right/other.rs": "21e9d1855fc09f5484baacea6650be773b34e97e19e05d23f8b68ab1c2a8f0ef"
+    },
+    "steps": {
+      "restored-session-ready": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "restored-mode-title-before-any-toggle": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [],
+        "focusedRows": []
+      },
+      "provider-restores-table-rows": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": true,
+        "resultsFocus": false,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          297.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": []
+      },
+      "restored-table-filter-focus": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": false,
+        "resultsFocus": false,
+        "filterFocus": true,
+        "widths": [
+          36.0,
+          100.0,
+          297.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": []
+      },
+      "restored-table-keyboard-row-entry": {
+        "document": 4,
+        "utf16": [
+          0,
+          0
+        ],
+        "editorFocus": false,
+        "resultsFocus": true,
+        "filterFocus": false,
+        "widths": [
+          36.0,
+          100.0,
+          297.86,
+          165.95,
+          100.0
+        ],
+        "focusedRows": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ]
+      }
+    }
+  }
+}

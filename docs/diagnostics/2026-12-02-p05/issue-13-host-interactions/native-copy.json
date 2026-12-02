@@ -1,0 +1,616 @@
+{
+  "linux": {
+    "passed": true,
+    "exit": 0,
+    "fixtureSha256": "e9cc327ae77abf6be0bec93e144e22f66e484506adf054decc6de67d0ffc5a57",
+    "aotSha256": "3e32bdf660a82c7c6edd869068ab53ba0774dc6d0ac2e17fbed3f656a84db49b",
+    "sourceSha256": {
+      "Cargo.toml": "9a9dcbc845b2f4439f580474893f503e65b498cbbf5812dd0ab7d455ccc4057d",
+      "src/lib.rs": "3b33d2b24954ef7241a206b580406c2a47efe32e48b3bc99d24ba5a02ebd7ff5",
+      "src/left/other.rs": "6c88a83663f93d15a016954fbcde499dc3d9c5b41d92dc60e528f0066f58035a",
+      "src/right/other.rs": "21e9d1855fc09f5484baacea6650be773b34e97e19e05d23f8b68ab1c2a8f0ef"
+    },
+    "tree": "9b63ee057b8f893da65c525e18123fd38c30d5b1",
+    "providerVersion": "rust-analyzer 1.99.1 (58cf8f9 2026-10-13)",
+    "steps": {
+      "ready": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": null,
+        "filterFocus": false,
+        "editorFocus": true,
+        "selection": [
+          0,
+          0
+        ]
+      },
+      "editor-caret-established": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": null,
+        "filterFocus": false,
+        "editorFocus": true,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "provider-published-three-markers": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": null,
+        "filterFocus": false,
+        "editorFocus": true,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "default-tree-with-three-diagnostics": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "table-default-has-no-selected-rows": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "control-click-selects-first-row": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "control-click-selects-two-rows": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "right-click-selected-row-keeps-multi-selection": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [
+          "problems-table-copy",
+          "problems-table-copy-message"
+        ],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "copy-message-restores-clicked-row-focus": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "shift-f10-opens-context-menu-for-focused-row": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [
+          "problems-table-copy",
+          "problems-table-copy-message"
+        ],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "escape-restores-focus-and-keeps-selection": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "right-click-unselected-row-keeps-selection": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [
+          "problems-table-copy",
+          "problems-table-copy-message"
+        ],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "copy-message-uses-only-unselected-focused-row": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 82, Col 27]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "right-click-opens-structured-copy-option": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [
+          "problems-table-copy",
+          "problems-table-copy-message"
+        ],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "structured-copy-restores-focus-without-preview": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 82, Col 27]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "ordinary-navigation-preserves-multi-selection": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "control-c-copies-selected-diagnostics": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "filter-control-c-keeps-filter-focus": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [],
+        "filter": "E0308",
+        "filterFocus": true,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      }
+    },
+    "clipboardChecks": {
+      "selected-message": "plain",
+      "cancel-preserves-clipboard": "plain",
+      "focused-only-message": "plain",
+      "focused-only-json": "json",
+      "selected-json": "json",
+      "filter-text": "plain"
+    },
+    "clipboardRestored": null
+  },
+  "windows": {
+    "passed": true,
+    "exit": 0,
+    "fixtureSha256": "e9cc327ae77abf6be0bec93e144e22f66e484506adf054decc6de67d0ffc5a57",
+    "aotSha256": "20bf43482e33139cb84d10c9f1b0ade68ddea0166b0ea9218668e694554dc699",
+    "sourceSha256": {
+      "Cargo.toml": "9a9dcbc845b2f4439f580474893f503e65b498cbbf5812dd0ab7d455ccc4057d",
+      "src/lib.rs": "3b33d2b24954ef7241a206b580406c2a47efe32e48b3bc99d24ba5a02ebd7ff5",
+      "src/left/other.rs": "6c88a83663f93d15a016954fbcde499dc3d9c5b41d92dc60e528f0066f58035a",
+      "src/right/other.rs": "21e9d1855fc09f5484baacea6650be773b34e97e19e05d23f8b68ab1c2a8f0ef"
+    },
+    "tree": "9b63ee057b8f893da65c525e18123fd38c30d5b1",
+    "providerVersion": "rust-analyzer 1.97.1 (8bab26f4 2026-07-14)",
+    "steps": {
+      "ready": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": null,
+        "filterFocus": false,
+        "editorFocus": true,
+        "selection": [
+          0,
+          0
+        ]
+      },
+      "editor-caret-established": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": null,
+        "filterFocus": false,
+        "editorFocus": true,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "provider-published-three-markers": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": null,
+        "filterFocus": false,
+        "editorFocus": true,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "default-tree-with-three-diagnostics": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "table-default-has-no-selected-rows": {
+        "selected": [],
+        "focused": [],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "control-click-selects-first-row": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "control-click-selects-two-rows": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "right-click-selected-row-keeps-multi-selection": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [
+          "problems-table-copy",
+          "problems-table-copy-message"
+        ],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "copy-message-restores-clicked-row-focus": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "shift-f10-opens-context-menu-for-focused-row": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [
+          "problems-table-copy",
+          "problems-table-copy-message"
+        ],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "escape-restores-focus-and-keeps-selection": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 1, Col 33]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "right-click-unselected-row-keeps-selection": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [
+          "problems-table-copy",
+          "problems-table-copy-message"
+        ],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "copy-message-uses-only-unselected-focused-row": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 82, Col 27]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "right-click-opens-structured-copy-option": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [
+          "problems-table-copy",
+          "problems-table-copy-message"
+        ],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "structured-copy-restores-focus-without-preview": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/left/other.rs [Ln 82, Col 27]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "ordinary-navigation-preserves-multi-selection": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "control-c-copies-selected-diagnostics": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "menu": [],
+        "filter": "",
+        "filterFocus": false,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      },
+      "filter-control-c-keeps-filter-focus": {
+        "selected": [
+          "src/left/other.rs [Ln 1, Col 33]",
+          "src/right/other.rs [Ln 1, Col 36]"
+        ],
+        "focused": [],
+        "menu": [],
+        "filter": "E0308",
+        "filterFocus": true,
+        "editorFocus": false,
+        "selection": [
+          7,
+          7
+        ]
+      }
+    },
+    "clipboardChecks": {
+      "selected-message": "plain",
+      "cancel-preserves-clipboard": "plain",
+      "focused-only-message": "plain",
+      "focused-only-json": "json",
+      "selected-json": "json",
+      "filter-text": "plain"
+    },
+    "clipboardRestored": true
+  }
+}

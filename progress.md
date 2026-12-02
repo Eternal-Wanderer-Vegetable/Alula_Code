@@ -5,6 +5,8 @@
 
 ## Current State（当前状态，2026-12-02 更新）
 
+Issue #13 (LAY-16): Windows/Linux native Problems resize, restart and context-copy: 27 + 5 + 18 checkpoints per host. Explorer, Outline, Git Changes and Open Editors widget coverage and platform limits: [host matrix](docs/diagnostics/2026-12-02-p05/issue-13-host-interactions/matrix.json). Windows full-suite baseline failures remain separate; no product changes.
+
 ### P05.497 / feat-549 辅助窗口标签、组与文档交接（2026-12-02）
 
 - Issue #11 实现多标签、多组和跨窗移动、共享复制、重开。ABI 53 保持同一 Rust 文档身份，主窗保留撤销栈，关窗确认整窗接收后回收引用。

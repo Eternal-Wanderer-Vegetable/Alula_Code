@@ -4,6 +4,8 @@ Last Updated: 2026-12-02
 
 ## Current Objective
 
+Issue #13 (LAY-16): Windows/Linux native Problems resize, restart and context-copy: 27 + 5 + 18 checkpoints per host. Explorer, Outline, Git Changes and Open Editors widget coverage and platform limits: [host matrix](docs/diagnostics/2026-12-02-p05/issue-13-host-interactions/matrix.json). Windows full-suite baseline failures remain separate; no product changes.
+
 Issue #11 对应 P05.497 / feat-549，已完成。分支 `codex/issue-11-auxiliary-editors` 基于 `main` 的 `c75d58ed`。Windows 原生 Debug、Linux X11 Release 与 Windows 专项 90 项通过。Linux 完整门禁通过，Flutter 2,224 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.497-auxiliary-editor-handoff.md)。
 
 交接文件集中于辅助窗和主工作台的文档消息、Rust ABI 53 引用计数、组件测试和原生夹具。Windows 基线已有 Flutter 全量失败，Linux Release 通过多引擎关闭和回读。Linux Debug Impeller 的 X11/GLX 路径仍有图形错误，macOS实机和像素验收保留。接续时从最新 `main` 核对下一独立 issue。
