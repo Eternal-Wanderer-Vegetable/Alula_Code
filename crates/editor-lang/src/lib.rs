@@ -94,7 +94,7 @@ impl SyntaxEngine {
         // (byte_start, byte_end, kind)；同一区间取先出现的类别
         let mut spans: Vec<(usize, usize, String)> = Vec::new();
         while let Some(m) = matches.next() {
-            for cap in m.captures {
+            for cap in m.captures() {
                 let name = self
                     .capture_names
                     .get(cap.index as usize)
