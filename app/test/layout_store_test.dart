@@ -124,7 +124,7 @@ void main() {
       ..createSync();
     expect(store.saveHierarchyDirection(HierarchyDirection.outgoing), isFalse);
     expect(blocked.existsSync(), isTrue);
-    expect(tmp.listSync().map((entry) => entry.path), [blocked.path]);
+    expect(tmp.listSync().map((entry) => entry.uri), [blocked.uri]);
   });
 
   test('保存不留 .tmp 半写文件（原子替换）', () {

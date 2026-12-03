@@ -1,11 +1,16 @@
 # Session Handoff
 
-Last Updated: 2026-12-02
+Last Updated: 2026-12-03
 
 ## Current Objective
 
-P05.500 / feat-552 SCM 同路径双组 已完成。Issue #14。按 (path, staged) 区分行、打开比较与刷新目标；同路径两侧可独立折叠、选择及执行操作。真实 Git 验证 index 与工作区不同字节。Windows SCM 专项 44 项通过。Linux cargo fmt、workspace tests、Clippy、核心构建、flutter analyze 通过；离线依赖下 init.sh 全绿，Flutter 2,226 通过、3 跳过。 涉及 GitChangesList、workbench_page.dart 及两个 SCM 专项测试。无实现阻塞；下次从最新 main 查看下一独立 issue，批量 Git 操作继续归 P09。
+Issue #14 对应 P05.500 / feat-552，已完成。同一路径按暂存侧与工作区侧区分行、刷新及比较目标。真实 Git 验证 index 与工作区不同字节。PR 原分支的 Windows SCM 专项 44 项通过，Linux 完整门禁 Flutter 2,226 项通过、3 项跳过。实现涉及 `app/lib/git/git_changes_list.dart` 和 `app/lib/workbench/workbench_page.dart`，验证见 `app/test/git_changes_list_test.dart` 与 `app/test/git_integration_test.dart`。批量 Git 操作归 P09。
 
+Issue #13 (LAY-16) verified native Problems resizing, restart, and context-menu copy on Windows and Linux with 27 + 5 + 18 checkpoints per host. The Windows full-suite run used the test baseline fix from PR #40. Probe entry points are in `app/tool/problems_host_native_probe.dart` and `tools/vscode-parity/`. See the [host matrix](docs/diagnostics/2026-12-02-p05/issue-13-host-interactions/matrix.json) for widget coverage and platform limits.
+
+Issue #12 对应 P05.498 / feat-550，已完成。分支 `codex/issue-12-modal-editor` 基于 `main` 的 `8d660657`。固定版 15 个入口状态、Linux X11 发布构建六个路由、Windows 和 Linux 新增专项各 7 项通过。Linux 完整门禁 Flutter 2,231 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.498-preference-modal-routes.md)
+
+涉及 `app/lib/workbench/workbench_page.dart` 和 `app/test/workbench_preference_modal_routes_test.dart`。图形设置、键位和 Profiles 由 P07 提供，Extensions 由 P13 提供，Workspace Trust 由 P14 提供。下一会话从最新 `main` 核对下一个独立 issue 与 `docs/03`。
 
 Issue #11 对应 P05.497 / feat-549，已完成。分支 `codex/issue-11-auxiliary-editors` 基于 `main` 的 `c75d58ed`。Windows 原生 Debug、Linux X11 Release 与 Windows 专项 90 项通过。Linux 完整门禁通过，Flutter 2,224 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.497-auxiliary-editor-handoff.md)。
 
@@ -940,4 +945,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 Issue #8 的关联 PR 与 [P05.494 验收记录](docs/diagnostics/2026-12-02-p05/p05.494-open-editors-row-group-menus.md)。后续产品项按 docs/03 和新任务范围选择。
+从最新 `main` 核对开放 issue，按 `docs/03` 选择下一独立任务。Issue #13 的覆盖范围和平台限制见上方矩阵。

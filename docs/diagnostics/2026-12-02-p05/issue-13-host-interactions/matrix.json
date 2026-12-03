@@ -1,0 +1,46 @@
+{
+  "base": "8d66065798e02f3143a87f0047e9ebc2a426e6bb",
+  "issue": 13,
+  "flutter": "3.47.8",
+  "platforms": [
+    "Windows 11",
+    "Ubuntu 24.04 (WSL, Xvfb/Xfwm4 for native input)"
+  ],
+  "native": {
+    "Problems table": [
+      "Ctrl+click disjoint selection",
+      "right-click selected and unselected rows; copy message and JSON; cancel and return focus",
+      "filter selection Ctrl+C reads filter text, not diagnostics",
+      "all three column sashes: drag, click, double-click, min/max and header/cell alignment",
+      "open correct same-name resource and UTF-16 range",
+      "persist table mode on restart; widths reset to constrained defaults on table re-entry"
+    ]
+  },
+  "widget": {
+    "Explorer": [
+      "Shift+Arrow range",
+      "type ahead; modified chords ignored",
+      "Tree Find filtering, matching and focus"
+    ],
+    "Outline": [
+      "type navigation",
+      "Find restores branch and query",
+      "hover paint/tooltip delay and pointer anchor; focus and selection preserved"
+    ],
+    "Git Changes": [
+      "Ctrl+click, Shift+click and Shift+arrows; preserved islands",
+      "hover preserves focus, selection and keyboard target",
+      "context menu and cancellation"
+    ],
+    "Open Editors": [
+      "group and resource row menus",
+      "selection preservation on cancel and group operations"
+    ]
+  },
+  "limits": [
+    "No new product defect reproduced.",
+    "Native report covers P05.299 and P05.307 including overlapping earlier contracts; not ten independent replays.",
+    "Hover for Outline and Git Changes was tested with actual widgets using a simulated mouse, not recorded as an OS-level hover.",
+    "Do not count overlapping widget test invocations as unique tests."
+  ]
+}

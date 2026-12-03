@@ -1266,6 +1266,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'workbench.action.files.newUntitledFile',
       ),
     );
+    reg(
+      'workbench.action.openSettingsJson',
+      '首选项',
+      '打开设置 (JSON)',
+      () => _openPreferenceFile(keybindings: false),
+    );
+    reg(
+      'workbench.action.openGlobalKeybindingsFile',
+      '首选项',
+      '打开键盘快捷方式 (JSON)',
+      () => _openPreferenceFile(keybindings: true),
+    );
+    reg(
+      'alula.workbench.chooseModalEditorMode',
+      '首选项',
+      '选择模态编辑器模式',
+      _chooseModalEditorMode,
+    );
     reg('breadcrumbs.toggle', '查看', '切换面包屑',
         () async => _setBreadcrumbsEnabled(!_breadcrumbsEnabled));
     reg('breadcrumbs.toggleToOn', '面包屑', '开启并选择面包屑',
@@ -17199,6 +17217,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool asPreview = false,
     bool pinPreview = false,
     bool inBackground = false,
+    bool? openInModal,
     EditorGroup? Function(OpenDoc? existing)? targetForOpen,
   }) async {
     EditorGroup? targetGroup([OpenDoc? existing]) => targetForOpen == null
@@ -17212,12 +17231,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final core = _core;
     if (core == null) return;
     if (_detachedModalDocuments.containsKey(_canonicalPath(path))) return;
-    // LAY-13a：配置编辑器路径按 useModal 偏好以模态对话框打开（不进标签）。
+    final opensModal =
+        openInModal ?? _modalEditorUseMode.opensAutomatically(path);
     if (!_closingWorkbenchWindow &&
         !inBackground &&
         expectedContent == null &&
-        _findOpenDocumentByPath(path) == null &&
-        _modalEditorUseMode.opensAutomatically(path)) {
+        opensModal &&
+        _findOpenDocumentByPath(path) == null) {
       await _openModalEditor(core, path);
       return;
     }
@@ -17454,9 +17474,71 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return best?.region;
   }
 
-  // ---------- Modal 编辑器（LAY-13a） ----------
+  // ---------- Modal 编辑器（LAY-13） ----------
 
-  /// 以模态对话框打开配置编辑器路径（脱离视图，不入组；上游 useModal）。
+  Future<void> _openPreferenceFile({required bool keybindings}) async {
+    if (_core == null || _closingWorkbenchWindow) return;
+    final keybindingsPath = widget.keybindingsStore.resolvePath();
+    final path = keybindings
+        ? keybindingsPath
+        : p.join(p.dirname(keybindingsPath), 'settings.json');
+    final file = File(path);
+    try {
+      if (!file.existsSync()) {
+        try {
+          file.createSync(recursive: true, exclusive: true);
+          file.writeAsStringSync(
+            keybindings ? '[]\n' : '{}\n',
+            mode: FileMode.append,
+          );
+        } on PathExistsException {
+          // Another opener created the file first. Open its contents.
+        }
+      }
+    } on FileSystemException catch (error) {
+      setState(() => _statusDetail = '打开配置文件失败：${error.message}');
+      return;
+    }
+    // The keybindings command targets the active editor group. User settings
+    // request the modal editor when it is enabled.
+    await _openFileByPath(
+      path,
+      openInModal: !keybindings && _modalEditorUseMode != ModalEditorUseMode.off,
+    );
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    final active = _active;
+    final activePath = active?.path;
+    if (active != null &&
+        activePath != null &&
+        _canonicalPath(activePath) == _canonicalPath(path)) {
+      _focusEditorAfterLayout(_focused, active);
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
+  }
+
+  Future<void> _chooseModalEditorMode() => QuickInput.show(
+        context,
+        hint: '选择模态编辑器模式',
+        items: [
+          for (final mode in ModalEditorUseMode.values)
+            QuickItem(
+              label: mode.value,
+              description: mode == _modalEditorUseMode ? '当前' : null,
+              detail: switch (mode) {
+                ModalEditorUseMode.off => '在标签中打开',
+                ModalEditorUseMode.some => '设置等专用入口在模态编辑器中打开',
+                ModalEditorUseMode.all => '默认在模态编辑器中打开',
+              },
+              onRun: () async {
+                if (!mounted || _modalEditorUseMode == mode) return;
+                setState(() => _modalEditorUseMode = mode);
+                _scheduleStateSave();
+              },
+            ),
+        ],
+      );
+
+  /// 以模态对话框打开文档，移回标签前保持视图独立。
   Future<void> _openModalEditor(AlulaCore core, String path) async {
     final doc = _createDetachedModalDoc(core, path);
     if (doc == null || !mounted) return;
@@ -17466,6 +17548,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final navigator = Navigator.of(context, rootNavigator: true);
     late final RawDialogRoute<bool> route;
     var resolvingClose = false;
+    double? scrollOffset;
 
     bool isActive() => mounted && route.isActive;
 
@@ -17500,7 +17583,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             }
           }
         }
-        if (!moveToTab) _detachedModalDocuments.remove(modalPath);
+        if (moveToTab) {
+          scrollOffset = doc._scrollOffset;
+        } else {
+          _detachedModalDocuments.remove(modalPath);
+        }
         navigator.pop(moveToTab);
       } finally {
         resolvingClose = false;
@@ -17518,6 +17605,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       barrierDismissible: true,
       barrierLabel: '模态编辑器屏障',
       barrierColor: Colors.black54,
+      traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
       pageBuilder: (dialogContext, _, __) => PopScope<bool>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
@@ -17538,6 +17626,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             child: RustTextInputField(
               key: doc.inputFieldKey,
               inputWindow: doc.inputWindow,
+              autofocus: true,
               scrollController: doc.editorScrollController,
               tabSize: doc.tabSize,
               semanticsLabel: '${doc.name} 模态编辑器',
@@ -17561,14 +17650,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted) return;
     if (moveBack == true) {
       // 移回标签：同一 OpenDoc 视图入焦点组（状态/选区随行）。
+      final group = _focused;
       setState(() {
-        final group = _focused;
         group.docs.add(doc);
         group.activeDocId = doc.id;
         _noteActiveDocument(group, doc.id);
       });
       _syncCommandContext();
       _scheduleStateSave();
+      _focusEditorAfterLayout(group, doc, scrollOffset: scrollOffset);
       return;
     }
     _disposeModalEditorDoc(doc);
@@ -17584,6 +17674,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         id: id,
         name: _nameOf(path),
         path: path,
+        uri: _pathToUri(path),
         doc: coreDoc,
         fileOptions: decoded.options,
         savedFileOptions: decoded.options,
