@@ -4,6 +4,10 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #19 对应 P05.505 / feat-557，完成 Quick Access 的主窗口提供程序与命令贡献切片。分支 codex/issue-19-quick-access 基于 main 的 466dedce。主要改动位于 app/lib/workbench/workbench_page.dart、commands.dart、keybindings.dart、quick_input.dart。
+
+Windows 完整门禁 Flutter 2,254 项通过、3 项跳过，专项 125 项通过，Windows Release 独立桌面夹具 16 个检查点。Search、Tasks、Debug 等后续宿主与 macOS 实机及像素对照的待验收项见[验收记录](docs/diagnostics/2026-12-03-p05/p05.505-quick-access-contributions.md)。接续从最新 main 和 docs/03 核对下一独立项。
+
 Issue #18 对应 P05.504 / feat-556，已完成该验收切片。工作分支 codex/issue-18-native-drop-focus 基于 main 的 b452e9b3。主窗落点修改位于 app/lib/workbench/auxiliary_tab_drop_target.dart、app/lib/workbench/workbench_page.dart 和 app/lib/editor/editor_native_text_drag_drop.dart。菜单回焦位于 app/lib/workbench/title_bar.dart。
 
 Linux 完整门禁 2,250 项通过、3 项跳过。Windows 专项 40 项通过，全量初跑三项失败均通过独立复跑。两端原生检查各 19 项。macOS 原生交互与完整像素黄金图待验收。下一会话从最新 main 和 docs/03 核对下一独立项。[验收记录](docs/diagnostics/2026-12-03-p05/p05.504-native-resource-drop-focus.md)

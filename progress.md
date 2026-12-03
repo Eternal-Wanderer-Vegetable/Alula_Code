@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-03 更新）
 
+### P05.505 / feat-557 Quick Access 提供程序与命令贡献（2026-12-03）
+
+- Issue #19 接通 Open View 和三种编辑器前缀，增加规范 ID 查找、默认键位与排序回归。视图沿当前布局聚焦，取消恢复原焦点。
+- Windows 全量 Flutter 2,254 项通过、3 项跳过，专项 125 项通过，Windows 独立桌面 Release 夹具 16 项。固定参考的已采样路径及 Search、Tasks、Debug 等后续宿主已登记。[验收记录](docs/diagnostics/2026-12-03-p05/p05.505-quick-access-contributions.md)
+
 ### P05.504 / feat-556 原生跨应用拖放与输入焦点（2026-12-03）
 
 - Issue #18 接通主窗的系统文件拖放。正文边缘预览和拆分、两种来源的文件打开、取消和无效区域已纳入桌面验收。顶级菜单关闭恢复编辑器焦点。

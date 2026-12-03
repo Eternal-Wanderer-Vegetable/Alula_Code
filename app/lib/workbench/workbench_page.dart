@@ -537,6 +537,30 @@ final RegExp _rustIdentifierPattern = RegExp(
 
 typedef _QuickAccessRedirect = VoidCallback? Function(String);
 
+enum _EditorQuickAccess {
+  active(
+    'edt active ',
+    'workbench.action.showEditorsInActiveGroup',
+    '按最近使用顺序显示活动组编辑器',
+  ),
+  appearance(
+    'edt ',
+    showAllEditorsCommandId,
+    '按标签顺序显示所有编辑器',
+  ),
+  recent(
+    'edt mru ',
+    'workbench.action.showAllEditorsByMostRecentlyUsed',
+    '按最近使用顺序显示所有编辑器',
+  );
+
+  const _EditorQuickAccess(this.prefix, this.commandId, this.title);
+
+  final String prefix;
+  final String commandId;
+  final String title;
+}
+
 typedef _QuickAccessEntry = ({
   String prefix,
   String title,
@@ -1259,7 +1283,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         {String? shortcut,
         String? when,
         String? enablement,
-        Future<void> Function(Object? arguments)? runWithArguments}) {
+        Future<void> Function(Object? arguments)? runWithArguments,
+        bool showInPalette = true}) {
       _commands.register(Command(
         id: id,
         category: category,
@@ -1269,6 +1294,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         when: when,
         enablement: enablement,
         runWithArguments: runWithArguments,
+        showInPalette: showInPalette,
       ));
     }
 
@@ -1512,26 +1538,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       when: 'editorActive',
       enablement: 'editorActive',
     );
-    for (final (id, label, allGroups, quick, reverse) in const [
-      (
-        'workbench.action.showEditorsInActiveGroup',
-        '按最近使用顺序显示活动组编辑器',
-        false,
-        false,
-        false,
-      ),
-      (
-        'workbench.action.showAllEditorsByMostRecentlyUsed',
-        '按最近使用顺序显示所有编辑器',
-        true,
-        false,
-        false,
-      ),
+    for (final mode in _EditorQuickAccess.values) {
+      reg(
+        mode.commandId,
+        mode == _EditorQuickAccess.appearance ? '文件' : '查看',
+        mode.title,
+        () => _runQuickOpenAction(mode.prefix),
+      );
+    }
+    for (final (id, label, allGroups, reverse) in const [
       (
         'workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup',
         '快速打开组内上一个最近使用的编辑器',
         false,
-        true,
         false,
       ),
       (
@@ -1539,19 +1558,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         '快速打开组内最早使用的编辑器',
         false,
         true,
-        true,
       ),
       (
         'workbench.action.quickOpenPreviousRecentlyUsedEditor',
         '快速打开上一个最近使用的编辑器',
-        true,
         true,
         false,
       ),
       (
         'workbench.action.quickOpenLeastRecentlyUsedEditor',
         '快速打开最早使用的编辑器',
-        true,
         true,
         false,
       ),
@@ -1562,7 +1578,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         label,
         () async => _showRecentEditorPicker(
           allGroups: allGroups,
-          navigation: quick ? _recentEditorNavigation(id, reverse) : null,
+          navigation: _recentEditorNavigation(id, reverse),
         ),
         shortcut: _keybindings.shortcutFor(id),
         enablement: allGroups ? null : 'editorActive',
@@ -1714,6 +1730,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     reg(commandCenterQuickOpenCommandId, '查看', '打开命令中心',
         () async => _showQuickOpen(includeCommandCenterModes: true));
+    reg(openViewCommandId, '查看', '打开视图', () => _runQuickOpenAction('view '));
+    reg(
+      quickOpenViewCommandId,
+      '查看',
+      '快速打开视图',
+      () async => _showViewQuickAccess(
+        'view ',
+        QuickInput.externalFocus(),
+        navigation: _recentEditorNavigation(quickOpenViewCommandId, false),
+      ),
+      showInPalette: false,
+    );
     reg('view.search', '查看', '全局搜索…', () async => _revealSearchView());
     for (final (id, view, title) in const [
       ('workbench.view.explorer', 'explorer', '资源管理器'),
@@ -6214,6 +6242,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _QuickAccessRedirect? prefixRedirect,
   }) {
     final previousFocus = restoreFocus ?? QuickInput.externalFocus();
+    final entries = _quickAccessEntries(previousFocus);
     final sourcePart = _workbenchFocusPartFor(previousFocus);
     final currentLocation = _layout.activityBarLocation;
     final callHierarchyAvailable =
@@ -6235,7 +6264,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     };
     final available = [
       for (final c in _commands.all)
-        if (c.id != 'breadcrumbs.toggleToOn' &&
+        if (c.showInPalette &&
+            c.id != 'breadcrumbs.toggleToOn' &&
             c.id != copyActiveFilePathCommandId &&
             c.id != exitZenModeCommandId &&
             c.id != commandCenterQuickOpenCommandId &&
@@ -6264,25 +6294,77 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             (c.id != 'editor.showTypeHierarchy' || typeHierarchyAvailable))
           c,
     ];
-    final byId = {for (final c in available) c.id: c};
-    // LAY-17c：空查询时最近使用的命令排在前面（其余保持注册顺序）；输入查询后
-    // 由 QuickInput 的相关度排序接管，历史只在同分时作为稳定次级顺序。
-    final orderedIds = _commandHistory.order(byId.keys.toList());
-    final recentIds = _commandHistory.commandIds.where(byId.containsKey).toSet();
-    QuickItem itemFor(String id) => QuickItem(
-      label: byId[id]!.label,
-      description: _keybindings.shortcutFor(id) ?? byId[id]!.shortcut,
-      commandId: id,
-      arguments: switch (id) {
-        saveAllInGroupCommandId => _groupSaveAllArgumentsForFocus(previousFocus),
-        'workbench.action.moveFocusedView' => (focus: previousFocus),
-        focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
-        _increaseViewSizeCommandId || _decreaseViewSizeCommandId =>
-          (part: sourcePart),
-        _ when _newEditorGroupCommands.containsKey(id) => (part: sourcePart),
-        _ => null,
-      },
-    );
+    QuickItem itemFor(Command command) => QuickItem(
+          label: command.label,
+          description: _keybindings.shortcutFor(command.id) ?? command.shortcut,
+          commandId: command.id,
+          arguments: switch (command.id) {
+            saveAllInGroupCommandId =>
+              _groupSaveAllArgumentsForFocus(previousFocus),
+            'workbench.action.moveFocusedView' => (focus: previousFocus),
+            focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
+            _increaseViewSizeCommandId || _decreaseViewSizeCommandId => (
+                part: sourcePart
+              ),
+            final id when _newEditorGroupCommands.containsKey(id) => (
+                part: sourcePart
+              ),
+            _ => null,
+          },
+        );
+    List<QuickItem> itemsFor(String value) {
+      final query =
+          value.startsWith('>') ? value.substring(1).trim() : value.trim();
+      final exact = _commands.byId(query)?.id;
+      final history = _commandHistory.commandIds;
+      final historyRanks = {
+        for (final (index, id) in history.indexed) id: index,
+      };
+      final matches = <({Command command, int score})>[];
+      for (final command in available) {
+        if (!_commands.isVisible(command.id)) continue;
+        final score = exact == null
+            ? fuzzyScore(query, command.label)
+            : command.id == exact
+                ? 0
+                : null;
+        if (score != null) matches.add((command: command, score: score));
+      }
+      matches.sort((left, right) {
+        final a = left.command;
+        final b = right.command;
+        final aExact = a.title == query || a.label == query ? 1 : 0;
+        final bExact = b.title == query || b.label == query ? 1 : 0;
+        final byExact = bExact.compareTo(aExact);
+        if (byExact != 0) return byExact;
+        final byScore = right.score.compareTo(left.score);
+        if (byScore != 0) return byScore;
+        final byHistory = (historyRanks[a.id] ?? history.length)
+            .compareTo(historyRanks[b.id] ?? history.length);
+        if (byHistory != 0) return byHistory;
+        final byLabel = a.label.compareTo(b.label);
+        return byLabel != 0 ? byLabel : a.id.compareTo(b.id);
+      });
+      if (query.isNotEmpty) {
+        return [for (final match in matches) itemFor(match.command)];
+      }
+      final byId = {
+        for (final match in matches) match.command.id: match.command
+      };
+      final recent = [
+        for (final id in history)
+          if (byId.remove(id) case final command?) command,
+      ];
+      return [
+        if (recent.isNotEmpty)
+          const QuickItem(label: '最近使用', kind: QuickItemKind.separator),
+        for (final command in recent) itemFor(command),
+        if (recent.isNotEmpty && byId.isNotEmpty)
+          const QuickItem(label: '其他命令', kind: QuickItemKind.separator),
+        for (final command in byId.values) itemFor(command),
+      ];
+    }
+
     QuickInput.show(
       context,
       topInset: _quickAccessTopInset,
@@ -6293,16 +6375,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       restoreFocus: previousFocus,
       dismissForKeyEvent: _quickInputFocusTransfer,
       redirectOnInput: prefixRedirect ??
-          (value) => _quickAccessHelpRedirect(value, previousFocus),
+          (value) => _quickAccessEntryRedirect(
+                value,
+                entries,
+                previousFocus,
+                currentCommand: showCommandsCommandId,
+                fallbackToFiles: false,
+              ),
       onCommandExecuted: _recordCommandPaletteAccept,
-      items: [
-        if (recentIds.isNotEmpty)
-          const QuickItem(label: '最近使用', kind: QuickItemKind.separator),
-        for (final id in orderedIds.where(recentIds.contains)) itemFor(id),
-        if (recentIds.isNotEmpty)
-          const QuickItem(label: '其他命令', kind: QuickItemKind.separator),
-        for (final id in orderedIds.where((id) => !recentIds.contains(id))) itemFor(id),
-      ],
+      items: const [],
+      itemsProvider: itemsFor,
       commands: _commands,
     );
   }
@@ -7166,6 +7248,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               restoreFocus: restoreFocus,
               prefixRedirect: redirect),
         ),
+        (
+          prefix: 'view ',
+          title: '打开视图',
+          command: openViewCommandId,
+          run: (value, redirect) => _showViewQuickAccess(value, restoreFocus,
+              prefixRedirect: redirect),
+        ),
+        for (final mode in _EditorQuickAccess.values)
+          (
+            prefix: mode.prefix,
+            title: mode.title,
+            command: mode.commandId,
+            run: (value, redirect) => _showRecentEditorPicker(
+                  allGroups: mode != _EditorQuickAccess.active,
+                  quickAccess: mode,
+                  initialValue: value,
+                  restoreFocus: restoreFocus,
+                  prefixRedirect: redirect,
+                ),
+          ),
       ];
 
   Future<void> _openQuickAccessEntry(
@@ -7174,7 +7276,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     List<_QuickAccessEntry> entries,
     FocusNode? restoreFocus,
   ) async {
-    if (!mounted) return;
+    if (!mounted || !_commands.isEnabled(entry.command)) return;
     // Keep the original focus if an unavailable provider opens no picker.
     if (restoreFocus?.context != null) restoreFocus!.requestFocus();
     await entry.run(
@@ -7192,15 +7294,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String value,
     List<_QuickAccessEntry> entries,
   ) {
-    // Prefer @: over @ when both prefixes match.
-    for (final entry in entries.reversed) {
-      if (entry.prefix.isNotEmpty &&
+    _QuickAccessEntry? match;
+    for (final entry in entries) {
+      if (entry.prefix.length > (match?.prefix.length ?? 0) &&
           value.startsWith(entry.prefix) &&
           _commands.isEnabled(entry.command)) {
-        return entry;
+        match = entry;
       }
     }
-    return null;
+    return match;
   }
 
   VoidCallback? _quickAccessEntryRedirect(
@@ -7208,13 +7310,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     List<_QuickAccessEntry> entries,
     FocusNode? restoreFocus, {
     required String? currentCommand,
+    bool fallbackToFiles = true,
   }) {
     if (_quickAccessHelpRedirect(value, restoreFocus, availableEntries: entries)
         case final help?) {
       return help;
     }
-    final entry = _quickAccessPrefixedEntry(value, entries) ?? entries.first;
-    if (entry.command == currentCommand || !_commands.isEnabled(entry.command)) {
+    final entry = _quickAccessPrefixedEntry(value, entries) ??
+        (fallbackToFiles ? entries.first : null);
+    if (entry == null ||
+        entry.command == currentCommand ||
+        !_commands.isEnabled(entry.command)) {
       return null;
     }
     return () =>
@@ -7313,6 +7419,99 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             availableEntries: entries),
       ),
     ];
+  }
+
+  void _showViewQuickAccess(
+    String initialValue,
+    FocusNode? restoreFocus, {
+    _QuickAccessRedirect? prefixRedirect,
+    QuickInputNavigation? navigation,
+  }) {
+    final targets = <({String group, String label, String commandId})>[];
+    for (final location in const [
+      primarySidebarViewLocation,
+      panelSidebarViewLocation,
+      secondarySidebarViewLocation,
+    ]) {
+      final group = _sidebarViewLocationLabel(location);
+      for (final (view, commandId) in const [
+        ('explorer', 'workbench.view.explorer'),
+        ('search', 'view.search'),
+        ('git', 'workbench.view.scm'),
+        ('outline', 'outline.focus'),
+      ]) {
+        if (_layout.sidebarViewLocation(view) == location) {
+          targets.add((
+            group: group,
+            label: _sidebarViewLabel(view),
+            commandId: commandId,
+          ));
+        }
+      }
+      if (location == panelSidebarViewLocation) {
+        targets.add((
+          group: group,
+          label: '问题',
+          commandId: 'workbench.action.problems.focus',
+        ));
+      }
+    }
+    final explorer = _sidebarViewLabel('explorer');
+    targets.addAll([
+      (
+        group: explorer,
+        label: '打开的编辑器',
+        commandId: focusOpenEditorsViewCommandId,
+      ),
+      (
+        group: explorer,
+        label: _workspaceRoot == null ? '未打开文件夹' : '文件夹',
+        commandId: 'workbench.view.explorer',
+      ),
+    ]);
+
+    List<QuickItem> itemsFor(String value) {
+      final query = value.startsWith('view ')
+          ? value.substring('view '.length).trim()
+          : value.trim();
+      final items = <QuickItem>[];
+      String? lastGroup;
+      for (final target in targets) {
+        if (!_commands.isVisible(target.commandId) ||
+            (fuzzyScore(query, target.label) == null &&
+                fuzzyScore(query, target.group) == null)) {
+          continue;
+        }
+        if (target.group != lastGroup) {
+          items.add(
+              QuickItem(label: target.group, kind: QuickItemKind.separator));
+          lastGroup = target.group;
+        }
+        items.add(QuickItem(
+          label: target.label,
+          commandId: target.commandId,
+          initiallyActive: items.length == 1,
+        ));
+      }
+      return items;
+    }
+
+    unawaited(QuickInput.show(
+      context,
+      hint: '输入视图名称',
+      emptyMessage: '没有匹配的视图',
+      topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
+      initialValue: initialValue,
+      queryPrefix: 'view',
+      restoreFocus: restoreFocus,
+      navigation: navigation,
+      dismissForKeyEvent: _quickInputFocusTransfer,
+      redirectOnInput: prefixRedirect,
+      items: navigation == null ? const [] : itemsFor(initialValue),
+      itemsProvider: navigation == null ? itemsFor : null,
+      commands: _commands,
+    ));
   }
 
   void _showQuickOpen({
@@ -17602,6 +17801,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     group.recentDocIds.insert(0, documentId);
     _editorActivationClock++;
     if (activateGroup) group.lastActivationOrder = _editorActivationClock;
+    if (group._welcomeInput case final welcome? when welcome.id == documentId) {
+      welcome.lastActivationOrder = _editorActivationClock;
+    }
     final tab = group.docs.where((doc) => doc.id == documentId).firstOrNull;
     if (tab != null) {
       for (final view in tab._tabViews) {
@@ -34393,6 +34595,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     return QuickInputNavigation(
       startAtLast: reverse,
+      cycleKey: trigger?.trigger ?? LogicalKeyboardKey.tab,
       acceptOnRelease: releaseKeys.intersection(held),
     );
   }
@@ -34401,44 +34604,65 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required bool allGroups,
     QuickInputNavigation? navigation,
     EditorGroup? targetGroup,
+    _EditorQuickAccess? quickAccess,
+    String? initialValue,
+    FocusNode? restoreFocus,
+    _QuickAccessRedirect? prefixRedirect,
   }) {
     if (_recentEditorPickerOpen) return;
     final previousGroup = _focused;
     final previous = previousGroup.active;
     final currentGroup = targetGroup ?? previousGroup;
     final workspaceGeneration = _quickOpenWorkspaceGeneration;
-    final queryPrefix = targetGroup == null ? null : 'edt active';
-    final groups = allGroups ? _groups.values : [currentGroup];
-    final candidates = <({EditorGroup group, OpenDoc doc, int index})>[];
-    final labels = <OpenDoc, String>{};
+    final queryPrefix = quickAccess?.prefix.trimRight() ??
+        (targetGroup == null ? null : 'edt active');
+    final visualGroups =
+        quickAccess == null ? _groups.values : _editorGroupsInVisualOrder();
+    final groups = allGroups ? visualGroups : [currentGroup];
+    final byAppearance = quickAccess == _EditorQuickAccess.appearance;
+    final candidates =
+        <({EditorGroup group, _EditorTabInput input, int index})>[];
+    final labels = <_EditorTabInput, String>{};
     for (final group in groups) {
+      final inputs = quickAccess == null ? group.docs : group._tabInputs;
       final groupLabels = EditorTabLabelPolicy.labelsFor([
-        for (final doc in group.docs)
-          EditorTabLabelInput(name: doc.name, path: doc.path),
+        for (final input in inputs)
+          EditorTabLabelInput(name: input.name, path: input.path),
       ]);
-      for (final (index, doc) in group.docs.indexed) {
-        labels[doc] = groupLabels[index];
+      for (final (index, input) in inputs.indexed) {
+        labels[input] = groupLabels[index];
       }
-      final remaining = {for (final doc in group.docs.reversed) doc.id: doc};
-      for (final id in group.recentDocIds) {
-        final doc = remaining.remove(id);
-        if (doc != null) {
-          candidates.add((group: group, doc: doc, index: candidates.length));
+      final remaining = {
+        for (final input in byAppearance ? inputs : inputs.reversed)
+          input.id: input,
+      };
+      if (!byAppearance) {
+        for (final id in group.recentDocIds) {
+          final input = remaining.remove(id);
+          if (input != null) {
+            candidates
+                .add((group: group, input: input, index: candidates.length));
+          }
         }
       }
-      for (final doc in remaining.values) {
-        candidates.add((group: group, doc: doc, index: candidates.length));
+      for (final input in remaining.values) {
+        candidates.add((group: group, input: input, index: candidates.length));
       }
     }
-    if (allGroups) {
+    int lastActivation(_EditorTabInput input) => switch (input) {
+          OpenDoc() => input._lastTabActivationOrder,
+          _WelcomeEditorInput() => input.lastActivationOrder,
+          _ => 0,
+        };
+    if (allGroups && !byAppearance) {
       candidates.sort((left, right) {
-        final byOrder = right.doc._lastTabActivationOrder
-            .compareTo(left.doc._lastTabActivationOrder);
+        final byOrder =
+            lastActivation(right.input).compareTo(lastActivation(left.input));
         return byOrder != 0 ? byOrder : left.index.compareTo(right.index);
       });
     }
     final groupNumbers = {
-      for (final (index, group) in _groups.values.indexed) group: index + 1,
+      for (final (index, group) in visualGroups.indexed) group: index + 1,
     };
     final temporaryGroupFocus = !identical(currentGroup, previousGroup);
     if (temporaryGroupFocus) {
@@ -34447,36 +34671,53 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _recentEditorPickerOpen = true;
     var editorPicked = false;
+    VoidCallback? redirect;
     final picker = QuickInput.show(
       context,
-      hint: allGroups ? '最近使用的编辑器' : '组内最近使用的编辑器',
+      hint: quickAccess?.title ?? (allGroups ? '最近使用的编辑器' : '组内最近使用的编辑器'),
       navigation: navigation,
-      initialValue: queryPrefix == null ? '' : '$queryPrefix ',
+      topInset: quickAccess == null ? null : _quickAccessTopInset,
+      position:
+          quickAccess == null ? QuickInputPosition.top : _quickInputPosition,
+      initialValue:
+          initialValue ?? (queryPrefix == null ? '' : '$queryPrefix '),
       queryPrefix: queryPrefix,
-      restoreFocus:
-          previous == null ? null : _focusNodeFor(previousGroup, previous),
+      restoreFocus: restoreFocus ??
+          (previous == null ? null : _focusNodeFor(previousGroup, previous)),
+      dismissForKeyEvent: quickAccess == null ? null : _quickInputFocusTransfer,
+      redirectOnInput: prefixRedirect == null
+          ? null
+          : (value) {
+              final next = prefixRedirect(value);
+              return next == null ? null : () => redirect = next;
+            },
       onClose: () => _recentEditorPickerOpen = false,
       items: [
-        for (final (:group, :doc, index: _) in candidates)
+        for (final (:group, :input, index: _) in candidates)
           QuickItem(
-            label: labels[doc] ?? doc.name,
+            label: labels[input] ?? input.name,
             description: allGroups && groups.length > 1
                 ? '编辑器组 ${groupNumbers[group]}'
                 : null,
             onRun: () async {
-              if (mounted &&
-                  (targetGroup == null ||
-                      (workspaceGeneration == _quickOpenWorkspaceGeneration &&
-                          group.docs.contains(doc))) &&
-                  identical(_groups[group.region], group)) {
-                editorPicked = true;
-                _activateEditorFromOverflow(group, doc.id);
+              if (!mounted ||
+                  workspaceGeneration != _quickOpenWorkspaceGeneration ||
+                  !identical(_groups[group.region], group) ||
+                  !group._tabInputs.contains(input)) {
+                return;
+              }
+              editorPicked = true;
+              if (input is _WelcomeEditorInput) {
+                _activateWelcomeTab(group);
+              } else {
+                _activateEditorFromOverflow(group, input.id);
               }
             },
           ),
       ],
     );
     unawaited(picker.then((_) {
+      redirect?.call();
       if (mounted &&
           temporaryGroupFocus &&
           !editorPicked &&
@@ -41724,6 +41965,7 @@ final class _WelcomeEditorInput implements _EditorTabInput {
 
   int index;
   String? stepId;
+  int lastActivationOrder = 0;
 
   @override
   String get name => '欢迎';

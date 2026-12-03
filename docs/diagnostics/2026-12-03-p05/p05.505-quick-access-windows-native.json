@@ -1,0 +1,354 @@
+{
+  "platform": "Windows private WinSta0 desktop",
+  "checkpoints": [
+    {
+      "name": "restored source editor focus",
+      "input": null,
+      "hint": null,
+      "rows": [],
+      "focus": null,
+      "editorFocus": [
+        {
+          "focused": true,
+          "text": "bravo 🦊\nfixture\n",
+          "selection": 0
+        }
+      ],
+      "history": []
+    },
+    {
+      "name": "F1 opens palette",
+      "input": "",
+      "hint": "输入命令名（> 前缀可省）",
+      "rows": [
+        "qi-Emmet: 减少 0.1",
+        "qi-Emmet: 减少 1",
+        "qi-Emmet: 减少 10",
+        "qi-Emmet: 增加 0.1",
+        "qi-Emmet: 增加 1",
+        "qi-Emmet: 增加 10",
+        "qi-Merge Editor: Open Merge Editor",
+        "qi-导航: 关闭类型层级",
+        "qi-导航: 关闭调用层级",
+        "qi-导航: 前进",
+        "qi-导航: 后退",
+        "qi-导航: 显示传入调用",
+        "qi-导航: 显示传出调用",
+        "qi-导航: 显示子类型",
+        "qi-导航: 显示父类型",
+        "qi-导航: 转到上次编辑位置",
+        "qi-导航: 转到声明",
+        "qi-导航: 转到实现",
+        "qi-导航: 转到类型定义",
+        "qi-导航: 速览声明",
+        "qi-导航: 速览实现",
+        "qi-导航: 速览类型定义",
+        "qi-导航: 重定位类型层级",
+        "qi-导航: 重定位调用层级"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": []
+    },
+    {
+      "name": "exact canonical command ID",
+      "input": "workbench.action.openView",
+      "hint": "输入命令名（> 前缀可省）",
+      "rows": [
+        "qi-查看: 打开视图"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": []
+    },
+    {
+      "name": "command accepts and opens view picker",
+      "input": "view ",
+      "hint": "输入视图名称",
+      "rows": [
+        "qi-查看: 打开视图",
+        "qi-separator-主侧栏",
+        "qi-资源管理器",
+        "qi-搜索",
+        "qi-源代码管理",
+        "qi-大纲",
+        "qi-separator-面板",
+        "qi-问题",
+        "qi-separator-资源管理器",
+        "qi-打开的编辑器",
+        "qi-文件夹"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "view label filtering",
+      "input": "view 搜索",
+      "hint": "输入视图名称",
+      "rows": [
+        "qi-separator-主侧栏",
+        "qi-搜索"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "Escape restores source editor",
+      "input": null,
+      "hint": null,
+      "rows": [],
+      "focus": null,
+      "editorFocus": [
+        {
+          "focused": true,
+          "text": "bravo 🦊\nfixture\n",
+          "selection": 0
+        }
+      ],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "F1 before edt ",
+      "input": "",
+      "hint": "输入命令名（> 前缀可省）",
+      "rows": [
+        "qi-separator-最近使用",
+        "qi-查看: 打开视图",
+        "qi-separator-其他命令",
+        "qi-Emmet: 减少 0.1",
+        "qi-Emmet: 减少 1",
+        "qi-Emmet: 减少 10",
+        "qi-Emmet: 增加 0.1",
+        "qi-Emmet: 增加 1",
+        "qi-Emmet: 增加 10",
+        "qi-Merge Editor: Open Merge Editor",
+        "qi-导航: 关闭类型层级",
+        "qi-导航: 关闭调用层级",
+        "qi-导航: 前进",
+        "qi-导航: 后退",
+        "qi-导航: 显示传入调用",
+        "qi-导航: 显示传出调用",
+        "qi-导航: 显示子类型",
+        "qi-导航: 显示父类型",
+        "qi-导航: 转到上次编辑位置",
+        "qi-导航: 转到声明",
+        "qi-导航: 转到实现",
+        "qi-导航: 转到类型定义",
+        "qi-导航: 速览声明",
+        "qi-导航: 速览实现"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "prefix and real tab order edt ",
+      "input": "edt ",
+      "hint": "按标签顺序显示所有编辑器",
+      "rows": [
+        "qi-alpha.txt",
+        "qi-bravo.txt",
+        "qi-未命名",
+        "qi-charlie.txt"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "cancel edt ",
+      "input": null,
+      "hint": null,
+      "rows": [],
+      "focus": null,
+      "editorFocus": [
+        {
+          "focused": true,
+          "text": "bravo 🦊\nfixture\n",
+          "selection": 0
+        }
+      ],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "F1 before edt active ",
+      "input": "",
+      "hint": "输入命令名（> 前缀可省）",
+      "rows": [
+        "qi-separator-最近使用",
+        "qi-查看: 打开视图",
+        "qi-separator-其他命令",
+        "qi-Emmet: 减少 0.1",
+        "qi-Emmet: 减少 1",
+        "qi-Emmet: 减少 10",
+        "qi-Emmet: 增加 0.1",
+        "qi-Emmet: 增加 1",
+        "qi-Emmet: 增加 10",
+        "qi-Merge Editor: Open Merge Editor",
+        "qi-导航: 关闭类型层级",
+        "qi-导航: 关闭调用层级",
+        "qi-导航: 前进",
+        "qi-导航: 后退",
+        "qi-导航: 显示传入调用",
+        "qi-导航: 显示传出调用",
+        "qi-导航: 显示子类型",
+        "qi-导航: 显示父类型",
+        "qi-导航: 转到上次编辑位置",
+        "qi-导航: 转到声明",
+        "qi-导航: 转到实现",
+        "qi-导航: 转到类型定义",
+        "qi-导航: 速览声明",
+        "qi-导航: 速览实现"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "prefix and real tab order edt active ",
+      "input": "edt active ",
+      "hint": "按最近使用顺序显示活动组编辑器",
+      "rows": [
+        "qi-bravo.txt",
+        "qi-未命名",
+        "qi-alpha.txt"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "cancel edt active ",
+      "input": null,
+      "hint": null,
+      "rows": [],
+      "focus": null,
+      "editorFocus": [
+        {
+          "focused": true,
+          "text": "bravo 🦊\nfixture\n",
+          "selection": 0
+        }
+      ],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "F1 before edt mru ",
+      "input": "",
+      "hint": "输入命令名（> 前缀可省）",
+      "rows": [
+        "qi-separator-最近使用",
+        "qi-查看: 打开视图",
+        "qi-separator-其他命令",
+        "qi-Emmet: 减少 0.1",
+        "qi-Emmet: 减少 1",
+        "qi-Emmet: 减少 10",
+        "qi-Emmet: 增加 0.1",
+        "qi-Emmet: 增加 1",
+        "qi-Emmet: 增加 10",
+        "qi-Merge Editor: Open Merge Editor",
+        "qi-导航: 关闭类型层级",
+        "qi-导航: 关闭调用层级",
+        "qi-导航: 前进",
+        "qi-导航: 后退",
+        "qi-导航: 显示传入调用",
+        "qi-导航: 显示传出调用",
+        "qi-导航: 显示子类型",
+        "qi-导航: 显示父类型",
+        "qi-导航: 转到上次编辑位置",
+        "qi-导航: 转到声明",
+        "qi-导航: 转到实现",
+        "qi-导航: 转到类型定义",
+        "qi-导航: 速览声明",
+        "qi-导航: 速览实现"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "prefix and real tab order edt mru ",
+      "input": "edt mru ",
+      "hint": "按最近使用顺序显示所有编辑器",
+      "rows": [
+        "qi-Merge Editor: Open Merge Editor",
+        "qi-bravo.txt",
+        "qi-charlie.txt",
+        "qi-未命名",
+        "qi-alpha.txt"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "filter to other group",
+      "input": "edt mru charli",
+      "hint": "按最近使用顺序显示所有编辑器",
+      "rows": [
+        "qi-charlie.txt"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.openView"
+      ]
+    },
+    {
+      "name": "Enter focuses target group",
+      "input": null,
+      "hint": null,
+      "rows": [],
+      "focus": null,
+      "editorFocus": [
+        {
+          "focused": true,
+          "text": "charlie 🦊\nfixture\n",
+          "selection": 0
+        }
+      ],
+      "history": [
+        "workbench.action.openView"
+      ]
+    }
+  ],
+  "dpi": 120,
+  "exeSha256": "2caf5cad254abea299bfc81b33917a480d5f2f76543d0563c23dd1d4e29f094c",
+  "aotSha256": "d0f72dddaabc6d30b188a09cf8e98a7e90985183d660c23ca66ab67d1a6ba65f",
+  "flutterFixtureSha256": "426dbf4b2b321186f0ff4a95a55d072926d54b0fc011ecd22ba1c7ca863b059a",
+  "fileSha256": {
+    "alpha.txt": "92f343aa79ca27ef21fde8c83f46e7386ed72cab283eaa6767c4a800df514a66",
+    "bravo.txt": "34e6b9799c53373901d05559ee83c8f0475ed5beb378b130fcdfbbdcd182c3b8",
+    "charlie.txt": "cae21afdb7b4dabab415f0b027ee3d093c87fb8811be0f48e180bff180e912dc"
+  },
+  "exit": 0,
+  "passed": true,
+  "productRelease": {
+    "exeSha256": "2caf5cad254abea299bfc81b33917a480d5f2f76543d0563c23dd1d4e29f094c",
+    "aotSha256": "d1547dd3bd008e659397fcafde46b5c38ddb58736ee3dee599c4b73762ac05c7"
+  }
+}

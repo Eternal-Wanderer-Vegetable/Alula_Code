@@ -1,0 +1,261 @@
+{
+  "commit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "platform": "Windows",
+  "version": "Code-OSS 1.145.0 development",
+  "electronSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+  "observation": "isolated desktop profile with two local fixture files, keyboard CDP events, viewport rows",
+  "states": {
+    "openViewCommand": {
+      "open": false,
+      "value": ">Open View",
+      "rows": [
+        {
+          "label": "Explorer: Focus on Open Editors View, Control+K E",
+          "text": "Explorer: Focus on Open Editors ViewCtrl+K E"
+        },
+        {
+          "label": "Open Accessible View, Alt+F2",
+          "text": "Open Accessible ViewAlt+F2"
+        },
+        {
+          "label": "View: Open View",
+          "text": "View: Open View"
+        },
+        {
+          "label": "Developer: Open Log..., similar commands",
+          "text": "Developer: Open Log...similar commands"
+        },
+        {
+          "label": "File: Open Active Editor in New Empty Workspace",
+          "text": "File: Open Active Editor in New Empty Workspace"
+        },
+        {
+          "label": "Search Editor: Open New Search Editor to the Side",
+          "text": "Search Editor: Open New Search Editor to the Side"
+        },
+        {
+          "label": "Search Editor: Open Search Editor",
+          "text": "Search Editor: Open Search Editor"
+        }
+      ]
+    },
+    "view": {
+      "open": true,
+      "value": "view ",
+      "rows": [
+        {
+          "label": "Explorer, Side Bar",
+          "text": "Explorer | Side Bar"
+        },
+        {
+          "label": "Search",
+          "text": "Search"
+        },
+        {
+          "label": "Source Control",
+          "text": "Source Control"
+        },
+        {
+          "label": "Run and Debug",
+          "text": "Run and Debug"
+        },
+        {
+          "label": "Extensions",
+          "text": "Extensions"
+        },
+        {
+          "label": "Problems, Panel",
+          "text": "Problems | Panel"
+        },
+        {
+          "label": "Output",
+          "text": "Output"
+        },
+        {
+          "label": "Terminal",
+          "text": "Terminal"
+        },
+        {
+          "label": "Ports",
+          "text": "Ports"
+        },
+        {
+          "label": "Chat, Secondary Side Bar",
+          "text": "Chat | Secondary Side Bar"
+        },
+        {
+          "label": "Open Editors, Side Bar / Explorer",
+          "text": "Open Editors | Side Bar / Explorer"
+        },
+        {
+          "label": "Folders",
+          "text": "Folders"
+        },
+        {
+          "label": "Outline",
+          "text": "Outline"
+        },
+        {
+          "label": "Timeline",
+          "text": "Timeline"
+        },
+        {
+          "label": "Search, Side Bar / Search",
+          "text": "Search | Side Bar / Search"
+        },
+        {
+          "label": "Changes, Side Bar / Source Control",
+          "text": "Changes | Side Bar / Source Control"
+        },
+        {
+          "label": "Run, Side Bar / Run and Debug",
+          "text": "Run | Side Bar / Run and Debug"
+        }
+      ]
+    },
+    "viewFilter": {
+      "open": true,
+      "value": "view Outline",
+      "rows": [
+        {
+          "label": "Outline, Explorer",
+          "text": "Outline | Explorer"
+        }
+      ]
+    },
+    "appearance": {
+      "open": true,
+      "value": "edt ",
+      "rows": [
+        {
+          "label": "alpha.txt",
+          "text": "alpha.txt"
+        },
+        {
+          "label": "bravo.txt",
+          "text": "bravo.txt"
+        }
+      ]
+    },
+    "active": {
+      "open": true,
+      "value": "edt active ",
+      "rows": [
+        {
+          "label": "alpha.txt",
+          "text": "alpha.txt"
+        },
+        {
+          "label": "bravo.txt",
+          "text": "bravo.txt"
+        }
+      ]
+    },
+    "recent": {
+      "open": true,
+      "value": "edt mru ",
+      "rows": [
+        {
+          "label": "alpha.txt",
+          "text": "alpha.txt"
+        },
+        {
+          "label": "bravo.txt",
+          "text": "bravo.txt"
+        }
+      ]
+    },
+    "accept": {
+      "open": false,
+      "value": "edt mru ",
+      "rows": [
+        {
+          "label": "alpha.txt",
+          "text": "alpha.txtSide Bar / Source Control"
+        },
+        {
+          "label": "bravo.txt",
+          "text": "bravo.txtExplorer"
+        }
+      ]
+    },
+    "help": {
+      "open": true,
+      "value": "?",
+      "rows": [
+        {
+          "label": "…, Go to File",
+          "text": "…Go to File | Ctrl | + | P"
+        },
+        {
+          "label": ":, Go to Line/Column",
+          "text": ":Go to Line/Column | Ctrl | + | G"
+        },
+        {
+          "label": "::, Go to Offset",
+          "text": "::Go to Offset"
+        },
+        {
+          "label": "@, Go to Symbol in Editor",
+          "text": "@Go to Symbol in Editor | Ctrl | + | Shift | + | O"
+        },
+        {
+          "label": "@:, Go to Symbol in Editor by Category",
+          "text": "@:Go to Symbol in Editor by Category"
+        },
+        {
+          "label": "#, Go to Symbol in Workspace",
+          "text": "#Go to Symbol in Workspace | Ctrl | + | T"
+        },
+        {
+          "label": "%, Search for Text",
+          "text": "%Search for Text"
+        },
+        {
+          "label": ">, Show and Run Commands",
+          "text": ">Show and Run Commands | Ctrl | + | Shift | + | P"
+        },
+        {
+          "label": "debug , Start Debugging",
+          "text": "debug Start Debugging"
+        },
+        {
+          "label": "debug consoles , Show All Debug Consoles",
+          "text": "debug consoles Show All Debug Consoles"
+        },
+        {
+          "label": "edt , Show All Opened Editors By Appearance",
+          "text": "edt Show All Opened Editors By Appearance | Ctrl | + | K | Ctrl | + | P"
+        },
+        {
+          "label": "edt active , Show Editors in Active Group by Most Recently Used",
+          "text": "edt active Show Editors in Active Group by Most Recently Used"
+        },
+        {
+          "label": "edt mru , Show All Opened Editors By Most Recently Used",
+          "text": "edt mru Show All Opened Editors By Most Recently Used"
+        },
+        {
+          "label": "ext , Manage Extensions",
+          "text": "ext Manage Extensions"
+        },
+        {
+          "label": "ext install , Install or Search Extensions",
+          "text": "ext install Install or Search Extensions"
+        },
+        {
+          "label": "issue , Open Issue Reporter",
+          "text": "issue Open Issue Reporter"
+        },
+        {
+          "label": "mcpr , MCP Server Resources",
+          "text": "mcpr MCP Server Resources"
+        }
+      ]
+    },
+    "cancel": {
+      "quickInputVisible": false,
+      "editorFocus": true
+    }
+  }
+}
