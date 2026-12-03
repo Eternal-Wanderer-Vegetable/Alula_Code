@@ -7170,6 +7170,21 @@
       "evidence": "Windows 完整门禁 Flutter 2,239 项通过、3 项跳过。Windows 专项 133 项通过，Linux X11 原生键盘 24 个检查点。证据见 docs/diagnostics/2026-12-03-p05/p05.501-quick-input-steps.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-554",
+      "name": "P05.502 LAY-18 通知、进度和错误入口",
+      "description": "Issue #16。工作区搜索接通可取消进度与后端失败重试，补齐工作区、文件、Git 和语言服务的错误和恢复操作。",
+      "dependencies": [
+        "feat-110",
+        "feat-111",
+        "feat-131",
+        "feat-484"
+      ],
+      "status": "done",
+      "evidence": "Linux 完整门禁 Flutter 2,246 项通过、3 项跳过。Linux 专项 43 项、Windows 专项 53 项通过。Windows 全量一次 Open Recent 清理文件占用，专项复跑通过。证据见 docs/diagnostics/2026-12-03-p05/p05.502-notification-progress.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

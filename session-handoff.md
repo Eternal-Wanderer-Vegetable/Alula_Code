@@ -4,6 +4,10 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #16 对应 P05.502 / feat-554，已完成。分支 `codex/issue-16-notification-progress` 基于 `main` 的 `a855f003`。搜索进程退出、通知取消、重复错误、重试和工作区任务清理经过回归。Linux 完整门禁 Flutter 2,246 项通过、3 项跳过。Linux 专项 43 项、Windows 专项 53 项通过。[验收记录](docs/diagnostics/2026-12-03-p05/p05.502-notification-progress.md)。
+
+实现位于 `app/lib/search/search_service.dart` 和 `app/lib/workbench/workbench_page.dart`，专项为 `app/test/operation_notifications_test.dart`。Windows 全量一处 Open Recent 临时目录文件占用，专项复跑通过。P14 追踪信任横幅和 ACC-02，macOS 原生与像素对照待验收。
+
 Issue #15 对应 P05.501 / feat-553，已完成。分支 `codex/issue-15-quickinput` 基于 `main` 的 `b3b6e8c9`。Windows 完整门禁 Flutter 2,239 项通过、3 项跳过，专项 133 项通过，Linux X11 原生键盘跑完 24 个检查点。[验收记录](docs/diagnostics/2026-12-03-p05/p05.501-quick-input-steps.md)。
 
 实现位于 `app/lib/workbench/quick_input.dart` 和 `app/lib/workbench/workbench_page.dart`。请求清理及失序由工作区符号测试覆盖。原生键盘记录来自 Linux X11，Windows 和 macOS 键位另有组件测试。下次从最新 `main` 核对下一独立 issue 与 docs/03。
@@ -527,6 +531,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- P05.502 的 Windows 全量一次 Open Recent 临时目录清理文件占用，复跑通过。macOS 原生交互和像素对照待验收。信任横幅与 ACC-02 由 P14 跟踪。
+
 - P05.494 的正式排序配置归 P07，替代编辑器选择依赖 provider。macOS 实机和系统文件管理器可见选中效果见本项验收记录。
 - P05.493 的平台覆盖与图谱分析范围见 [验收记录](docs/diagnostics/2026-12-02-p05/p05.493-editor-group-tab-combinations.md)。
 - P05.492 的系统窗口缩放、跨显示器 DPI 热切换及 macOS 原生设备归 P15。图谱流程抽样和各平台验证见 [P05.492](docs/diagnostics/2026-12-02-p05/p05.492-layout-sash-recovery.md)。
@@ -542,6 +548,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- P05.502 的搜索服务、共享工作台和专项测试见 Current Objective 与[验收记录](docs/diagnostics/2026-12-03-p05/p05.502-notification-progress.md)。
 
 - docs/diagnostics/2026-12-02-p05/p05.494-open-editors-row-group-menus.md
 - app/lib/workbench/workbench_page.dart

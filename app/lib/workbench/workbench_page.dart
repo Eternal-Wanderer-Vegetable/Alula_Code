@@ -422,6 +422,7 @@ class WorkbenchPage extends StatefulWidget {
     this.findReplaceHistoryStore,
     this.commandHistoryStore,
     this.notifications,
+    this.searchProcessStarter = Process.start,
     this.mergeResultSessionFactory,
     this.onCommandServiceReady,
     this.onAuxiliaryFocusContextChanged,
@@ -497,6 +498,8 @@ class WorkbenchPage extends StatefulWidget {
 
   /// Optional notification center used by tests to seed notifications.
   final NotificationCenter? notifications;
+
+  final StreamProcessStarter searchProcessStarter;
 
   /// Optional integration point for a merge-result owner. The workbench keeps
   /// the returned session with the shared Rust document and consumes its save
@@ -785,6 +788,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       widget.notifications ?? NotificationCenter();
   static const _notificationDndPreference = 'notifications.doNotDisturbMode';
   static const _sourceDndPreference = 'notifications.perSourceDoNotDisturbMode';
+  static const _workspaceRetryActionKey = 'retry-workspace-operation';
   late Map<String, WorkbenchNotificationSourceFilter> _sourceFilterSnapshot;
   late final _optionalToastAdmission = _allowOptionalNotificationToast;
   bool get _notificationsVisible => _notifications.centerVisible;
@@ -806,6 +810,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _searchBackendLabel;
   bool _searchCaseSensitive = false;
   StreamSubscription<SearchHit>? _searchSub;
+  Future<void> _searchCleanup = Future<void>.value();
+  Timer? _searchProgressDelay;
+  WorkbenchNotification? _searchProgress;
+  String? _searchOutcome;
+  int? _searchFailureId;
+  ({String path, WorkbenchNotification notice})? _folderOpenFailure;
   int _searchGen = 0;
   SearchService? _searchService;
   WorkspaceWatcher? _watcher;
@@ -969,6 +979,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ModalEditorUseMode _modalEditorUseMode = ModalEditorUseMode.some;
   GitCli? _git;
   bool _gitReady = false;
+  int _gitRefreshGeneration = 0;
   String _gitBranch = '';
   List<GitStatusEntry> _gitEntries = [];
   String? _gitError;
@@ -7816,11 +7827,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _state = WbSyncState.idle;
       _statusDetail = _journalRecoveryNotice ?? '已连接 Rust 核心 v$_abiVersion';
       var openedFolder = false;
-      if (_workspaceRoot == null &&
-          widget.autoFolder != null &&
-          Directory(widget.autoFolder!).existsSync()) {
-        _openFolder(widget.autoFolder!);
-        openedFolder = true;
+      if (_workspaceRoot == null && widget.autoFolder != null) {
+        openedFolder = _openFolder(widget.autoFolder!);
       } else if (_workspaceRoot != null) {
         _reloadTreeRoots();
       }
@@ -8142,6 +8150,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         );
         _searchService = SearchService(
           root: workspace,
+          starter: widget.searchProcessStarter,
           registerProcess: core.runtime.registerProcess,
           unregisterProcess: core.runtime.unregisterProcess,
         );
@@ -8212,8 +8221,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   isDir: (e['is_dir'] as bool?) ?? false,
                 ))
             .toList());
-    } on AlulaException catch (_) {
-      // 工作区目录不可读：树保持空，用户可重新打开文件夹
+      _clearFolderOpenFailure(onlyPath: root);
+    } on AlulaException catch (error) {
+      if (_folderOpenFailure == null || _folderOpenFailure?.path == root) {
+        _showFolderOpenFailure(root, error);
+      }
     }
   }
 
@@ -16259,11 +16271,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  void _openFolder(String path) {
+  bool _openFolder(String path) {
     final core = _core;
-    if (core == null) return;
+    if (core == null || _disposing) return false;
     try {
       final entries = core.workspace.listDir(path);
+      _clearFolderOpenFailure();
       final centeredWorkspaceChanged =
           workspaceStateIdentity(_workspaceRoot) != workspaceStateIdentity(path);
       final centered = centeredWorkspaceChanged
@@ -16282,9 +16295,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           FindReplaceHistoryStore.workspaceIdentity(path);
       if (historyWorkspaceChanged) _flushFindHistory();
       if (_workspaceRoot != path) {
-        _searchSub?.cancel();
-        _searchSub = null;
-        _searchGen++;
+        unawaited(_stopWorkspaceSearch());
+        if (_searchFailureId case final id?) {
+          _searchFailureId = null;
+          _notifications.dismiss(id);
+        }
+        for (final notice in _notifications.items) {
+          if (notice.actions.any((action) => action.key == _workspaceRetryActionKey)) {
+            _notifications.dismiss(notice.id);
+          }
+        }
         _shutdownLspWorkspace();
         _lspReady = false;
         _lspStarting = false;
@@ -16308,6 +16328,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() {
         if (_workspaceRoot != path) {
           _quickOpenWorkspaceGeneration++;
+          _gitReady = false;
+          _gitEntries = [];
+          _gitError = null;
+          _searching = false;
+          _searchHits = [];
+          _searchBackendLabel = null;
+          _searchOutcome = null;
+          _selectedSearchHit = null;
+          _selectedSearchDocId = -1;
+          _selectedSearchDocVersion = -1;
           for (final cancel in _quickOpenCancellations.toList()) { cancel(); }
           _quickOpenCancellations.clear();
           _explorerCompareSelection = null;
@@ -16350,6 +16380,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _refreshGit();
         _searchService = SearchService(
           root: path,
+          starter: widget.searchProcessStarter,
           registerProcess: core.runtime.registerProcess,
           unregisterProcess: core.runtime.unregisterProcess,
         );
@@ -16363,12 +16394,53 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _updateLanguageServicePolling();
       _startResourceMonitoring();
       _syncCommandContext();
-    } on AlulaException catch (e) {
-      setState(() {
-        _statusDetail = '打开文件夹失败：${e.code}';
-        _state = WbSyncState.error;
-      });
+      return true;
+    } on AlulaException catch (error) {
+      _showFolderOpenFailure(path, error);
+      return false;
     }
+  }
+
+  void _showFolderOpenFailure(String path, AlulaException error) {
+    final message = '无法打开文件夹 $path：${error.code} ${error.detail}';
+    setState(() => _statusDetail = message);
+    final previous = _folderOpenFailure;
+    if (previous != null && _notifications.byId(previous.notice.id) != null) {
+      if (previous.notice.message == message) return;
+      _notifications.dismiss(previous.notice.id);
+    }
+    late final WorkbenchNotification failure;
+    failure = _notifications.notify(
+      severity: WorkbenchNotificationSeverity.error,
+      message: message,
+      source: '工作区',
+      sourceId: 'alula.workspace',
+      banner: true,
+      actions: [
+        WorkbenchNotificationAction(
+          label: '重试打开文件夹',
+          keepOpen: true,
+          run: () async {
+            if (!mounted ||
+                !identical(_folderOpenFailure?.notice, failure) ||
+                _notifications.byId(failure.id) == null) {
+              return;
+            }
+            if (_openFolder(path) && widget.autoLsp) await _startLsp();
+          },
+        ),
+      ],
+    );
+    _folderOpenFailure = (path: path, notice: failure);
+  }
+
+  void _clearFolderOpenFailure({String? onlyPath}) {
+    final failure = _folderOpenFailure;
+    if (failure == null || (onlyPath != null && onlyPath != failure.path)) {
+      return;
+    }
+    _folderOpenFailure = null;
+    _notifications.dismiss(failure.notice.id);
   }
 
   void _startResourceMonitoring() {
@@ -16427,9 +16499,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ],
       ),
     );
-    if (result != null && result.isNotEmpty) {
-      _openFolder(result);
-      if (widget.autoLsp || _lspReady) _startLsp();
+    if (mounted && result != null && result.isNotEmpty && _openFolder(result)) {
+      if (widget.autoLsp || _lspReady) unawaited(_startLsp());
     }
   }
 
@@ -16443,7 +16514,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       });
       return;
     }
-    if (node.children == null) {
+    final priorReadFailed = node.children?.length == 1 &&
+        node.children!.single.path.isEmpty;
+    if (node.children == null || priorReadFailed) {
       try {
         final entries = core.workspace.listDir(node.path);
         node.children = entries
@@ -17052,6 +17125,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _showMergeEditorOpenError(String message) {
     if (!mounted) return;
     setState(() => _statusDetail = message);
+    _notifyOperationFailure(
+      message: message,
+      source: '合并编辑器',
+      sourceId: 'alula.mergeEditor',
+    );
   }
 
   void _clearMergeEditorOpenStatus() {
@@ -17241,6 +17319,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await _openModalEditor(core, path);
       return;
     }
+    final openGeneration = _quickOpenWorkspaceGeneration;
+    void reportOpenFailure(AlulaException error, {TextEncoding? encoding}) {
+      if (!mounted ||
+          _disposing ||
+          openGeneration != _quickOpenWorkspaceGeneration) {
+        return;
+      }
+      final message = encoding == null
+          ? '打开 $path 失败：${error.code} ${error.detail}'
+          : '按 ${encoding.id} 打开 $path 失败：${error.code} ${error.detail}';
+      setState(() => _statusDetail = message);
+      _notifyOperationFailure(
+        message: message,
+        source: '文件',
+        sourceId: 'alula.files',
+        retry: !inBackground && targetForOpen == null && expectedContent == null
+            ? () async {
+                if (openGeneration != _quickOpenWorkspaceGeneration) return;
+                await _openFileByPath(
+                  path,
+                  providerUri: providerUri,
+                  asPreview: asPreview,
+                  pinPreview: pinPreview,
+                  openInModal: openInModal,
+                );
+              }
+            : null,
+        retryLabel: '重试打开文件',
+      );
+    }
+
     DecodedTextFile? prevalidatedFile;
     if (expectedContent != null) {
       final existing = _findOpenDocumentByPath(path);
@@ -17325,17 +17434,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (inBackground ||
             (error.code != 'BinaryFile' &&
                 error.code != 'UnsupportedEncoding')) {
-          setState(() => _statusDetail = '打开失败：${error.code}');
+          reportOpenFailure(error);
           return;
         }
         if (!mounted) return;
         final encoding = await _pickReopenEncoding(title: '选择文件编码');
-        if (!mounted || encoding == null) return;
+        if (!mounted ||
+            encoding == null ||
+            openGeneration != _quickOpenWorkspaceGeneration) {
+          return;
+        }
         try {
           file = core.workspace.readFileDocument(path, encoding: encoding);
         } on AlulaException catch (decodeError) {
-          setState(
-              () => _statusDetail = '按 ${encoding.id} 打开失败：${decodeError.code}');
+          reportOpenFailure(decodeError, encoding: encoding);
           return;
         }
       }
@@ -17402,11 +17514,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       _updateLanguageServicePolling();
       _recordRecentFile(path);
-    } on AlulaException catch (e) {
-      setState(() {
-        _statusDetail =
-            e.code == 'BinaryFile' ? '二进制文件，MVP 暂不支持打开' : '打开失败：${e.code}';
-      });
+    } on AlulaException catch (error) {
+      reportOpenFailure(error);
     }
   }
 
@@ -17681,7 +17790,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         undoBudget: _undoHistoryBudget,
       );
     } on Object catch (error) {
-      setState(() => _statusDetail = '打开配置编辑器失败：$error');
+      final generation = _quickOpenWorkspaceGeneration;
+      final message = '打开模态编辑器 $path 失败：$error';
+      setState(() => _statusDetail = message);
+      _notifyOperationFailure(
+        message: message,
+        source: '文件',
+        sourceId: 'alula.files',
+        retryLabel: '重试打开文件',
+        retry: () async {
+          if (generation == _quickOpenWorkspaceGeneration) {
+            await _openFileByPath(path, openInModal: true);
+          }
+        },
+      );
       return null;
     }
   }
@@ -21000,6 +21122,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _lspStatus = '启动失败：$e';
       });
       _syncCommandContext();
+      _notifyOperationFailure(
+        message: '无法启动 $root 的 rust-analyzer：$e',
+        source: '语言服务',
+        sourceId: 'alula.languageServer',
+        retryLabel: '重试启动',
+        retry: () async {
+          if (_quickOpenWorkspaceGeneration == workspaceGeneration) {
+            await _startLsp();
+          }
+        },
+      );
     }
   }
 
@@ -23041,6 +23174,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _notifyOperationFailure({
+    required String message,
+    required String source,
+    required String sourceId,
+    String retryLabel = '重试',
+    Future<void> Function()? retry,
+  }) {
+    if (!mounted ||
+        _disposing ||
+        _notifications.items.any(
+          (item) => item.sourceId == sourceId && item.message == message,
+        )) {
+      return;
+    }
+    _notifications.notify(
+      severity: WorkbenchNotificationSeverity.error,
+      message: message,
+      source: source,
+      sourceId: sourceId,
+      actions: [
+        if (retry != null)
+          WorkbenchNotificationAction(
+            label: retryLabel,
+            key: _workspaceRetryActionKey,
+            run: () async {
+              if (mounted && !_disposing) await retry();
+            },
+          ),
+      ],
+    );
+  }
+
   /// LAY-18c：保存失败按（文档 id + 错误码）跃迁通知一次；成功保存后清除记录，
   /// 同一文档再次失败仍会重新提示。既有状态栏/另存为横幅保持原样。
   void _notifySaveFailure(OpenDoc doc, AlulaException error) {
@@ -23172,6 +23337,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           doc.diskState = DiskDocumentState.missing;
         }
       });
+      _notifyOperationFailure(
+        message: '无法从磁盘还原 ${doc.name}：${e.code} ${e.detail}',
+        source: '文件',
+        sourceId: 'alula.files',
+      );
       return false;
     }
   }
@@ -23257,7 +23427,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       _replaceDocumentFromDisk(doc, disk, '已按 ${encoding.id} 重新打开 ${doc.name}');
     } on AlulaException catch (e) {
-      setState(() => _statusDetail = '重新打开失败：${e.code} ${e.detail}');
+      final message = '重新打开 ${doc.name} 失败：${e.code} ${e.detail}';
+      setState(() => _statusDetail = message);
+      _notifyOperationFailure(message: message, source: '文件', sourceId: 'alula.files');
     }
   }
 
@@ -27191,51 +27363,139 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 搜索视图 ----------
 
   Future<void> _runSearch() async {
-    final svc = _searchService;
-    final gen = ++_searchGen;
-    await _searchSub?.cancel();
-    final q = _searchQuery.text;
-    if (!mounted) return;
+    final query = _searchQuery.text;
+    final caseSensitive = _searchCaseSensitive;
+    await _searchWorkspace(query, caseSensitive);
+  }
+
+  Future<void> _searchWorkspace(String query, bool caseSensitive) async {
+    final service = _searchService;
+    final cleanup = _stopWorkspaceSearch();
+    final generation = _searchGen;
+    bool current() => mounted && !_disposing && generation == _searchGen;
+
+    if (_searchFailureId case final id?) {
+      _searchFailureId = null;
+      _notifications.dismiss(id);
+    }
     setState(() {
-      _searching = true;
+      _searching = service != null && query.trim().isNotEmpty;
       _searchHits = [];
+      _searchBackendLabel = null;
+      _searchOutcome = null;
       _selectedSearchHit = null;
       _selectedSearchDocId = -1;
       _selectedSearchDocVersion = -1;
     });
-    if (q.trim().isEmpty || svc == null) {
-      if (mounted) setState(() => _searching = false);
-      return;
+    await cleanup;
+    if (!current() || !_searching || service == null) return;
+
+    _searchProgressDelay = Timer(const Duration(milliseconds: 300), () {
+      if (!current()) return;
+      _searchProgress = _notifications.notify(
+        severity: WorkbenchNotificationSeverity.info,
+        message: '正在搜索工作区…',
+        source: '搜索',
+        sourceId: 'alula.search',
+        progress: NotificationProgress(
+          infinite: true,
+          onCancel: () async {
+            if (current()) await _cancelWorkspaceSearch();
+          },
+        ),
+      );
+    });
+
+    SearchBackend? backend;
+    void finish({String? failure}) {
+      if (!current()) return;
+      _searchSub = null;
+      _clearSearchProgress();
+      setState(() {
+        _searching = false;
+        if (failure != null) _searchHits = [];
+        _searchOutcome = failure;
+      });
+      if (failure == null) return;
+      _searchFailureId = _notifications.notify(
+        severity: WorkbenchNotificationSeverity.error,
+        message: failure,
+        source: '搜索',
+        sourceId: 'alula.search',
+        actions: [
+          WorkbenchNotificationAction(
+            label: '重试搜索',
+            run: () async {
+              if (current()) await _searchWorkspace(query, caseSensitive);
+            },
+          ),
+        ],
+      ).id;
     }
-    final backend = await svc.detectBackend();
-    if (!mounted || gen != _searchGen) return;
-    setState(() {
-      _searchBackendLabel = switch (backend) {
-        SearchBackend.ripgrep => 'ripgrep',
-        SearchBackend.gitGrep => 'git grep',
-        null => '不可用（需 ripgrep 或 git 仓库）',
-      };
-      _searching = backend == null;
-    });
-    if (backend == null) return;
-    final caseSensitive = _searchCaseSensitive;
-    _searchSub = svc
-        .search(q, caseSensitive: caseSensitive, backend: backend)
-        .listen((hit) {
-      if (!mounted || gen != _searchGen) return;
-      setState(() => _searchHits = [..._searchHits, hit]);
-    }, onDone: () {
-      if (mounted && gen == _searchGen) {
-        setState(() => _searching = false);
-      }
-    }, onError: (Object e) {
-      if (mounted && gen == _searchGen) {
+
+    _searchSub = service.search(
+      query,
+      caseSensitive: caseSensitive,
+      onBackend: (resolved) {
+        if (!current()) return;
+        backend = resolved;
         setState(() {
-          _searching = false;
-          _statusDetail = '搜索失败：$e';
+          _searchBackendLabel = switch (resolved) {
+            SearchBackend.ripgrep => 'ripgrep',
+            SearchBackend.gitGrep => 'git grep',
+            null => null,
+          };
         });
+      },
+    ).listen(
+      (hit) {
+        if (current()) setState(() => _searchHits.add(hit));
+      },
+      onDone: () => finish(
+        failure: backend == null ? '搜索不可用：需要 ripgrep 或 Git 工作树。' : null,
+      ),
+      onError: (Object error) => finish(failure: '搜索失败：$error'),
+      cancelOnError: true,
+    );
+  }
+
+  void _clearSearchProgress() {
+    _searchProgressDelay?.cancel();
+    _searchProgressDelay = null;
+    final notification = _searchProgress;
+    if (notification == null) return;
+    _searchProgress = null;
+    final progress = notification.progress!;
+    progress.done();
+    _notifications.dismiss(notification.id);
+    progress.dispose();
+  }
+
+  Future<void> _stopWorkspaceSearch() {
+    _searchGen++;
+    final subscription = _searchSub;
+    _searchSub = null;
+    if (subscription != null) _searchCleanup = subscription.cancel();
+    _clearSearchProgress();
+    return _searchCleanup;
+  }
+
+  Future<void> _cancelWorkspaceSearch() async {
+    final cleanup = _stopWorkspaceSearch();
+    final generation = _searchGen;
+    setState(() {
+      _searching = false;
+      _searchOutcome = '正在取消搜索…';
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_disposing && _searchViewFocus.context != null) {
+        _searchViewFocus.requestFocus();
       }
     });
+    await cleanup;
+    if (mounted && !_disposing && generation == _searchGen) {
+      setState(() => _searchOutcome = '搜索已取消');
+    }
   }
 
   /// 打开命中的文件并跳转到对应行。
@@ -27505,12 +27765,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- Git 面板 ----------
 
-  Future<void> _refreshGit() async {
+  Future<void> _refreshGit({bool reportFailure = false}) async {
     final git = _git;
     if (git == null) return;
+    final generation = ++_gitRefreshGeneration;
+    bool current() => mounted &&
+        !_disposing &&
+        identical(_git, git) &&
+        generation == _gitRefreshGeneration;
+    final wasReady = _gitReady;
     try {
       if (!await git.isRepo()) {
-        if (!mounted) return;
+        if (!current()) return;
         setState(() {
           _gitReady = false;
           _gitError = null;
@@ -27518,55 +27784,86 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         });
         return;
       }
+      if (!current()) return;
       final branch = await git.currentBranch();
       final entries = await git.status();
-      if (!mounted) return;
+      if (!current()) return;
       setState(() {
         _gitReady = true;
         _gitBranch = branch;
         _gitEntries = entries;
         _gitError = null;
       });
-    } catch (e) {
-      if (!mounted) return;
+    } catch (error) {
+      if (!current()) return;
       setState(() {
         _gitReady = false;
-        _gitError = '$e';
+        _gitError = '$error';
       });
+      if (wasReady || reportFailure) {
+        _notifyGitOperationFailure(git, '刷新仓库状态', error);
+      }
     }
   }
 
+  void _notifyGitOperationFailure(GitCli git, String operation, Object error) {
+    _notifyOperationFailure(
+      message: '$operation 失败：$error',
+      source: '源代码管理',
+      sourceId: 'alula.git',
+      retryLabel: '刷新仓库状态',
+      retry: () async {
+        if (identical(git, _git)) await _refreshGit(reportFailure: true);
+      },
+    );
+  }
+
   Future<void> _gitStage(String path) async {
+    final git = _git;
+    if (git == null) return;
     try {
-      await _git?.stage([path]);
-      await _refreshGit();
-    } catch (e) {
-      if (mounted) setState(() => _gitError = '$e');
+      await git.stage([path]);
+      if (mounted && !_disposing && identical(git, _git)) await _refreshGit();
+    } catch (error) {
+      if (!mounted || _disposing || !identical(git, _git)) return;
+      setState(() => _gitError = '$error');
+      _notifyGitOperationFailure(git, '暂存 $path', error);
     }
   }
 
   Future<void> _gitUnstage(String path) async {
+    final git = _git;
+    if (git == null) return;
     try {
-      await _git?.unstage([path]);
-      await _refreshGit();
-    } catch (e) {
-      if (mounted) setState(() => _gitError = '$e');
+      await git.unstage([path]);
+      if (mounted && !_disposing && identical(git, _git)) await _refreshGit();
+    } catch (error) {
+      if (!mounted || _disposing || !identical(git, _git)) return;
+      setState(() => _gitError = '$error');
+      _notifyGitOperationFailure(git, '取消暂存 $path', error);
     }
   }
 
   Future<void> _gitCommit() async {
-    final msg = _commitMessage.text;
-    if (msg.trim().isEmpty) {
+    final git = _git;
+    if (git == null) return;
+    final message = _commitMessage.text;
+    if (message.trim().isEmpty) {
       setState(() => _gitError = '提交信息不能为空');
       return;
     }
     try {
-      final summary = await _git!.commit(msg);
-      _commitMessage.clear();
+      final summary = await git.commit(message);
+      if (!mounted || _disposing || !identical(git, _git)) return;
+      if (_commitMessage.text == message) _commitMessage.clear();
       await _refreshGit();
-      if (mounted) setState(() => _statusDetail = summary);
-    } catch (e) {
-      if (mounted) setState(() => _gitError = '$e');
+      if (mounted && !_disposing && identical(git, _git)) {
+        setState(() => _statusDetail = summary);
+      }
+    } catch (error) {
+      if (!mounted || _disposing || !identical(git, _git)) return;
+      setState(() => _gitError = '$error');
+      _notifyGitOperationFailure(git, '提交更改', error);
     }
   }
 
@@ -27604,6 +27901,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (mounted && generation == _gitDiffGeneration &&
           identical(git, _git) && root == _workspaceRoot) {
         setState(() => _gitError = '$err');
+        _notifyGitOperationFailure(git, '读取 ${e.path} 的差异', err);
       }
     }
   }
@@ -28569,7 +28867,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final n in _editorFocusNodes.values) {
       n.dispose();
     }
-    _searchSub?.cancel();
+    unawaited(_stopWorkspaceSearch());
     _commands
       ..removeListener(_onCommandServiceChanged)
       ..dispose();
@@ -30541,6 +30839,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                     ),
                     onChanged: (_) => _scheduleStateSave(),
+                    onEditingComplete: _searchViewFocus.requestFocus,
                     onSubmitted: (_) => _runSearch(),
                   ),
                 ),
@@ -30565,6 +30864,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   icon: const Icon(Icons.search, size: 16),
                   visualDensity: VisualDensity.compact,
                 ),
+                if (_searching)
+                  IconButton(
+                    key: const ValueKey('search-cancel'),
+                    tooltip: '取消搜索',
+                    onPressed: _cancelWorkspaceSearch,
+                    icon: const Icon(Icons.close, size: 16),
+                    visualDensity: VisualDensity.compact,
+                  ),
               ],
             ),
           ),
@@ -30573,7 +30880,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             child: Text(
               _searching
                   ? '搜索中…'
-                  : '${_searchBackendLabel == null ? '' : '$_searchBackendLabel · '}${_searchHits.length} 个匹配（上限 500）',
+                  : _searchOutcome ?? '${_searchBackendLabel == null ? '' : '$_searchBackendLabel · '}${_searchHits.length} 个匹配（上限 500）',
+              key: const ValueKey('search-status'),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
             ),
           ),
@@ -30582,7 +30892,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             child: _searchHits.isEmpty
                 ? Center(
                     child: Text(
-                      _searching ? '' : '输入关键词后回车搜索',
+                      _searching || _searchOutcome != null ? '' : '输入关键词后回车搜索',
                       style:
                           TextStyle(color: Colors.grey.shade500, fontSize: 12),
                     ),
@@ -30650,7 +30960,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         TextStyle(color: Colors.grey.shade400, fontSize: 11)),
                 IconButton(
                   tooltip: '刷新',
-                  onPressed: _refreshGit,
+                  onPressed: () => _refreshGit(reportFailure: true),
                   icon: const Icon(Icons.refresh, size: 15),
                   visualDensity: VisualDensity.compact,
                 ),

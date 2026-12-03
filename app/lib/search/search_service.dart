@@ -184,110 +184,160 @@ class SearchService {
   }
 
   /// 探测可用后端；都不可用返回 null。
-  Future<SearchBackend?> detectBackend() async {
+  Future<SearchBackend?> detectBackend() =>
+      _detectBackend((executable, args) async {
+        final process = await _startTracked(executable, args,
+            label: '$executable ${args.first}');
+        return _probeSucceeded(process);
+      });
+
+  static Future<SearchBackend?> _detectBackend(
+    Future<bool?> Function(String executable, List<String> args) probe,
+  ) async {
+    bool? rg = false;
     try {
-      final rg =
-          await _startTracked('rg', ['--version'], label: 'rg --version');
-      if (await rg.exitCode == 0) return SearchBackend.ripgrep;
-    } catch (_) {
-      // rg 不存在
+      rg = await probe('rg', ['--version']);
+    } on Exception {
+      // rg 不存在或不可用，尝试 Git。
     }
+    if (rg == true) return SearchBackend.ripgrep;
+    if (rg == null) return null;
     try {
-      final git = await _startTracked(
-        'git',
-        ['rev-parse', '--is-inside-work-tree'],
-        label: 'git rev-parse',
-      );
-      if (await git.exitCode == 0) return SearchBackend.gitGrep;
-    } catch (_) {
-      // git 不可用
+      if (await probe('git', ['rev-parse', '--is-inside-work-tree']) == true) {
+        return SearchBackend.gitGrep;
+      }
+    } on Exception {
+      // Git 不存在或当前目录不在工作树中。
     }
     return null;
   }
 
-  /// 流式搜索。[query] 为空时返回空流。取消订阅会终止子进程。
-  ///
-  /// 大小写：默认不敏感（rg -i / git grep -i）。
+  static Future<bool> _probeSucceeded(Process process) async {
+    final exitCode = await Future.wait<int>([
+      process.exitCode,
+      process.stdout.drain<int>(0),
+      process.stderr.drain<int>(0),
+    ]);
+    return exitCode.first == 0;
+  }
+
+  /// 流式搜索。取消订阅会等待正在启动或运行的子进程退出。
+  /// [onBackend] 在开始搜索前报告后端，null 表示没有可用后端。
   Stream<SearchHit> search(
     String query, {
     bool caseSensitive = false,
     SearchBackend? backend,
+    void Function(SearchBackend?)? onBackend,
   }) {
-    late StreamController<SearchHit> controller;
-    Process? proc;
-    var count = 0;
+    late final StreamController<SearchHit> controller;
+    Future<void>? running;
+    Process? activeProcess;
+    var cancelled = false;
+
+    Future<Process?> start(
+      String executable,
+      List<String> args, {
+      required String label,
+    }) async {
+      if (cancelled) return null;
+      final process = await _startTracked(executable, args, label: label);
+      if (cancelled) {
+        process.kill();
+        await process.exitCode;
+        return null;
+      }
+      activeProcess = process;
+      return process;
+    }
+
+    Future<bool?> probe(String executable, List<String> args) async {
+      final process =
+          await start(executable, args, label: '$executable ${args.first}');
+      if (process == null) return null;
+      final result = await _probeSucceeded(process);
+      activeProcess = null;
+      return cancelled ? null : result;
+    }
 
     Future<void> run() async {
       try {
-        if (query.trim().isEmpty) {
-          await controller.close();
-          return;
-        }
-        final resolved = backend ?? defaultBackend ?? await detectBackend();
-        if (resolved == null || controller.isClosed) {
-          if (!controller.isClosed) await controller.close();
-          return;
-        }
-        if (resolved == SearchBackend.ripgrep) {
-          proc = await _startTracked(
-            'rg',
-            [
-              '--json',
-              '--no-messages',
-              if (!caseSensitive) '-i',
-              '--',
-              query,
-              '.', // 必须显式给路径：否则 rg 见 stdin 是管道会等待输入
-            ],
-            label: 'rg search',
-          );
-        } else {
-          proc = await _startTracked(
-            'git',
-            [
-              'grep',
-              '-n',
-              '-I',
-              '--untracked', // 未跟踪文件也要搜（新建文件场景）
-              if (!caseSensitive) '-i',
-              '-e',
-              query,
-              '--',
-              '.',
-            ],
-            label: 'git grep',
-          );
-        }
-        proc!.stdout
-            .transform(utf8.decoder)
+        if (query.trim().isEmpty) return;
+        final resolved =
+            backend ?? defaultBackend ?? await _detectBackend(probe);
+        if (cancelled) return;
+        onBackend?.call(resolved);
+        if (resolved == null) return;
+        final isRipgrep = resolved == SearchBackend.ripgrep;
+        final executable = isRipgrep ? 'rg' : 'git';
+        final args = isRipgrep
+            ? ['--json', if (!caseSensitive) '-i', '--', query, '.']
+            : [
+                'grep',
+                '-n',
+                '-I',
+                '--untracked',
+                if (!caseSensitive) '-i',
+                '-e',
+                query,
+                '--',
+                '.'
+              ];
+        final process = await start(executable, args,
+            label: isRipgrep ? 'rg search' : 'git grep');
+        if (process == null) return;
+
+        final errorBytes = <int>[];
+        const errorLimit = 2048;
+        var count = 0;
+        var hitLimit = false;
+        final parse = isRipgrep ? parseRgJsonLine : parseGitGrepLine;
+        final stdout = process.stdout
+            .transform(const Utf8Decoder(allowMalformed: true))
             .transform(const LineSplitter())
-            .listen((line) {
-          if (controller.isClosed) return;
+            .forEach((line) {
+          if (cancelled || hitLimit) return;
+          final hit = parse(line);
+          if (hit == null) return;
           if (count >= maxHits) {
-            proc?.kill();
+            hitLimit = true;
+            process.kill();
             return;
           }
-          final hit = resolved == SearchBackend.ripgrep
-              ? parseRgJsonLine(line)
-              : parseGitGrepLine(line);
-          if (hit != null) {
-            count++;
-            controller.add(hit);
-          }
-        }, onDone: () {
-          if (!controller.isClosed) controller.close();
+          count++;
+          controller.add(hit);
         });
-      } catch (e) {
-        if (!controller.isClosed) {
-          controller.addError(e);
-          await controller.close();
+        final stderr = process.stderr.forEach(
+          (chunk) =>
+              errorBytes.addAll(chunk.take(errorLimit - errorBytes.length)),
+        );
+
+        await Future.wait<void>([stdout, stderr], eagerError: true);
+        final exitCode = await process.exitCode;
+        activeProcess = null;
+        // Both backends use exit code 1 for a successful search with no hits.
+        if (!cancelled && !hitLimit && exitCode != 0 && exitCode != 1) {
+          final detail = utf8.decode(errorBytes, allowMalformed: true).trim();
+          throw ProcessException(executable, const [], detail, exitCode);
         }
+      } catch (error, stack) {
+        if (!cancelled) controller.addError(error, stack);
+      } finally {
+        final process = activeProcess;
+        if (process != null) {
+          process.kill();
+          await process.exitCode;
+        }
+        unawaited(controller.close());
       }
     }
 
     controller = StreamController<SearchHit>(
-      onListen: run,
-      onCancel: () => proc?.kill(), // 取消订阅即终止子进程
+      onListen: () => running = run(),
+      onCancel: () async {
+        cancelled = true;
+        activeProcess?.kill();
+        await running;
+      },
     );
     return controller.stream;
   }
