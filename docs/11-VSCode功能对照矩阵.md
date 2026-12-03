@@ -156,7 +156,7 @@
 | CMD-07 / parity-cmd-07 | Outline视图 | 层级/过滤/排序/follow cursor/折叠/定位与最新版本一致 |
 | CMD-08 / parity-cmd-08 | Peek与References | 可调整/固定/树与编辑器切换/下一项/打开关闭焦点正确 |
 | CMD-09 / parity-cmd-09 | 定义声明实现类型导航 | 支持Location/LocationLink/多结果/跨文件，不以同名匹配替代 |
-| CMD-10 / parity-cmd-10 | 调用与类型层级 | 上游provider可用时方向/分页/导航、无provider为空态 |
+| CMD-10 / parity-cmd-10 | 调用与类型层级 | 实际提供程序验证双方向、分页、重定位、导航、焦点、无提供程序/无结果与取消后的晚到响应。 [P05.509 验收](diagnostics/2026-12-03-p05/p05.509-symbol-hierarchy.md) |
 | CMD-11 / parity-cmd-11 | Problems导航 | F8/Shift+F8/筛选/跨文件/内联错误与位置范围正确 |
 | CMD-12 / parity-cmd-12 | 链接打开与可信域 | 路径/URL识别、修饰键/hover/open-to-side、确认和允许域持久化正确 |
 
