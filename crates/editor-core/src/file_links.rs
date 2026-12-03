@@ -2,20 +2,22 @@ use editor_buffer::{BufferError, MAX_READ_RANGE_UTF16};
 
 use crate::{ApplyError, DocRegistry};
 
-const FILE_SCHEME: &[u8] = b"file://";
+const LINK_PREFIXES: [(&[u8], bool); 3] =
+    [(b"file://", false), (b"https://", true), (b"http://", true)];
 
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) struct FileLink {
+pub(crate) struct DocumentLink {
     pub(crate) uri: String,
+    pub(crate) is_web: bool,
     pub(crate) start_utf16: usize,
     pub(crate) end_utf16: usize,
 }
 
-pub(crate) fn file_link_at_utf16(
+pub(crate) fn link_at_utf16(
     documents: &DocRegistry,
     id: u64,
     offset_utf16: usize,
-) -> Result<(u64, Option<FileLink>), ApplyError> {
+) -> Result<(u64, Option<DocumentLink>), ApplyError> {
     let version = documents.version_of(id).ok_or(ApplyError::UnknownDoc)?;
     let (line_number, column) = documents
         .line_col(id, offset_utf16)
@@ -42,7 +44,7 @@ pub(crate) fn file_link_at_utf16(
             .ok_or(ApplyError::UnknownDoc)??;
         after.text.starts_with('\n') || after.text.starts_with("\r\n")
     };
-    let link = scan_file_link(
+    let link = scan_link(
         &line.text,
         line.start_utf16,
         offset_utf16,
@@ -52,51 +54,54 @@ pub(crate) fn file_link_at_utf16(
     Ok((version, link))
 }
 
-fn scan_file_link(
+fn scan_link(
     text: &str,
     start_utf16: usize,
     caret_utf16: usize,
     includes_line_start: bool,
     includes_line_end: bool,
-) -> Option<FileLink> {
+) -> Option<DocumentLink> {
     let mut consumed = 0;
     let mut consumed_utf16 = start_utf16;
-    while let Some(relative_start) = text.as_bytes()[consumed..]
-        .windows(FILE_SCHEME.len())
-        .enumerate()
-        .find_map(|(index, candidate)| {
-            if !candidate.eq_ignore_ascii_case(FILE_SCHEME) {
-                return None;
-            }
-            let start = consumed + index;
-            let separated = if start == 0 {
-                includes_line_start
-            } else {
-                text[..start]
-                    .chars()
-                    .next_back()
-                    .is_some_and(|ch| !ch.is_alphanumeric() && ch != '_')
-            };
-            separated.then_some(index)
-        })
+    while let Some((start, prefix_len, is_web, wrapper)) =
+        text[consumed..]
+            .char_indices()
+            .find_map(|(index, candidate)| {
+                if !matches!(candidate, 'f' | 'F' | 'h' | 'H') {
+                    return None;
+                }
+                let start = consumed + index;
+                let wrapper = text[..start].chars().next_back();
+                if (start == 0 && !includes_line_start)
+                    || wrapper.is_some_and(|ch| ch.is_alphanumeric() || ch == '_')
+                {
+                    return None;
+                }
+                let tail = &text.as_bytes()[start..];
+                LINK_PREFIXES.iter().find_map(|&(prefix, is_web)| {
+                    tail.get(..prefix.len())
+                        .filter(|head| head.eq_ignore_ascii_case(prefix))
+                        .map(|_| (start, prefix.len(), is_web, wrapper))
+                })
+            })
     {
-        let start = consumed + relative_start;
         let link_start_utf16 = consumed_utf16 + text[consumed..start].encode_utf16().count();
         if caret_utf16 < link_start_utf16 {
             return None;
         }
         let tail = &text[start..];
-        let token_end = link_token_end(tail);
+        let token_end = prefix_len + link_token_end(&tail[prefix_len..], wrapper);
         let uri = tail[..token_end].trim_end_matches(['.', ',', ';', ':']);
         let link_end_utf16 = link_start_utf16 + uri.encode_utf16().count();
         if caret_utf16 <= link_end_utf16 {
-            return (uri.len() > FILE_SCHEME.len()
-                && (token_end < tail.len() || includes_line_end))
-                .then(|| FileLink {
+            return (uri.len() > prefix_len && (token_end < tail.len() || includes_line_end)).then(
+                || DocumentLink {
                     uri: uri.to_owned(),
+                    is_web,
                     start_utf16: link_start_utf16,
                     end_utf16: link_end_utf16,
-                });
+                },
+            );
         }
         consumed = start + token_end;
         consumed_utf16 = link_start_utf16 + tail[..token_end].encode_utf16().count();
@@ -104,25 +109,36 @@ fn scan_file_link(
     None
 }
 
-fn link_token_end(tail: &str) -> usize {
+fn link_token_end(tail: &str, wrapper: Option<char>) -> usize {
     let mut closers = Vec::new();
+    let mut square_depth = 0;
     for (index, ch) in tail.char_indices() {
-        if ch.is_whitespace()
-            || ch.is_control()
-            || matches!(
-                ch,
-                '"' | '\'' | '<' | '>' | '\u{60}' | '|' | '“' | '”' | '‘' | '’'
-            )
-        {
-            return index;
-        }
         match ch {
+            '"' | '\'' | '\u{60}'
+                if wrapper == Some(ch) || !matches!(wrapper, Some('"' | '\'' | '\u{60}')) =>
+            {
+                return index;
+            }
+            '*' if wrapper == Some('*') => return index,
+            ' ' if square_depth > 0 => {}
+            ch if ch.is_whitespace()
+                || ch.is_control()
+                || "<>、。｡､，．：；‘’“”〈〉「」『』〔〕（）［］｛｝｢｣｀～…|".contains(ch) =>
+            {
+                return index;
+            }
             '(' => closers.push(')'),
-            '[' => closers.push(']'),
+            '[' => {
+                closers.push(']');
+                square_depth += 1;
+            }
             '{' => closers.push('}'),
             ')' | ']' | '}' if closers.last() != Some(&ch) => return index,
             ')' | ']' | '}' => {
                 closers.pop();
+                if ch == ']' {
+                    square_depth -= 1;
+                }
             }
             _ => {}
         }
@@ -135,6 +151,53 @@ mod tests {
     use super::*;
 
     #[test]
+    fn web_links_handle_wrapping_and_keep_url_punctuation() {
+        for (text, expected) in [
+            (
+                "(https://example.invalid/a(b)).",
+                "https://example.invalid/a(b)",
+            ),
+            ("[http://[::1]:8080/a]", "http://[::1]:8080/a"),
+            (
+                r#""https://example.invalid/O'Brien""#,
+                "https://example.invalid/O'Brien",
+            ),
+            (
+                "*https://example.invalid/a?*.",
+                "https://example.invalid/a?",
+            ),
+            ("https://example.invalid/a!…", "https://example.invalid/a!"),
+            (
+                "https://example.invalid/q%3F#L2,;:",
+                "https://example.invalid/q%3F#L2",
+            ),
+        ] {
+            let start = text.find(expected).unwrap();
+            let link = scan_link(text, 0, start + 9, true, true).unwrap();
+            assert_eq!(link.uri, expected);
+            assert_eq!(link.start_utf16, start);
+            assert_eq!(link.end_utf16, start + expected.len());
+            assert!(link.is_web);
+        }
+    }
+
+    #[test]
+    fn bare_paths_and_other_schemes_are_not_detected() {
+        for text in [
+            "src/main.rs:3:5",
+            "/tmp/main.rs",
+            r"C:\app\main.rs:2:7",
+            "www.example.invalid",
+            "mailto:dev@example.invalid",
+            "ftp://example.invalid",
+            "command:workbench.action.openSettings",
+            "https://   ",
+        ] {
+            assert_eq!(scan_link(text, 0, 4, true, true), None, "{text}");
+        }
+    }
+
+    #[test]
     fn reports_utf16_coordinates_with_bom_crlf_and_wrapped_paths() {
         let prefix = "\u{feff}前🦊\r\n查看 (";
         let uri = "FILE:///tmp/with%20space(a).txt";
@@ -143,17 +206,18 @@ mod tests {
         let version = docs.open(3, &text);
         let start = prefix.encode_utf16().count();
         let end = start + uri.encode_utf16().count();
-        let (actual_version, link) = file_link_at_utf16(&docs, 3, start + 9).unwrap();
+        let (actual_version, link) = link_at_utf16(&docs, 3, start + 9).unwrap();
         assert_eq!(actual_version, version);
         assert_eq!(
             link,
-            Some(FileLink {
+            Some(DocumentLink {
                 uri: uri.into(),
+                is_web: false,
                 start_utf16: start,
                 end_utf16: end,
             }),
         );
-        assert_eq!(file_link_at_utf16(&docs, 3, end + 1).unwrap().1, None);
+        assert_eq!(link_at_utf16(&docs, 3, end + 1).unwrap().1, None);
     }
 
     #[test]
@@ -162,14 +226,10 @@ mod tests {
         let mut docs = DocRegistry::new();
         docs.open(3, text);
         let first = text.find("file:///tmp/ignored").unwrap();
-        assert_eq!(file_link_at_utf16(&docs, 3, first + 9).unwrap().1, None);
+        assert_eq!(link_at_utf16(&docs, 3, first + 9).unwrap().1, None);
         let second = text.find("file:///tmp/two").unwrap();
         assert_eq!(
-            file_link_at_utf16(&docs, 3, second + 9)
-                .unwrap()
-                .1
-                .unwrap()
-                .uri,
+            link_at_utf16(&docs, 3, second + 9).unwrap().1.unwrap().uri,
             "file:///tmp/two",
         );
     }
@@ -181,7 +241,7 @@ mod tests {
         let mut docs = DocRegistry::new();
         docs.open(3, &text);
         assert_eq!(
-            file_link_at_utf16(&docs, 3, prefix.len() + 9)
+            link_at_utf16(&docs, 3, prefix.len() + 9)
                 .unwrap()
                 .1
                 .unwrap()
@@ -191,6 +251,6 @@ mod tests {
 
         let too_long = format!("file:///tmp/{}", "a".repeat(MAX_READ_RANGE_UTF16));
         docs.open(3, &too_long);
-        assert_eq!(file_link_at_utf16(&docs, 3, 12).unwrap().1, None);
+        assert_eq!(link_at_utf16(&docs, 3, 12).unwrap().1, None);
     }
 }

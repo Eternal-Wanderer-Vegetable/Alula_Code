@@ -4,6 +4,8 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #25 对应 P05.511 / feat-563，分支 `codex/issue-25-editor-links` 基于 `27bcff5a`。Rust 链接检测器与 ABI 54 返回绝对 UTF-16 范围，主工作台共用命令、修饰键点击和悬停路由。新增回归位于 `app/test/web_link_test.dart`。[验收记录](docs/diagnostics/2026-12-03-p05/p05.511-editor-link-routing.md)。
+
 Issue #24 对应 P05.510 / feat-562 Problems 跨页筛选与诊断刷新，分支 `codex/issue-24-problems` 基于 `b9aea541`。实现位于 `app/lib/workbench/workbench_page.dart` 与 `problems_table.dart`，回归位于 `app/test/workbench_paged_problems_test.dart`。下次从最新 `main` 选择待办。语言服务提供程序归 P08，macOS 设备验收保留。[验收记录](docs/diagnostics/2026-12-03-p05/p05.510-paged-problems.md)。
 
 Issue #23 对应 P05.509 / feat-561，分支 `codex/issue-23-hierarchy` 基于 `cb8772c9`。层级树展开和选区定位在 `app/lib/workbench/workbench_page.dart`，工作台矩阵在 `app/test/call_hierarchy_test.dart`。Linux 全量门禁、真实 rust-analyzer 与 clangd 的 Release 验收已完成。[验收记录](docs/diagnostics/2026-12-03-p05/p05.509-symbol-hierarchy.md)
@@ -555,6 +557,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- P14 / feat-036 接续系统 URI 打开、确认、可信域与允许域持久化，并覆盖三个平台的真实系统行为。P05 已验证源编辑器焦点及本地 file URI 打开。
+
 - P05.507 的多根工作区依赖 P06，其他语言服务提供程序的实测覆盖依赖 P08。macOS 实机输入保留验收。
 
 - P05.502 的 Windows 全量一次 Open Recent 临时目录清理文件占用，复跑通过。macOS 原生交互和像素对照待验收。信任横幅与 ACC-02 由 P14 跟踪。
@@ -983,4 +987,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 Issue #23 的关联 PR 与[验收记录](docs/diagnostics/2026-12-03-p05/p05.509-symbol-hierarchy.md)。此后从最新 `main` 按 docs/03 选择下一独立任务。
+核对 Issue #25 的关联 PR 与[验收记录](docs/diagnostics/2026-12-03-p05/p05.511-editor-link-routing.md)。此后从最新 `main` 按 docs/03 选择下一独立任务。
