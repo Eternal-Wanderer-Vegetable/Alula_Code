@@ -148,7 +148,9 @@ class _EditorNativeTextDragDropState extends State<EditorNativeTextDragDrop> {
   DropItem? _externalPlainTextItem(DropSession session) {
     if (session.items.length != 1) return null;
     final item = session.items.single;
-    if (_isAlulaLocalItem(item) || !item.canProvide(Formats.plainText)) {
+    if (_isAlulaLocalItem(item) ||
+        item.canProvide(Formats.fileUri) ||
+        !item.canProvide(Formats.plainText)) {
       return null;
     }
     return item;

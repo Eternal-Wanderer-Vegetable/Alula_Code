@@ -19623,8 +19623,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Widget child, {
     OpenDoc? anchor,
     RenderBox? Function()? bodyBox,
-  }) =>
-      AuxiliaryTabDropTarget(
+  }) {
+    final generation = _quickOpenWorkspaceGeneration;
+    return AuxiliaryTabDropTarget(
         keyPrefix: bodyBox != null
             ? 'auxiliary-return-body-${group.region}'
             : anchor == null
@@ -19650,8 +19651,107 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ? null
               : _bodyDropZone(bodyBox(), position),
         ),
+        acceptsResources: anchor == null
+            ? () => _canOpenDroppedEditorResources(group, generation)
+            : null,
+        onResourceDrop: anchor == null
+            ? (resources, mode) => unawaited(
+                  _openDroppedEditorResources(group, generation, resources, mode),
+                )
+            : null,
         child: child,
       );
+  }
+
+  bool _canOpenDroppedEditorResources(EditorGroup group, int generation) =>
+      mounted &&
+      !_disposing &&
+      !_closingWorkbenchWindow &&
+      _core != null &&
+      generation == _quickOpenWorkspaceGeneration &&
+      identical(_groups[group.region], group) &&
+      !_layout.isCollapsed(group.region);
+
+  Future<void> _openDroppedEditorResources(
+    EditorGroup group,
+    int generation,
+    List<Uri> resources,
+    EditorDropOverlayMode mode,
+  ) async {
+    final split = switch (mode) {
+      EditorDropOverlayMode.splitLeft => _EditorGroupMoveDirection.left,
+      EditorDropOverlayMode.splitRight => _EditorGroupMoveDirection.right,
+      EditorDropOverlayMode.splitUp => _EditorGroupMoveDirection.up,
+      EditorDropOverlayMode.splitDown => _EditorGroupMoveDirection.down,
+      _ => null,
+    };
+    final seen = <String>{};
+    EditorGroup? target = split == null ? group : null;
+    OpenDoc? firstOpened;
+    OpenDoc? lastOpened;
+    for (final uri in resources) {
+      if (!_canOpenDroppedEditorResources(target ?? group, generation)) return;
+      if (!uri.isScheme('file') || uri.hasQuery || uri.hasFragment) continue;
+      final String path;
+      try {
+        path = uri.toFilePath();
+      } on UnsupportedError {
+        continue;
+      } on ArgumentError {
+        continue;
+      }
+      if (!p.isAbsolute(path) || !seen.add(_canonicalPath(path))) continue;
+      try {
+        if (await FileSystemEntity.type(path) != FileSystemEntityType.file) {
+          continue;
+        }
+      } on FileSystemException {
+        continue;
+      }
+      if (!_canOpenDroppedEditorResources(target ?? group, generation)) return;
+      var resolved = false;
+      await _openFileByPath(
+        path,
+        inBackground: firstOpened != null,
+        openInModal: false,
+        targetForOpen: (_) {
+          if (!_canOpenDroppedEditorResources(target ?? group, generation)) {
+            return null;
+          }
+          // Resolve a split only after the existing document or its disk text
+          // has been acquired. Failed opens must not leave an empty group.
+          final destination = target ??= _splitEmptyEditorGroup(group, split!);
+          resolved = destination != null;
+          return destination;
+        },
+      );
+      final active = target?.active;
+      if (resolved && active?.path != null && _pathsEqual(active!.path!, path)) {
+        firstOpened ??= active;
+        lastOpened = active;
+      }
+    }
+    final destination = target;
+    if (destination != null &&
+        firstOpened != null &&
+        _canOpenDroppedEditorResources(destination, generation) &&
+        _focusedRegion == destination.region &&
+        identical(destination.active, lastOpened)) {
+      if (!identical(firstOpened, lastOpened)) {
+        _activateEditorFromOverflow(destination, firstOpened.id);
+      }
+      if (widget.windowControls && _mainWindowFocused != true) {
+        try {
+          await windowManager.focus();
+        } on Object {
+          // Embedded workbenches can still restore Flutter input focus.
+        }
+      }
+      if (!_canOpenDroppedEditorResources(destination, generation)) return;
+      _focusEditorAfterLayout(destination, firstOpened);
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
+  }
 
   void _addAuxiliaryTransferReturnDocument(
     EditorGroup sourceGroup,

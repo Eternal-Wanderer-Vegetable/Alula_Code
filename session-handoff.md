@@ -4,6 +4,10 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #18 对应 P05.504 / feat-556，已完成该验收切片。工作分支 codex/issue-18-native-drop-focus 基于 main 的 b452e9b3。主窗落点修改位于 app/lib/workbench/auxiliary_tab_drop_target.dart、app/lib/workbench/workbench_page.dart 和 app/lib/editor/editor_native_text_drag_drop.dart。菜单回焦位于 app/lib/workbench/title_bar.dart。
+
+Linux 完整门禁 2,250 项通过、3 项跳过。Windows 专项 40 项通过，全量初跑三项失败均通过独立复跑。两端原生检查各 19 项。macOS 原生交互与完整像素黄金图待验收。下一会话从最新 main 和 docs/03 核对下一独立项。[验收记录](docs/diagnostics/2026-12-03-p05/p05.504-native-resource-drop-focus.md)
+
 Issue #17 对应 P05.503 / feat-555，已完成。分支 `codex/issue-17-welcome` 基于 `main` 的 `1bf4e7fb`。实现位于 `app/lib/main.dart`、`app/lib/workbench/welcome_page.dart` 与 `app/lib/workbench/workbench_page.dart`。Windows/Linux 完整门禁和两端各 20 个原生检查点通过。[验收与后续业务归属](docs/diagnostics/2026-12-03-p05/p05.503-welcome-startup.md)。
 
 macOS 原生交互与像素对照待验收。下次从最新 `main` 核对待办 issue 与 docs/03，再启动下一独立项。

@@ -1072,8 +1072,7 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pump();
+    expect(find.byType(MenuItemButton), findsNothing);
     expect(editorFocus.hasFocus, isTrue);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);

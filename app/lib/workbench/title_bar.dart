@@ -277,12 +277,17 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       return true;
     }
 
-    if (widget.hideMenuBarUntilAlt &&
-        _mnemonicsVisible &&
-        event is KeyDownEvent &&
+    if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.escape) {
-      _restoreWorkbenchFocus();
-      return true;
+      final temporaryMenuBar =
+          widget.hideMenuBarUntilAlt && _mnemonicsVisible;
+      // Capture dismissal before a native key-up can precede MenuBar.onClose.
+      final rootMenu = _menuControllers.any((menu) => menu.isOpen) &&
+          !_submenuControllers.values.any((menu) => menu.isOpen);
+      if (temporaryMenuBar || rootMenu) {
+        _restoreWorkbenchFocus();
+        return true;
+      }
     }
 
     if (!widget.showMenuBar ||
