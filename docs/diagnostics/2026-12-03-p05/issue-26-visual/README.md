@@ -2,7 +2,7 @@
 
 [Issue #26](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/26) 要求在 Windows 和 Linux 上复测六类代表状态，保存同条件截图、环境和可复现的剩余差异。产品为 Alula `5d02e94fb38ec799764c4ef1588218ca7aa42d86` 的 Release 构建。参考为固定源码构建的 Code-OSS 1.145.0-dev `4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e`。[N.2 共同 DoD](../../../03-里程碑计划与验收标准.md#n2-所有产品功能的共同-dod)
 
-**视觉门未通过。** 有代表性的控件超过 1 逻辑像素误差，主题及实际排字条件也未相同。Issue #26 的取证和差异登记可供复核，整体工作台视觉签收待复测。
+**本页记录修复前基线。** 基线有代表性的控件超过 1 逻辑像素误差，主题及实际排字条件也未相同。后续修复、同条件复拍和剩余项见 [PR #66 复验报告](fix/README.md)。
 
 ## 复现条件
 

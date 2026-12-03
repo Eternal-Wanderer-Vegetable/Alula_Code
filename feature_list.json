@@ -7334,7 +7334,7 @@
         "feat-558"
       ],
       "status": "done",
-      "evidence": "取证与差异登记完成。N.2 的整体视觉门等待剩余差异修复和复测。见 docs/diagnostics/2026-12-03-p05/issue-26-visual/README.md。",
+      "evidence": "PR #66 修复主要工作台几何与 Linux X11 辅助窗创建。Windows/Linux 复测 55 个可测控件均在 1 逻辑像素内。剩余字形、标题区、Linux 显示设备证据见 docs/diagnostics/2026-12-03-p05/issue-26-visual/fix/README.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }
