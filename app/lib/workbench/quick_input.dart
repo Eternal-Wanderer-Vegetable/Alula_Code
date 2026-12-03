@@ -123,14 +123,16 @@ class QuickInputValidationMessage {
   final QuickInputValidationSeverity severity;
 }
 
-/// A picker entered from an editor switch shortcut, with no filter field.
+/// A picker entered from a quick navigation shortcut, with no filter field.
 class QuickInputNavigation {
   const QuickInputNavigation({
     this.startAtLast = false,
+    this.cycleKey = LogicalKeyboardKey.tab,
     this.acceptOnRelease = const {},
   });
 
   final bool startAtLast;
+  final LogicalKeyboardKey cycleKey;
   final Set<LogicalKeyboardKey> acceptOnRelease;
 }
 
@@ -1149,8 +1151,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
       if (_claimPickerAcceptance()) Navigator.of(context).pop();
       return KeyEventResult.handled;
     }
-    if (widget.navigation != null &&
-        key == LogicalKeyboardKey.tab &&
+    if (key == widget.navigation?.cycleKey &&
         keyboard.isControlPressed &&
         !keyboard.isAltPressed &&
         !keyboard.isMetaPressed) {

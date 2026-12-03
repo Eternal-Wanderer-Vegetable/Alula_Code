@@ -69,6 +69,9 @@ const directionalEditorGroupFocusTitles = {
   focusBelowEditorGroupCommandId: '将焦点移到下方编辑器组',
 };
 const quickOpenCommandId = 'workbench.action.quickOpen';
+const openViewCommandId = 'workbench.action.openView';
+const quickOpenViewCommandId = 'workbench.action.quickOpenView';
+const showAllEditorsCommandId = 'workbench.action.showAllEditors';
 const commandCenterQuickOpenCommandId = 'workbench.action.quickOpenWithModes';
 const navigateBackCommandId = 'workbench.action.navigateBack';
 const navigateForwardCommandId = 'workbench.action.navigateForward';
@@ -142,6 +145,7 @@ class Command {
     this.when,
     this.enablement,
     this.runWithArguments,
+    this.showInPalette = true,
   });
 
   /// 全局唯一 id，形如 'file.save'。
@@ -162,6 +166,9 @@ class Command {
   /// Enablement condition; a false condition keeps the command visible but
   /// prevents invocation.
   final String? enablement;
+
+  /// Whether this command contributes a row to Show All Commands.
+  final bool showInPalette;
 
   final Future<void> Function() run;
   final Future<void> Function(Object? arguments)? runWithArguments;

@@ -271,6 +271,8 @@ class KeybindingSet {
   static const Map<String, String> defaults = {
     showCommandsCommandId: 'ctrl+shift+p,f1',
     quickOpenCommandId: 'ctrl+p,ctrl+e',
+    quickOpenViewCommandId: 'ctrl+q',
+    showAllEditorsCommandId: 'ctrl+k ctrl+p',
     'workbench.action.gotoLine': 'ctrl+g',
     'workbench.action.gotoSymbol': 'ctrl+shift+o',
     'workbench.action.showAllSymbols': 'ctrl+t',
@@ -546,10 +548,12 @@ class KeybindingSet {
   /// move to the platform-specific minus chords there.
   static Map<String, String> defaultsFor(TargetPlatform platform) {
     final result = Map<String, String>.of(defaults);
+    if (platform == TargetPlatform.linux) result.remove(quickOpenViewCommandId);
     switch (platform) {
       case TargetPlatform.macOS:
         result[showCommandsCommandId] = 'cmd+shift+p,f1';
         result[quickOpenCommandId] = 'cmd+p';
+        result[showAllEditorsCommandId] = 'cmd+alt+tab';
         result['workbench.action.gotoSymbol'] = 'cmd+shift+o';
         result['workbench.action.showAllSymbols'] = 'cmd+t';
         result['workbench.action.files.newUntitledFile'] = 'cmd+n';

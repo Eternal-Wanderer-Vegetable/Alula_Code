@@ -47,8 +47,7 @@ void main() {
       await _openPalette(tester);
       expect(find.byKey(const ValueKey('qi-separator-最近使用')), findsOneWidget);
       expect(find.byKey(const ValueKey('qi-separator-其他命令')), findsOneWidget);
-      expect(
-          _rowTop(tester, '查看: 移动视图…'), lessThan(_rowTop(tester, '文件: 新建文本文件')),
+      expect(_rowTop(tester, '查看: 移动视图…'), lessThan(_otherCommandsTop(tester)),
           reason: '最近使用的命令在空查询里排到最前');
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
@@ -59,8 +58,7 @@ void main() {
       await _openPalette(tester);
       expect(find.byKey(const ValueKey('qi-separator-最近使用')), findsOneWidget);
       expect(find.byKey(const ValueKey('qi-separator-其他命令')), findsOneWidget);
-      expect(
-          _rowTop(tester, '查看: 移动视图…'), lessThan(_rowTop(tester, '文件: 新建文本文件')),
+      expect(_rowTop(tester, '查看: 移动视图…'), lessThan(_otherCommandsTop(tester)),
           reason: '历史跨重启恢复并继续参与排序');
     } finally {
       await _unmountApp(tester);
@@ -82,7 +80,7 @@ void main() {
       const clear = '查看: 清除所有通知';
       expect(find.byKey(const ValueKey('qi-separator-最近使用')), findsOneWidget);
       expect(find.byKey(const ValueKey('qi-查看: 清除所有通知')), findsOneWidget);
-      expect(_rowTop(tester, clear), lessThan(_rowTop(tester, '文件: 新建文本文件')));
+      expect(_rowTop(tester, clear), lessThan(_otherCommandsTop(tester)));
 
       await tester.enterText(_inputFinder(), '> 清除所有通知');
       await tester.pumpAndSettle();
@@ -231,3 +229,6 @@ class _PickerHarness extends StatelessWidget {
     );
   }
 }
+
+double _otherCommandsTop(WidgetTester tester) =>
+    tester.getTopLeft(find.byKey(const ValueKey('qi-separator-其他命令'))).dy;

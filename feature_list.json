@@ -7214,6 +7214,22 @@
       "evidence": "Linux 完整门禁 Flutter 2,250 项通过、3 项跳过。Windows 专项 40 项通过，两端各 19 个原生检查点。Windows 全量初跑的三项失败均通过独立复跑。证据见 docs/diagnostics/2026-12-03-p05/p05.504-native-resource-drop-focus.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-557",
+      "name": "P05.505 CMD-01 Quick Access 提供程序与命令贡献",
+      "description": "Issue #19。对照固定版非 AI Quick Access 前缀，接通 Open View 和三种已打开编辑器列表。核对命令标识、类别、参数、键位、可见性和历史，登记后续阶段业务合同。",
+      "dependencies": [
+        "feat-235",
+        "feat-237",
+        "feat-241",
+        "feat-544",
+        "feat-546"
+      ],
+      "status": "done",
+      "evidence": "Windows 完整门禁 Flutter 2,254 项通过、3 项跳过，专项 125 项通过，Windows Release 构建与独立桌面夹具 16 个原生检查点通过。固定 Code-OSS 桌面采样及后续宿主见 docs/diagnostics/2026-12-03-p05/p05.505-quick-access-contributions.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",
