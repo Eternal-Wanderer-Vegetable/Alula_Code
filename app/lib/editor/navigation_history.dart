@@ -8,6 +8,7 @@ class NavigationLocation {
     required this.line,
     required this.character,
     required this.version,
+    this.selectionAnchor,
   });
 
   final String? uri;
@@ -17,6 +18,7 @@ class NavigationLocation {
   final int line;
   final int character;
   final int version;
+  final ({int line, int character})? selectionAnchor;
 
   bool get canReopen => path != null && uri != null;
 

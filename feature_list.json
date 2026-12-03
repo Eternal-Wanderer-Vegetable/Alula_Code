@@ -7261,6 +7261,21 @@
       "evidence": "Windows 完整门禁 Flutter 2,256 项通过、3 项跳过。Windows 与 Linux Release 真实 rust-analyzer 桌面行为及 Windows 系统组合键通过。证据见 docs/diagnostics/2026-12-03-p05/p05.507-symbol-pickers.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-560",
+      "name": "P05.508 CMD-08/09 Peek 与语义位置导航",
+      "description": "Issue #22。完成真实位置提供程序、请求取消、Peek 树与预览焦点、关闭、历史选区及文件字节验收。",
+      "dependencies": [
+        "feat-295",
+        "feat-314",
+        "feat-317",
+        "feat-443"
+      ],
+      "status": "done",
+      "evidence": "Windows 完整门禁 Flutter 2,260 项通过、3 项跳过。Linux 专项 40 项和 Release 桌面 39 个观测点通过。固定版与两端真实提供程序对照见 docs/diagnostics/2026-12-03-p05/p05.508-semantic-navigation.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

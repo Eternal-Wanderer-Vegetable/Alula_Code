@@ -4,6 +4,10 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #22 对应 P05.508 / feat-560，基于 `1036d01f` 的分支 `codex/issue-22-peek-navigation`。语义请求归属和 Peek 行为在 `app/lib/workbench/workbench_page.dart`，取消在 Dart bridge，历史选区在 `app/lib/editor/navigation_history.dart`。
+
+Windows 完整门禁、Linux 专项和 Release 桌面、固定版 Code-OSS 及两端真实 rust-analyzer 协议对照已完成。其他语言归 P08，macOS 实机与像素对照保留验收。下次从最新 `main` 查看待办 issue。[验收记录](docs/diagnostics/2026-12-03-p05/p05.508-semantic-navigation.md)
+
 Issue #21 对应 P05.507 / feat-559，已完成。分支 `codex/issue-21-symbol-pickers` 基于 `main` 的 `dad08eb5`。文档符号选择器、工作区请求归属和 Quick Input 焦点刷新在 `app/lib/workbench/workbench_page.dart` 与 `quick_input.dart`。Windows 全量门禁、两端 Release 真实 rust-analyzer 和 Windows 系统 Ctrl+Shift+O 已复验。 [验收记录](docs/diagnostics/2026-12-03-p05/p05.507-symbol-pickers.md)
 
 Issue #20 对应 P05.506 / feat-558，已完成。分支 `codex/issue-20-quick-open` 基于 `main` 的 `094a0adb`。主要改动在 `app/lib/workbench/workbench_page.dart`、`quick_input.dart`、`goto_position.dart`。实测与固定参考见[验收记录](docs/diagnostics/2026-12-03-p05/p05.506-quick-open-position.md)。macOS 实机与视觉对照保留验收。接续从最新 `main` 和 docs/03 核对下一独立 issue。
@@ -975,4 +979,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-从最新 `main` 核对开放 issue，按 `docs/03` 选择下一独立任务。Issue #21 的请求、焦点及平台证据见 P05.507 验收记录。
+核对 Issue #22 的关联 PR 与[验收记录](docs/diagnostics/2026-12-03-p05/p05.508-semantic-navigation.md)。此后从最新 `main` 按 docs/03 选择下一独立任务。

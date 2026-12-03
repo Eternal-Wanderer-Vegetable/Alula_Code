@@ -437,8 +437,11 @@ void main() {
     final normalized =
         secondText.replaceFirst('\uFEFF', '').replaceAll('\r\n', '\n');
     expect(_activeController(tester).text, normalized);
-    expect(_activeController(tester).selection.extentOffset,
-        normalized.indexOf('beta()'));
+    final targetOffset = normalized.indexOf('beta()');
+    expect(
+        _activeController(tester).selection,
+        TextSelection(
+            baseOffset: targetOffset, extentOffset: targetOffset + 4));
     expect(sourceFile.readAsBytesSync(), sourceBytes);
     expect(secondary.readAsBytesSync(), secondBytes);
 
@@ -481,8 +484,8 @@ void main() {
 
     await moveInHistory(forward: true);
     expect(_activeController(tester).text, normalized);
-    expect(_activeController(tester).selection.extentOffset,
-        normalized.indexOf('beta()'));
+    expect(_activeController(tester).selection.baseOffset, targetOffset);
+    expect(_activeController(tester).selection.extentOffset, targetOffset + 4);
     expect(activeFocus().hasPrimaryFocus, isTrue,
         reason: 'forward restores input focus to the target editor');
   }, variant: navigationPlatforms);
@@ -780,7 +783,12 @@ void main() {
     expect(find.byType(RustTextInputField), findsNWidgets(2));
     expect(right().focusNode!.hasPrimaryFocus, isTrue);
     expect(right().controller!.text, target);
-    expect(right().controller!.selection.extentOffset, targetOffset);
+    expect(
+        right().controller!.selection,
+        TextSelection(
+          baseOffset: targetOffset,
+          extentOffset: targetOffset + 'resolve'.length,
+        ));
     expect(left().controller!.selection.extentOffset, sourceOffset);
     await tester.sendKeyEvent(LogicalKeyboardKey.f12);
     await tester.pumpAndSettle();
@@ -1495,6 +1503,12 @@ void main() {
     expect(inputChanges, expectsNativeInputControl ? [true] : <bool>[]);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
+    expect(peek, findsOneWidget);
+    expect(
+        FocusManager.instance.primaryFocus?.debugLabel, 'definition-peek-list');
+    expect(inputChanges, expectsNativeInputControl ? [true] : <bool>[]);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
     expect(peek, findsNothing);
     expect(inputChanges, expectsNativeInputControl ? [true, false] : <bool>[]);
     expect(_activeController(tester).selection.extentOffset,
@@ -1661,6 +1675,16 @@ void main() {
     expect(calls, [true, true]);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
+    expect(peek, findsOneWidget);
+    expect(
+        tester
+            .widget<DefinitionPeek>(find.byType(DefinitionPeek))
+            .focusController!
+            .results
+            .hasFocus,
+        isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
     expect(peek, findsNothing);
     final text = two.replaceFirst('\uFEFF', '').replaceAll('\r\n', '\n');
     expect(_activeController(tester).text, text);
@@ -1780,8 +1804,11 @@ void main() {
     await press(LogicalKeyboardKey.enter);
     expect(peek, findsNothing);
     expect(_activeController(tester).text, alphaText);
-    expect(_activeController(tester).selection.extentOffset,
-        alphaText.indexOf('task'));
+    final targetOffset = alphaText.indexOf('task');
+    expect(
+        _activeController(tester).selection,
+        TextSelection(
+            baseOffset: targetOffset, extentOffset: targetOffset + 4));
     expect(
         tester.widget<TextField>(_activeTextField()).focusNode!.hasPrimaryFocus,
         isTrue);
@@ -2001,6 +2028,212 @@ void main() {
     expect(target.readAsBytesSync(), targetBytes);
   });
 
+  for (final references in [false, true]) {
+    testWidgets(
+      '${references ? 'References' : 'Definition'} drops a reply after switching away and back',
+      (tester) async {
+        final temp =
+            Directory.systemTemp.createTempSync('alula-location-owner');
+        addTearDown(() async {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await temp.delete(recursive: true);
+        });
+        final workspace = Directory('${temp.path}/workspace')..createSync();
+        const source = 'fn main() { target(); }\n';
+        File('${workspace.path}/main.rs').writeAsStringSync(source);
+        final target = File('${workspace.path}/target.rs')
+          ..writeAsStringSync('fn target() {}\n');
+        final other = File('${workspace.path}/other.rs')
+          ..writeAsStringSync('fn other() {}\n');
+        final hold = Completer<void>();
+        final location = DefinitionTarget(
+          uri: target.uri.toString(),
+          line: 0,
+          character: 3,
+          endLine: 0,
+          endCharacter: 9,
+        );
+        var requests = 0;
+        Future<void> waitForFirstRequest() async {
+          requests++;
+          if (requests == 1) await hold.future;
+        }
+
+        await _openWorkspace(
+          tester,
+          temp,
+          workspace,
+          definitionRequest: (id, offset, version) async {
+            await waitForFirstRequest();
+            return DefinitionResult(
+              uri: location.uri,
+              version: version,
+              line: location.line,
+              character: location.character,
+            );
+          },
+          referencesRequest: (id, offset, version, includeDeclaration) async {
+            await waitForFirstRequest();
+            return ReferencesResult(version: version, targets: [location]);
+          },
+        );
+        await openPinnedExplorerFile(tester, find.text('main.rs'));
+        final caret = TextSelection.collapsed(offset: source.indexOf('target'));
+        _activeController(tester).selection = caret;
+        await tester.pumpAndSettle();
+
+        Future<void> request() async {
+          if (references) {
+            await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+          }
+          await tester.sendKeyEvent(LogicalKeyboardKey.f12);
+          if (references) {
+            await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+          }
+          await tester.pumpAndSettle();
+        }
+
+        await request();
+        expect(requests, 1);
+        await tester.tap(find.text('other.rs').first);
+        await tester.pumpAndSettle();
+        expect(_activeController(tester).text, other.readAsStringSync());
+        await tester.tap(find.text('main.rs').last);
+        await tester.pumpAndSettle();
+        _activeController(tester).selection = caret;
+        await tester.pumpAndSettle();
+
+        hold.complete();
+        await tester.pumpAndSettle();
+        expect(_activeController(tester).text, source);
+        expect(_activeController(tester).selection, caret);
+        expect(find.byType(DefinitionPeek), findsNothing);
+
+        await request();
+        expect(requests, 2);
+        expect(_activeController(tester).text, target.readAsStringSync());
+        expect(_activeController(tester).selection.extentOffset, 3);
+        expect(tester.widget<TextField>(_activeTextField()).focusNode!.hasFocus,
+            isTrue);
+      },
+    );
+  }
+
+  testWidgets(
+      'Explicit Peek transfers to the accepted result and keeps tree focus',
+      (tester) async {
+    final temp = Directory.systemTemp.createTempSync('alula-explicit-peek');
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await temp.delete(recursive: true);
+    });
+    final workspace = Directory('${temp.path}/workspace')..createSync();
+    const source = 'fn main() { target(); }\n';
+    File('${workspace.path}/main.rs').writeAsStringSync(source);
+    const targetText = '\uFEFF// 🦊\r\nfn target() {}\r\n';
+    final target = File('${workspace.path}/target.rs')
+      ..writeAsStringSync(targetText);
+    final targetBytes = target.readAsBytesSync();
+    final location = DefinitionTarget(
+      uri: target.uri.toString(),
+      line: 1,
+      character: 3,
+      endLine: 1,
+      endCharacter: 9,
+    );
+    await _openWorkspace(
+      tester,
+      temp,
+      workspace,
+      definitionRequest: (id, offset, version) async => DefinitionResult(
+        uri: location.uri,
+        version: version,
+        line: location.line,
+        character: location.character,
+        endLine: location.endLine,
+        endCharacter: location.endCharacter,
+      ),
+    );
+    final origin = source.indexOf('target');
+    _activeController(tester).selection =
+        TextSelection.collapsed(offset: origin);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f12);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    final peek = find.byType(DefinitionPeek);
+    expect(peek, findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(peek, findsOneWidget);
+    final focus = tester.widget<DefinitionPeek>(peek).focusController!;
+    expect(focus.results.hasFocus, isTrue);
+    final normalized = targetText.substring(1).replaceAll('\r\n', '\n');
+    expect(_activeController(tester).text, normalized);
+    expect(_activeController(tester).selection.extentOffset,
+        normalized.indexOf('target'));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(peek, findsNothing);
+    expect(tester.widget<TextField>(_activeTextField()).focusNode!.hasFocus,
+        isTrue);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(_activeController(tester).text, source);
+    expect(_activeController(tester).selection.extentOffset, origin);
+    expect(target.readAsBytesSync(), targetBytes);
+  });
+
+  testWidgets('Go to Definition treats duplicate provider locations as one',
+      (tester) async {
+    final temp =
+        Directory.systemTemp.createTempSync('alula-duplicate-location');
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await temp.delete(recursive: true);
+    });
+    final workspace = Directory('${temp.path}/workspace')..createSync();
+    const source = 'fn main() { target(); }\n';
+    File('${workspace.path}/main.rs').writeAsStringSync(source);
+    const targetText = 'fn target() {}\n';
+    final target = File('${workspace.path}/target.rs')
+      ..writeAsStringSync(targetText);
+    final duplicate = DefinitionTarget(
+      uri: target.uri.toString(),
+      line: 0,
+      character: 3,
+      endLine: 0,
+      endCharacter: 9,
+    );
+    await _openWorkspace(
+      tester,
+      temp,
+      workspace,
+      definitionRequest: (id, offset, version) async => DefinitionResult(
+        uri: duplicate.uri,
+        version: version,
+        line: duplicate.line,
+        character: duplicate.character,
+        endLine: duplicate.endLine,
+        endCharacter: duplicate.endCharacter,
+        alternatives: [duplicate],
+      ),
+    );
+    _activeController(tester).selection =
+        TextSelection.collapsed(offset: source.indexOf('target'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.f12);
+    await tester.pumpAndSettle();
+    expect(find.byType(DefinitionPeek), findsNothing);
+    expect(_activeController(tester).text, targetText);
+    expect(_activeController(tester).selection.extentOffset, 3);
+  });
+
   testWidgets('reference results are ignored once the source caret moves',
       (tester) async {
     final temp = Directory.systemTemp.createTempSync('alula-stale-reference');
@@ -2100,7 +2333,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       if (edit) {
-        expect(find.text('文档已更改，已取消跳转'), findsOneWidget);
+        expect(find.textContaining('已同步 v'), findsOneWidget);
+        expect(find.byType(DefinitionPeek), findsNothing);
+        expect(find.textContaining('跳转到 target.rs'), findsNothing);
         expect(_activeController(tester).text, '$source// changed\n');
       } else {
         expect(_activeController(tester).selection.extentOffset, 0);
