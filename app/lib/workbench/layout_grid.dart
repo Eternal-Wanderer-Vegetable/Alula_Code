@@ -836,6 +836,9 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
       listenable: widget.layout,
       builder: (context, _) {
         _syncRegionKeys();
+        widget.layout
+            .leafOf('sidebar')
+            ?.initializePreferredWidth(MediaQuery.sizeOf(context).width);
         final projection = projectPanelAlignment(widget.layout);
         final placement = _sidePanelPlacement(widget.layout);
         final sidePanel = placement == null ? null : _SidePanelProjection(placement);
@@ -980,11 +983,41 @@ class _NodeView extends StatelessWidget {
     if (leaf is WbLeaf) {
       if (leaf.region == omitRegion) return const SizedBox.shrink();
       final build = builders[leaf.region];
+      var contents = build?.call(context) ?? const SizedBox.shrink();
+      final attachedToSideRail = leaf.region == 'sidebar' &&
+          (layout.root.activityBarLocation ?? ActivityBarLocation.side) ==
+              ActivityBarLocation.side &&
+          !layout.isCollapsed('activity') &&
+          layout.layoutDensity == WorkbenchLayoutDensity.standard;
+      if (attachedToSideRail) {
+        final right = layout.root.sideBarPosition == SideBarPosition.right;
+        const corner = Radius.circular(8);
+        final radius = right
+            ? const BorderRadius.horizontal(left: corner)
+            : const BorderRadius.horizontal(right: corner);
+        contents = ClipRRect(
+          borderRadius: radius,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: Border.all(color: const Color(0xFF252526)),
+              borderRadius: radius,
+            ),
+            child: contents,
+          ),
+        );
+        if (right) {
+          contents = Padding(
+            padding: const EdgeInsets.only(left: kDividerThickness),
+            child: contents,
+          );
+        }
+      }
       return KeyedSubtree(
         key: regionKeys[leaf.region],
         child: KeyedSubtree(
           key: ValueKey('wb-region-${leaf.region}'),
-          child: build?.call(context) ?? const SizedBox.shrink(),
+          child: contents,
         ),
       );
     }
@@ -1025,6 +1058,7 @@ class _NodeView extends StatelessWidget {
       final docking = sidePanel;
       final docked = docking?.measure(total, compact);
       final extents = docked?.extents ?? split.extentsFor(dimensions.inner);
+      projection?.measureOuterRow(split, extents);
       final hitThickness = math.min(kDividerThickness, nonNegativeTotal);
 
       double gapAt(int slot) {
@@ -1210,17 +1244,27 @@ class _DividerDrag {
       : innerExtent = divider.innerExtent,
         weights = divider.split.children.map((child) => child.weight).toList(),
         extents = divider.split.extentsFor(divider.innerExtent),
-        minimums = divider.split.minsFor();
+        minimums = divider.split.minsFor(),
+        sidebarWidths = {
+          if (divider.axis == Axis.horizontal)
+            for (final child in divider.split.children)
+              if (sidebarWidthOwner(child) case final sidebar?)
+                sidebar: sidebar.preferredWidth!,
+        };
 
   final double innerExtent;
   final List<double> weights;
   final List<double> extents;
   final List<double> minimums;
+  final Map<WbLeaf, double> sidebarWidths;
   double delta = 0;
 
   void restoreWeights(WbSplit split) {
     for (var i = 0; i < weights.length; i++) {
       split.children[i].weight = weights[i];
+    }
+    for (final entry in sidebarWidths.entries) {
+      entry.key.preferredWidth = entry.value;
     }
   }
 }

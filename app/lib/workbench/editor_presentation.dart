@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+
+const workbenchEditorBackground = Color(0xFF1F1F1F);
+const workbenchEditorForeground = Color(0xFFCCCCCC);
+const workbenchEditorTabBackground = Color(0xFF181818);
+const workbenchEditorTabBorder = Color(0xFF0078D4);
+
+const workbenchEditorDecoration = InputDecoration(
+  border: InputBorder.none,
+  isCollapsed: true,
+  contentPadding: EdgeInsets.only(right: 8),
+);
+
+TextStyle workbenchEditorTextStyle(TargetPlatform platform) => TextStyle(
+      fontFamily: switch (platform) {
+        TargetPlatform.windows => 'Consolas',
+        TargetPlatform.macOS => 'Menlo',
+        _ => 'monospace',
+      },
+      fontSize: 14,
+      height: platform == TargetPlatform.macOS ? 1.5 : 19 / 14,
+      fontWeight: FontWeight.w400,
+      letterSpacing: 0,
+      color: workbenchEditorForeground,
+    );
+
+double workbenchEditorGutterWidth(TargetPlatform platform) =>
+    platform == TargetPlatform.windows ? 60 : 62;

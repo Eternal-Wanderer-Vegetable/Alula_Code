@@ -154,10 +154,11 @@ void main() {
       final compactEditorRect = tester.getRect(inputFinder);
       expect(originalTitleSize.height, 35);
       expect(compactTitleSize.height, 30);
-      expect(originalEditorRect.top - compactEditorRect.top, 41);
+      expect(originalEditorRect.top - compactEditorRect.top,
+          originalTitleSize.height - compactTitleSize.height + 32);
       expect(strip, findsNothing);
       expect(tab, findsNothing);
-      expect(originalEditorRect.left - compactEditorRect.left, 4);
+      expect(originalEditorRect.left - compactEditorRect.left, 8);
       expect(find.text('notes.txt'), findsNothing);
       expect(closeAction, findsNothing);
       expect(tester.widget<IconButton>(compactButton).tooltip, '退出紧凑模式');

@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'commands.dart';
+import 'editor_tab_file_icon.dart';
 import 'layout_model.dart' show QuickInputPosition;
 
 /// 候选项类型：普通条目或分组标题（上游 QuickPickItemKind）。
@@ -212,6 +213,7 @@ class QuickInput {
     BuildContext context, {
     required String hint,
     required List<QuickItem> items,
+    bool filePicker = false,
     double? topInset,
     QuickInputPosition position = QuickInputPosition.top,
     String emptyMessage = '无匹配项',
@@ -270,7 +272,7 @@ class QuickInput {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'quick-input',
-      barrierColor: Colors.black54,
+      barrierColor: filePicker ? Colors.transparent : Colors.black54,
       transitionDuration: const Duration(milliseconds: 80),
       pageBuilder: (context, _, __) {
         return Align(
@@ -282,6 +284,7 @@ class QuickInput {
               position: position,
               hint: hint,
               items: items,
+              filePicker: filePicker,
               emptyMessage: emptyMessage,
               emptyMessageForQuery: emptyMessageForQuery,
               commands: commands,
@@ -334,6 +337,7 @@ class _QuickInputPanel extends StatefulWidget {
     required this.position,
     required this.hint,
     required this.items,
+    required this.filePicker,
     required this.emptyMessage,
     this.emptyMessageForQuery,
     this.commands,
@@ -368,6 +372,7 @@ class _QuickInputPanel extends StatefulWidget {
   final QuickInputPosition position;
   final String hint;
   final List<QuickItem> items;
+  final bool filePicker;
   final String emptyMessage;
   final String Function(String query)? emptyMessageForQuery;
   final CommandService? commands;
@@ -1419,19 +1424,44 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
     };
     final validationText = _validation?.message ?? widget.validationMessage;
     final window = MediaQuery.sizeOf(context);
+    final filePicker = widget.filePicker;
+    final listPadding =
+        filePicker ? const EdgeInsets.fromLTRB(6, 2, 6, 7) : _listPadding;
+    final inputFontScale = MediaQuery.textScalerOf(context).scale(13) / 13;
+    // The default Code-OSS input takes two more logical pixels on Windows.
+    final pickerFieldHeight =
+        Theme.of(context).platform == TargetPlatform.windows ? 27.0 : 25.0;
+    final validationBorder = severity == null
+        ? null
+        : UnderlineInputBorder(borderSide: BorderSide(color: validationColor));
+    final focusedBorder = validationBorder ??
+        (filePicker
+            ? const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(4)),
+                borderSide: BorderSide(color: Color(0xFF0078D4)),
+              )
+            : InputBorder.none);
+    final enabledBorder = validationBorder ??
+        (filePicker
+            ? const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(4)),
+                borderSide: BorderSide(color: Color(0xFF5A5A5A)),
+              )
+            : InputBorder.none);
     final listHeight =
         (window.height * 0.4 / _detailRowHeight).floor() * _detailRowHeight;
     // Leave a small part of the next row visible when the list overflows.
-    final maxListHeight = listHeight + 6 + _listPadding.vertical;
+    final maxListHeight = listHeight + 6 + listPadding.vertical;
     final panel = Container(
       key: const ValueKey('quick-input'),
       margin: EdgeInsets.only(
         top: widget.position.topInsetFor(window.height, widget.topInset),
       ),
-      width: math.min(600.0, window.width * 0.62),
+      width: math.min(600.0, window.width * 0.62) + (filePicker ? 2 : 0),
       decoration: BoxDecoration(
-        color: const Color(0xFF252932),
-        borderRadius: BorderRadius.circular(6),
+        color: filePicker ? const Color(0xFF222222) : const Color(0xFF252932),
+        borderRadius: BorderRadius.circular(filePicker ? 8 : 6),
+        border: filePicker ? Border.all(color: const Color(0xFF313131)) : null,
         boxShadow: const [BoxShadow(blurRadius: 18, color: Colors.black45)],
       ),
       child: Column(
@@ -1439,7 +1469,9 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
         children: [
           if (widget.navigation == null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: filePicker
+                  ? const EdgeInsets.fromLTRB(6, 6, 6, 4)
+                  : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
                   if (widget.onBack != null)
@@ -1476,26 +1508,28 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                         focusNode: _focusNode,
                         autofocus: true,
                         style: const TextStyle(fontSize: 13),
+                        textAlignVertical:
+                            filePicker ? TextAlignVertical.center : null,
                         inputFormatters:
                             widget.canSelectMany ? [_noSpaces] : null,
                         decoration: InputDecoration(
                           hintText: widget.hint,
                           isDense: true,
-                          border: severity == null
-                              ? InputBorder.none
-                              : UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: validationColor)),
-                          enabledBorder: severity == null
-                              ? InputBorder.none
-                              : UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: validationColor)),
-                          focusedBorder: severity == null
-                              ? InputBorder.none
-                              : UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: validationColor)),
+                          constraints: filePicker
+                              ? BoxConstraints.tightFor(
+                                  height: pickerFieldHeight *
+                                      math.max(1.0, inputFontScale),
+                                )
+                              : null,
+                          contentPadding: filePicker
+                              ? const EdgeInsets.symmetric(horizontal: 6)
+                              : null,
+                          filled: filePicker ? true : null,
+                          fillColor:
+                              filePicker ? const Color(0xFF313131) : null,
+                          border: enabledBorder,
+                          enabledBorder: enabledBorder,
+                          focusedBorder: focusedBorder,
                         ),
                       ),
                     ),
@@ -1548,7 +1582,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
             const LinearProgressIndicator(
                 key: ValueKey('quick-input-validating'), minHeight: 2),
           if (!widget.inputMode) ...[
-            const Divider(height: 1),
+            if (!filePicker) const Divider(height: 1),
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxListHeight),
               child: _filtered.isEmpty
@@ -1567,7 +1601,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                       key: _viewportKey,
                       controller: _scroll,
                       shrinkWrap: true,
-                      padding: _listPadding,
+                      padding: listPadding,
                       itemCount: _filtered.length,
                       itemBuilder: (context, i) => _buildRow(_filtered[i], i),
                     ),
@@ -1585,7 +1619,9 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
             : (hasFocus) {
                 if (!hasFocus) _quickNavigateArmed = false;
               },
-        child: panel,
+        child: filePicker
+            ? Transform.translate(offset: const Offset(1, 0), child: panel)
+            : panel,
       );
     }
     return Semantics(
@@ -1600,7 +1636,11 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   }
 
   Widget _buildRow(QuickItem item, int index) {
+    final filePicker = widget.filePicker;
     if (item.kind == QuickItemKind.separator) {
+      // File groups remain in the model for filtering and navigation. Their
+      // heading shares the first result row instead of occupying a list slot.
+      if (filePicker) return const SizedBox.shrink();
       return Container(
         key: ValueKey('qi-separator-${item.label}'),
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 3),
@@ -1622,6 +1662,13 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
     final picked = _picked.contains(item);
     final detail = item.detail;
     final hasDetail = detail != null && detail.isNotEmpty;
+    final group =
+        filePicker && index > 0 && !_isSelectable(_filtered[index - 1])
+            ? _filtered[index - 1].label
+            : null;
+    final focusColor =
+        filePicker ? const Color(0xFF04395E) : const Color(0xFF2F3542);
+    final rowColor = selected ? focusColor : Colors.transparent;
     final rowKey = _rowKeys.putIfAbsent(item, GlobalKey.new);
     final highlights = item.highlights?.call();
     Widget row = InkWell(
@@ -1644,10 +1691,16 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
           : null,
       child: Container(
         key: ValueKey('qi-${item.label}'),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: filePicker
+            ? const EdgeInsets.only(left: 8, right: 4)
+            : const EdgeInsets.symmetric(horizontal: 12),
         constraints: BoxConstraints(
             minHeight: hasDetail ? _detailRowHeight : _rowHeight),
-        color: selected ? const Color(0xFF2F3542) : Colors.transparent,
+        color: filePicker ? null : rowColor,
+        decoration: filePicker
+            ? BoxDecoration(
+                color: rowColor, borderRadius: BorderRadius.circular(3))
+            : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1664,12 +1717,13 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                   ),
                   const SizedBox(width: 8),
                 ],
+                if (filePicker) EditorTabFileIcon(fileName: item.label),
                 Expanded(
                   child: _quickItemText(item.label,
                       ranges: highlights?.label,
                       semanticsLabel: item.semanticsLabel,
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: filePicker ? 13 : 12,
                           color: enabled ? null : Colors.grey.shade600),
                       overflow: TextOverflow.ellipsis),
                 ),
@@ -1685,6 +1739,22 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                         overflow: TextOverflow.ellipsis),
                   ),
                 ],
+                if (group != null)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 96),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Text(
+                        group,
+                        key: ValueKey('qi-separator-$group'),
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: selected ? Colors.white : Colors.grey.shade400,
+                        ),
+                      ),
+                    ),
+                  ),
                 // Tab traverses the active row's actions.
                 for (final (buttonIndex, button) in item.buttons.indexed)
                   if (selected || button.alwaysVisible)

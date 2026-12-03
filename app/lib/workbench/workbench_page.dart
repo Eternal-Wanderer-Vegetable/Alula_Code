@@ -120,6 +120,7 @@ import 'command_history_store.dart';
 import 'commands.dart';
 import 'context_keys.dart';
 import 'editor_drop_overlay.dart';
+import 'editor_presentation.dart';
 import 'editor_tab_action_location.dart';
 import 'editor_tab_close_policy.dart';
 import 'editor_tab_close_action.dart';
@@ -610,22 +611,10 @@ class _EditorViewportPadding extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    const inset = 8.0;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final vertical = ((constraints.maxHeight -
-                    RustTextInputField.minimumViewportContentHeight) /
-                2)
-            .clamp(0.0, inset)
-            .toDouble();
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: inset, vertical: vertical),
-          child: child,
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: child,
+      );
 }
 
 class _EditorGroupBounds {
@@ -7783,6 +7772,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       topInset: _quickAccessTopInset,
       position: _quickInputPosition,
       hint: '文件名、路径或 path:行:列',
+      filePicker: !includeCommandCenterModes,
       quickNavigateKeys: Theme.of(context).platform == TargetPlatform.macOS
           ? const [LogicalKeyboardKey.keyP]
           : const [LogicalKeyboardKey.keyP, LogicalKeyboardKey.keyE],
@@ -32377,7 +32367,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final visibleTreeNodes = _visibleExplorerNodes();
     final treeRoot = _workspaceRoot;
     return Container(
-      color: const Color(0xFF181B20),
+      color: const Color(0xFF181818),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -32491,11 +32481,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _padActivityBar(Widget bar) {
     // The side rail already reserves space for its outer edge in the grid.
     final gutter = _sideActivityBarOwnsOuterGutter ? _workbenchOuterGutter : 0.0;
+    final right = _layout.sideBarPosition == SideBarPosition.right;
+    const corner = Radius.circular(8);
+    final radius = right
+        ? const BorderRadius.horizontal(right: corner)
+        : const BorderRadius.horizontal(left: corner);
     return Padding(
-      padding: _layout.sideBarPosition == SideBarPosition.right
-          ? EdgeInsets.only(right: gutter)
-          : EdgeInsets.only(left: gutter),
-      child: bar,
+      padding: right ? EdgeInsets.only(right: gutter) : EdgeInsets.only(left: gutter),
+      child: gutter == 0
+          ? bar
+          : ClipRRect(
+              borderRadius: radius,
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFF252526)),
+                  borderRadius: radius,
+                ),
+                child: bar,
+              ),
+            ),
     );
   }
 
@@ -34045,7 +34050,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   _editorGroupDropHover?.draggedId == draggedId &&
                   (_editorGroupDropHover?.copyRequested ?? false),
               child: Container(
-        color: const Color(0xFF14161A),
+        color: workbenchEditorBackground,
         child: Column(
           children: [
             _buildTabStrip(g),
@@ -35586,7 +35591,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       constraints: defaultSingleRow
           ? const BoxConstraints.tightFor(height: 31)
           : const BoxConstraints(minHeight: 36),
-      color: const Color(0xFF181B20),
+      color: workbenchEditorTabBackground,
       child: LayoutBuilder(
         builder: (context, bounds) {
           final tabReserve = visibleDocs.isEmpty ? 0.0 : 22.0;
@@ -35799,13 +35804,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       ),
         decoration: BoxDecoration(
           color: isActive
-              ? const Color(0xFF14161A)
+              ? workbenchEditorBackground
               : isSelected
                   ? const Color(0xFF283245)
                   : Colors.transparent,
           border: isActive
               ? const Border(
-                  top: BorderSide(color: Colors.blueAccent, width: 2))
+                  top: BorderSide(color: workbenchEditorTabBorder, width: 2))
               : const Border(
                   top: BorderSide(color: Colors.transparent, width: 2)),
         ),
@@ -37680,15 +37685,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     _syncCommandContext();
                                   }
                                 },
-                                style: const TextStyle(
-                                    fontFamily: 'monospace',
-                                    fontSize: 14,
-                                    height: 1.5),
-                                fitTextViewport: true,
-                                decoration: const InputDecoration(
-                                  border: OutlineInputBorder(),
-                                  contentPadding: EdgeInsets.all(12),
+                                style: workbenchEditorTextStyle(
+                                  Theme.of(context).platform,
                                 ),
+                                minimumGutterWidth: workbenchEditorGutterWidth(
+                                  Theme.of(context).platform,
+                                ),
+                                fitTextViewport: true,
+                                decoration: workbenchEditorDecoration,
                               ),
                             ),
                           ),

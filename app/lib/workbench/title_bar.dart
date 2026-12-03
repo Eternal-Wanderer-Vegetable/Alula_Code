@@ -601,7 +601,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       height: chrome.isCustom
           ? chrome.titleBarHeight
           : WindowChromeConfiguration.customTitleBarHeight,
-      decoration: const BoxDecoration(color: Color(0xFF1B1E24)),
+      decoration: const BoxDecoration(color: Color(0xFF181818)),
       child: CustomMultiChildLayout(
         delegate: _TitleBarLayout(
           Directionality.of(context),

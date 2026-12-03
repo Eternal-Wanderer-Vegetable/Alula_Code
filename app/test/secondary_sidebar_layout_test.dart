@@ -79,9 +79,9 @@ void main() {
 
     expect(find.byKey(const ValueKey('probe-secondarySidebar')), findsNothing);
     expect(tester.getSize(find.byKey(const ValueKey('probe-sidebar'))).width,
-        closeTo(748 * 0.24, 1.5));
+        200);
     expect(tester.getSize(find.byKey(const ValueKey('probe-editor'))).width,
-        closeTo(748 * 0.76, 1.5));
+        548);
     layout.dispose();
   });
 

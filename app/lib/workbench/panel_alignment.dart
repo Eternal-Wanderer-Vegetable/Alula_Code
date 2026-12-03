@@ -83,6 +83,16 @@ class PanelAlignmentProjection {
   final WbSplit mainRow;
   final List<WbNode> panelColumnWidthNodes;
   final WbNode? hiddenEditorTree;
+  ({List<double> extents, double sidebarWidth})? _renderedOuterRow;
+
+  void measureOuterRow(WbSplit split, List<double> extents) {
+    if (!identical(split, outerRow)) return;
+    final width =
+        panelColumn.projectedSidebarInset?.sidebar.effectivePreferredWidth;
+    if (width != null) {
+      _renderedOuterRow = (extents: extents, sidebarWidth: width);
+    }
+  }
 
   /// Synthetic split weights are copied into the canonical nodes after a
   /// drag, keeping sash changes stable across layout notifications and saves.
@@ -90,7 +100,17 @@ class PanelAlignmentProjection {
     if (identical(split, panelColumn)) {
       mainRow.weight = editorRow.weight;
     }
-    if (identical(split, outerRow)) {
+    final rendered = _renderedOuterRow;
+    final resizeInsideColumn = identical(split, editorRow) &&
+        rendered != null &&
+        rendered.sidebarWidth !=
+            panelColumn.projectedSidebarInset?.sidebar.effectivePreferredWidth;
+    if (resizeInsideColumn) {
+      // Resizing a side bar inside an aligned column does not move the
+      // column's outer sash or resize a side view outside that column.
+      outerRow.applyChildExtents(rendered.extents);
+    }
+    if (identical(split, outerRow) || resizeInsideColumn) {
       _syncAggregateWeight(panelColumnWidthNodes, panelColumn.weight);
     }
   }
@@ -208,8 +228,17 @@ PanelAlignmentProjection? projectPanelAlignment(WorkbenchLayout layout) {
     name: 'panel-alignment-editor-row',
     weight: mainRow.weight,
     children: editorRowChildren,
+    ignoreSidebarWidth: hideEditors,
   );
-  final panelColumnWidth = _sumFlexibleWeights(editorBranchNodes);
+  final primary = children[primaryIndex];
+  final sidebar = primaryInEditorBranch && !isCollapsedNode(primary)
+      ? sidebarWidthOwner(primary)
+      : null;
+  final carriesSidebar = (sidebar?.effectivePreferredWidth ?? 0) > 0;
+  final columnWidthNodes = carriesSidebar
+      ? editorBranchNodes.where((node) => !identical(node, primary)).toList()
+      : editorBranchNodes;
+  final panelColumnWidth = _sumFlexibleWeights(columnWidthNodes);
   if (panelColumnWidth <= 0) return null;
   // A horizontal split still receives height when all its children are
   // collapsed. Collapse that slot explicitly so the Panel fills the column.
@@ -221,13 +250,20 @@ PanelAlignmentProjection? projectPanelAlignment(WorkbenchLayout layout) {
     axis: Axis.vertical,
     name: 'panel-alignment-column',
     weight: panelColumnWidth,
+    projectedSidebarInset: carriesSidebar
+        ? (
+            sidebar: sidebar!,
+            gap: layout.layoutDensity == WorkbenchLayoutDensity.compact
+                ? 0
+                : workbenchDividerThickness,
+          )
+        : null,
     children: position == PanelPosition.top
         ? [panel, editorArea]
         : [editorArea, panel],
   );
 
   final activity = activityIsSeparate ? children[activityIndex] : null;
-  final primary = children[primaryIndex];
   final secondary = children[secondaryIndex];
   final primaryOutside = !primaryInEditorBranch;
   final secondaryOutside = !secondaryInEditorBranch;
@@ -256,7 +292,7 @@ PanelAlignmentProjection? projectPanelAlignment(WorkbenchLayout layout) {
     panelColumn: panelColumn,
     editorRow: editorRow,
     mainRow: mainRow,
-    panelColumnWidthNodes: editorBranchNodes,
+    panelColumnWidthNodes: columnWidthNodes,
     hiddenEditorTree: hiddenEditorTree,
   );
 }

@@ -334,7 +334,7 @@ class _EditorMinimapPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = const Color(0xFF17191E),
+      Paint()..color = const Color(0xFF1F1F1F),
     );
     final current = sample;
     if (current == null || current.lines.isEmpty || size.isEmpty) return;
@@ -426,14 +426,9 @@ class _EditorMinimapPainter extends CustomPainter {
       size.width - 1,
       math.max(top + 5, bottom).clamp(0.0, size.height).toDouble(),
     );
-    canvas.drawRect(rect, Paint()..color = const Color(0x335B9BD5));
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..color = const Color(0xAA75B7FF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
+    if (position != null && position.maxScrollExtent > 0) {
+      canvas.drawRect(rect, Paint()..color = const Color(0x40646464));
+    }
 
     final markerHeight = math.min(
       size.height,

@@ -379,6 +379,7 @@ class RustTextInputField extends StatefulWidget {
     this.decoration,
     this.fitTextViewport = false,
     this.showLineNumbers = true,
+    this.minimumGutterWidth = 30,
     this.showIndentGuides = true,
     this.wordWrap = false,
     this.horizontalScrollController,
@@ -409,7 +410,8 @@ class RustTextInputField extends StatefulWidget {
     this.onError,
     this.onPresentationChanged,
     this.onFoldRangesChanged,
-  }) : assert(tabSize > 0);
+  })  : assert(tabSize > 0),
+        assert(minimumGutterWidth >= 0);
 
   final RustTextInputWindow inputWindow;
   final FocusNode? focusNode;
@@ -426,6 +428,7 @@ class RustTextInputField extends StatefulWidget {
   final bool fitTextViewport;
   static const double minimumViewportContentHeight = 16;
   final bool showLineNumbers;
+  final double minimumGutterWidth;
   final bool showIndentGuides;
   final bool wordWrap;
   final ScrollController? horizontalScrollController;
@@ -2963,7 +2966,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
             style: gutterStyle,
             textScaler: textScaler,
             textDirection: textDirection,
-          )
+          ).clamp(widget.minimumGutterWidth, double.infinity).toDouble()
         : showGutter
             ? 18.0
             : 0.0;

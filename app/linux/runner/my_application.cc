@@ -197,11 +197,21 @@ static gboolean my_application_local_command_line(GApplication* application,
 
 // Implements GApplication::startup.
 static void my_application_startup(GApplication* application) {
-  // MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application startup.
-
   G_APPLICATION_CLASS(my_application_parent_class)->startup(application);
+
+#ifdef GDK_WINDOWING_X11
+  // GTK can leave a GLX context current after drawing an X11 window. Release
+  // it before Flutter initializes the next window's EGL compositor on the
+  // same GTK thread, where EGL otherwise rejects the context switch.
+  g_signal_connect(
+      application, "window-added",
+      G_CALLBACK(+[](GtkApplication*, GtkWindow* window, gpointer) {
+        if (GDK_IS_X11_DISPLAY(gtk_widget_get_display(GTK_WIDGET(window)))) {
+          gdk_gl_context_clear_current();
+        }
+      }),
+      nullptr);
+#endif
 }
 
 // Implements GApplication::shutdown.

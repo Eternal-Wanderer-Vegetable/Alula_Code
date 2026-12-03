@@ -408,42 +408,56 @@ class EmptyEditorGroupWatermark extends StatelessWidget {
       (id: 'file.openFolder', label: '打开文件夹…'),
       (id: 'workbench.action.files.newUntitledFile', label: '新建文件'),
     ];
-    return Center(
-      child: Semantics(
-        container: true,
-        label: '空编辑器组',
-        child: SingleChildScrollView(
-          primary: false,
-          child: Column(
-            key: const ValueKey('empty-group-watermark'),
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.description_outlined,
-                  size: 34, color: Colors.grey.shade700),
-              const SizedBox(height: 10),
-              Text(
-                '此编辑器组没有打开的文件',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
+    final actionStyle = TextButton.styleFrom(
+      alignment: AlignmentDirectional.centerStart,
+      minimumSize: const Size.fromHeight(28),
+      foregroundColor: const Color(0xFFCCCCCC),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+    return LayoutBuilder(
+      builder: (context, bounds) => Center(
+        child: Semantics(
+          container: true,
+          label: '空编辑器组',
+          child: SingleChildScrollView(
+            primary: false,
+            child: SizedBox(
+              width: 310,
+              child: Column(
+                key: const ValueKey('empty-group-watermark'),
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Icon(
+                    Icons.description_outlined,
+                    size: (bounds.maxHeight * .33).clamp(32, 220).toDouble(),
+                    color: const Color(0xFF181818),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    '此编辑器组没有打开的文件',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: Color(0xFF9D9D9D)),
+                  ),
+                  const SizedBox(height: 8),
                   for (final action in actions)
                     if (isCommandVisible(action.id))
                       TextButton(
                         key: ValueKey('watermark-action-${action.id}'),
+                        style: actionStyle,
                         onPressed: () => onRunCommand(action.id),
                         child: Text(action.label),
                       ),
                   TextButton(
                     key: const ValueKey('watermark-show-welcome'),
+                    style: actionStyle,
                     onPressed: onShowWelcome,
                     child: const Text('显示欢迎页'),
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ),

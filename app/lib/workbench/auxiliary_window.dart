@@ -25,6 +25,7 @@ import 'auxiliary_tab_drop_target.dart';
 import 'auxiliary_window_transfer.dart';
 import 'commands.dart';
 import 'editor_drop_overlay.dart';
+import 'editor_presentation.dart';
 import 'editor_tab_close_action.dart';
 import 'editor_tab_file_icon.dart';
 import 'keybindings.dart';
@@ -2468,8 +2469,8 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           : 'auxiliary-editor-tab-strip-${group.id}'),
       height: 32,
       decoration: const BoxDecoration(
-        color: Color(0xFF181B20),
-        border: Border(bottom: BorderSide(color: Color(0xFF343945))),
+        color: workbenchEditorTabBackground,
+        border: Border(bottom: BorderSide(color: Color(0xFF2B2B2B))),
       ),
       alignment: Alignment.centerLeft,
       child: SingleChildScrollView(
@@ -2513,7 +2514,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           label: tab.dirty ? '$name，未保存' : name,
           onTap: activate,
           child: Material(
-            color: selected ? const Color(0xFF14161A) : const Color(0xFF181B20),
+            color: selected
+                ? workbenchEditorBackground
+                : workbenchEditorTabBackground,
             child: InkWell(
               onTap: activate,
               excludeFromSemantics: true,
@@ -2521,8 +2524,8 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                 foregroundDecoration: selected
                     ? const BoxDecoration(
                         border: Border(
-                            top:
-                                BorderSide(color: Colors.blueAccent, width: 2)),
+                            top: BorderSide(
+                                color: workbenchEditorTabBorder, width: 2)),
                       )
                     : null,
                 padding: const EdgeInsetsDirectional.only(start: 6, end: 6.5),
@@ -2629,10 +2632,17 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     final tab = group.active;
     if (tab == null) return const SizedBox.expand();
     final doc = tab.document;
+    final path = tab.path;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!_compactMode) _buildActiveEditorTab(group),
+        if (!_compactMode && path != null)
+          _AuxiliaryResourceBar(
+            path: path,
+            name: tab.name,
+            onTap: inputLocked ? null : tab.focus.requestFocus,
+          ),
         Expanded(
           child: AuxiliaryTabDropTarget(
             keyPrefix: 'auxiliary-group-${group.id}',
@@ -2641,7 +2651,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
             onDrop: (ticket, after, position, disableSplit, copy) =>
                 _dropTab(group, ticket, copy: copy),
             child: Padding(
-              padding: _compactMode ? EdgeInsets.zero : const EdgeInsets.all(4),
+              padding: _compactMode
+                  ? EdgeInsets.zero
+                  : const EdgeInsets.symmetric(horizontal: 8),
               child: Focus(
                 canRequestFocus: !inputLocked,
                 descendantsAreFocusable: !inputLocked,
@@ -2661,8 +2673,11 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                     scrollController: tab.scroll,
                     tabSize: 4,
                     semanticsLabel: '${tab.name} 辅助窗口编辑器',
-                    style:
-                        const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                    style: workbenchEditorTextStyle(defaultTargetPlatform),
+                    minimumGutterWidth:
+                        workbenchEditorGutterWidth(defaultTargetPlatform),
+                    decoration: workbenchEditorDecoration,
+                    fitTextViewport: true,
                     onDelta: (delta) {
                       if (!mounted || !group.tabs.contains(tab)) return;
                       final selection = delta.selection;
@@ -2739,13 +2754,13 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         ),
       ),
       home: Scaffold(
-        backgroundColor: const Color(0xFF14161A),
+        backgroundColor: workbenchEditorBackground,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
               key: const ValueKey('auxiliary-title-row'),
-              color: const Color(0xFF181B20),
+              color: workbenchEditorTabBackground,
               height: titleHeight,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
@@ -2865,7 +2880,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                   listenable: _statusBarFocus,
                   builder: (context, _) => Container(
                     height: 22,
-                    color: const Color(0xFF1B1E24),
+                    color: workbenchEditorTabBackground,
                     foregroundDecoration: _statusBarFocus.hasPrimaryFocus
                         ? BoxDecoration(
                             border: Border.all(
@@ -2902,6 +2917,55 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       ),
     );
   }
+}
+
+class _AuxiliaryResourceBar extends StatelessWidget {
+  const _AuxiliaryResourceBar({
+    required this.path,
+    required this.name,
+    required this.onTap,
+  });
+
+  final String path;
+  final String name;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: workbenchEditorBackground,
+        child: SizedBox(
+          height: 22,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Tooltip(
+              message: path,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      EditorTabFileIcon(fileName: name),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          name,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: workbenchEditorForeground,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class _AuxiliaryTabDrag {
