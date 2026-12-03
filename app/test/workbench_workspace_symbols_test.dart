@@ -73,77 +73,113 @@ void main() {
     await opening;
   });
 
-  testWidgets('workspace symbol query cancellation discards late results',
-      (tester) async {
-    final temp =
-        Directory.systemTemp.createTempSync('alula-workspace-symbol-cancel');
-    final file = File('${temp.path}/source.rs')
-      ..writeAsStringSync('fn source() {}');
-    final session = SessionStore(path: '${temp.path}/session.json')
-      ..save({
-        'v': 1,
-        'focused': 'editor',
-        'workspace': temp.path,
-        'groups': [
-          {
-            'region': 'editor',
-            'active': 97,
-            'docs': [
-              {'id': 97, 'path': file.path}
-            ]
-          }
-        ],
-      });
-    final pending = Completer<List<Map<String, Object?>>?>();
-    final cancelled = Completer<void>();
-    CommandService? commands;
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.runAsync(() => temp.delete(recursive: true));
-    });
-    await tester.pumpWidget(MaterialApp(
-        home: WorkbenchPage(
-      autoFolder: temp.path,
-      layoutStore: LayoutStore(path: '${temp.path}/layout.json'),
-      sessionStore: session,
-      keybindingsStore: KeybindingsStore(path: '${temp.path}/keys.json'),
-      onCommandServiceReady: (value) => commands = value,
-      workspaceSymbolRequest: (id, query, signal) async {
-        signal.then((_) {
-          if (!cancelled.isCompleted) cancelled.complete();
+  for (final close in ['Escape', 'provider switch', 'host disposal']) {
+    testWidgets('workspace symbol requests are cancelled on $close',
+        (tester) async {
+      final temp =
+          Directory.systemTemp.createTempSync('alula-workspace-symbol-cancel');
+      final file = File('${temp.path}/source.rs')
+        ..writeAsStringSync('fn source() {}');
+      final session = SessionStore(path: '${temp.path}/session.json')
+        ..save({
+          'v': 1,
+          'focused': 'editor',
+          'workspace': temp.path,
+          'groups': [
+            {
+              'region': 'editor',
+              'active': 97,
+              'docs': [
+                {'id': 97, 'path': file.path}
+              ]
+            }
+          ],
         });
-        return pending.future;
-      },
-    )));
-    await tester.pump(const Duration(milliseconds: 600));
-    final opening = commands!.execute('workbench.action.showAllSymbols');
-    await tester.pump(const Duration(milliseconds: 120));
-    final input = find.descendant(
-        of: find.byKey(const ValueKey('quick-input')),
-        matching: find.byType(TextField));
-    await tester.enterText(input, '#slow');
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    await tester
-        .runAsync(() => cancelled.future.timeout(const Duration(seconds: 2)));
-    pending.complete([
-      {
-        'name': 'late',
-        'kind': 12,
-        'uri': 'file:///late.rs',
-        'line': 0,
-        'character': 0,
-        'endLine': 0,
-        'endCharacter': 4
+      final pending = <String, Completer<List<Map<String, Object?>>?>>{};
+      final cancelled = <String>[];
+
+      List<Map<String, Object?>> symbols(String name) => [
+            {
+              'name': name,
+              'kind': 12,
+              'uri': file.uri.toString(),
+              'line': 0,
+              'character': 0,
+              'endLine': 0,
+              'endCharacter': 4,
+            }
+          ];
+      CommandService? commands;
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.runAsync(() => temp.delete(recursive: true));
+      });
+      await tester.pumpWidget(MaterialApp(
+          home: WorkbenchPage(
+        autoFolder: temp.path,
+        layoutStore: LayoutStore(path: '${temp.path}/layout.json'),
+        sessionStore: session,
+        keybindingsStore: KeybindingsStore(path: '${temp.path}/keys.json'),
+        onCommandServiceReady: (value) => commands = value,
+        workspaceSymbolRequest: (id, query, signal) {
+          unawaited(signal.then((_) => cancelled.add(query)));
+          return (pending[query] = Completer()).future;
+        },
+      )));
+      await tester.pump(const Duration(milliseconds: 600));
+      final opening = commands!.execute('workbench.action.showAllSymbols');
+      await tester.pump(const Duration(milliseconds: 120));
+      final input = find.descendant(
+          of: find.byKey(const ValueKey('quick-input')),
+          matching: find.byType(TextField));
+      await tester.enterText(input, '#slow');
+      await tester.pump();
+      expect(find.text('正在搜索…'), findsOneWidget);
+      expect(pending.keys, ['slow']);
+
+      await tester.enterText(input, '#current');
+      await tester.pump();
+      expect(cancelled, ['slow']);
+      pending['current']!.complete(symbols('current'));
+      await tester.pumpAndSettle();
+      final current = find.byKey(const ValueKey('qi-current'));
+      expect(current, findsOneWidget);
+
+      pending['slow']!.complete(symbols('slow'));
+      await tester.pumpAndSettle();
+      expect(current, findsOneWidget);
+      expect(find.byKey(const ValueKey('qi-slow')), findsNothing);
+
+      await tester.enterText(input, '#closing');
+      await tester.pump();
+      expect(pending.containsKey('closing'), isTrue);
+      switch (close) {
+        case 'Escape':
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        case 'provider switch':
+          await tester.enterText(input, '?');
+        case 'host disposal':
+          await tester.pumpWidget(const SizedBox.shrink());
       }
-    ]);
-    await tester.pump();
-    expect(find.byKey(const ValueKey('quick-input')), findsNothing);
-    expect(find.text('late'), findsNothing);
-    await opening;
-  });
+      await tester.pumpAndSettle();
+      expect(cancelled, ['slow', 'current', 'closing']);
+
+      pending['closing']!.complete(symbols('closing'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('qi-closing')), findsNothing);
+      if (close == 'provider switch') {
+        expect(tester.widget<TextField>(input).controller!.text, '?');
+        expect(
+            tester.widget<TextField>(input).focusNode!.hasPrimaryFocus, isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      }
+      expect(input, findsNothing);
+      // Navigator disposal releases the provider without popping its route.
+      if (close != 'host disposal') await opening;
+    });
+  }
 
   testWidgets(
       'workspace symbol provider fixture navigates cross-file UTF-16 ranges',

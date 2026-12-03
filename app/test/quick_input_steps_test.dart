@@ -211,6 +211,67 @@ void main() {
     }
   });
 
+  testWidgets('keyboard Back restores the move-view filter and editor focus',
+      (tester) async {
+    await _mountWorkbench(tester);
+    try {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      final editorFocus = FocusManager.instance.primaryFocus!;
+
+      await _openMoveViewCommand(tester);
+      await tester.enterText(_inputFinder(), '搜索');
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(_hintOf(tester), '选择视图的新位置');
+
+      await _keyboardBack(tester);
+      expect(tester.widget<TextField>(_inputFinder()).controller!.text, '搜索');
+      expect(_inputHasFocus(tester), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(_hintOf(tester), '选择视图的新位置');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(_inputFinder(), findsNothing);
+      expect(editorFocus.hasPrimaryFocus, isTrue);
+    } finally {
+      await _unmountWorkbench(tester);
+    }
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
+  testWidgets('Back keeps the active view when the first step is unfiltered',
+      (tester) async {
+    await _mountWorkbench(tester);
+    try {
+      await _openMoveViewCommand(tester);
+      await tester.tap(find.byKey(const ValueKey('qi-搜索')));
+      await tester.pumpAndSettle();
+      await _keyboardBack(tester);
+      expect(
+          tester.widget<TextField>(_inputFinder()).controller!.text, isEmpty);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('qi-次侧栏')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(layoutStore.tryLoad()!.sidebarViewLocations!['search'],
+          secondarySidebarViewLocation);
+    } finally {
+      await _unmountWorkbench(tester);
+    }
+  },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+      }));
+
   testWidgets('after going back the flow still moves another view',
       (tester) async {
     await _mountWorkbench(tester);
@@ -262,6 +323,35 @@ bool _inputHasFocus(WidgetTester tester) {
     matching: find.byType(EditableText),
   ));
   return editable.focusNode.hasFocus;
+}
+
+Future<void> _keyboardBack(WidgetTester tester) async {
+  final platform = Theme.of(tester.element(_inputFinder())).platform;
+  final keys = switch (platform) {
+    TargetPlatform.windows => [
+        LogicalKeyboardKey.altLeft,
+        LogicalKeyboardKey.arrowLeft
+      ],
+    TargetPlatform.linux => [
+        LogicalKeyboardKey.controlLeft,
+        LogicalKeyboardKey.altLeft,
+        LogicalKeyboardKey.minus
+      ],
+    TargetPlatform.macOS => [
+        LogicalKeyboardKey.controlLeft,
+        LogicalKeyboardKey.minus
+      ],
+    _ => throw UnsupportedError('QuickInput Back on $platform'),
+  };
+  for (final modifier in keys.take(keys.length - 1)) {
+    await tester.sendKeyDownEvent(modifier);
+  }
+  await tester.sendKeyEvent(keys.last);
+  for (final modifier in keys.reversed.skip(1)) {
+    await tester.sendKeyUpEvent(modifier);
+  }
+  await tester.pumpAndSettle();
+  expect(_hintOf(tester), '选择要移动的视图');
 }
 
 Future<void> _openMoveViewCommand(WidgetTester tester) async {

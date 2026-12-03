@@ -70,7 +70,7 @@ class QuickItem {
   final List<QuickItemButton> buttons;
   final QuickItemKind kind;
 
-  /// Prefers this row when the provider first presents its results.
+  /// Prefers this row when the picker first presents its items.
   final bool initiallyActive;
 
   /// 多选模式的初始勾选状态（上游 `QuickPickItem.picked`）。
@@ -440,7 +440,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
     }
     _controller.text = widget.initialValue;
     _lastInputText = _controller.text;
-    _refilter(_controller.text);
+    _refilter(_controller.text, preferInitialItem: true);
     _controller.addListener(_onInputChanged);
     if (_hasValidator) unawaited(_validate());
     if (widget.itemsProvider != null) unawaited(_loadItems());
@@ -679,7 +679,11 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
         TextSelection(baseOffset: 0, extentOffset: _controller.text.length);
   }
 
-  void _refilter(String query, {QuickItem? keepSelected}) {
+  void _refilter(
+    String query, {
+    QuickItem? keepSelected,
+    bool preferInitialItem = false,
+  }) {
     var q = query.trim();
     final prefix = widget.queryPrefix;
     if (prefix != null && q.startsWith(prefix)) {
@@ -714,9 +718,11 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
     final filtered = scored.map((e) => e.$1).toList();
     final selectedIndex =
         keepSelected == null ? -1 : filtered.indexOf(keepSelected);
-    final preferredIndex = selectedIndex < 0 && widget.itemsProvider != null
-        ? filtered.indexWhere((item) => item.initiallyActive && _isSelectable(item))
-        : -1;
+    final preferredIndex =
+        selectedIndex < 0 && (preferInitialItem || widget.itemsProvider != null)
+            ? filtered.indexWhere(
+                (item) => item.initiallyActive && _isSelectable(item))
+            : -1;
     final generation = ++_navigationGeneration;
     setState(() {
       _filtered = filtered;
@@ -1282,6 +1288,23 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
 
   KeyEventResult _onPickerKey(FocusNode node, KeyEvent event) {
     if (event is KeyDownEvent && !event.synthesized) {
+      if (widget.onBack != null) {
+        final keyboard = HardwareKeyboard.instance;
+        final (key, control, alt) = switch (Theme.of(context).platform) {
+          TargetPlatform.windows => (LogicalKeyboardKey.arrowLeft, false, true),
+          TargetPlatform.linux => (LogicalKeyboardKey.minus, true, true),
+          TargetPlatform.macOS => (LogicalKeyboardKey.minus, true, false),
+          _ => (null, false, false),
+        };
+        if (event.logicalKey == key &&
+            keyboard.isControlPressed == control &&
+            keyboard.isAltPressed == alt &&
+            !keyboard.isShiftPressed &&
+            !keyboard.isMetaPressed) {
+          _goBack();
+          return KeyEventResult.handled;
+        }
+      }
       final focusAfterClose = widget.dismissForKeyEvent?.call(event);
       if (focusAfterClose != null) {
         if (_claimPickerAcceptance()) {

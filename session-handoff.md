@@ -4,6 +4,10 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #15 对应 P05.501 / feat-553，已完成。分支 `codex/issue-15-quickinput` 基于 `main` 的 `b3b6e8c9`。Windows 完整门禁 Flutter 2,239 项通过、3 项跳过，专项 133 项通过，Linux X11 原生键盘跑完 24 个检查点。[验收记录](docs/diagnostics/2026-12-03-p05/p05.501-quick-input-steps.md)。
+
+实现位于 `app/lib/workbench/quick_input.dart` 和 `app/lib/workbench/workbench_page.dart`。请求清理及失序由工作区符号测试覆盖。原生键盘记录来自 Linux X11，Windows 和 macOS 键位另有组件测试。下次从最新 `main` 核对下一独立 issue 与 docs/03。
+
 Issue #14 对应 P05.500 / feat-552，已完成。同一路径按暂存侧与工作区侧区分行、刷新及比较目标。真实 Git 验证 index 与工作区不同字节。PR 原分支的 Windows SCM 专项 44 项通过，Linux 完整门禁 Flutter 2,226 项通过、3 项跳过。实现涉及 `app/lib/git/git_changes_list.dart` 和 `app/lib/workbench/workbench_page.dart`，验证见 `app/test/git_changes_list_test.dart` 与 `app/test/git_integration_test.dart`。批量 Git 操作归 P09。
 
 Issue #13 (LAY-16) verified native Problems resizing, restart, and context-menu copy on Windows and Linux with 27 + 5 + 18 checkpoints per host. The Windows full-suite run used the test baseline fix from PR #40. Probe entry points are in `app/tool/problems_host_native_probe.dart` and `tools/vscode-parity/`. See the [host matrix](docs/diagnostics/2026-12-02-p05/issue-13-host-interactions/matrix.json) for widget coverage and platform limits.
