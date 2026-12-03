@@ -1,0 +1,892 @@
+{
+  "base": "cb8772c9190d6445c4e8fef978f47ed9341b42db",
+  "workbenchPageGitBlob": "fa6e1a084b4283cf42448591f9ac90a92f792a09",
+  "platform": "Linux x86_64, WSL2, Xvfb + Xfwm4, Flutter Release",
+  "coreAbi": 53,
+  "coreSha256": "9affe6bc4930469ad1d9aee97e5c922ec689e1972a3b2d0f610a8d03641bbf3c",
+  "aotSha256": "244eca499e41393b7d00050b5b8022f324ce76e6527db232c4d299978490635f",
+  "fixtureSha256": "53be3e4bcec08caba31e1381564f139d2b6ef28c1d791f997bb712a887a08b48",
+  "driverSha256": "cd7d3ff2c11a8862c17e2f26fd3d17a0f8b6d89621dc388a6cd4db9dc65f3394",
+  "relaySha256": "6cade6db79e5d7ae66cf9731c270135df3bf59086945168ed68b38f90e6d74b4",
+  "acceptanceSha256": "7999c8521f66c59fd6e25f47e3ba79da49aa52901714161ad68f0b0d88db7f52",
+  "cases": [
+    {
+      "kind": "call",
+      "display": ":97",
+      "windowManager": "_NET_WM_NAME(UTF8_STRING) = \"Xfwm4\"",
+      "providerVersion": "rust-analyzer 1.99.1 (58cf8f9 2026-10-13)",
+      "providerSha256": "e800226d398f8f8f501319b887bf04da8e14da877a2df382dc1bf6e4748b9839",
+      "originalProviderDocument": 2,
+      "targetDocument": 3,
+      "sourceSha256": {
+        "src/lib.rs": "08e485b15681d3e95708277dd9bbc27c1d116f6c5d09d9912338bbf00ebb975c",
+        "src/callers.rs": "4e2ffc8b6eb30538d856a96c7e53c018e34e08068ac5c27a67765f7527fa85ba"
+      },
+      "releasedProviderRoot": "root",
+      "confirmedRange": [
+        7,
+        13
+      ],
+      "passed": true,
+      "cleanup": {
+        "exitCode": 0,
+        "driverSentSigterm": false
+      },
+      "steps": {
+        "ready": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            0,
+            0
+          ],
+          "editorFocused": true
+        },
+        "source-caret": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": true
+        },
+        "provider-root": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": true,
+          "provider": {
+            "root": "root",
+            "initial": [
+              "caller"
+            ],
+            "alternate": [
+              "leaf"
+            ]
+          }
+        },
+        "initial": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [
+              [
+                "root",
+                0,
+                true
+              ],
+              [
+                "caller",
+                1,
+                false
+              ]
+            ],
+            "selected": "caller",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "lazy-child": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [
+              [
+                "root",
+                0,
+                true
+              ],
+              [
+                "caller",
+                1,
+                true
+              ],
+              [
+                "outer",
+                2,
+                false
+              ]
+            ],
+            "selected": "caller",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "other-direction": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "outgoing",
+            "rows": [
+              [
+                "root",
+                0,
+                true
+              ],
+              [
+                "leaf",
+                1,
+                false
+              ]
+            ],
+            "selected": "leaf",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "first-direction-restored": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [
+              [
+                "root",
+                0,
+                true
+              ],
+              [
+                "caller",
+                1,
+                true
+              ],
+              [
+                "outer",
+                2,
+                false
+              ]
+            ],
+            "selected": "caller",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "refocused-across-file": {
+          "editor": "callers.rs 主编辑器",
+          "selection": [
+            7,
+            7
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [
+              [
+                "caller",
+                0,
+                true
+              ],
+              [
+                "outer",
+                1,
+                false
+              ]
+            ],
+            "selected": "outer",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "target-transport": {
+          "editor": "callers.rs 主编辑器",
+          "selection": [
+            7,
+            7
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [
+              [
+                "caller",
+                0,
+                true
+              ],
+              [
+                "outer",
+                1,
+                false
+              ]
+            ],
+            "selected": "outer",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "refocused-in-same-file": {
+          "editor": "callers.rs 主编辑器",
+          "selection": [
+            42,
+            42
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [
+              [
+                "outer",
+                0,
+                null
+              ]
+            ],
+            "selected": "outer",
+            "message": "没有调用「outer」的位置",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "closed-at-target": {
+          "editor": "callers.rs 主编辑器",
+          "selection": [
+            42,
+            42
+          ],
+          "editorFocused": true
+        },
+        "target-unavailable": {
+          "editor": "callers.rs 主编辑器",
+          "selection": [
+            42,
+            42
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [],
+            "selected": null,
+            "message": "没有可用的调用层级提供程序",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "empty-refocus-is-ignored": {
+          "editor": "callers.rs 主编辑器",
+          "selection": [
+            42,
+            42
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [],
+            "selected": null,
+            "message": "没有可用的调用层级提供程序",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "back-to-first-target": {
+          "editor": "callers.rs 主编辑器",
+          "selection": [
+            7,
+            7
+          ],
+          "editorFocused": true
+        },
+        "back-to-source": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": true
+        },
+        "old-root-held": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [],
+            "selected": null,
+            "message": null,
+            "focused": true,
+            "loading": true
+          }
+        },
+        "cancelled-root": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": true
+        },
+        "blank-caret": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            56,
+            56
+          ],
+          "editorFocused": true
+        },
+        "reentered-no-result": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            56,
+            56
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [],
+            "selected": null,
+            "message": "没有调用层级结果",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "late-root-ignored": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            56,
+            56
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [],
+            "selected": null,
+            "message": "没有调用层级结果",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "new-result-remains-empty": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            56,
+            56
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [],
+            "selected": null,
+            "message": "没有调用层级结果",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "no-result-closed": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            56,
+            56
+          ],
+          "editorFocused": true
+        },
+        "confirm-origin": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": true
+        },
+        "confirm-ready": {
+          "editor": "lib.rs 主编辑器",
+          "selection": [
+            20,
+            20
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "incoming",
+            "rows": [
+              [
+                "root",
+                0,
+                true
+              ],
+              [
+                "caller",
+                1,
+                false
+              ]
+            ],
+            "selected": "caller",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "confirmed-symbol-range": {
+          "editor": "callers.rs 主编辑器",
+          "selection": [
+            7,
+            13
+          ],
+          "editorFocused": true
+        }
+      }
+    },
+    {
+      "kind": "type",
+      "display": ":98",
+      "windowManager": "_NET_WM_NAME(UTF8_STRING) = \"Xfwm4\"",
+      "providerVersion": "clangd version 20.1.8 (https://github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261)\nFeatures: linux+grpc\nPlatform: x86_64-unknown-linux-gnu",
+      "providerSha256": "8a630b1bf56ed468205ea6f59264063f5830c6cff53fe28b2157f7f321ac71c3",
+      "originalProviderDocument": 2,
+      "targetDocument": 3,
+      "sourceSha256": {
+        "base.hpp": "d525bbaf8770699976027829109bcfb0e5240d27eac237f2d1903284c1036571",
+        "derived.hpp": "b74a5cec6e7e48d91490357a6fdd85bf870ae10d7f177846e2fb3d2c71ac59c8"
+      },
+      "releasedProviderRoot": "Base",
+      "confirmedRange": [
+        27,
+        34
+      ],
+      "passed": true,
+      "cleanup": {
+        "exitCode": 0,
+        "driverSentSigterm": false
+      },
+      "steps": {
+        "ready": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            0,
+            0
+          ],
+          "editorFocused": true
+        },
+        "source-caret": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": true
+        },
+        "provider-root": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": true,
+          "provider": {
+            "root": "Base",
+            "initial": [
+              "Derived"
+            ],
+            "alternate": [
+              "Grand"
+            ]
+          }
+        },
+        "initial": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [
+              [
+                "Base",
+                0,
+                true
+              ],
+              [
+                "Derived",
+                1,
+                false
+              ]
+            ],
+            "selected": "Derived",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "lazy-child": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [
+              [
+                "Base",
+                0,
+                true
+              ],
+              [
+                "Derived",
+                1,
+                true
+              ],
+              [
+                "Last",
+                2,
+                false
+              ]
+            ],
+            "selected": "Derived",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "other-direction": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "supertypes",
+            "rows": [
+              [
+                "Base",
+                0,
+                true
+              ],
+              [
+                "Grand",
+                1,
+                false
+              ]
+            ],
+            "selected": "Grand",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "first-direction-restored": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [
+              [
+                "Base",
+                0,
+                true
+              ],
+              [
+                "Derived",
+                1,
+                true
+              ],
+              [
+                "Last",
+                2,
+                false
+              ]
+            ],
+            "selected": "Derived",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "refocused-across-file": {
+          "editor": "derived.hpp 主编辑器",
+          "selection": [
+            27,
+            27
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [
+              [
+                "Derived",
+                0,
+                true
+              ],
+              [
+                "Last",
+                1,
+                false
+              ]
+            ],
+            "selected": "Last",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "target-transport": {
+          "editor": "derived.hpp 主编辑器",
+          "selection": [
+            27,
+            27
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [
+              [
+                "Derived",
+                0,
+                true
+              ],
+              [
+                "Last",
+                1,
+                false
+              ]
+            ],
+            "selected": "Last",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "refocused-in-same-file": {
+          "editor": "derived.hpp 主编辑器",
+          "selection": [
+            53,
+            53
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [
+              [
+                "Last",
+                0,
+                null
+              ]
+            ],
+            "selected": "Last",
+            "message": "「Last」没有子类型",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "closed-at-target": {
+          "editor": "derived.hpp 主编辑器",
+          "selection": [
+            53,
+            53
+          ],
+          "editorFocused": true
+        },
+        "target-unavailable": {
+          "editor": "derived.hpp 主编辑器",
+          "selection": [
+            53,
+            53
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [],
+            "selected": null,
+            "message": "没有可用的类型层级提供程序",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "empty-refocus-is-ignored": {
+          "editor": "derived.hpp 主编辑器",
+          "selection": [
+            53,
+            53
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [],
+            "selected": null,
+            "message": "没有可用的类型层级提供程序",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "back-to-first-target": {
+          "editor": "derived.hpp 主编辑器",
+          "selection": [
+            27,
+            27
+          ],
+          "editorFocused": true
+        },
+        "back-to-source": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": true
+        },
+        "old-root-held": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [],
+            "selected": null,
+            "message": null,
+            "focused": true,
+            "loading": true
+          }
+        },
+        "cancelled-root": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": true
+        },
+        "blank-caret": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            54,
+            54
+          ],
+          "editorFocused": true
+        },
+        "reentered-no-result": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            54,
+            54
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [],
+            "selected": null,
+            "message": "没有类型层级结果",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "late-root-ignored": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            54,
+            54
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [],
+            "selected": null,
+            "message": "没有类型层级结果",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "new-result-remains-empty": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            54,
+            54
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [],
+            "selected": null,
+            "message": "没有类型层级结果",
+            "focused": true,
+            "loading": false
+          }
+        },
+        "no-result-closed": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            54,
+            54
+          ],
+          "editorFocused": true
+        },
+        "confirm-origin": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": true
+        },
+        "confirm-ready": {
+          "editor": "base.hpp 主编辑器",
+          "selection": [
+            37,
+            37
+          ],
+          "editorFocused": false,
+          "hierarchy": {
+            "direction": "subtypes",
+            "rows": [
+              [
+                "Base",
+                0,
+                true
+              ],
+              [
+                "Derived",
+                1,
+                false
+              ]
+            ],
+            "selected": "Derived",
+            "message": null,
+            "focused": true,
+            "loading": false
+          }
+        },
+        "confirmed-symbol-range": {
+          "editor": "derived.hpp 主编辑器",
+          "selection": [
+            27,
+            34
+          ],
+          "editorFocused": true
+        }
+      }
+    }
+  ]
+}

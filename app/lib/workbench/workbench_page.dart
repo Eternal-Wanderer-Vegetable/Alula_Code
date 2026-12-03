@@ -26813,8 +26813,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           HierarchyDirection.subtypes => '「$name」没有子类型',
         };
       }
+      final selected = session.selectedTarget;
       session.rebuildRows(
-        select: focusFirstChild ? children.firstOrNull : null,
+        select: focusFirstChild && (selected == null || selected.node == node)
+            ? children.firstOrNull
+            : null,
       );
     });
   }
@@ -26919,6 +26922,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       session.source,
       session.offset,
       _hierarchyTarget(item.uri, item.selectionRange),
+      selectRange: !refocus,
       navigationLabel: session.title,
     );
     if (!mounted ||

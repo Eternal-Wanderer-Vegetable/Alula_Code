@@ -104,6 +104,7 @@ fn main() {
         .and_then(|value| value.to_string_lossy().parse::<u64>().ok())
         .unwrap_or(250);
     let option = args.next();
+    let hierarchy_workspace_uri = args.next().map(|uri| uri.to_string_lossy().into_owned());
     let provide_references = option.as_deref() != Some(std::ffi::OsStr::new("no-references"));
     let provide_symbol_locations =
         option.as_deref() != Some(std::ffi::OsStr::new("no-symbol-locations"));
@@ -376,23 +377,27 @@ fn main() {
                         "name": name,
                         "kind": kind,
                         "detail": "fixture module",
-                        "uri": format!("file:///E:/workspace/{file}"),
+                        "uri": format!("{}{file}", hierarchy_workspace_uri
+                            .as_deref().unwrap_or("file:///E:/workspace/")),
                         "range": span(line, 0, 40),
                         "selectionRange": span(line, start, end),
                         "data": {"id": [name, "🦊", 7], "context": {"project": 1}},
                         "providerTag": [true, null, name],
                     })
                 };
+                let roots = |name, other, kind| {
+                    let mut roots = vec![item(name, kind, "main.rs", 1, 2, 8)];
+                    if hierarchy_workspace_uri.is_some() {
+                        roots.push(item(other, kind, "main.rs", 2, 2, 7));
+                    }
+                    json!(roots)
+                };
                 let result = if character == Some(0) {
                     Value::Null
                 } else {
                     match method {
-                        "textDocument/prepareCallHierarchy" => {
-                            json!([item("root", 12, "main.rs", 1, 2, 8)])
-                        }
-                        "textDocument/prepareTypeHierarchy" => {
-                            json!([item("Root", 23, "main.rs", 1, 2, 8)])
-                        }
+                        "textDocument/prepareCallHierarchy" => roots("root", "other", 12),
+                        "textDocument/prepareTypeHierarchy" => roots("Root", "Other", 23),
                         "callHierarchy/incomingCalls" => json!([{
                             "from": item("caller", 12, "caller.rs", 0, 7, 13),
                             "fromRanges": [span(0, 15, 21), span(0, 30, 36)]
@@ -408,9 +413,26 @@ fn main() {
                     }
                 };
                 let id = message["id"].clone();
+                let hold = hierarchy_workspace_uri.is_some()
+                    && matches!(
+                        method,
+                        "callHierarchy/incomingCalls" | "typeHierarchy/subtypes"
+                    );
+                let release = trace_path.with_extension("release");
+                let held_trace = hold.then(|| (trace_path.clone(), method.to_owned()));
                 thread::spawn(move || {
+                    // The workbench fixture controls when the first direction responds.
+                    if hold {
+                        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+                        while !release.exists() && std::time::Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                    }
                     thread::sleep(Duration::from_millis(delay_ms));
                     send(json!({"jsonrpc": "2.0", "id": id, "result": result}));
+                    if let Some((trace_path, method)) = held_trace {
+                        trace(&trace_path, &format!("hierarchy response {method}"));
+                    }
                 });
             }
             "shutdown" => {

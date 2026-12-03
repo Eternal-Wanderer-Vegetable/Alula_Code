@@ -4,6 +4,8 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #23 对应 P05.509 / feat-561，分支 `codex/issue-23-hierarchy` 基于 `cb8772c9`。层级树展开和选区定位在 `app/lib/workbench/workbench_page.dart`，工作台矩阵在 `app/test/call_hierarchy_test.dart`。Linux 全量门禁、真实 rust-analyzer 与 clangd 的 Release 验收已完成。[验收记录](docs/diagnostics/2026-12-03-p05/p05.509-symbol-hierarchy.md)
+
 Issue #22 对应 P05.508 / feat-560，基于 `1036d01f` 的分支 `codex/issue-22-peek-navigation`。语义请求归属和 Peek 行为在 `app/lib/workbench/workbench_page.dart`，取消在 Dart bridge，历史选区在 `app/lib/editor/navigation_history.dart`。
 
 Windows 完整门禁、Linux 专项和 Release 桌面、固定版 Code-OSS 及两端真实 rust-analyzer 协议对照已完成。其他语言归 P08，macOS 实机与像素对照保留验收。下次从最新 `main` 查看待办 issue。[验收记录](docs/diagnostics/2026-12-03-p05/p05.508-semantic-navigation.md)
@@ -979,4 +981,4 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 Issue #22 的关联 PR 与[验收记录](docs/diagnostics/2026-12-03-p05/p05.508-semantic-navigation.md)。此后从最新 `main` 按 docs/03 选择下一独立任务。
+核对 Issue #23 的关联 PR 与[验收记录](docs/diagnostics/2026-12-03-p05/p05.509-symbol-hierarchy.md)。此后从最新 `main` 按 docs/03 选择下一独立任务。

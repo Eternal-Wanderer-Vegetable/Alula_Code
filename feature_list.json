@@ -7276,6 +7276,22 @@
       "evidence": "Windows 完整门禁 Flutter 2,260 项通过、3 项跳过。Linux 专项 40 项和 Release 桌面 39 个观测点通过。固定版与两端真实提供程序对照见 docs/diagnostics/2026-12-03-p05/p05.508-semantic-navigation.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-561",
+      "name": "P05.509 CMD-10 调用与类型层级宿主",
+      "description": "Issue #23。用真实提供程序核对两个层级宿主。覆盖双方向、懒加载、重定位、焦点、取消及无结果状态。",
+      "dependencies": [
+        "feat-320",
+        "feat-321",
+        "feat-324",
+        "feat-325",
+        "feat-327"
+      ],
+      "status": "done",
+      "evidence": "Linux 完整门禁 Flutter 2,262 项通过、3 项跳过，专项 45 项通过。Release 桌面真实 rust-analyzer 和 clangd 各通过 25 个观测点。证据见 docs/diagnostics/2026-12-03-p05/p05.509-symbol-hierarchy.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

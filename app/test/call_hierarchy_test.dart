@@ -408,4 +408,186 @@ void main() {
       expect(field.controller!.selection, caret);
     });
   }
+
+  for (final kind in HierarchyKind.values) {
+    testWidgets(
+      '${kind.name} hierarchy keeps tree selection across delayed results '
+      'and opens the provider selection range',
+      (tester) async {
+        final isType = kind == HierarchyKind.type;
+        final initial = isType
+            ? HierarchyDirection.subtypes
+            : HierarchyDirection.incoming;
+        final alternate = isType
+            ? HierarchyDirection.supertypes
+            : HierarchyDirection.outgoing;
+        final prefix = isType ? 'type-hierarchy' : 'call-hierarchy';
+        final root = isType ? 'Root' : 'root';
+        final other = isType ? 'Other' : 'other';
+        final child = isType ? 'Derived' : 'caller';
+        final alternateChild = isType ? 'Base' : 'leaf';
+        final temp = Directory.systemTemp.createTempSync(
+          'alula-hierarchy-host',
+        );
+        final workspace = Directory.fromUri(temp.uri.resolve('workspace/'))
+          ..createSync();
+        const sourceText = '// fixture\n  rootHere\n  other\n';
+        final source = File.fromUri(workspace.uri.resolve('main.rs'))
+          ..writeAsStringSync(sourceText);
+        final childFile = File.fromUri(
+          workspace.uri.resolve(isType ? 'derived.rs' : 'caller.rs'),
+        );
+        final childText = isType
+            ? 'first\r\nsecond\r\nthird\r\n// 🦊  Derived\r\n'
+            : '// 🦊  caller\r\n';
+        final childBytes = '\uFEFF$childText';
+        childFile.writeAsStringSync(childBytes);
+        final originalBytes = childFile.readAsBytesSync();
+        final trace = File.fromUri(temp.uri.resolve('wire.log'));
+        final release = File.fromUri(temp.uri.resolve('wire.release'));
+        File.fromUri(temp.uri.resolve('keybindings.json')).writeAsStringSync(
+          '[{"key":"ctrl+shift+f9","command":"editor.show'
+          '${isType ? 'Type' : 'Call'}Hierarchy"}]',
+        );
+        addTearDown(() async {
+          await tester.pumpWidget(const SizedBox.shrink());
+          temp.deleteSync(recursive: true);
+        });
+        await tester.pumpWidget(
+          AlulaApp(
+            autoFolder: workspace.path,
+            layoutStore: LayoutStore(path: '${temp.path}/layout.json'),
+            sessionStore: SessionStore(path: '${temp.path}/session.json'),
+            keybindingsStore: KeybindingsStore(
+              path: '${temp.path}/keybindings.json',
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.tap(find.text('main.rs').first);
+        await tester.pump(const Duration(milliseconds: 300));
+        final editor = find.byType(RustTextInputField);
+        final textField = find.descendant(
+          of: editor,
+          matching: find.byType(TextField),
+        );
+        await tester.tap(textField);
+        await tester.pump();
+        final field = tester.widget<TextField>(textField);
+        final caret = TextSelection.collapsed(
+          offset: sourceText.indexOf('root'),
+        );
+        field.controller!.selection = caret;
+        await tester.pump();
+        final doc = tester
+            .widget<RustTextInputField>(editor)
+            .inputWindow
+            .document;
+        final lsp = doc.core.lsp;
+        final executable = Platform.isWindows
+            ? 'async_completion_fake_lsp.exe'
+            : 'async_completion_fake_lsp';
+        lsp.start(doc.id, workspace.path, [
+          File.fromUri(
+            Directory.current.parent.uri.resolve('target/debug/$executable'),
+          ).path,
+          trace.path,
+          '0',
+          'hierarchy',
+          workspace.uri.toString(),
+        ]);
+        lsp.setUri(doc.id, source.uri.toString());
+        lsp.didOpen(doc.id);
+        addTearDown(() => lsp.shutdownWorkspace(workspace.path));
+
+        final peek = find.byType(CallHierarchyPeek);
+        CallHierarchyPeek view() => tester.widget<CallHierarchyPeek>(peek);
+        List<String> names() => peek.evaluate().isEmpty
+            ? const []
+            : view().rows.map((row) => row.name).toList();
+        bool isSelected(int index) => tester
+            .widget<Semantics>(find.byKey(ValueKey('$prefix-row-$index')))
+            .properties
+            .selected!;
+        Future<void> until(bool Function() condition) async {
+          for (var attempt = 0; attempt < 100 && !condition(); attempt++) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 20)),
+            );
+            await tester.pump(const Duration(milliseconds: 25));
+          }
+          expect(condition(), isTrue);
+        }
+
+        Future<void> open() async {
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.sendKeyEvent(LogicalKeyboardKey.f9);
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+          await tester.pump();
+        }
+
+        String wireLog() => trace.existsSync() ? trace.readAsStringSync() : '';
+        final direction = find.byKey(ValueKey('$prefix-direction'));
+        final method = isType
+            ? 'typeHierarchy/subtypes'
+            : 'callHierarchy/incomingCalls';
+        await open();
+        await until(
+          () => wireLog().contains(method) && peek.evaluate().isNotEmpty,
+        );
+        expect(names(), [root, other]);
+        await tester.tap(direction);
+        await until(
+          () =>
+              names().contains(alternateChild) &&
+              wireLog().contains(r'$/cancelRequest'),
+        );
+        release.createSync();
+        await until(() => wireLog().contains('hierarchy response $method'));
+        await tester.pump(const Duration(milliseconds: 100));
+        await until(() => view().direction == alternate && isSelected(1));
+        expect(names(), [root, alternateChild, other]);
+        expect(field.controller!.selection, caret);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(peek, findsNothing);
+        expect(field.focusNode!.hasFocus, isTrue);
+        release.deleteSync();
+        await open();
+        await until(() => names().contains(alternateChild));
+        await tester.tap(direction);
+        await until(
+          () => view().direction == initial && view().rows.first.loading,
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.end);
+        await tester.pump();
+        expect(isSelected(1), isTrue);
+        release.createSync();
+        await until(() => names().contains(child));
+        expect(names(), [root, child, other]);
+        expect(isSelected(2), isTrue);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(peek, findsNothing);
+        final target = tester.widget<TextField>(textField);
+        final normalized = childText.replaceAll('\r\n', '\n');
+        final childOffset = normalized.indexOf(child);
+        expect(target.controller!.text, normalized);
+        expect(target.focusNode!.hasFocus, isTrue);
+        expect(
+          target.controller!.selection,
+          TextSelection(
+            baseOffset: childOffset,
+            extentOffset: childOffset + child.length,
+          ),
+        );
+        expect(childFile.readAsBytesSync(), originalBytes);
+      },
+    );
+  }
 }
