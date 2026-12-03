@@ -54,7 +54,7 @@ jobs:
               "$RUNNER_TEMP/alula-linux-auxiliary-focus"
       - name: Upload Linux auxiliary focus diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: alula-linux-auxiliary-focus-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/alula-linux-auxiliary-focus
@@ -71,7 +71,7 @@ jobs:
         run: xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 python3 tools/vscode-parity/linux-native-dnd-input.py "$RUNNER_TEMP/alula-linux-native-dnd"
       - name: Upload Linux native drag/drop diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: alula-linux-native-dnd-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/alula-linux-native-dnd
@@ -101,7 +101,7 @@ jobs:
           status=$?
           set -e
           test "$status" -eq 124
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ always() && !cancelled() && steps.linux_bundle.outcome == 'success' }}
         with:
           name: alula-linux-x64-${{ github.sha }}
@@ -143,7 +143,7 @@ jobs:
             "$env:RUNNER_TEMP/alula-windows-auxiliary-focus"
       - name: Upload Windows auxiliary focus diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: alula-windows-auxiliary-focus-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/alula-windows-auxiliary-focus
@@ -665,7 +665,7 @@ jobs:
         run: python tools/vscode-parity/windows-native-dnd-input.py "$env:RUNNER_TEMP\alula-windows-native-dnd"
       - name: Upload Windows native drag/drop diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: alula-windows-native-dnd-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/alula-windows-native-dnd
@@ -720,7 +720,7 @@ jobs:
           finally {
             if (!$process.HasExited) { $process.Kill(); $process.WaitForExit(10000) | Out-Null }
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: alula-windows-x64-${{ github.sha }}
@@ -861,7 +861,7 @@ jobs:
         working-directory: app
       - name: Upload macOS native drag/drop interaction diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: alula-macos-native-dnd-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/alula-macos-native-dnd
@@ -1189,7 +1189,7 @@ jobs:
           find "$diagnostics" -maxdepth 1 -type f -print
       - name: Upload macOS startup diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: alula-macos-startup-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/alula-macos-diagnostics
@@ -1203,7 +1203,7 @@ jobs:
           package="$RUNNER_TEMP/alula-code-macos-${RUNNER_ARCH}-${GITHUB_SHA}.zip"
           ditto -c -k --sequesterRsrc --keepParent "$app_bundle" "$package"
           shasum -a 256 "$package" > "$package.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ always() && !cancelled() && steps.macos_package.outcome == 'success' }}
         with:
           name: alula-macos-${{ runner.arch }}-${{ github.sha }}
