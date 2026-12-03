@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-03 更新）
 
+### P05.512 / feat-564 工作台整体视觉对照（2026-12-03）
+
+- Issue #26。固定版 Windows 与 Linux X11 客户区对照已记录代表状态、未掩膜的 RGB 差分及控件逻辑像素差。整体视觉门仍有超差和排字环境差异。[截图与复测条件](docs/diagnostics/2026-12-03-p05/issue-26-visual/README.md)
+- Windows 完整门禁重跑通过，首次快速门禁失败的保存态比较测试文件单独复跑 14 项通过。Windows 和 Linux 全量 Flutter 各 2,267 项通过、3 项跳过。
+
 ### Dependabot 版本更新（2026-12-03）
 
 - `.github/dependabot.yml` 为 Rust 工作区、Flutter 主应用和 GitHub Actions 配置每周版本检查。配置与验证证据随启用 PR 提交，GitHub 更新任务在配置进入默认分支后启动。

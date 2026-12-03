@@ -4,6 +4,8 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #26 对应 P05.512 / feat-564，分支 `codex/issue-26-workbench-visual-audit` 基于 `5d02e94f`。[视觉验收记录](docs/diagnostics/2026-12-03-p05/issue-26-visual/README.md) 保存 Windows/Linux 采集环境、成对原图、差分和几何数据。整体视觉门的剩余项包括控件超出 1 逻辑像素、主题与排字差异，以及 Linux 图形配置限制。接续时用同一夹具和报告的控件边界复测具体差异。
+
 Dependabot 版本更新配置位于 `.github/dependabot.yml`，分支 `codex/enable-dependabot`。验证证据见启用 PR。后续从最新 `main` 接续产品待办。配置合入后可在 GitHub 的 Dependabot 页面核对 Cargo、Pub 和 GitHub Actions 的首次更新任务。
 
 Issue #25 对应 P05.511 / feat-563，分支 `codex/issue-25-editor-links` 基于 `27bcff5a`。Rust 链接检测器与 ABI 54 返回绝对 UTF-16 范围，主工作台共用命令、修饰键点击和悬停路由。新增回归位于 `app/test/web_link_test.dart`。[验收记录](docs/diagnostics/2026-12-03-p05/p05.511-editor-link-routing.md)。

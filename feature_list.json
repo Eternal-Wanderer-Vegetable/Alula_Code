@@ -7323,6 +7323,20 @@
       "evidence": "固定版编译产物样本、Rust ABI 54 与平台变体回归覆盖原始 token、BOM/CRLF/Emoji、UTF-16 范围、无效 URI、路由和焦点。完整验证见 docs/diagnostics/2026-12-03-p05/p05.511-editor-link-routing.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-564",
+      "name": "P05.512 N.2 / LAY・CMD 工作台整体视觉对照",
+      "description": "Issue #26。以固定 Code-OSS 在 Windows/Linux 比较六种代表状态，留存截图、环境、控件逻辑像素差和掩膜依据，登记剩余差异。",
+      "dependencies": [
+        "feat-549",
+        "feat-555",
+        "feat-558"
+      ],
+      "status": "done",
+      "evidence": "取证与差异登记完成。N.2 的整体视觉门等待剩余差异修复和复测。见 docs/diagnostics/2026-12-03-p05/issue-26-visual/README.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

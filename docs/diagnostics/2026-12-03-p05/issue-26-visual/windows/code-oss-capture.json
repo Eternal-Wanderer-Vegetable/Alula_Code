@@ -1,0 +1,667 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaCommit": "5d02e94fb38ec799764c4ef1588218ca7aa42d86",
+  "alulaExeSha256": null,
+  "referenceElectronSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+  "os": "Windows-11-10.0.26200-SP0",
+  "osThemeAppsUseLightTheme": 0,
+  "desktopPixels": [
+    2560,
+    1440
+  ],
+  "fixtureSha256": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "captures": {
+    "empty": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "Code - OSS Dev",
+      "sha256": "f4778e5954cdeeb1e24a9614c414adde13d61160cd76ebc9c7379be5db8180ca",
+      "renderer": {
+        "dpr": 1.25,
+        "viewport": [
+          1200,
+          760
+        ],
+        "language": "en-US",
+        "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center file-icons-enabled vs-dark vscode-theme-defaults-themes-dark_modern-json",
+        "lineText": null,
+        "sidebarRight": false,
+        "pickerValue": null,
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              1200,
+              35
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              732,
+              1200,
+              760
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "activity": {
+            "box": [
+              4,
+              35,
+              48,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              48,
+              35,
+              348,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              352,
+              35,
+              1196,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": null,
+          "breadcrumbs": null,
+          "lines": null,
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    },
+    "project": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "sha256": "3cd6a9075ce2edcadd65e7aa847df5fe469bfa12f6e491fc4e9549b6713a1496",
+      "renderer": {
+        "dpr": 1.25,
+        "viewport": [
+          1200,
+          760
+        ],
+        "language": "en-US",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json modern-ui-frosted-glass",
+        "lineText": "Sample\u00a0workspace",
+        "sidebarRight": false,
+        "pickerValue": null,
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              1200,
+              35
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              732,
+              1200,
+              760
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": {
+            "box": [
+              4,
+              35,
+              48,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              48,
+              35,
+              348,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              352,
+              35,
+              1196,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": {
+            "box": [
+              352.8000183105469,
+              35.79999923706055,
+              1139.2000427246094,
+              67.79999923706055
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              352.8000183105469,
+              67.80000305175781,
+              1195.2000427246094,
+              89.80000305175781
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              420.8000183105469,
+              89.80000305175781,
+              1115.8000183105469,
+              764.8000030517578
+            ],
+            "font": "monospace, Consolas, \"Courier New\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    },
+    "narrow": {
+      "clientPixels": [
+        850,
+        750
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "sha256": "2afc28c2cfa5e5a4078f8e0bc801fe0278b2e46f1ee7a59290dd051a2e86d0ec",
+      "renderer": {
+        "dpr": 1.25,
+        "viewport": [
+          680,
+          600
+        ],
+        "language": "en-US",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json modern-ui-frosted-glass",
+        "lineText": "Sample\u00a0workspace",
+        "sidebarRight": false,
+        "pickerValue": null,
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              680,
+              35
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              572,
+              680,
+              600
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": {
+            "box": [
+              4,
+              35,
+              48,
+              568
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              48,
+              35,
+              348,
+              568
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              352,
+              35,
+              676,
+              568
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": {
+            "box": [
+              352.8000183105469,
+              35.79999923706055,
+              619.2000122070312,
+              67.79999923706055
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              352.8000183105469,
+              67.80000305175781,
+              675.2000122070312,
+              89.80000305175781
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              420.8000183105469,
+              89.80000305175781,
+              644.8000183105469,
+              604.8000030517578
+            ],
+            "font": "monospace, Consolas, \"Courier New\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    },
+    "layout": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "sha256": "580a6a492a1e07376dca4521eb2232ed2c323bfb57db32b83f45d11871038da5",
+      "renderer": {
+        "dpr": 1.25,
+        "viewport": [
+          1200,
+          760
+        ],
+        "language": "en-US",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json modern-ui-frosted-glass sash-grippers-hidden",
+        "lineText": "Sample\u00a0workspace",
+        "sidebarRight": true,
+        "pickerValue": null,
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              1200,
+              35
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              732,
+              1200,
+              760
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": {
+            "box": [
+              1152,
+              35,
+              1196,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              856,
+              35,
+              1152,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              4,
+              35,
+              852,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": {
+            "box": [
+              4.800000190734863,
+              35.79999923706055,
+              795.2000246047974,
+              67.79999923706055
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              4.800000190734863,
+              67.80000305175781,
+              851.2000246047974,
+              89.80000305175781
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              72.80000305175781,
+              89.80000305175781,
+              771.8000030517578,
+              764.8000030517578
+            ],
+            "font": "monospace, Consolas, \"Courier New\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    },
+    "picker": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "sha256": "db04fb3a4556f5219aed19b4e2697166cadc80a37b2a29c30662840a25e0396a",
+      "renderer": {
+        "dpr": 1.25,
+        "viewport": [
+          1200,
+          760
+        ],
+        "language": "en-US",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json modern-ui-frosted-glass sash-grippers-hidden",
+        "lineText": "Sample\u00a0workspace",
+        "sidebarRight": false,
+        "pickerValue": "sample",
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              1200,
+              35
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              732,
+              1200,
+              760
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": {
+            "box": [
+              4,
+              35,
+              48,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              48,
+              35,
+              348,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              352,
+              35,
+              1196,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": {
+            "box": [
+              352.8000183105469,
+              35.79999923706055,
+              1139.2000427246094,
+              67.79999923706055
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              352.8000183105469,
+              67.80000305175781,
+              1195.2000427246094,
+              89.80000305175781
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              420.8000183105469,
+              89.80000305175781,
+              1115.8000183105469,
+              764.8000030517578
+            ],
+            "font": "monospace, Consolas, \"Courier New\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": {
+            "box": [
+              300,
+              6,
+              901.6000366210938,
+              75.80000305175781
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "pickerRow": {
+            "box": [
+              306.8000183105469,
+              46,
+              894.8000183105469,
+              68
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(4, 57, 94)"
+          }
+        }
+      }
+    },
+    "auxiliary": {
+      "clientPixels": [
+        975,
+        700
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "sha256": "ab16b040b1428475af1da392047a110dac8422aeca00fd483dba1e8bc000f817",
+      "renderer": {
+        "dpr": 1.25,
+        "viewport": [
+          780,
+          560
+        ],
+        "language": "en-US",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json modern-ui-frosted-glass",
+        "lineText": "Sample\u00a0workspace",
+        "sidebarRight": null,
+        "pickerValue": null,
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              780,
+              35
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              538,
+              780,
+              560
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": null,
+          "sidebar": null,
+          "editor": {
+            "box": [
+              0,
+              35,
+              780,
+              538
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "tabs": {
+            "box": [
+              0,
+              35,
+              698,
+              67
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              0,
+              67,
+              780,
+              89
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              68,
+              89,
+              707,
+              576
+            ],
+            "font": "monospace, Consolas, \"Courier New\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    }
+  },
+  "fixtureUnchanged": true
+}

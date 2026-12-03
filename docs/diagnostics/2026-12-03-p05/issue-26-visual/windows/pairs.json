@@ -1,0 +1,479 @@
+{
+  "geometryMethod": "Native client-area pixels with an exclusive right and bottom. Code-OSS geometry is from the captured renderer DOM client boxes rounded to the nearest physical pixel, ties up. Alula geometry is measured from unscaled screenshot color transitions in blank regions, away from glyphs and rounded corners. Tab strips use one shared clear column to compare the vertical bounds. The Alula main chrome's title separator is part of the title strip. All pixels are retained. No localized antialiasing-only exclusion was demonstrated.",
+  "pairs": [
+    {
+      "id": "empty",
+      "reference": "empty.code-oss.png",
+      "alula": "empty.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            1500,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            915,
+            1500,
+            950
+          ],
+          "alula": [
+            0,
+            920,
+            1500,
+            950
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            5,
+            44,
+            60,
+            910
+          ],
+          "alula": [
+            5,
+            44,
+            60,
+            915
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            60,
+            44,
+            435,
+            910
+          ],
+          "alula": [
+            60,
+            44,
+            403,
+            915
+          ]
+        }
+      ],
+      "antialiasMasks": []
+    },
+    {
+      "id": "project",
+      "reference": "project.code-oss.png",
+      "alula": "project.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            1500,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            915,
+            1500,
+            950
+          ],
+          "alula": [
+            0,
+            920,
+            1500,
+            950
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            5,
+            44,
+            60,
+            910
+          ],
+          "alula": [
+            5,
+            44,
+            60,
+            915
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            60,
+            44,
+            435,
+            910
+          ],
+          "alula": [
+            60,
+            44,
+            403,
+            915
+          ]
+        },
+        {
+          "control": "Tab strip vertical bounds at x=800",
+          "reference": [
+            800,
+            45,
+            801,
+            85
+          ],
+          "alula": [
+            800,
+            44,
+            801,
+            84
+          ]
+        }
+      ],
+      "antialiasMasks": []
+    },
+    {
+      "id": "narrow",
+      "reference": "narrow.code-oss.png",
+      "alula": "narrow.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            850,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            850,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            715,
+            850,
+            750
+          ],
+          "alula": [
+            0,
+            720,
+            850,
+            750
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            5,
+            44,
+            60,
+            710
+          ],
+          "alula": [
+            5,
+            44,
+            60,
+            715
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            60,
+            44,
+            435,
+            710
+          ],
+          "alula": [
+            60,
+            44,
+            272,
+            715
+          ]
+        },
+        {
+          "control": "Tab strip vertical bounds at x=650",
+          "reference": [
+            650,
+            45,
+            651,
+            85
+          ],
+          "alula": [
+            650,
+            44,
+            651,
+            84
+          ]
+        }
+      ],
+      "antialiasMasks": []
+    },
+    {
+      "id": "layout",
+      "reference": "layout.code-oss.png",
+      "alula": "layout.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            1500,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            915,
+            1500,
+            950
+          ],
+          "alula": [
+            0,
+            920,
+            1500,
+            950
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            1440,
+            44,
+            1495,
+            910
+          ],
+          "alula": [
+            1440,
+            44,
+            1495,
+            915
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            1070,
+            44,
+            1440,
+            910
+          ],
+          "alula": [
+            1097,
+            44,
+            1440,
+            915
+          ]
+        },
+        {
+          "control": "Tab strip vertical bounds at x=650",
+          "reference": [
+            650,
+            45,
+            651,
+            85
+          ],
+          "alula": [
+            650,
+            44,
+            651,
+            84
+          ]
+        }
+      ],
+      "antialiasMasks": []
+    },
+    {
+      "id": "picker",
+      "reference": "picker.code-oss.png",
+      "alula": "picker.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            1500,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            915,
+            1500,
+            950
+          ],
+          "alula": [
+            0,
+            920,
+            1500,
+            950
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            5,
+            44,
+            60,
+            910
+          ],
+          "alula": [
+            5,
+            44,
+            60,
+            915
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            60,
+            44,
+            435,
+            910
+          ],
+          "alula": [
+            60,
+            44,
+            403,
+            915
+          ]
+        },
+        {
+          "control": "Quick Open box",
+          "reference": [
+            375,
+            8,
+            1127,
+            95
+          ],
+          "alula": [
+            375,
+            7,
+            1125,
+            123
+          ]
+        },
+        {
+          "control": "Quick Open selected row",
+          "reference": [
+            384,
+            58,
+            1119,
+            85
+          ],
+          "alula": [
+            375,
+            91,
+            1125,
+            119
+          ]
+        }
+      ],
+      "antialiasMasks": []
+    },
+    {
+      "id": "auxiliary",
+      "reference": "auxiliary.code-oss.png",
+      "alula": "auxiliary.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            975,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            975,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            673,
+            975,
+            700
+          ],
+          "alula": [
+            0,
+            673,
+            975,
+            700
+          ]
+        },
+        {
+          "control": "Tab strip vertical bounds at x=250",
+          "reference": [
+            250,
+            44,
+            251,
+            84
+          ],
+          "alula": [
+            250,
+            44,
+            251,
+            84
+          ]
+        }
+      ],
+      "antialiasMasks": []
+    }
+  ]
+}

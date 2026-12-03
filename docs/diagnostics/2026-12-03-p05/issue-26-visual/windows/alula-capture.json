@@ -1,0 +1,73 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaCommit": "5d02e94fb38ec799764c4ef1588218ca7aa42d86",
+  "alulaExeSha256": "02361bbd32624a2ef648c6a75d4c14f7fa3ea2056c11528c6c63e06362951533",
+  "referenceElectronSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+  "os": "Windows-11-10.0.26200-SP0",
+  "osThemeAppsUseLightTheme": 0,
+  "desktopPixels": [
+    2560,
+    1440
+  ],
+  "fixtureSha256": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "captures": {
+    "empty": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "Alula Code",
+      "sha256": "1ff41d10d1edcfe0fe1a213443f78a3d4972c8a8cfd1ff7edf7297fab6eab518"
+    },
+    "project": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "835bc91bfd46254ba84da10b64380dd0c797dc2c5c4d1898d808dce5131da342"
+    },
+    "narrow": {
+      "clientPixels": [
+        850,
+        750
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "c1d8ecebba7416cce7b368dc976a35cee9505845e461ed33e14ac69d87ffbaeb"
+    },
+    "layout": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "d8838110797bd296c9ed52d0e06b4c810a6014bdb7a591c405160f0b917b16a9"
+    },
+    "picker": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "119bdcc226804bde7f1710891f7b8344197741ec355b6b03bb73efb325df2f73"
+    },
+    "auxiliary": {
+      "clientPixels": [
+        975,
+        700
+      ],
+      "dpi": 120,
+      "title": "sample.txt",
+      "sha256": "aa3ced6af74440c3a73fb8fb29847fd9573174eaff0f64c81daeab1b9615c3f4"
+    }
+  },
+  "fixtureUnchanged": true
+}
