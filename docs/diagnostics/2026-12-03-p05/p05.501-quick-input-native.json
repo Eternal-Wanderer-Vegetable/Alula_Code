@@ -1,0 +1,392 @@
+{
+  "base": "b3b6e8c96cb27103202d17df64ec5661ec734d6f",
+  "platform": "Ubuntu 24.04.5 LTS (WSL2), Xvfb + xfwm4, Flutter Linux Release",
+  "flutter": "3.47.8",
+  "input": "xdotool 3.20160805.1",
+  "aotSha256": "73905ba3df3300597c8de2a5288d2a07c5d28b6aaa5e02f29438d55bcaffcfb4",
+  "before": {
+    "steps": [
+      {
+        "checkpoint": "Original editor focus",
+        "editorFocused": true,
+        "buttons": [],
+        "picked": [],
+        "muted": []
+      },
+      {
+        "checkpoint": "Move View opens its first step",
+        "hint": "选择要移动的视图",
+        "query": "",
+        "inputFocused": true,
+        "active": "qi-资源管理器",
+        "buttons": [],
+        "picked": [],
+        "muted": []
+      },
+      {
+        "checkpoint": "Down activates Search",
+        "hint": "选择要移动的视图",
+        "query": "",
+        "inputFocused": true,
+        "active": "qi-搜索",
+        "buttons": [],
+        "picked": [],
+        "muted": []
+      },
+      {
+        "checkpoint": "Enter opens destination step",
+        "hint": "选择视图的新位置",
+        "query": "",
+        "inputFocused": true,
+        "active": "qi-主侧栏",
+        "buttons": [
+          "quick-input-back"
+        ],
+        "picked": [],
+        "muted": []
+      }
+    ],
+    "observed": "Shift+Tab then Space left the destination step open."
+  },
+  "after": [
+    {
+      "checkpoint": "Original editor focus",
+      "editorFocused": true,
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Move View opens its first step",
+      "hint": "选择要移动的视图",
+      "query": "",
+      "inputFocused": true,
+      "active": "qi-资源管理器",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Down activates Search",
+      "hint": "选择要移动的视图",
+      "query": "",
+      "inputFocused": true,
+      "active": "qi-搜索",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Enter opens destination step",
+      "hint": "选择视图的新位置",
+      "query": "",
+      "inputFocused": true,
+      "active": "qi-主侧栏",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [
+        "quick-input-back"
+      ],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Ctrl+Alt+Minus restores Search and input focus",
+      "hint": "选择要移动的视图",
+      "query": "",
+      "inputFocused": true,
+      "active": "qi-搜索",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [
+        "quick-input-back"
+      ],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Typing filters the first step",
+      "hint": "选择要移动的视图",
+      "query": "搜索",
+      "inputFocused": true,
+      "active": "qi-搜索",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Filtered Search opens destination step",
+      "hint": "选择视图的新位置",
+      "query": "",
+      "inputFocused": true,
+      "active": "qi-主侧栏",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [
+        "quick-input-back"
+      ],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Back restores the filter on Linux",
+      "hint": "选择要移动的视图",
+      "query": "搜索",
+      "inputFocused": true,
+      "active": "qi-搜索",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Enter advances again",
+      "hint": "选择视图的新位置",
+      "query": "",
+      "inputFocused": true,
+      "active": "qi-主侧栏",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [
+        "quick-input-back"
+      ],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Escape restores editor focus",
+      "editorFocused": true,
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Notification sources start checked",
+      "hint": "选择接收所有通知的来源",
+      "query": "",
+      "inputFocused": true,
+      "active": "qi-Alpha",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [
+        "qi-check-Alpha",
+        "qi-check-Beta"
+      ],
+      "muted": []
+    },
+    {
+      "checkpoint": "Space toggles Alpha while Beta is hidden",
+      "hint": "选择接收所有通知的来源",
+      "query": "Alpha",
+      "inputFocused": true,
+      "active": "qi-Alpha",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": []
+    },
+    {
+      "checkpoint": "Enter mutes Alpha and leaves Beta enabled",
+      "editorFocused": true,
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    },
+    {
+      "checkpoint": "Character offset exposes the title action",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "query": "::2",
+      "inputFocused": true,
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [
+        "goto-zero-based-offset"
+      ],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    },
+    {
+      "checkpoint": "Tab moves focus to the title action",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "query": "::2",
+      "inputFocused": false,
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [
+        "goto-zero-based-offset"
+      ],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    },
+    {
+      "checkpoint": "Space activates the title action and refocuses input",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "query": "::2",
+      "inputFocused": true,
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [
+        "goto-zero-based-offset"
+      ],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    },
+    {
+      "checkpoint": "Malformed line displays the validation error",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "query": ":bad",
+      "inputFocused": true,
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ],
+      "validation": "Enter a valid line number"
+    },
+    {
+      "checkpoint": "Enter stays in the picker on validation error",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "query": ":bad",
+      "inputFocused": true,
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ],
+      "validation": "Enter a valid line number"
+    },
+    {
+      "checkpoint": "Escape exits position preview and restores editor focus",
+      "editorFocused": true,
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    },
+    {
+      "checkpoint": "Quick Open exposes the file row action",
+      "hint": "文件名、路径或 path:行:列",
+      "query": "fixtur",
+      "inputFocused": true,
+      "active": "qi-fixture.txt",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [
+        "qi-button-fixture.txt-0"
+      ],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    },
+    {
+      "checkpoint": "Tab focuses the file row action",
+      "hint": "文件名、路径或 path:行:列",
+      "query": "fixture",
+      "inputFocused": false,
+      "active": "qi-fixture.txt",
+      "editorGroups": [
+        "editor"
+      ],
+      "buttons": [
+        "qi-button-fixture.txt-0"
+      ],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    },
+    {
+      "checkpoint": "Enter invokes the side-open row action",
+      "editorFocused": true,
+      "editorGroups": [
+        "editor",
+        "editor-2"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    },
+    {
+      "checkpoint": "Typing ? switches from file search to Quick Access Help",
+      "hint": "显示快速访问入口",
+      "query": "?",
+      "inputFocused": true,
+      "active": "qi-…",
+      "editorGroups": [
+        "editor",
+        "editor-2"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    },
+    {
+      "checkpoint": "Escape after a provider switch restores editor focus",
+      "editorFocused": true,
+      "editorGroups": [
+        "editor",
+        "editor-2"
+      ],
+      "buttons": [],
+      "picked": [],
+      "muted": [
+        "Alpha"
+      ]
+    }
+  ]
+}

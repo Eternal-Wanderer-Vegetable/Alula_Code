@@ -7156,6 +7156,20 @@
       "evidence": "Windows SCM 专项 44 项通过。Linux cargo fmt、workspace tests、Clippy、核心构建、flutter analyze 通过；离线依赖下 init.sh 全绿，Flutter 2,226 通过、3 跳过。 见 app/test/git_changes_list_test.dart、app/test/git_integration_test.dart。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-553",
+      "name": "P05.501 LAY-17 QuickInput 多步骤与取消恢复",
+      "description": "Issue #15。恢复移动视图的筛选词、活动行和焦点，验证组合键、按钮、多选、校验、切换提供程序和请求清理。",
+      "dependencies": [
+        "feat-106",
+        "feat-136",
+        "feat-266"
+      ],
+      "status": "done",
+      "evidence": "Windows 完整门禁 Flutter 2,239 项通过、3 项跳过。Windows 专项 133 项通过，Linux X11 原生键盘 24 个检查点。证据见 docs/diagnostics/2026-12-03-p05/p05.501-quick-input-steps.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

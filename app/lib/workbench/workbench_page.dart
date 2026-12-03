@@ -27715,11 +27715,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 多步 picker 的第一步；[restoreFocus] 是流程外焦点，供第二步返回时沿用，
   /// 使取消（Esc/屏障）回到打开 flow 前的节点而不是即将销毁的面板输入框。
-  Future<void> _showMoveSidebarViewPickerStep({FocusNode? restoreFocus}) async {
+  Future<void> _showMoveSidebarViewPickerStep({
+    FocusNode? restoreFocus,
+    String initialQuery = '',
+    String? activeView,
+  }) async {
     final restore = restoreFocus ?? QuickInput.externalFocus();
+    var query = initialQuery;
     await QuickInput.show(
       context,
       hint: '选择要移动的视图',
+      initialValue: initialQuery,
+      onValueChanged: (value) => query = value,
       restoreFocus: restore,
       items: [
         // 上游 quick pick 分组：按视图当前所在侧栏分节，空分组不渲染标题。
@@ -27738,8 +27745,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               if (_layout.sidebarViewLocation(view) == destination)
                 QuickItem(
                   label: _sidebarViewLabel(view),
-                  onRun: () => _showMoveSidebarViewDestination(view,
-                      restoreFocus: restore),
+                  initiallyActive: view == activeView,
+                  onRun: () => _showMoveSidebarViewDestination(
+                    view,
+                    restoreFocus: restore,
+                    previousQuery: query,
+                  ),
                 ),
           ],
       ],
@@ -27806,8 +27817,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (moved) _focusPrimarySidebar();
   }
 
-  Future<void> _showMoveSidebarViewDestination(String view,
-      {FocusNode? restoreFocus}) async {
+  Future<void> _showMoveSidebarViewDestination(
+    String view, {
+    FocusNode? restoreFocus,
+    String? previousQuery,
+  }) async {
     if (!mounted) return;
     final current = _layout.sidebarViewLocation(view);
     final placements = _layout.root.sidebarViewPlacements;
@@ -27826,7 +27840,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       context,
       hint: '选择视图的新位置',
       restoreFocus: restore,
-      onBack: () => _showMoveSidebarViewPickerStep(restoreFocus: restore),
+      onBack: () => _showMoveSidebarViewPickerStep(
+        restoreFocus: restore,
+        initialQuery: previousQuery ?? '',
+        activeView: previousQuery == null ? null : view,
+      ),
       items: [
         for (final destination in locations)
           if (destination != panelSidebarViewLocation ||
