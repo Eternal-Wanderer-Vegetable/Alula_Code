@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-03 更新）
 
+### P05.502 / feat-554 通知、进度和错误入口（2026-12-03）
+
+- Issue #16 接通工作区搜索进度、真实取消和异常退出重试。工作区 banner 和文件、Git、语言服务通知提供对应恢复操作。
+- Linux 完整门禁 Flutter 2,246 项通过、3 项跳过，Linux 专项 43 项、Windows 专项 53 项通过。Windows 全量 Open Recent 清理一处文件占用，专项复跑通过。[验收记录](docs/diagnostics/2026-12-03-p05/p05.502-notification-progress.md)。
+
 ### P05.501 / feat-553 QuickInput 多步骤与取消恢复（2026-12-03）
 
 - Issue #15 修复移动视图 Back 的桌面键位、查询和选中项恢复，验证再次前进和 Escape 焦点恢复。
