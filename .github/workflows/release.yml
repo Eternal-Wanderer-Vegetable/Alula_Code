@@ -33,7 +33,7 @@ jobs:
         run: |
           Compress-Archive -Path app/build/windows/x64/runner/Release/* `
             -DestinationPath alula-code-${{ github.ref_name }}-windows-x64.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-x64
           path: alula-code-${{ github.ref_name }}-windows-x64.zip
@@ -63,7 +63,7 @@ jobs:
       - name: Create the tar.gz archive
         run: |
           tar -czf alula-code-${{ github.ref_name }}-linux-x64.tar.gz -C app/build/linux/x64/release bundle
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-x64
           path: alula-code-${{ github.ref_name }}-linux-x64.tar.gz

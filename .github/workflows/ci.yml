@@ -62,7 +62,7 @@ jobs:
         run: >-
           tar -cf "$RUNNER_TEMP/flutter-test-native.tar"
           app/native/libalula_core.so target/debug/async_completion_fake_lsp
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: flutter-test-native
           path: ${{ runner.temp }}/flutter-test-native.tar
