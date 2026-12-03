@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-03 更新）
 
+### P05.500 / feat-552 SCM 同路径双组（2026-12-02）
+
+- Issue #14 完成。按路径及暂存侧区分行、比较和刷新目标。两侧可独立折叠、选择及执行操作。真实 Git 验证 index 与工作区不同字节。
+- PR 原分支的 Windows SCM 专项 44 项通过，Linux 完整门禁 Flutter 2,226 项通过、3 项跳过。PR #40 合入前的 Windows fast 基线有 2,206 项通过、3 项跳过、18 项失败。
+
 Issue #13 (LAY-16) verified native Problems resizing, restart, and context-menu copy on Windows and Linux with 27 + 5 + 18 checkpoints per host. The Windows full-suite run used the test baseline fix from PR #40. The [host matrix](docs/diagnostics/2026-12-02-p05/issue-13-host-interactions/matrix.json) records widget coverage and platform limits for Explorer, Outline, Git Changes, and Open Editors.
 
 ### P05.498 / feat-550 首选项入口与模态编辑器交接（2026-12-02）

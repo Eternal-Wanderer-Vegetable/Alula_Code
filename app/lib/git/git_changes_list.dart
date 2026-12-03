@@ -21,7 +21,7 @@ class GitChangesList extends StatefulWidget {
 
   final List<GitStatusEntry> entries;
   final Future<void> Function(GitStatusEntry entry,
-      {required bool preserveFocus}) onOpen;
+      {required bool preserveFocus, required bool staged}) onOpen;
   final Future<void> Function(String path) onStage;
   final Future<void> Function(String path) onUnstage;
 
@@ -42,24 +42,27 @@ class _GitChangesListState extends State<GitChangesList> {
   bool _contextMenuOpen = false;
   final Set<void Function(List<GitStatusEntry>)> _openMenuInvalidators = {};
 
-  // Preserve the existing panel's single-row treatment of mixed index/worktree
-  // changes. Separate rows for both sides are outside basic list navigation.
-  List<_GitRow> get _rows => _rowsFor(widget.entries);
+  final _collapsed = <bool>{};
+  List<_GitRow> get _rows => _rowsFor(widget.entries)
+      .where((row) => !_collapsed.contains(row.staged))
+      .toList();
 
   List<_GitRow> _rowsFor(List<GitStatusEntry> entries) => [
         for (final entry in entries.where((e) => e.hasStagedChanges))
           (entry: entry, staged: true),
-        for (final entry in entries.where((e) => !e.hasStagedChanges))
+        for (final entry
+            in entries.where((e) => e.isUntracked || e.hasUnstagedChanges))
           (entry: entry, staged: false),
       ];
 
   double? _focusOffset(List<_GitRow> rows, _GitIdentity? focus) {
     final index = rows.indexWhere((row) => _identity(row) == focus);
     if (index < 0) return null;
-    final stagedCount = rows.where((row) => row.staged).length;
     return index * _rowHeight +
         _headerHeight +
-        (stagedCount > 0 && index >= stagedCount ? _headerHeight : 0);
+        (!rows[index].staged && widget.entries.any((e) => e.hasStagedChanges)
+            ? _headerHeight
+            : 0);
   }
 
   _GitIdentity _identity(_GitRow row) =>
@@ -73,20 +76,26 @@ class _GitChangesListState extends State<GitChangesList> {
       invalidate(widget.entries);
     }
     final rows = _rows;
+    final previous = _rowsFor(oldWidget.entries);
     _GitIdentity? retained(_GitIdentity? identity) {
       if (identity == null) return null;
-      final index = rows.indexWhere((row) => row.entry.path == identity.path);
-      return index < 0 ? null : _identity(rows[index]);
+      final matches = rows.where((row) => row.entry.path == identity.path);
+      if (matches.any((row) => row.staged == identity.staged)) return identity;
+      // Preserve a genuine stage/unstage transition, never transfer focus
+      // from a vanished half of a previously mixed resource.
+      if (matches.length == 1 &&
+          previous.where((row) => row.entry.path == identity.path).length == 1) {
+        return _identity(matches.single);
+      }
+      return null;
     }
 
     _focused = retained(_focused);
     _anchor = retained(_anchor);
-    final selectedPaths = _selected.map((identity) => identity.path).toSet();
+    final selected = _selected.map(retained).whereType<_GitIdentity>().toSet();
     _selected
       ..clear()
-      ..addAll(rows
-          .where((row) => selectedPaths.contains(row.entry.path))
-          .map(_identity));
+      ..addAll(selected);
     if (_focused != null &&
         _focus.hasFocus &&
         previousOffset != _focusOffset(rows, _focused)) {
@@ -223,7 +232,8 @@ class _GitChangesListState extends State<GitChangesList> {
 
   Future<void> _open(_GitRow row, {required bool preserveFocus}) {
     _select(row, focusList: !_focus.hasFocus, select: true);
-    return widget.onOpen(row.entry, preserveFocus: preserveFocus);
+    return widget.onOpen(row.entry,
+        staged: row.staged, preserveFocus: preserveFocus);
   }
 
   bool _isListNavigationKey(LogicalKeyboardKey key) =>
@@ -253,7 +263,9 @@ class _GitChangesListState extends State<GitChangesList> {
     void invalidateTargetOnRefresh(List<GitStatusEntry> entries) {
       if (!entries.any((candidate) =>
           candidate.path == identity.path &&
-          candidate.hasStagedChanges == identity.staged &&
+          (identity.staged
+              ? candidate.hasStagedChanges
+              : candidate.isUntracked || candidate.hasUnstagedChanges) &&
           candidate.origPath == origin &&
           candidate.x == entry.x &&
           candidate.y == entry.y)) {
@@ -308,7 +320,8 @@ class _GitChangesListState extends State<GitChangesList> {
         if (!mounted || targetInvalidated) return;
         FocusManager.instance.applyFocusChangesIfNeeded();
         _openMenuInvalidators.remove(invalidateTargetOnRefresh);
-        await widget.onOpen(target.entry, preserveFocus: false);
+        await widget.onOpen(target.entry,
+            staged: target.staged, preserveFocus: false);
       } else if (selected == 'stage' && !target.staged) {
         _openMenuInvalidators.remove(invalidateTargetOnRefresh);
         await widget.onStage(target.entry.path);
@@ -409,7 +422,8 @@ class _GitChangesListState extends State<GitChangesList> {
             ..addAll(rows.map(_identity));
         });
         if (rows.length == 1) {
-          unawaited(widget.onOpen(rows.single.entry, preserveFocus: true));
+          unawaited(widget.onOpen(rows.single.entry,
+              staged: rows.single.staged, preserveFocus: true));
         }
       }
       return KeyEventResult.handled;
@@ -452,7 +466,8 @@ class _GitChangesListState extends State<GitChangesList> {
         preview = _selected.length == 1;
       });
       if (preview) {
-        unawaited(widget.onOpen(rows[next].entry, preserveFocus: true));
+        unawaited(widget.onOpen(rows[next].entry,
+            staged: rows[next].staged, preserveFocus: true));
       }
       _focus.requestFocus();
       _revealSelection();
@@ -486,7 +501,12 @@ class _GitChangesListState extends State<GitChangesList> {
           selected: _selected.contains(_identity(row)),
           selectedTileColor: const Color(0xFF29343F),
           hoverColor: const Color(0xFF222A33),
-          leading: Text(entry.code,
+          leading: Text(
+              entry.isUntracked
+                  ? entry.code
+                  : row.staged
+                      ? entry.x
+                      : entry.y,
               style: TextStyle(
                   fontSize: 11,
                   color: entry.isUntracked
@@ -549,7 +569,9 @@ class _GitChangesListState extends State<GitChangesList> {
   Widget build(BuildContext context) {
     final rows = _rows;
     final stagedCount = rows.where((row) => row.staged).length;
-    final hasSecondHeader = stagedCount > 0 && stagedCount < rows.length;
+    final allRows = _rowsFor(widget.entries);
+    final totalStaged = allRows.where((row) => row.staged).length;
+    final hasSecondHeader = totalStaged > 0 && totalStaged < allRows.length;
     int rowIndex(int item) =>
         item - 1 - (hasSecondHeader && item > stagedCount + 1 ? 1 : 0);
     bool isHeader(int item) =>
@@ -565,7 +587,7 @@ class _GitChangesListState extends State<GitChangesList> {
           controller: _scroll,
           padding: EdgeInsets.zero,
           itemCount:
-              rows.isEmpty ? 0 : rows.length + 1 + (hasSecondHeader ? 1 : 0),
+              allRows.isEmpty ? 0 : rows.length + 1 + (hasSecondHeader ? 1 : 0),
           itemExtentBuilder: (index, dimensions) =>
               isHeader(index) ? _headerHeight : _rowHeight,
           findChildIndexCallback: (key) {
@@ -577,19 +599,29 @@ class _GitChangesListState extends State<GitChangesList> {
           },
           itemBuilder: (context, index) {
             if (isHeader(index)) {
-              final staged = index == 0 && stagedCount > 0;
-              final count = staged ? stagedCount : rows.length - stagedCount;
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('${staged ? '暂存的更改' : '更改'}（$count）',
-                      style: TextStyle(
-                          color: Colors.grey.shade400,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold)),
-                ),
-              );
+              final staged = index == 0 && totalStaged > 0;
+              final count = staged ? totalStaged : allRows.length - totalStaged;
+              return InkWell(
+                  key: ValueKey('git-group-$staged'),
+                  onTap: () => setState(() {
+                        if (!_collapsed.remove(staged)) {
+                          _collapsed.add(staged);
+                          _selected.removeWhere((id) => id.staged == staged);
+                          if (_focused?.staged == staged) _focused = null;
+                          if (_anchor?.staged == staged) _anchor = null;
+                        }
+                      }),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('${staged ? '暂存的更改' : '更改'}（$count）',
+                          style: TextStyle(
+                              color: Colors.grey.shade400,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                  ));
             }
             final row = rows[rowIndex(index)];
             return SizedBox(

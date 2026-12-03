@@ -4,6 +4,8 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #14 对应 P05.500 / feat-552，已完成。同一路径按暂存侧与工作区侧区分行、刷新及比较目标。真实 Git 验证 index 与工作区不同字节。PR 原分支的 Windows SCM 专项 44 项通过，Linux 完整门禁 Flutter 2,226 项通过、3 项跳过。实现涉及 `app/lib/git/git_changes_list.dart` 和 `app/lib/workbench/workbench_page.dart`，验证见 `app/test/git_changes_list_test.dart` 与 `app/test/git_integration_test.dart`。批量 Git 操作归 P09。
+
 Issue #13 (LAY-16) verified native Problems resizing, restart, and context-menu copy on Windows and Linux with 27 + 5 + 18 checkpoints per host. The Windows full-suite run used the test baseline fix from PR #40. Probe entry points are in `app/tool/problems_host_native_probe.dart` and `tools/vscode-parity/`. See the [host matrix](docs/diagnostics/2026-12-02-p05/issue-13-host-interactions/matrix.json) for widget coverage and platform limits.
 
 Issue #12 对应 P05.498 / feat-550，已完成。分支 `codex/issue-12-modal-editor` 基于 `main` 的 `8d660657`。固定版 15 个入口状态、Linux X11 发布构建六个路由、Windows 和 Linux 新增专项各 7 项通过。Linux 完整门禁 Flutter 2,231 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.498-preference-modal-routes.md)

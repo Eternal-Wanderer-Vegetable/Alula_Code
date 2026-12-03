@@ -37,6 +37,7 @@ Widget surface({
   Future<void> Function(GitStatusEntry, {required bool preserveFocus})? onOpen,
   Future<void> Function(String)? onStage,
   Future<void> Function(String)? onUnstage,
+  void Function(bool)? onOpenSide,
   Widget? sibling,
   double height = 180,
   TargetPlatform? platform,
@@ -50,7 +51,10 @@ Widget surface({
             height: height,
             child: GitChangesList(
               entries: entries,
-              onOpen: onOpen ?? (_, {required preserveFocus}) async {},
+              onOpen: (entry, {required preserveFocus, required staged}) async {
+                onOpenSide?.call(staged);
+                await onOpen?.call(entry, preserveFocus: preserveFocus);
+              },
               onStage: onStage ?? (_) async {},
               onUnstage: onUnstage ?? (_) async {},
             ),
@@ -722,7 +726,32 @@ void main() {
     expect(tester.widget<ListTile>(row('beta.txt')).selected, isFalse);
   });
 
-  testWidgets('mixed changes keep the existing staged group identity',
+  testWidgets('refresh and keyboard open retain the mixed resource side',
+      (tester) async {
+    final sides = <bool>[];
+    const mixed = GitStatusEntry(x: 'M', y: 'M', path: 'both');
+    Future<void> rebuild(List<GitStatusEntry> entries) => tester.pumpWidget(
+        surface(entries: entries, height: 350, onOpenSide: sides.add));
+    await rebuild([entry('index', staged: true), mixed, entry('work')]);
+    expect(tester.getTopLeft(row('both', staged: true)).dy,
+        lessThan(tester.getTopLeft(row('both')).dy));
+    await tester.tap(row('both', staged: true));
+    await tester.tap(row('both'));
+    await rebuild([entry('work'), mixed, entry('index', staged: true)]);
+    expect(focused(tester, 'both'), isTrue);
+    expect(
+        tester.widget<ListTile>(row('both', staged: true)).selected, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(sides, [true, false, false]);
+    await rebuild([entry('both', staged: true)]);
+    expect(focused(tester, 'both', staged: true), isFalse);
+    expect(
+        tester.widget<ListTile>(row('both', staged: true)).selected, isFalse);
+  });
+
+  testWidgets(
+      'mixed changes have independent selection, actions and group visibility',
       (tester) async {
     final staged = <String>[];
     final unstaged = <String>[];
@@ -732,11 +761,24 @@ void main() {
       onUnstage: (path) async => unstaged.add(path),
     ));
     expect(row('mixed.txt', staged: true), findsOneWidget);
+    expect(row('mixed.txt'), findsOneWidget);
+    await tester.tap(row('mixed.txt'));
+    await tester.pump();
+    expect(focused(tester, 'mixed.txt'), isTrue);
+    expect(tester.widget<ListTile>(row('mixed.txt', staged: true)).selected,
+        isFalse);
+    await tester.tap(find.byKey(const ValueKey('git-action-w-mixed.txt')));
+    await tester.tap(find.byKey(const ValueKey('git-group-false')));
+    await tester.pump();
     expect(row('mixed.txt'), findsNothing);
+    expect(row('mixed.txt', staged: true), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('git-group-false')));
+    await tester.pump();
+    expect(row('mixed.txt'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('git-action-s-mixed.txt')));
     await tester.pump();
     expect(unstaged, ['mixed.txt']);
-    expect(staged, isEmpty);
+    expect(staged, ['mixed.txt']);
   });
 
   testWidgets(

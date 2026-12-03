@@ -88,6 +88,24 @@ void main() {
     expect(d, contains('# changed'));
   });
 
+  test('mixed path keeps distinct index and working tree bytes', () async {
+    final file = File('${repo.path}/README.md');
+    await file.writeAsString('index version\n');
+    await git.stage(['README.md', 'notes.txt']);
+    await file.writeAsString('working version\n');
+    final entries = await git.status();
+    final mixed = entries.singleWhere((e) => e.path == 'README.md');
+    expect((mixed.x, mixed.y), ('M', 'M'));
+    expect(await git.diff(path: mixed.path, staged: true),
+        contains('+index version'));
+    expect(await git.diff(path: mixed.path), contains('+working version'));
+    final index = await Process.run('git', ['show', ':README.md'],
+        workingDirectory: repo.path, stdoutEncoding: null);
+    expect(index.exitCode, 0);
+    expect(index.stdout, 'index version\n'.codeUnits);
+    expect(await file.readAsBytes(), 'working version\n'.codeUnits);
+  });
+
   test('非仓库：isRepo false', () async {
     final notRepo = await Directory.systemTemp.createTemp('not_repo');
     try {
