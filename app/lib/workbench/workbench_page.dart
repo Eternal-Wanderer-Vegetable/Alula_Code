@@ -1024,7 +1024,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final FocusNode _problemsFilterFocus = FocusNode(debugLabel: 'problems-filter');
   final FocusNode _problemsResultsFocus =
       FocusNode(debugLabel: 'problems-results');
-  final TextEditingController _problemsFilterController = TextEditingController();
+  final TextEditingController _problemsFilterController =
+      TextEditingController();
+  String _problemsFilterText = '';
+  int _problemsPageRequest = 0;
+  bool _problemsPageSearching = false;
   final Set<int> _visibleProblemSeverities = {1, 2, 3};
   bool _problemsActiveFileOnly = false;
   bool _problemsTableMode = false;
@@ -1139,10 +1143,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     int workspaceGeneration,
     Map<String, Object?> candidate,
     NavigationLocation? origin,
-    int ordinal,
-    int total,
     Stopwatch elapsed,
-  })? _pendingDiagnosticNavigation;
+  })?
+  _pendingDiagnosticNavigation;
   _PendingProblemsOpen? _pendingProblemsOpen;
   Map<int, List<Map<String, Object?>>> _syntaxByDoc = {};
   Map<int, int> _syntaxVersionByDoc = {};
@@ -1208,6 +1211,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void initState() {
     super.initState();
+    _problemsFilterController.addListener(_onProblemsFilterChanged);
     windowManager.addListener(this);
     WidgetsBinding.instance.addObserver(this);
     // LAY-12a：辅助窗口关闭恢复入口（主窗自身窗口通道）。
@@ -21715,6 +21719,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final visible = _problemsViewActive;
     if (visible == _problemsWorkspaceVisible) return;
     _problemsWorkspaceVisible = visible;
+    if (!visible) {
+      _problemsPageRequest++;
+      _problemsPageSearching = false;
+    }
     final requestDoc = _workspaceSymbolRequestDoc;
     if (_pollTimer != null || requestDoc == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -21745,17 +21753,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (diagnostics.isEmpty) continue;
           final path = d.path;
           final resourceUri = path == null ? null : _problemsResourceUri(path);
-          diags.addAll(diagnostics.map((diagnostic) => {
+          diags.addAll(
+            diagnostics.map(
+              (diagnostic) => {
                 ...diagnostic,
                 'file': d.name,
                 '_documentId': d.id,
                 if (resourceUri != null) '_resourceUri': resourceUri,
                 if (path != null) '_resourcePath': path,
-              }));
+              },
+            ),
+          );
         } catch (_) {}
       }
       final unopened = _readUnopenedProblemsSummary();
       if (!mounted) return;
+      final pageChanged = !identical(
+        unopened?.page,
+        _unopenedProblemsSummary?.page,
+      );
+      final restoreResultsFocus = pageChanged && _prepareProblemsResultsFocus();
       setState(() {
         _replaceDiagnostics(diags, unopened: unopened);
         final overrides = _problemsMessageLines.overrides;
@@ -21768,6 +21785,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
         }
       });
+      if (restoreResultsFocus) _restoreProblemsResultsFocus();
+      if (pageChanged && !_problemsActiveFileOnly && _hasProblemsPageFilter) {
+        if (unopened?.page case final firstPage?) {
+          unawaited(_showUnopenedProblemsPage(null, startingPage: firstPage));
+        }
+      }
       _resolvePendingDiagnosticNavigation();
       _resolvePendingProblemsOpen();
     } catch (_) {
@@ -21848,35 +21871,96 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  void _showUnopenedProblemsPage(Map<String, Object?>? cursor) {
+  bool get _hasProblemsPageFilter =>
+      _problemsFilterText.trim().isNotEmpty ||
+      _visibleProblemSeverities.length != 3;
+
+  Future<void> _showUnopenedProblemsPage(
+    Map<String, Object?>? cursor, {
+    _ProblemsWorkspacePage? startingPage,
+  }) async {
     final requestDoc = _workspaceSymbolRequestDoc;
     final summary = _unopenedProblemsSummary;
     if (requestDoc == null ||
         summary == null ||
         summary.page == null ||
+        _problemsActiveFileOnly ||
         !_problemsViewActive) {
       return;
     }
+    final request = ++_problemsPageRequest;
+    final first = cursor == null;
+    final filter = _problemsFilter(_problemsFilterText).matches;
+    final openUris = _openDiagnosticUris();
+    var page = startingPage;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        request == _problemsPageRequest &&
+        identical(requestDoc, _workspaceSymbolRequestDoc) &&
+        _unopenedProblemsSummary?.snapshot == summary.snapshot &&
+        !_problemsActiveFileOnly &&
+        _problemsViewActive;
+
     try {
-      final page = requestDoc.core.lsp.unopenedDiagnosticsPage(
-        requestDoc.id,
-        openUris: _openDiagnosticUris(),
-        limit: _problemsWorkspacePageSize,
-        cursor: cursor,
-      );
-      if (page['status'] != 'page' || page['snapshot'] != summary.snapshot) {
-        _pollLanguageServices();
-        return;
+      while (isCurrent()) {
+        if (page == null) {
+          final response = requestDoc.core.lsp.unopenedDiagnosticsPage(
+            requestDoc.id,
+            openUris: openUris,
+            limit: _problemsWorkspacePageSize,
+            cursor: cursor,
+          );
+          if (response['status'] != 'page' ||
+              response['snapshot'] != summary.snapshot) {
+            _pollLanguageServices();
+            return;
+          }
+          page = _projectProblemsPage(response, first: first);
+        }
+        if (!_hasProblemsPageFilter || page.diagnostics.any(filter)) {
+          break;
+        }
+        cursor = page.nextCursor;
+        if (cursor == null) {
+          // Reaching the end during Next keeps the last matching page visible.
+          page = first
+              ? (diagnostics: const [], nextCursor: null, first: true)
+              : (
+                  diagnostics: summary.page!.diagnostics,
+                  nextCursor: null,
+                  first: summary.page!.first,
+                );
+          break;
+        }
+        if (!_problemsPageSearching) {
+          setState(() => _problemsPageSearching = true);
+        }
+        page = null;
+        // Yield between cache reads so a new filter or snapshot can supersede
+        // the search without retaining the skipped pages.
+        await WidgetsBinding.instance.endOfFrame;
       }
+      if (!isCurrent() || page == null) return;
+      final restoreResultsFocus = _prepareProblemsResultsFocus();
       setState(() {
         _unopenedProblemsSummary = (
           snapshot: summary.snapshot,
           counts: summary.counts,
-          page: _projectProblemsPage(page, first: cursor == null),
+          page: page,
         );
+        _problemsPageSearching = false;
       });
+      if (restoreResultsFocus) _restoreProblemsResultsFocus();
     } on AlulaException {
       _pollLanguageServices();
+    } finally {
+      if (mounted &&
+          !_disposing &&
+          request == _problemsPageRequest &&
+          _problemsPageSearching) {
+        setState(() => _problemsPageSearching = false);
+      }
     }
   }
 
@@ -21887,6 +21971,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) {
     final counts = ProblemsStatusCounts.fromDiagnostics(diagnostics);
     final unopenedCounts = unopened?.counts ?? const ProblemsStatusCounts();
+    final snapshotChanged = _unopenedProblemsSummary?.snapshot != unopened?.snapshot;
     _diagnostics
       ..clear()
       ..addAll(diagnostics);
@@ -21909,15 +21994,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final snapshot = detail.snapshot.reconcile(diagnostics);
-    if (identical(snapshot, detail.snapshot)) return;
+    if (identical(snapshot, detail.snapshot) && !snapshotChanged) return;
+    final position = snapshot.isStale
+        ? null
+        : _currentDiagnosticPosition(
+            detail.source,
+            snapshot.diagnostic,
+            currentFileOnly: detail.currentFileOnly,
+          );
     _diagnosticNavigation = (
       source: detail.source,
       version: detail.version,
       selection: detail.selection,
       anchorUtf16: detail.anchorUtf16,
       snapshot: snapshot,
-      ordinal: detail.ordinal,
-      total: detail.total,
+      ordinal: position?.ordinal ?? detail.ordinal,
+      total: position?.total ?? detail.total,
+      currentFileOnly: detail.currentFileOnly,
     );
     final last = _lastOpenedDiagnostic;
     if (!snapshot.isStale &&
@@ -38779,32 +38872,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
-  void _navigateDiagnostics({
-    required bool forward,
-    bool currentFileOnly = false,
+  List<_DiagnosticMarker> _diagnosticMarkers({
+    int? documentId,
+    ({String path, WorkspaceDiagnosticCandidate candidate})? unopened,
   }) {
-    _diagnosticNavigationRequest++;
-    _cancelPendingDiagnosticNavigation();
-    final active = _active;
-    if (active == null) return;
-    _flushInput(active, commitComposition: true);
-    final current = _currentNavigationLocation();
-    final previousCursor = _isCurrentDiagnosticNavigation(active)
-        ? _diagnosticNavigation!.anchorUtf16
-        : active.selection.extentOffset;
-    final markers =
-        <
-          ({
-            Map<String, Object?> diagnostic,
-            String uri,
-            int severity,
-            int line,
-            int character,
-            int endLine,
-            int endCharacter,
-            String? unopenedPath,
-          })
-        >[];
+    final markers = <_DiagnosticMarker>[];
     final seen = <Object>{};
     bool addMarker(
       Map<String, Object?> diagnostic,
@@ -38856,27 +38928,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     for (final diagnostic in _diagnostics) {
-      if (currentFileOnly && diagnostic['_documentId'] != active.id) continue;
+      if (documentId != null && diagnostic['_documentId'] != documentId) {
+        continue;
+      }
       final uri = _diagnosticEditor(diagnostic)?.uri;
       if (uri != null) addMarker(diagnostic, uri);
     }
-    final knownOpenTotal = markers.length;
-    final unopened = currentFileOnly
-        ? null
-        : _readUnopenedDiagnostic(current?.uri, forward);
-    final workspaceCandidate =
-        unopened != null &&
-            addMarker(
-              unopened.candidate.diagnostic,
-              unopened.candidate.uri,
-              unopenedPath: unopened.path,
-            )
-        ? unopened.candidate
-        : null;
-    final diagnosticTotal =
-        knownOpenTotal + (workspaceCandidate?.unopenedTotal ?? 0);
-    if (markers.isEmpty) return;
-    markers.sort((a, b) {
+    if (unopened != null) {
+      addMarker(
+        unopened.candidate.diagnostic,
+        unopened.candidate.uri,
+        unopenedPath: unopened.path,
+      );
+    }
+    return markers..sort((a, b) {
       var order = a.uri.compareTo(b.uri);
       if (order == 0) order = a.severity.compareTo(b.severity);
       if (order == 0) order = a.line.compareTo(b.line);
@@ -38885,6 +38950,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (order == 0) order = a.endCharacter.compareTo(b.endCharacter);
       return order;
     });
+  }
+
+  void _navigateDiagnostics({
+    required bool forward,
+    bool currentFileOnly = false,
+  }) {
+    _diagnosticNavigationRequest++;
+    _cancelPendingDiagnosticNavigation();
+    final active = _active;
+    if (active == null) return;
+    _flushInput(active, commitComposition: true);
+    final current = _currentNavigationLocation();
+    final previousCursor = _isCurrentDiagnosticNavigation(active)
+        ? _diagnosticNavigation!.anchorUtf16
+        : active.selection.extentOffset;
+    final unopened = currentFileOnly
+        ? null
+        : _readUnopenedDiagnostic(current?.uri, forward);
+    final markers = _diagnosticMarkers(
+      documentId: currentFileOnly ? active.id : null,
+      unopened: unopened,
+    );
+    if (markers.isEmpty) return;
+    final workspaceCandidate = unopened?.candidate;
+    final diagnosticTotal = workspaceCandidate == null
+        ? markers.length
+        : markers.length - 1 + workspaceCandidate.unopenedTotal;
 
     final step = forward ? 1 : -1;
     final last = _lastOpenedDiagnostic;
@@ -38953,8 +39045,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             uri: marker.uri,
             candidate: marker.diagnostic,
             origin: current,
-            ordinal: ordinalFor(index),
-            total: diagnosticTotal,
           ),
         );
         return;
@@ -38970,6 +39060,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 : target.selection.extentOffset,
             ordinal: ordinalFor(index),
             total: diagnosticTotal,
+            currentFileOnly: currentFileOnly,
           );
         }
         return;
@@ -38991,23 +39082,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   ({String path, WorkspaceDiagnosticCandidate candidate})?
   _readUnopenedDiagnostic(String? cursorUri, bool forward) {
+    final candidate = _workspaceDiagnosticCandidate(cursorUri, forward);
+    if (candidate == null) return null;
+    final path = _pathFromFileUri(candidate.uri);
+    if (path == null ||
+        _findOpenDocumentByPath(path) != null ||
+        !File(path).existsSync()) {
+      return null;
+    }
+    return (path: path, candidate: candidate);
+  }
+
+  WorkspaceDiagnosticCandidate? _workspaceDiagnosticCandidate(
+    String? cursorUri,
+    bool forward,
+  ) {
     final requestDoc = _workspaceSymbolRequestDoc;
     if (!_lspReady || requestDoc == null) return null;
     try {
-      final candidate = requestDoc.core.lsp.nextUnopenedDiagnostic(
+      return requestDoc.core.lsp.nextUnopenedDiagnostic(
         requestDoc.id,
         cursorUri: cursorUri,
         openUris: _openDiagnosticUris(),
         forward: forward,
       );
-      if (candidate == null) return null;
-      final path = _pathFromFileUri(candidate.uri);
-      if (path == null ||
-          _findOpenDocumentByPath(path) != null ||
-          !File(path).existsSync()) {
-        return null;
-      }
-      return (path: path, candidate: candidate);
     } on AlulaException {
       return null;
     }
@@ -39019,8 +39117,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required String uri,
     required Map<String, Object?> candidate,
     required NavigationLocation? origin,
-    required int ordinal,
-    required int total,
   }) async {
     final group = _ownerOfView(source);
     if (group == null) return;
@@ -39059,8 +39155,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       workspaceGeneration: workspaceGeneration,
       candidate: candidate,
       origin: origin,
-      ordinal: ordinal,
-      total: total,
       elapsed: Stopwatch()..start(),
     );
     _commands.context.setValue('markersNavigationVisible', true);
@@ -39156,6 +39250,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       targetForOpen: (existing) =>
           current() &&
               _unopenedProblemsSummary?.snapshot == snapshot &&
+              _unopenedProblemsSummary?.page?.diagnostics.contains(marker) ==
+                  true &&
+              _problemsFilter(_problemsFilterText).matches(marker) &&
               identical(_focused, sourceGroup) &&
               identical(_active, source) &&
               source?.doc.version == sourceVersion &&
@@ -39237,19 +39334,50 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final target = pending.target;
     final group = _ownerOfView(target);
     if (group == null || !_focusNodeFor(group, target).hasPrimaryFocus) return;
-    final published =
-        _matchingCurrentDiagnostic(target, pending.version, pending.candidate);
+    final published = _matchingCurrentDiagnostic(
+      target,
+      pending.version,
+      pending.candidate,
+    );
     if (published == null) return;
+    final position = _currentDiagnosticPosition(target, published);
+    if (position == null) return;
     _cancelPendingDiagnosticNavigation();
     if (_openDiagnostic(published, origin: pending.origin)) {
       _showDiagnosticNavigation(
         target,
         published,
         cursor: target.selection.start,
-        ordinal: pending.ordinal,
-        total: pending.total,
+        ordinal: position.ordinal,
+        total: position.total,
       );
     }
+  }
+
+  ({int ordinal, int total})? _currentDiagnosticPosition(
+    OpenDoc target,
+    Map<String, Object?> diagnostic, {
+    bool currentFileOnly = false,
+  }) {
+    final markers = _diagnosticMarkers(
+      documentId: currentFileOnly ? target.id : null,
+    );
+    final index = markers.indexWhere(
+      (marker) => mapEquals(marker.diagnostic, diagnostic),
+    );
+    if (index < 0) return null;
+    final unopened = currentFileOnly
+        ? null
+        : _workspaceDiagnosticCandidate(target.uri, true);
+    final unopenedBefore = unopened == null
+        ? 0
+        : unopened.wrapped
+        ? unopened.unopenedTotal
+        : unopened.unopenedBeforeFile;
+    return (
+      ordinal: index + 1 + unopenedBefore,
+      total: markers.length + (unopened?.unopenedTotal ?? 0),
+    );
   }
 
   void _showDiagnosticNavigation(
@@ -39258,6 +39386,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required int cursor,
     required int ordinal,
     required int total,
+    bool currentFileOnly = false,
   }) {
     final selection = target.selection;
     final anchor = cursor >= selection.start && cursor <= selection.end
@@ -39285,6 +39414,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
         ordinal: ordinal,
         total: total,
+      currentFileOnly: currentFileOnly,
       );
     });
     _commands.context.setValue('markersNavigationVisible', true);
@@ -39461,8 +39591,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_problemsViewActive) _problemsFilterController.clear();
   }
 
+  void _onProblemsFilterChanged() {
+    final text = _problemsFilterController.text;
+    if (text == _problemsFilterText) return;
+    _problemsFilterText = text;
+    _resetProblemsPageForFilter();
+  }
+
+  void _resetProblemsPageForFilter() {
+    _pendingProblemsOpen = null;
+    _problemsPageRequest++;
+    _problemsPageSearching = false;
+    final page = _unopenedProblemsSummary?.page;
+    if (page != null && !_problemsActiveFileOnly) {
+      unawaited(_showUnopenedProblemsPage(null));
+    }
+  }
+
   void _applyProblemsFilterOption(_ProblemsFilterOption option) {
     if (!_problemsViewActive) return;
+    final restoreFocus = _prepareProblemsResultsFocus();
     setState(() {
       final severity = option.severity;
       if (severity == null) {
@@ -39471,15 +39619,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _visibleProblemSeverities.add(severity);
       }
     });
+    _resetProblemsPageForFilter();
+    if (restoreFocus) _restoreProblemsResultsFocus();
   }
 
   void _toggleProblemsViewMode() {
-    final restoreFocus = _problemsResultsFocus.hasFocus;
+    final restoreFocus = _prepareProblemsResultsFocus();
     final tableMode = !_problemsTableMode;
     setState(() => _problemsTableMode = tableMode);
     _scheduleStateSave();
-    if (!restoreFocus) return;
+    if (restoreFocus) _restoreProblemsResultsFocus();
+  }
 
+  bool _prepareProblemsResultsFocus() {
+    if (!_problemsResultsFocus.hasFocus) return false;
+    _problemsPanelFocus.requestFocus();
+    // Release the focused row before the list is rebuilt or reparented.
+    FocusManager.instance.applyFocusChangesIfNeeded();
+    return true;
+  }
+
+  void _restoreProblemsResultsFocus() {
+    final tableMode = _problemsTableMode;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
           _disposing ||
@@ -39488,6 +39649,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _panelTab.index != PanelViewTab.diagnostics.index ||
           _problemsFilterFocus.hasFocus ||
           (FocusManager.instance.primaryFocus != null &&
+              FocusManager.instance.primaryFocus !=
+                  FocusManager.instance.rootScope &&
               !_problemsPanelFocus.hasFocus)) {
         return;
       }
@@ -39672,76 +39835,79 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return KeyEventResult.handled;
   }
 
+  ({String highlight, bool Function(Map<String, Object?>) matches})
+  _problemsFilter(String text) {
+    final includedSources = <String>{};
+    final excludedSources = <String>{};
+    final filter = text.replaceAllMapped(
+      RegExp(r'(!)?@source:(?:"([^"]*)"|([^\s,]+))\s*', caseSensitive: false),
+      (match) {
+        final source = match.group(2) ?? match.group(3)!;
+        final filters = match.group(1) == null
+            ? includedSources
+            : excludedSources;
+        filters.add(source == '"' ? '' : source.toLowerCase());
+        return '';
+      },
+    ).trim();
+    final hasSourceFilters =
+        includedSources.isNotEmpty || excludedSources.isNotEmpty;
+    final negateText = filter.startsWith('!');
+    final query =
+        (negateText
+                ? filter.replaceFirst(RegExp(r'^!+'), '').trimLeft()
+                : filter)
+            .toLowerCase();
+    final pathFilter = ProblemsPathFilter(filter);
+
+    return (
+      highlight: negateText ? '' : query,
+      matches: (diagnostic) {
+        final severity = (diagnostic['severity'] as num?)?.toInt() ?? 3;
+        if (!_visibleProblemSeverities.contains(severity)) return false;
+        final path = diagnostic['_resourcePath'];
+        final pathMatch = !pathFilter.isEmpty && path is String
+            ? pathFilter.match(path)
+            : null;
+        if (pathMatch == ProblemsPathMatch.excluded) return false;
+        if (hasSourceFilters) {
+          final rawSource = diagnostic['source'];
+          final source = rawSource is String && rawSource.isNotEmpty
+              ? rawSource.toLowerCase()
+              : null;
+          if (excludedSources.contains(source) ||
+              (includedSources.isNotEmpty &&
+                  !includedSources.contains(source))) {
+            return false;
+          }
+        }
+        return pathMatch == ProblemsPathMatch.included ||
+            query.isEmpty ||
+            _matchesProblemsText(diagnostic, query) != negateText;
+      },
+    );
+  }
+
   Widget _buildDiagnosticsPanel() {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _problemsFilterController,
       builder: (context, value, _) {
-        final includedSources = <String>{};
-        final excludedSources = <String>{};
-        final filter = value.text.replaceAllMapped(
-          RegExp(
-            r'(!)?@source:(?:"([^"]*)"|([^\s,]+))\s*',
-            caseSensitive: false,
-          ),
-          (match) {
-            final source = match.group(2) ?? match.group(3)!;
-            final filters =
-                match.group(1) == null ? includedSources : excludedSources;
-            filters.add(source == '"' ? '' : source.toLowerCase());
-            return '';
-          },
-        ).trim();
-        final hasSourceFilters =
-            includedSources.isNotEmpty || excludedSources.isNotEmpty;
-        final negateText = filter.startsWith('!');
-        final query = (negateText
-                ? filter.replaceFirst(RegExp(r'^!+'), '').trimLeft()
-                : filter)
-            .toLowerCase();
-        final pathFilter = ProblemsPathFilter(filter);
-        final pathMatches = <Object?, ProblemsPathMatch>{};
+        final filter = _problemsFilter(value.text);
         final page = _problemsActiveFileOnly
             ? null
             : _unopenedProblemsSummary?.page;
         final allProblems = [..._diagnostics, ...?page?.diagnostics];
-        final diagnostics = <Map<String, Object?>>[];
         final activeId = _active?.id;
+        final inScope = allProblems.where(
+          (diagnostic) =>
+              !_problemsActiveFileOnly ||
+              (activeId != null &&
+                  diagnostic['_documentId'] == activeId &&
+                  [1, 2, 3].contains(diagnostic['severity'] ?? 3)),
+        );
+        final diagnostics = inScope.where(filter.matches).toList();
         final totalProblems = _problemsStatusCounts.total;
-        var hasProblemsInScope = false;
-        for (final diagnostic in allProblems) {
-          final severity = (diagnostic['severity'] as num?)?.toInt() ?? 3;
-          if (severity < 1 || severity > 3) continue;
-          if (_problemsActiveFileOnly &&
-              (activeId == null || diagnostic['_documentId'] != activeId)) {
-            continue;
-          }
-          hasProblemsInScope = true;
-          final path = diagnostic['_resourcePath'];
-          final pathMatch = !pathFilter.isEmpty && path is String
-              ? pathMatches.putIfAbsent(
-                  ProblemsResultSelection.resourceKey(diagnostic),
-                  () => pathFilter.match(path),
-                )
-              : null;
-          if (pathMatch == ProblemsPathMatch.excluded) continue;
-          if (hasSourceFilters) {
-            final rawSource = diagnostic['source'];
-            final source = rawSource is String && rawSource.isNotEmpty
-                ? rawSource.toLowerCase()
-                : null;
-            if (excludedSources.contains(source) ||
-                (includedSources.isNotEmpty &&
-                    !includedSources.contains(source))) {
-              continue;
-            }
-          }
-          if (_visibleProblemSeverities.contains(severity) &&
-              (pathMatch == ProblemsPathMatch.included ||
-                  query.isEmpty ||
-                  _matchesProblemsText(diagnostic, query) != negateText)) {
-            diagnostics.add(diagnostic);
-          }
-        }
+        final hasProblemsInScope = inScope.isNotEmpty;
         final visibleProblems = diagnostics.length;
         final countLabel = visibleProblems < totalProblems
             ? '显示 $visibleProblems 条，共 $totalProblems 条'
@@ -39767,23 +39933,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     decoration: InputDecoration(
                       hintText: '筛选诊断',
                       isDense: true,
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
                       suffixIcon: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (countLabel != null)
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
                               child: Tooltip(
                                 message: countLabel,
                                 excludeFromSemantics: true,
                                 child: Badge(
-                                  backgroundColor: colors.surfaceContainerHighest,
+                                  backgroundColor:
+                                      colors.surfaceContainerHighest,
                                   textColor: colors.onSurfaceVariant,
                                   label: Text(
                                     '$visibleProblems / $totalProblems',
-                                    key: const ValueKey('problems-filter-count'),
+                                    key: const ValueKey(
+                                      'problems-filter-count',
+                                    ),
                                     semanticsLabel: countLabel,
                                   ),
                                 ),
@@ -39802,16 +39975,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           PopupMenuButton<_ProblemsFilterOption>(
                             tooltip: '诊断筛选选项',
                             icon: const Icon(Icons.filter_list, size: 16),
-                            onSelected: (option) => _runCommand(option.commandId),
+                            onSelected: (option) =>
+                                _runCommand(option.commandId),
                             itemBuilder: (context) => [
-                              for (final option in _ProblemsFilterOption.values) ...[
+                              for (final option
+                                  in _ProblemsFilterOption.values) ...[
                                 if (option == _ProblemsFilterOption.activeFile)
                                   const PopupMenuDivider(),
                                 CheckedPopupMenuItem<_ProblemsFilterOption>(
                                   value: option,
                                   checked: option.severity == null
                                       ? _problemsActiveFileOnly
-                                      : _visibleProblemSeverities.contains(option.severity),
+                                      : _visibleProblemSeverities.contains(
+                                          option.severity,
+                                        ),
                                   child: Text(option.label),
                                 ),
                               ],
@@ -39825,12 +40002,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ),
             ),
             Expanded(
-              child: _buildDiagnosticResults(
-                diagnostics,
-                allProblems: allProblems,
-                highlightQuery: negateText ? '' : query,
-                hasProblems: totalProblems != 0,
-                hasProblemsInScope: hasProblemsInScope,
+              child: ProblemsResultSelectionScope(
+                tableMode: _problemsTableMode,
+                builder: (selection) => _buildDiagnosticResults(
+                  diagnostics,
+                  selection: selection,
+                  allProblems: allProblems,
+                  highlightQuery: filter.highlight,
+                  hasProblems: totalProblems != 0,
+                  hasProblemsInScope: hasProblemsInScope,
+                ),
               ),
             ),
             if (page != null && (!page.first || page.nextCursor != null))
@@ -39841,13 +40022,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     if (!page.first)
                       TextButton(
                         key: const ValueKey('problems-workspace-first-page'),
-                        onPressed: () => _showUnopenedProblemsPage(null),
+                        onPressed: _problemsPageSearching
+                            ? null
+                            : () => _showUnopenedProblemsPage(null),
                         child: const Text('回到诊断首页'),
                       ),
                     if (page.nextCursor case final cursor?)
                       TextButton(
                         key: const ValueKey('problems-workspace-next-page'),
-                        onPressed: () => _showUnopenedProblemsPage(cursor),
+                        onPressed: _problemsPageSearching
+                            ? null
+                            : () => _showUnopenedProblemsPage(cursor),
                         child: const Text('下一页工作区诊断'),
                       ),
                   ],
@@ -39861,6 +40046,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildDiagnosticResults(
     List<Map<String, Object?>> diagnostics, {
+    required ProblemsResultSelection selection,
     required List<Map<String, Object?>> allProblems,
     required String highlightQuery,
     required bool hasProblems,
@@ -39928,6 +40114,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
 
+    if (diagnostics.isEmpty && !_problemsPageSearching) {
+      selection.retainVisible(const []);
+      selection.lastFocusedRow = null;
+    }
     if (!_lspReady && !hasProblems) {
       return resultsRegion(
         Center(
@@ -39965,7 +40155,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               spacing: 4,
               children: [
                 Text(
-                  '没有匹配的诊断',
+                  _problemsPageSearching ? '正在筛选工作区诊断…' : '没有匹配的诊断',
                   style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
                 ),
                 TextButton(
@@ -39975,7 +40165,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         ..clear()
                         ..addAll(const [1, 2, 3]);
                     });
-                    _problemsFilterController.clear();
+                    if (_problemsFilterController.text.isEmpty) {
+                      _resetProblemsPageForFilter();
+                    } else {
+                      _problemsFilterController.clear();
+                    }
                     _problemsFilterFocus.requestFocus();
                   },
                   child: const Text('清除筛选'),
@@ -40048,7 +40242,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final resultsContext = _problemsResultsFocus.context;
       for (final node in _problemsResultsFocus.traversalDescendants) {
         final nodeContext = node.context;
-        if (nodeContext == null || !nodeContext.mounted) continue;
+        if (nodeContext is! Element ||
+            nodeContext.renderObject?.attached != true) {
+          continue;
+        }
         var matches = false;
         nodeContext.visitAncestorElements((ancestor) {
           if (ancestor == resultsContext) return false;
@@ -40573,10 +40770,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return (modified: modified, doubleClick: doubleClick);
     }
 
-    Widget list(ProblemsResultSelection selection) => ListView.builder(
-      controller: _problemsScrollController,
-      itemCount: itemCount,
-      itemBuilder: (context, i) {
+    Key listKey(Object row) => ValueKey((row, tableMode));
+    late final indices = {
+      for (var i = 0; i < selectionRows.length; i++)
+        listKey(selectionRows[i]): i,
+    };
+    Widget list(ProblemsResultSelection selection) {
+      Widget child(BuildContext context, int i) {
         final groupIndex = groupIndexAtItem(i);
         final group = groups[groupIndex];
         final fileName = group.fileName;
@@ -40730,7 +40930,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ),
             ),
           );
-          return rememberFocus(header);
+          return KeyedSubtree(key: listKey(resultKey), child: rememberFocus(header));
         }
         final rowNumber = i - group.firstItem + (tableMode ? 1 : 0);
         final d = diagnostics[group.firstDiagnostic + rowNumber - 1];
@@ -40789,43 +40989,61 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           final directory = group.directory;
           final filePath = directory == null ? fileName : '$directory/$fileName';
 
-          row = ListTile(
+          final selected = selection.contains(resultKey);
+          row = FocusableActionDetector(
             key: rowKey,
-            dense: true,
-            minTileHeight: ProblemsTable.rowHeight(context),
-            minVerticalPadding: 0,
-            contentPadding: EdgeInsets.zero,
-            selected: selection.contains(selectionRows[i]),
-            selectedColor: colors.onSecondaryContainer,
-            selectedTileColor: colors.secondaryContainer,
-            onTap: selectRow,
-            title: ProblemsTableLine(
-              severity: Semantics(
-                label: switch (severity) {
-                  1 => '错误',
-                  2 => '警告',
-                  _ => '信息',
+            includeFocusSemantics: false,
+            mouseCursor: SystemMouseCursors.click,
+            actions: {
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) {
+                  selectRow();
+                  return null;
                 },
-                child: Icon(icon, size: 14, color: color),
               ),
-              code: hoverLabel(
-                menuRowKey,
-                source.isNotEmpty && code.isNotEmpty ? '$source ($code)' : '',
-                tableLabel(code),
-              ),
-              message: hoverLabel(menuRowKey, message, tableMessage(message)),
-              file: hoverLabel(
-                menuRowKey,
-                location == null
-                    ? group.path ?? filePath
-                    : '${group.path ?? filePath} $location',
-                tableLabel(
-                  filePath,
-                  suffix: location == null ? '' : ' $location',
+            },
+            child: Builder(builder: (context) {
+              final focused = Focus.of(context).hasPrimaryFocus;
+              return ColoredBox(
+                color: selected
+                    ? colors.secondaryContainer
+                    : focused ? colors.surfaceContainerHigh : Colors.transparent,
+                child: SizedBox(
+                  height: ProblemsTable.rowHeight(context),
+                  child: ProblemsTableLine(
+                    key: rowKey,
+                    selected: selected,
+                    focused: focused,
+                    onTap: selectRow,
+                    severity: Semantics(
+                        label: switch (severity) {
+                          1 => '错误',
+                          2 => '警告',
+                          _ => '信息',
+                        },
+                        child: Icon(icon, size: 14, color: color),
+                      ),
+                      code: hoverLabel(
+                        menuRowKey,
+                        source.isNotEmpty && code.isNotEmpty ? '$source ($code)' : '',
+                        tableLabel(code),
+                      ),
+                      message: hoverLabel(menuRowKey, message, tableMessage(message)),
+                      file: hoverLabel(
+                        menuRowKey,
+                        location == null
+                            ? group.path ?? filePath
+                            : '${group.path ?? filePath} $location',
+                        tableLabel(
+                          filePath,
+                          suffix: location == null ? '' : ' $location',
+                        ),
+                      ),
+                      source: hoverLabel(menuRowKey, source, tableLabel(source)),
+                  ),
                 ),
-              ),
-              source: hoverLabel(menuRowKey, source, tableLabel(source)),
-            ),
+              );
+            }),
           );
         } else {
           final lines = message.isEmpty
@@ -40984,12 +41202,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         );
         final resultTile = RawGestureDetector(
           key: menuRowKey,
+          excludeFromSemantics: tableMode,
           gestures: {
             SerialTapGestureRecognizer: mouseTaps,
             TapGestureRecognizer:
                 GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
               TapGestureRecognizer.new,
               (recognizer) {
+                if (tableMode) {
+                  recognizer.onTapUp = (details) {
+                    if (details.kind != PointerDeviceKind.mouse) selectRow();
+                  };
+                }
                 recognizer.onSecondaryTapUp =
                     (details) => openMenu(details.globalPosition);
               },
@@ -40998,6 +41222,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           child: rememberFocus(row),
         );
         return CallbackShortcuts(
+          key: listKey(resultKey),
           bindings: {
             ...clipboardShortcuts(openMenu, getMarkers),
             const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
@@ -41025,8 +41250,36 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ],
                 ),
         );
-      },
-    );
+      }
+
+      if (!tableMode) {
+        return ListView.builder(
+          controller: _problemsScrollController,
+          itemCount: itemCount,
+          findChildIndexCallback: (key) => indices[key],
+          itemBuilder: child,
+        );
+      }
+      // Flutter tables require their semantic children to be rows. Keep the
+      // virtual viewport and let each row provide its own interactive semantics.
+      return Scrollable(
+        controller: _problemsScrollController,
+        excludeFromSemantics: true,
+        viewportBuilder: (context, offset) => Viewport(
+          offset: offset,
+          slivers: [
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                child,
+                childCount: itemCount,
+                findChildIndexCallback: (key) => indices[key],
+                addSemanticIndexes: false,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     int? currentResultIndex() {
       final layout = laidOutResults();
@@ -41215,8 +41468,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             followAndPreview(selection, previous, next);
       }
 
+      final rows = Material(type: MaterialType.transparency, child: list(selection));
       final region = resultsRegion(
-        Material(type: MaterialType.transparency, child: list(selection)),
+        tableMode ? ProblemsTable(child: rows) : rows,
         onKeyEvent: (_, event) {
           const escape = SingleActivator(LogicalKeyboardKey.escape);
           if (event is! KeyDownEvent ||
@@ -41294,30 +41548,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
 
-    return ProblemsResultSelectionScope(
-      tableMode: tableMode,
-      builder: (selection) {
-        if (selection.hasState) {
-          if (tableMode) {
-            for (var i = 0; i < groups.length; i++) {
-              final key = groupKeyAt(i);
-              if (!selection.contains(key)) continue;
-              final group = groups[i];
-              selection.replaceSelectedGroup(
-                key,
-                diagnosticKeys.getRange(
-                  group.firstDiagnostic,
-                  group.firstDiagnostic + group.count,
-                ),
-              );
-            }
-          }
-          selection.retainVisible(selectionRows);
+    if (selection.hasState) {
+      if (tableMode) {
+        for (var i = 0; i < groups.length; i++) {
+          final key = groupKeyAt(i);
+          if (!selection.contains(key)) continue;
+          final group = groups[i];
+          selection.replaceSelectedGroup(
+            key,
+            diagnosticKeys.getRange(
+              group.firstDiagnostic,
+              group.firstDiagnostic + group.count,
+            ),
+          );
         }
-        final results = withResultShortcuts(selection);
-        return tableMode ? ProblemsTable(child: results) : results;
-      },
-    );
+      }
+      if (!_problemsPageSearching) selection.retainVisible(selectionRows);
+    }
+    return withResultShortcuts(selection);
   }
 
   Widget _buildCompletionPanel() {
@@ -42963,6 +43211,17 @@ typedef _PendingProblemsOpen = ({
   Stopwatch elapsed,
 });
 
+typedef _DiagnosticMarker = ({
+  Map<String, Object?> diagnostic,
+  String uri,
+  int severity,
+  int line,
+  int character,
+  int endLine,
+  int endCharacter,
+  String? unopenedPath,
+});
+
 typedef _DiagnosticNavigationDetail = ({
   OpenDoc source,
   int version,
@@ -42971,6 +43230,7 @@ typedef _DiagnosticNavigationDetail = ({
   DiagnosticNavigationSnapshot snapshot,
   int ordinal,
   int total,
+  bool currentFileOnly,
 });
 
 typedef _LocationRequest = ({

@@ -96,6 +96,49 @@ fn publish_unopened_diagnostics(message: &Value) {
     }
 }
 
+fn publish_paged_diagnostics(message: &Value) {
+    let document = &message["params"]["textDocument"];
+    let uri = document["uri"].as_str().expect("test document URI");
+    let (parent, name) = uri.rsplit_once('/').expect("file URI with parent");
+    let marker = |severity, line, text: &str| {
+        json!({
+            "severity": severity, "source": "fixture", "message": text,
+            "range": {
+                "start": {"line": line, "character": 3},
+                "end": {"line": line, "character": 8},
+            },
+        })
+    };
+    let publish = |name: &str, diagnostics: Vec<Value>| {
+        let mut params = json!({"uri": format!("{parent}/{name}"), "diagnostics": diagnostics});
+        if uri == params["uri"].as_str().unwrap() {
+            params["version"] = document["version"].clone();
+        }
+        send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/publishDiagnostics", "params": params,
+        }));
+    };
+    let fill = |limit| (0..limit).map(|line| marker(1, line, "filler")).collect();
+    match name {
+        "m_source.rs" => {
+            publish("m_source.rs", vec![marker(1, 0, "source marker")]);
+            publish("a_before.rs", vec![marker(1, 0, "first marker")]);
+            publish("p_fill.rs", fill(130));
+            publish("z_target.rs", vec![marker(2, 0, "page beacon")]);
+        }
+        "a_before.rs" => publish(name, vec![marker(1, 0, "first marker")]),
+        "z_target.rs" => {
+            publish("p_fill.rs", fill(129));
+            publish(name, vec![marker(2, 0, "page beacon")]);
+        }
+        "refresh.rs" => {
+            publish("p_fill.rs", fill(132));
+            publish("z_target.rs", vec![marker(2, 0, "replacement beacon")]);
+        }
+        _ => {}
+    }
+}
+
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let trace_path = PathBuf::from(args.next().expect("trace path argument"));
@@ -111,6 +154,8 @@ fn main() {
     let provide_hierarchy = option.as_deref() == Some(std::ffi::OsStr::new("hierarchy"));
     let provide_unopened_diagnostics =
         option.as_deref() == Some(std::ffi::OsStr::new("unopened-diagnostics"));
+    let provide_paged_diagnostics =
+        option.as_deref() == Some(std::ffi::OsStr::new("paged-diagnostics"));
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     let pending_completions = Arc::new((Mutex::new(HashSet::<i64>::new()), Condvar::new()));
@@ -165,6 +210,10 @@ fn main() {
             "textDocument/didOpen" if provide_unopened_diagnostics => {
                 trace(&trace_path, method);
                 publish_unopened_diagnostics(&message);
+            }
+            "textDocument/didOpen" if provide_paged_diagnostics => {
+                trace(&trace_path, method);
+                publish_paged_diagnostics(&message);
             }
             "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose" => {
                 trace(&trace_path, method)

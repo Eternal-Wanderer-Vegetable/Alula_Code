@@ -106,7 +106,6 @@ class _ProblemsTableState extends State<ProblemsTable> {
       key: const ValueKey('problems-table'),
       role: SemanticsRole.table,
       container: true,
-      explicitChildNodes: true,
       label: '诊断表格',
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -425,6 +424,9 @@ class ProblemsTableLine extends StatelessWidget {
     required this.message,
     required this.file,
     required this.source,
+    this.selected,
+    this.focused,
+    this.onTap,
   });
 
   final bool header;
@@ -433,6 +435,9 @@ class ProblemsTableLine extends StatelessWidget {
   final Widget message;
   final Widget file;
   final Widget source;
+  final bool? selected;
+  final bool? focused;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -444,6 +449,11 @@ class ProblemsTableLine extends StatelessWidget {
       role: SemanticsRole.row,
       container: true,
       explicitChildNodes: true,
+      selected: selected,
+      focusable: onTap == null ? null : true,
+      focused: focused,
+      onTap: onTap,
+      onFocus: onTap == null ? null : Focus.maybeOf(context)?.requestFocus,
       child: DefaultTextStyle.merge(
         style: TextStyle(
           fontSize: 12,
