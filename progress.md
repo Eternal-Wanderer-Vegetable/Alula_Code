@@ -3,7 +3,9 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-02 更新）
+## Current State（当前状态，2026-12-03 更新）
+
+Issue #13 (LAY-16) verified native Problems resizing, restart, and context-menu copy on Windows and Linux with 27 + 5 + 18 checkpoints per host. The Windows full-suite run used the test baseline fix from PR #40. The [host matrix](docs/diagnostics/2026-12-02-p05/issue-13-host-interactions/matrix.json) records widget coverage and platform limits for Explorer, Outline, Git Changes, and Open Editors.
 
 ### P05.498 / feat-550 首选项入口与模态编辑器交接（2026-12-02）
 
