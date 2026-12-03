@@ -66,6 +66,7 @@ Future<void> main(List<String> args) async {
   runApp(AlulaApp(
     autoLsp: args.contains('--lsp-auto'),
     autoFolder: args.contains('--lsp-auto') ? _demoFolder() : null,
+    useDesktopStartupEditor: !args.contains('--lsp-auto'),
     windowChromeConfiguration: windowChrome,
     windowControls: true,
   ));
@@ -83,6 +84,7 @@ class AlulaApp extends StatelessWidget {
     super.key,
     this.autoLsp = false,
     this.autoFolder,
+    this.useDesktopStartupEditor = false,
     this.layoutStore,
     this.sessionStore,
     this.keybindingsStore,
@@ -104,6 +106,9 @@ class AlulaApp extends StatelessWidget {
 
   /// 随 autoLsp 一起自动打开的文件夹。
   final String? autoFolder;
+
+  /// Apply the desktop startup preference when there are no restored editors.
+  final bool useDesktopStartupEditor;
 
   /// 布局持久化注入点（测试用临时路径；默认真实用户目录）。
   final LayoutStore? layoutStore;
@@ -163,6 +168,7 @@ class AlulaApp extends StatelessWidget {
         child: WorkbenchPage(
           autoLsp: autoLsp,
           autoFolder: autoFolder,
+          useDesktopStartupEditor: useDesktopStartupEditor,
           layoutStore: layoutStore,
           sessionStore: sessionStore,
           keybindingsStore: keybindingsStore,

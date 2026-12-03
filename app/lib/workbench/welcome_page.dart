@@ -1,13 +1,11 @@
 /// 欢迎页与空编辑器组 watermark（docs/11 LAY-19a）。
 ///
-/// 上游 Welcome 是编辑器区的欢迎标签页（Start/Recent/Walkthroughs/Help）；Alula 用
-/// 编辑器区整页视图实现（不进入 editor 标签、不参与 split/move，差异登记在
-/// docs/diagnostics/2026-11-15-p05/p05.60-welcome-and-watermark.md）。条目只是命令
-/// 入口：命令不可见/不可用时由工作台过滤，按钮默认即键盘可达。
+/// 欢迎标签页复用工作台命令、最近项目历史和内置引导。
 library;
 
 import 'package:flutter/material.dart';
 
+import 'commands.dart';
 import 'recent_history_store.dart';
 
 class WelcomePage extends StatelessWidget {
@@ -18,9 +16,12 @@ class WelcomePage extends StatelessWidget {
     required this.recentFiles,
     required this.recentWorkspaces,
     required this.onOpenRecent,
+    required this.showOnStartup,
+    required this.onShowOnStartupChanged,
     required this.walkthroughCompletedSteps,
     required this.walkthroughStepCount,
     required this.onOpenWalkthrough,
+    required this.walkthroughCardContentKey,
     required this.onClose,
   });
 
@@ -30,9 +31,12 @@ class WelcomePage extends StatelessWidget {
   final List<RecentHistoryEntry> recentFiles;
   final List<RecentHistoryEntry> recentWorkspaces;
   final void Function(RecentHistoryEntry entry) onOpenRecent;
+  final bool showOnStartup;
+  final ValueChanged<bool> onShowOnStartupChanged;
   final int walkthroughCompletedSteps;
   final int walkthroughStepCount;
   final VoidCallback onOpenWalkthrough;
+  final GlobalKey walkthroughCardContentKey;
   final VoidCallback onClose;
 
   static const List<({String id, IconData icon, String label})> startActions = [
@@ -40,6 +44,11 @@ class WelcomePage extends StatelessWidget {
       id: 'workbench.action.files.newUntitledFile',
       icon: Icons.note_add_outlined,
       label: '新建文本文件',
+    ),
+    (
+      id: 'workbench.action.files.openFile',
+      icon: Icons.description_outlined,
+      label: '打开文件…',
     ),
     (
       id: 'file.openFolder',
@@ -74,7 +83,7 @@ class WelcomePage extends StatelessWidget {
     final help = helpActions
         .where((action) => isCommandVisible(action.id))
         .toList(growable: false);
-    return Container(
+    return Material(
       key: const ValueKey('welcome-page'),
       color: const Color(0xFF14161A),
       child: Stack(
@@ -96,44 +105,45 @@ class WelcomePage extends StatelessWidget {
                             fontSize: 26, fontWeight: FontWeight.w600),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '低内存跨平台代码编辑器 · Flutter 工作台 + Rust 编辑核心',
-                      style:
-                          TextStyle(fontSize: 12, color: Colors.grey.shade400),
-                    ),
                     const SizedBox(height: 20),
+                    if (start.isNotEmpty) ...[
+                      _WelcomeSection(
+                        title: '开始',
+                        actions: start,
+                        onRunCommand: onRunCommand,
+                      ),
+                      const SizedBox(height: 18),
+                    ],
                     _WelcomeRecentSection(
                       files: recentFiles,
                       workspaces: recentWorkspaces,
                       onOpenRecent: onOpenRecent,
+                      onShowAll: () => onRunCommand('file.openRecent'),
                     ),
                     const SizedBox(height: 18),
                     _WelcomeWalkthroughSection(
                       completedSteps: walkthroughCompletedSteps,
                       stepCount: walkthroughStepCount,
                       onOpen: onOpenWalkthrough,
+                      contentKey: walkthroughCardContentKey,
                     ),
                     const SizedBox(height: 18),
-                    if (start.isNotEmpty)
-                      _WelcomeSection(
-                        title: '开始',
-                        actions: start,
-                        onRunCommand: onRunCommand,
-                      ),
                     if (help.isNotEmpty) ...[
-                      if (start.isNotEmpty) const SizedBox(height: 18),
                       _WelcomeSection(
                         title: '帮助',
                         actions: help,
                         onRunCommand: onRunCommand,
                       ),
+                      const SizedBox(height: 18),
                     ],
-                    const SizedBox(height: 18),
-                    Text(
-                      '提示：缺失的功能会按 docs/03 的里程碑逐项接入。',
-                      style:
-                          TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                    CheckboxListTile(
+                      key: const ValueKey('welcome-show-on-startup'),
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: const Text('启动时显示欢迎页'),
+                      value: showOnStartup,
+                      onChanged: (value) =>
+                          onShowOnStartupChanged(value ?? showOnStartup),
                     ),
                   ],
                 ),
@@ -161,11 +171,13 @@ class _WelcomeWalkthroughSection extends StatelessWidget {
     required this.completedSteps,
     required this.stepCount,
     required this.onOpen,
+    required this.contentKey,
   });
 
   final int completedSteps;
   final int stepCount;
   final VoidCallback onOpen;
+  final GlobalKey contentKey;
 
   @override
   Widget build(BuildContext context) {
@@ -193,6 +205,7 @@ class _WelcomeWalkthroughSection extends StatelessWidget {
           ),
           onPressed: onOpen,
           child: Column(
+            key: contentKey,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
@@ -218,15 +231,22 @@ class _WelcomeRecentSection extends StatelessWidget {
     required this.files,
     required this.workspaces,
     required this.onOpenRecent,
+    required this.onShowAll,
   });
 
   final List<RecentHistoryEntry> files;
   final List<RecentHistoryEntry> workspaces;
   final void Function(RecentHistoryEntry entry) onOpenRecent;
+  final VoidCallback onShowAll;
 
   @override
   Widget build(BuildContext context) {
-    final entries = <RecentHistoryEntry>[...workspaces, ...files];
+    const previewLimit = 5;
+    final workspaceCount = workspaces.take(previewLimit).length;
+    final entries = <RecentHistoryEntry>[
+      ...workspaces.take(previewLimit),
+      ...files.take(previewLimit),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -246,14 +266,19 @@ class _WelcomeRecentSection extends StatelessWidget {
             key: const ValueKey('welcome-recent-empty'),
             style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
           )
-        else
+        else ...[
           for (var index = 0; index < entries.length; index++)
             _WelcomeRecentButton(
               entry: entries[index],
-              index:
-                  index < workspaces.length ? index : index - workspaces.length,
+              index: index < workspaceCount ? index : index - workspaceCount,
               onOpen: () => onOpenRecent(entries[index]),
             ),
+          TextButton(
+            key: const ValueKey('welcome-recent-more'),
+            onPressed: onShowAll,
+            child: const Text('更多最近项目…'),
+          ),
+        ],
       ],
     );
   }
@@ -363,18 +388,26 @@ class EmptyEditorGroupWatermark extends StatelessWidget {
   const EmptyEditorGroupWatermark({
     super.key,
     required this.isCommandVisible,
+    required this.hasRecent,
     required this.onRunCommand,
     required this.onShowWelcome,
   });
 
   final bool Function(String commandId) isCommandVisible;
+  final bool hasRecent;
   final void Function(String commandId) onRunCommand;
   final VoidCallback onShowWelcome;
 
   @override
   Widget build(BuildContext context) {
-    final canNew = isCommandVisible('workbench.action.files.newUntitledFile');
-    final canOpen = isCommandVisible('file.openFolder');
+    final actions = [
+      (id: showCommandsCommandId, label: '显示所有命令'),
+      (id: quickOpenCommandId, label: '转到文件…'),
+      if (hasRecent) (id: 'file.openRecent', label: '打开最近项目…'),
+      (id: 'workbench.action.files.openFile', label: '打开文件…'),
+      (id: 'file.openFolder', label: '打开文件夹…'),
+      (id: 'workbench.action.files.newUntitledFile', label: '新建文件'),
+    ];
     return Center(
       child: Semantics(
         container: true,
@@ -396,20 +429,13 @@ class EmptyEditorGroupWatermark extends StatelessWidget {
               Wrap(
                 spacing: 8,
                 children: [
-                  if (canNew)
-                    TextButton(
-                      key: const ValueKey(
-                          'watermark-action-workbench.action.files.newUntitledFile'),
-                      onPressed: () => onRunCommand(
-                          'workbench.action.files.newUntitledFile'),
-                      child: const Text('新建文件'),
-                    ),
-                  if (canOpen)
-                    TextButton(
-                      key: const ValueKey('watermark-action-file.openFolder'),
-                      onPressed: () => onRunCommand('file.openFolder'),
-                      child: const Text('打开文件夹…'),
-                    ),
+                  for (final action in actions)
+                    if (isCommandVisible(action.id))
+                      TextButton(
+                        key: ValueKey('watermark-action-${action.id}'),
+                        onPressed: () => onRunCommand(action.id),
+                        child: Text(action.label),
+                      ),
                   TextButton(
                     key: const ValueKey('watermark-show-welcome'),
                     onPressed: onShowWelcome,

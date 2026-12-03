@@ -92,26 +92,18 @@ void main() {
       expect(find.text('1 / 5 个步骤已完成'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('welcome-walkthrough-open')));
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<CheckboxListTile>(find
-                .byKey(const ValueKey('walkthrough-complete-create-edit-file')))
-            .value,
-        isTrue,
-      );
+      expect(find.byKey(const ValueKey('walkthrough-current-open-folder')),
+          findsOneWidget);
 
       await commands!.execute('resetGettingStartedProgress');
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<CheckboxListTile>(find
-                .byKey(const ValueKey('walkthrough-complete-create-edit-file')))
-            .value,
-        isFalse,
-      );
       await tester.tap(find.byKey(const ValueKey('walkthrough-back-welcome')));
       await tester.pumpAndSettle();
       expect(find.text('0 / 5 个步骤已完成'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('walkthrough-current-create-edit-file')),
+          findsOneWidget);
     } finally {
       await _unmount(tester);
     }

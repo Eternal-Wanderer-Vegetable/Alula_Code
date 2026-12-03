@@ -405,6 +405,7 @@ class WorkbenchPage extends StatefulWidget {
     super.key,
     this.autoLsp = false,
     this.autoFolder,
+    this.useDesktopStartupEditor = false,
     LayoutStore? layoutStore,
     SessionStore? sessionStore,
     KeybindingsStore? keybindingsStore,
@@ -435,6 +436,8 @@ class WorkbenchPage extends StatefulWidget {
 
   /// 随 autoLsp 一起自动打开的文件夹。
   final String? autoFolder;
+
+  final bool useDesktopStartupEditor;
 
   /// 布局持久化（测试注入临时路径，避免读写真实 ~/.alula/layout.json）。
   final LayoutStore layoutStore;
@@ -967,6 +970,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _detachedModalDocuments = <String, OpenDoc>{};
 
   int _nextWelcomeInputId = 0;
+  bool _showWelcomeOnStartup = true;
   String _lastWalkthroughStepId = alulaGettingStartedWalkthrough.steps.first.id;
 
   bool get _welcomeVisible {
@@ -1333,6 +1337,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('breadcrumbs.selectEditor', '面包屑', '返回编辑器',
         () async => _breadcrumbs.selectEditor(),
         enablement: 'breadcrumbsVisible && breadcrumbsActive');
+    reg(
+      'workbench.action.files.openFile',
+      '文件',
+      '打开文件…',
+      _showOpenFileDialog,
+    );
     reg('file.openFolder', '文件', '打开文件夹…', _showOpenFolderDialog);
     if (widget.windowControls) {
       reg('workbench.action.closeWindow', '文件', '关闭窗口', windowManager.close);
@@ -7738,6 +7748,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (_zenMode && _zenFocusReveals.isNotEmpty)
           'zenFocusReveals': _zenFocusReveals.toList(),
         'welcomeVisible': _welcomeVisible,
+        'workbench.startupEditor': _showWelcomeOnStartup ? 'welcomePage' : 'none',
         'lockedScrolling': _lockedScrolling,
         if (_splitInGroupVertical) 'splitInGroupVertical': true,
         'breadcrumbs.enabled': _breadcrumbsEnabled,
@@ -7801,9 +7812,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (_zenMode) _zenOwnsCentering ??= !_centeredLayout;
       _syncCenteredLayoutContext();
       _loadFindHistoryForWorkspace(_workspaceRoot);
-      // journal 没有未命名文档时才建欢迎页（避免恢复后出现重复未命名）
+      // The embedded workbench and CLI demo retain the example editor.
       final g = _focused;
-      if (!g.locked && !g.docs.any((d) => d.isUntitled)) {
+      if (!widget.useDesktopStartupEditor &&
+          !g.locked &&
+          !g.docs.any((d) => d.isUntitled)) {
         const welcome = '// Alula Code\n// 打开一个文件夹开始工作，或在此处体验编辑同步。\n';
         final doc = core.openDoc(_untitledId, welcome);
         final untitled = OpenDoc(
@@ -7831,6 +7844,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         openedFolder = _openFolder(widget.autoFolder!);
       } else if (_workspaceRoot != null) {
         _reloadTreeRoots();
+      }
+      if (widget.useDesktopStartupEditor &&
+          _showWelcomeOnStartup &&
+          widget.autoFolder == null &&
+          !_layout.topPanelEditorAreaHidden &&
+          !_layout.panelMaximized &&
+          !_groups.values.any(
+            (group) => group.docs.isNotEmpty || group._welcomeInput != null,
+          )) {
+        _openWelcomeEditor();
       }
       if (openedFolder && widget.autoLsp) {
         Future<void>.delayed(const Duration(milliseconds: 50), _startLsp);
@@ -7865,6 +7888,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         null,
     };
     if (data == null) return;
+    _showWelcomeOnStartup = data['workbench.startupEditor'] != 'none';
     _notificationPosition = WorkbenchNotificationPosition.parse(
       data['workbench.notifications.position'],
     );
@@ -16478,6 +16502,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return Directory.current.path;
   }
 
+  Future<void> _showOpenFileDialog() async {
+    var path = '';
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('打开文件'),
+        content: TextField(
+          autofocus: true,
+          decoration: const InputDecoration(labelText: '文件路径'),
+          onChanged: (value) => path = value,
+          onSubmitted: (value) => Navigator.pop(context, value),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context), child: const Text('取消')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, path),
+              child: const Text('打开')),
+        ],
+      ),
+    );
+    if (!mounted || result == null || result.isEmpty) return;
+    await _openFileAndFocus(result);
+  }
+
+  Future<void> _openFileAndFocus(String path) async {
+    await _openFileByPath(path);
+    if (!mounted) return;
+    final activePath = _active?.path;
+    if (activePath != null && _canonicalPath(activePath) == _canonicalPath(path)) {
+      _focusWorkbenchEditor();
+    }
+  }
+
   Future<void> _showOpenFolderDialog() async {
     final controller = TextEditingController(
         text: _workspaceRoot ?? _defaultFolderSuggestion());
@@ -18042,9 +18100,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String? stepId,
     EditorGroup? group,
   }) {
-    final selectedStep = walkthrough.steps.any((step) => step.id == stepId)
-        ? stepId!
-        : walkthrough.steps.first.id;
+    final requested = walkthrough.steps.where((step) => step.id == stepId);
+    final remaining = walkthrough.steps.where(
+      (step) => !_completedWalkthroughSteps.contains(step.id),
+    );
+    final selectedStep =
+        (requested.firstOrNull ?? remaining.firstOrNull ?? walkthrough.steps.first)
+            .id;
     _lastWalkthroughStepId = selectedStep;
     final current = _focused._activeWelcomeInput;
     if (group != null || (stepId != null && current?.stepId != null)) {
@@ -18134,9 +18196,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _scheduleStateSave();
   }
 
-  void _backToWelcomeFromWalkthrough(EditorGroup group) {
+  void _backToWelcomeFromWalkthrough(
+    EditorGroup group, {
+    bool focusWalkthroughCard = false,
+  }) {
     if (group._welcomeInput case final input?) input.stepId = null;
-    _activateWelcomeTab(group);
+    _activateWelcomeTab(group, preserveKeyboardFocus: focusWalkthroughCard);
+    if (!focusWalkthroughCard) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !identical(group, _focused)) return;
+      final target = group.walkthroughCardContentKey.currentContext;
+      if (target != null) {
+        Focus.maybeOf(target)?.requestFocus();
+        unawaited(Scrollable.ensureVisible(target));
+      }
+    });
   }
 
   int _welcomeTabInsertionIndex(EditorGroup group) =>
@@ -18330,6 +18404,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _openRecentFromArguments(Object? arguments) async {
+    if (arguments == null) {
+      await _showOpenRecentPicker();
+      return;
+    }
     if (arguments is! Map) return;
     final path = arguments['path'];
     final kindName = arguments['kind'];
@@ -18367,7 +18445,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (entry.kind == RecentHistoryKind.workspace) {
       _openFolder(entry.path);
     } else {
-      await _openFileByPath(entry.path);
+      await _openFileAndFocus(entry.path);
     }
   }
 
@@ -36369,15 +36447,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onRunCommand: runCommand,
             recentFiles: _recentHistory.files,
             recentWorkspaces: _recentHistory.workspaces,
-            onOpenRecent: (entry) async {
+            showOnStartup: _showWelcomeOnStartup,
+            onShowOnStartupChanged: (enabled) {
+              setState(() => _showWelcomeOnStartup = enabled);
+              _scheduleStateSave();
+            },
+            walkthroughCardContentKey: group.walkthroughCardContentKey,
+            onOpenRecent: (entry) {
               focusGroup();
-              await _openRecentEntry(entry);
-              if (!mounted || entry.kind != RecentHistoryKind.file) return;
-              final path = _active?.path;
-              if (path != null &&
-                  _canonicalPath(path) == _canonicalPath(entry.path)) {
-                _focusWorkbenchEditor();
-              }
+              unawaited(_openRecentEntry(entry));
             },
             walkthroughCompletedSteps: alulaGettingStartedWalkthrough
                 .completedCount(_completedWalkthroughSteps),
@@ -36396,7 +36474,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               _setWalkthroughStepCompleted(completed, stepId: stepId),
             ),
             onRunCommand: runCommand,
-            onBackToWelcome: () => _backToWelcomeFromWalkthrough(group),
+            onBackToWelcome: () => _backToWelcomeFromWalkthrough(
+              group,
+              focusWalkthroughCard: true,
+            ),
             onClose: () => _closeWelcomeTab(group),
           );
     return Focus(
@@ -36424,7 +36505,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           key: g.emptyEditorContentKey,
           child: EmptyEditorGroupWatermark(
             isCommandVisible: _commands.isVisible,
-            onRunCommand: _runCommand,
+            hasRecent: !_recentHistory.isEmpty,
+            onRunCommand: (commandId) {
+              _focusEditorGroupTarget(g, preserveKeyboardFocus: true);
+              _runCommand(commandId);
+            },
             onShowWelcome: () => _activateWelcomeTab(g),
           ),
         ),
@@ -41877,6 +41962,7 @@ class EditorGroup {
   final String region;
   final GlobalKey activeTabVisibilityKey = GlobalKey();
   late final GlobalKey emptyEditorContentKey = GlobalKey();
+  late final GlobalKey walkthroughCardContentKey = GlobalKey();
   bool _tabRowDocked = false;
   int? lastAutoRevealedTabId;
   final List<OpenDoc> docs = [];

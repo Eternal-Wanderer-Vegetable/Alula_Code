@@ -7185,6 +7185,20 @@
       "evidence": "Linux 完整门禁 Flutter 2,246 项通过、3 项跳过。Linux 专项 43 项、Windows 专项 53 项通过。Windows 全量一次 Open Recent 清理文件占用，专项复跑通过。证据见 docs/diagnostics/2026-12-03-p05/p05.502-notification-progress.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-555",
+      "name": "P05.503 LAY-19 Welcome、引导与最近项目默认路径",
+      "description": "Issue #17。核对固定版欢迎页，接通桌面启动偏好、空组水印、最近项目、帮助返回和引导完成及重置，并在 Windows/Linux 原生窗口核对键盘焦点与重启恢复。",
+      "dependencies": [
+        "feat-113",
+        "feat-114",
+        "feat-523"
+      ],
+      "status": "done",
+      "evidence": "Windows/Linux 完整门禁各 2,249 项 Flutter 通过、3 项跳过；两端专项各 25 项，原生窗口各 20 个检查点及三次正常退出。证据见 docs/diagnostics/2026-12-03-p05/p05.503-welcome-startup.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

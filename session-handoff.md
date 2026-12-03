@@ -4,6 +4,10 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #17 对应 P05.503 / feat-555，已完成。分支 `codex/issue-17-welcome` 基于 `main` 的 `1bf4e7fb`。实现位于 `app/lib/main.dart`、`app/lib/workbench/welcome_page.dart` 与 `app/lib/workbench/workbench_page.dart`。Windows/Linux 完整门禁和两端各 20 个原生检查点通过。[验收与后续业务归属](docs/diagnostics/2026-12-03-p05/p05.503-welcome-startup.md)。
+
+macOS 原生交互与像素对照待验收。下次从最新 `main` 核对待办 issue 与 docs/03，再启动下一独立项。
+
 Issue #16 对应 P05.502 / feat-554，已完成。分支 `codex/issue-16-notification-progress` 基于 `main` 的 `a855f003`。搜索进程退出、通知取消、重复错误、重试和工作区任务清理经过回归。Linux 完整门禁 Flutter 2,246 项通过、3 项跳过。Linux 专项 43 项、Windows 专项 53 项通过。[验收记录](docs/diagnostics/2026-12-03-p05/p05.502-notification-progress.md)。
 
 实现位于 `app/lib/search/search_service.dart` 和 `app/lib/workbench/workbench_page.dart`，专项为 `app/test/operation_notifications_test.dart`。Windows 全量一处 Open Recent 临时目录文件占用，专项复跑通过。P14 追踪信任横幅和 ACC-02，macOS 原生与像素对照待验收。
