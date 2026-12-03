@@ -466,7 +466,7 @@ class WorkbenchPage extends StatefulWidget {
           int documentId, String query, Future<void> cancelSignal)?
       workspaceSymbolRequest;
 
-  /// Deterministic Outline provider fixture; production uses attached LSP.
+  /// Deterministic document-symbol provider fixture for Outline and Quick Access.
   @visibleForTesting
   final Future<DocumentSymbolSnapshot?> Function(
     int documentId,
@@ -875,6 +875,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String _outlineDocKey = '';
   final _outlineViewStates = OutlineViewStates();
   _OutlineTarget? _outlineTarget;
+  VoidCallback? _syncDocumentSymbolPicker;
   OutlineResource? _outlineResource;
   Completer<void>? _outlineCancellation;
   bool _outlineLoading = false;
@@ -6600,7 +6601,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         bool side = false,
         bool inBackground = false,
       }) async {
-        bool canOpen() => workspaceIsCurrent() && (!inBackground || !closed);
+        bool canOpen() =>
+            workspaceIsCurrent() &&
+            requestGeneration == generation &&
+            (!inBackground || !closed);
         if (!canOpen()) return;
         final path = _pathFromFileUri(symbol['uri'] as String);
         if (path == null) return;
@@ -6705,7 +6709,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       emptyMessageForQuery: (_) => emptyMessage,
       onClose: () {
         closed = true;
-        generation++;
         cancel();
       },
       itemsProvider: (value) {
@@ -6716,9 +6719,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (requestOverride != null) {
           requestDocumentId = source?.id;
         } else if (_lspReady) {
-          requestDocumentId = source != null && source.lspAttached
-              ? source.id
-              : _workspaceSymbolRequestDoc?.id;
+          // Workspace requests have a workspace lifetime. Editing or closing
+          // the source tab must not invalidate an unrelated symbol search.
+          requestDocumentId = _workspaceSymbolRequestDoc?.id;
         }
         if (core == null ||
             requestDocumentId == null ||
@@ -6756,220 +6759,343 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     FocusNode? restoreFocus,
     _QuickAccessRedirect? prefixRedirect,
   }) async {
-    const hint = '转到符号（@名称，@: 按类别）';
-    final group = _focused;
-    final doc = group.active;
-    final previousFocus = restoreFocus ??
-        (doc == null ? QuickInput.externalFocus() : _focusNodeFor(group, doc));
+    if (_syncDocumentSymbolPicker != null) return;
+    const guidance = '先打开提供符号信息的文本编辑器，再转到符号。';
+    final initialGroup = _focused;
+    final initialDoc = _active;
+    final previousFocus =
+        restoreFocus ??
+        (initialDoc == null
+            ? QuickInput.externalFocus()
+            : _focusNodeFor(initialGroup, initialDoc));
+    if (initialDoc != null) _flushInput(initialDoc, commitComposition: true);
+
+    final refresh = ValueNotifier(0);
+    var group = _focused;
+    var target = _currentOutlineTarget(visible: true);
+    Completer<void>? cancellation;
+    Future<List<DocumentSymbolNode>?>? snapshot;
+    ({
+      List<TextSelection> selections,
+      ColumnSelectionState? columnSelection,
+      double? scroll,
+    })?
+    original;
+    VoidCallback? restorePreview;
+    var firstQuery = true;
+    var accepted = false;
+    var closed = false;
+    String? emptyMessage;
     VoidCallback? redirect;
-    VoidCallback? inputRedirect(String value) {
-      final next = prefixRedirect == null
-          ? _quickAccessHelpRedirect(value, previousFocus)
-          : prefixRedirect(value);
-      return next == null ? null : () => redirect = next;
+
+    void cancelRequest() {
+      cancellation?.complete();
+      cancellation = null;
     }
 
-    if (doc == null) {
+    void revertPreview() {
+      final restore = restorePreview;
+      restorePreview = null;
+      restore?.call();
+    }
+
+    void syncTarget() {
+      if (_disposing) {
+        cancelRequest();
+        return;
+      }
+      final next = _currentOutlineTarget(visible: true);
+      if (next == target && identical(group, _focused)) return;
+      cancelRequest();
+      target = next;
+      group = _focused;
+      snapshot = null;
+      original = null;
+      firstQuery = true;
+      // Let the workbench finish updating the active editor before touching
+      // either its previous selection or the dialog's list.
+      scheduleMicrotask(() {
+        if (closed || _disposing) return;
+        revertPreview();
+        refresh.value++;
+      });
+    }
+
+    Future<List<DocumentSymbolNode>?> loadSymbols(
+      _OutlineTarget requested,
+      Future<void> cancelSignal,
+    ) async {
+      if (requested.remote) {
+        return _loadProviderDocumentSymbols(requested, cancelSignal);
+      }
+      final doc = requested.doc;
+      final syntax = doc.doc.core.lsp.symbols(doc.id);
+      return syntax?.version == requested.version
+          ? buildDocumentSymbolTree(syntax!.symbols)
+          : null;
+    }
+
+    Future<List<QuickItem>> itemsFor(String query) async {
+      final requested = target;
+      if (requested == null) {
+        emptyMessage = guidance;
+        return const [];
+      }
+      final owner = group;
+      final doc = requested.doc;
+      final view = original ??= (
+        selections: doc.selectionSet.toList(),
+        columnSelection: doc.columnSelection,
+        scroll: editorPrimaryScrollPosition(doc.editorScrollController)?.pixels,
+      );
+      final pending = cancellation ??= Completer<void>();
+      final roots = await (snapshot ??= Future.any([
+        loadSymbols(requested, pending.future),
+        pending.future.then((_) => null),
+      ]));
+      bool valid() =>
+          mounted &&
+          !_disposing &&
+          identical(cancellation, pending) &&
+          identical(_focused, owner) &&
+          _currentOutlineTarget(visible: true) == requested;
+      if (closed || !valid()) return const [];
+      emptyMessage = roots == null ? '当前文档没有可用符号' : null;
+      if (roots == null) return const [];
+
+      final containers = documentSymbolContainers(roots);
+      DocumentSymbolNode? preferredSymbol;
+      if (firstQuery && query.trim() == '@' && roots.isNotEmpty) {
+        final caret = view.selections.first.extentOffset;
+        final line = doc.doc.lineBoundary(caret).line + 1;
+        final symbol = documentSymbolAtLine(roots, line);
+        if (symbol != null && symbol.startUtf16 <= caret) {
+          preferredSymbol = symbol;
+        }
+      }
+      firstQuery = false;
+
+      void restoreSource() {
+        if (!mounted ||
+            _disposing ||
+            !identical(_groups[owner.region], owner) ||
+            !owner.docs.contains(doc) ||
+            doc.doc.version != requested.version) {
+          return;
+        }
+        _setDocSelections(
+          doc,
+          view.selections,
+          columnSelection: view.columnSelection,
+          recordHistory: false,
+        );
+        final position = editorPrimaryScrollPosition(
+          doc.editorScrollController,
+        );
+        final scroll = view.scroll;
+        if (scroll != null && position != null) {
+          position.jumpTo(scroll.clamp(0, position.maxScrollExtent));
+        }
+      }
+
+      void preview(DocumentSymbolNode symbol) {
+        if (!valid()) return;
+        restorePreview = restoreSource;
+        _setDocSelections(doc, [
+          TextSelection.collapsed(offset: symbol.startUtf16),
+        ], recordHistory: false);
+      }
+
+      Future<void> accept(
+        DocumentSymbolNode symbol, {
+        bool side = false,
+      }) async {
+        if (accepted || !valid()) return;
+        accepted = true;
+        restorePreview = null;
+        var destination = owner;
+        var target = doc;
+        if (side) {
+          restoreSource();
+          final right =
+              _groups[_adjacentEditorRegion(
+                owner.region,
+                _EditorGroupMoveDirection.right,
+              )];
+          if (right != null &&
+              (!right.locked ||
+                  right.docs.any(
+                    (candidate) => candidate.sameDocumentAs(doc),
+                  ))) {
+            _copyDocAcrossGroups(
+              owner,
+              right,
+              doc.id,
+              null,
+              insertAfter: false,
+            );
+          } else {
+            _splitFocusedGroup();
+          }
+          destination = _focused;
+          final opened = destination.active;
+          if (identical(destination, owner) ||
+              opened == null ||
+              !opened.sameDocumentAs(doc)) {
+            _focusEditorAfterLayout(owner, doc);
+            return;
+          }
+          target = opened;
+          if (destination.previewDocId == target.id) {
+            setState(() => destination.previewDocId = null);
+            _scheduleStateSave();
+            _syncCommandContext();
+          }
+        }
+        target.selectionHistory.record(
+          side ? target.selectionSet : view.selections,
+        );
+        _setDocSelections(target, [
+          TextSelection.collapsed(offset: symbol.startUtf16),
+        ], recordHistory: false);
+        _focusEditorAfterLayout(destination, target);
+      }
+
+      var value = query.trim();
+      if (value.startsWith('@')) value = value.substring(1).trimLeft();
+      final grouped = value.startsWith(':');
+      if (grouped) value = value.substring(1).trimLeft();
+      var rows = projectDocumentSymbols(roots);
+      final scores = <DocumentSymbolNode, DocumentSymbolMatch>{};
+      if (value.isNotEmpty) {
+        final query = DocumentSymbolQuery(value);
+        final matches = [
+          for (final (index, row) in rows.indexed)
+            if (query.match(row.symbol.name, containers[row.symbol])
+                case final match?)
+              (index: index, match: match, row: row),
+        ];
+        matches.sort((a, b) {
+          final score = b.match.score.compareTo(a.match.score);
+          return score == 0 ? a.index.compareTo(b.index) : score;
+        });
+        rows = [for (final match in matches) match.row];
+        for (final match in matches) {
+          scores[match.row.symbol] = match.match;
+        }
+      }
+      if (rows.isEmpty) {
+        revertPreview();
+        return const [];
+      }
+      QuickItem itemFor(({DocumentSymbolNode symbol, int depth}) row) {
+        final symbol = row.symbol;
+        final score = scores[symbol];
+        final container = containers[symbol];
+        final location = '${symbol.kind} · 行 ${symbol.line}';
+        return QuickItem(
+          label: symbol.name,
+          initiallyActive: identical(symbol, preferredSymbol),
+          description: container ?? location,
+          detail: container == null ? null : location,
+          highlights: score == null
+              ? null
+              : () => (
+                  label: [
+                    for (final range in score.name.matchesInSource(symbol.name))
+                      TextRange(start: range.start, end: range.end),
+                  ],
+                  description: [
+                    for (final range in score.containerRanges)
+                      TextRange(start: range.start, end: range.end),
+                  ],
+                ),
+          onPreview: () => preview(symbol),
+          onRun: () => accept(symbol),
+          buttons: [
+            QuickItemButton(
+              icon: Icons.vertical_split,
+              tooltip: '在侧边打开符号',
+              altEnter: true,
+              ctrlCmdEnter: true,
+              onRun: () => accept(symbol, side: true),
+            ),
+          ],
+        );
+      }
+
+      if (!grouped) {
+        return [
+          if (rows.isNotEmpty)
+            QuickItem(
+              label: '符号 (${rows.length})',
+              kind: QuickItemKind.separator,
+            ),
+          for (final row in rows) itemFor(row),
+        ];
+      }
+
+      final itemsByKind = <String, List<QuickItem>>{};
+      for (final row in rows) {
+        itemsByKind.putIfAbsent(row.symbol.kind, () => []).add(itemFor(row));
+      }
+      final kinds = itemsByKind.entries.toList()
+        ..sort((a, b) => a.key.compareTo(b.key));
+      return [
+        for (final kind in kinds) ...[
+          QuickItem(
+            label: '${kind.key} (${kind.value.length})',
+            kind: QuickItemKind.separator,
+          ),
+          ...kind.value,
+        ],
+      ];
+    }
+
+    _syncDocumentSymbolPicker = syncTarget;
+    try {
       await QuickInput.show(
         context,
         topInset: _quickAccessTopInset,
         position: _quickInputPosition,
-        hint: hint,
+        hint: '转到符号（@名称，@: 按类别）',
         initialValue: initialValue,
         items: const [],
-        emptyMessage: '先打开提供符号信息的文本编辑器，再转到符号。',
+        itemsRefresh: refresh,
+        emptyMessageForQuery: (query) {
+          if (emptyMessage != null) return emptyMessage!;
+          final value = query.trim();
+          return value.isEmpty || value == '@' ? '当前编辑器没有符号。' : '没有匹配的文档符号。';
+        },
         restoreFocus: previousFocus,
-        redirectOnInput: inputRedirect,
+        redirectOnInput: (value) {
+          final next = prefixRedirect == null
+              ? _quickAccessHelpRedirect(value, previousFocus)
+              : prefixRedirect(value);
+          return next == null ? null : () => redirect = next;
+        },
+        onClose: () {
+          closed = true;
+          cancelRequest();
+        },
+        itemsProvider: itemsFor,
       );
-      if (mounted) redirect?.call();
-      return;
+    } finally {
+      closed = true;
+      cancelRequest();
+      _syncDocumentSymbolPicker = null;
+      refresh.dispose();
     }
-    _flushInput(doc, commitComposition: true);
-    final snapshot = doc.doc.core.lsp.symbols(doc.id);
-    if (snapshot == null || snapshot.version != doc.doc.version) {
-      setState(() => _statusDetail = '当前文档没有可用符号');
-      return;
+    if (!mounted || _disposing) return;
+    revertPreview();
+    final followUp = redirect;
+    if (followUp != null) {
+      followUp();
+    } else if (!accepted &&
+        (!identical(_focused, initialGroup) ||
+            !identical(_active, initialDoc))) {
+      _focusWorkbenchEditor();
     }
-    final roots = buildDocumentSymbolTree(snapshot.symbols);
-    final containers = documentSymbolContainers(roots);
-    final original = doc.selectionSet.toList();
-    final scroll = editorPrimaryScrollPosition(doc.editorScrollController)?.pixels;
-    DocumentSymbolNode? symbolAtCaret;
-    if (roots.isNotEmpty && initialValue.trim() == '@') {
-      final caret = doc.selection.extentOffset;
-      try {
-        final line = doc.doc.lineBoundary(caret).line + 1;
-        final symbol = documentSymbolAtLine(roots, line);
-        if (symbol != null && symbol.startUtf16 <= caret) symbolAtCaret = symbol;
-      } on AlulaException {
-        symbolAtCaret = null;
-      }
-    }
-    var firstQuery = true;
-    var accepted = false;
-    bool valid() => mounted && identical(_active, doc) && doc.doc.version == snapshot.version;
-    void preview(DocumentSymbolNode symbol) {
-      if (!valid()) return;
-      _setDocSelections(doc, [TextSelection.collapsed(offset: symbol.startUtf16)], recordHistory: false);
-    }
-    Future<void> accept(DocumentSymbolNode symbol, {bool side = false}) async {
-      if (accepted || !valid()) return;
-      accepted = true;
-      var destination = group;
-      var target = doc;
-      if (side) {
-        _setDocSelections(doc, original, recordHistory: false);
-        final sourcePosition =
-            editorPrimaryScrollPosition(doc.editorScrollController);
-        if (scroll != null && sourcePosition != null) {
-          sourcePosition.jumpTo(scroll.clamp(0, sourcePosition.maxScrollExtent));
-        }
-        final right = _groups[_adjacentEditorRegion(
-          group.region,
-          _EditorGroupMoveDirection.right,
-        )];
-        if (right != null &&
-            (!right.locked ||
-                right.docs.any((candidate) => candidate.sameDocumentAs(doc)))) {
-          _copyDocAcrossGroups(group, right, doc.id, null, insertAfter: false);
-        } else {
-          _splitFocusedGroup();
-        }
-        destination = _focused;
-        final opened = destination.active;
-        if (identical(destination, group) ||
-            opened == null ||
-            !opened.sameDocumentAs(doc)) {
-          _focusEditorAfterLayout(group, doc);
-          return;
-        }
-        target = opened;
-        if (destination.previewDocId == target.id) {
-          setState(() => destination.previewDocId = null);
-          _scheduleStateSave();
-          _syncCommandContext();
-        }
-      }
-      target.selectionHistory.record(side ? target.selectionSet : original);
-      _setDocSelections(
-        target,
-        [TextSelection.collapsed(offset: symbol.startUtf16)],
-        recordHistory: false,
-      );
-      _focusEditorAfterLayout(destination, target);
-    }
-    await QuickInput.show(context,
-      topInset: _quickAccessTopInset,
-      position: _quickInputPosition,
-      hint: hint, initialValue: initialValue, items: const [],
-      emptyMessageForQuery: (query) {
-        final value = query.trim();
-        return value.isEmpty || value == '@'
-            ? '当前编辑器没有符号。'
-            : '没有匹配的文档符号。';
-      },
-      restoreFocus: previousFocus,
-      redirectOnInput: inputRedirect,
-      itemsProvider: (query) async {
-        if (!valid()) return const [];
-        final preferredSymbol = firstQuery && query.trim() == '@'
-            ? symbolAtCaret
-            : null;
-        firstQuery = false;
-        var value = query.trim();
-        if (value.startsWith('@')) value = value.substring(1).trimLeft();
-        final grouped = value.startsWith(':');
-        if (grouped) value = value.substring(1).trimLeft();
-        var rows = projectDocumentSymbols(roots);
-        final scores = <DocumentSymbolNode, DocumentSymbolMatch>{};
-        if (value.isNotEmpty) {
-          final query = DocumentSymbolQuery(value);
-          final matches = [
-            for (final (index, row) in rows.indexed)
-              if (query.match(row.symbol.name, containers[row.symbol])
-                  case final match?)
-                (index: index, match: match, row: row),
-          ];
-          matches.sort((a, b) {
-            final score = b.match.score.compareTo(a.match.score);
-            return score == 0 ? a.index.compareTo(b.index) : score;
-          });
-          rows = [for (final match in matches) match.row];
-          for (final match in matches) {
-            scores[match.row.symbol] = match.match;
-          }
-        }
-        QuickItem itemFor(({DocumentSymbolNode symbol, int depth}) row) {
-          final symbol = row.symbol;
-          final score = scores[symbol];
-          final container = containers[symbol];
-          final location = '${symbol.kind} · 行 ${symbol.line}';
-          return QuickItem(
-            label: symbol.name,
-            initiallyActive: identical(symbol, preferredSymbol),
-            description: container ?? location,
-            detail: container == null ? null : location,
-            highlights: score == null
-                ? null
-                : () => (
-                      label: [
-                        for (final range
-                            in score.name.matchesInSource(symbol.name))
-                          TextRange(start: range.start, end: range.end),
-                      ],
-                      description: [
-                        for (final range in score.containerRanges)
-                          TextRange(start: range.start, end: range.end),
-                      ],
-                    ),
-            onPreview: () => preview(symbol),
-            onRun: () => accept(symbol),
-            buttons: [
-              QuickItemButton(
-                icon: Icons.vertical_split,
-                tooltip: '在侧边打开符号',
-                altEnter: true,
-                ctrlCmdEnter: true,
-                onRun: () => accept(symbol, side: true),
-              ),
-            ],
-          );
-        }
-
-        if (!grouped) {
-          return [
-            if (rows.isNotEmpty)
-              QuickItem(
-                label: '符号 (${rows.length})',
-                kind: QuickItemKind.separator,
-              ),
-            for (final row in rows) itemFor(row),
-          ];
-        }
-
-        final itemsByKind = <String, List<QuickItem>>{};
-        for (final row in rows) {
-          itemsByKind.putIfAbsent(row.symbol.kind, () => []).add(itemFor(row));
-        }
-        final kinds = itemsByKind.entries.toList()
-          ..sort((a, b) => a.key.compareTo(b.key));
-        return [
-          for (final kind in kinds) ...[
-            QuickItem(
-              label: '${kind.key} (${kind.value.length})',
-              kind: QuickItemKind.separator,
-            ),
-            ...kind.value,
-          ],
-        ];
-      },
-    );
-    if (!accepted && valid()) {
-      _setDocSelections(doc, original, recordHistory: false);
-      final position = editorPrimaryScrollPosition(doc.editorScrollController);
-      if (scroll != null && position != null) position.jumpTo(scroll.clamp(0, position.maxScrollExtent));
-    }
-    redirect?.call();
   }
 
   Future<void> _showGotoPosition({
@@ -25818,6 +25944,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncOutline() {
+    _syncDocumentSymbolPicker?.call();
     final visible = _outlineVisible;
     final target = _currentOutlineTarget(visible: visible);
     final previous = _outlineTarget;
@@ -25909,6 +26036,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _updateOutlineCursor();
   }
 
+  Future<List<DocumentSymbolNode>?> _loadProviderDocumentSymbols(
+    _OutlineTarget target,
+    Future<void> cancelSignal,
+  ) async {
+    final doc = target.doc;
+    final override = widget.documentSymbolRequest;
+    final snapshot = override == null
+        ? await doc.doc.core.lsp.documentSymbols(
+            doc.id,
+            cancelSignal: cancelSignal,
+          )
+        : await override(doc.id, target.version, cancelSignal);
+    if (snapshot == null || snapshot.version != target.version) return null;
+    return buildProviderOutline(
+      snapshot.symbols,
+      (kind) =>
+          _workspaceSymbolKindId(kind)
+              .substring('symbol-'.length)
+              .replaceAll('-', ''),
+    );
+  }
+
   Future<void> _requestProviderOutline(_OutlineTarget target) async {
     final cancellation = Completer<void>();
     _outlineCancellation = cancellation;
@@ -25923,21 +26072,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc.doc.version == target.version &&
         _quickOpenWorkspaceGeneration == target.workspace;
     try {
-      final override = widget.documentSymbolRequest;
-      final snapshot = override == null
-          ? await doc.doc.core.lsp.documentSymbols(doc.id,
-              cancelSignal: cancellation.future)
-          : await override(doc.id, target.version, cancellation.future);
+      final symbols = await _loadProviderDocumentSymbols(
+        target,
+        cancellation.future,
+      );
       if (!current()) return;
-      final symbols = snapshot != null && snapshot.version == target.version
-          ? buildProviderOutline(snapshot.symbols, (kind) =>
-              _workspaceSymbolKindId(kind).substring('symbol-'.length).replaceAll('-', ''))
-          : const <DocumentSymbolNode>[];
       setState(() {
-        _applyOutline(target, symbols);
-        if (snapshot == null || snapshot.version != target.version) {
-          _outlineError = '文档符号暂不可用';
-        }
+        _applyOutline(target, symbols ?? const []);
+        if (symbols == null) _outlineError = '文档符号暂不可用';
       });
     } on AlulaException {
       if (current()) {
@@ -26145,6 +26287,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 编辑后防抖刷新大纲。
   void _scheduleOutlineRefresh() {
+    _syncDocumentSymbolPicker?.call();
     final target = _currentOutlineTarget(visible: _outlineVisible);
     if (target != _outlineTarget) _changeOutlineTarget(target);
     if (target == null || _outlineDocKey.isNotEmpty || _outlineCancellation != null) {
@@ -29238,6 +29381,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _syncDocumentSymbolPicker?.call();
     _localLockedScrollHold.cancel(notify: false);
     _clearLockedScrollAnchors();
     FocusManager.instance.removeListener(_onWorkbenchFocusChanged);

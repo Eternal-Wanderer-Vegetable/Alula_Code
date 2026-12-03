@@ -241,6 +241,7 @@ class QuickInput {
     FutureOr<List<QuickItem>> Function(String query)? itemsProvider,
     QuickInputItemsProvider? progressiveItemsProvider,
     Object Function(String query)? itemsQueryKey,
+    Listenable? itemsRefresh,
     VoidCallback? onClose,
     QuickInputNavigation? navigation,
     List<LogicalKeyboardKey> quickNavigateKeys = const [],
@@ -303,6 +304,7 @@ class QuickInput {
               queryPrefix: queryPrefix,
               itemsProvider: resolvedItemsProvider,
               itemsQueryKey: itemsQueryKey,
+              itemsRefresh: itemsRefresh,
               navigation: navigation,
               quickNavigateKeys: quickNavigateKeys,
               dismissForKeyEvent: dismissForKeyEvent,
@@ -354,6 +356,7 @@ class _QuickInputPanel extends StatefulWidget {
     this.queryPrefix,
     this.itemsProvider,
     this.itemsQueryKey,
+    this.itemsRefresh,
     this.navigation,
     required this.quickNavigateKeys,
     this.dismissForKeyEvent,
@@ -397,6 +400,7 @@ class _QuickInputPanel extends StatefulWidget {
 
   /// Equal keys keep the current results and any active provider request.
   final Object Function(String query)? itemsQueryKey;
+  final Listenable? itemsRefresh;
   final QuickInputNavigation? navigation;
 
   /// Base keys used with the platform's primary modifier in a visible picker.
@@ -457,6 +461,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
     _controller.addListener(_onInputChanged);
     if (_hasValidator) unawaited(_validate());
     if (widget.itemsProvider != null) unawaited(_loadItems());
+    widget.itemsRefresh?.addListener(_refreshItems);
     widget.commands?.addListener(_onCommandsChanged);
     final navigation = widget.navigation;
     if (navigation != null) {
@@ -480,6 +485,10 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   @override
   void didUpdateWidget(covariant _QuickInputPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.itemsRefresh != widget.itemsRefresh) {
+      oldWidget.itemsRefresh?.removeListener(_refreshItems);
+      widget.itemsRefresh?.addListener(_refreshItems);
+    }
     if (oldWidget.commands != widget.commands) {
       oldWidget.commands?.removeListener(_onCommandsChanged);
       widget.commands?.addListener(_onCommandsChanged);
@@ -490,6 +499,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   @override
   void dispose() {
     _inputRedirect?.cancel();
+    widget.itemsRefresh?.removeListener(_refreshItems);
     if (widget.navigation?.acceptOnRelease.isNotEmpty == true) {
       HardwareKeyboard.instance.removeHandler(_onNavigationKeyRelease);
     }
@@ -510,6 +520,17 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   }
 
   void _onCommandsChanged() => _refilter(_controller.text);
+
+  void _refreshItems() {
+    if (_accepted || _inputRedirect != null) return;
+    unawaited(_loadItems());
+    // The underlying editor switch can schedule a focus request for this frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_accepted && ModalRoute.of(context)?.isCurrent == true) {
+        _focusNode.requestFocus();
+      }
+    });
+  }
 
   Object _itemsQueryKey(String query) =>
       widget.itemsQueryKey?.call(query) ?? query;
