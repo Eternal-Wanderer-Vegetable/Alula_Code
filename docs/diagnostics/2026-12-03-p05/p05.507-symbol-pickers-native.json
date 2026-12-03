@@ -1,0 +1,345 @@
+{
+  "base": "dad08eb547e7c0517a09d906f5f263c37e44f5d4",
+  "productSha256": {
+    "app/lib/workbench/quick_input.dart": "6ead1a6f755d30fe916981c56d2f5d78b8153b857bce8dd9598687cbb535472d",
+    "app/lib/workbench/workbench_page.dart": "f78a596374f9067679d1781eb01e65c08f950ac04888aa3951f90743c7b63ff5"
+  },
+  "platforms": {
+    "windows": {
+      "platform": "Windows",
+      "rustAnalyzer": "rust-analyzer 1.97.1 (8bab26f4 2026-07-14)",
+      "coreSha256": "bffca6fc21929c99ff26004c315704b8ea891ecf44ed56d673a3c3abfc766676",
+      "aotSha256": "3dce77fd102213790a86a70c939a37507cda4299842857fa7c55ee06ddb977e3",
+      "fixtureSha256": "d84d379bd2b7add39e8ed9b5079879757a1842bff6bf2cdeb64f1ae7fc8c70fa",
+      "exitCode": 0,
+      "sameNameKindOrder": [
+        "enum_rank.rs",
+        "struct_rank.rs",
+        "struct_second.rs"
+      ],
+      "diskAfter": {
+        "Cargo.toml": "85de25c313ddc903e4a8d5efc9b4d92d972d912067445652b555c675021b8044",
+        "src\\enum_rank.rs": "093bca2a8c42c80938462b13adca200b8e86d6077bbfa3a26ee1a0380e537fdf",
+        "src\\lib.rs": "14f6b224ebc7c93df2ef4b849addcf4ede0a219cfab30472add31bea315cdfb2",
+        "src\\other.rs": "73c389c9c1d6600362f3a0273ee91e07b26bf48da573948844669066c3c2de8b",
+        "src\\struct_rank.rs": "9792462052fdf5bb6cc8a2fb08b42ddda20e8383fc9b1d43f241cadb833c0cc0",
+        "src\\struct_second.rs": "c448b6c2c7b68e253548769fa779599da45e418f41ab7815e22cf70789e570fe",
+        "src\\target.rs": "e872fda44e652e00ce2620ba9015a9fe9817211a7a284759312ba03987cf7d6b"
+      },
+      "keyboardRoute": "Win32 SendInput with keyboard scan codes on a private input desktop",
+      "dpi": 120,
+      "initialDesktopRestored": true,
+      "checkpointCount": 21,
+      "checkpoints": {
+        "system-document-symbol-chord": {
+          "activeEditors": [],
+          "pickerInput": "@",
+          "status": null,
+          "rows": [
+            "qi-separator-符号 (3)",
+            "qi-SortProbe",
+            "qi-button-SortProbe-0",
+            "qi-Member",
+            "qi-ÅRankProbe"
+          ],
+          "keyDown": [
+            {
+              "logical": "8589934848",
+              "physical": "458976",
+              "control": true,
+              "shift": false,
+              "alt": false,
+              "meta": false
+            },
+            {
+              "logical": "8589934850",
+              "physical": "458977",
+              "control": true,
+              "shift": true,
+              "alt": false,
+              "meta": false
+            },
+            {
+              "logical": "111",
+              "physical": "458770",
+              "control": true,
+              "shift": true,
+              "alt": false,
+              "meta": false
+            }
+          ]
+        },
+        "provider-only-enum-member": {
+          "activeEditors": [],
+          "pickerInput": "@:Member",
+          "status": null,
+          "rows": [
+            "qi-separator-enummember (1)",
+            "qi-Member",
+            "qi-button-Member-0"
+          ]
+        },
+        "document-selection-range-and-focus": {
+          "activeEditors": [
+            {
+              "label": "enum_rank.rs 主编辑器",
+              "selectionUtf16": [
+                21,
+                21
+              ],
+              "authoritativeTextMatches": true
+            }
+          ],
+          "pickerInput": null,
+          "status": null,
+          "rows": []
+        },
+        "document-empty-enter-retains-input": {
+          "activeEditors": [],
+          "pickerInput": "@:zzzNoSuchDocumentSymbol",
+          "status": "没有匹配的文档符号。",
+          "rows": []
+        },
+        "document-escape-restores-editor": {
+          "activeEditors": [
+            {
+              "label": "target.rs 主编辑器",
+              "selectionUtf16": [
+                34,
+                34
+              ],
+              "authoritativeTextMatches": true
+            }
+          ],
+          "pickerInput": null,
+          "status": null,
+          "rows": []
+        },
+        "workspace-collation": {
+          "activeEditors": [],
+          "pickerInput": "#SortProbe",
+          "status": null,
+          "rows": [
+            "qi-SortProbe",
+            "qi-button-SortProbe-0"
+          ]
+        },
+        "workspace-query-replacement": {
+          "activeEditors": [],
+          "pickerInput": "#CandleProbeWidget target",
+          "status": null,
+          "rows": [
+            "qi-CandleProbeWidget",
+            "qi-button-CandleProbeWidget-0"
+          ]
+        },
+        "cross-file-range-and-editor-focus": {
+          "activeEditors": [
+            {
+              "label": "target.rs 主编辑器",
+              "selectionUtf16": [
+                34,
+                34
+              ],
+              "authoritativeTextMatches": true
+            }
+          ],
+          "pickerInput": null,
+          "status": null,
+          "rows": []
+        },
+        "workspace-empty-enter-retains-input": {
+          "activeEditors": [],
+          "pickerInput": "#zzzzNoSuchSymbolByDesign",
+          "status": "没有匹配的工作区符号。",
+          "rows": []
+        },
+        "workspace-escape-restores-editor": {
+          "activeEditors": [
+            {
+              "label": "target.rs 主编辑器",
+              "selectionUtf16": [
+                34,
+                34
+              ],
+              "authoritativeTextMatches": true
+            }
+          ],
+          "pickerInput": null,
+          "status": null,
+          "rows": []
+        }
+      },
+      "privateBytes": {
+        "initial-focus": 273780736,
+        "provider-only-enum-member": 728170496,
+        "document-escape-restores-editor": 718659584
+      }
+    },
+    "linux": {
+      "platform": "Linux X11",
+      "rustAnalyzer": "rust-analyzer 1.99.1 (58cf8f9 2026-10-13)",
+      "coreSha256": "9affe6bc4930469ad1d9aee97e5c922ec689e1972a3b2d0f610a8d03641bbf3c",
+      "aotSha256": "33a75e39a2022141964331ba19e00007f4119f5cd7c96a8f9a292f495a768eda",
+      "fixtureSha256": "d84d379bd2b7add39e8ed9b5079879757a1842bff6bf2cdeb64f1ae7fc8c70fa",
+      "exitCode": 0,
+      "sameNameKindOrder": [
+        "enum_rank.rs",
+        "struct_rank.rs",
+        "struct_second.rs"
+      ],
+      "diskAfter": {
+        "Cargo.toml": "85de25c313ddc903e4a8d5efc9b4d92d972d912067445652b555c675021b8044",
+        "src/enum_rank.rs": "093bca2a8c42c80938462b13adca200b8e86d6077bbfa3a26ee1a0380e537fdf",
+        "src/lib.rs": "14f6b224ebc7c93df2ef4b849addcf4ede0a219cfab30472add31bea315cdfb2",
+        "src/other.rs": "73c389c9c1d6600362f3a0273ee91e07b26bf48da573948844669066c3c2de8b",
+        "src/struct_rank.rs": "9792462052fdf5bb6cc8a2fb08b42ddda20e8383fc9b1d43f241cadb833c0cc0",
+        "src/struct_second.rs": "c448b6c2c7b68e253548769fa779599da45e418f41ab7815e22cf70789e570fe",
+        "src/target.rs": "e872fda44e652e00ce2620ba9015a9fe9817211a7a284759312ba03987cf7d6b"
+      },
+      "display": ":99",
+      "lspExitedWithWorkbench": true,
+      "checkpointCount": 21,
+      "checkpoints": {
+        "system-document-symbol-chord": {
+          "activeEditors": [],
+          "pickerInput": "@",
+          "status": null,
+          "rows": [
+            "qi-separator-符号 (3)",
+            "qi-SortProbe",
+            "qi-button-SortProbe-0",
+            "qi-Member",
+            "qi-ÅRankProbe"
+          ],
+          "keyDown": [
+            {
+              "logical": "8589934848",
+              "physical": "458976",
+              "control": true,
+              "shift": false,
+              "alt": false,
+              "meta": false
+            },
+            {
+              "logical": "8589934850",
+              "physical": "458977",
+              "control": true,
+              "shift": true,
+              "alt": false,
+              "meta": false
+            },
+            {
+              "logical": "111",
+              "physical": "458770",
+              "control": true,
+              "shift": true,
+              "alt": false,
+              "meta": false
+            }
+          ]
+        },
+        "provider-only-enum-member": {
+          "activeEditors": [],
+          "pickerInput": "@:Member",
+          "status": null,
+          "rows": [
+            "qi-separator-enummember (1)",
+            "qi-Member",
+            "qi-button-Member-0"
+          ]
+        },
+        "document-selection-range-and-focus": {
+          "activeEditors": [
+            {
+              "label": "enum_rank.rs 主编辑器",
+              "selectionUtf16": [
+                21,
+                21
+              ],
+              "authoritativeTextMatches": true
+            }
+          ],
+          "pickerInput": null,
+          "status": null,
+          "rows": []
+        },
+        "document-empty-enter-retains-input": {
+          "activeEditors": [],
+          "pickerInput": "@:zzzNoSuchDocumentSymbol",
+          "status": "没有匹配的文档符号。",
+          "rows": []
+        },
+        "document-escape-restores-editor": {
+          "activeEditors": [
+            {
+              "label": "target.rs 主编辑器",
+              "selectionUtf16": [
+                34,
+                34
+              ],
+              "authoritativeTextMatches": true
+            }
+          ],
+          "pickerInput": null,
+          "status": null,
+          "rows": []
+        },
+        "workspace-collation": {
+          "activeEditors": [],
+          "pickerInput": "#SortProbe",
+          "status": null,
+          "rows": [
+            "qi-SortProbe",
+            "qi-button-SortProbe-0"
+          ]
+        },
+        "workspace-query-replacement": {
+          "activeEditors": [],
+          "pickerInput": "#CandleProbeWidget target",
+          "status": null,
+          "rows": [
+            "qi-CandleProbeWidget",
+            "qi-button-CandleProbeWidget-0"
+          ]
+        },
+        "cross-file-range-and-editor-focus": {
+          "activeEditors": [
+            {
+              "label": "target.rs 主编辑器",
+              "selectionUtf16": [
+                34,
+                34
+              ],
+              "authoritativeTextMatches": true
+            }
+          ],
+          "pickerInput": null,
+          "status": null,
+          "rows": []
+        },
+        "workspace-empty-enter-retains-input": {
+          "activeEditors": [],
+          "pickerInput": "#zzzzNoSuchSymbolByDesign",
+          "status": "没有匹配的工作区符号。",
+          "rows": []
+        },
+        "workspace-escape-restores-editor": {
+          "activeEditors": [
+            {
+              "label": "target.rs 主编辑器",
+              "selectionUtf16": [
+                34,
+                34
+              ],
+              "authoritativeTextMatches": true
+            }
+          ],
+          "pickerInput": null,
+          "status": null,
+          "rows": []
+        }
+      }
+    }
+  }
+}

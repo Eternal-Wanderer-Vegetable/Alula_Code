@@ -7245,6 +7245,22 @@
       "evidence": "Windows 完整门禁 Flutter 2,255 项通过、3 项跳过，Windows Release 夹具 15 项、Linux 专项 74 项通过。固定 Code-OSS 对照见 docs/diagnostics/2026-12-03-p05/p05.506-quick-open-position.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-559",
+      "name": "P05.507 CMD-04/05 文档与工作区符号提供程序",
+      "description": "Issue #21。文档符号请求随活动编辑器与版本更新，工作区符号请求随工作区。验证真实默认键、取消、空结果、评分、分组、跨文件落点及焦点。",
+      "dependencies": [
+        "feat-265",
+        "feat-273",
+        "feat-279",
+        "feat-280",
+        "feat-548"
+      ],
+      "status": "done",
+      "evidence": "Windows 完整门禁 Flutter 2,256 项通过、3 项跳过。Windows 与 Linux Release 真实 rust-analyzer 桌面行为及 Windows 系统组合键通过。证据见 docs/diagnostics/2026-12-03-p05/p05.507-symbol-pickers.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",
