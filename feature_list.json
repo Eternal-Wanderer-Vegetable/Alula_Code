@@ -7128,6 +7128,20 @@
       "evidence": "Linux 完整门禁 Flutter 2,224 项通过、3 项跳过，Windows 专项 90 项通过。Windows 原生 Debug 与 Linux X11 Release 双辅助窗通过。证据见 docs/diagnostics/2026-12-02-p05/p05.497-auxiliary-editor-handoff.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-550",
+      "name": "P05.498 LAY-13 首选项入口与模态编辑器交接",
+      "description": "Issue #12。Settings 和 Keys JSON 命令、三种宿主模式、关闭与取消、焦点循环和同文档移回。记录图形设置、键位、Profiles、Trust 和 Extensions 的提供程序依赖。",
+      "dependencies": [
+        "feat-102",
+        "feat-426",
+        "feat-427"
+      ],
+      "status": "done",
+      "evidence": "Linux 完整门禁 Flutter 2,231 项通过、3 项跳过。Windows 和 Linux 新增专项各 7 项通过。固定版 15 个路由、Linux X11 Release 六个路由通过。证据见 docs/diagnostics/2026-12-02-p05/p05.498-preference-modal-routes.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

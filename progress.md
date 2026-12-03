@@ -3,9 +3,14 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-02 更新）
+## Current State（当前状态，2026-12-03 更新）
 
-Issue #13 (LAY-16): Windows/Linux native Problems resize, restart and context-copy: 27 + 5 + 18 checkpoints per host. Explorer, Outline, Git Changes and Open Editors widget coverage and platform limits: [host matrix](docs/diagnostics/2026-12-02-p05/issue-13-host-interactions/matrix.json). Windows full-suite baseline failures remain separate; no product changes.
+Issue #13 (LAY-16) verified native Problems resizing, restart, and context-menu copy on Windows and Linux with 27 + 5 + 18 checkpoints per host. The Windows full-suite run used the test baseline fix from PR #40. The [host matrix](docs/diagnostics/2026-12-02-p05/issue-13-host-interactions/matrix.json) records widget coverage and platform limits for Explorer, Outline, Git Changes, and Open Editors.
+
+### P05.498 / feat-550 首选项入口与模态编辑器交接（2026-12-02）
+
+- Issue #12 完成。Settings JSON 可按模式进入模态，Keys JSON 按固定版使用标签组。取消关闭和移回标签保留原文档及选区。Windows 和 Linux 新增专项各 7 项通过，Linux X11 发布构建六个路由通过。Linux 完整门禁 Flutter 2,231 项通过、3 项跳过。[验收记录](docs/diagnostics/2026-12-02-p05/p05.498-preference-modal-routes.md)
+- 下一步的页面提供程序归 P07（图形设置、键位、Profiles）、P13（Extensions）及 P14（Workspace Trust）。
 
 ### P05.497 / feat-549 辅助窗口标签、组与文档交接（2026-12-02）
 

@@ -396,7 +396,7 @@ void main() {
 
     Future<void> selectSecondary() async {
       await tester
-          .tap(find.byKey(ValueKey('references-file:${secondary.path}')));
+          .tap(find.byKey(ValueKey('references-file:${secondary.uri.toFilePath()}')));
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
@@ -535,7 +535,7 @@ void main() {
         );
     Finder row(int index) => find.byKey(ValueKey('peek-result:$index'));
     Finder group(File file) =>
-        find.byKey(ValueKey('references-file:${file.path}'));
+        find.byKey(ValueKey('references-file:${file.uri.toFilePath()}'));
     SemanticsProperties semantics(Finder node) =>
         tester.widget<Semantics>(node).properties;
     Future<void> press(LogicalKeyboardKey key, {bool shift = false}) async {
@@ -700,8 +700,8 @@ void main() {
     await tester.pump();
 
     final peek = find.byKey(const ValueKey('definition-peek'));
-    final remoteGroup = find.byKey(ValueKey('references-file:${remote.path}'));
-    final sourceGroup = find.byKey(ValueKey('references-file:${main.path}'));
+    final remoteGroup = find.byKey(ValueKey('references-file:${remote.uri.toFilePath()}'));
+    final sourceGroup = find.byKey(ValueKey('references-file:${main.uri.toFilePath()}'));
     final remoteRow = find.byKey(const ValueKey('peek-result:0'));
     final sourceRow = find.byKey(const ValueKey('peek-result:1'));
     TextField editor(String label) => tester.widget<TextField>(
@@ -862,7 +862,7 @@ void main() {
         );
 
     Future<void> reveal(File file, int index) async {
-      final group = find.byKey(ValueKey('references-file:${file.path}'));
+      final group = find.byKey(ValueKey('references-file:${file.uri.toFilePath()}'));
       await tester.ensureVisible(group);
       if (tester.widget<Semantics>(group).properties.expanded != true) {
         await tester.tap(group);
@@ -1732,7 +1732,7 @@ void main() {
 
     final peek = find.byKey(const ValueKey('references-peek'));
     Finder group(File file) =>
-        find.byKey(ValueKey('references-file:${file.path}'));
+        find.byKey(ValueKey('references-file:${file.uri.toFilePath()}'));
     Finder leaf(int entry) => find.byKey(ValueKey('peek-result:$entry'));
     SemanticsProperties semantics(Finder node) =>
         tester.widget<Semantics>(node).properties;
@@ -1854,7 +1854,7 @@ void main() {
 
     final nearest = find.byKey(const ValueKey('peek-result:1'));
     expect(tester.widget<Semantics>(nearest).properties.selected, isTrue);
-    await tester.tap(find.byKey(ValueKey('references-file:${remote.path}')));
+    await tester.tap(find.byKey(ValueKey('references-file:${remote.uri.toFilePath()}')));
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
@@ -1972,7 +1972,7 @@ void main() {
     await _pressPeekFocusChord(tester);
     expectReference(remote, remoteUsage, 0);
     for (final path in [local.path, target.path]) {
-      final group = find.byKey(ValueKey('references-file:$path'));
+      final group = find.byKey(ValueKey('references-file:${File(path).uri.toFilePath()}'));
       expect(tester.widget<Semantics>(group).properties.expanded, isTrue);
     }
     await press(LogicalKeyboardKey.f4, shift: true);
