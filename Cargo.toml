@@ -29,6 +29,6 @@ editor-workspace = { path = "crates/editor-workspace" }
 editor-doc = { path = "crates/editor-doc" }
 editor-process = { path = "crates/editor-process" }
 editor-merge = { path = "crates/editor-merge" }
-tree-sitter = "0.25"
+tree-sitter = "0.27"
 tree-sitter-rust = "0.24"
 encoding_rs = "0.8.42"
