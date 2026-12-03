@@ -87,6 +87,7 @@ class QuickItemButton {
     this.ctrlCmdEnter = false,
     this.acceptModifiedClick = false,
     this.refreshItems = false,
+    this.keepOpen = false,
     this.alwaysVisible = false,
     this.hoverIcon,
   });
@@ -106,6 +107,9 @@ class QuickItemButton {
 
   /// Keeps the picker open and reloads its provider after this action.
   final bool refreshItems;
+
+  /// Keeps the picker and its current results open after this action.
+  final bool keepOpen;
 
   /// Shows this action on rows that are not selected.
   final bool alwaysVisible;
@@ -176,6 +180,7 @@ class QuickInput {
     VoidCallback? Function(KeyEvent event)? dismissForKeyEvent,
     VoidCallback? Function(String)? redirectOnInput,
     ValueChanged<QuickInputKeyModifiers>? onAcceptModifiers,
+    void Function(String, QuickInputKeyModifiers)? onAcceptInBackground,
   }) async {
     String? accepted;
     await show(
@@ -194,6 +199,7 @@ class QuickInput {
       restoreFocus: restoreFocus,
       dismissForKeyEvent: dismissForKeyEvent,
       redirectOnInput: redirectOnInput,
+      onInputAcceptedInBackground: onAcceptInBackground,
       onInputAcceptedWithModifiers: (value, modifiers) {
         accepted = value;
         onAcceptModifiers?.call(modifiers);
@@ -226,6 +232,7 @@ class QuickInput {
     List<String> inputHistory = const [],
     ValueChanged<String>? onInputAccepted,
     void Function(String, QuickInputKeyModifiers)? onInputAcceptedWithModifiers,
+    void Function(String, QuickInputKeyModifiers)? onInputAcceptedInBackground,
     ValueChanged<String>? onValueChanged,
     VoidCallback? Function(String)? redirectOnInput,
     Widget Function(BuildContext context, String value, VoidCallback refresh)?
@@ -289,6 +296,7 @@ class QuickInput {
               inputHistory: inputHistory,
               onInputAccepted: onInputAccepted,
               onInputAcceptedWithModifiers: onInputAcceptedWithModifiers,
+              onInputAcceptedInBackground: onInputAcceptedInBackground,
               onValueChanged: onValueChanged,
               redirectOnInput: redirectOnInput,
               inputActionBuilder: inputActionBuilder,
@@ -339,6 +347,7 @@ class _QuickInputPanel extends StatefulWidget {
     required this.inputHistory,
     this.onInputAccepted,
     this.onInputAcceptedWithModifiers,
+    this.onInputAcceptedInBackground,
     this.onValueChanged,
     this.redirectOnInput,
     this.inputActionBuilder,
@@ -376,6 +385,8 @@ class _QuickInputPanel extends StatefulWidget {
   final ValueChanged<String>? onInputAccepted;
   final void Function(String, QuickInputKeyModifiers)?
       onInputAcceptedWithModifiers;
+  final void Function(String, QuickInputKeyModifiers)?
+      onInputAcceptedInBackground;
   final ValueChanged<String>? onValueChanged;
   final VoidCallback? Function(String)? redirectOnInput;
   final Widget Function(
@@ -636,7 +647,8 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
     return validation?.severity != QuickInputValidationSeverity.error;
   }
 
-  Future<void> _acceptInput(QuickInputKeyModifiers modifiers) async {
+  Future<void> _acceptInput(QuickInputKeyModifiers modifiers,
+      {bool inBackground = false}) async {
     if (_validating || _accepting || _accepted || _inputRedirect != null) {
       return;
     }
@@ -649,6 +661,10 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
           route?.isCurrent != true ||
           _inputRedirect != null ||
           value != _controller.text) {
+        return;
+      }
+      if (inBackground) {
+        widget.onInputAcceptedInBackground?.call(value, modifiers);
         return;
       }
       _accepted = true;
@@ -1107,7 +1123,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
 
   Future<void> _runItemButton(QuickItemButton button) async {
     if (_inputRedirect != null) return;
-    if (button.refreshItems) {
+    if (button.refreshItems || button.keepOpen) {
       if (!mounted || _accepted || ModalRoute.of(context)?.isCurrent != true) {
         return;
       }
@@ -1120,7 +1136,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
           key == _itemsQueryKey(_controller.text) &&
           ModalRoute.of(context)?.isCurrent == true) {
         _focusNode.requestFocus();
-        await _loadItems();
+        if (button.refreshItems) await _loadItems();
       }
       return;
     }
@@ -1264,9 +1280,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
 
   KeyEventResult _onBackgroundKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.arrowRight ||
-        _selected < 0 ||
-        _selected >= _filtered.length) {
+        event.logicalKey != LogicalKeyboardKey.arrowRight) {
       return KeyEventResult.ignored;
     }
     final keyboard = HardwareKeyboard.instance;
@@ -1281,6 +1295,19 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
           (value.isComposingRangeValid && !value.composing.isCollapsed)) {
         return KeyEventResult.ignored;
       }
+    }
+    if (widget.inputMode && widget.onInputAcceptedInBackground != null) {
+      unawaited(_acceptInput(
+        (
+          alt: keyboard.isAltPressed,
+          ctrlCmd: isMac ? keyboard.isMetaPressed : keyboard.isControlPressed,
+        ),
+        inBackground: true,
+      ));
+      return KeyEventResult.handled;
+    }
+    if (_selected < 0 || _selected >= _filtered.length) {
+      return KeyEventResult.ignored;
     }
     return _acceptInBackground(_filtered[_selected])
         ? KeyEventResult.handled

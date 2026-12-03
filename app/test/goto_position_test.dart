@@ -71,6 +71,21 @@ void main() {
     expect(resolveGotoPosition(doc, '::4tail')!.offsetUtf16, 3);
   }, skip: _bootstrap.skip != null);
 
+  test('uses numeric prefixes for percent and clamps oversized coordinates',
+      () {
+    final doc = _bootstrap.core!.openDoc(98735, '\uFEFFx\r\n😀y\r\nz');
+    addTearDown(doc.close);
+    const huge = '999999999999999999999999999999';
+    expect(resolveGotoPosition(doc, ':2%')!.offsetUtf16, 4);
+    expect(resolveGotoPosition(doc, ':$huge')!.offsetUtf16, 9);
+    expect(resolveGotoPosition(doc, ':-$huge')!.offsetUtf16, 0);
+    expect(resolveGotoPosition(doc, ':2#$huge')!.offsetUtf16, 7);
+    expect(resolveGotoPosition(doc, ':2,-$huge')!.offsetUtf16, 4);
+    expect(resolveGotoPosition(doc, '::$huge')!.offsetUtf16, 10);
+    expect(resolveGotoPosition(doc, '::-$huge')!.offsetUtf16, 0);
+    expect(resolveGotoPosition(doc, '::6')!.offsetUtf16, 4);
+  }, skip: _bootstrap.skip != null);
+
   test('long lines stream bounded chunks without losing tail positions', () {
     const length = maxDocReadRangeUtf16 + 17;
     final doc = _bootstrap.core!.openDoc(98734, '${'x' * length}😀z');

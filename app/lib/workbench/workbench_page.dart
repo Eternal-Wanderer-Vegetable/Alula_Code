@@ -7012,40 +7012,145 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final version = doc.doc.version;
-    final navigationOrigin = _currentNavigationLocation();
-    final originalSelection = doc.selection;
-    final originalSelections = doc.selectionSet.toList();
-    final scrollOffset = doc.editorScrollController.hasClients
-        ? doc.editorScrollController.offset
-        : null;
+    bool canNavigate() =>
+        mounted && identical(_active, doc) && doc.doc.version == version;
+    ScrollPosition? verticalPosition() =>
+        editorPrimaryScrollPosition(doc.editorScrollController);
+    ScrollPosition? horizontalPosition() =>
+        doc.inputFieldKey.currentState?.horizontalScrollPosition;
+    var navigationOrigin = _currentNavigationLocation();
+    var originalSelections = doc.selectionSet;
+    var verticalOffset = verticalPosition()?.pixels;
+    var horizontalOffset = horizontalPosition()?.pixels;
+    var originalColumnSelection = doc.columnSelection;
+    var crossWindowSelection = doc.crossWindowSelection;
+    final windowSelection = doc.editingValue.selection;
+    final windowCaret =
+        doc.inputWindow.startUtf16 + windowSelection.extentOffset;
+    var previewed = false;
     void restorePreview() {
-      _setDocSelections(doc, originalSelections, recordHistory: false);
-      if (scrollOffset != null && doc.editorScrollController.hasClients) {
-        final position = doc.editorScrollController.position;
-        doc.editorScrollController
-            .jumpTo(scrollOffset.clamp(0, position.maxScrollExtent));
+      if (!previewed) return;
+      previewed = false;
+      final crossWindow = crossWindowSelection;
+      _setDocSelections(
+        doc,
+        crossWindow == null
+            ? originalSelections
+            : [TextSelection.collapsed(offset: windowCaret)],
+        columnSelection: originalColumnSelection,
+        recordHistory: false,
+      );
+      if (crossWindow != null) {
+        setState(() => doc.crossWindowSelection = crossWindow);
+        _syncCommandContext();
       }
+      void restoreScroll(ScrollPosition? position, double? offset) {
+        if (offset != null &&
+            position != null &&
+            position.hasContentDimensions) {
+          position.jumpTo(
+            offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+          );
+        }
+      }
+      restoreScroll(verticalPosition(), verticalOffset);
+      restoreScroll(horizontalPosition(), horizontalOffset);
     }
 
-    void preview(String value) {
-      if (!mounted || !identical(_active, doc) || doc.doc.version != version) {
-        return;
-      }
-      try {
-        final target = resolveGotoPosition(
+    GotoPosition? resolve(String value) => resolveGotoPosition(
           doc.doc,
           value,
           tabSize: doc.tabSize,
           zeroBasedOffset: _gotoZeroBasedOffset,
         );
+    void preview(String value) {
+      if (!canNavigate()) return;
+      try {
+        final target = resolve(value);
         if (target != null) {
+          previewed = true;
           _setDocSelections(
             doc,
             [TextSelection.collapsed(offset: target.offsetUtf16)],
             recordHistory: false,
           );
+          return;
         }
       } on Object catch (_) {}
+      restorePreview();
+    }
+
+    void navigate(
+      String value, {
+      required bool openAside,
+      bool inBackground = false,
+    }) {
+      if (!canNavigate()) return;
+      try {
+        final target = resolve(value);
+        if (target == null) return;
+        var destination = group;
+        var view = doc;
+        if (openAside) {
+          restorePreview();
+          final side = _quickAccessSideGroup(group, doc);
+          if (side == null) {
+            if (!inBackground) _focusEditorAfterLayout(group, doc);
+            return;
+          }
+          _copyDocAcrossGroups(group, side, doc.id, null,
+              insertAfter: false, inBackground: inBackground);
+          final opened = side.active;
+          if (opened == null || !opened.sameDocumentAs(doc)) return;
+          destination = side;
+          view = opened;
+        }
+
+        view.selectionHistory
+            .record(openAside ? view.selectionSet : originalSelections);
+        _setDocSelections(
+          view,
+          [TextSelection.collapsed(offset: target.offsetUtf16)],
+          recordHistory: false,
+        );
+        final origin = navigationOrigin;
+        if (origin != null && (!inBackground || !openAside)) {
+          // A column change on the same line keeps the existing forward path.
+          final selection = originalSelections.first;
+          final originLine = selection.start == selection.extentOffset
+              ? origin.line
+              : doc.doc.positionAt(selection.start).line;
+          if (originLine != target.line ||
+              origin.groupRegion != destination.region) {
+            _navigationHistory.recordNavigation(
+              origin,
+              _navigationLocation(view, target.offsetUtf16, destination.region),
+            );
+          }
+        }
+        setState(() {
+          if (openAside && destination.previewDocId == view.id) {
+            destination.previewDocId = null;
+            _scheduleStateSave();
+          }
+          _statusDetail = '行 ${target.line + 1}，列 ${target.column + 1}';
+        });
+        _syncCommandContext();
+        if (!inBackground) {
+          _focusEditorAfterLayout(destination, view);
+        } else if (!openAside) {
+          // Escape only rolls back previews made since the last acceptance.
+          previewed = false;
+          navigationOrigin = _currentNavigationLocation();
+          originalSelections = doc.selectionSet;
+          originalColumnSelection = null;
+          crossWindowSelection = null;
+          verticalOffset = verticalPosition()?.pixels;
+          horizontalOffset = horizontalPosition()?.pixels;
+        }
+      } on Object catch (error) {
+        setState(() => _statusDetail = '无法定位：$error');
+      }
     }
 
     preview(initialValue);
@@ -7059,6 +7164,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         // The default Quick Access preferences keep the opened tab.
         openAside = modifiers.alt || modifiers.ctrlCmd;
       },
+      onAcceptInBackground: (value, modifiers) => navigate(
+        value,
+        openAside: modifiers.alt || modifiers.ctrlCmd,
+        inBackground: true,
+      ),
       inputActionBuilder: (context, value, refresh) => value.trim().startsWith('::')
           ? Semantics(toggled: _gotoZeroBasedOffset, child: IconButton(
               key: const ValueKey('goto-zero-based-offset'),
@@ -7078,13 +7188,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       redirectOnInput: inputRedirect,
       onValueChanged: preview,
       validateInputMessage: (value) {
-        if (!identical(_active, doc) || doc.doc.version != version) {
+        if (!canNavigate()) {
           return const QuickInputValidationMessage('文档已变化，请重新打开定位',
               QuickInputValidationSeverity.error);
         }
         try {
-          resolveGotoPosition(doc.doc, value, tabSize: doc.tabSize,
-              zeroBasedOffset: _gotoZeroBasedOffset);
+          if (resolve(value) == null) {
+            final hint = value.trim().startsWith('::')
+                ? '输入字符偏移。'
+                : '输入行号和可选列号。';
+            return QuickInputValidationMessage(
+              hint,
+              QuickInputValidationSeverity.error,
+            );
+          }
           return null;
         } on Object catch (error) {
           return QuickInputValidationMessage(
@@ -7093,81 +7210,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       },
     );
-    if (!mounted || !identical(_active, doc)) return;
+    if (!mounted) return;
     if (result == null) {
-      if (doc.doc.version == version) restorePreview();
-      if (redirect case final open?) {
-        open();
-      } else {
-        _focusEditorAfterLayout(group, doc);
+      if (group.docs.contains(doc) && doc.doc.version == version) {
+        restorePreview();
       }
+      redirect?.call();
       return;
     }
-    if (doc.doc.version != version) return;
-    try {
-      final target = resolveGotoPosition(doc.doc, result, tabSize: doc.tabSize,
-          zeroBasedOffset: _gotoZeroBasedOffset);
-      if (target == null) return;
-      var destination = group;
-      var view = doc;
-      if (openAside) {
-        restorePreview();
-        final right = _groups[_adjacentEditorRegion(
-          group.region,
-          _EditorGroupMoveDirection.right,
-        )];
-        if (right != null &&
-            (!right.locked ||
-                right.docs.any((candidate) => candidate.sameDocumentAs(doc)))) {
-          _copyDocAcrossGroups(group, right, doc.id, null, insertAfter: false);
-        } else {
-          _splitFocusedGroup();
-        }
-        final side = _focused;
-        final opened = side.active;
-        if (identical(side, group) ||
-            opened == null ||
-            !opened.sameDocumentAs(doc)) {
-          _focusEditorAfterLayout(group, doc);
-          return;
-        }
-        destination = side;
-        view = opened;
-      }
-
-      view.selectionHistory
-          .record(openAside ? view.selectionSet : originalSelections);
-      _setDocSelections(
-        view,
-        [TextSelection.collapsed(offset: target.offsetUtf16)],
-        recordHistory: false,
-      );
-      if (navigationOrigin != null) {
-        // A column change on the same line keeps the existing forward path.
-        final originLine =
-            originalSelection.start == originalSelection.extentOffset
-                ? navigationOrigin.line
-                : doc.doc.positionAt(originalSelection.start).line;
-        if (originLine != target.line ||
-            navigationOrigin.groupRegion != destination.region) {
-          _navigationHistory.recordNavigation(
-            navigationOrigin,
-            _navigationLocation(view, target.offsetUtf16, destination.region),
-          );
-        }
-      }
-      setState(() {
-        if (openAside && destination.previewDocId == view.id) {
-          destination.previewDocId = null;
-          _scheduleStateSave();
-        }
-        _statusDetail = '行 ${target.line + 1}，列 ${target.column + 1}';
-      });
-      _syncCommandContext();
-      _focusEditorAfterLayout(destination, view);
-    } on Object catch (error) {
-      setState(() => _statusDetail = '无法定位：$error');
-    }
+    navigate(result, openAside: openAside);
   }
 
   VoidCallback? _quickAccessHelpRedirect(
@@ -7636,6 +7687,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final key = queryKey(query);
         if (key != lastQueryKey) {
           page = 0;
+          hasNext = false;
           removedPaths.clear();
           recentFileSnapshot = null;
           lastQueryKey = key;
@@ -7704,6 +7756,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     if (saved) removedPaths.add(path);
                     _finishRecentHistoryWrite(saved);
                   },
+                ),
+              for (final relative in [false, true])
+                QuickItemButton(
+                  icon: relative ? Icons.content_copy_outlined : Icons.copy,
+                  tooltip: relative ? '复制相对路径' : '复制绝对路径',
+                  keepOpen: true,
+                  onRun: () => _writeWorkbenchPathsToClipboard(
+                    [path],
+                    relative: relative,
+                    root: workspace,
+                    isCurrent: currentRequest,
+                  ),
                 ),
             ],
           );
@@ -33487,14 +33551,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       });
     }
 
+    await _writeWorkbenchPathsToClipboard(
+      [for (final target in targets) target.path],
+      relative: relative,
+      root: root,
+      isCurrent: isCurrent,
+    );
+  }
+
+  Future<void> _writeWorkbenchPathsToClipboard(
+    List<String> paths, {
+    required bool relative,
+    required String? root,
+    required bool Function() isCurrent,
+  }) async {
     if (!isCurrent()) return;
-    final text = targets
-        .map((target) {
-          final path = target.path;
-          return relative && root != null && p.isWithin(root, path)
-              ? p.relative(path, from: root)
-              : path;
-        })
+    final text = paths
+        .map((path) => relative && root != null && p.isWithin(root, path)
+            ? p.relative(path, from: root)
+            : path)
         .join(Platform.isWindows ? '\r\n' : '\n');
     try {
       await Clipboard.setData(ClipboardData(text: text));
@@ -33506,9 +33581,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     if (isCurrent()) {
       setState(() {
-        _statusDetail = targets.length == 1
+        _statusDetail = paths.length == 1
             ? '已复制路径：$text'
-            : '已复制 ${targets.length} 条路径';
+            : '已复制 ${paths.length} 条路径';
       });
     }
   }
@@ -36029,6 +36104,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     int draggedId,
     int? targetTabId, {
     required bool insertAfter,
+    bool inBackground = false,
   }) {
     if (identical(source, target)) return;
     final from = source.docs.indexWhere((d) => d.id == draggedId);
@@ -36048,13 +36124,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (existing != null) {
       setState(() {
         target.activeDocId = existing.id;
-        _noteActiveDocument(target, existing.id);
-        _focusedRegion = target.region;
+        _noteActiveDocument(target, existing.id, activateGroup: !inBackground);
+        if (!inBackground) _focusedRegion = target.region;
         _statusDetail = '已切换到编辑器：${target.region}';
         _scheduleStateSave();
       });
       _syncCommandContext();
-      _focusEditorAfterLayout(target, existing);
+      if (!inBackground) _focusEditorAfterLayout(target, existing);
       return;
     }
 
@@ -36075,13 +36151,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       target.docs.insert(insertionIndex, copy);
       _normalizeStickyOrder(target);
       target.activeDocId = copy.id;
-      _noteActiveDocument(target, copy.id);
-      _focusedRegion = target.region;
+      _noteActiveDocument(target, copy.id, activateGroup: !inBackground);
+      if (!inBackground) _focusedRegion = target.region;
       _statusDetail = '已复制编辑器：${source.region} → ${target.region}';
       _scheduleStateSave();
     });
     _syncCommandContext();
-    _focusEditorAfterLayout(target, copy);
+    if (!inBackground) _focusEditorAfterLayout(target, copy);
   }
 
   /// 组区域拖放落点（上游 editorDropTarget.handleDrop 无 splitDirection 的
