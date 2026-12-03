@@ -1,0 +1,1394 @@
+{
+  "mainBaseline": "1036d01f74d9ca460f31135f1331d229474ac5e1",
+  "baselineWindows": {
+    "passed": 2256,
+    "skipped": 3
+  },
+  "fullWindows": {
+    "passed": 2260,
+    "skipped": 3
+  },
+  "focusedLinux": {
+    "passed": 40,
+    "skipped": 0
+  },
+  "fixedCodeOss": {
+    "source": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "exeSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "separateDesktop": true,
+    "operatingSystemKeyboardOrPointerEvents": 0,
+    "case": "Real Rust definition, implementation and references",
+    "normalBounds": [
+      297,
+      126,
+      1755,
+      1040
+    ],
+    "monitorBounds": [
+      0,
+      0,
+      2048,
+      1152
+    ],
+    "DPI": 1.25,
+    "steps": {
+      "single-definition-cross-file": {
+        "active": "kind.rs",
+        "peek": false,
+        "rows": [],
+        "focus": "editor",
+        "position": "Ln 2, Col 8"
+      },
+      "back": {
+        "active": "lib.rs",
+        "peek": false,
+        "rows": [],
+        "focus": "editor",
+        "position": "Ln 3, Col 26"
+      },
+      "implicit-multiple": {
+        "active": "kind.rs",
+        "peek": true,
+        "rows": [
+          "Run for A {}",
+          "Run for B {}"
+        ],
+        "focus": "tree",
+        "position": "Ln 1, Col 11"
+      },
+      "implicit-accept": {
+        "active": "imp.rs",
+        "peek": false,
+        "rows": [],
+        "focus": "editor",
+        "position": "Ln 3, Col 28 (1 selected)"
+      },
+      "implicit-back": {
+        "active": "kind.rs",
+        "peek": false,
+        "rows": [],
+        "focus": "editor",
+        "position": "Ln 1, Col 11"
+      },
+      "implicit-forward": {
+        "active": "imp.rs",
+        "peek": false,
+        "rows": [],
+        "focus": "editor",
+        "position": "Ln 3, Col 28 (1 selected)"
+      },
+      "explicit-multiple": {
+        "active": "kind.rs",
+        "peek": true,
+        "rows": [
+          "Run for A {}",
+          "Run for B {}"
+        ],
+        "focus": "tree",
+        "position": "Ln 1, Col 11"
+      },
+      "explicit-accept-retains-tree": {
+        "active": "imp.rs",
+        "peek": true,
+        "rows": [
+          "Run for A {}",
+          "Run for B {}"
+        ],
+        "focus": "tree",
+        "position": "Ln 4, Col 27"
+      },
+      "explicit-preview-focus": {
+        "active": "imp.rs",
+        "peek": true,
+        "rows": [
+          "Run for A {}",
+          "Run for B {}"
+        ],
+        "focus": "preview",
+        "position": "Ln 4, Col 27"
+      },
+      "explicit-close": {
+        "active": "imp.rs",
+        "peek": false,
+        "rows": [],
+        "focus": "editor",
+        "position": "Ln 4, Col 27"
+      },
+      "cross-file-usage-results": {
+        "active": "lib.rs",
+        "peek": true,
+        "rows": [
+          "imp.rssrc1",
+          "kind.rssrc1",
+          "lib.rssrc1",
+          "{ kind::target(); }"
+        ],
+        "focus": "tree",
+        "position": "Ln 3, Col 26"
+      },
+      "empty": {
+        "active": "lib.rs",
+        "peek": false,
+        "rows": [],
+        "focus": "editor",
+        "position": "Ln 3, Col 1"
+      }
+    },
+    "sampleBytesStable": true,
+    "normalExit": true,
+    "exitCode": 0,
+    "inputDesktopStayedOutsideFixture": true
+  },
+  "desktopLinux": {
+    "display": ":99",
+    "windowManager": "_NET_WM_NAME(UTF8_STRING) = \"Xfwm4\"",
+    "processTreeSamples": {
+      "ready": {
+        "total_private_bytes": 242036736,
+        "total_private_mib": 230.8,
+        "total_working_set_bytes": 333238272
+      },
+      "delayed-definition-held": {
+        "total_private_bytes": 859287552,
+        "total_private_mib": 819.5,
+        "total_working_set_bytes": 1027547136
+      },
+      "delayed-definition-late-result-ignored": {
+        "total_private_bytes": 853053440,
+        "total_private_mib": 813.5,
+        "total_working_set_bytes": 1021308928
+      }
+    },
+    "aotSha256": "8e6d511a05c72610c33485300263f0c4bce92b08e42030dc2c3015d0a2808a39",
+    "fixtureSha256": "c66166ba29d6c2324608134ee5df152a9a2bea093ab7d62159246da665b44121",
+    "runnerSha256": "88fc3173cf00087e116e439ba698bcd149935605d2853905c17c26816709aab4",
+    "steps": {
+      "ready": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          0,
+          0
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "lsp-attached": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          164,
+          164
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "declaration-at": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          70,
+          70
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "provider-declaration": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          70,
+          70
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": [
+          [
+            "kind.rs",
+            1,
+            7,
+            1,
+            10
+          ]
+        ]
+      },
+      "declaration-go": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          23,
+          23
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "declaration-back": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          70,
+          70
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "declaration-peek": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          70,
+          70
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": false,
+        "listFocused": true,
+        "previewFocused": false,
+        "previewReadOnly": true,
+        "locationPeek": "declaration-peek",
+        "peekTitle": "声明 (1)",
+        "statuses": [],
+        "provider": null
+      },
+      "declaration-peek-close": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          70,
+          70
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "declaration-to-implementation-source": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          23,
+          23
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "implementation-at": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          11,
+          11
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "provider-implementation": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          11,
+          11
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": [
+          [
+            "imp.rs",
+            2,
+            13,
+            2,
+            19
+          ],
+          [
+            "imp.rs",
+            6,
+            13,
+            6,
+            18
+          ]
+        ]
+      },
+      "implementation-go-many": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          11,
+          11
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": false,
+        "listFocused": true,
+        "previewFocused": false,
+        "previewReadOnly": true,
+        "locationPeek": "implementation-peek",
+        "peekTitle": "实现 (2)",
+        "statuses": [],
+        "provider": null
+      },
+      "implementation-accept-first": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          54,
+          60
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "implementation-back": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          11,
+          11
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "implementation-forward-restores-selection": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          54,
+          60
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "implementation-back-after-forward": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          11,
+          11
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "implementation-peek": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          11,
+          11
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": false,
+        "listFocused": true,
+        "previewFocused": false,
+        "previewReadOnly": true,
+        "locationPeek": "implementation-peek",
+        "peekTitle": "实现 (2)",
+        "statuses": [],
+        "provider": null
+      },
+      "implementation-second": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          11,
+          11
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": false,
+        "listFocused": true,
+        "previewFocused": false,
+        "previewReadOnly": true,
+        "locationPeek": "implementation-peek",
+        "peekTitle": "实现 (2)",
+        "statuses": [],
+        "provider": null
+      },
+      "explicit-implementation-retains-tree": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          125,
+          125
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": false,
+        "listFocused": true,
+        "previewFocused": false,
+        "previewReadOnly": true,
+        "locationPeek": "implementation-peek",
+        "peekTitle": "实现 (2)",
+        "statuses": [],
+        "provider": null
+      },
+      "explicit-implementation-preview-focus": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          125,
+          125
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": false,
+        "listFocused": false,
+        "previewFocused": true,
+        "previewReadOnly": true,
+        "locationPeek": "implementation-peek",
+        "peekTitle": "实现 (2)",
+        "statuses": [],
+        "provider": null
+      },
+      "implementation-close-restores-target-focus": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          125,
+          125
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "explicit-implementation-back": {
+        "editor": "kind.rs 主编辑器",
+        "selection": [
+          11,
+          11
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "type-editor": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          0,
+          0
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "type-at": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          121,
+          121
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "provider-typeDefinition": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          121,
+          121
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": [
+          [
+            "imp.rs",
+            1,
+            11,
+            1,
+            17
+          ]
+        ]
+      },
+      "type-go": {
+        "editor": "imp.rs 主编辑器",
+        "selection": [
+          33,
+          33
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "type-back": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          121,
+          121
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "type-peek": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          121,
+          121
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": false,
+        "listFocused": true,
+        "previewFocused": false,
+        "previewReadOnly": true,
+        "locationPeek": "type-definition-peek",
+        "peekTitle": "类型定义 (1)",
+        "statuses": [],
+        "provider": null
+      },
+      "type-peek-close": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          121,
+          121
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "definition-distinct": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          65,
+          65
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "no-provider-editor": {
+        "editor": "plain.txt 主编辑器",
+        "selection": [
+          0,
+          0
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "no-provider-at": {
+        "editor": "plain.txt 主编辑器",
+        "selection": [
+          13,
+          13
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "no-provider": {
+        "editor": "plain.txt 主编辑器",
+        "selection": [
+          13,
+          13
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [
+          "没有类型定义位置"
+        ],
+        "provider": null
+      },
+      "delayed-definition-source-editor": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          65,
+          65
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [
+          "没有类型定义位置"
+        ],
+        "provider": null
+      },
+      "delayed-definition-source-caret": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          116,
+          116
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "delayed-definition-held": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          116,
+          116
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "delayed-definition-switch-away": {
+        "editor": "plain.txt 主编辑器",
+        "selection": [
+          13,
+          13
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "delayed-definition-restore-caret": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          116,
+          116
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      },
+      "delayed-definition-late-result-ignored": {
+        "editor": "lib.rs 主编辑器",
+        "selection": [
+          116,
+          116
+        ],
+        "version": 1,
+        "nativeWindowFocused": true,
+        "editorFocused": true,
+        "listFocused": false,
+        "previewFocused": false,
+        "previewReadOnly": false,
+        "locationPeek": null,
+        "peekTitle": null,
+        "statuses": [],
+        "provider": null
+      }
+    },
+    "providerVersion": "rust-analyzer 1.99.1 (58cf8f9 2026-10-13)",
+    "characterDelayMs": 12,
+    "delayedDefinition": {
+      "providerReply": [
+        {
+          "originSelectionRange": {
+            "start": {
+              "line": 4,
+              "character": 29
+            },
+            "end": {
+              "line": 4,
+              "character": 32
+            }
+          },
+          "targetRange": {
+            "start": {
+              "line": 3,
+              "character": 4
+            },
+            "end": {
+              "line": 3,
+              "character": 28
+            }
+          },
+          "targetSelectionRange": {
+            "start": {
+              "line": 3,
+              "character": 7
+            },
+            "end": {
+              "line": 3,
+              "character": 10
+            }
+          },
+          "targetFile": "imp.rs"
+        }
+      ],
+      "cancelObserved": true,
+      "selectionPreserved": true
+    },
+    "providers": {
+      "declaration": [
+        [
+          "kind.rs",
+          1,
+          7,
+          1,
+          10
+        ]
+      ],
+      "implementation": [
+        [
+          "imp.rs",
+          2,
+          13,
+          2,
+          19
+        ],
+        [
+          "imp.rs",
+          6,
+          13,
+          6,
+          18
+        ]
+      ],
+      "typeDefinition": [
+        [
+          "imp.rs",
+          1,
+          11,
+          1,
+          17
+        ]
+      ]
+    },
+    "diskSha256": {
+      "src/imp.rs": "c11de4d7a9d1dec033ddc5cdc6c5bbeac63796337d08c5aa4157fa92596e502a",
+      "src/kind.rs": "9d8433a4180fb860189c30a0021a9c57fcc9733f2d4dd6eeb9438b3e2c78aa14",
+      "src/lib.rs": "98b7d504cc1053335fa8d262594b8a17dd1bf36dc62037d3783f61d33d6c4473",
+      "plain.txt": "f89e9d8a4ba9e9de29deebf3be870e6323ca8613d7a3a72a7598fcc9c31fa5b0",
+      "Cargo.toml": "54343f7b3e59916765d02ba9efff06273f6ebb9c1bf8cee00dedf3cb28446dfb"
+    },
+    "cursors": {
+      "declarationSource": 70,
+      "declarationTarget": 23,
+      "implementationSource": 11,
+      "implementationFirst": 54,
+      "implementationSecond": 125,
+      "typeSource": 121,
+      "typeTarget": 33,
+      "definitionTarget": 65,
+      "missingProviderSource": 13
+    },
+    "exit": 0,
+    "passed": true,
+    "cleanup": {
+      "exitCode": 0,
+      "driverSentSigterm": false
+    },
+    "productDiffBlob": "79af23d6daaa4c46b05d93e22c10016e0f5953fb"
+  },
+  "wireRustAnalyzer": {
+    "windows": {
+      "version": "rust-analyzer 1.97.1 (8bab26f4 2026-07-14)",
+      "locations": {
+        "definition": [
+          {
+            "file": "kind.rs",
+            "range": {
+              "start": {
+                "line": 1,
+                "character": 7
+              },
+              "end": {
+                "line": 1,
+                "character": 13
+              }
+            }
+          }
+        ],
+        "implementation": [
+          {
+            "file": "imp.rs",
+            "range": {
+              "start": {
+                "line": 0,
+                "character": 26
+              },
+              "end": {
+                "line": 0,
+                "character": 27
+              }
+            }
+          },
+          {
+            "file": "imp.rs",
+            "range": {
+              "start": {
+                "line": 2,
+                "character": 26
+              },
+              "end": {
+                "line": 2,
+                "character": 27
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "file": "imp.rs",
+            "range": {
+              "start": {
+                "line": 4,
+                "character": 44
+              },
+              "end": {
+                "line": 4,
+                "character": 50
+              }
+            }
+          },
+          {
+            "file": "lib.rs",
+            "range": {
+              "start": {
+                "line": 4,
+                "character": 18
+              },
+              "end": {
+                "line": 4,
+                "character": 24
+              }
+            }
+          },
+          {
+            "file": "kind.rs",
+            "range": {
+              "start": {
+                "line": 1,
+                "character": 7
+              },
+              "end": {
+                "line": 1,
+                "character": 13
+              }
+            }
+          }
+        ],
+        "empty": []
+      },
+      "links": {
+        "definition": [
+          {
+            "file": "kind.rs",
+            "selection": {
+              "start": {
+                "line": 1,
+                "character": 7
+              },
+              "end": {
+                "line": 1,
+                "character": 13
+              }
+            },
+            "full": {
+              "start": {
+                "line": 1,
+                "character": 0
+              },
+              "end": {
+                "line": 1,
+                "character": 30
+              }
+            }
+          }
+        ],
+        "implementation": [
+          {
+            "file": "imp.rs",
+            "selection": {
+              "start": {
+                "line": 0,
+                "character": 26
+              },
+              "end": {
+                "line": 0,
+                "character": 27
+              }
+            },
+            "full": {
+              "start": {
+                "line": 0,
+                "character": 0
+              },
+              "end": {
+                "line": 0,
+                "character": 30
+              }
+            }
+          },
+          {
+            "file": "imp.rs",
+            "selection": {
+              "start": {
+                "line": 2,
+                "character": 26
+              },
+              "end": {
+                "line": 2,
+                "character": 27
+              }
+            },
+            "full": {
+              "start": {
+                "line": 2,
+                "character": 0
+              },
+              "end": {
+                "line": 2,
+                "character": 30
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "file": "imp.rs",
+            "range": {
+              "start": {
+                "line": 4,
+                "character": 44
+              },
+              "end": {
+                "line": 4,
+                "character": 50
+              }
+            }
+          },
+          {
+            "file": "lib.rs",
+            "range": {
+              "start": {
+                "line": 4,
+                "character": 18
+              },
+              "end": {
+                "line": 4,
+                "character": 24
+              }
+            }
+          },
+          {
+            "file": "kind.rs",
+            "range": {
+              "start": {
+                "line": 1,
+                "character": 7
+              },
+              "end": {
+                "line": 1,
+                "character": 13
+              }
+            }
+          }
+        ],
+        "empty": []
+      },
+      "sourceSha256": {
+        "imp.rs": "13b2dcf9dad4805804be7f7f152486a60cadd5405a49d762ce7fa26d9a590fac",
+        "kind.rs": "464f9b4b250491dacd916a4f915953c2142ec735ffc30e5ee3c1001288b4f46c",
+        "lib.rs": "6e776ce4b23db08bd2137d9eff637a69b752dae5eedc8875d7139acf85aef6c1"
+      }
+    },
+    "linux": {
+      "version": "rust-analyzer 1.99.1 (58cf8f9 2026-10-13)",
+      "locations": {
+        "definition": [
+          {
+            "file": "kind.rs",
+            "range": {
+              "start": {
+                "line": 1,
+                "character": 7
+              },
+              "end": {
+                "line": 1,
+                "character": 13
+              }
+            }
+          }
+        ],
+        "implementation": [
+          {
+            "file": "imp.rs",
+            "range": {
+              "start": {
+                "line": 0,
+                "character": 26
+              },
+              "end": {
+                "line": 0,
+                "character": 27
+              }
+            }
+          },
+          {
+            "file": "imp.rs",
+            "range": {
+              "start": {
+                "line": 2,
+                "character": 26
+              },
+              "end": {
+                "line": 2,
+                "character": 27
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "file": "imp.rs",
+            "range": {
+              "start": {
+                "line": 4,
+                "character": 44
+              },
+              "end": {
+                "line": 4,
+                "character": 50
+              }
+            }
+          },
+          {
+            "file": "lib.rs",
+            "range": {
+              "start": {
+                "line": 4,
+                "character": 18
+              },
+              "end": {
+                "line": 4,
+                "character": 24
+              }
+            }
+          },
+          {
+            "file": "kind.rs",
+            "range": {
+              "start": {
+                "line": 1,
+                "character": 7
+              },
+              "end": {
+                "line": 1,
+                "character": 13
+              }
+            }
+          }
+        ],
+        "empty": []
+      },
+      "links": {
+        "definition": [
+          {
+            "file": "kind.rs",
+            "selection": {
+              "start": {
+                "line": 1,
+                "character": 7
+              },
+              "end": {
+                "line": 1,
+                "character": 13
+              }
+            },
+            "full": {
+              "start": {
+                "line": 1,
+                "character": 0
+              },
+              "end": {
+                "line": 1,
+                "character": 30
+              }
+            }
+          }
+        ],
+        "implementation": [
+          {
+            "file": "imp.rs",
+            "selection": {
+              "start": {
+                "line": 0,
+                "character": 26
+              },
+              "end": {
+                "line": 0,
+                "character": 27
+              }
+            },
+            "full": {
+              "start": {
+                "line": 0,
+                "character": 0
+              },
+              "end": {
+                "line": 0,
+                "character": 30
+              }
+            }
+          },
+          {
+            "file": "imp.rs",
+            "selection": {
+              "start": {
+                "line": 2,
+                "character": 26
+              },
+              "end": {
+                "line": 2,
+                "character": 27
+              }
+            },
+            "full": {
+              "start": {
+                "line": 2,
+                "character": 0
+              },
+              "end": {
+                "line": 2,
+                "character": 30
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "file": "imp.rs",
+            "range": {
+              "start": {
+                "line": 4,
+                "character": 44
+              },
+              "end": {
+                "line": 4,
+                "character": 50
+              }
+            }
+          },
+          {
+            "file": "lib.rs",
+            "range": {
+              "start": {
+                "line": 4,
+                "character": 18
+              },
+              "end": {
+                "line": 4,
+                "character": 24
+              }
+            }
+          },
+          {
+            "file": "kind.rs",
+            "range": {
+              "start": {
+                "line": 1,
+                "character": 7
+              },
+              "end": {
+                "line": 1,
+                "character": 13
+              }
+            }
+          }
+        ],
+        "empty": []
+      },
+      "sourceSha256": {
+        "imp.rs": "13b2dcf9dad4805804be7f7f152486a60cadd5405a49d762ce7fa26d9a590fac",
+        "kind.rs": "464f9b4b250491dacd916a4f915953c2142ec735ffc30e5ee3c1001288b4f46c",
+        "lib.rs": "6e776ce4b23db08bd2137d9eff637a69b752dae5eedc8875d7139acf85aef6c1"
+      }
+    }
+  }
+}

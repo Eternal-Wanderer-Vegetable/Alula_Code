@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:alula_app/bridge/alula_core.dart';
@@ -33,6 +34,12 @@ void main() {
     core.lsp.start(
         doc.id, root.path, [executable, '${root.path}/trace.log', '100']);
     core.lsp.didOpen(doc.id);
+    final cancellation = Completer<void>();
+    final pending =
+        core.lsp.definition(doc.id, 5, cancelSignal: cancellation.future);
+    cancellation.complete();
+    expect(await pending, isNull);
+
     final result = await core.lsp.definition(doc.id, 5);
     expect(result, isNotNull);
     expect(result!.version, doc.version);

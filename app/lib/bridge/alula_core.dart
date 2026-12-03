@@ -820,6 +820,7 @@ class AlulaLsp {
     int offsetUtf16, {
     SymbolLocationKind? kind,
     int timeoutMs = 8000,
+    Future<void>? cancelSignal,
   }) async {
     final ffi = _core._ffi;
     final startJson = kind == null
@@ -830,9 +831,16 @@ class AlulaLsp {
     final start = jsonDecode(startJson) as Map<String, Object?>;
     if (start['supported'] == false) return null;
     final requestId = start['requestId'] as int;
+    var cancelled = false;
+    if (cancelSignal != null) {
+      unawaited(cancelSignal.then((_) {
+        cancelled = true;
+      }));
+    }
     try {
       while (true) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (cancelled) return null;
         final pollJson = _core._ffi.definitionPollJson(requestId);
         _check(pollJson);
         final poll = jsonDecode(pollJson) as Map<String, Object?>;
