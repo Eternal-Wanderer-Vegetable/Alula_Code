@@ -166,8 +166,16 @@ void main() {
     await tester.pump();
     expect(_width(tester, 'sidebar'), 296);
     expect(_width(tester, 'activity'), 48);
+    final editor = tester.getRect(find.byKey(const ValueKey('probe-editor')));
+    final sidebar = tester.getRect(find.byKey(const ValueKey('probe-sidebar')));
+    final sash =
+        find.byKey(const ValueKey('wb-div-panel-alignment-column-sidebar'));
+    expect(sidebar.left, 336);
+    expect(sidebar.left - editor.right, 4);
+    expect(tester.getSize(sash).width, 4);
+    expect(tester.getCenter(sash).dx, editor.right);
     await tester.drag(
-      find.byKey(const ValueKey('wb-div-panel-alignment-column-sidebar')),
+      sash,
       const Offset(-20, 0),
     );
     await tester.pump();

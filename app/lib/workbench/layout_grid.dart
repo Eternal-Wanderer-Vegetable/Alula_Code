@@ -353,8 +353,44 @@ WbLeaf? _sashRegion(WbNode node, Axis axis) {
   return null;
 }
 
-List<int> _gapSlots(WbSplit split, List<int> dividers, bool compact) {
-  if (!compact) return dividers;
+bool _primarySidebarMeetsActivityRail(WorkbenchLayout layout) =>
+    (layout.root.activityBarLocation ?? ActivityBarLocation.side) ==
+        ActivityBarLocation.side &&
+    layout.leafOf('activity')?.collapsed == false &&
+    layout.layoutDensity == WorkbenchLayoutDensity.standard;
+
+List<int> _gapSlots(
+    WbSplit split, List<int> dividers, WorkbenchLayout layout) {
+  if (layout.layoutDensity != WorkbenchLayoutDensity.compact) {
+    if (split.axis != Axis.horizontal ||
+        layout.root.sideBarPosition != SideBarPosition.right) {
+      return dividers;
+    }
+
+    final sidebar = split.children.indexWhere(
+      (child) => child is WbLeaf && child.region == 'sidebar',
+    );
+    if (!dividers.contains(sidebar) ||
+        !split.children[sidebar - 1].leaves.any((leaf) =>
+            !leaf.collapsed &&
+            (leaf.region == 'editor' || leaf.region.startsWith('editor-')))) {
+      return dividers;
+    }
+
+    final primary = split.children[sidebar] as WbLeaf;
+    final hasRightPanel = layout.panelPosition == PanelPosition.right &&
+        layout.leafOf('panel')?.collapsed == false;
+    if ((primary.effectivePreferredWidth ?? 0) <= 0 ||
+        layout.leafOf('secondarySidebar')?.collapsed != true ||
+        !_primarySidebarMeetsActivityRail(layout) ||
+        hasRightPanel) {
+      return dividers;
+    }
+
+    // With a single pixel-sized side bar, its leading inset owns this seam.
+    // Keep the overlay hit area without changing weighted side bar sizes.
+    return [for (final slot in dividers) if (slot != sidebar) slot];
+  }
   final editors = split.editorGroupSpan;
   return [
     if (editors != null)
@@ -400,13 +436,14 @@ class _SidePanelProjection {
         last: placement.editorSpan.last + 1,
       );
 
-  _SidePanelExtents measure(double total, bool compact) {
+  _SidePanelExtents measure(double total, WorkbenchLayout layout) {
     // Reuse the saved root and main-row sizing. Only the paint order changes.
+    final compact = layout.layoutDensity == WorkbenchLayoutDensity.compact;
     final root = _measureSplit(total, compact ? 0 : 1);
     final rootExtents = placement.root.extentsFor(root.inner);
     final panelIndex = placement.leading ? 0 : 1;
     final rowDividers = _dividerSlots(placement.row);
-    final rowGaps = _gapSlots(placement.row, rowDividers, compact);
+    final rowGaps = _gapSlots(placement.row, rowDividers, layout);
     final row = _measureSplit(rootExtents[1 - panelIndex], rowGaps.length);
     return (
       extents: List<double>.of(placement.row.extentsFor(row.inner))
@@ -438,12 +475,11 @@ typedef _RenderedSplitExtents = ({
 _RenderedSplitExtents _renderedSplitExtents(
   _NodeView view,
   double total,
-  bool compact,
 ) {
   final split = view.node as WbSplit;
   final sidePanel = view.sidePanel;
   if (sidePanel == null) {
-    final gaps = _gapSlots(split, _dividerSlots(split), compact);
+    final gaps = _gapSlots(split, _dividerSlots(split), view.layout);
     final inner = _measureSplit(total, gaps.length).inner;
     return (
       extents: split.extentsFor(inner),
@@ -454,7 +490,7 @@ _RenderedSplitExtents _renderedSplitExtents(
     );
   }
 
-  final measured = sidePanel.measure(total, compact);
+  final measured = sidePanel.measure(total, view.layout);
   final placement = sidePanel.placement;
   return (
     extents: measured.extents,
@@ -479,7 +515,6 @@ bool _resizeEditorStack(
   String region,
   double total,
   double delta,
-  bool compact,
 ) {
   final extents = <double>[];
   final minimums = <double>[];
@@ -487,7 +522,7 @@ bool _resizeEditorStack(
   final branches = <(WbSplit, List<_EditorStackRange>)>[];
   final stack = view.node as WbSplit;
   final axis = stack.axis;
-  final rendered = _renderedSplitExtents(view, total, compact);
+  final rendered = _renderedSplitExtents(view, total);
   var target = -1;
 
   _EditorStackRange collect(WbNode node, double extent, bool editorRow) {
@@ -495,7 +530,7 @@ bool _resizeEditorStack(
     if (editorRow && node is WbSplit && node.axis == axis) {
       final span = node.editorGroupSpan;
       if (span != null) {
-        final gaps = _gapSlots(node, _dividerSlots(node), compact);
+        final gaps = _gapSlots(node, _dividerSlots(node), view.layout);
         final inner = _measureSplit(extent, gaps.length).inner;
         final allocated =
             identical(node, stack) ? rendered.extents : node.extentsFor(inner);
@@ -556,7 +591,6 @@ bool? _resizeLayoutPartWidth(
   String region,
   double total,
   double delta,
-  bool compact,
 ) {
   final split = view.node as WbSplit;
   final children = split.children;
@@ -578,7 +612,7 @@ bool? _resizeLayoutPartWidth(
     return null;
   }
 
-  final rendered = _renderedSplitExtents(view, total, compact);
+  final rendered = _renderedSplitExtents(view, total);
   final minimums = split.minsFor();
   final widths = [
     for (final slot in slots)
@@ -688,7 +722,6 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
     final path = _regionResizePath(region, axis);
     if (path == null) return;
     final step = _resizeStep(delta);
-    final compact = layout.layoutDensity == WorkbenchLayoutDensity.compact;
     for (final element in path.splits) {
       final view = element.widget as _NodeView;
       if (axis == Axis.horizontal) {
@@ -697,7 +730,6 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
           region,
           element.size!.width,
           step,
-          compact,
         );
         if (changed == null) continue;
         if (changed) layout.notifyLayoutChanged();
@@ -708,7 +740,7 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
       final index =
           split.children.indexWhere((child) => child.leafOf(region) != null);
       if (index < 0) continue;
-      final gaps = _gapSlots(split, _dividerSlots(split), compact);
+      final gaps = _gapSlots(split, _dividerSlots(split), layout);
       final inner = _measureSplit(element.size!.height, gaps.length).inner;
       if (!split.resizeChild(index, step, inner)) return;
       view.projection?.syncAfterDividerDrag(split);
@@ -752,7 +784,6 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
       path = restored;
     }
 
-    final compact = layout.layoutDensity == WorkbenchLayoutDensity.compact;
     var groupAttempted = false;
     double extentOf(Element element) =>
         isWidth ? element.size!.width : element.size!.height;
@@ -791,7 +822,6 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
           region,
           extentOf(element),
           initialExtent + step - path.extent,
-          compact,
         )) {
           layout.notifyLayoutChanged();
           return;
@@ -802,12 +832,12 @@ class _WorkbenchGridState extends State<WorkbenchGrid> {
       if ((path.extent - initialExtent).abs() > 1e-8) return;
       if (isWidth) {
         final changed =
-            _resizeLayoutPartWidth(view, region, extentOf(element), step, compact);
+            _resizeLayoutPartWidth(view, region, extentOf(element), step);
         if (changed == null) continue;
         if (changed) layout.notifyLayoutChanged();
         return;
       }
-      final gaps = _gapSlots(split, _dividerSlots(split), compact);
+      final gaps = _gapSlots(split, _dividerSlots(split), layout);
       final inner = _measureSplit(extentOf(element), gaps.length).inner;
       if (!split.resizeChild(index, step, inner)) continue;
       view.projection?.syncAfterDividerDrag(split);
@@ -985,10 +1015,7 @@ class _NodeView extends StatelessWidget {
       final build = builders[leaf.region];
       var contents = build?.call(context) ?? const SizedBox.shrink();
       final attachedToSideRail = leaf.region == 'sidebar' &&
-          (layout.root.activityBarLocation ?? ActivityBarLocation.side) ==
-              ActivityBarLocation.side &&
-          !layout.isCollapsed('activity') &&
-          layout.layoutDensity == WorkbenchLayoutDensity.standard;
+          _primarySidebarMeetsActivityRail(layout);
       if (attachedToSideRail) {
         final right = layout.root.sideBarPosition == SideBarPosition.right;
         const corner = Radius.circular(8);
@@ -1038,11 +1065,10 @@ class _NodeView extends StatelessWidget {
             .nonNulls
             .firstOrNull;
     final occupied = expandedLeaf == null ? null : span;
-    final compact = layout.layoutDensity == WorkbenchLayoutDensity.compact;
 
     // 先确定哪些位置有可拖拽分割条，分割条占位要从弹性池里扣除
     final dividerSlots = _dividerSlots(split);
-    final gapSlots = _gapSlots(split, dividerSlots, compact);
+    final gapSlots = _gapSlots(split, dividerSlots, layout);
     final workbench = context.findAncestorWidgetOfExactType<WorkbenchGrid>()!;
     final showCollapsedSashes = workbench.showCollapsedSashes &&
         omitRegion == null &&
@@ -1056,7 +1082,7 @@ class _NodeView extends StatelessWidget {
       final nonNegativeTotal = math.max(0.0, total).toDouble();
       final dimensions = _measureSplit(total, gapSlots.length);
       final docking = sidePanel;
-      final docked = docking?.measure(total, compact);
+      final docked = docking?.measure(total, layout);
       final extents = docked?.extents ?? split.extentsFor(dimensions.inner);
       projection?.measureOuterRow(split, extents);
       final hitThickness = math.min(kDividerThickness, nonNegativeTotal);
