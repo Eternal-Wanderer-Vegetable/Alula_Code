@@ -23,7 +23,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 53;
+const int expectedAbiVersion = 54;
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;
@@ -285,16 +285,18 @@ class DocumentLineBoundary {
   });
 }
 
-/// A file URI and its absolute UTF-16 range in one document version.
-class DocumentFileLink {
+/// A detected link and its absolute UTF-16 range in one document version.
+class DocumentLink {
   final int version;
   final String uri;
+  final bool isWeb;
   final int startUtf16;
   final int endUtf16;
 
-  const DocumentFileLink({
+  const DocumentLink({
     required this.version,
     required this.uri,
+    required this.isWeb,
     required this.startUtf16,
     required this.endUtf16,
   });
@@ -1571,13 +1573,13 @@ class AlulaDoc {
     return boundary;
   }
 
-  /// Read the file URI containing this absolute document offset.
-  DocumentFileLink? fileLinkAt(int offsetUtf16) {
+  /// Read the editor link containing this absolute document offset.
+  DocumentLink? linkAt(int offsetUtf16) {
     if (offsetUtf16 < 0) {
       throw RangeError.value(
           offsetUtf16, 'offsetUtf16', 'must be non-negative');
     }
-    final r = jsonDecode(core._ffi.docFileLinkAtJson(id, offsetUtf16))
+    final r = jsonDecode(core._ffi.docLinkAtJson(id, offsetUtf16))
         as Map<String, Object?>;
     if (r['ok'] != true) {
       final err = r['error'];
@@ -1588,9 +1590,10 @@ class AlulaDoc {
     }
     final link = r['link'] as Map<String, Object?>?;
     if (link == null) return null;
-    return DocumentFileLink(
+    return DocumentLink(
       version: r['version'] as int,
       uri: link['uri'] as String,
+      isWeb: link['isWeb'] as bool,
       startUtf16: link['startUtf16'] as int,
       endUtf16: link['endUtf16'] as int,
     );

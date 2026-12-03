@@ -481,14 +481,15 @@
     {
       "id": "feat-036",
       "name": "P14 系统/无障碍/安全/质量整合",
-      "description": "ACC全项；三平台CLI/权限/信任/可访问性/资源观测；全功能故障与性能报告通过；完整DoD见docs/03 N.2，逐项需求见docs/11。",
+      "description": "ACC全项；三平台CLI/权限/信任/可访问性/资源观测；接入 P05.511 的编辑器外部 URI 路由，验收系统打开、确认、可信域与允许域持久化；全功能故障与性能报告通过；完整DoD见docs/03 N.2，逐项需求见docs/11。",
       "dependencies": [
         "feat-030",
         "feat-031",
         "feat-032",
         "feat-033",
         "feat-034",
-        "feat-035"
+        "feat-035",
+        "feat-563"
       ],
       "status": "not-started",
       "evidence": "",
@@ -7306,6 +7307,20 @@
       ],
       "status": "done",
       "evidence": "跨页和发布刷新回归覆盖未打开文件、表格焦点、F8 双向回绕、当前版本 UTF-16 选区及源字节。见 docs/diagnostics/2026-12-03-p05/p05.510-paged-problems.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
+    },
+    {
+      "id": "feat-563",
+      "name": "P05.511 CMD-12 编辑器链接识别与宿主路由",
+      "description": "Issue #25。对照固定版纯文本链接检测、编码和标点范围，复验命令、修饰键点击、悬停、本地文件侧开和焦点。将系统 URI、确认与可信域的验收接续登记到 P14。",
+      "dependencies": [
+        "feat-411",
+        "feat-412",
+        "feat-414"
+      ],
+      "status": "done",
+      "evidence": "固定版编译产物样本、Rust ABI 54 与平台变体回归覆盖原始 token、BOM/CRLF/Emoji、UTF-16 范围、无效 URI、路由和焦点。完整验证见 docs/diagnostics/2026-12-03-p05/p05.511-editor-link-routing.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

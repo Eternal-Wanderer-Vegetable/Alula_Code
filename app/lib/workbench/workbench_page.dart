@@ -220,6 +220,7 @@ typedef _LocalFileLinkTarget = ({String path, String fragment});
 
 final _relativeFileLinkPrefix = RegExp(r'^file:///{0,2}(?:\.|%2[eE])/');
 final _fileLinkUriQualifier = RegExp(r'[?#]');
+final _invalidUrlEscape = RegExp(r'%(?![0-9A-Fa-f]{2})');
 final _fileLinkSelectionFragment = RegExp(
   r'^L?([0-9]+)(?:,([0-9]+))?(?:-L?([0-9]+)(?:,([0-9]+))?)?',
 );
@@ -2412,7 +2413,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editor.action.openLink',
       '编辑器',
       '打开链接',
-      _openFileLinkAtCaret,
+      _openLinkAtCaret,
       enablement: 'editorTextFocus',
     );
     reg(
@@ -27774,21 +27775,48 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
-  Future<void> _openFileLinkAtCaret() async {
+  Future<void> _openLinkAtCaret() async {
     final source = _active;
     if (source == null) return;
     _flushInput(source, commitComposition: true);
     final caret = source.selection.extentOffset;
     if (caret < 0) return;
-    final link = source.doc.fileLinkAt(caret);
-    if (link == null || link.version != source.doc.version) return;
+    final link = source.doc.linkAt(caret);
+    if (link != null) await _followEditorLink(source, link);
+  }
+
+  Future<bool> _followEditorLink(
+    OpenDoc source,
+    DocumentLink link, {
+    EditorGroup? beside,
+  }) async {
+    if (!mounted ||
+        _disposing ||
+        !identical(_active, source) ||
+        link.version != source.doc.version) {
+      return false;
+    }
+    if (link.isWeb) {
+      final uri = Uri.tryParse(link.uri);
+      final valid = uri != null &&
+          uri.host.isNotEmpty &&
+          !_invalidUrlEscape.hasMatch(link.uri);
+      // P14 owns the external URI opener and trusted-domain policy.
+      setState(() {
+        _statusDetail = valid ? '当前版本尚未支持打开外部链接' : '无法打开格式无效的链接';
+      });
+      _focusEditorAfterLayout(_focused, source);
+      return true;
+    }
     final target = _localFileLinkPath(source, link);
-    if (target != null) await _openEditorFileLink(target);
+    if (target == null) return false;
+    await _openEditorFileLink(target, beside: beside);
+    return true;
   }
 
   _LocalFileLinkTarget? _localFileLinkPath(
     OpenDoc source,
-    DocumentFileLink link,
+    DocumentLink link,
   ) {
     final uri = Uri.tryParse(link.uri);
     if (uri == null || uri.scheme != 'file') return null;
@@ -28002,23 +28030,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final openBeside = HardwareKeyboard.instance.isAltPressed;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || !identical(_active, pending.view)) return;
       if (pending.fileLinkVersion == pending.view.doc.version) {
-        final target = _fileLinkPathAtPointer(
-          pending.view,
+        final link = pending.view.inputFieldKey.currentState?.linkAtPointer(
           pending.offset,
           pending.position,
-          event.position,
+          release: event.position,
         );
-        if (target != null) {
-          unawaited(
-            _openEditorFileLink(
-              target,
-              beside: openBeside ? pending.group : null,
-            ),
-          );
-          return;
+        if (link != null) {
+          if (await _followEditorLink(
+            pending.view,
+            link,
+            beside: openBeside ? pending.group : null,
+          )) {
+            return;
+          }
+          if (!mounted ||
+              !identical(_active, pending.view) ||
+              pending.fileLinkVersion != pending.view.doc.version) {
+            return;
+          }
         }
       }
       _focusedRegion = pending.group.region;
@@ -28030,20 +28062,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
     // A tap on the current caret may leave the editor without a pending frame.
     WidgetsBinding.instance.ensureVisualUpdate();
-  }
-
-  _LocalFileLinkTarget? _fileLinkPathAtPointer(
-    OpenDoc view,
-    int offset,
-    Offset down,
-    Offset up,
-  ) {
-    final link = view.inputFieldKey.currentState?.fileLinkAtPointer(
-      offset,
-      down,
-      release: up,
-    );
-    return link == null ? null : _localFileLinkPath(view, link);
   }
 
   void _onEditorPointerCancel(PointerCancelEvent event) {
@@ -37394,15 +37412,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 syntaxTokenColor: _tokenColor,
                                 rangeDecorations: rangeDecorations,
                                 canHoverFileLink: (link) =>
+                                    link.isWeb ||
                                     _localFileLinkPath(active, link) != null,
                                 onOpenFileLink: (link) {
                                   if (!mounted || _disposing) return;
-                                  final target = _localFileLinkPath(active, link);
-                                  if (target == null) return;
-                                  _activateSplitEditorView(g, active);
-                                  if (identical(_active, active)) {
-                                    unawaited(_openEditorFileLink(target));
+                                  if (!link.isWeb &&
+                                      _localFileLinkPath(active, link) == null) {
+                                    return;
                                   }
+                                  _activateSplitEditorView(g, active);
+                                  unawaited(_followEditorLink(active, link));
                                 },
                                 caretOverlay: caretOverlay,
                                 reserveCaretOverlayLineSpace:

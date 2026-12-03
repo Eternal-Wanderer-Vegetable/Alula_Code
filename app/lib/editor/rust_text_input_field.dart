@@ -432,8 +432,8 @@ class RustTextInputField extends StatefulWidget {
   final List<EditorRangeDecoration> rangeDecorations;
 
   /// Enables file-link feedback for a host that also handles modifier-click.
-  final bool Function(DocumentFileLink link)? canHoverFileLink;
-  final ValueChanged<DocumentFileLink>? onOpenFileLink;
+  final bool Function(DocumentLink link)? canHoverFileLink;
+  final ValueChanged<DocumentLink>? onOpenFileLink;
 
   /// Optional popup positioned beside the local caret and clamped to the
   /// visible editor viewport.
@@ -702,8 +702,8 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   static const _fileLinkHintDelay = Duration(milliseconds: 300);
   bool _trackingFileLinkHover = false;
   Offset? _fileLinkHoverPosition;
-  DocumentFileLink? _hoveredFileLink;
-  DocumentFileLink? _fileLinkHint;
+  DocumentLink? _hoveredFileLink;
+  DocumentLink? _fileLinkHint;
   Timer? _fileLinkHintTimer;
   OverlayEntry? _fileLinkHintEntry;
 
@@ -720,7 +720,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
 
   /// Matches an absolute document offset against the glyphs at both pointer
   /// positions. A nearby caret position alone can also refer to blank space.
-  DocumentFileLink? fileLinkAtPointer(
+  DocumentLink? linkAtPointer(
     int offset,
     Offset position, {
     Offset? release,
@@ -736,7 +736,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
             cached.startUtf16 <= offset &&
             offset <= cached.endUtf16
         ? cached
-        : window.document.fileLinkAt(offset);
+        : window.document.linkAt(offset);
     if (link == null || link.version != window.version) return null;
     final editable = _findEditableRenderObject(context);
     if (editable == null || !editable.attached) return null;
@@ -781,13 +781,13 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     _fileLinkHintTimer = Timer(_fileLinkHintDelay, _showFileLinkHint);
   }
 
-  DocumentFileLink? _fileLinkAtHoverPosition(Offset position) {
+  DocumentLink? _fileLinkAtHoverPosition(Offset position) {
     final window = widget.inputWindow;
     final offset = _textOffsetAtGlobalPosition(position);
     if (offset == null || offset < 0 || offset > window.text.length) {
       return null;
     }
-    return fileLinkAtPointer(window.startUtf16 + offset, position);
+    return linkAtPointer(window.startUtf16 + offset, position);
   }
 
   void _showFileLinkHint() {
@@ -894,7 +894,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   }
 
   void _updateFileLinkHover() {
-    DocumentFileLink? link;
+    DocumentLink? link;
     final keyboard = HardwareKeyboard.instance;
     final modifier = defaultTargetPlatform == TargetPlatform.macOS
         ? keyboard.isMetaPressed
