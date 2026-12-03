@@ -7230,6 +7230,21 @@
       "evidence": "Windows 完整门禁 Flutter 2,254 项通过、3 项跳过，专项 125 项通过，Windows Release 构建与独立桌面夹具 16 个原生检查点通过。固定 Code-OSS 桌面采样及后续宿主见 docs/diagnostics/2026-12-03-p05/p05.505-quick-access-contributions.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-558",
+      "name": "P05.506 CMD-02/03 Quick Open 文件动作与位置输入",
+      "description": "Issue #20。文件结果复制路径、分页和异步候选、MRU，以及位置后台接受、修饰键、取消与 UTF-16 边界。",
+      "dependencies": [
+        "feat-245",
+        "feat-246",
+        "feat-259",
+        "feat-263"
+      ],
+      "status": "done",
+      "evidence": "Windows 完整门禁 Flutter 2,255 项通过、3 项跳过，Windows Release 夹具 15 项、Linux 专项 74 项通过。固定 Code-OSS 对照见 docs/diagnostics/2026-12-03-p05/p05.506-quick-open-position.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

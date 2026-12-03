@@ -220,7 +220,11 @@ String _readLineContent(
 /// provider accepts the numeric prefix and ignores trailing input.
 int? _parseIntPrefix(String value) {
   final match = RegExp(r'^[+-]?\d+').firstMatch(value);
-  return match == null ? null : int.tryParse(match.group(0)!);
+  if (match == null) return null;
+  final prefix = match.group(0)!;
+  // Coordinates outside Dart's integer range still clamp to a document edge.
+  return int.tryParse(prefix) ??
+      (prefix.startsWith('-') ? -0x7FFFFFFFFFFFFFFF : 0x7FFFFFFFFFFFFFFF);
 }
 
 int _sign(int value) => value < 0

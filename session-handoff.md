@@ -4,6 +4,8 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #20 对应 P05.506 / feat-558，已完成。分支 `codex/issue-20-quick-open` 基于 `main` 的 `094a0adb`。主要改动在 `app/lib/workbench/workbench_page.dart`、`quick_input.dart`、`goto_position.dart`。实测与固定参考见[验收记录](docs/diagnostics/2026-12-03-p05/p05.506-quick-open-position.md)。macOS 实机与视觉对照保留验收。接续从最新 `main` 和 docs/03 核对下一独立 issue。
+
 Issue #19 对应 P05.505 / feat-557，完成 Quick Access 的主窗口提供程序与命令贡献切片。分支 codex/issue-19-quick-access 基于 main 的 466dedce。主要改动位于 app/lib/workbench/workbench_page.dart、commands.dart、keybindings.dart、quick_input.dart。
 
 Windows 完整门禁 Flutter 2,254 项通过、3 项跳过，专项 125 项通过，Windows Release 独立桌面夹具 16 个检查点。Search、Tasks、Debug 等后续宿主与 macOS 实机及像素对照的待验收项见[验收记录](docs/diagnostics/2026-12-03-p05/p05.505-quick-access-contributions.md)。接续从最新 main 和 docs/03 核对下一独立项。

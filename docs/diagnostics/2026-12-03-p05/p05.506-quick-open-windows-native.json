@@ -1,0 +1,298 @@
+{
+  "platform": "Windows private WinSta0 desktop",
+  "checkpoints": [
+    {
+      "name": "restored source editor focus",
+      "input": null,
+      "hint": null,
+      "rows": [],
+      "focus": null,
+      "editorFocus": [
+        {
+          "focused": true,
+          "text": "bravo 🦊\nfixture\n",
+          "selection": 0
+        }
+      ],
+      "history": []
+    },
+    {
+      "name": "F1 workbench.action.gotoLine",
+      "input": "",
+      "hint": "输入命令名（> 前缀可省）",
+      "rows": [
+        "qi-Emmet: 减少 0.1",
+        "qi-Emmet: 减少 1",
+        "qi-Emmet: 减少 10",
+        "qi-Emmet: 增加 0.1",
+        "qi-Emmet: 增加 1",
+        "qi-Emmet: 增加 10",
+        "qi-Merge Editor: Open Merge Editor",
+        "qi-导航: 关闭类型层级",
+        "qi-导航: 关闭调用层级",
+        "qi-导航: 前进",
+        "qi-导航: 后退",
+        "qi-导航: 显示传入调用",
+        "qi-导航: 显示传出调用",
+        "qi-导航: 显示子类型",
+        "qi-导航: 显示父类型",
+        "qi-导航: 转到上次编辑位置",
+        "qi-导航: 转到声明",
+        "qi-导航: 转到实现",
+        "qi-导航: 转到类型定义",
+        "qi-导航: 速览声明",
+        "qi-导航: 速览实现",
+        "qi-导航: 速览类型定义",
+        "qi-导航: 重定位类型层级",
+        "qi-导航: 重定位调用层级"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": []
+    },
+    {
+      "name": "open workbench.action.gotoLine",
+      "input": ":",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "rows": [
+        "qi-转到: 转到行/列…"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "preview visible line and column",
+      "input": ":2,3",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "rows": [],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "background acceptance keeps position input active",
+      "input": ":2,3",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "rows": [],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "preview after background acceptance",
+      "input": ":1",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "rows": [],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "Escape restores committed position and editor focus",
+      "input": null,
+      "hint": null,
+      "rows": [],
+      "focus": null,
+      "editorFocus": [
+        {
+          "focused": true,
+          "text": "bravo 🦊\nfixture\n",
+          "selection": 11
+        }
+      ],
+      "history": [
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "F1 workbench.action.gotoOffset",
+      "input": "",
+      "hint": "输入命令名（> 前缀可省）",
+      "rows": [
+        "qi-separator-最近使用",
+        "qi-转到: 转到行/列…",
+        "qi-separator-其他命令",
+        "qi-Emmet: 减少 0.1",
+        "qi-Emmet: 减少 1",
+        "qi-Emmet: 减少 10",
+        "qi-Emmet: 增加 0.1",
+        "qi-Emmet: 增加 1",
+        "qi-Emmet: 增加 10",
+        "qi-Merge Editor: Open Merge Editor",
+        "qi-导航: 关闭类型层级",
+        "qi-导航: 关闭调用层级",
+        "qi-导航: 前进",
+        "qi-导航: 后退",
+        "qi-导航: 显示传入调用",
+        "qi-导航: 显示传出调用",
+        "qi-导航: 显示子类型",
+        "qi-导航: 显示父类型",
+        "qi-导航: 转到上次编辑位置",
+        "qi-导航: 转到声明",
+        "qi-导航: 转到实现",
+        "qi-导航: 转到类型定义",
+        "qi-导航: 速览声明",
+        "qi-导航: 速览实现"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "open workbench.action.gotoOffset",
+      "input": "::",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "rows": [
+        "qi-转到: 转到字符偏移…"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.gotoOffset",
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "offset inside emoji snaps to UTF-16 scalar boundary",
+      "input": "::8",
+      "hint": "转到行/列（:行:列，::字符偏移）",
+      "rows": [],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.gotoOffset",
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "offset acceptance restores editor focus",
+      "input": null,
+      "hint": null,
+      "rows": [],
+      "focus": null,
+      "editorFocus": [
+        {
+          "focused": true,
+          "text": "bravo 🦊\nfixture\n",
+          "selection": 6
+        }
+      ],
+      "history": [
+        "workbench.action.gotoOffset",
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "F1 workbench.action.quickOpen",
+      "input": "",
+      "hint": "输入命令名（> 前缀可省）",
+      "rows": [
+        "qi-separator-最近使用",
+        "qi-转到: 转到字符偏移…",
+        "qi-转到: 转到行/列…",
+        "qi-separator-其他命令",
+        "qi-Emmet: 减少 0.1",
+        "qi-Emmet: 减少 1",
+        "qi-Emmet: 减少 10",
+        "qi-Emmet: 增加 0.1",
+        "qi-Emmet: 增加 1",
+        "qi-Emmet: 增加 10",
+        "qi-Merge Editor: Open Merge Editor",
+        "qi-导航: 关闭类型层级",
+        "qi-导航: 关闭调用层级",
+        "qi-导航: 前进",
+        "qi-导航: 后退",
+        "qi-导航: 显示传入调用",
+        "qi-导航: 显示传出调用",
+        "qi-导航: 显示子类型",
+        "qi-导航: 显示父类型",
+        "qi-导航: 转到上次编辑位置",
+        "qi-导航: 转到声明",
+        "qi-导航: 转到实现",
+        "qi-导航: 转到类型定义",
+        "qi-导航: 速览声明"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.gotoOffset",
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "open workbench.action.quickOpen",
+      "input": "",
+      "hint": "文件名、路径或 path:行:列",
+      "rows": [
+        "qi-查看: 快速打开文件…"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.quickOpen",
+        "workbench.action.gotoOffset",
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "file result with location suffix",
+      "input": "alpha:2:3",
+      "hint": "文件名、路径或 path:行:列",
+      "rows": [
+        "qi-separator-文件结果",
+        "qi-alpha.txt",
+        "qi-button-alpha.txt-0",
+        "qi-button-alpha.txt-1",
+        "qi-button-alpha.txt-2"
+      ],
+      "focus": null,
+      "editorFocus": [],
+      "history": [
+        "workbench.action.quickOpen",
+        "workbench.action.gotoOffset",
+        "workbench.action.gotoLine"
+      ]
+    },
+    {
+      "name": "file location lands in the actual editor",
+      "input": null,
+      "hint": null,
+      "rows": [],
+      "focus": null,
+      "editorFocus": [
+        {
+          "focused": true,
+          "text": "alpha 🦊\nfixture\n",
+          "selection": 11
+        }
+      ],
+      "history": [
+        "workbench.action.quickOpen",
+        "workbench.action.gotoOffset",
+        "workbench.action.gotoLine"
+      ]
+    }
+  ],
+  "dpi": 120,
+  "exeSha256": "fb3441deb748cfc2098e6cfdcda41a33549df465a0e1311c81086308f3f3fae1",
+  "aotSha256": "373e9d3baba61e05f1a5347e810f47c5f1b778be66e2a3cb5ced2b7b2cd6a2d5",
+  "flutterFixtureSha256": "36fb1ad19d14af1688218fe5ecfd69631b4d0c729c32157e05ae62279c62e093",
+  "fileSha256": {
+    "alpha.txt": "92f343aa79ca27ef21fde8c83f46e7386ed72cab283eaa6767c4a800df514a66",
+    "bravo.txt": "34e6b9799c53373901d05559ee83c8f0475ed5beb378b130fcdfbbdcd182c3b8",
+    "charlie.txt": "cae21afdb7b4dabab415f0b027ee3d093c87fb8811be0f48e180bff180e912dc"
+  },
+  "exit": 0,
+  "passed": true
+}

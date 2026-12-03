@@ -80,6 +80,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.selection.extentOffset, 8,
         reason: 'valid input previews the target');
+    await tester.enterText(input, ':');
+    await tester.pumpAndSettle();
+    expect(controller.selection, original);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(input, findsOneWidget);
+    await tester.enterText(input, ':2#3');
+    await tester.pumpAndSettle();
+    expect(controller.selection.extentOffset, 8);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(controller.selection, original);
@@ -258,6 +267,40 @@ void main() {
         ? LogicalKeyboardKey.metaLeft
         : LogicalKeyboardKey.controlLeft;
     await aside('workbench.action.gotoOffset', '::10', 9, primary);
+
+    await tester.tap(find.byKey(const ValueKey('editor-tab-label-editor-70')));
+    await tester.pumpAndSettle();
+    final position = commands.execute('workbench.action.gotoLine');
+    await tester.pumpAndSettle();
+    await tester.enterText(input, ':2,3');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(panel, findsOneWidget);
+    expect(tester.widget<TextField>(input).focusNode!.hasPrimaryFocus, isTrue);
+    expect(selection('editor').extentOffset, 8);
+
+    await tester.enterText(input, ':-1#2');
+    await tester.pumpAndSettle();
+    expect(selection('editor').extentOffset, 14);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(panel, findsOneWidget);
+    expect(selection('editor').extentOffset, 8);
+    expect(selection('editor-2').extentOffset, 14);
+    expect(tester.widget<TextField>(input).focusNode!.hasPrimaryFocus, isTrue);
+
+    await tester.enterText(input, ':1');
+    await tester.pumpAndSettle();
+    expect(selection('editor').extentOffset, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(await position, CommandExecutionStatus.executed);
+    expect(selection('editor').extentOffset, 8);
+    expect(selection('editor-2').extentOffset, 14);
+    expect(editor('editor').focusNode!.hasFocus, isTrue);
     expect(file.readAsStringSync(), 'alpha\r\n😀beta\r\nlast');
   },
       variant: const TargetPlatformVariant({

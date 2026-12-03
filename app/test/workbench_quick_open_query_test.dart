@@ -14,6 +14,7 @@ import 'package:flutter/gestures.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
 
@@ -1046,6 +1047,17 @@ void main() {
     final previous = find.byKey(const ValueKey('quick-open-previous-page'));
     final loading = find.byKey(const ValueKey('quick-input-loading'));
     final recentGroup = find.byKey(const ValueKey('qi-separator-最近打开'));
+    final clipboard = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        clipboard.add((call.arguments as Map)['text'] as String);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
 
     List<String> visibleResults() => tester
         .widgetList<Container>(find.byWidgetPredicate(
@@ -1085,10 +1097,42 @@ void main() {
     final initialLastPage = visibleResults();
 
     final field = tester.widget<TextField>(filter);
+    final acceptedName = initialLastPage.first;
+    final absolutePath = p.normalize(p.join(root.path, acceptedName));
+    final historyBeforeCopy = history.load().quickOpenFiles;
+    await tester.tap(find.byTooltip('复制绝对路径'));
+    await tester.pumpAndSettle();
+    expect(clipboard, [absolutePath]);
+    expect(visibleResults(), initialLastPage);
+    expect(field.controller!.text, 'orbit');
+    expect(field.focusNode!.hasPrimaryFocus, isTrue);
+    expect(history.load().quickOpenFiles, historyBeforeCopy);
+    expect(
+      tester
+          .widget<RustTextInputField>(find.byType(RustTextInputField))
+          .inputWindow
+          .initialValue
+          .text,
+      'source',
+    );
+
+    await tester.enterText(filter, 'orbit:2:3');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(clipboard, [absolutePath, acceptedName]);
+    expect(visibleResults(), initialLastPage);
+    expect(field.controller!.text, 'orbit:2:3');
+    expect(field.focusNode!.hasPrimaryFocus, isTrue);
+    expect(history.load().quickOpenFiles, historyBeforeCopy);
+
+    await tester.enterText(filter, 'orbit');
     field.focusNode!.requestFocus();
     field.controller!.selection = const TextSelection.collapsed(offset: 5);
     await tester.pump();
-    final acceptedName = initialLastPage.first;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await waitUntil(() => history
         .load()
@@ -1113,6 +1157,19 @@ void main() {
         recentGroup.evaluate().isNotEmpty &&
         visibleResults().firstOrNull == acceptedName);
     expect(tester.widget<TextField>(filter).controller!.text, 'orbit*');
+    await tester.tap(find.byTooltip('复制相对路径'));
+    await tester.pumpAndSettle();
+    expect(clipboard.last, acceptedName);
+    expect(recentGroup, findsOneWidget);
+    await tester.enterText(filter, 'missing-file');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    expect(clipboard, [
+      absolutePath,
+      acceptedName,
+      acceptedName,
+    ]);
   });
 
   testWidgets('Quick Open opens in background with the right arrow',
