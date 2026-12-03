@@ -1,0 +1,889 @@
+{
+  "issue": 18,
+  "baseCommit": "b452e9b33abc1417960b12194f0207fde8fc60e1",
+  "fixtureInputSha256": {
+    "file #1.txt": "1b03b3bc204e0e7d26902604bc56d9571a58c54d3151b177ae7b93d4f9aebfa4",
+    "file 2.txt": "fd0e7709ddf7d76179be20965fe55fb2b089a6bd552a289e90ee5fb310a18173",
+    "file 3.txt": "7308d48d3debf78777b8baaba59f146758cd7c819fbf0ac344744e0b2a16e267"
+  },
+  "windows": {
+    "build": "Windows 11 26200",
+    "dragSources": [
+      "Explorer CF_HDROP",
+      "separate WinForms OLE CF_HDROP"
+    ],
+    "ime": "Microsoft Pinyin",
+    "dragAndInputFixtureAotSha256": "f821aa438582f0f9199f2edb122edb5d36d495563b64a3b660d618f4ffea3c2d",
+    "finalMenuBuildAotSha256": "e2466e41c4a1ef174822509515e93affe633ced265f765b2dc8e7b49e22ef843",
+    "mainWindowChecks": [
+      {
+        "check": "hover file #1.txt",
+        "window": "main",
+        "focusPath": [],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 1,
+            "committed": "// Alula Code\n// 打开一个文件夹开始工作，或在此处体验编辑同步。\n",
+            "displayed": "// Alula Code\n// 打开一个文件夹开始工作，或在此处体验编辑同步。\n",
+            "focused": false
+          }
+        ],
+        "overlays": [
+          "auxiliary-return-body-editor-overlay-center"
+        ]
+      },
+      {
+        "check": "drop file #1.txt",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor",
+          "editor-drop-area-editor",
+          "wb-region-editor",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "Escape cancels Explorer drag",
+        "window": "main",
+        "focusPath": [],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "hover file 2.txt",
+        "window": "main",
+        "focusPath": [],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          }
+        ],
+        "overlays": [
+          "auxiliary-return-body-editor-overlay-splitRight"
+        ]
+      },
+      {
+        "check": "drop file 2.txt",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor-2",
+          "editor-drop-area-editor-2",
+          "wb-region-editor-2",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "sidebar rejects file drop",
+        "window": "main",
+        "focusPath": [],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "editor IME preedit",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor-2",
+          "editor-drop-area-editor-2",
+          "wb-region-editor-2",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\nni'hao",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "editor IME commit",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor-2",
+          "editor-drop-area-editor-2",
+          "wb-region-editor-2",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n你好",
+            "displayed": "Client 二 😀\n你好",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "editor IME undo",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor-2",
+          "editor-drop-area-editor-2",
+          "wb-region-editor-2",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "F6 panel",
+        "window": "main",
+        "focusPath": [
+          "Widget-[<'problems-results-focus'>]",
+          "problems-panel-focus",
+          "0",
+          "[<0>]",
+          "wb-region-panel",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "F6 secondary sidebar",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "search-input",
+          "builtin-view-focus-search",
+          "sidebar-panel-view-drop-secondary",
+          "wb-region-secondarySidebar",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "F6 primary sidebar",
+        "window": "main",
+        "focusPath": [
+          "Widget-[<'builtin-view-focus-explorer'>]",
+          "sidebar-panel-view-drop-primary",
+          "wb-region-sidebar",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "File menu",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "_TitleBarPart.menus",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "menu returns editor focus",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor-2",
+          "editor-drop-area-editor-2",
+          "wb-region-editor-2",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      }
+    ],
+    "auxiliaryWindowChecks": [
+      {
+        "check": "auxiliary receives moved document",
+        "window": "aux",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "0",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": null,
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "auxiliary IME preedit",
+        "window": "aux",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "0",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": null,
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\nni'hao",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "auxiliary IME commit",
+        "window": "aux",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "0",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": null,
+            "id": 3,
+            "committed": "Client 二 😀\n你好",
+            "displayed": "Client 二 😀\n你好",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "auxiliary owns undo",
+        "window": "aux",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "0",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": null,
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "main window after auxiliary close",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor",
+          "editor-drop-area-editor",
+          "wb-region-editor",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      }
+    ]
+  },
+  "linux": {
+    "build": "Ubuntu 24.04 WSL2, Xvfb, xfwm4 4.18.0",
+    "dragSources": [
+      "Thunar 4.18.8 text/uri-list",
+      "separate GTK 3 text/uri-list source"
+    ],
+    "ime": "IBus libpinyin 1.15.7",
+    "finalFocusFixtureAotSha256": "9ebd237aaf697f089ae6cc067a4f6fb82d1acb4a98110f5b5909bd7062d58c1d",
+    "dropChecks": [
+      {
+        "check": "hover file #1.txt",
+        "window": "main",
+        "focusPath": [],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 1,
+            "committed": "// Alula Code\n// 打开一个文件夹开始工作，或在此处体验编辑同步。\n",
+            "displayed": "// Alula Code\n// 打开一个文件夹开始工作，或在此处体验编辑同步。\n",
+            "focused": false
+          }
+        ],
+        "overlays": [
+          "auxiliary-return-body-editor-overlay-center"
+        ]
+      },
+      {
+        "check": "drop file #1.txt",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor",
+          "editor-drop-area-editor",
+          "wb-region-editor",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "Escape cancels Explorer drag",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor",
+          "editor-drop-area-editor",
+          "wb-region-editor",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "hover file 2.txt",
+        "window": "main",
+        "focusPath": [],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          }
+        ],
+        "overlays": [
+          "auxiliary-return-body-editor-overlay-splitRight"
+        ]
+      },
+      {
+        "check": "drop file 2.txt",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor-2",
+          "editor-drop-area-editor-2",
+          "wb-region-editor-2",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "sidebar rejects URI drop",
+        "window": "main",
+        "focusPath": [],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 2,
+            "committed": "Explorer 😀\nfirst\n",
+            "displayed": "Explorer 😀\nfirst\n",
+            "focused": false
+          },
+          {
+            "region": "editor-body-drop-editor-2",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      }
+    ],
+    "mainAndAuxiliaryWindowChecks": [
+      {
+        "check": "editor IME preedit",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor",
+          "editor-drop-area-editor",
+          "wb-region-editor",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n你好",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "editor IME commit",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor",
+          "editor-drop-area-editor",
+          "wb-region-editor",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n你好",
+            "displayed": "Client 二 😀\n你好",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "editor IME undo",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor",
+          "editor-drop-area-editor",
+          "wb-region-editor",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "F6 panel",
+        "window": "main",
+        "focusPath": [
+          "Widget-[<'problems-results-focus'>]",
+          "problems-panel-focus",
+          "0",
+          "[<0>]",
+          "wb-region-panel",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "F6 secondary sidebar",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "search-input",
+          "builtin-view-focus-search",
+          "sidebar-panel-view-drop-secondary",
+          "wb-region-secondarySidebar",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "F6 primary sidebar",
+        "window": "main",
+        "focusPath": [
+          "Widget-[<'builtin-view-focus-explorer'>]",
+          "sidebar-panel-view-drop-primary",
+          "wb-region-sidebar",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "File menu",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "_TitleBarPart.menus",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": false
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "menu returns editor focus",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor",
+          "editor-drop-area-editor",
+          "wb-region-editor",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "auxiliary receives moved document",
+        "window": "aux",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "0",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": null,
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "auxiliary IME preedit",
+        "window": "aux",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "0",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": null,
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n你好",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "auxiliary IME commit",
+        "window": "aux",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "0",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": null,
+            "id": 3,
+            "committed": "Client 二 😀\n你好",
+            "displayed": "Client 二 😀\n你好",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "auxiliary owns undo",
+        "window": "aux",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "0",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": null,
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      },
+      {
+        "check": "main window after auxiliary close",
+        "window": "main",
+        "focusPath": [
+          "Widget",
+          "rust-bounded-text-input",
+          "editor-body-drop-editor",
+          "editor-drop-area-editor",
+          "wb-region-editor",
+          "_ScaffoldSlot.body"
+        ],
+        "documents": [
+          {
+            "region": "editor-body-drop-editor",
+            "id": 3,
+            "committed": "Client 二 😀\n",
+            "displayed": "Client 二 😀\n",
+            "focused": true
+          }
+        ],
+        "overlays": []
+      }
+    ]
+  }
+}

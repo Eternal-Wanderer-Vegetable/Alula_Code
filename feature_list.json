@@ -7199,6 +7199,21 @@
       "evidence": "Windows/Linux 完整门禁各 2,249 项 Flutter 通过、3 项跳过；两端专项各 25 项，原生窗口各 20 个检查点及三次正常退出。证据见 docs/diagnostics/2026-12-03-p05/p05.503-welcome-startup.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-556",
+      "name": "P05.504 LAY-20 原生跨应用拖放与输入焦点",
+      "description": "Issue #18。接通主窗的系统文件拖放、组落点和一次性路由，复验菜单、侧栏、面板、辅助窗和编辑器的 IME、快捷键与撤销归属。",
+      "dependencies": [
+        "feat-115",
+        "feat-471",
+        "feat-474",
+        "feat-549"
+      ],
+      "status": "done",
+      "evidence": "Linux 完整门禁 Flutter 2,250 项通过、3 项跳过。Windows 专项 40 项通过，两端各 19 个原生检查点。Windows 全量初跑的三项失败均通过独立复跑。证据见 docs/diagnostics/2026-12-03-p05/p05.504-native-resource-drop-focus.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

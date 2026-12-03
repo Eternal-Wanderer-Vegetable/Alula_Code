@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -6,7 +8,7 @@ import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 import 'auxiliary_window_transfer.dart';
 import 'editor_drop_overlay.dart';
 
-/// Presents a native drop target for an auxiliary editor tab.
+/// Presents a native drop target for auxiliary tabs and, where enabled, files.
 class AuxiliaryTabDropTarget extends StatefulWidget {
   const AuxiliaryTabDropTarget({
     super.key,
@@ -16,6 +18,8 @@ class AuxiliaryTabDropTarget extends StatefulWidget {
     required this.onDrop,
     required this.child,
     this.bodyOverlayAt,
+    this.acceptsResources,
+    this.onResourceDrop,
   });
 
   final String keyPrefix;
@@ -30,6 +34,8 @@ class AuxiliaryTabDropTarget extends StatefulWidget {
     bool disableSplit,
     bool copy,
   ) onDrop;
+  final bool Function()? acceptsResources;
+  final void Function(List<Uri>, EditorDropOverlayMode)? onResourceDrop;
   final Widget child;
 
   @override
@@ -38,6 +44,7 @@ class AuxiliaryTabDropTarget extends StatefulWidget {
 
 class _AuxiliaryTabDropTargetState extends State<AuxiliaryTabDropTarget> {
   static const _inputChannel = MethodChannel('alula/drag_input');
+  static final _handledResourceDrops = Expando<bool>();
 
   EditorDropOverlayMode? _hoverMode;
   int _hoverRevision = 0;
@@ -58,6 +65,46 @@ class _AuxiliaryTabDropTargetState extends State<AuxiliaryTabDropTarget> {
     final ticket =
         AuxiliaryTabDragTicket.tryParse(session.items.single.localData);
     return ticket != null && widget.canAccept(ticket) ? ticket : null;
+  }
+
+  bool _acceptsResources(DropSession session) =>
+      widget.onResourceDrop != null &&
+      widget.acceptsResources?.call() == true &&
+      _handledResourceDrops[session] != true &&
+      session.allowedOperations.contains(DropOperation.copy) &&
+      session.items.isNotEmpty &&
+      session.items.every(
+        (item) => item.localData == null && item.canProvide(Formats.fileUri),
+      );
+
+  Future<Uri?> _readResource(DropItem item) async {
+    final reader = item.dataReader;
+    if (reader == null || !reader.canProvide(Formats.fileUri)) return null;
+    final result = Completer<Uri?>();
+    final progress = reader.getValue<Uri>(
+      Formats.fileUri,
+      result.complete,
+      onError: (_) => result.complete(null),
+    );
+    if (progress == null) return null;
+    return result.future.timeout(const Duration(seconds: 10), onTimeout: () {
+      progress.cancel();
+      return null;
+    });
+  }
+
+  Future<void> _performResourceDrop(PerformDropEvent event) async {
+    final session = event.session;
+    _handledResourceDrops[session] = true;
+    final onDrop = widget.onResourceDrop!;
+    final bodyOverlayAt = widget.bodyOverlayAt;
+    final reads = Future.wait(session.items.map(_readResource));
+    final disableSplit = bodyOverlayAt != null && await _splitTogglePressed();
+    if (!mounted || widget.acceptsResources?.call() != true) return;
+    final mode =
+        bodyOverlayAt?.call(event.position.global, disableSplit) ?? widget.mode;
+    final resources = (await reads).whereType<Uri>().toList();
+    if (mounted && resources.isNotEmpty) onDrop(resources, mode);
   }
 
   void _setHoverMode(EditorDropOverlayMode? mode) {
@@ -90,12 +137,17 @@ class _AuxiliaryTabDropTargetState extends State<AuxiliaryTabDropTarget> {
   Widget build(BuildContext context) {
     final hoverMode = _hoverMode;
     return DropRegion(
-      formats: const [],
+      formats:
+          widget.onResourceDrop == null ? const [] : const [Formats.fileUri],
       hitTestBehavior: HitTestBehavior.opaque,
       onDropOver: (event) async {
-        final operation = _dropOperation(event.session);
-        if (operation == DropOperation.none ||
-            _acceptedTicket(event.session) == null) {
+        final session = event.session;
+        final operation = _acceptsResources(session)
+            ? DropOperation.copy
+            : _acceptedTicket(session) == null
+                ? DropOperation.none
+                : _dropOperation(session);
+        if (operation == DropOperation.none) {
           _clearHover();
           return DropOperation.none;
         }
@@ -113,6 +165,11 @@ class _AuxiliaryTabDropTargetState extends State<AuxiliaryTabDropTarget> {
       onDropEnded: (_) => _clearHover(),
       onPerformDrop: (event) async {
         _clearHover();
+        if (event.acceptedOperation == DropOperation.copy &&
+            _acceptsResources(event.session)) {
+          await _performResourceDrop(event);
+          return;
+        }
         final ticket = _acceptedTicket(event.session);
         final operation = event.acceptedOperation;
         if (ticket == null ||
