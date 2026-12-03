@@ -302,8 +302,8 @@ void observe(String profile) {
             (widget.source as Text).data!,
           ];
         }
-        if (widget is ListTile && widget.title is ProblemsTableLine) {
-          final cells = widget.title! as ProblemsTableLine;
+        if (widget is ProblemsTableLine && !widget.header) {
+          final cells = widget;
           final key = widget.key;
           String label(Widget widget) {
             final text = (widget is Tooltip ? widget.child : widget) as Text;
@@ -321,7 +321,7 @@ void observe(String profile) {
             'source': label(cells.source),
             'cells': cellBounds(element, 'cell'),
             'canOpen': widget.onTap != null,
-            'focused': focusChain.contains(element),
+            'focused': widget.focused,
             'selected': widget.selected,
             'bounds': bounds(element),
           });

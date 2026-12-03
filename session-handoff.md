@@ -4,6 +4,8 @@ Last Updated: 2026-12-03
 
 ## Current Objective
 
+Issue #24 对应 P05.510 / feat-562 Problems 跨页筛选与诊断刷新，分支 `codex/issue-24-problems` 基于 `b9aea541`。实现位于 `app/lib/workbench/workbench_page.dart` 与 `problems_table.dart`，回归位于 `app/test/workbench_paged_problems_test.dart`。下次从最新 `main` 选择待办。语言服务提供程序归 P08，macOS 设备验收保留。[验收记录](docs/diagnostics/2026-12-03-p05/p05.510-paged-problems.md)。
+
 Issue #23 对应 P05.509 / feat-561，分支 `codex/issue-23-hierarchy` 基于 `cb8772c9`。层级树展开和选区定位在 `app/lib/workbench/workbench_page.dart`，工作台矩阵在 `app/test/call_hierarchy_test.dart`。Linux 全量门禁、真实 rust-analyzer 与 clangd 的 Release 验收已完成。[验收记录](docs/diagnostics/2026-12-03-p05/p05.509-symbol-hierarchy.md)
 
 Issue #22 对应 P05.508 / feat-560，基于 `1036d01f` 的分支 `codex/issue-22-peek-navigation`。语义请求归属和 Peek 行为在 `app/lib/workbench/workbench_page.dart`，取消在 Dart bridge，历史选区在 `app/lib/editor/navigation_history.dart`。

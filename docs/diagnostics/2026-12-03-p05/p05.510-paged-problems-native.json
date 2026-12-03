@@ -1,0 +1,325 @@
+{
+  "panel": {
+    "editor-ready": {
+      "filterText": null,
+      "filterCount": null,
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": true,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "provider-ready": {
+      "filterText": null,
+      "filterCount": null,
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": true,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "first-page": {
+      "filterText": "",
+      "filterCount": "129 / 133",
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": false,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "first-page-memory": {
+      "n_processes": 2,
+      "processes": [
+        {
+          "name": "alula_app",
+          "peak_private": 0,
+          "pid": 241189,
+          "ppid": 241183,
+          "private": 244207616,
+          "pss": 259905536,
+          "working_set": 337543168
+        },
+        {
+          "name": "async_completio",
+          "peak_private": 0,
+          "pid": 241273,
+          "ppid": 241189,
+          "private": 2277376,
+          "pss": 2291712,
+          "working_set": 3973120
+        }
+      ],
+      "root_pid": 241189,
+      "total_private_bytes": 246484992,
+      "total_private_mib": 235.1,
+      "total_working_set_bytes": 341516288
+    },
+    "second-page": {
+      "filterText": "",
+      "filterCount": "5 / 133",
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": false,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "first-again": {
+      "filterText": "",
+      "filterCount": "129 / 133",
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": false,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "cross-page-filter": {
+      "filterText": "page beacon",
+      "filterCount": "1 / 133",
+      "filterFocused": true,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": false,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "filtered-page-memory": {
+      "n_processes": 2,
+      "processes": [
+        {
+          "name": "alula_app",
+          "peak_private": 0,
+          "pid": 241189,
+          "ppid": 241183,
+          "private": 240422912,
+          "pss": 256120832,
+          "working_set": 333758464
+        },
+        {
+          "name": "async_completio",
+          "peak_private": 0,
+          "pid": 241273,
+          "ppid": 241189,
+          "private": 2277376,
+          "pss": 2291712,
+          "working_set": 3973120
+        }
+      ],
+      "root_pid": 241189,
+      "total_private_bytes": 242700288,
+      "total_private_mib": 231.5,
+      "total_working_set_bytes": 337731584
+    },
+    "selected-tree-row": {
+      "filterText": "page beacon",
+      "filterCount": "1 / 133",
+      "filterFocused": false,
+      "resultsFocused": true,
+      "nativeWindowFocused": true,
+      "editorFocused": false,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "table-selection-and-focus": {
+      "filterText": "page beacon",
+      "filterCount": "1 / 133",
+      "filterFocused": false,
+      "resultsFocused": true,
+      "nativeWindowFocused": true,
+      "editorFocused": false,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": [
+        {
+          "message": "page beacon",
+          "focused": true,
+          "selected": true
+        }
+      ]
+    },
+    "stale-selection-cleared": {
+      "filterText": "page beacon",
+      "filterCount": "0 / 135",
+      "filterFocused": false,
+      "resultsFocused": true,
+      "nativeWindowFocused": true,
+      "editorFocused": false,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "replacement-on-current-snapshot": {
+      "filterText": "replacement beacon",
+      "filterCount": "1 / 135",
+      "filterFocused": true,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": false,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": [
+        {
+          "message": "replacement beacon",
+          "focused": false,
+          "selected": false
+        }
+      ]
+    },
+    "sourceHashes": {
+      "m_source.rs": "c2b01133f351a1943b74d2a3ae18105d4244af45913e495adb93a2ab3fdd991e",
+      "z_target.rs": "926eb7b726bd2f88dcc8496b6d83814c7a4e22c7d7ba8de9c47a12868ec64996",
+      "a_before.rs": "50450b3738a2c3d106602cd55aafb80312c5d3567c09837d5bb9362d90ea94a5",
+      "p_fill.rs": "842bd793bfd52271f9f5181aff119731e7a5d589d14f9b11e64e86428677d484"
+    },
+    "exit": 0,
+    "providerExited": true
+  },
+  "F8": {
+    "editor-ready": {
+      "filterText": null,
+      "filterCount": null,
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": true,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "provider-ready": {
+      "filterText": null,
+      "filterCount": null,
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": true,
+      "editor": "m_source.rs 主编辑器",
+      "selection": [
+        0,
+        0
+      ],
+      "peek": null,
+      "tableRows": []
+    },
+    "reverse-opens-first": {
+      "filterText": null,
+      "filterCount": null,
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": true,
+      "editor": "a_before.rs 主编辑器",
+      "selection": [
+        3,
+        8
+      ],
+      "peek": [
+        "first marker",
+        1,
+        133
+      ],
+      "tableRows": []
+    },
+    "reverse-wrap-updated-stats": {
+      "filterText": null,
+      "filterCount": null,
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": true,
+      "editor": "z_target.rs 主编辑器",
+      "selection": [
+        3,
+        8
+      ],
+      "peek": [
+        "page beacon",
+        132,
+        132
+      ],
+      "tableRows": []
+    },
+    "forward-wrap": {
+      "filterText": null,
+      "filterCount": null,
+      "filterFocused": false,
+      "resultsFocused": false,
+      "nativeWindowFocused": true,
+      "editorFocused": true,
+      "editor": "a_before.rs 主编辑器",
+      "selection": [
+        3,
+        8
+      ],
+      "peek": [
+        "first marker",
+        1,
+        132
+      ],
+      "tableRows": []
+    },
+    "sourceHashes": {
+      "m_source.rs": "c2b01133f351a1943b74d2a3ae18105d4244af45913e495adb93a2ab3fdd991e",
+      "z_target.rs": "926eb7b726bd2f88dcc8496b6d83814c7a4e22c7d7ba8de9c47a12868ec64996",
+      "a_before.rs": "50450b3738a2c3d106602cd55aafb80312c5d3567c09837d5bb9362d90ea94a5",
+      "p_fill.rs": "842bd793bfd52271f9f5181aff119731e7a5d589d14f9b11e64e86428677d484"
+    },
+    "exit": 0,
+    "providerExited": true
+  }
+}
