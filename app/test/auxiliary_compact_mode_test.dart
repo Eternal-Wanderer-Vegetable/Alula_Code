@@ -2,7 +2,9 @@ import 'dart:ui' show PointerDeviceKind, SemanticsRole, Tristate;
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/auxiliary_window.dart';
+import 'package:alula_app/workbench/window_chrome_configuration.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +24,7 @@ void main() {
           switch (call.method) {
             case 'isAlwaysOnTop':
             case 'isFocused':
+            case 'isFullScreen':
               return false;
             case 'setPreventClose':
               return null;
@@ -45,7 +48,13 @@ void main() {
       );
       final originalPayload = payload.toArguments();
       await tester.pumpWidget(
-        MaterialApp(home: AuxiliaryEditorApp(payload: payload)),
+        MaterialApp(
+          home: AuxiliaryEditorApp(
+            payload: payload,
+            windowChrome:
+                WindowChromeConfiguration.forPlatform(TargetPlatform.linux),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -176,6 +185,12 @@ void main() {
       );
       expect(
           find.byKey(const ValueKey('auxiliary-close-button')), findsOneWidget);
+      final captionArea = tester.getRect(find.byTooltip('最小化'));
+      final maximizeArea = tester.getRect(find.byTooltip('最大化'));
+      final closeArea = tester.getRect(find.byTooltip('移回主窗口并关闭'));
+      expect(captionArea.size, const Size(32, 30));
+      expect(captionArea.right, maximizeArea.left);
+      expect(maximizeArea.right, closeArea.left);
 
       await tester.tap(compactButton);
       await tester.pumpAndSettle();
@@ -202,6 +217,16 @@ void main() {
       expect(payload.toArguments(), originalPayload);
       expect(calls, hasLength(callsBeforeToggle));
       expect(calls.where((call) => call.method == 'setAlwaysOnTop'), isEmpty);
+
+      final titleRect =
+          tester.getRect(find.byKey(const ValueKey('auxiliary-title-row')));
+      await tester.dragFrom(
+        Offset(titleRect.left + 2, titleRect.center.dy),
+        const Offset(-35, 0),
+      );
+      await tester.pump(kDoubleTapTimeout);
+      final resize = calls.lastWhere((call) => call.method == 'startResizing');
+      expect(resize.arguments, containsPair('resizeEdge', 'left'));
     },
   );
 

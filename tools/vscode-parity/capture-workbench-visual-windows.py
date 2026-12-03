@@ -193,7 +193,25 @@ def close_process(process):
                            capture_output=True, check=False)
 
 
-def collect_alula(exe, temp, workspace, output, results):
+def exercise_client_caption(hwnd):
+    dpi_scale = USER32.GetDpiForWindow(hwnd) / 96
+
+    def click_from_right(offset):
+        left, _, right, _ = client(hwnd)
+        click_logical(hwnd, (right - left) / dpi_scale - offset, 17)
+
+    click_from_right(115)
+    wait_for(lambda: win32gui.IsIconic(hwnd), "caption minimized window", 4)
+    win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+    wait_for(lambda: not win32gui.IsIconic(hwnd), "system restored minimized window", 4)
+    click_from_right(69)
+    wait_for(lambda: USER32.IsZoomed(hwnd), "caption maximized window", 4)
+    click_from_right(69)
+    wait_for(lambda: not USER32.IsZoomed(hwnd), "caption restored maximized window", 4)
+    return ["minimize", "system restore", "maximize", "caption restore"]
+
+
+def collect_alula(exe, temp, workspace, output, results, *, verify_caption=False):
     env = windows_environment(temp / "alula-home")
     overrides = Path(env["HOME"]) / ".alula"
     overrides.mkdir()
@@ -255,6 +273,26 @@ def collect_alula(exe, temp, workspace, output, results):
                            "Alula auxiliary window")
             resize(aux, AUXILIARY)
             snap("auxiliary", aux)
+            if verify_caption:
+                results["auxiliary"]["captionActions"] = exercise_client_caption(aux)
+                left, _, right, _ = client(aux)
+                width = (right - left) * 96 / USER32.GetDpiForWindow(aux)
+                click_logical(aux, width - 153, 17)
+                wait_for(lambda: win32gui.GetWindowLong(aux, win32con.GWL_EXSTYLE) & win32con.WS_EX_TOPMOST,
+                         "auxiliary pinned", 4)
+                click_logical(aux, width - 153, 17)
+                wait_for(lambda: not win32gui.GetWindowLong(aux, win32con.GWL_EXSTYLE) & win32con.WS_EX_TOPMOST,
+                         "auxiliary unpinned", 4)
+                click_logical(aux, width - 23, 17)
+                wait_for(lambda: not win32gui.IsWindow(aux), "auxiliary closed", 12)
+                wait_for(lambda: "sample.txt" in win32gui.GetWindowText(main), "document back in main window", 12)
+                results["auxiliary"]["captionActions"] += ["pin", "unpin", "close", "return document"]
+
+                results["project"]["captionActions"] = exercise_client_caption(main)
+                left, _, right, _ = client(main)
+                click_logical(main, (right - left) * 96 / USER32.GetDpiForWindow(main) - 23, 17)
+                wait_for(lambda: not win32gui.IsWindow(main), "main window closed", 12)
+                results["project"]["captionActions"].append("close")
         finally:
             close_process(process)
 
@@ -364,6 +402,8 @@ def main():
     parser.add_argument("--reference", type=Path, required=True, help="Built pinned Code-OSS checkout")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--side", choices=("both", "alula", "code-oss"), default="both")
+    parser.add_argument("--verify-alula-caption", action="store_true",
+                        help="Click the main and auxiliary client window controls after capturing all six states")
     args = parser.parse_args()
     USER32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
     USER32.SetThreadDpiAwarenessContext.restype = ctypes.c_void_p
@@ -401,7 +441,11 @@ def main():
                            "fixtureSha256": {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted(workspace.iterdir())},
                            "captures": {}}
                 try:
-                    collect(application, temp, workspace, output, results["captures"])
+                    if side == "alula":
+                        collect(application, temp, workspace, output, results["captures"],
+                                verify_caption=args.verify_alula_caption)
+                    else:
+                        collect(application, temp, workspace, output, results["captures"])
                 finally:
                     results["fixtureUnchanged"] = all(
                         sha256((workspace / name).read_bytes()).hexdigest() == before

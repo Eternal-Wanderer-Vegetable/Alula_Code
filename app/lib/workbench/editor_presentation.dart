@@ -5,6 +5,25 @@ const workbenchEditorForeground = Color(0xFFCCCCCC);
 const workbenchEditorTabBackground = Color(0xFF181818);
 const workbenchEditorTabBorder = Color(0xFF0078D4);
 
+TextStyle workbenchEditorTabLabelStyle(
+  TargetPlatform platform, {
+  bool auxiliary = false,
+}) =>
+    switch (platform) {
+      TargetPlatform.windows => const TextStyle(
+          fontSize: 13,
+          fontStyle: FontStyle.normal,
+          letterSpacing: 0,
+        ),
+      TargetPlatform.linux => const TextStyle(
+          fontFamily: 'system-ui',
+          fontSize: 13,
+          fontStyle: FontStyle.normal,
+          letterSpacing: 0,
+        ),
+      _ => TextStyle(fontSize: auxiliary ? 13 : 12),
+    };
+
 const workbenchEditorDecoration = InputDecoration(
   border: InputBorder.none,
   isCollapsed: true,

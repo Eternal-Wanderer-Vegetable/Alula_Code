@@ -34054,7 +34054,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         child: Column(
           children: [
             _buildTabStrip(g),
-            const Divider(height: 1),
             _buildBreadcrumb(g),
             Expanded(
               child: Builder(
@@ -34855,10 +34854,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required String displayLabel,
     required bool reserveActionSpace,
   }) {
+    final platform = defaultTargetPlatform;
+    final labelStyle = workbenchEditorTabLabelStyle(platform);
+    final measuredStyle = switch (platform) {
+      TargetPlatform.windows ||
+      TargetPlatform.linux =>
+        DefaultTextStyle.of(context).style.merge(labelStyle.copyWith(
+              fontStyle: group.previewDocId == doc.id
+                  ? FontStyle.italic
+                  : FontStyle.normal,
+            )),
+      _ => labelStyle,
+    };
     final label = TextPainter(
       text: TextSpan(
         text: '$displayLabel${doc.isDirty ? " •" : ""}',
-        style: const TextStyle(fontSize: 12),
+        style: measuredStyle,
       ),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
@@ -35586,10 +35597,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         visibleDocs.isNotEmpty &&
         !_editorTabWrap.value &&
         !separatePinnedRows;
-    return Container(
+    // Linux's standard row uses the separator pixel so the header still leaves
+    // room for a full line of text in a minimum-height editor group.
+    final linuxStandardRow =
+        defaultSingleRow && defaultTargetPlatform == TargetPlatform.linux;
+    final strip = Container(
       key: ValueKey('editor-tab-strip-${g.region}'),
       constraints: defaultSingleRow
-          ? const BoxConstraints.tightFor(height: 31)
+          ? BoxConstraints.tightFor(height: linuxStandardRow ? 32 : 31)
           : const BoxConstraints(minHeight: 36),
       color: workbenchEditorTabBackground,
       child: LayoutBuilder(
@@ -35645,6 +35660,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
         },
       ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [strip, if (!linuxStandardRow) const Divider(height: 1)],
     );
   }
 
@@ -35749,8 +35768,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           '$displayLabel${d.isDirty ? " •" : ""}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12,
+          style: workbenchEditorTabLabelStyle(defaultTargetPlatform).copyWith(
             fontStyle:
                 g.previewDocId == d.id ? FontStyle.italic : FontStyle.normal,
           ),

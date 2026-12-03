@@ -1,0 +1,19 @@
+{
+  "gitBaseCommit": "e761f7e441a0f97938e96c7dcd0294c542b6a0b3",
+  "checkedDartSourceFileCount": 143,
+  "DartInputGitBlobListSha256": "1c109382394e2d90ea9cc7c6ca37eddb95f77025cc0cd771bcad17b03d9666a4",
+  "modifiedDartInputGitBlobIds": {
+    "app/lib/workbench/auxiliary_window.dart": "34a129189641d352be57e16b463c6e32285f9701",
+    "app/lib/workbench/editor_presentation.dart": "e38fc4240ea2568ba6ea15bd9f699d7f3d21c6de",
+    "app/lib/workbench/title_bar.dart": "06b0d4faea69e118d6ea560a30501225a727224d",
+    "app/lib/workbench/window_caption_button.dart": "10e635bab173c3915831992fffeb841d5905af51",
+    "app/lib/workbench/window_chrome_configuration.dart": "a40d28e601094dfc1f88d1e4d80632f3e318f046",
+    "app/lib/workbench/workbench_page.dart": "a0748365da1a27c32e8e9ced42b7208a8a96c4a5"
+  },
+  "releaseFilesSha256": {
+    "alula_app.exe": "02361bbd32624a2ef648c6a75d4c14f7fa3ea2056c11528c6c63e06362951533",
+    "data/app.so": "06436c6cc1b535532d859ceb047d924d27d6cac0a192c7e40b3c805e7f5c8ea3",
+    "alula_core.dll": "9d815520e0a38201675bfe2a68eea5db416b913af4681ccbe9cd9217ba4065a2",
+    "flutter_windows.dll": "eca1f8c9b1537bd585bbbcc62362df9ca7e69faa7d4e895688108af63ccea157"
+  }
+}

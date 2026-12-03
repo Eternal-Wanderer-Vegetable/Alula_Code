@@ -1,0 +1,138 @@
+{
+  "alulaCommit": "e761f7e441a0f97938e96c7dcd0294c542b6a0b3",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "referenceCaptureSha256": "030546eb42b743e6a9a8e3394afbe87162a8aefb89a2aa2a09e6f6a16958cd5c",
+  "probeSha256": "7a7c79e3aea4c324c7794e3b4493e26f34546340a0f96ea1b5313a4edc1d1d09",
+  "instrumentedReleaseBundleSha256": {
+    "alula_app": "e4a33a812da19c003b728eff773a15ddf7e460f89b597dfb4aa812cf7b488b7b",
+    "lib/libapp.so": "3c7ed11752b493f0d87e7f93b410450a052c6e746201d83fdd26cfc0cecd7f0c",
+    "lib/libflutter_linux_gtk.so": "360ff98cd21382014818e418a9b96dcddf93240751300627fe14816d5993a891",
+    "libalula_core.so": "ec72319bbc47addad094a11ff62dd94a929ec0b135f6098f793c88a9d104b0e7"
+  },
+  "coordinateBasis": "client-relative [left, top, right, bottom], logical pixels",
+  "capture": "Xvfb/xwd client area",
+  "desktopPixels": [
+    1600,
+    1000
+  ],
+  "dpi": 96,
+  "dpr": 1,
+  "x11Environment": {
+    "DISPLAY": ":153",
+    "GDK_BACKEND": "x11",
+    "GDK_SCALE": "1",
+    "GDK_DPI_SCALE": "1",
+    "GDK_GL": null,
+    "GTK_THEME": "Adwaita:dark",
+    "LIBGL_ALWAYS_SOFTWARE": "1",
+    "LANG": "C.UTF-8",
+    "LANGUAGE": "en_US",
+    "LC_ALL": "C.UTF-8"
+  },
+  "fixtureSha256": {
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670",
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b"
+  },
+  "fixtureAfterCaptureSha256": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "states": {
+    "project": {
+      "alulaRenderBox": {
+        "physicalClientSize": [
+          1200.0,
+          760.0
+        ],
+        "devicePixelRatio": 1.0,
+        "sidebarRight": false,
+        "boxes": {
+          "sidebar": [
+            48.0,
+            35.0,
+            348.0,
+            728.0
+          ],
+          "tabs": [
+            352.0,
+            35.0,
+            1196.0,
+            66.0
+          ]
+        }
+      },
+      "codeOssDomTabRect": [
+        353,
+        36,
+        1139,
+        68
+      ],
+      "topDeltaLogicalPixels": -1.0,
+      "bottomDeltaLogicalPixels": -2.0
+    },
+    "narrow": {
+      "alulaRenderBox": {
+        "physicalClientSize": [
+          680.0,
+          600.0
+        ],
+        "devicePixelRatio": 1.0,
+        "sidebarRight": false,
+        "boxes": {
+          "sidebar": [
+            48.0,
+            35.0,
+            348.0,
+            568.0
+          ],
+          "tabs": [
+            352.0,
+            35.0,
+            676.0,
+            66.0
+          ]
+        }
+      },
+      "codeOssDomTabRect": [
+        353,
+        36,
+        619,
+        68
+      ],
+      "topDeltaLogicalPixels": -1.0,
+      "bottomDeltaLogicalPixels": -2.0
+    },
+    "layout": {
+      "alulaRenderBox": {
+        "physicalClientSize": [
+          1200.0,
+          760.0
+        ],
+        "devicePixelRatio": 1.0,
+        "sidebarRight": true,
+        "boxes": {
+          "tabs": [
+            4.0,
+            35.0,
+            852.0,
+            66.0
+          ],
+          "sidebar": [
+            852.0,
+            35.0,
+            1152.0,
+            728.0
+          ]
+        }
+      },
+      "codeOssDomTabRect": [
+        5,
+        36,
+        795,
+        68
+      ],
+      "topDeltaLogicalPixels": -1.0,
+      "bottomDeltaLogicalPixels": -2.0
+    }
+  }
+}

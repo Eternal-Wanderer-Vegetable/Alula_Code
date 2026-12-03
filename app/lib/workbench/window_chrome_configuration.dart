@@ -45,11 +45,15 @@ class WindowChromeConfiguration {
 
   double get titleBarHeight => isCustom ? customTitleBarHeight : 0;
 
-  /// Linux removes server decorations when the title bar is hidden, so it
-  /// needs workbench controls. Windows keeps native caption controls and
+  /// A hidden title bar leaves Windows and Linux without caption controls.
   /// macOS keeps its traffic lights.
   bool get usesCustomWindowControls =>
-      isCustom && targetPlatform == TargetPlatform.linux;
+      isCustom &&
+      (targetPlatform == TargetPlatform.windows ||
+          targetPlatform == TargetPlatform.linux);
+
+  double get captionButtonWidth =>
+      targetPlatform == TargetPlatform.windows ? 46 : 32;
 }
 
 /// Makes launch-time window chrome available to the workbench title bar.

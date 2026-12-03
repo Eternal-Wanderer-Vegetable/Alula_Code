@@ -1,0 +1,19 @@
+{
+  "gitBaseCommit": "e761f7e441a0f97938e96c7dcd0294c542b6a0b3",
+  "modifiedFilesSha256": {
+    "app/lib/workbench/auxiliary_window.dart": "648d1a9b82fa7d3606cc20d76649d7016919bbac437154dac2b9c822367bf97c",
+    "app/lib/workbench/editor_presentation.dart": "49c8d8eae856e36f34b09314e9e81d60defef5d4842ad2f5a465e14de25d2051",
+    "app/lib/workbench/title_bar.dart": "b2a4c0307bd8f8d5fc757887ce9fd7752d34f3b200debc1d1143741f61c64c07",
+    "app/lib/workbench/window_caption_button.dart": "d8847e5c316d9e5e54ac36c40c20c9d8c4610b60ccde2afb320ad9ba1c58604e",
+    "app/lib/workbench/window_chrome_configuration.dart": "b2463fe2eaf52d44edccad197d2be9ac0444fc05b1b48c994c7e828993242ca6",
+    "app/lib/workbench/workbench_page.dart": "43fb9810f55e74f6f1439c4a292d0b149a82e583f7262b91cda877c982d81d0f"
+  },
+  "productionReleaseBundleSha256": {
+    "alula_app": "e4a33a812da19c003b728eff773a15ddf7e460f89b597dfb4aa812cf7b488b7b",
+    "lib/libapp.so": "0a25172120216e4fd988e127c9a7eb1aee13372988baba1f40b61da1c3731b24",
+    "lib/libflutter_linux_gtk.so": "360ff98cd21382014818e418a9b96dcddf93240751300627fe14816d5993a891",
+    "libalula_core.so": "ec72319bbc47addad094a11ff62dd94a929ec0b135f6098f793c88a9d104b0e7"
+  },
+  "productionCapture": "alula-capture.json",
+  "instrumentedRenderBoxCapture": "tab-strip-renderbox-comparison.json"
+}

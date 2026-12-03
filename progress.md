@@ -7,6 +7,8 @@
 
 ### P05.512 / feat-564 工作台视觉修复复验（2026-12-04）
 
+- 补齐主窗 Windows 与两端辅助窗的标题区按钮，修复 Linux 三组标签条下缘和文件标签字号。以真实窗口操作、RenderBox 和同文本字形测量复验。物理 Linux 显示设备尚未验收，固定版 Flutter X11 清理告警保留上游链接。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)
+
 - PR #66 修复主侧栏、状态栏、Ctrl+P 文件选择器、主/辅助编辑器外观和 Linux X11 默认 GL 辅助窗创建。两端复测 55 个可测控件均在 1 逻辑像素内，整体视觉余项仍登记。[修复复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/fix/README.md)
 - Issue #26 修复前基线记录了 Windows 与 Linux X11 代表状态、未掩膜的 RGB 差分、控件超差和排字环境条件。[截图与复测条件](docs/diagnostics/2026-12-03-p05/issue-26-visual/README.md)
 - Windows 完整门禁重跑通过，首次快速门禁失败的保存态比较测试文件单独复跑 14 项通过。Windows 和 Linux 全量 Flutter 各 2,267 项通过、3 项跳过。

@@ -12,13 +12,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/window_manager.dart' hide WindowCaptionButton;
 
 import 'commands.dart';
 import 'keybindings.dart';
 import 'layout_controller.dart';
 import 'layout_model.dart' show SideBarPosition;
 import 'sidebar_position.dart';
+import 'window_caption_button.dart';
 import 'window_chrome_configuration.dart';
 import 'window_chrome_driver.dart';
 
@@ -778,7 +779,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                     widget.notificationButton!,
                     const SizedBox(width: 8),
                   ],
-                  if (showCustomControls) ..._buildWindowButtons(),
+                  if (showCustomControls)
+                    ..._buildWindowButtons(chrome.captionButtonWidth),
                 ],
               ),
             ),
@@ -1284,22 +1286,25 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     );
   }
 
-  List<Widget> _buildWindowButtons() {
+  List<Widget> _buildWindowButtons(double width) {
     return [
-      _WindowButton(
+      WindowCaptionButton(
+        width: width,
         icon: Icons.horizontal_rule,
         tooltip: '最小化',
         onPressed: _windowChrome.minimize,
       ),
-      _WindowButton(
+      WindowCaptionButton(
+        width: width,
         icon: _maximized ? Icons.filter_none : Icons.crop_square_outlined,
         tooltip: _maximized ? '向下还原' : '最大化',
         onPressed: _toggleMaximize,
       ),
-      _WindowButton(
+      WindowCaptionButton(
+        width: width,
         icon: Icons.close,
         tooltip: '关闭',
-        hoverColor: const Color(0xFFC42B1C),
+        isClose: true,
         onPressed: _windowChrome.close,
       ),
     ];
@@ -1397,37 +1402,6 @@ class _TitleBarLayout extends MultiChildLayoutDelegate {
   bool shouldRelayout(_TitleBarLayout oldDelegate) =>
       direction != oldDelegate.direction ||
       showNavigationControls != oldDelegate.showNavigationControls;
-}
-
-class _WindowButton extends StatelessWidget {
-  const _WindowButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.hoverColor = const Color(0xFF2A2E37),
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final Future<void> Function() onPressed;
-  final Color hoverColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      waitDuration: const Duration(milliseconds: 500),
-      child: InkWell(
-        onTap: () => onPressed(),
-        hoverColor: hoverColor,
-        child: SizedBox(
-          width: 40,
-          height: 36,
-          child: Icon(icon, size: 14, color: Colors.grey.shade300),
-        ),
-      ),
-    );
-  }
 }
 
 /// The compact form of the existing application menu, anchored in Activity Bar.

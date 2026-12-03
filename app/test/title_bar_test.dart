@@ -111,6 +111,29 @@ void main() {
     expect(find.byTooltip('最大化'), findsOneWidget);
   });
 
+  testWidgets('Windows custom title bar reserves the client caption area',
+      (tester) async {
+    await tester.pumpWidget(_titleBarApp(
+      commands: commands,
+      window: window,
+      configuration:
+          WindowChromeConfiguration.forPlatform(TargetPlatform.windows),
+    ));
+    await tester.pump();
+
+    final titleBar = tester.getRect(find.byType(AlulaTitleBar));
+    final minimize = tester.getRect(find.byTooltip('最小化'));
+    final maximize = tester.getRect(find.byTooltip('最大化'));
+    final close = tester.getRect(find.byTooltip('关闭'));
+    expect(close, Rect.fromLTWH(titleBar.right - 46, titleBar.top, 46, 35));
+    expect(maximize.right, close.left);
+    expect(minimize.right, maximize.left);
+
+    await tester.tap(find.byTooltip('关闭'));
+    await tester.pump();
+    expect(window.closeCalls, 1);
+  });
+
   testWidgets('macOS custom title bar leaves caption controls to the OS',
       (tester) async {
     for (final (id, title) in [

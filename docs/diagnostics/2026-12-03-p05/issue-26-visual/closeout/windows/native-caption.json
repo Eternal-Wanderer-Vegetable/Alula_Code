@@ -1,0 +1,25 @@
+{
+  "launchArgument": "--native-titlebar",
+  "dpi": 120,
+  "nativeNonClientHeightPx": 38,
+  "probeCodes": {
+    "minimize": 8,
+    "maximize": 9,
+    "close": 20
+  },
+  "measuredHitSpanPxFromRight": {
+    "minimize": [
+      101,
+      141
+    ],
+    "maximize": [
+      55,
+      97
+    ],
+    "close": [
+      11,
+      53
+    ]
+  },
+  "nativeCloseExitCode": 0
+}
