@@ -1,0 +1,66 @@
+{
+  "baseCommit": "1bf4e7fb5fefca3b6a4b0eaaa4daac4c4e85b4b4",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "fixtureSha256": "2af53d2591a0b4fc3c4e1cbc8a67a8d11e8799433c4572cda64a0dbbd201e45c",
+  "sampleSha256": "5fba17c0b93bc2590f8620eb31a5e123bee25ca535a64c433f45c74cd9a13be8",
+  "checkpoints": [
+    "fresh start opens Welcome at narrow width",
+    "Help opens About",
+    "Escape returns from Help to Welcome",
+    "More opens shared recent picker",
+    "recent picker cancellation retains Welcome",
+    "startup checkbox persists none",
+    "first walkthrough step",
+    "Back restores the card and shows completion",
+    "Enter reopens at first incomplete step",
+    "selected step survives native restart",
+    "completed progress survives native restart",
+    "reset clears progress from Welcome",
+    "recent folder opens in the workbench",
+    "recent file opens and receives keyboard focus",
+    "close file returns to Welcome",
+    "closing Welcome reveals watermark",
+    "next restart with none opens watermark without Welcome",
+    "watermark opens shared recent picker",
+    "cancel picker returns to watermark",
+    "watermark reopens Welcome with cleared progress"
+  ],
+  "builds": [
+    {
+      "platform": "Windows",
+      "devicePixelRatio": 1.25,
+      "welcomeView": [
+        222.0,
+        67.0,
+        451.6,
+        657.8
+      ],
+      "walkthroughView": [
+        222.0,
+        67.0,
+        451.6,
+        657.8
+      ],
+      "aotSha256": "d58757d96081909f58d08400b0cbaaddfc91c875cbb2017875a43887ae72c57c",
+      "cleanExits": 3
+    },
+    {
+      "platform": "Linux X11",
+      "devicePixelRatio": 1.0,
+      "welcomeView": [
+        222.0,
+        67.0,
+        464.0,
+        665.0
+      ],
+      "walkthroughView": [
+        222.0,
+        67.0,
+        464.0,
+        665.0
+      ],
+      "aotSha256": "06433a9ce2706b664dba12d841e7ff980d60d5162e07fec26a195956c0920708",
+      "cleanExits": 3
+    }
+  ]
+}
