@@ -43,7 +43,7 @@ jobs:
         theme: [light, dark]
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Clear Windows 11 ARM first-logon and WSL prompts
         if: runner.arch == 'ARM64'
         shell: powershell
@@ -217,7 +217,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: d5319369c5b5d569954e0d816daf325f3bc12a51
       - uses: dtolnay/rust-toolchain@stable

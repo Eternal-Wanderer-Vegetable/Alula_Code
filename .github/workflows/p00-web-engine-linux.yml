@@ -37,7 +37,7 @@ jobs:
             libwpewebkit-2.0-dev=2.52.6-1 ninja-build pkg-config unzip x11-utils \
             xauth xvfb xz-utils zip
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
