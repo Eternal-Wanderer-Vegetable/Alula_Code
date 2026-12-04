@@ -1,0 +1,90 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaCommit": "e761f7e441a0f97938e96c7dcd0294c542b6a0b3",
+  "alulaExeSha256": "02361bbd32624a2ef648c6a75d4c14f7fa3ea2056c11528c6c63e06362951533",
+  "referenceElectronSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+  "os": "Windows-11-10.0.26200-SP0",
+  "osThemeAppsUseLightTheme": 0,
+  "desktopPixels": [
+    2560,
+    1440
+  ],
+  "fixtureSha256": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "captures": {
+    "empty": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "Alula Code",
+      "sha256": "d34159d054bd6d10f65237fc415511d078f4e5d31c24ee6dd22d4a82592899ae"
+    },
+    "project": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "3230cfce3255b09ef318cf4b19c7e8feeefd9608af16789d875aba667f38731a",
+      "captionActions": [
+        "minimize",
+        "system restore",
+        "maximize",
+        "caption restore",
+        "close"
+      ]
+    },
+    "narrow": {
+      "clientPixels": [
+        850,
+        750
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "fb49bdc7782cae5e39b57c2e01757b447074f37fca5ee60932e2015f0cf153e5"
+    },
+    "layout": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "6a8af731f97fb7f532faae76af7d4f2a16a8d3feb060ec8397147a818871faf4"
+    },
+    "picker": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "1b4ad424953e09ce4cacae5c22a7c14516f44396a54d4664d830a463d1fecfae"
+    },
+    "auxiliary": {
+      "clientPixels": [
+        975,
+        700
+      ],
+      "dpi": 120,
+      "title": "sample.txt",
+      "sha256": "b9b07fd4580fa03ea1905e1c977331cc4601cf619dc289ab89d41cb6a677e9b4",
+      "captionActions": [
+        "minimize",
+        "system restore",
+        "maximize",
+        "caption restore",
+        "pin",
+        "unpin",
+        "close",
+        "return document"
+      ]
+    }
+  },
+  "fixtureUnchanged": true
+}

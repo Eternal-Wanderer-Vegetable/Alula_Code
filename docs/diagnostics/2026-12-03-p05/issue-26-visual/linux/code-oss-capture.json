@@ -1,0 +1,804 @@
+{
+  "alulaCommit": "5d02e94fb38ec799764c4ef1588218ca7aa42d86",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "desktopPixels": [
+    1600,
+    1000
+  ],
+  "dpi": 96,
+  "dpr": 1,
+  "capture": "Xvfb/xwd client area",
+  "fixtureSha256": {
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670",
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b"
+  },
+  "executableSha256": "be79f4206514ab4bcca03fc0752c1cceb8b69c0f8ded32cfcb78953777edbf5d",
+  "captures": {
+    "empty": {
+      "clientPixels": [
+        1200,
+        760
+      ],
+      "dpi": 96,
+      "window": "4194307",
+      "title": "Code - OSS Dev",
+      "pngSha256": "9852830a90b4146b70cb7d6e36ee46896a6f81c7047b8e3d8d7a70ce85bf02d6",
+      "renderer": {
+        "id": "5665709466689B566ABDC5401617B733",
+        "dpr": 1,
+        "viewport": [
+          1200,
+          760
+        ],
+        "language": "en-US",
+        "title": "Code - OSS Dev",
+        "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench linux chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center file-icons-enabled vs-dark vscode-theme-defaults-themes-dark_modern-json",
+        "sidebarRight": false,
+        "welcome": false,
+        "visibleDialogs": [],
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              1200,
+              35
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": {
+            "box": [
+              4,
+              35,
+              48,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              48,
+              35,
+              348,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "secondarySidebar": null,
+          "status": {
+            "box": [
+              0,
+              732,
+              1200,
+              760
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "editor": {
+            "box": [
+              352,
+              35,
+              1196,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": null,
+          "breadcrumbs": null,
+          "lines": null,
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    },
+    "project": {
+      "clientPixels": [
+        1200,
+        760
+      ],
+      "dpi": 96,
+      "window": "2097155",
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "pngSha256": "742178aaa36dfc32e1141846d686a3c69199af9ec61363bb39d2ed80ee3e45ba",
+      "renderer": {
+        "id": "2BCEF6A0FEAAD1387FEEB98B73E403D0",
+        "dpr": 1,
+        "viewport": [
+          1200,
+          760
+        ],
+        "language": "en-US",
+        "title": "sample.txt - visual-fixture - Code - OSS Dev",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench linux chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json",
+        "lineText": "Sample workspace",
+        "sidebarRight": false,
+        "welcome": false,
+        "visibleDialogs": [],
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              1200,
+              35
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": {
+            "box": [
+              4,
+              35,
+              48,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              48,
+              35,
+              348,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              732,
+              1200,
+              760
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              352,
+              35,
+              1196,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": {
+            "box": [
+              353,
+              36,
+              1139,
+              68
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              353,
+              68,
+              1195,
+              90
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              423,
+              90,
+              1107,
+              765
+            ],
+            "font": "monospace, \"Droid Sans Mono\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    },
+    "narrow": {
+      "clientPixels": [
+        680,
+        600
+      ],
+      "dpi": 96,
+      "window": "2097155",
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "pngSha256": "064cdbb9b79798dfd182ff4b8566b73538a169aed0ae7b3dcc4ac8e267a6f923",
+      "renderer": {
+        "id": "2BCEF6A0FEAAD1387FEEB98B73E403D0",
+        "dpr": 1,
+        "viewport": [
+          680,
+          600
+        ],
+        "language": "en-US",
+        "title": "sample.txt - visual-fixture - Code - OSS Dev",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench linux chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json sash-grippers-hidden",
+        "lineText": "Sample workspace",
+        "sidebarRight": false,
+        "welcome": false,
+        "visibleDialogs": [],
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              680,
+              35
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": {
+            "box": [
+              4,
+              35,
+              48,
+              568
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              48,
+              35,
+              348,
+              568
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              572,
+              680,
+              600
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              352,
+              35,
+              676,
+              568
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": {
+            "box": [
+              353,
+              36,
+              619,
+              68
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              353,
+              68,
+              675,
+              90
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              423,
+              90,
+              642,
+              605
+            ],
+            "font": "monospace, \"Droid Sans Mono\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    },
+    "layout": {
+      "clientPixels": [
+        1200,
+        760
+      ],
+      "dpi": 96,
+      "window": "2097155",
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "pngSha256": "6649eff7133b1a6ca3aae1a4dfdc02f2f6b51a09a12d86c2b5790c522f40ae50",
+      "renderer": {
+        "id": "2BCEF6A0FEAAD1387FEEB98B73E403D0",
+        "dpr": 1,
+        "viewport": [
+          1200,
+          760
+        ],
+        "language": "en-US",
+        "title": "sample.txt - visual-fixture - Code - OSS Dev",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench linux chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json sash-grippers-hidden",
+        "lineText": "Sample workspace",
+        "sidebarRight": true,
+        "welcome": false,
+        "visibleDialogs": [],
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              1200,
+              35
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": {
+            "box": [
+              1152,
+              35,
+              1196,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              856,
+              35,
+              1152,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              732,
+              1200,
+              760
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              4,
+              35,
+              852,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": {
+            "box": [
+              5,
+              36,
+              795,
+              68
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              5,
+              68,
+              851,
+              90
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              75,
+              90,
+              763,
+              765
+            ],
+            "font": "monospace, \"Droid Sans Mono\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    },
+    "picker": {
+      "clientPixels": [
+        1200,
+        760
+      ],
+      "dpi": 96,
+      "window": "2097155",
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "pngSha256": "1228a53e0e386747363a92c592b9fad507fded8de042e356f587e31ada842a1e",
+      "renderer": {
+        "id": "2BCEF6A0FEAAD1387FEEB98B73E403D0",
+        "dpr": 1,
+        "viewport": [
+          1200,
+          760
+        ],
+        "language": "en-US",
+        "title": "sample.txt - visual-fixture - Code - OSS Dev",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench linux chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json sash-grippers-hidden",
+        "lineText": "Sample workspace",
+        "sidebarRight": false,
+        "pickerValue": "sample",
+        "welcome": false,
+        "visibleDialogs": [],
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              1200,
+              35
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": {
+            "box": [
+              4,
+              35,
+              48,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              48,
+              35,
+              348,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              732,
+              1200,
+              760
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              352,
+              35,
+              1196,
+              728
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": {
+            "box": [
+              353,
+              36,
+              1139,
+              68
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              353,
+              68,
+              1195,
+              90
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              423,
+              90,
+              1107,
+              765
+            ],
+            "font": "monospace, \"Droid Sans Mono\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": {
+            "box": [
+              300,
+              6,
+              902,
+              74
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(34, 34, 34)"
+          },
+          "pickerRow": {
+            "box": [
+              307,
+              44,
+              895,
+              66
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(4, 57, 94)"
+          }
+        }
+      }
+    },
+    "auxiliary": {
+      "clientPixels": [
+        780,
+        560
+      ],
+      "dpi": 96,
+      "window": "2097173",
+      "title": "sample.txt - visual-fixture - Code - OSS Dev",
+      "pngSha256": "2802ca12f2542d7242bb74c593867a70e54e8bb7b7ec059831920eb7da7f6554",
+      "renderer": {
+        "id": "2282136616EE5A6C1283B597B95DC710",
+        "dpr": 1,
+        "viewport": [
+          780,
+          560
+        ],
+        "language": "en-US",
+        "title": "sample.txt - visual-fixture - Code - OSS Dev",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench linux chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json",
+        "lineText": "Sample workspace",
+        "welcome": false,
+        "visibleDialogs": [],
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              780,
+              35
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "activity": null,
+          "sidebar": null,
+          "status": {
+            "box": [
+              0,
+              538,
+              780,
+              560
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              0,
+              35,
+              780,
+              538
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "tabs": {
+            "box": [
+              0,
+              35,
+              698,
+              67
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "breadcrumbs": {
+            "box": [
+              0,
+              67,
+              780,
+              89
+            ],
+            "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "lines": {
+            "box": [
+              70,
+              89,
+              699,
+              576
+            ],
+            "font": "monospace, \"Droid Sans Mono\", monospace",
+            "fontSize": "14px",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "picker": null,
+          "pickerRow": null
+        }
+      }
+    }
+  },
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "fonts": {
+    "monospace": "DejaVuSansMono.ttf: \"DejaVu Sans Mono\" \"Book\"",
+    "sans-serif": "DejaVuSans.ttf: \"DejaVu Sans\" \"Book\"",
+    "system-ui": "DejaVuSans.ttf: \"DejaVu Sans\" \"Book\""
+  },
+  "alulaEngineSwitches": {},
+  "fixtureAfterCaptureSha256": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "defaultEmptyBeforeExplorer": {
+    "file": "empty.code-oss-default-sidebar.png",
+    "clientPixels": [
+      1200,
+      760
+    ],
+    "dpi": 96,
+    "window": "2097155",
+    "title": "Code - OSS Dev",
+    "pngSha256": "cd99eddb2c12095766a9edab20e18f520fa3fed0088eb9a739774522b87c2127",
+    "renderer": {
+      "id": "2BCEF6A0FEAAD1387FEEB98B73E403D0",
+      "dpr": 1,
+      "viewport": [
+        1200,
+        760
+      ],
+      "language": "en-US",
+      "title": "Code - OSS Dev",
+      "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench linux chromium nosidebar nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center file-icons-enabled vs-dark vscode-theme-defaults-themes-dark_modern-json",
+      "sidebarRight": false,
+      "welcome": false,
+      "visibleDialogs": [],
+      "boxes": {
+        "title": {
+          "box": [
+            0,
+            0,
+            1200,
+            35
+          ],
+          "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+          "fontSize": "13px",
+          "background": "rgb(24, 24, 24)"
+        },
+        "activity": {
+          "box": [
+            4,
+            35,
+            48,
+            728
+          ],
+          "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+          "fontSize": "13px",
+          "background": "rgb(24, 24, 24)"
+        },
+        "sidebar": null,
+        "status": {
+          "box": [
+            0,
+            732,
+            1200,
+            760
+          ],
+          "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+          "fontSize": "12px",
+          "background": "rgb(31, 31, 31)"
+        },
+        "editor": {
+          "box": [
+            52,
+            35,
+            1196,
+            728
+          ],
+          "font": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+          "fontSize": "13px",
+          "background": "rgb(31, 31, 31)"
+        },
+        "tabs": null,
+        "breadcrumbs": null,
+        "lines": null,
+        "picker": null,
+        "pickerRow": null
+      }
+    }
+  },
+  "referenceSettings": {
+    "workbench.colorTheme": "Dark Modern",
+    "workbench.startupEditor": "none",
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "window.titleBarStyle": "custom",
+    "window.zoomLevel": 0,
+    "window.restoreWindows": "none",
+    "editor.fontFamily": "monospace",
+    "security.workspace.trust.enabled": false,
+    "files.autoSave": "off",
+    "telemetry.telemetryLevel": "off",
+    "chat.disableAIFeatures": true,
+    "workbench.welcomePage.experimentalOnboarding": false
+  },
+  "x11Environment": {
+    "DISPLAY": ":126",
+    "GDK_BACKEND": "x11",
+    "GDK_SCALE": "1",
+    "GDK_DPI_SCALE": "1",
+    "GDK_GL": null,
+    "GTK_THEME": "Adwaita:dark",
+    "LIBGL_ALWAYS_SOFTWARE": "1",
+    "LANG": "C.UTF-8",
+    "LANGUAGE": "en_US",
+    "LC_ALL": "C.UTF-8"
+  }
+}

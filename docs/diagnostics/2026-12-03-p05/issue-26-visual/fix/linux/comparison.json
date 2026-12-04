@@ -1,0 +1,829 @@
+{
+  "geometryToleranceLogicalPixels": 1,
+  "pairs": [
+    {
+      "id": "empty",
+      "reference": "../../linux/empty.code-oss.png",
+      "referenceSha256": "9852830a90b4146b70cb7d6e36ee46896a6f81c7047b8e3d8d7a70ce85bf02d6",
+      "referencePhysicalSize": [
+        1200,
+        760
+      ],
+      "alula": "empty.alula.png",
+      "alulaSha256": "a06727cf9992a47555cb9d8c4ce68378844b56151d8bdbdcffa2dd62bac87332",
+      "alulaPhysicalSize": [
+        1200,
+        760
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "referencePhysicalBox": [
+            0,
+            0,
+            1200,
+            35
+          ],
+          "alulaPhysicalBox": [
+            0,
+            0,
+            1200,
+            35
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Status bar",
+          "referencePhysicalBox": [
+            0,
+            732,
+            1200,
+            760
+          ],
+          "alulaPhysicalBox": [
+            0,
+            732,
+            1200,
+            760
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Activity bar",
+          "referencePhysicalBox": [
+            4,
+            35,
+            48,
+            728
+          ],
+          "alulaPhysicalBox": [
+            4,
+            35,
+            48,
+            728
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Primary sidebar",
+          "referencePhysicalBox": [
+            48,
+            35,
+            348,
+            728
+          ],
+          "alulaPhysicalBox": [
+            48,
+            35,
+            348,
+            728
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        }
+      ],
+      "measuredGeometryWithinTolerance": true,
+      "rawDiffPng": "empty.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 165261,
+        "changedFraction": 0.18120723684210527,
+        "meanMaximumRgbChannelDelta": 5.314953947368421
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "project",
+      "reference": "../../linux/project.code-oss.png",
+      "referenceSha256": "742178aaa36dfc32e1141846d686a3c69199af9ec61363bb39d2ed80ee3e45ba",
+      "referencePhysicalSize": [
+        1200,
+        760
+      ],
+      "alula": "project.alula.png",
+      "alulaSha256": "c4b8ceabc64daf0e115ed65c0747c165b669398936c76e4ae61ac889c0fbd66a",
+      "alulaPhysicalSize": [
+        1200,
+        760
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "referencePhysicalBox": [
+            0,
+            0,
+            1200,
+            35
+          ],
+          "alulaPhysicalBox": [
+            0,
+            0,
+            1200,
+            35
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Status bar",
+          "referencePhysicalBox": [
+            0,
+            732,
+            1200,
+            760
+          ],
+          "alulaPhysicalBox": [
+            0,
+            732,
+            1200,
+            760
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Activity bar",
+          "referencePhysicalBox": [
+            4,
+            35,
+            48,
+            728
+          ],
+          "alulaPhysicalBox": [
+            4,
+            35,
+            48,
+            728
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Primary sidebar",
+          "referencePhysicalBox": [
+            48,
+            35,
+            348,
+            728
+          ],
+          "alulaPhysicalBox": [
+            48,
+            35,
+            348,
+            728
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        }
+      ],
+      "measuredGeometryWithinTolerance": true,
+      "rawDiffPng": "project.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 196479,
+        "changedFraction": 0.2154375,
+        "meanMaximumRgbChannelDelta": 3.9874736842105265
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "narrow",
+      "reference": "../../linux/narrow.code-oss.png",
+      "referenceSha256": "064cdbb9b79798dfd182ff4b8566b73538a169aed0ae7b3dcc4ac8e267a6f923",
+      "referencePhysicalSize": [
+        680,
+        600
+      ],
+      "alula": "narrow.alula.png",
+      "alulaSha256": "53ad7283e101740e8ea69d26f773f31e408e0f65a288f4d17dbf4c0ce545c3e8",
+      "alulaPhysicalSize": [
+        680,
+        600
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "referencePhysicalBox": [
+            0,
+            0,
+            680,
+            35
+          ],
+          "alulaPhysicalBox": [
+            0,
+            0,
+            680,
+            35
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Status bar",
+          "referencePhysicalBox": [
+            0,
+            572,
+            680,
+            600
+          ],
+          "alulaPhysicalBox": [
+            0,
+            572,
+            680,
+            600
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Activity bar",
+          "referencePhysicalBox": [
+            4,
+            35,
+            48,
+            568
+          ],
+          "alulaPhysicalBox": [
+            4,
+            35,
+            48,
+            568
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Primary sidebar",
+          "referencePhysicalBox": [
+            48,
+            35,
+            348,
+            568
+          ],
+          "alulaPhysicalBox": [
+            48,
+            35,
+            348,
+            568
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        }
+      ],
+      "measuredGeometryWithinTolerance": true,
+      "rawDiffPng": "narrow.diff.png",
+      "raw": {
+        "comparedPixels": 408000,
+        "changedPixels": 116444,
+        "changedFraction": 0.28540196078431374,
+        "meanMaximumRgbChannelDelta": 7.306166666666667
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "layout",
+      "reference": "../../linux/layout.code-oss.png",
+      "referenceSha256": "6649eff7133b1a6ca3aae1a4dfdc02f2f6b51a09a12d86c2b5790c522f40ae50",
+      "referencePhysicalSize": [
+        1200,
+        760
+      ],
+      "alula": "layout.alula.png",
+      "alulaSha256": "d550e3f8916442b54884005611c38691a289f81b0958cd3618d94d2fb823b618",
+      "alulaPhysicalSize": [
+        1200,
+        760
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "referencePhysicalBox": [
+            0,
+            0,
+            1200,
+            35
+          ],
+          "alulaPhysicalBox": [
+            0,
+            0,
+            1200,
+            35
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Status bar",
+          "referencePhysicalBox": [
+            0,
+            732,
+            1200,
+            760
+          ],
+          "alulaPhysicalBox": [
+            0,
+            732,
+            1200,
+            760
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Activity bar",
+          "referencePhysicalBox": [
+            1152,
+            35,
+            1196,
+            728
+          ],
+          "alulaPhysicalBox": [
+            1152,
+            35,
+            1196,
+            728
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Primary sidebar",
+          "referencePhysicalBox": [
+            856,
+            35,
+            1152,
+            728
+          ],
+          "alulaPhysicalBox": [
+            856,
+            35,
+            1152,
+            728
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Right-layout editor-to-sidebar gutter horizontal bounds at mid-height",
+          "referencePhysicalBox": [
+            852,
+            380,
+            856,
+            381
+          ],
+          "alulaPhysicalBox": [
+            852,
+            380,
+            856,
+            381
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        }
+      ],
+      "measuredGeometryWithinTolerance": true,
+      "rawDiffPng": "layout.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 204081,
+        "changedFraction": 0.22377302631578946,
+        "meanMaximumRgbChannelDelta": 4.164285087719298
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "picker",
+      "reference": "../../linux/picker.code-oss.png",
+      "referenceSha256": "1228a53e0e386747363a92c592b9fad507fded8de042e356f587e31ada842a1e",
+      "referencePhysicalSize": [
+        1200,
+        760
+      ],
+      "alula": "picker.alula.png",
+      "alulaSha256": "c8b1dc7143a743e20764a5aa6632267ff2a8f502b153d8eaf37692fc86331bef",
+      "alulaPhysicalSize": [
+        1200,
+        760
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "referencePhysicalBox": [
+            0,
+            0,
+            1200,
+            35
+          ],
+          "alulaPhysicalBox": [
+            0,
+            0,
+            1200,
+            35
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Status bar",
+          "referencePhysicalBox": [
+            0,
+            732,
+            1200,
+            760
+          ],
+          "alulaPhysicalBox": [
+            0,
+            732,
+            1200,
+            760
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Activity bar",
+          "referencePhysicalBox": [
+            4,
+            35,
+            48,
+            728
+          ],
+          "alulaPhysicalBox": [
+            4,
+            35,
+            48,
+            728
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Primary sidebar",
+          "referencePhysicalBox": [
+            48,
+            35,
+            348,
+            728
+          ],
+          "alulaPhysicalBox": [
+            48,
+            35,
+            348,
+            728
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Quick Open box",
+          "referencePhysicalBox": [
+            300,
+            6,
+            902,
+            74
+          ],
+          "alulaPhysicalBox": [
+            300,
+            6,
+            902,
+            74
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Quick Open selected row",
+          "referencePhysicalBox": [
+            307,
+            44,
+            895,
+            66
+          ],
+          "alulaPhysicalBox": [
+            307,
+            44,
+            895,
+            66
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        }
+      ],
+      "measuredGeometryWithinTolerance": true,
+      "rawDiffPng": "picker.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 190242,
+        "changedFraction": 0.20859868421052633,
+        "meanMaximumRgbChannelDelta": 3.72734649122807
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "auxiliary",
+      "reference": "../../linux/auxiliary.code-oss.png",
+      "referenceSha256": "2802ca12f2542d7242bb74c593867a70e54e8bb7b7ec059831920eb7da7f6554",
+      "referencePhysicalSize": [
+        780,
+        560
+      ],
+      "alula": "auxiliary.alula.png",
+      "alulaSha256": "a0556c980bbfd0107335c963832f9e6dfa4f896da13af1eed4a72855d8c8b415",
+      "alulaPhysicalSize": [
+        780,
+        560
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "referencePhysicalBox": [
+            0,
+            0,
+            780,
+            35
+          ],
+          "alulaPhysicalBox": [
+            0,
+            0,
+            780,
+            35
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Status bar",
+          "referencePhysicalBox": [
+            0,
+            538,
+            780,
+            560
+          ],
+          "alulaPhysicalBox": [
+            0,
+            538,
+            780,
+            560
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        },
+        {
+          "control": "Tab strip vertical bounds at x=250",
+          "referencePhysicalBox": [
+            250,
+            35,
+            251,
+            67
+          ],
+          "alulaPhysicalBox": [
+            250,
+            35,
+            251,
+            67
+          ],
+          "alulaMinusReferenceLogicalPixels": {
+            "left": 0.0,
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "width": 0.0,
+            "height": 0.0
+          },
+          "maxAbsoluteLogicalPixelError": 0.0,
+          "withinTolerance": true
+        }
+      ],
+      "measuredGeometryWithinTolerance": true,
+      "rawDiffPng": "auxiliary.diff.png",
+      "raw": {
+        "comparedPixels": 436800,
+        "changedPixels": 70333,
+        "changedFraction": 0.1610187728937729,
+        "meanMaximumRgbChannelDelta": 3.4109363553113554
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    }
+  ]
+}

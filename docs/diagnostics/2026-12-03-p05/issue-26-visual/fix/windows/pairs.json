@@ -1,0 +1,512 @@
+{
+  "geometryMethod": "Unscaled native client PNG bounds in physical pixels with exclusive right and bottom. Reference bounds and PNGs reuse the pinned pre-fix capture under the same DPI and fixture. Candidate bounds are measured at color transitions away from text and corners, splitting the two adjoining chrome strokes at their seam. Mixed pixels at a boundary are assigned to the surface only when its coverage is at least half. No masks or simulated measurements.",
+  "pairs": [
+    {
+      "id": "empty",
+      "reference": "../../windows/empty.code-oss.png",
+      "alula": "empty.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            1500,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            915,
+            1500,
+            950
+          ],
+          "alula": [
+            0,
+            915,
+            1500,
+            950
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            5,
+            44,
+            60,
+            910
+          ],
+          "alula": [
+            5,
+            44,
+            60,
+            910
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            60,
+            44,
+            435,
+            910
+          ],
+          "alula": [
+            60,
+            44,
+            435,
+            910
+          ]
+        }
+      ],
+      "antialiasMasks": [],
+      "referenceSha256": "f4778e5954cdeeb1e24a9614c414adde13d61160cd76ebc9c7379be5db8180ca",
+      "alulaSha256": "bc982f64e01095254e8c7b2c32f25c6b906b694ee9d7a0b252644f5f96ee154d",
+      "unmeasuredGeometry": []
+    },
+    {
+      "id": "project",
+      "reference": "../../windows/project.code-oss.png",
+      "alula": "project.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            1500,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            915,
+            1500,
+            950
+          ],
+          "alula": [
+            0,
+            915,
+            1500,
+            950
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            5,
+            44,
+            60,
+            910
+          ],
+          "alula": [
+            5,
+            44,
+            60,
+            910
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            60,
+            44,
+            435,
+            910
+          ],
+          "alula": [
+            60,
+            44,
+            435,
+            910
+          ]
+        },
+        {
+          "control": "Tab strip vertical bounds at x=800",
+          "reference": [
+            800,
+            45,
+            801,
+            85
+          ],
+          "alula": [
+            800,
+            44,
+            801,
+            84
+          ]
+        }
+      ],
+      "antialiasMasks": [],
+      "referenceSha256": "3cd6a9075ce2edcadd65e7aa847df5fe469bfa12f6e491fc4e9549b6713a1496",
+      "alulaSha256": "16d277731246e667ecc85ce8a64ed7b4fca79069747a71fc1d68990cc919ff06",
+      "unmeasuredGeometry": []
+    },
+    {
+      "id": "narrow",
+      "reference": "../../windows/narrow.code-oss.png",
+      "alula": "narrow.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            850,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            850,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            715,
+            850,
+            750
+          ],
+          "alula": [
+            0,
+            715,
+            850,
+            750
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            5,
+            44,
+            60,
+            710
+          ],
+          "alula": [
+            5,
+            44,
+            60,
+            710
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            60,
+            44,
+            435,
+            710
+          ],
+          "alula": [
+            60,
+            44,
+            435,
+            710
+          ]
+        },
+        {
+          "control": "Tab strip vertical bounds at x=650",
+          "reference": [
+            650,
+            45,
+            651,
+            85
+          ],
+          "alula": [
+            650,
+            44,
+            651,
+            84
+          ]
+        }
+      ],
+      "antialiasMasks": [],
+      "referenceSha256": "2afc28c2cfa5e5a4078f8e0bc801fe0278b2e46f1ee7a59290dd051a2e86d0ec",
+      "alulaSha256": "a0e5c95de36e3abc79a68d9d41d96199679bcf498e83396305ec61301369c4b8",
+      "unmeasuredGeometry": []
+    },
+    {
+      "id": "layout",
+      "reference": "../../windows/layout.code-oss.png",
+      "alula": "layout.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            1500,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            915,
+            1500,
+            950
+          ],
+          "alula": [
+            0,
+            915,
+            1500,
+            950
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            1440,
+            44,
+            1495,
+            910
+          ],
+          "alula": [
+            1440,
+            44,
+            1495,
+            910
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            1070,
+            44,
+            1440,
+            910
+          ],
+          "alula": [
+            1070,
+            44,
+            1440,
+            910
+          ]
+        },
+        {
+          "control": "Tab strip vertical bounds at x=650",
+          "reference": [
+            650,
+            45,
+            651,
+            85
+          ],
+          "alula": [
+            650,
+            44,
+            651,
+            84
+          ]
+        },
+        {
+          "control": "Right-layout editor-to-sidebar gutter horizontal bounds at mid-height",
+          "reference": [
+            1065,
+            475,
+            1070,
+            476
+          ],
+          "alula": [
+            1065,
+            475,
+            1070,
+            476
+          ]
+        }
+      ],
+      "antialiasMasks": [],
+      "referenceSha256": "580a6a492a1e07376dca4521eb2232ed2c323bfb57db32b83f45d11871038da5",
+      "alulaSha256": "cee8b2a3af0c13139dcccd76ab00b8e1746211a46415f48e3832be7cfe642ffe",
+      "unmeasuredGeometry": []
+    },
+    {
+      "id": "picker",
+      "reference": "../../windows/picker.code-oss.png",
+      "alula": "picker.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            1500,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            915,
+            1500,
+            950
+          ],
+          "alula": [
+            0,
+            915,
+            1500,
+            950
+          ]
+        },
+        {
+          "control": "Activity bar",
+          "reference": [
+            5,
+            44,
+            60,
+            910
+          ],
+          "alula": [
+            5,
+            44,
+            60,
+            910
+          ]
+        },
+        {
+          "control": "Primary sidebar",
+          "reference": [
+            60,
+            44,
+            435,
+            910
+          ],
+          "alula": [
+            60,
+            44,
+            435,
+            910
+          ]
+        },
+        {
+          "control": "Quick Open box",
+          "reference": [
+            375,
+            8,
+            1127,
+            95
+          ],
+          "alula": [
+            375,
+            7,
+            1127,
+            95
+          ]
+        },
+        {
+          "control": "Quick Open selected row",
+          "reference": [
+            384,
+            58,
+            1119,
+            85
+          ],
+          "alula": [
+            384,
+            58,
+            1119,
+            85
+          ]
+        }
+      ],
+      "antialiasMasks": [],
+      "referenceSha256": "db04fb3a4556f5219aed19b4e2697166cadc80a37b2a29c30662840a25e0396a",
+      "alulaSha256": "85305b8e8e00dc7bc56ed866fa1fe8cabca174e1e279e5a03fbb64c4f0bb89a1",
+      "unmeasuredGeometry": []
+    },
+    {
+      "id": "auxiliary",
+      "reference": "../../windows/auxiliary.code-oss.png",
+      "alula": "auxiliary.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [
+        {
+          "control": "Title bar",
+          "reference": [
+            0,
+            0,
+            975,
+            44
+          ],
+          "alula": [
+            0,
+            0,
+            975,
+            44
+          ]
+        },
+        {
+          "control": "Status bar",
+          "reference": [
+            0,
+            673,
+            975,
+            700
+          ],
+          "alula": [
+            0,
+            673,
+            975,
+            700
+          ]
+        },
+        {
+          "control": "Tab strip vertical bounds at x=250",
+          "reference": [
+            250,
+            44,
+            251,
+            84
+          ],
+          "alula": [
+            250,
+            44,
+            251,
+            84
+          ]
+        }
+      ],
+      "antialiasMasks": [],
+      "referenceSha256": "ab16b040b1428475af1da392047a110dac8422aeca00fd483dba1e8bc000f817",
+      "alulaSha256": "1946b08f811bc5d1d7f7ed2b2ee59749ad01afca13706606e8d8ac5cc2803667",
+      "unmeasuredGeometry": []
+    }
+  ]
+}

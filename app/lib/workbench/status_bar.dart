@@ -227,9 +227,9 @@ class AlulaStatusBar extends StatelessWidget {
         onToggleProblems == null ? ' · 诊断 ${problems.total}' : '';
     final focus = keyboardFocus;
     final bar = Container(
-      height: compact ? 22 : 24,
+      height: compact ? 22 : 28,
       padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10),
-      decoration: const BoxDecoration(color: Color(0xFF1B1E24)),
+      decoration: const BoxDecoration(color: Color(0xFF181818)),
       child: Row(
         children: [
           if (notificationButton != null && notificationAtStart) ...[
@@ -238,7 +238,15 @@ class AlulaStatusBar extends StatelessWidget {
           ],
           _stateIcon(),
           const SizedBox(width: 8),
-          Expanded(child: Text(detail, style: const TextStyle(fontSize: 11))),
+          Expanded(
+            child: Text(
+              detail,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11),
+            ),
+          ),
           Expanded(
             child: Text(
               '$lspStatus$combinedCount · 标签 $tabCount · '

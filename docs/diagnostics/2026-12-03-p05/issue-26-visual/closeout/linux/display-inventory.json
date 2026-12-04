@@ -1,0 +1,21 @@
+{
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "architecture": "x86_64",
+  "drmDrivers": {
+    "card0": "faux_driver"
+  },
+  "drmConnectors": {},
+  "driNodes": [
+    "card0",
+    "renderD128"
+  ],
+  "dxgPresent": true,
+  "wslg": {
+    "version": "1.0.79",
+    "x11Display": ":0",
+    "x11Reachable": true,
+    "waylandDisplay": "wayland-0",
+    "waylandSocket": true
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "geometryToleranceLogicalPixels": 1,
+  "pairs": [
+    {
+      "id": "empty",
+      "reference": "../../linux/empty.code-oss.png",
+      "referenceSha256": "9852830a90b4146b70cb7d6e36ee46896a6f81c7047b8e3d8d7a70ce85bf02d6",
+      "referencePhysicalSize": [
+        1200,
+        760
+      ],
+      "alula": "empty.alula.png",
+      "alulaSha256": "12ff0f9a906af06bc1997cf1826acabb518bd93de91e3512b8263b1b7da468a7",
+      "alulaPhysicalSize": [
+        1200,
+        760
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [],
+      "measuredGeometryWithinTolerance": null,
+      "rawDiffPng": "empty.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 165126,
+        "changedFraction": 0.1810592105263158,
+        "meanMaximumRgbChannelDelta": 5.274828947368421
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "project",
+      "reference": "../../linux/project.code-oss.png",
+      "referenceSha256": "742178aaa36dfc32e1141846d686a3c69199af9ec61363bb39d2ed80ee3e45ba",
+      "referencePhysicalSize": [
+        1200,
+        760
+      ],
+      "alula": "project.alula.png",
+      "alulaSha256": "dc9221947c00bd4ebf5ae0524c09236ff50c9634137bcfba35a543123b9acf9e",
+      "alulaPhysicalSize": [
+        1200,
+        760
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [],
+      "measuredGeometryWithinTolerance": null,
+      "rawDiffPng": "project.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 196255,
+        "changedFraction": 0.2151918859649123,
+        "meanMaximumRgbChannelDelta": 3.934621710526316
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "narrow",
+      "reference": "../../linux/narrow.code-oss.png",
+      "referenceSha256": "064cdbb9b79798dfd182ff4b8566b73538a169aed0ae7b3dcc4ac8e267a6f923",
+      "referencePhysicalSize": [
+        680,
+        600
+      ],
+      "alula": "narrow.alula.png",
+      "alulaSha256": "28d16ac3a3db33ab9e5b00fd1e2c7479626305f7f8548c026c6c511f6b20f9d8",
+      "alulaPhysicalSize": [
+        680,
+        600
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [],
+      "measuredGeometryWithinTolerance": null,
+      "rawDiffPng": "narrow.diff.png",
+      "raw": {
+        "comparedPixels": 408000,
+        "changedPixels": 116341,
+        "changedFraction": 0.28514950980392156,
+        "meanMaximumRgbChannelDelta": 7.239269607843137
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "layout",
+      "reference": "../../linux/layout.code-oss.png",
+      "referenceSha256": "6649eff7133b1a6ca3aae1a4dfdc02f2f6b51a09a12d86c2b5790c522f40ae50",
+      "referencePhysicalSize": [
+        1200,
+        760
+      ],
+      "alula": "layout.alula.png",
+      "alulaSha256": "fa64a5a211bf2f591839f3cc7035efa2809debd62aa0f8f8a68c55e206bcd82b",
+      "alulaPhysicalSize": [
+        1200,
+        760
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [],
+      "measuredGeometryWithinTolerance": null,
+      "rawDiffPng": "layout.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 203899,
+        "changedFraction": 0.2235734649122807,
+        "meanMaximumRgbChannelDelta": 4.124939692982456
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "picker",
+      "reference": "../../linux/picker.code-oss.png",
+      "referenceSha256": "1228a53e0e386747363a92c592b9fad507fded8de042e356f587e31ada842a1e",
+      "referencePhysicalSize": [
+        1200,
+        760
+      ],
+      "alula": "picker.alula.png",
+      "alulaSha256": "ae03107e1af53dffb6f8ba86f4d64e6f119e0917dc275b43c5cdbcf296615f0a",
+      "alulaPhysicalSize": [
+        1200,
+        760
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [],
+      "measuredGeometryWithinTolerance": null,
+      "rawDiffPng": "picker.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 190115,
+        "changedFraction": 0.2084594298245614,
+        "meanMaximumRgbChannelDelta": 3.681530701754386
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    },
+    {
+      "id": "auxiliary",
+      "reference": "../../linux/auxiliary.code-oss.png",
+      "referenceSha256": "2802ca12f2542d7242bb74c593867a70e54e8bb7b7ec059831920eb7da7f6554",
+      "referencePhysicalSize": [
+        780,
+        560
+      ],
+      "alula": "auxiliary.alula.png",
+      "alulaSha256": "0138d6a4e4fe95556cb5302e30d0b37e811cc840556a703ba210297a1daee614",
+      "alulaPhysicalSize": [
+        780,
+        560
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [],
+      "measuredGeometryWithinTolerance": null,
+      "rawDiffPng": "auxiliary.diff.png",
+      "raw": {
+        "comparedPixels": 436800,
+        "changedPixels": 70311,
+        "changedFraction": 0.16096840659340658,
+        "meanMaximumRgbChannelDelta": 3.392014652014652
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    }
+  ]
+}

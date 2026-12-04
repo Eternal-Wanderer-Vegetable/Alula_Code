@@ -1,0 +1,87 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "referencePng": "../../closeout/linux/empty.zh-cn.code-oss.png",
+  "referencePngSha256": "62cbe317a48832e1dc6677a804e16601a60196d118e38211ddba68a7df60afac",
+  "referencePngReproducedByteForByte": true,
+  "languagePack": {
+    "id": "MS-CEINTL.vscode-language-pack-zh-hans",
+    "version": "1.131.2026090407",
+    "engineRequirement": "^1.131.0",
+    "manifestSha256": "69ea1bf99c5af6d2170b04b6d062b63410142d763b2745427e2d4d91197fe434",
+    "mainTranslationsSha256": "223fc4eaba651e9a65bd00d7ecb523f402cf695414a140b19256434488ec6441",
+    "requestedLocale": "zh-cn",
+    "workbenchProcessLanguageEnvironment": "zh_CN"
+  },
+  "build": {
+    "bundleCommand": "node build/next/index.ts bundle --out out --target desktop --nls",
+    "sourceFiles": "Unchanged pinned Code-OSS worktree checked against HEAD before copying",
+    "packageMetadata": "Set as desktop packager sets commit, date, version and nlsMetadataHash",
+    "actualReferenceFlags": "--locale=zh-cn with explicit builtin-extensions-dir in a standalone portable test profile",
+    "bundleInputsSha256": {
+      "main.js": "96196e7a5140d6c5c9c905a3b259cf282f7216ff22dc0e8b880232b9b9cd9d18",
+      "mainImpl.js": "bd4503cae899ae3046d5b2c62e475ba53de9f04cff2d2839b74d5f8382de870a",
+      "vs/workbench/workbench.desktop.main.js": "56833cd5ae0ff0ee63fddf3e0a0246390320d5756a6696656aa6c5a12adb8afd",
+      "nls.keys.json": "e291859b00a6577ff12705628f45743f3733667058f7a27dfdef7ee1c9a17acc",
+      "nls.messages.json": "0265f42ca432d170f013d7ee77803dfb72f043b33354a4f0411992c743e55ad0"
+    }
+  },
+  "capture": "Xvfb/xwd client area",
+  "dpi": 96,
+  "dpr": 1,
+  "clientPixels": [
+    1200,
+    760
+  ],
+  "x11Environment": {
+    "DISPLAY": ":153",
+    "GDK_BACKEND": "x11",
+    "GDK_SCALE": "1",
+    "GDK_DPI_SCALE": "1",
+    "GDK_GL": null,
+    "GTK_THEME": "Adwaita:dark",
+    "LIBGL_ALWAYS_SOFTWARE": "1",
+    "LANG": "C.UTF-8",
+    "LANGUAGE": "en_US",
+    "LC_ALL": "C.UTF-8"
+  },
+  "locale": "zh-cn",
+  "heading": "资源管理器",
+  "headingBox": [
+    61,
+    36,
+    246.328125,
+    68
+  ],
+  "headingStyle": {
+    "color": "rgb(204, 204, 204)",
+    "fontFamily": "system-ui, Ubuntu, \"Droid Sans\", \"Source Han Sans SC\", \"Source Han Sans CN\", \"Source Han Sans\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "normal",
+    "textBounds": [
+      61,
+      45,
+      121,
+      59
+    ],
+    "sidebarBounds": {
+      "x": 48,
+      "y": 35,
+      "width": 300,
+      "height": 693,
+      "top": 35,
+      "right": 348,
+      "bottom": 728,
+      "left": 48
+    },
+    "platformFonts": [
+      {
+        "familyName": "Droid Sans Fallback",
+        "postScriptName": "DroidSansFallback",
+        "isCustomFont": false,
+        "glyphCount": 5
+      }
+    ]
+  }
+}

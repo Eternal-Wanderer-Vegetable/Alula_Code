@@ -3,7 +3,17 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-03 更新）
+## Current State（当前状态，2026-12-04 更新）
+
+### P05.512 / feat-564 工作台视觉修复复验（2026-12-04）
+
+- 统一 Linux 文件标签的测宽与实际系统字体，校正 Windows/Linux 主窗标签起排与主辅窗正文基线。Explorer 标题使用系统字体和 32 逻辑像素的默认行高，随系统文字缩放增长。固定版 Windows/Linux 的简体中文标题和同文件名均有原生对照。[最终排字复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/typography/README.md)
+- 后续验收分别登记为 [#67 物理 Linux 显示设备](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/67) 与 [#68 Flutter X11 关闭告警](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/68)。
+- 补齐主窗 Windows 与两端辅助窗的标题区按钮，修复 Linux 三组标签条下缘和文件标签字号。以真实窗口操作、RenderBox 和同文本字形测量复验。物理 Linux 显示设备尚未验收，固定版 Flutter X11 清理告警保留上游链接。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)
+
+- PR #66 修复主侧栏、状态栏、Ctrl+P 文件选择器、主/辅助编辑器外观和 Linux X11 默认 GL 辅助窗创建。两端复测 55 个可测控件均在 1 逻辑像素内，整体视觉余项仍登记。[修复复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/fix/README.md)
+- Issue #26 修复前基线记录了 Windows 与 Linux X11 代表状态、未掩膜的 RGB 差分、控件超差和排字环境条件。[截图与复测条件](docs/diagnostics/2026-12-03-p05/issue-26-visual/README.md)
+- Windows 完整门禁重跑通过，首次快速门禁失败的保存态比较测试文件单独复跑 14 项通过。Windows 和 Linux 全量 Flutter 各 2,267 项通过、3 项跳过。
 
 ### Dependabot 版本更新（2026-12-03）
 

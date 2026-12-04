@@ -277,6 +277,8 @@ class WbSplit extends WbNode {
     Map<String, String>? sidebarViewLocations,
     this.primarySidebarView,
     this.secondarySidebarView,
+    this.projectedSidebarInset,
+    this.ignoreSidebarWidth = false,
   })  : assert(children.length >= 2, 'split 至少两个子节点'),
         children = List.of(children),
         activityBarOrder = activityBarOrder == null
@@ -303,6 +305,12 @@ class WbSplit extends WbNode {
   /// remain stable across that transition.
   Axis axis;
   final List<WbNode> children;
+
+  /// Horizontal space carried inside a transient Panel alignment column.
+  final ({WbLeaf sidebar, double gap})? projectedSidebarInset;
+
+  /// When a top-aligned Panel hides all editors, side views fill their row.
+  final bool ignoreSidebarWidth;
 
   /// 稳定标识（可选）：调试与测试定位用（分割条 key = wb-div-<左>-<右>）。
   final String? name;
@@ -647,6 +655,7 @@ class WbLeaf extends WbNode {
     this.minExtent = 0,
     this.collapsed = false,
     this.lastWeight,
+    this.preferredWidth,
   })  : assert(weight >= 0),
         assert(fixedExtent == null || fixedExtent > 0),
         assert(!collapsed || lastWeight != null || fixedExtent == null,
@@ -671,6 +680,24 @@ class WbLeaf extends WbNode {
   /// 折叠前的权重，恢复时还原。
   double? lastWeight;
 
+  /// Remembered Primary Side Bar width. Zero requests the startup default;
+  /// null preserves the proportional sizing of existing layout files.
+  double? preferredWidth;
+  double? _startupWidth;
+
+  double? get effectivePreferredWidth =>
+      preferredWidth == 0 ? _startupWidth : preferredWidth;
+
+  /// Measure a fresh sidebar once without dirtying the persisted layout.
+  void initializePreferredWidth(double windowWidth) {
+    if (preferredWidth == 0 && _startupWidth == null && windowWidth > 0) {
+      _startupWidth = math.max(
+        minExtent,
+        math.min(300.0, (windowWidth / 4).floorToDouble()),
+      );
+    }
+  }
+
   bool get isFixed => fixedExtent != null;
 
   @override
@@ -682,6 +709,7 @@ class WbLeaf extends WbNode {
         if (minExtent != 0) 'min': minExtent,
         if (collapsed) 'collapsed': true,
         if (lastWeight != null) 'last': lastWeight,
+        if (preferredWidth != null) 'preferredWidth': preferredWidth,
       };
 
   factory WbLeaf.fromJson(Map<String, Object?> json) {
@@ -696,6 +724,7 @@ class WbLeaf extends WbNode {
         minimum == _legacyDefaultEditorMinimumExtent) {
       minimum = editorGroupMinimumWidth;
     }
+    final preferredWidth = _toDouble(json['preferredWidth']);
     return WbLeaf(
       region: region,
       fixedExtent: _toDouble(json['fixed']),
@@ -703,6 +732,12 @@ class WbLeaf extends WbNode {
       minExtent: minimum,
       collapsed: json['collapsed'] == true,
       lastWeight: _toDouble(json['last']),
+      preferredWidth: region == 'sidebar' &&
+              preferredWidth != null &&
+              preferredWidth.isFinite &&
+              preferredWidth >= 0
+          ? preferredWidth
+          : null,
     );
   }
 }
@@ -732,7 +767,12 @@ WbSplit defaultLayout() => WbSplit(
           name: 'main-row',
           children: [
             WbLeaf(region: 'activity', fixedExtent: 48),
-            WbLeaf(region: 'sidebar', weight: 0.24, minExtent: 170),
+            WbLeaf(
+              region: 'sidebar',
+              weight: 0.24,
+              minExtent: 170,
+              preferredWidth: 0,
+            ),
             WbLeaf(
               region: 'editor',
               weight: 0.76,
@@ -898,7 +938,45 @@ double nodeMinExtent(WbNode node, Axis axis) {
   return sum;
 }
 
+/// Finds the Primary Side Bar whose width occupies this horizontal slot.
+/// A top/bottom Activity Bar shares the side bar's column width.
+WbLeaf? sidebarWidthOwner(WbNode node) => switch (node) {
+      WbLeaf(region: 'sidebar', preferredWidth: != null) => node,
+      WbSplit(axis: Axis.vertical, children: [
+        WbLeaf(region: 'activity'),
+        WbLeaf(region: 'sidebar', preferredWidth: != null) && final sidebar,
+      ]) ||
+      WbSplit(axis: Axis.vertical, children: [
+        WbLeaf(region: 'sidebar', preferredWidth: != null) && final sidebar,
+        WbLeaf(region: 'activity'),
+      ]) => sidebar,
+      _ => null,
+    };
+
 extension WbSplitLayout on WbSplit {
+  ({int index, WbLeaf sidebar, double? embeddedMinimum, double gap})?
+      _sidebarWidthSlot(List<int> flexible) {
+    if (axis != Axis.horizontal || ignoreSidebarWidth || flexible.length < 2) {
+      return null;
+    }
+    for (final index in flexible) {
+      final child = children[index];
+      if (sidebarWidthOwner(child) case final sidebar?
+          when (sidebar.effectivePreferredWidth ?? 0) > 0) {
+        return (index: index, sidebar: sidebar, embeddedMinimum: null, gap: 0);
+      }
+      if (child case WbSplit(projectedSidebarInset: final inset?)) {
+        return (
+          index: index,
+          sidebar: inset.sidebar,
+          embeddedMinimum: nodeMinExtent(inset.sidebar, axis) + inset.gap,
+          gap: inset.gap,
+        );
+      }
+    }
+    return null;
+  }
+
   /// 按当前模型把 [totalExtent] 主轴像素分配给各子节点。
   /// 最小值可满足时先保障下限，再按权重分配剩余；空间不足时按下限比例压缩。
   /// 该计算只影响当前几何，不会改写保存的权重。
@@ -939,6 +1017,20 @@ extension WbSplitLayout on WbSplit {
       }
     }
 
+    if (_sidebarWidthSlot(flexibleIndices) case final slot?) {
+      final i = slot.index;
+      final min = slot.embeddedMinimum ?? minima[i];
+      final preferred = slot.sidebar.effectivePreferredWidth! + slot.gap;
+      final max = min + math.max(0.0, totalExtent - minimumTotal);
+      extents[i] = preferred.clamp(min, max).toDouble();
+      fixedUsed += extents[i];
+      if (slot.embeddedMinimum == null) {
+        flexibleIndices.remove(i);
+      } else {
+        minima[i] = math.max(0.0, minima[i] - min);
+      }
+    }
+
     final flexibleNodes = [for (final i in flexibleIndices) children[i]];
     final flexibleMinimums = [for (final i in flexibleIndices) minima[i]];
     final flexibleExtents = _allocateWeightedWithMinimums(
@@ -947,7 +1039,7 @@ extension WbSplitLayout on WbSplit {
       available: math.max(0.0, totalExtent - fixedUsed).toDouble(),
     );
     for (var i = 0; i < flexibleIndices.length; i++) {
-      extents[flexibleIndices[i]] = flexibleExtents[i];
+      extents[flexibleIndices[i]] += flexibleExtents[i];
     }
     return extents;
   }
@@ -993,6 +1085,28 @@ extension WbSplitLayout on WbSplit {
 
   void applyChildExtents(List<double> extents) {
     final fixed = [for (final child in children) !isFlexibleNode(child)];
+    var weightedExtents = extents;
+    if (_sidebarWidthSlot([
+      for (var i = 0; i < fixed.length; i++)
+        if (!fixed[i]) i,
+    ]) case final slot?) {
+      final index = slot.index;
+      if (slot.embeddedMinimum case final minimum?) {
+        final weightedMinimum = nodeMinExtent(children[index], axis) - minimum;
+        final reserve = math.min(
+          slot.sidebar.effectivePreferredWidth! + slot.gap,
+          math.max(0.0, extents[index] - weightedMinimum),
+        );
+        weightedExtents = [...extents]..[index] -= reserve;
+      } else {
+        final total = extents.fold(0.0, (sum, extent) => sum + extent);
+        final before = extentsFor(total)[index];
+        if ((extents[index] - before).abs() > 1e-6) {
+          slot.sidebar.preferredWidth = extents[index];
+        }
+        fixed[index] = true;
+      }
+    }
     // A projected split can share its children with a larger saved split.
     // Keep the resized subset's total share when writing back its weights.
     var totalWeight = 0.0;
@@ -1000,7 +1114,7 @@ extension WbSplitLayout on WbSplit {
       if (!fixed[i]) totalWeight += children[i].weight;
     }
     final scale = totalWeight > 0 ? totalWeight : 1.0;
-    final weights = extentsToWeights(extents, fixed);
+    final weights = extentsToWeights(weightedExtents, fixed);
     for (var i = 0; i < children.length; i++) {
       if (!fixed[i]) children[i].weight = weights[i] * scale;
     }

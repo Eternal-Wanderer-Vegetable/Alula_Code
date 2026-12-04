@@ -134,16 +134,79 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('默认布局：活动栏固定宽，侧栏/编辑器按权重分配', (tester) async {
+  testWidgets('默认布局：活动栏固定宽，侧栏以启动视口初始化', (tester) async {
     final layout = WorkbenchLayout();
     await tester.pumpWidget(_host(layout));
     await tester.pump();
 
-    // 测试窗口 800×600。activity 固定 48；侧栏 0.24/(0.24+0.76)*(800-48)（activity 与 sidebar 之间无分割条，
-    // sidebar 与 editor 之间有 1 条 4px 分割条 → 弹性池 800-48-4=748）
+    // 800 × 600 初始视口，活动栏 48，主侧栏为视口宽度的四分之一。
     expect(_width(tester, 'activity'), 48);
-    expect(_width(tester, 'sidebar'), closeTo(748 * 0.24, 1.5));
-    expect(_width(tester, 'editor'), closeTo(748 - 748 * 0.24, 1.5));
+    expect(_width(tester, 'sidebar'), 200);
+    expect(_width(tester, 'editor'), 548);
+  });
+
+  testWidgets('primary sidebar keeps its width through narrow, right, and restore',
+      (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 760);
+    final layout = WorkbenchLayout();
+    addTearDown(layout.dispose);
+    await tester.pumpWidget(_host(layout));
+    expect(_width(tester, 'sidebar'), 300);
+    expect(layout.leafOf('sidebar')!.preferredWidth, 0,
+        reason: 'measuring the default does not rewrite the saved preference');
+
+    tester.view.physicalSize = const Size(680, 600);
+    await tester.pump();
+    expect(_width(tester, 'sidebar'), 300);
+    expect(_width(tester, 'editor'), 328);
+
+    expect(layout.setSideBarPosition(SideBarPosition.right), isTrue);
+    await tester.pump();
+    expect(_width(tester, 'sidebar'), 296);
+    expect(_width(tester, 'activity'), 48);
+    final editor = tester.getRect(find.byKey(const ValueKey('probe-editor')));
+    final sidebar = tester.getRect(find.byKey(const ValueKey('probe-sidebar')));
+    final sash =
+        find.byKey(const ValueKey('wb-div-panel-alignment-column-sidebar'));
+    expect(sidebar.left, 336);
+    expect(sidebar.left - editor.right, 4);
+    expect(tester.getSize(sash).width, 4);
+    expect(tester.getCenter(sash).dx, editor.right);
+    await tester.drag(
+      sash,
+      const Offset(-20, 0),
+    );
+    await tester.pump();
+    expect(_width(tester, 'sidebar'), 316);
+
+    final restored = WorkbenchLayout(
+      root: WbNode.fromJson(layout.root.toJson()) as WbSplit,
+    );
+    addTearDown(restored.dispose);
+    await tester.pumpWidget(_host(restored));
+    expect(_width(tester, 'sidebar'), 316);
+    expect(restored.leafOf('sidebar')!.preferredWidth, 320);
+  });
+
+  testWidgets('legacy saved sidebar weight still follows the viewport',
+      (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 600);
+    final legacy = defaultLayout()..leafOf('sidebar')!.preferredWidth = null;
+    final layout = WorkbenchLayout(
+      root: WbNode.fromJson(legacy.toJson()) as WbSplit,
+    );
+    addTearDown(layout.dispose);
+    await tester.pumpWidget(_host(layout));
+    expect(_width(tester, 'sidebar'), closeTo(748 * .24, .01));
+
+    tester.view.physicalSize = const Size(1000, 600);
+    await tester.pump();
+    expect(_width(tester, 'sidebar'), closeTo(948 * .24, .01));
+    expect(layout.leafOf('sidebar')!.preferredWidth, isNull);
   });
 
   testWidgets('P05.407 紧凑分隔缝收拢并保留分隔条命中和方向', (tester) async {
@@ -254,7 +317,7 @@ void main() {
         reason: '编辑器应等量收窄（其余兄弟像素不变）');
   });
 
-  testWidgets('双击侧栏分割条：复位目标宽度并保留固定区域和缩放比例', (tester) async {
+  testWidgets('双击侧栏分割条：复位并保存目标宽度', (tester) async {
     addTearDown(tester.view.reset);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 600);
@@ -283,15 +346,12 @@ void main() {
     final restored = WorkbenchLayout(
       root: WbNode.fromJson(layout.root.toJson()) as WbSplit,
     );
-    final mainRow = restored.root.children
-        .singleWhere((node) => node is WbSplit) as WbSplit;
-    const resetRatio = 300 / (800 - 48 - kDividerThickness);
-    expect(mainRow.children[1].weight, closeTo(resetRatio, 1e-9));
+    expect(restored.leafOf('sidebar')!.preferredWidth, 300);
 
     tester.view.physicalSize = const Size(1000, 600);
     await tester.pump();
-    expect(_width(tester, 'sidebar'), closeTo(948 * resetRatio, 1.5),
-        reason: 'the reset ratio survives a viewport resize');
+    expect(_width(tester, 'sidebar'), 300,
+        reason: 'the reset width survives a viewport resize');
     expect(_width(tester, 'activity'), 48);
     restored.dispose();
   });
@@ -481,8 +541,8 @@ void main() {
 
     expect(layout.toggleRegion('sidebar'), isFalse);
     await tester.pump();
-    expect(_width(tester, 'sidebar'), closeTo(748 * 0.24, 1.5),
-        reason: '恢复时应还原折叠前权重');
+    expect(_width(tester, 'sidebar'), 200,
+        reason: '恢复时应还原折叠前宽度');
   });
 
   testWidgets('resizing the editor beside a hidden sidebar preserves its share',

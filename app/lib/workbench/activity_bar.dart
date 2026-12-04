@@ -646,7 +646,7 @@ class _ActivityBarState extends State<ActivityBar> {
     final activityBar = FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(),
       child: Container(
-        decoration: const BoxDecoration(color: Color(0xFF1B1E24)),
+        decoration: const BoxDecoration(color: Color(0xFF181818)),
         child: Flex(
           direction: widget.axis,
           crossAxisAlignment: CrossAxisAlignment.stretch,

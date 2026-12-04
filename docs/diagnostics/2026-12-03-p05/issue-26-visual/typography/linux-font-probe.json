@@ -1,0 +1,168 @@
+{
+  "linuxRuntime": {
+    "platform": "WSL2 Ubuntu 24.04, Xvfb at 96 DPI, devicePixelRatio 1",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "fontconfigFamilies": {
+      "sans-serif": "DejaVu Sans",
+      "monospace": "DejaVu Sans Mono"
+    }
+  },
+  "codeOss": {
+    "commit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "electronVersion": "43.8.3",
+    "electronSha256": "be79f4206514ab4bcca03fc0752c1cceb8b69c0f8ded32cfcb78953777edbf5d",
+    "fixtureSha256": {
+      "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670",
+      "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b"
+    },
+    "projectTab": {
+      "text": "sample.txt",
+      "font": "13px / 24px system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+      "fontFamily": "system-ui, Ubuntu, \"Droid Sans\", sans-serif",
+      "fontStyle": "normal",
+      "fontSize": "13px",
+      "lineHeight": "24px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "color": "rgb(204, 204, 204)",
+      "fontFeatureSettings": "normal",
+      "rect": [
+        381,
+        43.5,
+        69.296875,
+        15
+      ],
+      "glyphAdvance": 69.28466796875,
+      "ascent": 10,
+      "descent": 3,
+      "className": "label-name",
+      "platformFonts": [
+        {
+          "familyName": "DejaVu Sans",
+          "postScriptName": "DejaVuSans",
+          "isCustomFont": false,
+          "glyphCount": 10
+        }
+      ]
+    },
+    "projectLineBox": [
+      423,
+      90,
+      1107,
+      765
+    ],
+    "projectLineHeight": "19px",
+    "measurement": "CSS.getPlatformFontsForNode for .tabs-container .tab.active .label-name, then DOM range and Canvas measureText using computed font"
+  },
+  "flutterReleaseProbe": {
+    "tool": "linux-font-probe.dart",
+    "toolSha256": "86bc8362ccd018c2351a77f4e129613e6b2a1902e69ccb63e000c51f0ba5e4e2",
+    "flutterVersion": "3.47.8",
+    "dartVersion": "3.13.7",
+    "frameworkRevision": "737ba8f885dc774b53b442759999a312c9461e4e",
+    "engineRevision": "cf636b1dfb818dd6a3ff16e390e93b1a036969c8",
+    "bundleSha256": {
+      "alula_type_probe": "6a865ff95c70744a68c18192cb572a2d3833962d4f54f4e8c63de9346315c7eb",
+      "lib/libapp.so": "d118a7ad05ba9d193db25e3a922f41862074f64dbc1a684a31be578ccac8446f",
+      "lib/libflutter_linux_gtk.so": "360ff98cd21382014818e418a9b96dcddf93240751300627fe14816d5993a891"
+    },
+    "tabAdvances": {
+      "system-ui": {
+        "sample.txt": {
+          "normal": 61.93205261230469,
+          "italic": 60.164031982421875
+        },
+        "notes.txt": {
+          "normal": 53.13104248046875,
+          "italic": 51.16804504394531
+        },
+        "engine_snapshot.dart": {
+          "normal": 126.98411560058594,
+          "italic": 124.0201416015625
+        },
+        "README.md": {
+          "normal": 73.97007751464844,
+          "italic": 72.02008056640625
+        },
+        "WWWiii.py": {
+          "normal": 63.19303894042969,
+          "italic": 60.5150146484375
+        }
+      },
+      "sans-serif": {
+        "sample.txt": {
+          "normal": 69.28466796875,
+          "italic": 69.28466796875
+        },
+        "notes.txt": {
+          "normal": 58.0810546875,
+          "italic": 58.0810546875
+        },
+        "engine_snapshot.dart": {
+          "normal": 140.92431640625,
+          "italic": 140.92431640625
+        },
+        "README.md": {
+          "normal": 80.6279296875,
+          "italic": 80.6279296875
+        },
+        "WWWiii.py": {
+          "normal": 69.189453125,
+          "italic": 69.189453125
+        }
+      },
+      "DejaVu Sans": {
+        "sample.txt": {
+          "normal": 69.28466796875,
+          "italic": 69.28466796875
+        },
+        "notes.txt": {
+          "normal": 58.0810546875,
+          "italic": 58.0810546875
+        },
+        "engine_snapshot.dart": {
+          "normal": 140.92431640625,
+          "italic": 140.92431640625
+        },
+        "README.md": {
+          "normal": 80.6279296875,
+          "italic": 80.6279296875
+        },
+        "WWWiii.py": {
+          "normal": 69.189453125,
+          "italic": 69.189453125
+        }
+      }
+    },
+    "editorLineMetrics": [
+      {
+        "material3": false,
+        "leading": null,
+        "contentInsetY": 0.0,
+        "alphabeticBaseline": 15.15058708190918,
+        "lineHeight": 19.0
+      },
+      {
+        "material3": true,
+        "leading": null,
+        "contentInsetY": 0.0,
+        "alphabeticBaseline": 14.3466796875,
+        "lineHeight": 19.0
+      },
+      {
+        "material3": false,
+        "leading": "even",
+        "contentInsetY": 0.0,
+        "alphabeticBaseline": 14.3466796875,
+        "lineHeight": 19.0
+      },
+      {
+        "material3": true,
+        "leading": "even",
+        "contentInsetY": 0.0,
+        "alphabeticBaseline": 14.3466796875,
+        "lineHeight": 19.0
+      }
+    ]
+  }
+}

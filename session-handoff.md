@@ -1,8 +1,10 @@
 # Session Handoff
 
-Last Updated: 2026-12-03
+Last Updated: 2026-12-04
 
 ## Current Objective
+
+Issue #26 对应 P05.512 / feat-564 和 PR #66。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)记录两端发布构建与窗口操作，[最终排字复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/typography/README.md)记录中文 Explorer 标题、标签和正文基线。排字实现位于 `app/lib/workbench/editor_presentation.dart` 和 `workbench_page.dart`，Explorer 的窄窗、键盘和系统字号覆盖位于 `app/test/workbench_explorer_header_test.dart`。
 
 Dependabot 版本更新配置位于 `.github/dependabot.yml`，分支 `codex/enable-dependabot`。验证证据见启用 PR。后续从最新 `main` 接续产品待办。配置合入后可在 GitHub 的 Dependabot 页面核对 Cargo、Pub 和 GitHub Actions 的首次更新任务。
 
@@ -559,6 +561,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- [#67 物理 Linux 显示验收](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/67) 等待接入实体显示器。已采集的 Linux 六态来自 WSL2 X11/Xvfb。[#68 Flutter X11 关闭告警](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/68) 绑定 Flutter 3.47.8 和上游 #197516。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)
+
 - P14 / feat-036 接续系统 URI 打开、确认、可信域与允许域持久化，并覆盖三个平台的真实系统行为。P05 已验证源编辑器焦点及本地 file URI 打开。
 
 - P05.507 的多根工作区依赖 P06，其他语言服务提供程序的实测覆盖依赖 P08。macOS 实机输入保留验收。
@@ -988,5 +992,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+从最新 `main` 接续。物理 Linux 显示设备和 Flutter 更新具备后，按 #67 和 #68 的验收项复测。
 
 核对 Issue #25 的关联 PR 与[验收记录](docs/diagnostics/2026-12-03-p05/p05.511-editor-link-routing.md)。此后从最新 `main` 按 docs/03 选择下一独立任务。

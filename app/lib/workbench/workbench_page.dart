@@ -120,6 +120,7 @@ import 'command_history_store.dart';
 import 'commands.dart';
 import 'context_keys.dart';
 import 'editor_drop_overlay.dart';
+import 'editor_presentation.dart';
 import 'editor_tab_action_location.dart';
 import 'editor_tab_close_policy.dart';
 import 'editor_tab_close_action.dart';
@@ -610,22 +611,10 @@ class _EditorViewportPadding extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    const inset = 8.0;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final vertical = ((constraints.maxHeight -
-                    RustTextInputField.minimumViewportContentHeight) /
-                2)
-            .clamp(0.0, inset)
-            .toDouble();
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: inset, vertical: vertical),
-          child: child,
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: child,
+      );
 }
 
 class _EditorGroupBounds {
@@ -7783,6 +7772,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       topInset: _quickAccessTopInset,
       position: _quickInputPosition,
       hint: '文件名、路径或 path:行:列',
+      filePicker: !includeCommandCenterModes,
       quickNavigateKeys: Theme.of(context).platform == TargetPlatform.macOS
           ? const [LogicalKeyboardKey.keyP]
           : const [LogicalKeyboardKey.keyP, LogicalKeyboardKey.keyE],
@@ -32376,30 +32366,51 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildSidebar() {
     final visibleTreeNodes = _visibleExplorerNodes();
     final treeRoot = _workspaceRoot;
+    final platform = defaultTargetPlatform;
     return Container(
-      color: const Color(0xFF181B20),
+      color: const Color(0xFF181818),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 2, 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _workspaceRoot == null ? '资源管理器' : _nameOf(_workspaceRoot!),
-                    style: const TextStyle(
-                        fontSize: 11, fontWeight: FontWeight.bold),
-                    overflow: TextOverflow.ellipsis,
+            padding: const EdgeInsetsDirectional.fromSTEB(13, 1, 2, 0),
+            child: ConstrainedBox(
+              key: const ValueKey('explorer-header'),
+              constraints: const BoxConstraints(minHeight: 32),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      treeRoot == null ? '资源管理器' : _nameOf(treeRoot),
+                      style: TextStyle(
+                        color: const Color(0xFFCCCCCC),
+                        fontFamily: switch (platform) {
+                          TargetPlatform.linux => 'system-ui',
+                          TargetPlatform.windows => 'Segoe UI',
+                          _ => null,
+                        },
+                        fontFamilyFallback: platform == TargetPlatform.windows
+                            ? const ['Microsoft YaHei']
+                            : null,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: '打开文件夹',
-                  onPressed: () => _runCommand('file.openFolder'),
-                  icon: const Icon(Icons.folder_open, size: 15),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
+                  SizedBox(
+                    height: 32,
+                    child: IconButton(
+                      tooltip: '打开文件夹',
+                      onPressed: () => _runCommand('file.openFolder'),
+                      icon: const Icon(Icons.folder_open, size: 15),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const Divider(height: 1),
@@ -32491,11 +32502,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _padActivityBar(Widget bar) {
     // The side rail already reserves space for its outer edge in the grid.
     final gutter = _sideActivityBarOwnsOuterGutter ? _workbenchOuterGutter : 0.0;
+    final right = _layout.sideBarPosition == SideBarPosition.right;
+    const corner = Radius.circular(8);
+    final radius = right
+        ? const BorderRadius.horizontal(right: corner)
+        : const BorderRadius.horizontal(left: corner);
     return Padding(
-      padding: _layout.sideBarPosition == SideBarPosition.right
-          ? EdgeInsets.only(right: gutter)
-          : EdgeInsets.only(left: gutter),
-      child: bar,
+      padding: right ? EdgeInsets.only(right: gutter) : EdgeInsets.only(left: gutter),
+      child: gutter == 0
+          ? bar
+          : ClipRRect(
+              borderRadius: radius,
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  border: Border.all(color: const Color(0xFF252526)),
+                  borderRadius: radius,
+                ),
+                child: bar,
+              ),
+            ),
     );
   }
 
@@ -34045,11 +34071,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   _editorGroupDropHover?.draggedId == draggedId &&
                   (_editorGroupDropHover?.copyRequested ?? false),
               child: Container(
-        color: const Color(0xFF14161A),
+        color: workbenchEditorBackground,
         child: Column(
           children: [
             _buildTabStrip(g),
-            const Divider(height: 1),
             _buildBreadcrumb(g),
             Expanded(
               child: Builder(
@@ -34850,10 +34875,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required String displayLabel,
     required bool reserveActionSpace,
   }) {
+    final platform = defaultTargetPlatform;
+    final labelStyle = workbenchEditorTabLabelStyle(platform);
+    final measuredStyle = switch (platform) {
+      TargetPlatform.windows ||
+      TargetPlatform.linux =>
+        DefaultTextStyle.of(context).style.merge(labelStyle.copyWith(
+              fontStyle: group.previewDocId == doc.id
+                  ? FontStyle.italic
+                  : FontStyle.normal,
+            )),
+      _ => labelStyle,
+    };
     final label = TextPainter(
       text: TextSpan(
         text: '$displayLabel${doc.isDirty ? " •" : ""}',
-        style: const TextStyle(fontSize: 12),
+        style: measuredStyle,
       ),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
@@ -34864,12 +34901,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // allocates it; the optional disk-state marker always retains its width.
     return label.width +
         EditorTabFileIcon.slotWidth +
-        (leftAction ? 10 : 24) +
+        (leftAction ? 10 : _editorTabLeadingPadding + 12) +
         (reserveActionSpace ? 18 : 0) +
         14 +
         (group.stickyDocIds.contains(doc.id) ? 15 : 0) +
         (doc.diskState == DiskDocumentState.current ? 0 : 17);
   }
+
+  double get _editorTabLeadingPadding =>
+      _editorTabSizing.value == EditorTabSizing.fit &&
+              (defaultTargetPlatform == TargetPlatform.windows ||
+                  defaultTargetPlatform == TargetPlatform.linux)
+          ? 6
+          : 12;
 
   Future<void> _showEditorTabContextMenu(
     TapUpDetails details,
@@ -35581,12 +35625,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         visibleDocs.isNotEmpty &&
         !_editorTabWrap.value &&
         !separatePinnedRows;
-    return Container(
+    // Linux's standard row uses the separator pixel so the header still leaves
+    // room for a full line of text in a minimum-height editor group.
+    final linuxStandardRow =
+        defaultSingleRow && defaultTargetPlatform == TargetPlatform.linux;
+    final strip = Container(
       key: ValueKey('editor-tab-strip-${g.region}'),
       constraints: defaultSingleRow
-          ? const BoxConstraints.tightFor(height: 31)
+          ? BoxConstraints.tightFor(height: linuxStandardRow ? 32 : 31)
           : const BoxConstraints(minHeight: 36),
-      color: const Color(0xFF181B20),
+      color: workbenchEditorTabBackground,
       child: LayoutBuilder(
         builder: (context, bounds) {
           final tabReserve = visibleDocs.isEmpty ? 0.0 : 22.0;
@@ -35640,6 +35688,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
         },
       ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [strip, if (!linuxStandardRow) const Divider(height: 1)],
     );
   }
 
@@ -35744,8 +35796,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           '$displayLabel${d.isDirty ? " •" : ""}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12,
+          style: workbenchEditorTabLabelStyle(defaultTargetPlatform).copyWith(
             fontStyle:
                 g.previewDocId == d.id ? FontStyle.italic : FontStyle.normal,
           ),
@@ -35791,21 +35842,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ? const EdgeInsets.symmetric(horizontal: 4)
                 : actionLocation == EditorTabActionLocation.left
                     ? const EdgeInsets.only(right: 10)
-                    : EdgeInsets.symmetric(
-                        horizontal:
-                            _editorTabSizing.value == EditorTabSizing.fixed
-                                ? 8
-                                : 12,
-                      ),
+                    : _editorTabSizing.value == EditorTabSizing.fixed
+                        ? const EdgeInsets.symmetric(horizontal: 8)
+                        : EdgeInsets.only(
+                            left: _editorTabLeadingPadding,
+                            right: 12,
+                          ),
         decoration: BoxDecoration(
           color: isActive
-              ? const Color(0xFF14161A)
+              ? workbenchEditorBackground
               : isSelected
                   ? const Color(0xFF283245)
                   : Colors.transparent,
           border: isActive
               ? const Border(
-                  top: BorderSide(color: Colors.blueAccent, width: 2))
+                  top: BorderSide(color: workbenchEditorTabBorder, width: 2))
               : const Border(
                   top: BorderSide(color: Colors.transparent, width: 2)),
         ),
@@ -37680,15 +37731,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     _syncCommandContext();
                                   }
                                 },
-                                style: const TextStyle(
-                                    fontFamily: 'monospace',
-                                    fontSize: 14,
-                                    height: 1.5),
-                                fitTextViewport: true,
-                                decoration: const InputDecoration(
-                                  border: OutlineInputBorder(),
-                                  contentPadding: EdgeInsets.all(12),
+                                style: workbenchEditorTextStyle(
+                                  Theme.of(context).platform,
                                 ),
+                                minimumGutterWidth: workbenchEditorGutterWidth(
+                                  Theme.of(context).platform,
+                                ),
+                                fitTextViewport: true,
+                                decoration: workbenchEditorDecoration,
                               ),
                             ),
                           ),

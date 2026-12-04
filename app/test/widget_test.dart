@@ -437,6 +437,9 @@ void main() {
   });
 
   testWidgets('W2-1 标签条：拖动排序与中键关闭', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1100, 650);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(AlulaApp(
       autoFolder: fixtureRoot,
       layoutStore: store,
@@ -465,7 +468,8 @@ void main() {
       ),
       kind: PointerDeviceKind.mouse,
     );
-    await iconDrag.moveBy(const Offset(-260, 0));
+    final firstTab = tester.getRect(find.byKey(const ValueKey('tab-1')));
+    await iconDrag.moveTo(Offset(firstTab.left + 8, firstTab.center.dy));
     await iconDrag.up();
     await tester.pump();
     expect(leftOf('tab-3'), lessThan(leftOf('tab-1')),
@@ -855,21 +859,22 @@ void main() {
     }
 
     final picker = find.byKey(const ValueKey('quick-input'));
-    final surface = find.descendant(
-      of: picker,
-      matching: find.byWidgetPredicate((widget) =>
-          widget is DecoratedBox &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration as BoxDecoration).color ==
-              const Color(0xFF252932)),
-    );
     final field = find.descendant(of: picker, matching: find.byType(TextField));
 
-    void expectSurface(double width, double top) {
+    void expectSurface(double width, double top, {bool filePicker = false}) {
+      final color = filePicker ? const Color(0xFF222222) : const Color(0xFF252932);
+      final surface = find.descendant(
+        of: picker,
+        matching: find.byWidgetPredicate((widget) =>
+            widget is DecoratedBox &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration as BoxDecoration).color == color),
+      );
       final box = tester.getRect(surface);
+      final contentWidth = width * .62 < 600 ? width * .62 : 600;
       expect(box.top, closeTo(top, .01));
-      expect(box.width, closeTo(width * .62 < 600 ? width * .62 : 600, .01));
-      expect(box.center.dx, closeTo(width / 2, .01));
+      expect(box.width, closeTo(contentWidth + (filePicker ? 2 : 0), .01));
+      expect(box.center.dx, closeTo(width / 2 + (filePicker ? 1 : 0), .01));
     }
 
     Future<void> settlePicker() async {
@@ -911,7 +916,7 @@ void main() {
     await tester.pump();
     await title.commands.execute(quickOpenCommandId);
     await settlePicker();
-    expectSurface(1240, 6);
+    expectSurface(1240, 6, filePicker: true);
     await close();
 
     await title.commands.execute('workbench.action.toggleZenMode');
@@ -927,7 +932,7 @@ void main() {
     final nativeTitle = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
     await nativeTitle.commands.execute(quickOpenCommandId);
     await settlePicker();
-    expectSurface(1240, 56);
+    expectSurface(1240, 56, filePicker: true);
     await close();
   });
 
@@ -2110,7 +2115,7 @@ void main() {
     expect(sidebar, findsOneWidget);
     expect(
       tester.getRect(editor).height,
-      originalEditor.height + originalBar.height,
+      closeTo(originalEditor.height + originalBar.height, .001),
     );
     await choose();
     expectStatus(configured: true, visible: true);
@@ -2371,7 +2376,7 @@ void main() {
     final initialEditor = tester.getRect(editor);
     final initialStatus = tester.getRect(statusBar);
     expect(initialActivity.width, closeTo(48, .01));
-    expect(initialStatus.height, 24);
+    expect(initialStatus.height, 28);
     await tester.tap(customize);
     await tester.pumpAndSettle();
     expect(picker, findsOneWidget);
@@ -2388,7 +2393,7 @@ void main() {
     expect(tester.getRect(statusBar).height, 22);
     final compactEditor = tester.getRect(editor);
     expect(compactEditor.width, greaterThan(initialEditor.width));
-    expect(compactEditor.height - initialEditor.height, closeTo(6, .01));
+    expect(compactEditor.height - initialEditor.height, closeTo(10, .01));
     await tester.tap(row('compact'));
     await tester.pumpAndSettle();
     expect(tester.getRect(editor), compactEditor);
@@ -2501,7 +2506,7 @@ void main() {
         greaterThan(tester.getRect(editor).top),
       );
       expect(secondary, findsOneWidget);
-      expect(tester.getRect(status).height, 24);
+      expect(tester.getRect(status).height, 28);
       expect(fileMenu, findsOneWidget);
       expect(compact, findsNothing);
       expect(
@@ -2648,7 +2653,8 @@ void main() {
     await execute(toggleStatusBarVisibilityCommandId);
     expect(status, findsNothing);
     expectGutter(4);
-    expect(tester.getRect(editor).height - editorWithStatus.height, 24);
+    expect(tester.getRect(editor).height - editorWithStatus.height,
+        closeTo(28, .001));
     await execute(toggleStatusBarVisibilityCommandId);
 
     await execute('workbench.actions.view.problems');

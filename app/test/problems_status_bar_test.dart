@@ -2,17 +2,19 @@ import 'dart:ui' show SemanticsAction;
 
 import 'package:alula_app/workbench/status_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final status = find.byKey(const ValueKey('status-problems'));
 
-  Widget bar(ProblemsStatusCounts counts, VoidCallback toggle) {
+  Widget bar(ProblemsStatusCounts counts, VoidCallback toggle,
+      {String detail = '就绪'}) {
     return MaterialApp(
       home: Scaffold(
         bottomNavigationBar: AlulaStatusBar(
           state: WbSyncState.synced,
-          detail: '就绪',
+          detail: detail,
           lspStatus: 'LSP 在线',
           problems: counts,
           tabCount: 1,
@@ -67,6 +69,28 @@ void main() {
         isTrue);
     await tester.tap(status);
     expect(toggles, 1);
+  });
+
+  testWidgets('ellipsizes a long status detail without losing its semantics',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final semantics = tester.ensureSemantics();
+    try {
+      const detail = r'工作区 E:\development\workspace-fixture\long-folder-name';
+      await tester.pumpWidget(
+        bar(const ProblemsStatusCounts(), () {}, detail: detail),
+      );
+
+      final label = find.text(detail);
+      final paragraph = tester.renderObject<RenderParagraph>(label);
+      expect(paragraph.maxLines, 1);
+      expect(paragraph.didExceedMaxLines, isTrue);
+      expect(find.bySemanticsLabel(detail), findsOneWidget);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('packs large counts while keeping exact hover and spoken totals',

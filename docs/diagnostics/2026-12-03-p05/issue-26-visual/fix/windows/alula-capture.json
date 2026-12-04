@@ -1,0 +1,74 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaCommit": "efed9cec8aa4878f0fef677dce5f59ff4dc16567",
+  "alulaExeSha256": "02361bbd32624a2ef648c6a75d4c14f7fa3ea2056c11528c6c63e06362951533",
+  "referenceElectronSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+  "os": "Windows-11-10.0.26200-SP0",
+  "osThemeAppsUseLightTheme": 0,
+  "desktopPixels": [
+    2560,
+    1440
+  ],
+  "fixtureSha256": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "captures": {
+    "empty": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "Alula Code",
+      "sha256": "bc982f64e01095254e8c7b2c32f25c6b906b694ee9d7a0b252644f5f96ee154d"
+    },
+    "project": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "16d277731246e667ecc85ce8a64ed7b4fca79069747a71fc1d68990cc919ff06"
+    },
+    "narrow": {
+      "clientPixels": [
+        850,
+        750
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "a0e5c95de36e3abc79a68d9d41d96199679bcf498e83396305ec61301369c4b8"
+    },
+    "layout": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "cee8b2a3af0c13139dcccd76ab00b8e1746211a46415f48e3832be7cfe642ffe"
+    },
+    "picker": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "sample.txt - visual-fixture - Alula Code",
+      "sha256": "85305b8e8e00dc7bc56ed866fa1fe8cabca174e1e279e5a03fbb64c4f0bb89a1"
+    },
+    "auxiliary": {
+      "clientPixels": [
+        975,
+        700
+      ],
+      "dpi": 120,
+      "title": "sample.txt",
+      "sha256": "1946b08f811bc5d1d7f7ed2b2ee59749ad01afca13706606e8d8ac5cc2803667"
+    }
+  },
+  "fixtureUnchanged": true,
+  "alulaAotSha256": "a5ffacf095fe427f8d87e93770ff3a1f7c7372f90edb3ac753406b873b0e0437"
+}

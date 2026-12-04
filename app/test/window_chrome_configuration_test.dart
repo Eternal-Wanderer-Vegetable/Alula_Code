@@ -13,14 +13,21 @@ void main() {
       expect(config.usesCustomWindowControls, isTrue);
     });
 
-    test('uses native controls by default on Windows and macOS', () {
-      for (final platform in [TargetPlatform.windows, TargetPlatform.macOS]) {
-        final config = WindowChromeConfiguration.forPlatform(platform);
+    test('hiding the Windows caption enables client window controls', () {
+      final config =
+          WindowChromeConfiguration.forPlatform(TargetPlatform.windows);
 
-        expect(config.mode, WorkbenchTitleBarMode.custom);
-        expect(config.titleBarHeight, 35);
-        expect(config.usesCustomWindowControls, isFalse);
-      }
+      expect(config.usesCustomWindowControls, isTrue);
+      expect(config.captionButtonWidth, 46);
+    });
+
+    test('the macOS custom title bar keeps native controls', () {
+      final config =
+          WindowChromeConfiguration.forPlatform(TargetPlatform.macOS);
+
+      expect(config.mode, WorkbenchTitleBarMode.custom);
+      expect(config.titleBarHeight, 35);
+      expect(config.usesCustomWindowControls, isFalse);
     });
 
     test('native title bar reserves no custom workbench row', () {

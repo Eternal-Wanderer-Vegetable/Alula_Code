@@ -1,0 +1,47 @@
+{
+  "verticalGeometryEvidence": "tab-strip-renderbox-comparison.json",
+  "pairs": [
+    {
+      "id": "empty",
+      "reference": "../../linux/empty.code-oss.png",
+      "alula": "empty.alula.png",
+      "physicalPixelsPerLogicalPixel": 1,
+      "antialiasMasks": []
+    },
+    {
+      "id": "project",
+      "reference": "../../linux/project.code-oss.png",
+      "alula": "project.alula.png",
+      "physicalPixelsPerLogicalPixel": 1,
+      "antialiasMasks": []
+    },
+    {
+      "id": "narrow",
+      "reference": "../../linux/narrow.code-oss.png",
+      "alula": "narrow.alula.png",
+      "physicalPixelsPerLogicalPixel": 1,
+      "antialiasMasks": []
+    },
+    {
+      "id": "layout",
+      "reference": "../../linux/layout.code-oss.png",
+      "alula": "layout.alula.png",
+      "physicalPixelsPerLogicalPixel": 1,
+      "antialiasMasks": []
+    },
+    {
+      "id": "picker",
+      "reference": "../../linux/picker.code-oss.png",
+      "alula": "picker.alula.png",
+      "physicalPixelsPerLogicalPixel": 1,
+      "antialiasMasks": []
+    },
+    {
+      "id": "auxiliary",
+      "reference": "../../linux/auxiliary.code-oss.png",
+      "alula": "auxiliary.alula.png",
+      "physicalPixelsPerLogicalPixel": 1,
+      "antialiasMasks": []
+    }
+  ]
+}

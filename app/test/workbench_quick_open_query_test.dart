@@ -9,6 +9,7 @@ import 'package:alula_app/workbench/quick_open_query.dart';
 import 'package:alula_app/workbench/recent_history_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, kMiddleMouseButton;
 import 'package:flutter/material.dart';
@@ -167,7 +168,9 @@ void main() {
     }
 
     void expectSelected(Finder row) {
-      expect(tester.widget<Container>(row).color, const Color(0xFF2F3542));
+      final decoration =
+          tester.widget<Container>(row).decoration! as BoxDecoration;
+      expect(decoration.color, const Color(0xFF04395E));
     }
 
     await tester.sendKeyDownEvent(primary);
@@ -503,6 +506,12 @@ void main() {
 
   testWidgets('Quick Open separates recent files from workspace results',
       (tester) async {
+    final windows = defaultTargetPlatform == TargetPlatform.windows;
+    final dpr = windows ? 1.25 : 1.0;
+    tester.view.devicePixelRatio = dpr;
+    tester.view.physicalSize = Size(1200 * dpr, 760 * dpr);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     final temp = Directory.systemTemp.createTempSync('alula-quick-open-groups');
     final root = Directory('${temp.path}/workspace')..createSync();
     final recent = File('${root.path}/needle-recent.txt')
@@ -552,20 +561,27 @@ void main() {
     }
 
     await waitFor(recentRow);
+    await tester.pumpAndSettle();
     expect(recentHeader, findsOneWidget);
     expect(fileHeader, findsNothing);
     expect(unopenedRow, findsNothing);
     expect(find.byKey(const ValueKey('qi-stale.txt')), findsNothing);
+    expect(tester.getSize(panel).width, 602);
+    expect(tester.getBottomRight(panel).dy, windows ? 76 : 74);
+    expect(tester.getRect(recentRow),
+        Rect.fromLTWH(307, windows ? 46 : 44, 588, 22));
+    final route = ModalRoute.of(tester.element(input))!;
+    expect(route.barrierColor, Colors.transparent);
 
     await tester.enterText(input, 'needle');
     await waitFor(unopenedRow);
     expect(recentRow, findsOneWidget);
-    expect(tester.getTopLeft(recentHeader).dy,
-        lessThan(tester.getTopLeft(recentRow).dy));
-    expect(tester.getTopLeft(recentRow).dy,
-        lessThan(tester.getTopLeft(fileHeader).dy));
-    expect(tester.getTopLeft(fileHeader).dy,
-        lessThan(tester.getTopLeft(unopenedRow).dy));
+    expect(tester.getRect(recentRow).contains(tester.getCenter(recentHeader)),
+        isTrue);
+    expect(tester.getRect(unopenedRow).contains(tester.getCenter(fileHeader)),
+        isTrue);
+    expect(tester.getTopLeft(unopenedRow).dy,
+        equals(tester.getBottomLeft(recentRow).dy));
 
     await tester.enterText(input, '');
     await waitFor(recentRow, gone: unopenedRow);
@@ -582,7 +598,9 @@ void main() {
         tester.widgetList<RustTextInputField>(find.byType(RustTextInputField));
     expect(editors.any((editor) => editor.inputWindow.text == 'workspace hit'),
         isTrue);
-  });
+  },
+      variant: const TargetPlatformVariant(
+          {TargetPlatform.windows, TargetPlatform.linux}));
 
   testWidgets(
       'Quick Open removes the recent hit in place and keeps Open Recent',

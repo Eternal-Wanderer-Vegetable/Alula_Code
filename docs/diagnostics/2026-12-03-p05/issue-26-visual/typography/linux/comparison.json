@@ -1,0 +1,33 @@
+{
+  "geometryToleranceLogicalPixels": 1,
+  "pairs": [
+    {
+      "id": "empty-zh-cn",
+      "reference": "../../closeout/linux/empty.zh-cn.code-oss.png",
+      "referenceSha256": "62cbe317a48832e1dc6677a804e16601a60196d118e38211ddba68a7df60afac",
+      "referencePhysicalSize": [
+        1200,
+        760
+      ],
+      "alula": "empty.alula.png",
+      "alulaSha256": "84cae2a9c73af6801f5b8649c1898a7168e5cc8f7e14bdd34f5189edd4961e67",
+      "alulaPhysicalSize": [
+        1200,
+        760
+      ],
+      "physicalPixelsPerLogicalPixel": 1,
+      "sameClientAreaSize": true,
+      "geometry": [],
+      "measuredGeometryWithinTolerance": null,
+      "rawDiffPng": "empty-zh-cn.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 164182,
+        "changedFraction": 0.18002412280701754,
+        "meanMaximumRgbChannelDelta": 5.273667763157895
+      },
+      "antialiasMasks": [],
+      "excludedPixels": 0
+    }
+  ]
+}

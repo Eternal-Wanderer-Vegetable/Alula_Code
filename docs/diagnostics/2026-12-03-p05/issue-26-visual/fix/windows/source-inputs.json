@@ -1,0 +1,42 @@
+{
+  "gitBaseCommit": "73050e63f54092ce1850356cbbf994cf69025a80",
+  "checkedDartSourceFileCount": 142,
+  "alulaReleaseDartInputsSha256": "4825501ebe55b5107cd6ab82482876df2234ad1f685bc97021cebbc2b9bd9bc3",
+  "modifiedProductFilesSha256": {
+    "app/lib/editor/editor_minimap.dart": "7fc742e98a2e6caf274d6fcb936858fbfd5bd590d800e7db6531c17f72879e5e",
+    "app/lib/editor/rust_text_input_field.dart": "35faa89be2851a40b0f782947efe79c36809dcc9039975dad27a0630d0d271af",
+    "app/lib/workbench/activity_bar.dart": "bd3f2dbdb8393579c129423412d0106b3d146ba433c038680aa4777b091d8b6b",
+    "app/lib/workbench/auxiliary_window.dart": "44a666dfa895cd17814d789ad84abb1fb51432cbe430f999b028fd416aad5cb3",
+    "app/lib/workbench/editor_presentation.dart": "f8ecec6acd7897afe55956ab3549a3603ddfe171b33b26a2a1dd1660dbebdda8",
+    "app/lib/workbench/layout_grid.dart": "3c20637d2ba3ad32040b60317f4eb7c1020fd41fc4acd35ed0fbda8072dab7e9",
+    "app/lib/workbench/layout_model.dart": "8c59d1ae59e0130b35148c6c799f64b233b7904930b53608a4e902c4a71a0d8c",
+    "app/lib/workbench/panel_alignment.dart": "ebc1532a4fd34a1ffecefd3be3c0facdf6275ef73613571cd548ea3b5d6254b3",
+    "app/lib/workbench/quick_input.dart": "75d0cf9de6e91acc880549051ad35625c2e431cdfad6350717f9ac6d128fa03a",
+    "app/lib/workbench/status_bar.dart": "e070c8abfedb22afb11bed346df02e5d11a32f3e3acb2de822f50f1604f4a59f",
+    "app/lib/workbench/title_bar.dart": "717b04429376d3d5cf8cd085002d824b5b5c7d2da314bb151aa87dd534de17dd",
+    "app/lib/workbench/welcome_page.dart": "710f16cf1aa521c839c61057ac09be4c2f845ee2f92d9dca7ace3eadf12432c8",
+    "app/lib/workbench/workbench_page.dart": "afa61140f8057a4151f80999e20751b0a18d180058adca2861ad2543ab73ce6a"
+  },
+  "modifiedProductGitBlobIds": {
+    "app/lib/editor/editor_minimap.dart": "ffd296e490d15fbe7194374510ae073d47c79d87",
+    "app/lib/editor/rust_text_input_field.dart": "87cc4fda9fc2352579fa5792f01f3d3b7142049b",
+    "app/lib/workbench/activity_bar.dart": "c6a1a5e5c0e5a4d2206771600be853ba14bbf407",
+    "app/lib/workbench/auxiliary_window.dart": "dbbc4116c960b46e698b4c9d886428b3d57df99b",
+    "app/lib/workbench/editor_presentation.dart": "42ceda26b85558e7c42621c9eedb2652ae197767",
+    "app/lib/workbench/layout_grid.dart": "e917bd5944bb6e58ab76815bba1a61806deed3cb",
+    "app/lib/workbench/layout_model.dart": "abbf74d206c894c786394518988bdbf050923a6e",
+    "app/lib/workbench/panel_alignment.dart": "a5773f5ee6ee1af07306a479614492c8e87bcce5",
+    "app/lib/workbench/quick_input.dart": "aa02bde8f093d3d8ee99ab1827e1a2a6e2479bff",
+    "app/lib/workbench/status_bar.dart": "528149ea3a8d6024e0c69849a6055cf422c9837b",
+    "app/lib/workbench/title_bar.dart": "6a9c1ba73058f50df42bf5dca1ecb1691b2e85b3",
+    "app/lib/workbench/welcome_page.dart": "58a68564dbbe36a6478f8a01d5a70a29f71d53bf",
+    "app/lib/workbench/workbench_page.dart": "e6ee721267d7be8f480648f864e453cc70aa2bda"
+  },
+  "releaseFilesSha256": {
+    "alula_app.exe": "02361bbd32624a2ef648c6a75d4c14f7fa3ea2056c11528c6c63e06362951533",
+    "data/app.so": "a5ffacf095fe427f8d87e93770ff3a1f7c7372f90edb3ac753406b873b0e0437",
+    "alula_core.dll": "9d815520e0a38201675bfe2a68eea5db416b913af4681ccbe9cd9217ba4065a2",
+    "flutter_windows.dll": "eca1f8c9b1537bd585bbbcc62362df9ca7e69faa7d4e895688108af63ccea157"
+  },
+  "gitProductCommit": "efed9cec8aa4878f0fef677dce5f59ff4dc16567"
+}

@@ -376,7 +376,7 @@ void main() {
     ListTile tile(String name) => tester.widget<ListTile>(_rowNamed(name));
 
     BorderSide? stroke(String name) {
-      final decorations = find.ancestor(
+      final decoration = find.ancestor(
         of: _rowNamed(name),
         matching: find.byWidgetPredicate(
           (widget) =>
@@ -384,13 +384,9 @@ void main() {
               widget.position == DecorationPosition.foreground &&
               widget.decoration is BoxDecoration,
         ),
-      );
-      return tester
-          .widgetList<DecoratedBox>(decorations)
-          .map((widget) => (widget.decoration as BoxDecoration).border)
-          .whereType<Border>()
-          .firstOrNull
-          ?.top;
+      ).first;
+      final box = tester.widget<DecoratedBox>(decoration);
+      return ((box.decoration as BoxDecoration).border as Border?)?.top;
     }
 
     void expectStroke(String name) {

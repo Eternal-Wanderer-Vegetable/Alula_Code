@@ -98,7 +98,11 @@ Future<void> _invoke(
 }
 
 Future<void> _focusDocument(WidgetTester tester) async {
-  await tester.tapAt(tester.getTopLeft(_originalEditor) + const Offset(53, 15));
+  final text = find.descendant(
+    of: _originalEditor,
+    matching: find.byType(EditableText),
+  );
+  await tester.tap(text);
   await tester.pumpAndSettle();
   final editor = tester.widget<RustTextInputField>(_originalEditor);
   expect(editor.focusNode!.hasPrimaryFocus, isTrue);

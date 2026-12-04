@@ -1,0 +1,392 @@
+{
+  "coordinateBasis": "Physical pixels in unscaled native client PNG, exclusive right and bottom",
+  "threshold": "Minimum of three RGB channels >=112, tight bounds inside stated crop",
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "dpi": 96,
+  "results": [
+    {
+      "state": "project",
+      "text": "sample.txt (tab)",
+      "reference": {
+        "image": "linux/project.code-oss.png",
+        "sha256": "742178aaa36dfc32e1141846d686a3c69199af9ec61363bb39d2ed80ee3e45ba",
+        "crop": [
+          378,
+          41,
+          454,
+          62
+        ],
+        "bounds": [
+          382,
+          46,
+          450,
+          59
+        ],
+        "size": [
+          68,
+          13
+        ]
+      },
+      "before": {
+        "image": "closeout/linux/project.alula.png",
+        "sha256": "dc9221947c00bd4ebf5ae0524c09236ff50c9634137bcfba35a543123b9acf9e",
+        "crop": [
+          382,
+          41,
+          453,
+          62
+        ],
+        "bounds": [
+          387,
+          47,
+          448,
+          59
+        ],
+        "size": [
+          61,
+          12
+        ]
+      },
+      "after": {
+        "image": "typography/linux/project.alula.png",
+        "sha256": "8fcda30ab7909569667f8b7e43d5125d01eae1021f91447152f07e3afbd4d1b7",
+        "crop": [
+          377,
+          41,
+          458,
+          62
+        ],
+        "bounds": [
+          381,
+          47,
+          449,
+          60
+        ],
+        "size": [
+          68,
+          13
+        ]
+      }
+    },
+    {
+      "state": "auxiliary",
+      "text": "sample.txt (tab)",
+      "reference": {
+        "image": "linux/auxiliary.code-oss.png",
+        "sha256": "2802ca12f2542d7242bb74c593867a70e54e8bb7b7ec059831920eb7da7f6554",
+        "crop": [
+          25,
+          40,
+          99,
+          62
+        ],
+        "bounds": [
+          29,
+          45,
+          97,
+          58
+        ],
+        "size": [
+          68,
+          13
+        ]
+      },
+      "before": {
+        "image": "closeout/linux/auxiliary.alula.png",
+        "sha256": "0138d6a4e4fe95556cb5302e30d0b37e811cc840556a703ba210297a1daee614",
+        "crop": [
+          25,
+          40,
+          94,
+          62
+        ],
+        "bounds": [
+          28,
+          45,
+          90,
+          57
+        ],
+        "size": [
+          62,
+          12
+        ]
+      },
+      "after": {
+        "image": "typography/linux/auxiliary.alula.png",
+        "sha256": "8ad83ddb960adb836a3e0f5e10d48e2c6f11cd642568eec59754962de9e2f8ef",
+        "crop": [
+          25,
+          40,
+          102,
+          62
+        ],
+        "bounds": [
+          29,
+          45,
+          97,
+          58
+        ],
+        "size": [
+          68,
+          13
+        ]
+      }
+    },
+    {
+      "state": "project",
+      "text": "workspace",
+      "reference": {
+        "image": "linux/project.code-oss.png",
+        "sha256": "742178aaa36dfc32e1141846d686a3c69199af9ec61363bb39d2ed80ee3e45ba",
+        "crop": [
+          477,
+          90,
+          563,
+          110
+        ],
+        "bounds": [
+          482,
+          93,
+          557,
+          107
+        ],
+        "size": [
+          75,
+          14
+        ]
+      },
+      "before": {
+        "image": "closeout/linux/project.alula.png",
+        "sha256": "dc9221947c00bd4ebf5ae0524c09236ff50c9634137bcfba35a543123b9acf9e",
+        "crop": [
+          477,
+          90,
+          563,
+          110
+        ],
+        "bounds": [
+          481,
+          92,
+          556,
+          106
+        ],
+        "size": [
+          75,
+          14
+        ]
+      },
+      "after": {
+        "image": "typography/linux/project.alula.png",
+        "sha256": "8fcda30ab7909569667f8b7e43d5125d01eae1021f91447152f07e3afbd4d1b7",
+        "crop": [
+          477,
+          90,
+          563,
+          110
+        ],
+        "bounds": [
+          481,
+          92,
+          556,
+          106
+        ],
+        "size": [
+          75,
+          14
+        ]
+      }
+    },
+    {
+      "state": "project",
+      "text": "Second line",
+      "reference": {
+        "image": "linux/project.code-oss.png",
+        "sha256": "742178aaa36dfc32e1141846d686a3c69199af9ec61363bb39d2ed80ee3e45ba",
+        "crop": [
+          419,
+          109,
+          521,
+          128
+        ],
+        "bounds": [
+          424,
+          112,
+          515,
+          123
+        ],
+        "size": [
+          91,
+          11
+        ]
+      },
+      "before": {
+        "image": "closeout/linux/project.alula.png",
+        "sha256": "dc9221947c00bd4ebf5ae0524c09236ff50c9634137bcfba35a543123b9acf9e",
+        "crop": [
+          419,
+          109,
+          521,
+          128
+        ],
+        "bounds": [
+          423,
+          111,
+          514,
+          122
+        ],
+        "size": [
+          91,
+          11
+        ]
+      },
+      "after": {
+        "image": "typography/linux/project.alula.png",
+        "sha256": "8fcda30ab7909569667f8b7e43d5125d01eae1021f91447152f07e3afbd4d1b7",
+        "crop": [
+          419,
+          109,
+          521,
+          128
+        ],
+        "bounds": [
+          423,
+          111,
+          514,
+          122
+        ],
+        "size": [
+          91,
+          11
+        ]
+      }
+    },
+    {
+      "state": "auxiliary",
+      "text": "workspace",
+      "reference": {
+        "image": "linux/auxiliary.code-oss.png",
+        "sha256": "2802ca12f2542d7242bb74c593867a70e54e8bb7b7ec059831920eb7da7f6554",
+        "crop": [
+          126,
+          90,
+          210,
+          109
+        ],
+        "bounds": [
+          129,
+          92,
+          204,
+          106
+        ],
+        "size": [
+          75,
+          14
+        ]
+      },
+      "before": {
+        "image": "closeout/linux/auxiliary.alula.png",
+        "sha256": "0138d6a4e4fe95556cb5302e30d0b37e811cc840556a703ba210297a1daee614",
+        "crop": [
+          126,
+          90,
+          210,
+          109
+        ],
+        "bounds": [
+          129,
+          93,
+          204,
+          107
+        ],
+        "size": [
+          75,
+          14
+        ]
+      },
+      "after": {
+        "image": "typography/linux/auxiliary.alula.png",
+        "sha256": "8ad83ddb960adb836a3e0f5e10d48e2c6f11cd642568eec59754962de9e2f8ef",
+        "crop": [
+          126,
+          90,
+          210,
+          109
+        ],
+        "bounds": [
+          129,
+          92,
+          204,
+          106
+        ],
+        "size": [
+          75,
+          14
+        ]
+      }
+    },
+    {
+      "state": "auxiliary",
+      "text": "Second line",
+      "reference": {
+        "image": "linux/auxiliary.code-oss.png",
+        "sha256": "2802ca12f2542d7242bb74c593867a70e54e8bb7b7ec059831920eb7da7f6554",
+        "crop": [
+          64,
+          109,
+          171,
+          128
+        ],
+        "bounds": [
+          71,
+          111,
+          162,
+          122
+        ],
+        "size": [
+          91,
+          11
+        ]
+      },
+      "before": {
+        "image": "closeout/linux/auxiliary.alula.png",
+        "sha256": "0138d6a4e4fe95556cb5302e30d0b37e811cc840556a703ba210297a1daee614",
+        "crop": [
+          64,
+          109,
+          171,
+          128
+        ],
+        "bounds": [
+          71,
+          112,
+          162,
+          123
+        ],
+        "size": [
+          91,
+          11
+        ]
+      },
+      "after": {
+        "image": "typography/linux/auxiliary.alula.png",
+        "sha256": "8ad83ddb960adb836a3e0f5e10d48e2c6f11cd642568eec59754962de9e2f8ef",
+        "crop": [
+          64,
+          109,
+          171,
+          128
+        ],
+        "bounds": [
+          71,
+          111,
+          162,
+          122
+        ],
+        "size": [
+          91,
+          11
+        ]
+      }
+    }
+  ]
+}

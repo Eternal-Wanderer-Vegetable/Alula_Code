@@ -7,6 +7,7 @@ import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,9 +92,10 @@ void _expectHeader(WidgetTester tester, String region) {
   );
   final breadcrumb = tester.getRect(find.byKey(ValueKey('breadcrumb-$region')));
   final body = tester.getRect(find.byKey(ValueKey('editor-body-drop-$region')));
+  final isLinux = defaultTargetPlatform == TargetPlatform.linux;
   expect(strip.top, closeTo(group.top, 0.01));
-  expect(strip.height, 31);
-  expect(breadcrumb.top - strip.bottom, 1);
+  expect(strip.height, isLinux ? 32 : 31);
+  expect(breadcrumb.top - strip.bottom, isLinux ? 0 : 1);
   expect(breadcrumb.height, 22);
   expect(body.top - group.top, 54);
 }
@@ -139,5 +141,9 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.linux,
+      TargetPlatform.windows,
+    }),
   );
 }

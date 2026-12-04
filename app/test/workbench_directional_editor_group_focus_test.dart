@@ -295,8 +295,12 @@ void main() {
       FocusNode editorFocus(int index) =>
           tester.widget<RustTextInputField>(body(index)).focusNode!;
       Future<void> pointerFocus(int index) async {
+        final text = find.descendant(
+          of: body(index),
+          matching: find.byType(EditableText),
+        );
         await tester.tapAt(
-          tester.getTopLeft(body(index)) + const Offset(53, 14),
+          tester.getTopLeft(text) + const Offset(18, 14),
         );
         await tester.pumpAndSettle();
         expect(editorFocus(index).hasPrimaryFocus, isTrue);
