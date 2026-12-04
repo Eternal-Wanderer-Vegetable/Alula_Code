@@ -8180,6 +8180,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (_workspaceRoot != null) 'workspace': _workspaceRoot,
         if (_workspaceRoots.isUntitled)
           'workspaceFolders': _workspaceRoots.paths,
+        if (_workspaceRoots.customNames.isNotEmpty)
+          'workspaceFolderNames': _workspaceRoots.customNames,
         'groups': [
           for (final g in _groups.values)
             {
@@ -8602,6 +8604,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (data['workspaceFolders'] case final List<Object?> folders) {
         _workspaceRoots = WorkspaceRoots.untitled(
           folders.whereType<String>().where(p.isAbsolute),
+          names: data['workspaceFolderNames'],
         );
       } else if (savedWorkspace is String &&
           Directory(savedWorkspace).existsSync()) {
@@ -17134,8 +17137,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       items: [
         for (final root in current.paths)
           QuickItem(
-            label: _workspaceFolderLabel(root),
+            label: current.label(root),
             description: root,
+            detail: current.duplicateLabelDescription(root),
             onRun: () async {
               if (identical(_workspaceRoots, current)) _removeWorkspaceRoot(root);
             },
@@ -17166,15 +17170,72 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final current = _workspaceRoots;
     final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
     final origin = overlay.globalToLocal(position);
+    final index = current.paths.indexOf(node.path);
     final command = await showMenu<String>(
       context: context,
       position: RelativeRect.fromSize(origin & Size.zero, overlay.size),
-      items: const [
-        PopupMenuItem(value: 'removeRootFolder', child: Text('从工作区移除文件夹')),
+      items: [
+        const PopupMenuItem(value: 'rename', child: Text('更改显示名称…')),
+        if (index > 0)
+          const PopupMenuItem(value: 'moveUp', child: Text('上移工作区根')),
+        if (index >= 0 && index + 1 < current.paths.length)
+          const PopupMenuItem(value: 'moveDown', child: Text('下移工作区根')),
+        const PopupMenuItem(
+          value: 'removeRootFolder',
+          child: Text('从工作区移除文件夹'),
+        ),
       ],
     );
-    if (mounted && command != null && identical(_workspaceRoots, current)) {
-      _runCommand(command, arguments: node.path);
+    if (!mounted || !identical(_workspaceRoots, current)) return;
+    switch (command) {
+      case 'rename':
+        await _renameWorkspaceRoot(node.path);
+      case 'moveUp':
+        _moveWorkspaceRoot(node.path, current.paths[index - 1], after: false);
+      case 'moveDown':
+        _moveWorkspaceRoot(node.path, current.paths[index + 1], after: true);
+      case 'removeRootFolder':
+        _runCommand('removeRootFolder', arguments: node.path);
+    }
+  }
+
+  Future<void> _renameWorkspaceRoot(String path) async {
+    final current = _workspaceRoots;
+    final name = await QuickInput.input(
+      context,
+      prompt: '工作区根显示名称（留空恢复默认名称）',
+      value: current.label(path),
+    );
+    if (!mounted ||
+        _disposing ||
+        _closingWorkbenchWindow ||
+        !identical(_workspaceRoots, current) ||
+        name == null) {
+      return;
+    }
+    final next = current.rename(path, name);
+    if (identical(next, current)) return;
+    setState(() {
+      _workspaceRoots = next;
+      _statusDetail = '已更新工作区根显示名称：${next.label(path)}';
+      _scheduleStateSave();
+    });
+  }
+
+  void _moveWorkspaceRoot(String path, String target, {required bool after}) {
+    if (!mounted || _core == null || _disposing || _closingWorkbenchWindow) {
+      return;
+    }
+    final current = _workspaceRoots;
+    final next = current.move(path, target, after: after);
+    if (identical(next, current)) return;
+    _applyWorkspaceRoots(
+      next,
+      _treeForUntitledWorkspace(next),
+      status: '已移动工作区根：${next.label(path)}',
+    );
+    if (current.primary != next.primary && widget.autoLsp) {
+      unawaited(_startLsp());
     }
   }
 
@@ -17459,6 +17520,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           rows.indexWhere((row) => identical(row.node, _treeKeyboardNode));
       final selected = selectedIndex < 0 ? null : rows[selectedIndex].node;
       final key = event.logicalKey;
+      if (key == LogicalKeyboardKey.f2 && selected?.isWorkspaceRoot == true) {
+        if (event is KeyDownEvent) {
+          unawaited(_renameWorkspaceRoot(selected!.path));
+        }
+        return KeyEventResult.handled;
+      }
       if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.arrowUp) {
         if (rows.isEmpty) return KeyEventResult.handled;
         final step = key == LogicalKeyboardKey.arrowDown ? 1 : -1;
@@ -17530,8 +17597,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (mounted) setState(() => _treeTypeAheadBuffer = '');
     });
     final matches = _visibleExplorerNodes()
-        .where((node) =>
-            node.name.toLowerCase().startsWith(_treeTypeAheadBuffer))
+        .where((node) => _explorerNodeLabel(node)
+            .toLowerCase()
+            .startsWith(_treeTypeAheadBuffer))
         .toList();
     if (matches.isEmpty) {
       // 无匹配：保留缓冲等待后续按键，不移动选择。
@@ -34355,7 +34423,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  String _explorerNodeLabel(TreeNode node) =>
+      node.isWorkspaceRoot ? _workspaceRoots.label(node.path) : node.name;
+
   Widget _buildNode(TreeNode node, int depth, {TreeNode? root}) {
+    final name = _explorerNodeLabel(node);
+    final description = node.isWorkspaceRoot
+        ? _workspaceRoots.duplicateLabelDescription(node.path)
+        : null;
     final activePaths = _allDocs.map((d) => d.path).toSet();
     final compareSelection = _explorerCompareSelection;
     final isSelectedForCompare = compareSelection != null &&
@@ -34381,6 +34456,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     _showExplorerCompareContextMenu(node, details.globalPosition)),
         onTap: () {
           _treeKeyboardNode = node;
+          if (node.isWorkspaceRoot) _treeFocusNode.requestFocus();
           if (node.isDir) {
             setState(() {
               _explorerMultiSelection.clear();
@@ -34420,19 +34496,74 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               const SizedBox(width: 6),
               Expanded(
                 child: !_treeFind.isOpen || _treeFind.query.isEmpty
-                    ? Text(node.name,
+                    ? Text(name,
                         style: const TextStyle(fontSize: 12),
                         overflow: TextOverflow.ellipsis)
                     : Text.rich(
-                        treeFindLabel(_treeFind.query, node.name, fuzzy: _treeFind.fuzzy),
+                        treeFindLabel(_treeFind.query, name, fuzzy: _treeFind.fuzzy),
                         style: const TextStyle(fontSize: 12),
                         overflow: TextOverflow.ellipsis),
               ),
+              if (description != null) ...[
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    description,
+                    style: TextStyle(fontSize: 11, color: Colors.grey.shade400),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
             ],
           ),
         ),
     );
-    return node.isWorkspaceRoot ? Tooltip(message: node.path, child: row) : row;
+    if (!node.isWorkspaceRoot) return row;
+    final tooltip = Tooltip(message: node.path, child: row);
+    if (_workspaceRoots.paths.length < 2) return tooltip;
+    return _workspaceRootDropRow(node, name, tooltip);
+  }
+
+  Widget _workspaceRootDropRow(TreeNode node, String label, Widget row) {
+    final roots = _workspaceRoots;
+    return Builder(
+      builder: (rowContext) => DragTarget<(WorkspaceRoots, String)>(
+        onWillAcceptWithDetails: (details) =>
+            identical(details.data.$1, _workspaceRoots) &&
+            details.data.$2 != node.path,
+        onAcceptWithDetails: (details) {
+          if (!identical(details.data.$1, _workspaceRoots)) return;
+          final box = rowContext.findRenderObject() as RenderBox;
+          _moveWorkspaceRoot(
+            details.data.$2,
+            node.path,
+            after: box.globalToLocal(details.offset).dy >= box.size.height / 2,
+          );
+        },
+        builder: (context, candidates, _) => DecoratedBox(
+          decoration: BoxDecoration(
+            border: candidates.isEmpty
+                ? null
+                : Border.all(color: Theme.of(context).colorScheme.primary),
+          ),
+          position: DecorationPosition.foreground,
+          child: Draggable<(WorkspaceRoots, String)>(
+            data: (roots, node.path),
+            allowedButtonsFilter: (buttons) => buttons == kPrimaryButton,
+            maxSimultaneousDrags: 1,
+            dragAnchorStrategy: pointerDragAnchorStrategy,
+            feedback: Material(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(label),
+              ),
+            ),
+            child: row,
+          ),
+        ),
+      ),
+    );
   }
 
   // ---------- 编辑器区：标签条 + 编辑器 ----------

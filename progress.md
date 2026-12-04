@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-04 更新）
 
+### P06 FS-10 / feat-572 工作区根排序与显示名称（2026-12-04）
+
+- Issue #78。Explorer 支持拖放重排和自定义显示名。同名根通过路径区分，顺序和名称在重启后恢复，根 URI 及未保存编辑保持一致。Windows、WSL2 Linux 和固定版复验见[验收记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-root-labels.md)。
+
 ### P06 FS-10 / feat-571 当前窗口工作区根增删（2026-12-04）
 
 - Issue #77。工作台按完整路径维护有序根，Explorer 支持同名与嵌套根独立展开和移除。会话重启恢复根顺序，根增删保留当前编辑器及未保存输入。[验收记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-roots.md)

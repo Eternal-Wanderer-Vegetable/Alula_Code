@@ -7411,6 +7411,16 @@
       "evidence": "固定版根状态对照与真实目录工作台夹具。复测命令和平台范围见 docs/diagnostics/2026-12-04-p06/fs-10-workspace-roots.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-572",
+      "name": "P06 FS-10 工作区根排序与显示名称",
+      "description": "Issue #78。重排和自定义标签保留根 URI，Explorer 和根选择器区分同名根。",
+      "dependencies": ["feat-571"],
+      "status": "done",
+      "evidence": "Windows 和 WSL2 Linux 各 17 项工作台专项，固定版各 24 次根状态转换。复测与待验收范围见 docs/diagnostics/2026-12-04-p06/fs-10-workspace-root-labels.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
