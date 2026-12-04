@@ -8,6 +8,7 @@
 /// - title_bar / activity_bar / status_bar.dart 区域组件
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -24,8 +25,10 @@ import 'workbench/find_history_store.dart';
 import 'workbench/notifications.dart';
 import 'workbench/layout_store.dart';
 import 'workbench/keybindings.dart';
+import 'workbench/recent_history_store.dart';
 import 'workbench/session_store.dart';
 import 'workbench/window_chrome_configuration.dart';
+import 'workbench/window_open_routing.dart';
 import 'workbench/workbench_page.dart';
 
 Future<void> main(List<String> args) async {
@@ -34,8 +37,7 @@ Future<void> main(List<String> args) async {
   // （LAY-12a）。主引擎定义不可用时按主窗继续。
   try {
     final controller = await WindowController.fromCurrentEngine();
-    final payload =
-        AuxiliaryWindowPayload.fromArguments(controller.arguments);
+    final payload = AuxiliaryWindowPayload.fromArguments(controller.arguments);
     if (payload.isAuxiliary) {
       await runAlulaAuxiliaryEngine(payload.toArguments());
       return;
@@ -46,8 +48,9 @@ Future<void> main(List<String> args) async {
   // 真实入口读取 native/custom chrome，再初始化原生窗口样式。
   // widget 测试直接 pump AlulaApp，不触碰窗口插件通道。
   await windowManager.ensureInitialized();
+  final launch = _WindowLaunch.fromEnvironment();
   final windowChrome = WindowChromeConfiguration.fromArguments(
-    args,
+    [...args, if (launch != null) launch.chromeArgument],
     targetPlatform: defaultTargetPlatform,
   );
   // 拦截系统关闭请求，让工作台先完成 LSP shutdown/exit，再销毁窗口。
@@ -65,11 +68,89 @@ Future<void> main(List<String> args) async {
   });
   runApp(AlulaApp(
     autoLsp: args.contains('--lsp-auto'),
-    autoFolder: args.contains('--lsp-auto') ? _demoFolder() : null,
+    autoFolder:
+        launch?.folder ?? (args.contains('--lsp-auto') ? _demoFolder() : null),
+    startupFile: launch?.file,
     useDesktopStartupEditor: !args.contains('--lsp-auto'),
     windowChromeConfiguration: windowChrome,
     windowControls: true,
+    sessionStore:
+        launch == null ? null : SessionStore(path: launch.sessionPath),
+    layoutStore: launch == null
+        ? null
+        : LayoutStore(path: '${launch.sessionPath}.layout'),
+    recentHistoryPath: '${SessionStore().resolvePath()}.recent-history',
+    workspaceWindowLauncher: (entry) =>
+        _WindowLaunch.start(entry, windowChrome),
   ));
+}
+
+/// A normal workbench process, with its own editor and layout journals.
+class _WindowLaunch {
+  const _WindowLaunch(
+      this.path, this.kind, this.sessionPath, this.chromeArgument);
+
+  static const _environmentKey = 'ALULA_WORKBENCH_WINDOW_OPEN';
+  final String path;
+  final RecentHistoryKind kind;
+  final String sessionPath;
+  final String chromeArgument;
+
+  String? get folder => kind == RecentHistoryKind.workspace ? path : null;
+  String? get file => kind == RecentHistoryKind.file ? path : null;
+
+  static _WindowLaunch? fromEnvironment() {
+    final raw = Platform.environment[_environmentKey];
+    if (raw == null) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded
+          case {
+            'path': final String path,
+            'kind': final String kind,
+            'session': final String session,
+            'chrome': final String chrome,
+          }) {
+        return _WindowLaunch(
+            path, RecentHistoryKind.values.byName(kind), session, chrome);
+      }
+    } on FormatException {
+      return null;
+    } on ArgumentError {
+      return null;
+    }
+    return null;
+  }
+
+  static Future<void> start(
+    RecentHistoryEntry entry,
+    WindowChromeConfiguration chrome,
+  ) async {
+    final data = File(SessionStore().resolvePath()).parent;
+    final windows = Directory('${data.path}/windows')
+      ..createSync(recursive: true);
+    final directory = windows.createTempSync('workbench-');
+    try {
+      await Process.start(
+        Platform.resolvedExecutable,
+        const [],
+        environment: {
+          _environmentKey: jsonEncode({
+            'path': entry.path,
+            'kind': entry.kind.name,
+            'session': '${directory.path}/session.json',
+            'chrome': chrome.isCustom
+                ? WindowChromeConfiguration.customTitleBarArgument
+                : WindowChromeConfiguration.nativeTitleBarArgument,
+          }),
+        },
+        mode: ProcessStartMode.detached,
+      );
+    } on ProcessException {
+      directory.deleteSync();
+      rethrow;
+    }
+  }
 }
 
 /// 演示模式（--lsp-auto）自动打开的 fixture 工程（跨平台探测）。
@@ -84,6 +165,9 @@ class AlulaApp extends StatelessWidget {
     super.key,
     this.autoLsp = false,
     this.autoFolder,
+    this.startupFile,
+    this.recentHistoryPath,
+    this.workspaceWindowLauncher,
     this.useDesktopStartupEditor = false,
     this.layoutStore,
     this.sessionStore,
@@ -106,6 +190,9 @@ class AlulaApp extends StatelessWidget {
 
   /// 随 autoLsp 一起自动打开的文件夹。
   final String? autoFolder;
+  final String? startupFile;
+  final String? recentHistoryPath;
+  final WorkbenchWindowLauncher? workspaceWindowLauncher;
 
   /// Apply the desktop startup preference when there are no restored editors.
   final bool useDesktopStartupEditor;
@@ -168,6 +255,9 @@ class AlulaApp extends StatelessWidget {
         child: WorkbenchPage(
           autoLsp: autoLsp,
           autoFolder: autoFolder,
+          startupFile: startupFile,
+          recentHistoryPath: recentHistoryPath,
+          workspaceWindowLauncher: workspaceWindowLauncher,
           useDesktopStartupEditor: useDesktopStartupEditor,
           layoutStore: layoutStore,
           sessionStore: sessionStore,

@@ -7391,6 +7391,16 @@
       "evidence": "Windows 真实监听溢出、WSL2 Linux 真实权限恢复、故障注入和固定版 Code-OSS 对照。复测命令与覆盖边界见 docs/diagnostics/2026-12-04-p06/fs-16-watcher-recovery.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-570",
+      "name": "P06 FS-09 空窗打开文件和文件夹的窗口路由",
+      "description": "Issue #76。复用 Welcome 和原生工作台入口，核对打开文件、文件夹及最近项目的当前窗、新窗、取消和重启行为。",
+      "dependencies": ["feat-555", "feat-556"],
+      "status": "done",
+      "evidence": "固定版 84 项路由判断，Windows 发布构建启动、WSL2 Linux X11 原生交互及工作台回归。复测命令与覆盖边界见 docs/diagnostics/2026-12-04-p06/fs-09-window-routing.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
