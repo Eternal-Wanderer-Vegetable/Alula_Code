@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
+import 'package:alula_app/workbench/jsonc.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/recent_history_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
@@ -154,6 +155,147 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   }
+
+  Future<void> chooseSavePath(
+    WidgetTester tester,
+    CommandService commands,
+    String path, {
+    bool? overwrite,
+  }) async {
+    final command = commands.execute('workbench.action.saveWorkspaceAs');
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('save-workspace-as-path')), path);
+    await tester.tap(find.byKey(const ValueKey('save-workspace-as-confirm')));
+    await tester.pumpAndSettle();
+    if (overwrite != null) {
+      expect(find.text('覆盖工作区文件？'), findsOneWidget);
+      await tester.tap(overwrite
+          ? find.widgetWithText(FilledButton, '覆盖')
+          : find.widgetWithText(TextButton, '取消'));
+      await tester.pumpAndSettle();
+    }
+    await command;
+  }
+
+  testWidgets(
+      'saves across directories and reopens with the same roots and JSONC data',
+      (tester) async {
+    config.writeAsStringSync(
+        '\uFEFF${fixtureText.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n')}');
+    final target = File(
+        p.join(directory.path, 'archive', '2026', 'relocated.code-workspace'));
+    target.parent.createSync(recursive: true);
+    final initial = WorkspaceFile.read(config.path);
+    final commands = await mount(tester, startup: config.path);
+
+    // Include a settings change made on disk after the workspace was opened.
+    final source = config.readAsBytesSync();
+    final updated = utf8
+        .decode(source)
+        .replaceFirst('"editor.tabSize": 2', '"editor.tabSize": 8')
+        .replaceFirst('"name": "Absolute",',
+            '"name": "Absolute", "custom": {"tag": "root"},');
+    config.writeAsStringSync('\uFEFF$updated');
+    final before = config.readAsBytesSync();
+    await chooseSavePath(tester, commands, target.path);
+    expect(find.text('relocated'), findsOneWidget);
+    expect(recent.load().workspaces.first.path, target.path);
+    expect(config.readAsBytesSync(), before);
+    expect(target.readAsBytesSync().take(3), [0xef, 0xbb, 0xbf]);
+    final written = target.readAsStringSync();
+    expect(written,
+        contains('/* Section payloads use the same JSONC grammar. */\r\n'));
+    final json = decodeJsonc(written) as Map<String, Object?>;
+    final folders = (json['folders'] as List).cast<Map<String, Object?>>();
+    expect(folders.first['path'], '../../left/same');
+    expect(folders[1]['custom'], {'tag': 'root'});
+    expect(p.isAbsolute(folders[1]['path'] as String), isTrue);
+    expect(p.isAbsolute(folders[2]['path'] as String), isTrue);
+    expect(json['fixture.extra'], {
+      'folders': [1, 2],
+      'literal': '🐙 [ ]'
+    });
+
+    final reopened = WorkspaceFile.read(target.path);
+    expect(reopened.roots.paths.map(localFilePathKey),
+        initial.roots.paths.map(localFilePathKey));
+    expect(reopened.roots.paths.map(reopened.roots.label),
+        initial.roots.paths.map(initial.roots.label));
+    expect(reopened.settings['editor.tabSize'], 8);
+    expect(reopened.tasks, initial.tasks);
+    expect(reopened.launch, initial.launch);
+    await unmount(tester);
+    expect(session.tryLoad()?['workspaceFile'], target.path);
+    await mount(tester);
+    expect(find.text('relocated'), findsOneWidget);
+    expect(find.text(' Relative 🐙 '), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('saves live ordered untitled roots with names and relative paths',
+      (tester) async {
+    session.save({
+      'groups': const [],
+      'workspaceFolders': [second.path, first.path],
+      'workspaceFolderNames': {second.path: 'First 🐙', first.path: 'Second'},
+    });
+    final commands = await mount(tester);
+    final target = p.join(directory.path, 'untitled-result');
+    await chooseSavePath(tester, commands, target);
+    final workspace = WorkspaceFile.read('$target.code-workspace');
+    expect(workspace.roots.paths.map(localFilePathKey),
+        [second.path, first.path].map(localFilePathKey));
+    expect(workspace.roots.paths.map(workspace.roots.label),
+        ['First 🐙', 'Second']);
+    expect(File(workspace.path).readAsStringSync(),
+        contains('"path": "right/same"'));
+    await unmount(tester);
+    expect(session.tryLoad()?['workspaceFile'], workspace.path);
+  });
+
+  testWidgets(
+      'cancel and write failure leave the dirty editor and workspace usable',
+      (tester) async {
+    final source = File(p.join(first.path, 'draft.txt'))
+      ..writeAsStringSync('disk');
+    final commands = await mount(tester, startup: config.path);
+    await tester.tap(find.byKey(ValueKey((first.path, source.path))));
+    await tester.pumpAndSettle();
+    await commands.execute(focusActiveEditorGroupCommandId);
+    await tester.pumpAndSettle();
+    tester.testTextInput.enterText('unsaved 🐙');
+    await tester.pumpAndSettle();
+    final canceled = commands.execute('workbench.action.saveWorkspaceAs');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.pumpAndSettle();
+    await canceled;
+
+    final existing = File(p.join(directory.path, 'existing.code-workspace'))
+      ..writeAsStringSync('keep destination');
+    await chooseSavePath(tester, commands, existing.path, overwrite: false);
+    expect(existing.readAsStringSync(), 'keep destination');
+
+    final invalid = p.join(directory.path, 'missing', 'failure.code-workspace');
+    await chooseSavePath(tester, commands, invalid);
+    expect(find.textContaining('无法保存工作区'), findsWidgets);
+    expect(File(invalid).existsSync(), isFalse);
+    expect(recent.load().workspaces.single.path, config.path);
+    final editor =
+        tester.widget<RustTextInputField>(find.byType(RustTextInputField));
+    expect(editor.inputWindow.document.resync().content, 'unsaved 🐙');
+    expect(source.readAsStringSync(), 'disk');
+
+    await chooseSavePath(tester, commands, existing.path, overwrite: true);
+    expect(WorkspaceFile.read(existing.path).roots.paths.length, 3);
+    expect(editor.inputWindow.document.resync().content, 'unsaved 🐙');
+    await commands.execute(saveFileCommandId);
+    await tester.pumpAndSettle();
+    expect(source.readAsStringSync(), 'unsaved 🐙');
+    await unmount(tester);
+    expect(session.tryLoad()?['workspaceFile'], existing.path);
+  });
 
   testWidgets('opens via workspace command and reopens by config-file identity',
       (tester) async {

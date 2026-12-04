@@ -13,4 +13,5 @@
   /* Section payloads use the same JSONC grammar. */
   "tasks": { "version": "2.0.0", "tasks": [], },
   "launch": { "version": "0.2.0", "configurations": [], },
+  "fixture.extra": { "folders": [1, 2], "literal": "🐙 [ ]" },
 }

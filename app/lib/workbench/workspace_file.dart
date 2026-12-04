@@ -35,7 +35,9 @@ class WorkspaceFile {
 
   String get label => p.basenameWithoutExtension(path);
 
-  static WorkspaceFile read(String path) {
+  static WorkspaceFile read(String path) => parse(path, _readSource(path));
+
+  static String _readSource(String path) {
     final absolute = p.normalize(p.absolute(path));
     if (!isWorkspaceFilePath(absolute)) {
       throw const FormatException('请选择 .code-workspace 文件');
@@ -46,13 +48,25 @@ class WorkspaceFile {
       if (bytes.length > _maxWorkspaceFileBytes) {
         throw const FormatException('工作区文件超过 4 MiB');
       }
-      return parse(absolute, utf8.decode(bytes));
+      final text = utf8.decode(bytes);
+      final bom = bytes.length >= 3 &&
+          bytes[0] == 0xef &&
+          bytes[1] == 0xbb &&
+          bytes[2] == 0xbf;
+      return bom ? '\uFEFF$text' : text;
     } finally {
       file.closeSync();
     }
   }
 
-  static WorkspaceFile parse(String path, String source) {
+  static WorkspaceFile parse(String path, String source) =>
+      _parse(path, source);
+
+  static WorkspaceFile _parse(
+    String path,
+    String source, {
+    Map<String, Map<String, Object?>>? storedFolders,
+  }) {
     final absolute = p.normalize(p.absolute(path));
     final text =
         source.startsWith('\uFEFF') ? ' ${source.substring(1)}' : source;
@@ -87,9 +101,10 @@ class WorkspaceFile {
         throw FormatException('$field.name 必须是字符串');
       }
       final folderPath = _resolveFolder(folder, p.dirname(absolute), field);
-      if (folderPath == null || !seen.add(localFilePathKey(folderPath))) {
-        continue;
-      }
+      if (folderPath == null) continue;
+      final key = localFilePathKey(folderPath);
+      if (!seen.add(key)) continue;
+      storedFolders?[key] = folder;
       paths.add(folderPath);
       if (name is String && name.isNotEmpty) names[folderPath] = name;
     }
@@ -116,6 +131,108 @@ class WorkspaceFile {
       tasks: section('tasks'),
       launch: section('launch'),
     );
+  }
+
+  /// Prepare and validate the destination before committing any disk changes.
+  /// Use live root order and labels while retaining the rest of the source JSONC.
+  static (WorkspaceFile, String) prepareSaveAs(
+    String path,
+    WorkspaceRoots roots, {
+    String? sourcePath,
+  }) {
+    final target = p.normalize(p.absolute(path));
+    if (!isWorkspaceFilePath(target)) {
+      throw const FormatException('请选择 .code-workspace 文件');
+    }
+    final targetBase = p.dirname(target);
+    final storedFolders = <String, Map<String, Object?>>{};
+    final String? source;
+    if (sourcePath == null) {
+      source = null;
+    } else {
+      source = _readSource(sourcePath);
+      _parse(sourcePath, source, storedFolders: storedFolders);
+    }
+    final folders = <Map<String, Object?>>[];
+    for (final root in roots.paths) {
+      final absolute = p.normalize(p.absolute(root));
+      final record = {...?storedFolders[localFilePathKey(absolute)]};
+      final oldPath = record['path'];
+      final forceAbsolute = record.containsKey('uri') ||
+          (oldPath is String && p.isAbsolute(oldPath));
+      var relocated =
+          forceAbsolute ? absolute : p.relative(absolute, from: targetBase);
+      if (Platform.isWindows && !relocated.startsWith(r'\\')) {
+        relocated = relocated.replaceAll('\\', '/');
+      }
+      record
+        ..remove('uri')
+        ..['path'] = relocated;
+      if (roots.customNames[root] case final name?) {
+        record['name'] = name;
+      } else {
+        record.remove('name');
+      }
+      folders.add(record);
+    }
+    const encoder = JsonEncoder.withIndent('  ');
+    final content = source == null
+        ? '${encoder.convert({'folders': folders})}\n'
+        : _replaceFolders(source, encoder.convert(folders));
+    if (utf8.encode(content).length > _maxWorkspaceFileBytes) {
+      throw const FormatException('工作区文件超过 4 MiB');
+    }
+    return (parse(target, content), content);
+  }
+
+  static String _replaceFolders(String source, String folders) {
+    // The validated tree guarantees a top-level array. Ignore strings and
+    // nested fields, and replace the last occurrence if the key was repeated.
+    final masked = maskJsonc(source);
+    final syntax = RegExp(r'["\[\]{}]');
+    final stringSyntax = RegExp(r'["\\]');
+    final nonWhitespace = RegExp(r'\S');
+    var offset = 0;
+    var depth = 0;
+    int? start;
+    int? end;
+    while (true) {
+      final index = masked.indexOf(syntax, offset);
+      if (index < 0) break;
+      offset = index + 1;
+      switch (masked[index]) {
+        case '"':
+          while (true) {
+            final special = masked.indexOf(stringSyntax, offset);
+            offset = special + 1;
+            if (masked[special] == '"') break;
+            offset++;
+          }
+          if (depth != 1) continue;
+          final colon = masked.indexOf(nonWhitespace, offset);
+          if (colon >= 0 &&
+              masked[colon] == ':' &&
+              jsonDecode(masked.substring(index, offset)) == 'folders') {
+            final array = masked.indexOf(nonWhitespace, colon + 1);
+            if (masked[array] == '[') start = array;
+          }
+        case '[':
+        case '{':
+          depth++;
+        case ']':
+        case '}':
+          depth--;
+          if (depth == 1 &&
+              masked[index] == ']' &&
+              start != null &&
+              (end ?? 0) < start) {
+            end = offset;
+          }
+      }
+    }
+    final newLine = source.contains('\r\n') ? '\r\n' : '\n';
+    return source.replaceRange(
+        start!, end!, folders.replaceAll('\n', '$newLine  '));
   }
 
   static String? _resolveFolder(

@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+Object? decodeJsonc(String source) => jsonDecode(maskJsonc(source));
+
 /// Mask comments and trailing commas to preserve the original UTF-16 offsets.
-Object? decodeJsonc(String source) {
+String maskJsonc(String source) {
   final units = Uint16List.fromList(source.codeUnits);
   var previous = '';
   int? trailingComma;
@@ -53,5 +55,5 @@ Object? decodeJsonc(String source) {
       }
     }
   }
-  return jsonDecode(String.fromCharCodes(units));
+  return String.fromCharCodes(units);
 }
