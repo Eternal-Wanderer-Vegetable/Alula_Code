@@ -7359,6 +7359,16 @@
       "evidence": "Windows/Linux FS-13 固定版夹具和产品复验，含真实 rust-analyzer、监听、符号链接与权限。未覆盖条件见 docs/diagnostics/2026-12-04-p06/fs-13-local-file-uri.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-567",
+      "name": "P06 FS-14 本地文件服务读写与错误契约",
+      "description": "Issue #73。复用工作区枚举和读写、原子保存及监听，统一元数据和错误分类。",
+      "dependencies": ["feat-566"],
+      "status": "done",
+      "evidence": "Windows 和 WSL2 Linux 真实文件系统用例及固定版 Code-OSS 对照。复测命令和平台边界见 docs/diagnostics/2026-12-04-p06/fs-14-local-file-service.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

@@ -23,7 +23,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 54;
+const int expectedAbiVersion = 55;
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;
@@ -1310,13 +1310,48 @@ class AlulaLsp {
   }
 }
 
-/// 工作区文件系统：目录枚举、文本文件读取。
+enum LocalFileKind { file, directory, other }
+
+class LocalFileStat {
+  const LocalFileStat({
+    required this.kind,
+    required this.size,
+    required this.modifiedMilliseconds,
+    required this.readonly,
+    required this.isSymlink,
+  });
+
+  final LocalFileKind kind;
+  final int size;
+  final int? modifiedMilliseconds;
+  final bool readonly;
+  final bool isSymlink;
+}
+
+/// 工作区文件系统：文件元数据、目录枚举与文本读取。
 class AlulaWorkspace {
   final AlulaCore _core;
 
   AlulaWorkspace._(this._core);
 
   static AlulaWorkspace of(AlulaCore core) => AlulaWorkspace._(core);
+
+  /// 获取本地元数据。符号链接保留链接标记，并返回目标的类型和大小。
+  LocalFileStat stat(String path) {
+    final r = jsonDecode(_core._ffi.wsStatJson(path)) as Map<String, Object?>;
+    if (r['ok'] != true) {
+      final err = r['error']! as Map<String, Object?>;
+      throw AlulaException(err['code'] as String, jsonEncode(err['detail']));
+    }
+    final stat = r['stat']! as Map<String, Object?>;
+    return LocalFileStat(
+      kind: LocalFileKind.values.byName(stat['kind'] as String),
+      size: stat['size'] as int,
+      modifiedMilliseconds: stat['modifiedMs'] as int?,
+      readonly: stat['readonly'] as bool,
+      isSymlink: stat['isSymlink'] as bool,
+    );
+  }
 
   /// 枚举目录：[{name, path, is_dir, size}]（目录在前）。
   List<Map<String, Object?>> listDir(String path) {

@@ -266,6 +266,7 @@ pub fn encode_file(text: &str, options: TextFileOptions) -> Result<Vec<u8>, Enco
 pub enum SaveError {
     NoParentDir(String),
     ReadOnlyTarget(String),
+    InspectTargetFailed(String, std::io::Error),
     CreateTempFailed(String, std::io::Error),
     WriteFailed(String, std::io::Error),
     SyncFailed(String, std::io::Error),
@@ -279,6 +280,7 @@ impl std::fmt::Display for SaveError {
         match self {
             SaveError::NoParentDir(p) => write!(f, "目标没有父目录: {p}"),
             SaveError::ReadOnlyTarget(p) => write!(f, "目标文件是只读文件: {p}"),
+            SaveError::InspectTargetFailed(p, e) => write!(f, "检查保存目标失败 ({p}): {e}"),
             SaveError::CreateTempFailed(p, e) => write!(f, "创建临时文件失败 ({p}): {e}"),
             SaveError::WriteFailed(p, e) => write!(f, "写入失败 ({p}): {e}"),
             SaveError::SyncFailed(p, e) => write!(f, "fsync 失败 ({p}): {e}"),
@@ -329,23 +331,36 @@ fn atomic_save_bytes(path: &str, bytes: &[u8]) -> Result<(), SaveError> {
     // A rename over the alias would destroy the link. Resolve the final link
     // and stage the replacement beside its target, including across volumes.
     let resolved;
-    let target = if requested
-        .symlink_metadata()
-        .is_ok_and(|metadata| metadata.is_symlink())
-    {
-        resolved = requested
-            .canonicalize()
-            .map_err(|error| SaveError::WriteFailed(path.to_string(), error))?;
-        resolved.as_path()
-    } else {
-        requested
+    let inspect_error = |error| SaveError::InspectTargetFailed(path.to_string(), error);
+    let (target, metadata) = match requested.symlink_metadata() {
+        Ok(link) if link.is_symlink() => {
+            resolved = requested.canonicalize().map_err(inspect_error)?;
+            let metadata = resolved.metadata().map_err(inspect_error)?;
+            (resolved.as_path(), Some(metadata))
+        }
+        Ok(metadata) => (requested, Some(metadata)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => (requested, None),
+        Err(error) => return Err(inspect_error(error)),
     };
-    let metadata = target.metadata().ok();
-    if metadata
-        .as_ref()
-        .is_some_and(|metadata| metadata.permissions().readonly())
-    {
-        return Err(SaveError::ReadOnlyTarget(path.to_string()));
+    if let Some(metadata) = &metadata {
+        if metadata.is_dir() {
+            return Err(inspect_error(std::io::ErrorKind::IsADirectory.into()));
+        }
+        if !metadata.is_file() {
+            return Err(inspect_error(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "save target is not a regular file",
+            )));
+        }
+        if metadata.permissions().readonly() {
+            return Err(SaveError::ReadOnlyTarget(path.to_string()));
+        }
+        // Replacing an entry needs directory permissions, which alone could
+        // allow overwriting a file the caller has no permission to write.
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(target)
+            .map_err(inspect_error)?;
     }
     let Some(parent) = target.parent().filter(|p| !p.as_os_str().is_empty()) else {
         return Err(SaveError::NoParentDir(path.to_string()));
