@@ -325,34 +325,65 @@ pub fn atomic_save_with_options(
 }
 
 fn atomic_save_bytes(path: &str, bytes: &[u8]) -> Result<(), SaveError> {
-    let target = Path::new(path);
-    if target
-        .metadata()
-        .is_ok_and(|metadata| metadata.permissions().readonly())
+    let requested = Path::new(path);
+    // A rename over the alias would destroy the link. Resolve the final link
+    // and stage the replacement beside its target, including across volumes.
+    let resolved;
+    let target = if requested
+        .symlink_metadata()
+        .is_ok_and(|metadata| metadata.is_symlink())
+    {
+        resolved = requested
+            .canonicalize()
+            .map_err(|error| SaveError::WriteFailed(path.to_string(), error))?;
+        resolved.as_path()
+    } else {
+        requested
+    };
+    let metadata = target.metadata().ok();
+    if metadata
+        .as_ref()
+        .is_some_and(|metadata| metadata.permissions().readonly())
     {
         return Err(SaveError::ReadOnlyTarget(path.to_string()));
     }
-    let parent = match target.parent().filter(|p| !p.as_os_str().is_empty()) {
-        Some(p) => p.to_path_buf(),
-        None => return Err(SaveError::NoParentDir(path.to_string())),
+    let Some(parent) = target.parent().filter(|p| !p.as_os_str().is_empty()) else {
+        return Err(SaveError::NoParentDir(path.to_string()));
     };
-    let tmp = temp_path(&parent, target);
-    let cleanup = |mut p: PathBuf| {
-        let _ = std::fs::remove_file(&mut p);
-    };
-
-    let mut file = std::fs::File::create(&tmp)
+    let tmp = temp_path(parent, target);
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    if metadata.is_some() {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options
+        .open(&tmp)
         .map_err(|e| SaveError::CreateTempFailed(tmp.display().to_string(), e))?;
-    file.write_all(bytes)
-        .map_err(|e| SaveError::WriteFailed(tmp.display().to_string(), e))?;
-    file.sync_all()
-        .map_err(|e| SaveError::SyncFailed(tmp.display().to_string(), e))?;
+    let write_result = (|| {
+        file.write_all(bytes)
+            .map_err(|e| SaveError::WriteFailed(tmp.display().to_string(), e))?;
+        #[cfg(unix)]
+        if let Some(metadata) = metadata {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = metadata.permissions().mode() & 0o777;
+            file.set_permissions(std::fs::Permissions::from_mode(mode))
+                .map_err(|e| SaveError::WriteFailed(tmp.display().to_string(), e))?;
+        }
+        file.sync_all()
+            .map_err(|e| SaveError::SyncFailed(tmp.display().to_string(), e))
+    })();
     drop(file);
+    if let Err(error) = write_result {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(error);
+    }
 
     if let Err(e) = std::fs::rename(&tmp, target) {
-        cleanup(tmp.clone());
+        let _ = std::fs::remove_file(&tmp);
         return Err(SaveError::RenameFailed(
-            format!("{} -> {}", tmp.display(), path),
+            format!("{} -> {}", tmp.display(), target.display()),
             e,
         ));
     }
@@ -513,6 +544,39 @@ mod tests {
             atomic_save("just-a-name.txt", "x"),
             Err(SaveError::NoParentDir(_))
         ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn save_through_symlink_preserves_link_and_target_permissions() {
+        use std::os::unix::fs::{symlink, PermissionsExt};
+
+        let td = tmpdir("doc-symlink");
+        let target = td.path().join("中文 100%25 #.txt");
+        let link = td.path().join("alias.txt");
+        std::fs::write(&target, "original").unwrap();
+        std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o640)).unwrap();
+        symlink(target.file_name().unwrap(), &link).unwrap();
+
+        atomic_save(link.to_str().unwrap(), "updated").unwrap();
+        assert!(link.symlink_metadata().unwrap().is_symlink());
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), "updated");
+        assert_eq!(
+            target.metadata().unwrap().permissions().mode() & 0o777,
+            0o640
+        );
+
+        std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o440)).unwrap();
+        assert!(matches!(
+            atomic_save(link.to_str().unwrap(), "rejected"),
+            Err(SaveError::ReadOnlyTarget(_))
+        ));
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), "updated");
+
+        std::fs::remove_file(&target).unwrap();
+        assert!(atomic_save(link.to_str().unwrap(), "rejected").is_err());
+        assert!(link.symlink_metadata().unwrap().is_symlink());
+        assert!(!target.exists());
     }
 
     #[test]

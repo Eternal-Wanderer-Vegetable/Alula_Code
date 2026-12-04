@@ -15,7 +15,7 @@ void main() {
   testWidgets('Open Link opens the local file URI under the active caret',
       (tester) async {
     final profile = Directory.systemTemp.createTempSync('alula-file-link');
-    final destination = File('${profile.path}/target file 🐙.txt')
+    final destination = File('${profile.path}/目标 file 100%25 # 🐙.txt')
       ..writeAsStringSync('destination text\r\n');
     final targetUri = destination.uri.toString();
     final directoryUri = (Directory('${profile.path}/directory-target')
@@ -23,8 +23,12 @@ void main() {
         .uri
         .toString();
     final invalidUri = '$targetUri%00.txt';
+    final malformedTarget = File('${profile.path}/malformed%ZZ.txt')
+      ..writeAsStringSync('do not open');
+    final malformedUri =
+        malformedTarget.uri.toString().replaceFirst('%25ZZ', '%ZZ');
     final original = utf8.encode(
-      '\uFEFF前缀 🦊\r\n($targetUri)\r\n$directoryUri\r\n$invalidUri\r\n',
+      '\uFEFF前缀 🦊\r\n($targetUri)\r\n$directoryUri\r\n$invalidUri\r\n$malformedUri\r\n',
     );
     final source = File('${profile.path}/source.md')
       ..writeAsBytesSync(original);
@@ -78,7 +82,7 @@ void main() {
     expect(input.controller.selection.extentOffset, 1);
     expect(input.controller.text, contains(targetUri));
 
-    for (final unavailableUri in [directoryUri, invalidUri]) {
+    for (final unavailableUri in [directoryUri, invalidUri, malformedUri]) {
       final unavailableStart = input.controller.text.indexOf(unavailableUri);
       expect(unavailableStart, greaterThanOrEqualTo(0));
       final offset = unavailableStart + 9;
@@ -92,6 +96,10 @@ void main() {
       expect(currentInput().controller.selection.extentOffset, offset);
       expect(currentInput().controller.text, contains(targetUri));
       expect(find.textContaining('打开失败'), findsNothing);
+      if (unavailableUri != directoryUri) {
+        await tester.pumpAndSettle();
+        expect(find.text('文件 URI 格式无效'), findsOneWidget);
+      }
     }
 
     input.controller.selection = TextSelection.collapsed(offset: start + 9);

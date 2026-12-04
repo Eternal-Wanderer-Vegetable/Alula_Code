@@ -1,0 +1,50 @@
+[
+  {
+    "name": "encoded drive path",
+    "platform": "windows",
+    "path": "C:\\Work\\中文 100%25 #.txt",
+    "uri": "file:///c%3A/Work/%E4%B8%AD%E6%96%87%20100%2525%20%23.txt",
+    "candidate": "c:/WORK/中文 100%25 #.txt",
+    "equal": true
+  },
+  {
+    "name": "UNC share",
+    "platform": "windows",
+    "path": "\\\\shares\\Project\\中文 100%.txt",
+    "uri": "file://shares/Project/%E4%B8%AD%E6%96%87%20100%25.txt",
+    "candidate": "\\\\SHARES\\project\\中文 100%.TXT",
+    "equal": true
+  },
+  {
+    "name": "UNC server differences",
+    "platform": "windows",
+    "path": "\\\\shares\\Project\\a.txt",
+    "uri": "file://shares/Project/a.txt",
+    "candidate": "\\\\another\\Project\\a.txt",
+    "equal": false
+  },
+  {
+    "name": "encoded POSIX path",
+    "platform": "posix",
+    "path": "/work/中文 100%25 #?.txt",
+    "uri": "file:///work/%E4%B8%AD%E6%96%87%20100%2525%20%23%3F.txt",
+    "candidate": "/work/中文 100%25 #?.TXT",
+    "equal": false
+  },
+  {
+    "name": "POSIX backslash in filename",
+    "platform": "posix",
+    "path": "/work/a\\b",
+    "uri": "file:///work/a%5Cb",
+    "candidate": "/work/a/b",
+    "equal": false
+  },
+  {
+    "name": "POSIX symlink traversal spelling",
+    "platform": "posix",
+    "path": "/work/link/../a.txt",
+    "uri": "file:///work/link/../a.txt",
+    "candidate": "/work/a.txt",
+    "equal": false
+  }
+]

@@ -22,8 +22,9 @@ void main() {
     expect(File(executable).existsSync(), isTrue);
     const source = '\ufeff😀\r\nsource';
     const open = 'file:///E:/fixture/m_open.rs';
-    const before = 'file:///e:/fixture/a_unopened.rs';
-    const after = 'file:///e:/fixture/z_unopened.rs';
+    final drive = Platform.isWindows ? 'e' : 'E';
+    final before = 'file:///$drive:/fixture/a_unopened.rs';
+    final after = 'file:///$drive:/fixture/z_unopened.rs';
     final doc = core.openDoc(987637, source);
     addTearDown(() {
       core.lsp.shutdownWorkspace(root.path);
@@ -98,7 +99,7 @@ void main() {
         core.lsp.nextUnopenedDiagnostic(
           doc.id,
           cursorUri: null,
-          openUris: const [before, open, after],
+          openUris: [before, open, after],
         ),
         isNull);
     final firstPage = core.lsp.unopenedDiagnosticsPage(
@@ -136,7 +137,7 @@ void main() {
     expect(unchanged, {'status': 'unchanged', 'snapshot': snapshot});
     final stale = core.lsp.unopenedDiagnosticsPage(
       doc.id,
-      openUris: const [open, before],
+      openUris: [open, before],
       cursor: cursor,
     );
     expect(stale['status'], 'stale');

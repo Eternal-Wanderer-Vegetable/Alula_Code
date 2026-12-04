@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-04 更新）
 
+### P06 FS-13 / feat-566 本地文件 URI 与平台路径身份（2026-12-04）
+
+- Issue #72 复用工作台和文件系统入口，修复 UTF-8 转义、Windows 盘符与 UNC 身份及 Unix 字面反斜杠。复验无效 URI、真实监听、权限、符号链接保存和两端 rust-analyzer。覆盖边界与复测命令见[验收记录](docs/diagnostics/2026-12-04-p06/fs-13-local-file-uri.md)。
+
 ### feat-565 0.1.0 开发预览发布（2026-12-04）
 
 - 发布流程固定 Flutter 3.47.8，从默认分支版本标签构建 Windows x64 ZIP 和 Linux x64 tar.gz。两端归档都经过解包启动和随包 Rust 核心加载检查。[发布流程 PR](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/69)
