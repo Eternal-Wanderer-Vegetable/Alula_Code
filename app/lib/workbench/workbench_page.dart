@@ -28308,11 +28308,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final generation = ++_watcherGeneration;
     _watcher = null;
+    final stopping = current?.stop();
     _watcherTransition =
         _watcherTransition.catchError((Object error, StackTrace stack) {
       debugPrint('工作区 watcher 上次切换失败：$error');
     }).then((_) async {
-      await current?.stop();
+      await stopping;
       if (!mounted ||
           generation != _watcherGeneration ||
           _workspaceRoot != root) {
@@ -28320,11 +28321,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       final watcher = WorkspaceWatcher(
         root: root,
-        onChanged: () {
+        onChanged: (changes) {
           if (mounted &&
               generation == _watcherGeneration &&
               _workspaceRoot == root) {
-            unawaited(_onWorkspaceChanged(root));
+            unawaited(_onWorkspaceChanged(root, changes));
           }
         },
       );
@@ -28358,68 +28359,100 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 外部变更（防抖后）：刷新文件树 + Git 状态；打开文档若在磁盘上被外部
   /// 修改，干净文档自动重载、脏文档仅提示（不覆盖本地编辑）。
-  Future<void> _onWorkspaceChanged(String root) async {
+  Future<void> _onWorkspaceChanged(
+    String root,
+    WorkspaceChanges changes,
+  ) async {
     if (!mounted || _workspaceRoot != root) return;
-    _refreshTree();
+    _refreshTree(changes: changes);
     _refreshGit();
-    await _checkExternalChanges();
+    await _checkExternalChanges(changes: changes);
   }
 
-  /// 重载文件树：全量重建但**保留展开状态**（外部刷新不能抹掉用户的
-  /// 展开层级——否则每次 git status 写 .git 都会把树折回去）。
-  void _refreshTree() {
+  /// Reload affected listings and keep cached nodes and their expanded state.
+  void _refreshTree({WorkspaceChanges? changes}) {
     final core = _core;
-    if (core == null || _workspaceRoot == null) return;
+    final root = _workspaceRoot;
+    if (core == null || root == null) return;
+    final workspace = core.workspace;
 
-    // 快照展开目录路径
-    final expandedPaths = <String>{};
-    void snapshot(List<TreeNode> nodes) {
-      for (final n in nodes) {
-        if (n.isDir && n.expanded) expandedPaths.add(n.path);
-        if (n.children != null) snapshot(n.children!);
-      }
-    }
-
-    snapshot(_treeRoots);
-    _reloadTreeRoots();
-
-    // 恢复展开态并重载对应子节点
-    void restore(List<TreeNode> nodes) {
-      for (final n in nodes) {
-        if (!n.isDir || !expandedPaths.contains(n.path)) continue;
-        n.expanded = true;
-        try {
-          final entries = core.workspace.listDir(n.path);
-          n.children = entries
-              .map((e) => TreeNode(
-                    name: e['name'] as String,
-                    path: e['path'] as String,
-                    isDir: (e['is_dir'] as bool?) ?? false,
-                  ))
-              .toList();
-          restore(n.children!);
-        } on AlulaException {
-          // 目录被外部删除：跳过该分支
+    List<TreeNode> reload(String path, List<TreeNode> previous) {
+      final byPath = {
+        for (final node in previous)
+          if (node.path.isNotEmpty) localFilePathKey(node.path): node,
+      };
+      return workspace.listDir(path).map((entry) {
+        final path = entry['path'] as String;
+        final name = entry['name'] as String;
+        final isDir = (entry['is_dir'] as bool?) ?? false;
+        final old = byPath[localFilePathKey(path)];
+        if (old == null || old.isDir != isDir) {
+          return TreeNode(name: name, path: path, isDir: isDir);
         }
+        if (old.path == path && old.name == name) return old;
+        // A case-only rename still has the same identity on Windows.
+        return TreeNode(name: name, path: path, isDir: isDir)
+          ..expanded = old.expanded
+          ..children = old.children;
+      }).toList();
+    }
+
+    var refreshed = false;
+    if (changes?.refreshesDirectory(root) ?? true) {
+      try {
+        final children = reload(root, _treeRoots);
+        _treeRoots
+          ..clear()
+          ..addAll(children);
+        _clearFolderOpenFailure(onlyPath: root);
+        refreshed = true;
+      } on AlulaException catch (error) {
+        if (error.code == 'NotFound' || error.code == 'NotADirectory') {
+          _treeRoots.clear();
+          refreshed = true;
+        }
+        _showFolderOpenFailure(root, error);
       }
     }
 
-    restore(_treeRoots);
+    void refreshCachedChildren(List<TreeNode> nodes) {
+      for (final node in nodes) {
+        if (!node.isDir) continue;
+        final previous = node.children;
+        if (previous == null && !node.expanded) continue;
+        if (changes?.refreshesDirectory(node.path) ?? true) {
+          try {
+            node.children = reload(node.path, previous ?? const []);
+          } on AlulaException catch (error) {
+            node.children = [
+              TreeNode(name: '（无法读取: ${error.code}）', path: '', isDir: false),
+            ];
+          }
+          refreshed = true;
+        }
+        if (node.children case final children?) refreshCachedChildren(children);
+      }
+    }
+
+    refreshCachedChildren(_treeRoots);
+    if (!refreshed) return;
     _pruneExplorerMultiSelection();
     if (mounted) setState(() {});
   }
 
-  Future<void> _checkExternalChanges() async {
+  Future<void> _checkExternalChanges({WorkspaceChanges? changes}) async {
     final core = _core;
     if (core == null) return;
     for (final g in _groups.values) {
-      for (final d in g.docs.where((d) => d.path != null)) {
+      for (final d in g.docs) {
+        final path = d.path;
+        if (path == null || !(changes?.affects(path) ?? true)) continue;
         _flushInput(d, commitComposition: true);
         DecodedTextFile disk;
         try {
           disk = _readDiskDocument(
             core,
-            d.path!,
+            path,
             preferredEncoding: d.savedFileOptions.encoding,
           );
         } on AlulaException catch (error) {
