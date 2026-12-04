@@ -4,7 +4,7 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
-Issue #26 对应 P05.512 / feat-564，关联草稿 PR #66，分支 `codex/issue-26-workbench-visual-audit`。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)记录两端发布构建、标题区窗口操作、Linux 标签条上下缘及排字。涉及 `app/lib/workbench/auxiliary_window.dart`、`title_bar.dart`、`window_chrome_configuration.dart`、`window_caption_button.dart`、`editor_presentation.dart`、`workbench_page.dart`。
+Issue #26 对应 P05.512 / feat-564 和 PR #66。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)记录两端发布构建与窗口操作，[最终排字复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/typography/README.md)记录中文 Explorer 标题、标签和正文基线。排字实现位于 `app/lib/workbench/editor_presentation.dart` 和 `workbench_page.dart`，Explorer 的窄窗、键盘和系统字号覆盖位于 `app/test/workbench_explorer_header_test.dart`。
 
 Dependabot 版本更新配置位于 `.github/dependabot.yml`，分支 `codex/enable-dependabot`。验证证据见启用 PR。后续从最新 `main` 接续产品待办。配置合入后可在 GitHub 的 Dependabot 页面核对 Cargo、Pub 和 GitHub Actions 的首次更新任务。
 
@@ -561,7 +561,7 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
-- Issue #26 的 Linux 显示覆盖为 WSL2 X11/Xvfb，未接入物理 Linux 显示设备。关闭告警绑定 Flutter 3.47.8 和上游 #197516。同文本字形残差及标题区平台行为见[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)。
+- [#67 物理 Linux 显示验收](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/67) 等待接入实体显示器。已采集的 Linux 六态来自 WSL2 X11/Xvfb。[#68 Flutter X11 关闭告警](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/68) 绑定 Flutter 3.47.8 和上游 #197516。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)
 
 - P14 / feat-036 接续系统 URI 打开、确认、可信域与允许域持久化，并覆盖三个平台的真实系统行为。P05 已验证源编辑器焦点及本地 file URI 打开。
 
@@ -993,6 +993,6 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-核对 PR #66 最新提交的 CI。取得物理 Linux 显示设备及可验证的 Flutter 更新后，接续显示验收和辅助窗关闭告警复测。
+从最新 `main` 接续。物理 Linux 显示设备和 Flutter 更新具备后，按 #67 和 #68 的验收项复测。
 
 核对 Issue #25 的关联 PR 与[验收记录](docs/diagnostics/2026-12-03-p05/p05.511-editor-link-routing.md)。此后从最新 `main` 按 docs/03 选择下一独立任务。

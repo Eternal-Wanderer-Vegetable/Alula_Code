@@ -1,0 +1,274 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "sourceNativeExecutableSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+  "fixtureSha256": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "captures": {
+    "project": {
+      "dpi": 120,
+      "dpr": 1.25,
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "locale": "en-US",
+      "sha256": "802df9d4ecdeede12a2da2b129bef7a58514e6304e4d7224db15086fe2a116bb",
+      "measurements": {
+        "tab": {
+          "box": [
+            352.8000183105469,
+            35.79999923706055,
+            469.8250198364258,
+            66.79999923706055
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "6px"
+        },
+        "label": {
+          "box": [
+            380.8000183105469,
+            42.5,
+            439.3250198364258,
+            60.10000038146973
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "0px"
+        },
+        "range": [
+          380.8000183105469,
+          42.5,
+          439.32501220703125,
+          60.10000228881836
+        ],
+        "iconPseudo": {
+          "width": "16px",
+          "paddingRight": "6px"
+        },
+        "firstLine": {
+          "box": [
+            420.8000183105469,
+            89.80000305175781,
+            1115.8000183105469,
+            108.80000305175781
+          ],
+          "family": "monospace, Consolas, \"Courier New\", monospace",
+          "size": "14px",
+          "paddingLeft": "0px"
+        },
+        "editor": {
+          "box": [
+            352,
+            35,
+            1196,
+            728
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "0px"
+        }
+      }
+    },
+    "narrow": {
+      "dpi": 120,
+      "dpr": 1.25,
+      "clientPixels": [
+        850,
+        750
+      ],
+      "locale": "en-US",
+      "sha256": "a0030d30849b5b2697c14deaff526cb54d798c9fceb71e8ab65bda4e8ab48b8c",
+      "measurements": {
+        "tab": {
+          "box": [
+            352.8000183105469,
+            35.79999923706055,
+            469.8250198364258,
+            66.79999923706055
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "6px"
+        },
+        "label": {
+          "box": [
+            380.8000183105469,
+            42.5,
+            439.3250198364258,
+            60.10000038146973
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "0px"
+        },
+        "range": [
+          380.8000183105469,
+          42.5,
+          439.32501220703125,
+          60.10000228881836
+        ],
+        "iconPseudo": {
+          "width": "16px",
+          "paddingRight": "6px"
+        },
+        "firstLine": {
+          "box": [
+            420.8000183105469,
+            89.80000305175781,
+            644.8000183105469,
+            108.80000305175781
+          ],
+          "family": "monospace, Consolas, \"Courier New\", monospace",
+          "size": "14px",
+          "paddingLeft": "0px"
+        },
+        "editor": {
+          "box": [
+            352,
+            35,
+            676,
+            568
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "0px"
+        }
+      }
+    },
+    "layout": {
+      "dpi": 120,
+      "dpr": 1.25,
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "locale": "en-US",
+      "sha256": "9badb44d1c567881aa3f0fd06e6a649d514112384c3f829d9764b45029049fb9",
+      "measurements": {
+        "tab": {
+          "box": [
+            4.800000190734863,
+            35.79999923706055,
+            121.82500171661377,
+            66.79999923706055
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "6px"
+        },
+        "label": {
+          "box": [
+            32.79999923706055,
+            42.5,
+            91.32500076293945,
+            60.10000038146973
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "0px"
+        },
+        "range": [
+          32.79999923706055,
+          42.5,
+          91.32500457763672,
+          60.10000228881836
+        ],
+        "iconPseudo": {
+          "width": "16px",
+          "paddingRight": "6px"
+        },
+        "firstLine": {
+          "box": [
+            72.80000305175781,
+            89.80000305175781,
+            771.8000030517578,
+            108.80000305175781
+          ],
+          "family": "monospace, Consolas, \"Courier New\", monospace",
+          "size": "14px",
+          "paddingLeft": "0px"
+        },
+        "editor": {
+          "box": [
+            4,
+            35,
+            852,
+            728
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "0px"
+        }
+      }
+    },
+    "auxiliary": {
+      "dpi": 120,
+      "dpr": 1.25,
+      "clientPixels": [
+        975,
+        700
+      ],
+      "locale": "en-US",
+      "sha256": "ab16b040b1428475af1da392047a110dac8422aeca00fd483dba1e8bc000f817",
+      "measurements": {
+        "tab": {
+          "box": [
+            0,
+            35,
+            117.0250015258789,
+            66
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "6px"
+        },
+        "label": {
+          "box": [
+            28,
+            41.70000076293945,
+            86.5250015258789,
+            59.30000114440918
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "0px"
+        },
+        "range": [
+          28,
+          41.70000076293945,
+          86.5250015258789,
+          59.29999923706055
+        ],
+        "iconPseudo": {
+          "width": "16px",
+          "paddingRight": "6px"
+        },
+        "firstLine": {
+          "box": [
+            68,
+            89,
+            707,
+            108
+          ],
+          "family": "monospace, Consolas, \"Courier New\", monospace",
+          "size": "14px",
+          "paddingLeft": "0px"
+        },
+        "editor": {
+          "box": [
+            0,
+            35,
+            780,
+            538
+          ],
+          "family": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+          "size": "13px",
+          "paddingLeft": "0px"
+        }
+      }
+    }
+  }
+}

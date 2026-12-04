@@ -1,0 +1,67 @@
+{
+  "sameText": "资源管理器",
+  "state": "empty",
+  "dpi": 96,
+  "devicePixelRatio": 1,
+  "sampleBox": [
+    52,
+    40,
+    124,
+    67
+  ],
+  "minimumEveryRgbChannel": 112,
+  "coordinateBasis": "[left,top,right,bottom), physical client pixels",
+  "referenceRenderer": "reference-explorer-heading.json",
+  "sourceInputs": "source-inputs.json",
+  "reference": {
+    "png": "../../closeout/linux/empty.zh-cn.code-oss.png",
+    "pngSha256": "62cbe317a48832e1dc6677a804e16601a60196d118e38211ddba68a7df60afac",
+    "inkBox": [
+      62,
+      46,
+      120,
+      58
+    ],
+    "inkPixels": 375
+  },
+  "previousAlula": {
+    "png": "../../closeout/linux/empty.alula.png",
+    "pngSha256": "12ff0f9a906af06bc1997cf1826acabb518bd93de91e3512b8263b1b7da468a7",
+    "inkBox": [
+      56,
+      52,
+      112,
+      62
+    ],
+    "inkPixels": 379
+  },
+  "finalAlula": {
+    "png": "empty.alula.png",
+    "pngSha256": "84cae2a9c73af6801f5b8649c1898a7168e5cc8f7e14bdd34f5189edd4961e67",
+    "inkBox": [
+      61,
+      47,
+      121,
+      59
+    ],
+    "inkPixels": 427
+  },
+  "finalInkEdgeAlulaMinusReference": [
+    -1,
+    1,
+    1,
+    1
+  ],
+  "inkEdgeMaximumAbsolutePhysicalError": 1,
+  "alulaRole": {
+    "minimumHeightLogicalPixels": 32,
+    "leadingInsetLogicalPixels": 13,
+    "topInsetLogicalPixels": 1,
+    "fontFamilyRequest": "system-ui",
+    "fontSizeLogicalPixels": 12,
+    "fontWeight": 600,
+    "letterSpacingLogicalPixels": 0,
+    "foregroundHex": "#CCCCCC",
+    "focusedTests": "test/workbench_explorer_header_test.dart"
+  }
+}

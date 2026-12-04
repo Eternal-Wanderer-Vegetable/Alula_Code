@@ -1,0 +1,11 @@
+{
+  "pairs": [
+    {
+      "id": "empty-zh-cn",
+      "reference": "../../closeout/linux/empty.zh-cn.code-oss.png",
+      "alula": "empty.alula.png",
+      "physicalPixelsPerLogicalPixel": 1,
+      "antialiasMasks": []
+    }
+  ]
+}

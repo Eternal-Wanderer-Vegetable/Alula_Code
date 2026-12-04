@@ -1,0 +1,150 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "version": "1.145.0",
+  "windows": "Windows-11-10.0.26200-SP0",
+  "capture": "Native Win32 client area via Pillow ImageGrab",
+  "build": {
+    "bundleCommand": "node build/next/index.ts bundle --out out --target desktop --nls",
+    "nlsMetadataHash": "72ca5edb18a13d7b8cdc72bd09bc724692468ae40634b0463ac0eaa7d2bcece7",
+    "bundleInputsSha256": {
+      "main.js": "96196e7a5140d6c5c9c905a3b259cf282f7216ff22dc0e8b880232b9b9cd9d18",
+      "mainImpl.js": "bd4503cae899ae3046d5b2c62e475ba53de9f04cff2d2839b74d5f8382de870a",
+      "vs/workbench/workbench.desktop.main.js": "56833cd5ae0ff0ee63fddf3e0a0246390320d5756a6696656aa6c5a12adb8afd",
+      "nls.keys.json": "e291859b00a6577ff12705628f45743f3733667058f7a27dfdef7ee1c9a17acc",
+      "nls.messages.json": "0265f42ca432d170f013d7ee77803dfb72f043b33354a4f0411992c743e55ad0"
+    },
+    "nativeElectronSha256": "24c9da29867c5547214addbc7ac3fbf5d4ce3b04867a26ba5ac6cb18919bd126",
+    "electronVersion": "43.8.3",
+    "profile": "isolated portable, production mode, no VSCODE_DEV"
+  },
+  "languagePack": {
+    "id": "MS-CEINTL.vscode-language-pack-zh-hans",
+    "version": "1.131.2026090407",
+    "manifestSha256": "69ea1bf99c5af6d2170b04b6d062b63410142d763b2745427e2d4d91197fe434",
+    "mainTranslationsSha256": "223fc4eaba651e9a65bd00d7ecb523f402cf695414a140b19256434488ec6441"
+  },
+  "referenceSettings": {
+    "workbench.colorTheme": "Dark Modern",
+    "workbench.startupEditor": "none",
+    "window.zoomLevel": 0,
+    "window.titleBarStyle": "custom",
+    "window.restoreWindows": "none",
+    "editor.fontFamily": "monospace",
+    "files.autoSave": "off",
+    "telemetry.telemetryLevel": "off",
+    "chat.disableAIFeatures": true,
+    "workbench.welcomePage.experimentalOnboarding": false,
+    "security.workspace.trust.enabled": false,
+    "workbench.secondarySideBar.defaultVisibility": "hidden"
+  },
+  "captures": {
+    "empty": {
+      "clientPixels": [
+        1500,
+        950
+      ],
+      "dpi": 120,
+      "title": "Code - OSS",
+      "sha256": "8163a018203d473c16e9e6a33aa0f6ba6f37d81636141153ba25bcc0c724c97f",
+      "renderer": {
+        "dpr": 1.25,
+        "viewport": [
+          1200,
+          760
+        ],
+        "language": "zh-CN",
+        "classes": "file-icons-enabled monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium nopanel noauxiliarybar floating-panels panel-position-bottom panel-alignment-center vs-dark vscode-theme-defaults-themes-dark_modern-json",
+        "lineText": null,
+        "sidebarRight": false,
+        "pickerValue": null,
+        "boxes": {
+          "title": {
+            "box": [
+              0,
+              0,
+              1200,
+              35
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "status": {
+            "box": [
+              0,
+              732,
+              1200,
+              760
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+            "fontSize": "12px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "activity": {
+            "box": [
+              4,
+              35,
+              48,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "sidebar": {
+            "box": [
+              48,
+              35,
+              348,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(24, 24, 24)"
+          },
+          "editor": {
+            "box": [
+              352,
+              35,
+              1196,
+              728
+            ],
+            "font": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+            "fontSize": "13px",
+            "background": "rgb(31, 31, 31)"
+          },
+          "tabs": null,
+          "breadcrumbs": null,
+          "lines": null,
+          "picker": null,
+          "pickerRow": null
+        },
+        "htmlLang": "zh-Hans",
+        "workbenchLanguage": "zh-cn",
+        "sidebarHeading": {
+          "text": "资源管理器",
+          "box": [
+            60.79999923706055,
+            35.79999923706055,
+            185.60000610351562,
+            32
+          ],
+          "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+          "fontSize": "12px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "color": "rgb(204, 204, 204)",
+          "platformFonts": [
+            {
+              "familyName": "Microsoft YaHei",
+              "postScriptName": "MicrosoftYaHei-Bold",
+              "isCustomFont": false,
+              "glyphCount": 5
+            }
+          ]
+        }
+      }
+    }
+  },
+  "exitCode": 0
+}

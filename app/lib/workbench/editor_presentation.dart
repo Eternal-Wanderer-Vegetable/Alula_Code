@@ -16,7 +16,7 @@ TextStyle workbenchEditorTabLabelStyle(
           letterSpacing: 0,
         ),
       TargetPlatform.linux => const TextStyle(
-          fontFamily: 'system-ui',
+          fontFamily: 'sans-serif',
           fontSize: 13,
           fontStyle: FontStyle.normal,
           letterSpacing: 0,
@@ -38,6 +38,13 @@ TextStyle workbenchEditorTextStyle(TargetPlatform platform) => TextStyle(
       },
       fontSize: 14,
       height: platform == TargetPlatform.macOS ? 1.5 : 19 / 14,
+      // The same editor line box is used under both Material themes.
+      leadingDistribution: switch (platform) {
+        TargetPlatform.windows ||
+        TargetPlatform.linux =>
+          TextLeadingDistribution.even,
+        _ => null,
+      },
       fontWeight: FontWeight.w400,
       letterSpacing: 0,
       color: workbenchEditorForeground,

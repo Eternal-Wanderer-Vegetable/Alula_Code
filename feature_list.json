@@ -7334,7 +7334,7 @@
         "feat-558"
       ],
       "status": "done",
-      "evidence": "PR #66 保存工作台修复和两端六态复测。补测 Linux 三组标签条上下缘均在 1 逻辑像素内，补齐标题区窗口控制、同文本排字和 X11 关闭告警复现。物理 Linux 显示设备及剩余差异见 docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md。",
+      "evidence": "PR #66 保存工作台修复和两端六态复测。补测 Linux 三组标签条上下缘均在 1 逻辑像素内，补齐标题区窗口控制和同文本排字。记录见 docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md 与 typography/README.md。物理 Linux 显示验收由 #67 跟踪，Flutter X11 关闭告警由 #68 跟踪。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     }

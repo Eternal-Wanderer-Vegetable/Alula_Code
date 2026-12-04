@@ -32366,30 +32366,51 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildSidebar() {
     final visibleTreeNodes = _visibleExplorerNodes();
     final treeRoot = _workspaceRoot;
+    final platform = defaultTargetPlatform;
     return Container(
       color: const Color(0xFF181818),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 2, 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _workspaceRoot == null ? '资源管理器' : _nameOf(_workspaceRoot!),
-                    style: const TextStyle(
-                        fontSize: 11, fontWeight: FontWeight.bold),
-                    overflow: TextOverflow.ellipsis,
+            padding: const EdgeInsetsDirectional.fromSTEB(13, 1, 2, 0),
+            child: ConstrainedBox(
+              key: const ValueKey('explorer-header'),
+              constraints: const BoxConstraints(minHeight: 32),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      treeRoot == null ? '资源管理器' : _nameOf(treeRoot),
+                      style: TextStyle(
+                        color: const Color(0xFFCCCCCC),
+                        fontFamily: switch (platform) {
+                          TargetPlatform.linux => 'system-ui',
+                          TargetPlatform.windows => 'Segoe UI',
+                          _ => null,
+                        },
+                        fontFamilyFallback: platform == TargetPlatform.windows
+                            ? const ['Microsoft YaHei']
+                            : null,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: '打开文件夹',
-                  onPressed: () => _runCommand('file.openFolder'),
-                  icon: const Icon(Icons.folder_open, size: 15),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
+                  SizedBox(
+                    height: 32,
+                    child: IconButton(
+                      tooltip: '打开文件夹',
+                      onPressed: () => _runCommand('file.openFolder'),
+                      icon: const Icon(Icons.folder_open, size: 15),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const Divider(height: 1),
@@ -34880,12 +34901,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // allocates it; the optional disk-state marker always retains its width.
     return label.width +
         EditorTabFileIcon.slotWidth +
-        (leftAction ? 10 : 24) +
+        (leftAction ? 10 : _editorTabLeadingPadding + 12) +
         (reserveActionSpace ? 18 : 0) +
         14 +
         (group.stickyDocIds.contains(doc.id) ? 15 : 0) +
         (doc.diskState == DiskDocumentState.current ? 0 : 17);
   }
+
+  double get _editorTabLeadingPadding =>
+      _editorTabSizing.value == EditorTabSizing.fit &&
+              (defaultTargetPlatform == TargetPlatform.windows ||
+                  defaultTargetPlatform == TargetPlatform.linux)
+          ? 6
+          : 12;
 
   Future<void> _showEditorTabContextMenu(
     TapUpDetails details,
@@ -35814,12 +35842,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ? const EdgeInsets.symmetric(horizontal: 4)
                 : actionLocation == EditorTabActionLocation.left
                     ? const EdgeInsets.only(right: 10)
-                    : EdgeInsets.symmetric(
-                        horizontal:
-                            _editorTabSizing.value == EditorTabSizing.fixed
-                                ? 8
-                                : 12,
-                      ),
+                    : _editorTabSizing.value == EditorTabSizing.fixed
+                        ? const EdgeInsets.symmetric(horizontal: 8)
+                        : EdgeInsets.only(
+                            left: _editorTabLeadingPadding,
+                            right: 12,
+                          ),
         decoration: BoxDecoration(
           color: isActive
               ? workbenchEditorBackground

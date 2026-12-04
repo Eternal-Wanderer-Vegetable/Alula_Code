@@ -1,0 +1,15 @@
+{
+  "geometryMethod": "Native client PNGs at 120 DPI. The RGB diff compares the full frame without exclusions. Heading ink geometry and threshold samples are recorded separately in measurements.json.",
+  "pairs": [
+    {
+      "id": "empty-zh-cn",
+      "reference": "empty.zh-cn.code-oss.png",
+      "alula": "empty.alula.png",
+      "physicalPixelsPerLogicalPixel": 1.25,
+      "geometry": [],
+      "antialiasMasks": [],
+      "referenceSha256": "8163a018203d473c16e9e6a33aa0f6ba6f37d81636141153ba25bcc0c724c97f",
+      "alulaSha256": "414896d0912d8935d28b96505db79364d612e19cab083427621b351154fdfe64"
+    }
+  ]
+}
