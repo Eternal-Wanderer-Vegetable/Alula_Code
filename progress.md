@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-04 更新）
 
+### P06 FS-11 / feat-573 读取和打开 JSONC 工作区文件（2026-12-04）
+
+- Issue #79。配置文件解析覆盖有序本地根、相对路径基准、名称、配置段和 schema。打开失败后原编辑器仍可保存，最近项目和会话恢复按配置文件读取。[固定版对照和复测](docs/diagnostics/2026-12-04-p06/fs-11-workspace-file.md)。
+
 ### P06 FS-10 / feat-572 工作区根排序与显示名称（2026-12-04）
 
 - Issue #78。Explorer 支持拖放重排和自定义显示名。同名根通过路径区分，顺序和名称在重启后恢复，根 URI 及未保存编辑保持一致。Windows、WSL2 Linux 和固定版复验见[验收记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-root-labels.md)。

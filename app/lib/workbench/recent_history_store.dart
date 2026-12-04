@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'session_store.dart';
+import 'workspace_file.dart';
 
 const int maxRecentHistoryEntriesPerKind = 50;
 const int maxRecentHistoryPathLength = 2048;
@@ -30,6 +31,14 @@ class RecentHistoryEntry {
   final bool hiddenFromQuickOpen;
 
   String get label => p.basename(path);
+
+  bool acceptsType(FileSystemEntityType type) {
+    return switch (kind) {
+      RecentHistoryKind.file => type == FileSystemEntityType.file,
+      RecentHistoryKind.workspace => type == FileSystemEntityType.directory ||
+          (type == FileSystemEntityType.file && isWorkspaceFilePath(path)),
+    };
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -130,10 +139,8 @@ class RecentHistoryStore {
   /// erase useful history.
   Future<RecentHistorySnapshot> pruneMissingPaths() async {
     final current = load();
-    final missingFiles =
-        await _missingPaths(current.files, RecentHistoryKind.file);
-    final missingWorkspaces =
-        await _missingPaths(current.workspaces, RecentHistoryKind.workspace);
+    final missingFiles = await _missingPaths(current.files);
+    final missingWorkspaces = await _missingPaths(current.workspaces);
 
     if (missingFiles.isEmpty && missingWorkspaces.isEmpty) return load();
 
@@ -193,18 +200,12 @@ class RecentHistoryStore {
     }
   }
 
-  Future<Set<String>> _missingPaths(
-    List<RecentHistoryEntry> entries,
-    RecentHistoryKind expectedKind,
-  ) async {
+  Future<Set<String>> _missingPaths(List<RecentHistoryEntry> entries) async {
     final missing = <String>{};
     for (final entry in entries) {
       try {
         final type = await FileSystemEntity.type(entry.path, followLinks: true);
-        final expectedType = expectedKind == RecentHistoryKind.file
-            ? FileSystemEntityType.file
-            : FileSystemEntityType.directory;
-        if (type != expectedType) missing.add(_pathKey(entry.path));
+        if (!entry.acceptsType(type)) missing.add(_pathKey(entry.path));
       } on FileSystemException {
         // Retain paths when the filesystem cannot answer because of access or
         // transient I/O errors.

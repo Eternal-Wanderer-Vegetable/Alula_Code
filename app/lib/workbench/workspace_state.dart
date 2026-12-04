@@ -27,7 +27,11 @@ class WorkspaceRoots {
         customNames = const {},
         isUntitled = false;
 
-  factory WorkspaceRoots.untitled(Iterable<String> paths, {Object? names}) {
+  factory WorkspaceRoots.untitled(
+    Iterable<String> paths, {
+    Object? names,
+    bool preserveNames = false,
+  }) {
     final unique = <String, String>{};
     for (final path in paths) {
       unique.putIfAbsent(_workspaceRootKey(path), () => path);
@@ -35,8 +39,9 @@ class WorkspaceRoots {
     final customNames = <String, String>{};
     if (names is Map<Object?, Object?>) {
       for (final path in unique.values) {
-        if (names[path] case final String name when name.trim().isNotEmpty) {
-          customNames[path] = name.trim();
+        if (names[path] case final String name) {
+          final label = preserveNames ? name : name.trim();
+          if (label.isNotEmpty) customNames[path] = label;
         }
       }
     }

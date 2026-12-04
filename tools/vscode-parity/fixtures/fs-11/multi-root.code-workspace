@@ -1,0 +1,16 @@
+{
+  // Relative paths are based on this file's directory.
+  "folders": [
+    { "path": "../left/same", "name": " Relative 🐙 ", },
+    { "path": @ABSOLUTE_PATH@, "name": "Absolute", },
+    { "path": "./../left/same/.", "name": "Duplicate", },
+    { "uri": @FILE_URI@, "name": "Nested", },
+  ],
+  "settings": {
+    "editor.tabSize": 2,
+    "fixture.literal": "https://example.test/*keep*/",
+  },
+  /* Section payloads use the same JSONC grammar. */
+  "tasks": { "version": "2.0.0", "tasks": [], },
+  "launch": { "version": "0.2.0", "configurations": [], },
+}

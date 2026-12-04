@@ -4,6 +4,8 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
+Issue #79 对应 P06 FS-11 / feat-573，基线 `f0af49bf`。JSONC 与配置读取位于 `app/lib/workbench/jsonc.dart` 和 `workspace_file.dart`。工作台先验证配置再切换会话，最近项目和会话按配置文件路径重新打开。[复测和限制](docs/diagnostics/2026-12-04-p06/fs-11-workspace-file.md)。
+
 Issue #78 对应 P06 FS-10 / feat-572，基线 `70678f3c`。根顺序和显示名由 `app/lib/workbench/workspace_state.dart` 管理，Explorer 拖放、根选择器和会话读回位于 `app/lib/workbench/workbench_page.dart`。固定版、Windows 和 WSL2 Linux 专项见[验收记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-root-labels.md)。原生窗口和 macOS 仍有待验收项。
 
 Issue #77 对应 P06 FS-10 / feat-571，基线 `cad4b7be`。有序根状态在 `app/lib/workbench/workspace_state.dart`，命令、Explorer 和会话恢复位于 `app/lib/workbench/workbench_page.dart`。固定版与工作台验收见[记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-roots.md)。
@@ -581,6 +583,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- FS-11 的写入和路径重定位由 Issue #80 跟踪。macOS 实机、原生窗口及网络卷覆盖见 FS-11 验收记录。
+
 - FS-15 的 macOS 实机与网络卷未验收。文件监听超限与原生事件溢出恢复由 P06 后续覆盖。
 
 - [#67 物理 Linux 显示验收](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/67) 等待接入实体显示器。已采集的 Linux 六态来自 WSL2 X11/Xvfb。[#68 Flutter X11 关闭告警](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/68) 绑定 Flutter 3.47.8 和上游 #197516。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)
@@ -606,6 +610,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- FS-11 的工作区文件读取位于 `app/lib/workbench/workspace_file.dart`，共享夹具位于 `tools/vscode-parity/fixtures/fs-11/`，工作台回归位于 `app/test/parity_fs_11_test.dart`。
 
 - P05.502 的搜索服务、共享工作台和专项测试见 Current Objective 与[验收记录](docs/diagnostics/2026-12-03-p05/p05.502-notification-progress.md)。
 
@@ -1015,7 +1021,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-从最新 `main` 核对 Issue #78 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
+从最新 `main` 核对 Issue #79 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
 
 从最新 `main` 接续。物理 Linux 显示设备和 Flutter 更新具备后，按 #67 和 #68 的验收项复测。
 
