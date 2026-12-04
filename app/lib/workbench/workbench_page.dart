@@ -803,6 +803,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   RecentHistorySnapshot _recentHistory = const RecentHistorySnapshot();
   bool _recentHistoryFailureNotified = false;
   bool _replacingWorkbenchFolder = false;
+  bool _savingWorkspaceAs = false;
   // P05.62: the built-in walkthrough progress has its own bounded journal.
   late final WalkthroughProgressStore _walkthroughProgressStore =
       WalkthroughProgressStore(
@@ -1378,6 +1379,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('file.openFolder', '文件', '打开文件夹…', _showOpenFolderDialog);
     reg('workbench.action.openWorkspace', '文件', '从文件打开工作区…',
         () => _showOpenFileDialog(workspace: true));
+    reg('workbench.action.saveWorkspaceAs', '工作区', '将工作区另存为…',
+        _saveWorkspaceAs);
     reg('workbench.action.addRootFolder', '工作区', '将文件夹添加到工作区…',
         _showAddWorkspaceRoot);
     reg('workbench.action.removeRootFolder', '工作区', '从工作区移除文件夹…',
@@ -5491,6 +5494,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           action('打开文件夹(&&O)', 'file.openFolder'),
           action('从文件打开工作区…', 'workbench.action.openWorkspace'),
           action('将文件夹添加到工作区…', 'workbench.action.addRootFolder'),
+          action('将工作区另存为…', 'workbench.action.saveWorkspaceAs'),
           TitleMenuItem.submenu('打开最近(&&T)', children: _recentMenuItems()),
           separator,
           action('保存(&&S)', saveFileCommandId, showWhenDisabled: true),
@@ -17098,6 +17102,120 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  Future<void> _saveWorkspaceAs() async {
+    final core = _core;
+    if (core == null ||
+        _savingWorkspaceAs ||
+        _replacingWorkbenchFolder ||
+        _disposing ||
+        _closingWorkbenchWindow) {
+      return;
+    }
+    final source = _workspaceFile;
+    final roots = _workspaceRoots;
+    bool isCurrent() =>
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        !_replacingWorkbenchFolder &&
+        identical(roots, _workspaceRoots) &&
+        identical(source, _workspaceFile);
+
+    _savingWorkspaceAs = true;
+    try {
+      final defaultPath = source?.path ??
+          p.join(roots.primary ?? Directory.current.path,
+              'workspace.code-workspace');
+      final selected = await _showSavePathDialog(
+        defaultPath,
+        title: '将工作区另存为',
+        fieldKey: const ValueKey('save-workspace-as-path'),
+        confirmKey: const ValueKey('save-workspace-as-confirm'),
+        pathLabel: '.code-workspace 路径',
+      );
+      if (!mounted || selected == null || !isCurrent()) return;
+      if (selected.contains('\u0000')) {
+        throw const FormatException('工作区文件路径无效');
+      }
+      final path = p.normalize(p.absolute(
+        isWorkspaceFilePath(selected) ? selected : '$selected.code-workspace',
+      ));
+      if (File(path).existsSync()) {
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('覆盖工作区文件？'),
+            content: Text(path),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('取消'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('覆盖'),
+              ),
+            ],
+          ),
+        );
+        if (!mounted || confirmed != true || !isCurrent()) return;
+      }
+      if (_allDocs
+          .any((doc) => doc.path != null && _pathsEqual(doc.path!, path))) {
+        throw const FormatException('请先关闭已打开的目标工作区文件');
+      }
+      final (saved, content) =
+          WorkspaceFile.prepareSaveAs(path, roots, sourcePath: source?.path);
+      final bom = content.startsWith('\uFEFF');
+      final doc =
+          core.openDoc(_nextDocId++, bom ? content.substring(1) : content);
+      try {
+        doc.saveFile(
+          saved.path,
+          options: TextFileOptions.defaults.copyWith(
+            bom: bom,
+            lineEnding: content.contains('\r\n')
+                ? TextLineEnding.crlf
+                : TextLineEnding.lf,
+          ),
+        );
+      } finally {
+        doc.close();
+      }
+      final tree = roots.isUntitled ? null : _treeForUntitledWorkspace(roots);
+      setState(() {
+        _workspaceFile = saved;
+        if (tree != null) {
+          _workspaceRoots = WorkspaceRoots.untitled(roots.paths);
+          _treeRoots
+            ..clear()
+            ..addAll(tree);
+        }
+        _statusDetail = '已保存工作区：${saved.path}';
+      });
+      _recordRecentWorkspace(saved.path);
+      _scheduleStateSave();
+    } on FormatException catch (error) {
+      _showWorkspaceSaveFailure(error.message);
+    } on FileSystemException catch (error) {
+      _showWorkspaceSaveFailure(error.message);
+    } on AlulaException catch (error) {
+      _showWorkspaceSaveFailure('${error.code} ${error.detail}');
+    } finally {
+      _savingWorkspaceAs = false;
+    }
+  }
+
+  void _showWorkspaceSaveFailure(String detail) {
+    if (!mounted || _disposing) return;
+    final message = '无法保存工作区：$detail';
+    setState(() => _statusDetail = message);
+    _notifyOperationFailure(
+      message: message,
+      source: '工作区',
+      sourceId: 'alula.workspace',
+    );
+  }
+
   Future<void> _openFileAndFocus(String path) async {
     await _openFileByPath(path);
     if (!mounted) return;
@@ -24492,20 +24610,35 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<String?> _showSaveAsDialog(OpenDoc doc) async {
+  Future<String?> _showSaveAsDialog(OpenDoc doc) {
     final root = _workspaceRoot ?? Directory.current.path;
     final defaultPath = doc.path ??
         '$root${Platform.pathSeparator}${doc.isUntitled ? 'untitled.txt' : doc.name}';
+    return _showSavePathDialog(
+      defaultPath,
+      title: '另存为',
+      fieldKey: const ValueKey('save-as-path'),
+      confirmKey: const ValueKey('save-as-confirm'),
+    );
+  }
+
+  Future<String?> _showSavePathDialog(
+    String defaultPath, {
+    required String title,
+    required Key fieldKey,
+    required Key confirmKey,
+    String pathLabel = '文件路径',
+  }) async {
     var selectedPath = defaultPath;
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('另存为'),
+        title: Text(title),
         content: TextFormField(
-          key: const ValueKey('save-as-path'),
+          key: fieldKey,
           initialValue: defaultPath,
           onChanged: (value) => selectedPath = value,
-          decoration: const InputDecoration(labelText: '文件路径'),
+          decoration: InputDecoration(labelText: pathLabel),
           autofocus: true,
         ),
         actions: [
@@ -24514,7 +24647,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             child: const Text('取消'),
           ),
           FilledButton(
-            key: const ValueKey('save-as-confirm'),
+            key: confirmKey,
             onPressed: () => Navigator.pop(dialogContext, selectedPath),
             child: const Text('保存'),
           ),

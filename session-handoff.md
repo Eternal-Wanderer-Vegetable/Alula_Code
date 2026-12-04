@@ -4,6 +4,8 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
+Issue #80 对应 P06 FS-11 / feat-574，基线 1a881de0。配置重定位在 app/lib/workbench/workspace_file.dart，另存命令在 app/lib/workbench/workbench_page.dart。固定版共享夹具、工作台专项和覆盖边界见[验收记录](docs/diagnostics/2026-12-04-p06/fs-11-workspace-save-as.md)。
+
 Issue #79 对应 P06 FS-11 / feat-573，基线 `f0af49bf`。JSONC 与配置读取位于 `app/lib/workbench/jsonc.dart` 和 `workspace_file.dart`。工作台先验证配置再切换会话，最近项目和会话按配置文件路径重新打开。[复测和限制](docs/diagnostics/2026-12-04-p06/fs-11-workspace-file.md)。
 
 Issue #78 对应 P06 FS-10 / feat-572，基线 `70678f3c`。根顺序和显示名由 `app/lib/workbench/workspace_state.dart` 管理，Explorer 拖放、根选择器和会话读回位于 `app/lib/workbench/workbench_page.dart`。固定版、Windows 和 WSL2 Linux 专项见[验收记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-root-labels.md)。原生窗口和 macOS 仍有待验收项。
@@ -583,7 +585,7 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
-- FS-11 的写入和路径重定位由 Issue #80 跟踪。macOS 实机、原生窗口及网络卷覆盖见 FS-11 验收记录。
+- FS-11 的 macOS 实机、原生窗口及网络卷覆盖仍待验收。[工作区另存验收记录](docs/diagnostics/2026-12-04-p06/fs-11-workspace-save-as.md)。
 
 - FS-15 的 macOS 实机与网络卷未验收。文件监听超限与原生事件溢出恢复由 P06 后续覆盖。
 
@@ -1021,7 +1023,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-从最新 `main` 核对 Issue #79 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
+从最新 `main` 核对 Issue #80 的关联 PR 和合入状态，再按总 Issue #71 与 docs/03 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
 
 从最新 `main` 接续。物理 Linux 显示设备和 Flutter 更新具备后，按 #67 和 #68 的验收项复测。
 

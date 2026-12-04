@@ -16,7 +16,7 @@ const load = path => import(pathToFileURL(join(checkout, 'out/vs', path)).href);
 const { URI } = await load('base/common/uri.js');
 const { parse } = await load('base/common/json.js');
 const { extUriBiasedIgnorePathCase } = await load('base/common/resources.js');
-const { isStoredWorkspaceFolder, toWorkspaceFolders } =
+const { isStoredWorkspaceFolder, rewriteWorkspaceFileForNewLocation, toWorkspaceFolders } =
   await load('platform/workspaces/common/workspaces.js');
 const { WorkspaceConfigurationModelParser } =
   await load('workbench/services/configuration/common/configurationModels.js');
@@ -64,4 +64,26 @@ for (const section of ['settings', 'tasks', 'launch']) {
 }
 assert.equal(schema.properties.folders.minItems, 0);
 assert(!Array.isArray(parse('{"settings": {}}').folders));
-console.log('FS-11 Code-OSS fixture passed (roots, JSONC, settings, tasks, launch and schema)');
+
+const target = URI.file(join(base, 'archive', '2026', 'renamed.code-workspace'));
+const rewrittenText = rewriteWorkspaceFileForNewLocation(
+  text, config, false, target, extUriBiasedIgnorePathCase,
+);
+const rewritten = parse(rewrittenText);
+const moved = toWorkspaceFolders(rewritten.folders, target, extUriBiasedIgnorePathCase);
+assert.deepEqual(moved.map(root => [root.uri.fsPath, root.name]),
+  roots.map(root => [root.uri.fsPath, root.name]));
+assert.equal(rewritten.folders[0].path, '../../left/same');
+assert.equal(URI.file(rewritten.folders[1].path).fsPath, URI.file(second).fsPath);
+assert.equal(URI.file(rewritten.folders[3].path).fsPath, URI.file(nested).fsPath);
+for (const key of ['settings', 'tasks', 'launch', 'fixture.extra']) {
+  assert.deepEqual(rewritten[key], decoded[key]);
+}
+assert(rewrittenText.includes('/* Section payloads use the same JSONC grammar. */'));
+
+const untitled = parse(rewriteWorkspaceFileForNewLocation(
+  JSON.stringify({ folders: [{ uri: URI.file(first).toString(), name: 'First' }] }),
+  config, true, target, extUriBiasedIgnorePathCase,
+));
+assert.deepEqual(untitled.folders, [{ path: '../../left/same', name: 'First' }]);
+console.log('FS-11 Code-OSS fixture passed (JSONC, settings, tasks, launch, schema and Save Workspace As)');

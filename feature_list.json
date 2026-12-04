@@ -7431,6 +7431,16 @@
       "evidence": "Windows 和 WSL2 Linux 固定版夹具、工作台回归。复测与待验收范围见 docs/diagnostics/2026-12-04-p06/fs-11-workspace-file.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-574",
+      "name": "P06 FS-11 工作区另存与根路径重定位",
+      "description": "Issue #80。保存无标题工作区或跨目录另存，保留有序根、名称、资源身份和配置段。取消或写入失败保持原编辑会话。",
+      "dependencies": ["feat-572", "feat-573"],
+      "status": "done",
+      "evidence": "固定版对照、工作台复测与待验收范围见 docs/diagnostics/2026-12-04-p06/fs-11-workspace-save-as.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
