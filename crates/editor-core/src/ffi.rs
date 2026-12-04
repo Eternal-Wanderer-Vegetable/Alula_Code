@@ -43,7 +43,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 55;
+pub const ALULA_ABI_VERSION: u32 = 56;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3780,6 +3780,46 @@ pub unsafe extern "C" fn alula_ws_stat(path: *const c_char) -> *mut c_char {
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_stat")))
 }
 
+/// Create an empty local file or directory relative to an existing parent.
+///
+/// # Safety
+/// Both strings must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_ws_create_entry(
+    parent: *const c_char,
+    relative: *const c_char,
+    directory: bool,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let parent = match read_c_str(parent) {
+            Ok(s) => s,
+            Err(e) => return e,
+        };
+        let relative = match read_c_str(relative) {
+            Ok(s) => s,
+            Err(e) => return e,
+        };
+        match editor_workspace::create_entry(parent, relative, directory) {
+            Ok(()) => to_c_ptr(json!({ "ok": true }).to_string()),
+            Err(error) => {
+                use std::io::ErrorKind;
+                let code = match error.kind() {
+                    ErrorKind::AlreadyExists => "AlreadyExists",
+                    ErrorKind::NotFound => "NotFound",
+                    ErrorKind::NotADirectory => "NotADirectory",
+                    ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem => {
+                        "PermissionDenied"
+                    }
+                    ErrorKind::InvalidInput => "InvalidPath",
+                    _ => "IoError",
+                };
+                err_json(code, json!(error.to_string()))
+            }
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_create_entry")))
+}
+
 /// 枚举目录。
 ///
 /// # Safety
@@ -4076,7 +4116,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 55);
+        assert_eq!(alula_abi_version(), 56);
     }
 
     #[test]

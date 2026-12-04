@@ -716,7 +716,7 @@ void main() {
   });
 
   testWidgets(
-      'files only get compare actions; deleted originals and workspace switches are rejected',
+      'compare actions are file-only; deleted originals and workspace switches are rejected',
       (tester) async {
     try {
       final (temp, workspace) = await _createWorkspace(tester);
@@ -733,7 +733,10 @@ void main() {
       await _mountWorkspace(tester, temp, workspace);
 
       await _rightClickNode(tester, folder.path);
+      expect(find.widgetWithText(PopupMenuItem<String>, '新建文件'),
+          findsOneWidget);
       expect(find.text('Select for Compare'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
 
       final binary = File('${workspace.path}/binary.bin');
