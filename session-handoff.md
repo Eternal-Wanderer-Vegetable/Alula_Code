@@ -6,7 +6,9 @@ Last Updated: 2026-12-04
 
 0.1.0 开发预览（feat-565）已发布。标签 `v0.1.0-preview` 指向 `641dddbb`。两端归档和 Rust 核心通过解包启动检查，下载回读的 SHA-256 一致。[GitHub Release](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.1.0-preview) · [发布运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249480698)
 
-发布入口位于 `.github/workflows/release.yml`，维护步骤见[发布指南](docs/releases/README.md)。macOS 分发待签名、公证与平台验收。
+同一预览版已补发 macOS Apple Silicon 与 Intel 包。从原标签构建的两份归档通过解包启动、随包核心加载与下载校验，并附 `SHA256SUMS-macos.txt`。[补发运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47255040536) · [发布流程 PR](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/70)
+
+发布入口位于 `.github/workflows/release.yml`，维护步骤见[发布指南](docs/releases/README.md)。macOS 预览包使用临时签名，Developer ID 签名与 Apple 公证后续验收。
 
 Issue #26 对应 P05.512 / feat-564 和 PR #66。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)记录两端发布构建与窗口操作，[最终排字复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/typography/README.md)记录中文 Explorer 标题、标签和正文基线。排字实现位于 `app/lib/workbench/editor_presentation.dart` 和 `workbench_page.dart`，Explorer 的窄窗、键盘和系统字号覆盖位于 `app/test/workbench_explorer_header_test.dart`。
 

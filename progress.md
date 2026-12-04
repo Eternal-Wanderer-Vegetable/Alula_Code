@@ -8,8 +8,10 @@
 ### feat-565 0.1.0 开发预览发布（2026-12-04）
 
 - 发布流程固定 Flutter 3.47.8，从默认分支版本标签构建 Windows x64 ZIP 和 Linux x64 tar.gz。两端归档都经过解包启动和随包 Rust 核心加载检查。[发布流程 PR](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/69)
-- `v0.1.0-preview` 指向 `641dddbb`。发布任务已上传两端归档与 `SHA256SUMS.txt`，下载回读的校验结果一致。[GitHub Release](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.1.0-preview · [发布运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249480698)
+- `v0.1.0-preview` 指向 `641dddbb`。发布任务已上传两端归档与 `SHA256SUMS.txt`，下载回读的校验结果一致。[GitHub Release](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.1.0-preview) · [发布运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249480698)
 - 本地 `bash init.sh`、`cargo fmt --check` 与 Flutter 静态分析通过。Flutter 全量 2,276 项通过、3 项跳过。[主线 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249390532)
+
+- macOS Apple Silicon 和 Intel 包已补发到同一预览版。两个归档从原标签 `641dddbb` 构建，通过对应 Runner 的签名校验、解包启动及 Rust 核心加载验证。下载回读与 `SHA256SUMS-macos.txt` 一致。[macOS 补发运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47255040536) · [发布流程 PR](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/70) · [PR 发布矩阵](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47255040897)
 
 ### P05.512 / feat-564 工作台视觉修复复验（2026-12-04）
 
