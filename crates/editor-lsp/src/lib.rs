@@ -504,27 +504,66 @@ impl LspPendingRequest {
     }
 }
 
-/// 路径 → file URI（ASCII 路径的朴素实现；含非 ASCII/空格时需 percent-encoding，
-/// 由调用方保证或后续完善）。
-/// URI 归一：Windows 盘符统一小写（rust-analyzer 等服务器推送诊断时会把
-/// `file:///E:/` 归一为 `file:///e:/`，存储与查询必须用同一键口径）。
+/// Windows LSP servers may return a lowercase drive or an escaped colon.
 pub fn normalize_uri(uri: &str) -> String {
-    if let Some(rest) = uri.strip_prefix("file:///") {
-        let bytes = rest.as_bytes();
-        if bytes.len() >= 2 && bytes[1] == b':' && bytes[0].is_ascii_alphabetic() {
-            let lowered = (bytes[0] as char).to_ascii_lowercase();
-            // "E:/x" → "file:///e:/x"（保留冒号与后续路径）
-            return format!("file:///{lowered}:{}", &rest[2..]);
+    if cfg!(windows) {
+        if let Some(rest) = uri.strip_prefix("file:///") {
+            let mut chars = rest.chars();
+            if let Some(drive) = chars.next().filter(char::is_ascii_alphabetic) {
+                let suffix = chars.as_str();
+                if let Some(path) = suffix
+                    .strip_prefix(":/")
+                    .or_else(|| suffix.strip_prefix("%3A/"))
+                    .or_else(|| suffix.strip_prefix("%3a/"))
+                {
+                    return format!("file:///{}:/{path}", drive.to_ascii_lowercase());
+                }
+            }
         }
     }
     uri.to_string()
 }
 
-pub fn path_to_uri(path: &str) -> String {
-    // Windows「E:\a\b」→「file:///E:/a/b」；POSIX「/a/b」→「file:///a/b」
-    let p = path.replace('\\', "/");
-    let p = p.trim_start_matches('/');
-    format!("file:///{p}")
+/// Formats a native filesystem path for LSP without resolving symlinks.
+pub fn path_to_uri(path: &str) -> Result<String, String> {
+    let absolute = std::path::absolute(path).map_err(|error| error.to_string())?;
+    let path = absolute.to_str().ok_or("本地文件路径不是 UTF-8")?;
+    let windows_path;
+    let (prefix, path) = if cfg!(windows) {
+        windows_path = path.replace('\\', "/");
+        if let Some(unc) = windows_path.strip_prefix("//?/UNC/") {
+            ("file://", unc)
+        } else {
+            let path = windows_path.strip_prefix("//?/").unwrap_or(&windows_path);
+            if let Some(unc) = path.strip_prefix("//").filter(|unc| !unc.starts_with("./")) {
+                ("file://", unc)
+            } else if path.as_bytes().first().is_some_and(u8::is_ascii_alphabetic)
+                && path.as_bytes().get(1..3) == Some(b":/")
+            {
+                ("file:///", path)
+            } else {
+                return Err("不支持的 Windows 文件路径".into());
+            }
+        }
+    } else {
+        ("file://", path)
+    };
+    let drive = cfg!(windows) && prefix == "file:///";
+    let mut uri = String::from(prefix);
+    use std::fmt::Write as _;
+    for (index, byte) in path.bytes().enumerate() {
+        if drive && index == 0 {
+            uri.push(byte.to_ascii_lowercase().into());
+        } else if drive && index == 1
+            || byte.is_ascii_alphanumeric()
+            || b"/-._~!'()*".contains(&byte)
+        {
+            uri.push(byte.into());
+        } else {
+            write!(uri, "%{byte:02X}").expect("writing to String cannot fail");
+        }
+    }
+    Ok(uri)
 }
 
 impl LspServer {
@@ -534,6 +573,7 @@ impl LspServer {
         if cmd.is_empty() {
             return Err("cmd 为空".into());
         }
+        let root_uri = path_to_uri(workspace_root)?;
         let mut command = Command::new(&cmd[0]);
         command
             .args(&cmd[1..])
@@ -569,7 +609,7 @@ impl LspServer {
             shared,
             next_id: AtomicI64::new(1),
         };
-        server.handshake(workspace_root)?;
+        server.handshake(&root_uri)?;
         Ok(server)
     }
 
@@ -577,9 +617,8 @@ impl LspServer {
         self.shared.send(value)
     }
 
-    fn handshake(&self, workspace_root: &str) -> Result<(), String> {
+    fn handshake(&self, root_uri: &str) -> Result<(), String> {
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
-        let root_uri = path_to_uri(workspace_root);
         let params = serde_json::json!({
             "processId": std::process::id(),
             "rootUri": root_uri,
@@ -1281,20 +1320,39 @@ mod tests {
     use super::*;
 
     #[test]
-    fn normalize_uri_lowercases_drive_only() {
-        assert_eq!(
-            normalize_uri("file:///E:/Alula_Code/x.rs"),
+    fn normalize_uri_lowercases_windows_drive_only() {
+        let source = "file:///E%3A/Alula_Code/x.rs";
+        let expected = if cfg!(windows) {
             "file:///e:/Alula_Code/x.rs"
-        );
+        } else {
+            source
+        };
+        assert_eq!(normalize_uri(source), expected);
         assert_eq!(normalize_uri("file:///e:/a/b.rs"), "file:///e:/a/b.rs");
-        // 非 file:/// 前缀原样保留
         assert_eq!(normalize_uri("untitled:1"), "untitled:1");
     }
 
     #[test]
-    fn path_to_uri_windows_and_unix() {
-        assert_eq!(path_to_uri("E:\\a\\b"), "file:///E:/a/b");
-        assert_eq!(path_to_uri("/home/u/x"), "file:///home/u/x");
+    fn path_to_uri_encodes_platform_paths() {
+        if cfg!(windows) {
+            assert_eq!(
+                path_to_uri(r"E:\Work\中文 100%25 #.txt").unwrap(),
+                "file:///e:/Work/%E4%B8%AD%E6%96%87%20100%2525%20%23.txt"
+            );
+            assert_eq!(
+                path_to_uri(r"\\server\Share\中文 100%.txt").unwrap(),
+                "file://server/Share/%E4%B8%AD%E6%96%87%20100%25.txt"
+            );
+        } else {
+            assert_eq!(
+                path_to_uri(r"/work/中文 100%25 #.txt").unwrap(),
+                "file:///work/%E4%B8%AD%E6%96%87%20100%2525%20%23.txt"
+            );
+            assert_eq!(
+                path_to_uri(r"/work/a\b/../x").unwrap(),
+                "file:///work/a%5Cb/../x"
+            );
+        }
     }
 
     #[test]

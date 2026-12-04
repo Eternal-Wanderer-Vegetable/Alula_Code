@@ -179,11 +179,16 @@ fn references_are_versioned_cancellable_and_drained() {
     assert_eq!(take_json(ffi::alula_doc_close(doc_id))["removed"], true);
 
     let wire = std::fs::read_to_string(trace).unwrap();
+    let wire_uri = if cfg!(windows) {
+        "file:///e:/workspace/main.rs"
+    } else {
+        "file:///E:/workspace/main.rs"
+    };
     for include in [false, true] {
         let request = json!({
             "context": {"includeDeclaration": include},
             "position": {"line": 1, "character": 2},
-            "textDocument": {"uri": "file:///e:/workspace/main.rs"},
+            "textDocument": {"uri": wire_uri},
         });
         assert!(wire.lines().any(|line| {
             line.strip_prefix("textDocument/references ")

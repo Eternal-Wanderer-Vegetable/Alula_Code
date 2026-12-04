@@ -218,9 +218,14 @@ fn hierarchy_routes_and_cancels_versioned_provider_operations() {
     assert_eq!(ffi::alula_hierarchy_has_provider(doc, 2), 0);
 
     let wire = std::fs::read_to_string(trace).unwrap();
+    let wire_uri = if cfg!(windows) {
+        "file:///e:/workspace/main.rs"
+    } else {
+        "file:///E:/workspace/main.rs"
+    };
     let rejected = std::fs::read_to_string(denied).unwrap();
     let source = json!({
-        "textDocument":{"uri":"file:///e:/workspace/main.rs"},
+        "textDocument":{"uri":wire_uri},
         "position":{"line":1,"character":2}
     });
     for kind in ["Call", "Type"] {

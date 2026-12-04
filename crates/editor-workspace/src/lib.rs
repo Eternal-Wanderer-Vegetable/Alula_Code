@@ -5,6 +5,7 @@
 
 use editor_doc::{DecodeError, DecodedTextFile, TextEncoding};
 use serde::Serialize;
+use std::io;
 use std::path::Path;
 
 #[derive(Debug, Clone, Serialize)]
@@ -43,23 +44,33 @@ fn entry_path(dir: &Path, name: &std::ffi::OsStr) -> Option<String> {
     dir.join(name).to_str().map(|s| s.to_string())
 }
 
+fn workspace_io_error(path: &str, error: io::Error) -> WorkspaceError {
+    match error.kind() {
+        io::ErrorKind::NotFound => WorkspaceError::NotFound(path.to_string()),
+        io::ErrorKind::NotADirectory => WorkspaceError::NotADirectory(path.to_string()),
+        _ => WorkspaceError::Io(error.to_string()),
+    }
+}
+
 /// 枚举目录（目录在前，其余按名称不区分大小写排序）。
 pub fn list_dir(path: &str) -> Result<Vec<DirEntry>, WorkspaceError> {
     let dir = Path::new(path);
-    if !dir.exists() {
-        return Err(WorkspaceError::NotFound(path.to_string()));
-    }
-    if !dir.is_dir() {
-        return Err(WorkspaceError::NotADirectory(path.to_string()));
-    }
-    let read = std::fs::read_dir(dir).map_err(|e| WorkspaceError::Io(e.to_string()))?;
+    let read = std::fs::read_dir(dir).map_err(|error| workspace_io_error(path, error))?;
     let mut entries = Vec::new();
     for e in read {
         let e = e.map_err(|err| WorkspaceError::Io(err.to_string()))?;
         let name_os = e.file_name();
-        let meta = e
+        let mut meta = e
             .metadata()
             .map_err(|err| WorkspaceError::Io(err.to_string()))?;
+        if meta.is_symlink() {
+            match std::fs::metadata(e.path()) {
+                Ok(target) => meta = target,
+                // Keep a dangling link visible and report NotFound when opened.
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                Err(_) => continue,
+            }
+        }
         let Some(path_str) = entry_path(dir, &name_os) else {
             continue;
         };
@@ -84,11 +95,7 @@ pub fn read_file_document(
     path: &str,
     encoding_override: Option<TextEncoding>,
 ) -> Result<DecodedTextFile, WorkspaceError> {
-    let p = Path::new(path);
-    if !p.exists() {
-        return Err(WorkspaceError::NotFound(path.to_string()));
-    }
-    let bytes = std::fs::read(p).map_err(|e| WorkspaceError::Io(e.to_string()))?;
+    let bytes = std::fs::read(path).map_err(|error| workspace_io_error(path, error))?;
     editor_doc::decode_file(&bytes, encoding_override).map_err(|error| match error {
         DecodeError::BinaryContent => WorkspaceError::BinaryFile(path.to_string()),
         DecodeError::UnsupportedEncoding(detail) | DecodeError::InvalidData(detail) => {
@@ -144,6 +151,66 @@ mod tests {
             list_dir("Z:/definitely/not/here"),
             Err(WorkspaceError::NotFound(_)) | Err(WorkspaceError::Io(_))
         ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn lists_linked_directories_and_reads_linked_files() {
+        use std::os::unix::fs::symlink;
+
+        let td = tmpdir("ws-symlink");
+        let root = td.path();
+        std::fs::create_dir(root.join("dir")).unwrap();
+        std::fs::write(root.join("中文 100%25 #.txt"), "linked file").unwrap();
+        symlink("dir", root.join("dir-link")).unwrap();
+        symlink("中文 100%25 #.txt", root.join("file-link")).unwrap();
+        symlink("missing", root.join("dangling")).unwrap();
+
+        let entries = list_dir(root.to_str().unwrap()).unwrap();
+        let dir = entries
+            .iter()
+            .find(|entry| entry.name == "dir-link")
+            .unwrap();
+        assert!(dir.is_dir);
+        assert_eq!(dir.path, root.join("dir-link").to_str().unwrap());
+        let file = entries
+            .iter()
+            .find(|entry| entry.name == "file-link")
+            .unwrap();
+        assert_eq!(file.size, 11);
+        assert_eq!(read_file(&file.path).unwrap(), "linked file");
+        let dangling = entries
+            .iter()
+            .find(|entry| entry.name == "dangling")
+            .unwrap();
+        assert!(matches!(
+            read_file(&dangling.path),
+            Err(WorkspaceError::NotFound(_))
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn inaccessible_paths_report_io_errors() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let td = tmpdir("ws-permission");
+        let directory = td.path().join("restricted");
+        std::fs::create_dir(&directory).unwrap();
+        let file = directory.join("hidden.txt");
+        std::fs::write(&file, "content").unwrap();
+        std::fs::set_permissions(&directory, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let denied = std::fs::read_dir(&directory)
+            .is_err_and(|error| error.kind() == io::ErrorKind::PermissionDenied);
+        let listing = list_dir(directory.to_str().unwrap());
+        let reading = read_file(file.to_str().unwrap());
+        std::fs::set_permissions(&directory, std::fs::Permissions::from_mode(0o700)).unwrap();
+
+        // A privileged test runner can still read and traverse the directory.
+        if denied {
+            assert!(matches!(listing, Err(WorkspaceError::Io(_))));
+            assert!(matches!(reading, Err(WorkspaceError::Io(_))));
+        }
     }
 
     #[test]

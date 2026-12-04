@@ -4,6 +4,8 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
+Issue #72 的 FS-13 / feat-566 已完成独立切片。转换位于 `app/lib/workspace/local_file_uri.dart`，Rust 握手 URI 位于 `crates/editor-lsp/src/lib.rs`，文件枚举与链接保存位于 `crates/editor-workspace`、`crates/editor-doc`。平台夹具和未覆盖状态见[验收记录](docs/diagnostics/2026-12-04-p06/fs-13-local-file-uri.md)。
+
 0.1.0 开发预览（feat-565）已发布。标签 `v0.1.0-preview` 指向 `641dddbb`。两端归档和 Rust 核心通过解包启动检查，下载回读的 SHA-256 一致。[GitHub Release](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.1.0-preview) · [发布运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249480698)
 
 同一预览版已补发 macOS Apple Silicon 与 Intel 包。从原标签构建的两份归档通过解包启动、随包核心加载与下载校验，并附 `SHA256SUMS-macos.txt`。[补发运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47255040536) · [发布流程 PR](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/70)
@@ -998,6 +1000,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+从最新 `main` 核对 Issue #72 的关联 PR 和合入状态。P06 阶段入口仍由 #28 和总 Issue #71 跟踪。
 
 从最新 `main` 接续。物理 Linux 显示设备和 Flutter 更新具备后，按 #67 和 #68 的验收项复测。
 

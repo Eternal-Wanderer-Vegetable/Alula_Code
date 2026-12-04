@@ -15,7 +15,7 @@ fn main() {
         editor_lsp::LspServer::spawn(workspace, &["rust-analyzer".to_string()]).expect("spawn");
     println!("    握手完成，耗时 {:.1}s", started.elapsed().as_secs_f64());
 
-    let uri = editor_lsp::path_to_uri(&main_rs);
+    let uri = editor_lsp::path_to_uri(&main_rs).expect("文件 URI");
     // 内存内容带一个语法错误（磁盘文件保持正确）——语法错误会即时推送
     let opened = text.replace("fn fib(", "fn fib(^^");
     println!("[2] didOpen {uri}（内存版含类型错误）");

@@ -3,9 +3,17 @@ use serde_json::{json, Value};
 use std::ffi::{CStr, CString};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-const EARLIER: &str = "file:///e:/fixture/a_unopened.rs";
+const EARLIER: &str = if cfg!(windows) {
+    "file:///e:/fixture/a_unopened.rs"
+} else {
+    "file:///E:/fixture/a_unopened.rs"
+};
 const OPEN: &str = "file:///E:/fixture/m_open.rs";
-const LATER: &str = "file:///e:/fixture/z_unopened.rs";
+const LATER: &str = if cfg!(windows) {
+    "file:///e:/fixture/z_unopened.rs"
+} else {
+    "file:///E:/fixture/z_unopened.rs"
+};
 
 fn take(ptr: *mut std::ffi::c_char) -> Value {
     let bytes = unsafe { CStr::from_ptr(ptr) }.to_bytes().to_vec();

@@ -7346,6 +7346,19 @@
       "status": "done",
       "evidence": "PR #69 已合入 main。标签 v0.1.0-preview 指向 641dddbb。两端归档解包启动并加载 Rust 核心；发布后重新下载并核对 SHA-256。GitHub Release https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.1.0-preview；发布运行 https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249480698；主线 CI https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249390532。本地 bash init.sh 通过，Flutter 2,276 项通过、3 项跳过。 PR #70 扩展 macOS 发布流程。两个 macOS 包都从原标签提交构建，在对应架构验证解包、签名、窗口启动与 Rust 核心加载。补发运行 https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47255040536；发布回读与 SHA256SUMS-macos.txt 一致。",
       "track": "release-engineering"
+    },
+    {
+      "id": "feat-566",
+      "name": "P06 FS-13 本地文件 URI 与平台路径身份",
+      "description": "Issue #72。对照固定版验证平台路径往返、大小写、UNC、编码、非法 URI、权限及符号链接。",
+      "dependencies": [
+        "feat-024",
+        "feat-563"
+      ],
+      "status": "done",
+      "evidence": "Windows/Linux FS-13 固定版夹具和产品复验，含真实 rust-analyzer、监听、符号链接与权限。未覆盖条件见 docs/diagnostics/2026-12-04-p06/fs-13-local-file-uri.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

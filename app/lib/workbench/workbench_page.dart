@@ -90,6 +90,7 @@ import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
 import '../git/git_diff_patch_view.dart';
 import '../search/search_service.dart';
+import '../workspace/local_file_uri.dart';
 import '../workspace/workspace_watcher.dart';
 import 'activity_bar.dart';
 import 'activity_bar_badges.dart';
@@ -17535,19 +17536,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         (uri.host.isNotEmpty && uri.host != 'localhost')) {
       return null;
     }
-    try {
-      final path = uri.toFilePath(windows: Platform.isWindows);
-      if (path.isEmpty) return null;
-      return File(path).absolute.path;
-    } on Object {
-      return null;
-    }
+    final path = _pathFromFileUri(uri.toString());
+    return path == null ? null : File(path).absolute.path;
   }
 
-  String _mergeEditorPathIdentity(String path) {
-    final absolute = File(path).absolute.path.replaceAll('\\', '/');
-    return Platform.isWindows ? absolute.toLowerCase() : absolute;
-  }
+  String _mergeEditorPathIdentity(String path) => _canonicalPath(path);
 
   OpenDoc? _findOpenDocumentByPath(String path) {
     final identity = _mergeEditorPathIdentity(path);
@@ -17973,13 +17966,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return 'plaintext';
   }
 
-  String _pathToUri(String path) {
-    final p = path.replaceAll('\\', '/');
-    if (p.startsWith(RegExp(r'[A-Za-z]:/'))) {
-      return 'file:///${p[0].toLowerCase()}${p.substring(1)}';
-    }
-    return !Platform.isWindows && p.startsWith('/') ? 'file://$p' : 'file:///$p';
-  }
+  String _pathToUri(String path) => localFileUri(File(path).absolute.path);
 
   void _noteActiveDocument(
     EditorGroup group,
@@ -20083,16 +20070,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     OpenDoc? lastOpened;
     for (final uri in resources) {
       if (!_canOpenDroppedEditorResources(target ?? group, generation)) return;
-      if (!uri.isScheme('file') || uri.hasQuery || uri.hasFragment) continue;
-      final String path;
-      try {
-        path = uri.toFilePath();
-      } on UnsupportedError {
-        continue;
-      } on ArgumentError {
+      final path = _pathFromFileUri(uri.toString());
+      if (path == null ||
+          !p.isAbsolute(path) ||
+          !seen.add(_canonicalPath(path))) {
         continue;
       }
-      if (!p.isAbsolute(path) || !seen.add(_canonicalPath(path))) continue;
       try {
         if (await FileSystemEntity.type(path) != FileSystemEntityType.file) {
           continue;
@@ -21829,8 +21812,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  String _problemsResourceUri(String path) =>
-      Uri.file(_canonicalPath(path), windows: Platform.isWindows).toString();
+  String _problemsResourceUri(String path) => _pathToUri(_canonicalPath(path));
 
   _ProblemsWorkspacePage _projectProblemsPage(
     Map<String, Object?> page, {
@@ -27798,7 +27780,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _focusEditorAfterLayout(_focused, source);
       return true;
     }
-    final target = _localFileLinkPath(source, link);
+    var invalidUri = false;
+    final target = _localFileLinkPath(
+      source,
+      link,
+      onInvalidUri: () => invalidUri = true,
+    );
+    if (invalidUri) {
+      setState(() => _statusDetail = '文件 URI 格式无效');
+      return true;
+    }
     if (target == null) return false;
     await _openEditorFileLink(target, beside: beside);
     return true;
@@ -27806,15 +27797,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   _LocalFileLinkTarget? _localFileLinkPath(
     OpenDoc source,
-    DocumentLink link,
-  ) {
+    DocumentLink link, {
+    VoidCallback? onInvalidUri,
+  }) {
     final uri = Uri.tryParse(link.uri);
-    if (uri == null || uri.scheme != 'file') return null;
+    if (uri == null || uri.scheme != 'file') {
+      onInvalidUri?.call();
+      return null;
+    }
 
     // Inspect the original token because Uri.parse normalizes dot segments.
     final raw = Platform.isWindows ? link.uri.replaceAll('\\', '/') : link.uri;
     final relative = _relativeFileLinkPrefix.firstMatch(raw);
-    final String? path;
+    final String path;
     final String fragment;
     if (relative != null) {
       final sourcePath = source.path;
@@ -27826,6 +27821,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           raw.substring(relative.end, end < 0 ? raw.length : end),
         );
       } on FormatException {
+        onInvalidUri?.call();
         return null;
       }
       if (suffix.isEmpty) return null;
@@ -27839,11 +27835,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           uri.path.startsWith('//')) {
         return null;
       }
-      path = _pathFromFileUri(uri.removeFragment().toString());
+      final fragmentStart = link.uri.indexOf('#');
+      try {
+        path = localPathFromFileUri(
+          fragmentStart < 0 ? link.uri : link.uri.substring(0, fragmentStart),
+        );
+      } on FormatException {
+        onInvalidUri?.call();
+        return null;
+      }
       fragment = uri.fragment;
     }
-    if (path == null ||
-        path.contains('\u0000') ||
+    if (path.contains('\u0000') ||
         FileSystemEntity.typeSync(path) != FileSystemEntityType.file) {
       return null;
     }
@@ -27912,21 +27915,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   String? _pathFromFileUri(String value) {
     try {
-      final uri = Uri.parse(value);
-      if (uri.scheme != 'file') return null;
-      return uri.toFilePath(windows: Platform.isWindows);
+      return localPathFromFileUri(value);
     } on FormatException {
-      return null;
-    } on UnsupportedError {
       return null;
     }
   }
 
-  bool _pathsEqual(String left, String right) {
-    final a = left.replaceAll('\\', '/');
-    final b = right.replaceAll('\\', '/');
-    return Platform.isWindows ? a.toLowerCase() == b.toLowerCase() : a == b;
-  }
+  bool _pathsEqual(String left, String right) =>
+      _canonicalPath(left) == _canonicalPath(right);
 
   /// Capture the document position for a link click or definition lookup.
   void _onEditorPointerDown(
@@ -34378,10 +34374,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   String _normPath(String p) => p.replaceAll('\\', '/');
 
-  String _canonicalPath(String path) {
-    final absolute = _normPath(File(path).absolute.path);
-    return Platform.isWindows ? absolute.toLowerCase() : absolute;
-  }
+  String _canonicalPath(String path) =>
+      localFilePathKey(File(path).absolute.path);
 
   /// 从所选路径的父目录加载同级项，并初选该文件或目录。
   Future<void> _onBreadcrumbSegmentTap(
@@ -39143,7 +39137,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final doc in _allDocs) {
       if (doc.uri case final String uri) openUris.add(uri);
       if (doc.path case final String path) {
-        openUris.add(Uri.file(path, windows: Platform.isWindows).toString());
+        openUris.add(_pathToUri(path));
       }
     }
     return openUris;

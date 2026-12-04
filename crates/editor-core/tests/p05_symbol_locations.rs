@@ -162,10 +162,15 @@ fn symbol_location_queries_use_distinct_versioned_providers() {
     assert_eq!(take(ffi::alula_doc_close(doc))["removed"], true);
 
     let wire = std::fs::read_to_string(trace).unwrap();
+    let wire_uri = if cfg!(windows) {
+        "file:///e:/workspace/main.rs"
+    } else {
+        "file:///E:/workspace/main.rs"
+    };
     let rejected_wire = std::fs::read_to_string(no_provider).unwrap();
     let request = json!({
         "position":{"line":1,"character":2},
-        "textDocument":{"uri":"file:///e:/workspace/main.rs"}
+        "textDocument":{"uri":wire_uri}
     });
     for kind in ["declaration", "implementation", "typeDefinition"] {
         assert!(wire.contains(&format!("{kind}.linkSupport")));
