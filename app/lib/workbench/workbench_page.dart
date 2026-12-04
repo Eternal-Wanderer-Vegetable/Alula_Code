@@ -162,6 +162,7 @@ import 'session_store.dart';
 import 'status_bar.dart';
 import 'title_bar.dart';
 import 'window_chrome_configuration.dart';
+import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
 import 'modal_editor.dart';
@@ -408,6 +409,9 @@ class WorkbenchPage extends StatefulWidget {
     super.key,
     this.autoLsp = false,
     this.autoFolder,
+    this.startupFile,
+    this.recentHistoryPath,
+    this.workspaceWindowLauncher,
     this.useDesktopStartupEditor = false,
     LayoutStore? layoutStore,
     SessionStore? sessionStore,
@@ -439,6 +443,9 @@ class WorkbenchPage extends StatefulWidget {
 
   /// 随 autoLsp 一起自动打开的文件夹。
   final String? autoFolder;
+  final String? startupFile;
+  final String? recentHistoryPath;
+  final WorkbenchWindowLauncher? workspaceWindowLauncher;
 
   final bool useDesktopStartupEditor;
 
@@ -790,10 +797,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 最近项目 MRU（LAY-19b） ----------
   late final RecentHistoryStore _recentHistoryStore = RecentHistoryStore(
-    path: '${widget.sessionStore.resolvePath()}.recent-history',
+    path: widget.recentHistoryPath ?? '${widget.sessionStore.resolvePath()}.recent-history',
   );
   RecentHistorySnapshot _recentHistory = const RecentHistorySnapshot();
   bool _recentHistoryFailureNotified = false;
+  bool _replacingWorkbenchFolder = false;
   // P05.62: the built-in walkthrough progress has its own bounded journal.
   late final WalkthroughProgressStore _walkthroughProgressStore =
       WalkthroughProgressStore(
@@ -1366,6 +1374,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _showOpenFileDialog,
     );
     reg('file.openFolder', '文件', '打开文件夹…', _showOpenFolderDialog);
+    if (widget.workspaceWindowLauncher != null) {
+      reg(
+        'workbench.action.files.openFolderInNewWindow',
+        '文件',
+        '在新窗口打开文件夹…',
+        () => _showOpenFolderDialog(disposition: WindowOpenDisposition.newWindow),
+      );
+    }
     if (widget.windowControls) {
       reg('workbench.action.closeWindow', '文件', '关闭窗口', windowManager.close);
       reg('workbench.action.quit', '文件', '退出', windowManager.close);
@@ -5132,7 +5148,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_disposing) return;
     _mainNativeFocusGeneration++;
     _mainWindowFocused = focused;
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {
+        if (focused && widget.recentHistoryPath != null) {
+          _recentHistory = _recentHistoryStore.load();
+        }
+      });
+    }
     _publishMainFocusContext(force: true);
   }
 
@@ -8238,12 +8260,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (widget.useDesktopStartupEditor &&
           _showWelcomeOnStartup &&
           widget.autoFolder == null &&
+          widget.startupFile == null &&
           !_layout.topPanelEditorAreaHidden &&
           !_layout.panelMaximized &&
           !_groups.values.any(
             (group) => group.docs.isNotEmpty || group._welcomeInput != null,
           )) {
         _openWelcomeEditor();
+      }
+      if (widget.startupFile case final path?) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_disposing) unawaited(_openFileAndFocus(path));
+        });
       }
       if (openedFolder && widget.autoLsp) {
         Future<void>.delayed(const Duration(milliseconds: 50), _startLsp);
@@ -16914,7 +16942,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
     );
     if (!mounted || result == null || result.isEmpty) return;
-    await _openFileAndFocus(result);
+    await _routeWorkbenchOpen(
+      RecentHistoryEntry(path: result, kind: RecentHistoryKind.file),
+    );
   }
 
   Future<void> _openFileAndFocus(String path) async {
@@ -16926,7 +16956,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _showOpenFolderDialog() async {
+  Future<void> _showOpenFolderDialog({
+    WindowOpenDisposition disposition = WindowOpenDisposition.configured,
+  }) async {
     final controller = TextEditingController(
         text: _workspaceRoot ?? _defaultFolderSuggestion());
     final result = await showDialog<String>(
@@ -16947,8 +16979,109 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ],
       ),
     );
-    if (mounted && result != null && result.isNotEmpty && _openFolder(result)) {
-      if (widget.autoLsp || _lspReady) unawaited(_startLsp());
+    if (!mounted || result == null || result.isEmpty) return;
+    await _routeWorkbenchOpen(
+      RecentHistoryEntry(path: result, kind: RecentHistoryKind.workspace),
+      disposition: disposition,
+    );
+  }
+
+  Future<void> _routeWorkbenchOpen(
+    RecentHistoryEntry entry, {
+    WindowOpenSource source = WindowOpenSource.dialog,
+    WindowOpenDisposition disposition = WindowOpenDisposition.configured,
+  }) async {
+    if (_core == null || _disposing || _closingWorkbenchWindow) return;
+    final launcher = widget.workspaceWindowLauncher;
+    final isFolder = entry.kind == RecentHistoryKind.workspace;
+    final currentFolder = _workspaceRoot;
+    if (launcher != null &&
+        isFolder &&
+        currentFolder != null &&
+        _pathsEqual(currentFolder, entry.path)) {
+      if (Directory(entry.path).existsSync()) {
+        _recordRecentWorkspace(currentFolder);
+      } else {
+        _openFolder(entry.path);
+      }
+      return;
+    }
+    if (launcher != null &&
+        opensInNewWorkbenchWindow(
+          setting: readWindowOpenSetting(_userSettingsPath, entry.kind),
+          kind: entry.kind,
+          source: source,
+          platform: defaultTargetPlatform,
+          disposition: disposition,
+        )) {
+      try {
+        final expected = isFolder
+            ? FileSystemEntityType.directory
+            : FileSystemEntityType.file;
+        if (FileSystemEntity.typeSync(entry.path) != expected) {
+          throw FileSystemException('路径不存在或类型不匹配', entry.path);
+        }
+        await launcher(RecentHistoryEntry(
+          path: p.normalize(p.absolute(entry.path)),
+          kind: entry.kind,
+        ));
+      } on Object catch (error) {
+        if (mounted) {
+          _notifications.notify(
+            severity: WorkbenchNotificationSeverity.error,
+            message: '无法在新窗口打开 ${entry.path}：$error',
+            source: '工作台',
+            sourceId: 'alula.workbench',
+          );
+        }
+      }
+      return;
+    }
+    if (!isFolder) {
+      await _openFileAndFocus(entry.path);
+    } else if (launcher != null) {
+      await _replaceFolderInWorkbench(entry.path);
+    } else if (_openFolder(entry.path) &&
+        source == WindowOpenSource.dialog &&
+        widget.autoLsp) {
+      unawaited(_startLsp());
+    }
+  }
+
+  Future<void> _replaceFolderInWorkbench(String path) async {
+    if (_replacingWorkbenchFolder) return;
+    _replacingWorkbenchFolder = true;
+    try {
+      // Check access before asking the user to close any editors. The normal
+      // open path lists again after confirmation, when the watcher can attach.
+      _core!.workspace.listDir(path);
+      final previousRoot = _workspaceRoot;
+      bool isCurrent() =>
+          mounted &&
+          !_disposing &&
+          !_closingWorkbenchWindow &&
+          previousRoot == _workspaceRoot;
+      await _requestCloseEditorViews(
+        [
+          for (final group in _groups.values)
+            for (final doc in group.docs) (group: group, doc: doc),
+        ],
+        keepEmptyGroups: true,
+        isCurrent: isCurrent,
+      );
+      if (!isCurrent() || _groups.values.any((group) => group.docs.isNotEmpty)) {
+        return;
+      }
+      for (final group in _groups.values.toList()) {
+        _closeWelcomeTab(group);
+      }
+      if (_openFolder(path) && widget.autoLsp) {
+        unawaited(_startLsp());
+      }
+    } on AlulaException catch (error) {
+      if (mounted) _showFolderOpenFailure(path, error);
+    } finally {
+      _replacingWorkbenchFolder = false;
     }
   }
 
@@ -18022,12 +18155,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- Modal 编辑器（LAY-13） ----------
 
+  String get _userSettingsPath =>
+      p.join(p.dirname(widget.keybindingsStore.resolvePath()), 'settings.json');
+
   Future<void> _openPreferenceFile({required bool keybindings}) async {
     if (_core == null || _closingWorkbenchWindow) return;
-    final keybindingsPath = widget.keybindingsStore.resolvePath();
-    final path = keybindings
-        ? keybindingsPath
-        : p.join(p.dirname(keybindingsPath), 'settings.json');
+    final path =
+        keybindings ? widget.keybindingsStore.resolvePath() : _userSettingsPath;
     final file = File(path);
     try {
       if (!file.existsSync()) {
@@ -18761,6 +18895,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _showOpenRecentPicker() async {
+    if (widget.recentHistoryPath != null) {
+      setState(() => _recentHistory = _recentHistoryStore.load());
+    }
     final entries = <RecentHistoryEntry>[
       ..._recentHistory.workspaces,
       ..._recentHistory.files,
@@ -18776,7 +18913,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             description: entry.kind == RecentHistoryKind.workspace
                 ? '工作区'
                 : '文件',
-            onRun: () => _openRecentEntry(entry),
+            onRun: () {
+              final keyboard = HardwareKeyboard.instance;
+              final newWindow = defaultTargetPlatform == TargetPlatform.macOS
+                  ? keyboard.isMetaPressed
+                  : keyboard.isControlPressed;
+              return _openRecentEntry(
+                entry,
+                disposition: keyboard.isAltPressed
+                    ? WindowOpenDisposition.reuse
+                    : newWindow
+                        ? WindowOpenDisposition.newWindow
+                        : WindowOpenDisposition.configured,
+              );
+            },
           ),
       ],
     );
@@ -18800,7 +18950,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     await _openRecentEntry(RecentHistoryEntry(path: path, kind: kind));
   }
 
-  Future<void> _openRecentEntry(RecentHistoryEntry entry) async {
+  Future<void> _openRecentEntry(
+    RecentHistoryEntry entry, {
+    WindowOpenDisposition disposition = WindowOpenDisposition.configured,
+  }) async {
     FileSystemEntityType? actualType;
     try {
       actualType = FileSystemEntity.typeSync(entry.path, followLinks: true);
@@ -18821,11 +18974,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       return;
     }
-    if (entry.kind == RecentHistoryKind.workspace) {
-      _openFolder(entry.path);
-    } else {
-      await _openFileAndFocus(entry.path);
-    }
+    await _routeWorkbenchOpen(
+      entry,
+      source: WindowOpenSource.recent,
+      disposition: disposition,
+    );
   }
 
   void _recordRecentFile(String path) {
