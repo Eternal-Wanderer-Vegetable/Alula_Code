@@ -7,6 +7,7 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_state.dart';
+import 'package:alula_app/workspace/local_file_uri.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,6 +33,126 @@ void main() {
     expect(empty.isUntitled, isTrue);
     expect(empty.paths, isEmpty);
     expect(const WorkspaceRoots.empty().add(first).isUntitled, isTrue);
+  });
+
+  test('labels are restored for known paths and discarded on removal', () {
+    final first = p.absolute('left', 'same');
+    final second = p.absolute('right', 'same');
+    final workspace = WorkspaceRoots.untitled([
+      first,
+      second
+    ], names: {
+      first: ' Shared ',
+      second: 5,
+      p.absolute('missing'): 'orphan',
+    });
+    expect(workspace.customNames, {first: 'Shared'});
+    expect(workspace.label(second), 'same');
+    expect(workspace.move(first, second, after: false), same(workspace));
+    expect(workspace.move(first, first, after: true), same(workspace));
+    final moved = workspace.move(first, second, after: true);
+    expect(moved.paths, [second, first]);
+    expect(moved.customNames, workspace.customNames);
+    expect(moved.rename(first, ' ').label(first), 'same');
+    expect(moved.remove(first).add(first).label(first), 'same');
+  });
+
+  testWidgets('root labels and drag order survive restart by URI',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    final first = fixture.first.path;
+    final second = fixture.second.path;
+    final nested = fixture.nested.path;
+    final firstRow = fixture.rootRow(first);
+    final secondRow = fixture.rootRow(second);
+    final nestedRow = fixture.rootRow(nested);
+    final uris =
+        [first, second, nested].map((path) => localFileUri(path)).toSet();
+    await fixture.mount(first);
+    await fixture.add(second);
+    await fixture.add(nested);
+    expect(find.text(p.join('left', 'same')), findsOneWidget);
+    expect(find.text(p.join('right', 'same')), findsOneWidget);
+    await fixture.rename(first, 'Shared 🐙', cancel: true);
+    expect(find.text('Shared 🐙'), findsNothing);
+    await fixture.rename(first, 'Shared 🐙');
+    await fixture.rename(second, 'Shared 🐙');
+    expect(find.text('Shared 🐙'), findsNWidgets(2));
+    expect(find.text(p.join('left', 'same')), findsOneWidget);
+    expect(find.text(p.join('right', 'same')), findsOneWidget);
+    await fixture.openAndPin(
+      fixture.fileRow(second, fixture.secondFile.path),
+      'second',
+    );
+    await fixture.commands.execute(focusActiveEditorGroupCommandId);
+    await tester.pumpAndSettle();
+    tester.testTextInput.enterText('unsaved 🐙');
+    await tester.pumpAndSettle();
+
+    Future<void> drag(Finder source, Finder target,
+        {required bool after}) async {
+      final start = tester.getCenter(source);
+      final targetCenter = tester.getCenter(target);
+      final gesture =
+          await tester.startGesture(start, kind: PointerDeviceKind.mouse);
+      await gesture.moveBy(const Offset(28, 0));
+      await tester.pump();
+      await gesture.moveTo(targetCenter + Offset(0, after ? 6 : -6));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+
+    await drag(secondRow, firstRow, after: false);
+    expect(tester.getTopLeft(secondRow).dy,
+        lessThan(tester.getTopLeft(firstRow).dy));
+    await drag(firstRow, nestedRow, after: true);
+    expect(tester.getTopLeft(nestedRow).dy,
+        lessThan(tester.getTopLeft(firstRow).dy));
+    expect(fixture.activeText, 'unsaved 🐙');
+    expect(fixture.secondFile.readAsStringSync(), 'second');
+    await tester.pump(const Duration(milliseconds: 550));
+    final saved = fixture.session.tryLoad()!;
+    final paths = (saved['workspaceFolders'] as List<Object?>).cast<String>();
+    expect(paths, [second, nested, first]);
+    expect(paths.map((path) => localFileUri(path)).toSet(), uris);
+    expect(saved['workspaceFolderNames'],
+        {first: 'Shared 🐙', second: 'Shared 🐙'});
+
+    await fixture.unmount();
+    await fixture.mount();
+    expect(tester.getTopLeft(secondRow).dy,
+        lessThan(tester.getTopLeft(nestedRow).dy));
+    expect(tester.getTopLeft(nestedRow).dy,
+        lessThan(tester.getTopLeft(firstRow).dy));
+    expect(fixture.activeText, 'unsaved 🐙');
+    final removal =
+        fixture.commands.execute('workbench.action.removeRootFolder');
+    await tester.pumpAndSettle();
+    await tester.enterText(fixture.quickField, 'Shared');
+    await tester.pumpAndSettle();
+    final picker = find.byKey(const ValueKey('quick-input'));
+    final leftDescription = find.descendant(
+      of: picker,
+      matching: find.text(p.join('left', 'same')),
+    );
+    expect(leftDescription, findsOneWidget);
+    await tester.tap(leftDescription);
+    await tester.pumpAndSettle();
+    await removal;
+    expect(firstRow, findsNothing);
+    expect(secondRow, findsOneWidget);
+    expect(nestedRow, findsOneWidget);
+    await tester.tap(secondRow);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.f2);
+    await tester.pumpAndSettle();
+    await tester.enterText(fixture.quickField, '');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: secondRow, matching: find.text('same')),
+        findsOneWidget);
+    await fixture.unmount();
   });
 
   testWidgets('same-name and nested roots can be operated independently',
@@ -153,6 +274,21 @@ class _Fixture {
   Finder rootRow(String path) => find.byKey(ValueKey('workspace-root:$path'));
   Finder fileRow(String root, String path) =>
       find.byKey(ValueKey((root, path)));
+  Finder get quickField => find.descendant(
+        of: find.byKey(const ValueKey('quick-input')),
+        matching: find.byType(TextField),
+      );
+
+  Future<void> rename(String path, String label, {bool cancel = false}) async {
+    await tester.tap(rootRow(path), buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('更改显示名称…'));
+    await tester.pumpAndSettle();
+    await tester.enterText(quickField, label);
+    await tester.sendKeyEvent(
+        cancel ? LogicalKeyboardKey.escape : LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+  }
 
   String get activeText => tester
       .widget<RustTextInputField>(find.byType(RustTextInputField))

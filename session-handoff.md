@@ -4,7 +4,9 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
-Issue #77 对应 P06 FS-10 / feat-571，基线 `cad4b7be`。有序根状态在 `app/lib/workbench/workspace_state.dart`，命令、Explorer 和会话恢复位于 `app/lib/workbench/workbench_page.dart`。固定版与工作台验收见[记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-roots.md)。下一会话从最新 `main` 查阅 #78 的根排序和自定义名称验收。
+Issue #78 对应 P06 FS-10 / feat-572，基线 `70678f3c`。根顺序和显示名由 `app/lib/workbench/workspace_state.dart` 管理，Explorer 拖放、根选择器和会话读回位于 `app/lib/workbench/workbench_page.dart`。固定版、Windows 和 WSL2 Linux 专项见[验收记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-root-labels.md)。原生窗口和 macOS 仍有待验收项。
+
+Issue #77 对应 P06 FS-10 / feat-571，基线 `cad4b7be`。有序根状态在 `app/lib/workbench/workspace_state.dart`，命令、Explorer 和会话恢复位于 `app/lib/workbench/workbench_page.dart`。固定版与工作台验收见[记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-roots.md)。
 
 Issue #76 对应 P06 FS-09 / feat-570，基线 `0aec51a8`。窗口决策在 `app/lib/workbench/window_open_routing.dart`，独立启动和最近项目分别在 `app/lib/main.dart` 与 `app/lib/workbench/recent_history_store.dart`。固定版、Windows 发布构建启动、WSL2 Linux X11 原生操作和覆盖边界见[验收记录](docs/diagnostics/2026-12-04-p06/fs-09-window-routing.md)。下个会话从最新 `main` 和 docs/03 核对下一项 P06 待办。
 
@@ -1013,7 +1015,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-从最新 `main` 核对 Issue #75 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
+从最新 `main` 核对 Issue #78 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
 
 从最新 `main` 接续。物理 Linux 显示设备和 Flutter 更新具备后，按 #67 和 #68 的验收项复测。
 
