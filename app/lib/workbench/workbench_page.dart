@@ -1061,6 +1061,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _pendingFind = Future<void>.value();
 
   WorkspaceRoots _workspaceRoots = const WorkspaceRoots.empty();
+  final _unavailableWorkspaceRoots = <String>{};
   WorkspaceFile? _workspaceFile;
   String? get _workspaceRoot => _workspaceRoots.primary;
   final List<TreeNode> _treeRoots = [];
@@ -8628,8 +8629,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           folders.whereType<String>().where(p.isAbsolute),
           names: data['workspaceFolderNames'],
         );
-      } else if (savedWorkspace is String &&
-          Directory(savedWorkspace).existsSync()) {
+      } else if (savedWorkspace is String && p.isAbsolute(savedWorkspace)) {
         _workspaceRoots = WorkspaceRoots.folder(savedWorkspace);
       }
       if (_workspaceRoot case final workspace?) {
@@ -8706,17 +8706,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _refreshTree();
       return;
     }
-    try {
-      final entries = core.workspace.listDir(root);
-      _treeRoots
-        ..clear()
-        ..addAll(entries.map(_treeNodeFromEntry));
-      _clearFolderOpenFailure(onlyPath: root);
-    } on AlulaException catch (error) {
-      if (_folderOpenFailure == null || _folderOpenFailure?.path == root) {
-        _showFolderOpenFailure(root, error);
-      }
-    }
+    _refreshTree();
   }
 
   /// 焦点组（组被移除时回退到第一个组）。
@@ -16761,12 +16751,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  bool _openFolder(String path) {
+  bool _openFolder(String path, {List<Map<String, Object?>>? listedEntries}) {
     final core = _core;
     if (core == null || _disposing) return false;
     try {
-      final entries = core.workspace.listDir(path);
+      final entries = listedEntries ?? core.workspace.listDir(path);
       _clearFolderOpenFailure();
+      _unavailableWorkspaceRoots.remove(path);
       _workspaceFile = null;
       _applyWorkspaceRoots(
         WorkspaceRoots.folder(path),
@@ -16826,10 +16817,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required String status,
     bool refreshPrimary = false,
   }) {
-    final core = _core!;
     final path = roots.primary;
     final primaryChanged = _workspaceRoot != path;
     final restartPrimary = primaryChanged || refreshPrimary;
+    _unavailableWorkspaceRoots
+        .removeWhere((root) => !roots.paths.contains(root));
     final centeredWorkspaceChanged =
         workspaceStateIdentity(_workspaceRoot) != workspaceStateIdentity(path);
     final centered = centeredWorkspaceChanged
@@ -16847,53 +16839,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final historyWorkspaceChanged = _findHistoryWorkspaceIdentity !=
         FindReplaceHistoryStore.workspaceIdentity(path);
     if (historyWorkspaceChanged) _flushFindHistory();
-    if (primaryChanged) {
-      unawaited(_stopWorkspaceSearch());
-      if (_searchFailureId case final id?) {
-        _searchFailureId = null;
-        _notifications.dismiss(id);
-      }
-      for (final notice in _notifications.items) {
-        if (notice.actions.any((action) => action.key == _workspaceRetryActionKey)) {
-          _notifications.dismiss(notice.id);
-        }
-      }
-      _shutdownLspWorkspace();
-      _lspReady = false;
-      _lspStarting = false;
-      _lspStatus = 'LSP 未启动';
-      _replaceDiagnostics(const [], resetNavigation: true);
-      _problemsMessageLines.overrides.clear();
-      _syntaxByDoc.clear();
-      _syntaxVersionByDoc.clear();
-      _semanticTokensByDoc.clear();
-      _semanticTokensVersionByDoc.clear();
-      for (final timer in _syntaxRefreshTimers.values) {
-        timer.cancel();
-      }
-      _syntaxRefreshTimers.clear();
-      _pollTimer?.cancel();
-      _pollTimer = null;
-      for (final doc in _allDocs) {
-        doc.lspAttached = false;
-      }
-    }
+    if (restartPrimary) _resetPrimaryWorkspaceServices();
     setState(() {
       if (primaryChanged) {
-        _quickOpenWorkspaceGeneration++;
-        _gitReady = false;
-        _gitEntries = [];
-        _gitError = null;
-        _searching = false;
-        _searchHits = [];
-        _searchBackendLabel = null;
-        _searchOutcome = null;
-        _selectedSearchHit = null;
-        _selectedSearchDocId = -1;
-        _selectedSearchDocVersion = -1;
-        for (final cancel in _quickOpenCancellations.toList()) { cancel(); }
-        _quickOpenCancellations.clear();
-        _explorerCompareSelection = null;
         _explorerMultiSelection.clear();
         _explorerSelectionAnchor = null;
       }
@@ -16924,24 +16872,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       _pruneExplorerMultiSelection();
       _statusDetail = status;
-      if (restartPrimary) {
-        _git = path == null
-            ? null
-            : GitCli(
-                root: path,
-                registerProcess: core.runtime.registerProcess,
-                unregisterProcess: core.runtime.unregisterProcess,
-              );
-        _searchService = path == null
-            ? null
-            : SearchService(
-                root: path,
-                starter: widget.searchProcessStarter,
-                registerProcess: core.runtime.registerProcess,
-                unregisterProcess: core.runtime.unregisterProcess,
-              );
-        if (path != null) _refreshGit();
-      }
+      if (restartPrimary) _createPrimaryWorkspaceServices();
       _layout.showRegion('sidebar');
       _scheduleStateSave();
     });
@@ -16950,6 +16881,96 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _attachWorkspaceWatcher();
     _updateLanguageServicePolling();
     if (restartPrimary) _startResourceMonitoring();
+    _syncCommandContext();
+  }
+
+  void _resetPrimaryWorkspaceServices() {
+    unawaited(_stopWorkspaceSearch());
+    if (_searchFailureId case final id?) {
+      _searchFailureId = null;
+      _notifications.dismiss(id);
+    }
+    for (final notice in _notifications.items) {
+      if (notice.actions.any((action) => action.key == _workspaceRetryActionKey)) {
+        _notifications.dismiss(notice.id);
+      }
+    }
+    _shutdownLspWorkspace();
+    _lspReady = false;
+    _lspStarting = false;
+    _lspStatus = 'LSP 未启动';
+    _replaceDiagnostics(const [], resetNavigation: true);
+    _problemsMessageLines.overrides.clear();
+    _syntaxByDoc.clear();
+    _syntaxVersionByDoc.clear();
+    _semanticTokensByDoc.clear();
+    _semanticTokensVersionByDoc.clear();
+    for (final timer in _syntaxRefreshTimers.values) {
+      timer.cancel();
+    }
+    _syntaxRefreshTimers.clear();
+    _pollTimer?.cancel();
+    _pollTimer = null;
+    for (final doc in _allDocs) {
+      doc.lspAttached = false;
+    }
+    _quickOpenWorkspaceGeneration++;
+    _git = null;
+    _searchService = null;
+    _gitReady = false;
+    _gitEntries = [];
+    _gitError = null;
+    _searching = false;
+    _searchHits = [];
+    _searchBackendLabel = null;
+    _searchOutcome = null;
+    _selectedSearchHit = null;
+    _selectedSearchDocId = -1;
+    _selectedSearchDocVersion = -1;
+    for (final cancel in _quickOpenCancellations.toList()) {
+      cancel();
+    }
+    _quickOpenCancellations.clear();
+    _explorerCompareSelection = null;
+  }
+
+  void _createPrimaryWorkspaceServices() {
+    final root = _workspaceRoot;
+    final core = _core;
+    if (root == null ||
+        core == null ||
+        _unavailableWorkspaceRoots.contains(root)) {
+      return;
+    }
+    _git = GitCli(
+      root: root,
+      registerProcess: core.runtime.registerProcess,
+      unregisterProcess: core.runtime.unregisterProcess,
+    );
+    _searchService = SearchService(
+      root: root,
+      starter: widget.searchProcessStarter,
+      registerProcess: core.runtime.registerProcess,
+      unregisterProcess: core.runtime.unregisterProcess,
+    );
+    unawaited(_refreshGit());
+  }
+
+  void _setWorkspaceRootAvailable(String path, {required bool available}) {
+    final changed = available
+        ? _unavailableWorkspaceRoots.remove(path)
+        : _unavailableWorkspaceRoots.add(path);
+    if (!changed || path != _workspaceRoot) return;
+    if (available) {
+      _createPrimaryWorkspaceServices();
+      _startResourceMonitoring();
+      if (widget.autoLsp) unawaited(_startLsp());
+    } else {
+      _resetPrimaryWorkspaceServices();
+      _resourceTimer?.cancel();
+      _resourceTimer = null;
+      _resourceStatus = null;
+    }
     _syncCommandContext();
   }
 
@@ -17015,7 +17036,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _notifications.byId(failure.id) == null) {
               return;
             }
-            if (_openFolder(path) && widget.autoLsp) await _startLsp();
+            if (!_workspaceRoots.isUntitled && _workspaceRoot == path) {
+              _refreshTree();
+              await _checkExternalChanges();
+            } else {
+              await _replaceFolderInWorkbench(path);
+            }
           },
         ),
       ],
@@ -17035,7 +17061,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _startResourceMonitoring() {
     _resourceTimer?.cancel();
     final core = _core;
-    if (core == null || _workspaceRoot == null) return;
+    if (core == null ||
+        _workspaceRoot == null ||
+        _unavailableWorkspaceRoots.contains(_workspaceRoot)) {
+      return;
+    }
 
     void sample() {
       if (!mounted || _workspaceRoot == null) return;
@@ -17439,15 +17469,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final currentFolder = _workspaceRoot;
-    if (launcher != null &&
-        isFolder &&
+    if (isFolder &&
         !_workspaceRoots.isUntitled &&
         currentFolder != null &&
         _pathsEqual(currentFolder, entry.path)) {
       if (Directory(entry.path).existsSync()) {
         _recordRecentWorkspace(currentFolder);
       } else {
-        _openFolder(entry.path);
+        _refreshTree();
       }
       return;
     }
@@ -17502,9 +17531,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_replacingWorkbenchFolder) return;
     _replacingWorkbenchFolder = true;
     try {
-      // Check access before asking the user to close any editors. The normal
-      // open path lists again after confirmation, when the watcher can attach.
-      if (workspaceFile == null) _core!.workspace.listDir(path);
+      var targetWorkspace = workspaceFile;
+      var entries =
+          targetWorkspace == null ? _core!.workspace.listDir(path) : null;
+      bool prepareTarget() {
+        if (targetWorkspace == null) {
+          entries = _core!.workspace.listDir(path);
+          return true;
+        }
+        targetWorkspace = _readWorkspaceFile(path);
+        return targetWorkspace != null;
+      }
+
       final previousRoots = _workspaceRoots;
       bool isCurrent() =>
           mounted &&
@@ -17518,15 +17556,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ],
         keepEmptyGroups: true,
         isCurrent: isCurrent,
+        prepareClose: prepareTarget,
       );
-      if (!isCurrent() || _groups.values.any((group) => group.docs.isNotEmpty)) {
+      if (!isCurrent() ||
+          (entries == null && targetWorkspace == null) ||
+          _groups.values.any((group) => group.docs.isNotEmpty)) {
         return;
       }
       for (final group in _groups.values.toList()) {
         _closeWelcomeTab(group);
       }
-      if (workspaceFile != null) _applyWorkspaceFile(workspaceFile);
-      final opened = workspaceFile == null ? _openFolder(path) : true;
+      final bool opened;
+      if (targetWorkspace case final target?) {
+        _applyWorkspaceFile(target);
+        opened = true;
+      } else {
+        opened = _openFolder(path, listedEntries: entries);
+      }
       if (opened && _workspaceRoot != null && widget.autoLsp) {
         unawaited(_startLsp());
       }
@@ -21299,6 +21345,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Iterable<_EditorCloseTarget> requestedTargets, {
     bool keepEmptyGroups = false,
     bool Function()? isCurrent,
+    bool Function()? prepareClose,
   }) async {
     final targets = <_EditorCloseTarget>[];
     final seenViews = <OpenDoc>{};
@@ -21320,16 +21367,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               targets.any((target) => target.doc.sameDocumentAs(binding.view)))
           .toSet()
           .toList(growable: false);
-      for (final binding in compareBindings) {
-        binding.closeRoute?.call();
-      }
-      if (compareBindings.isNotEmpty) {
+
+      Future<void> closeCompareViews() async {
+        for (final binding in compareBindings) {
+          if (!binding.closed.isCompleted) binding.closeRoute?.call();
+        }
         await Future.wait(
           compareBindings.map((binding) => binding.closed.future),
         );
       }
-      if (!mounted) return;
 
+      // A workspace switch can still be vetoed during confirmation. Ordinary
+      // tab close dismisses the associated compare before prompting.
+      final deferCompareClose = prepareClose != null;
+      if (!deferCompareClose && compareBindings.isNotEmpty) {
+        await closeCompareViews();
+        if (!mounted) return;
+      }
       final currentTargets = targets
           .where((target) => target.group.docs.any(
                 (doc) => identical(doc, target.doc),
@@ -21356,7 +21410,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             .where((candidate) => candidate.doc.sameDocumentAs(target.doc))
             .fold<int>(
                 0, (count, candidate) => count + candidate.doc._tabViewCount);
-        if (closingViews < target.doc.sharedViewCount ||
+        final closingCompareViews = deferCompareClose
+            ? compareBindings
+                .where((binding) =>
+                    !binding.closed.isCompleted &&
+                    binding.view.sameDocumentAs(target.doc))
+                .length
+            : 0;
+        if (closingViews + closingCompareViews < target.doc.sharedViewCount ||
             finalDocuments.any((doc) => doc.sameDocumentAs(target.doc))) {
           continue;
         }
@@ -21400,7 +21461,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       }
 
-      if (isCurrent?.call() == false) return;
+      if (isCurrent?.call() == false || prepareClose?.call() == false) return;
       for (final doc in finalDocuments) {
         final mergeSession = doc.mergeResultSession;
         if (mergeSession == null || mergeSession.isDisposed) continue;
@@ -21420,6 +21481,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (!mounted || !closed) return;
       }
 
+      if (deferCompareClose && compareBindings.isNotEmpty) {
+        await closeCompareViews();
+      }
+      if (!mounted || isCurrent?.call() == false) return;
       for (final target in currentTargets) {
         if (target.group.docs.any((doc) => identical(doc, target.doc))) {
           if (_editorTabSizing.value == EditorTabSizing.fixed &&
@@ -22248,7 +22313,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _startLsp() async {
     final core = _core;
     final root = _workspaceRoot;
-    if (core == null || root == null || _lspStarting || _lspReady) return;
+    if (core == null ||
+        root == null ||
+        _unavailableWorkspaceRoots.contains(root) ||
+        _lspStarting ||
+        _lspReady) {
+      return;
+    }
     final workspaceGeneration = _quickOpenWorkspaceGeneration;
     setState(() {
       _lspStarting = true;
@@ -29055,14 +29126,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _treeRoots
           ..clear()
           ..addAll(children);
+        _setWorkspaceRootAvailable(root, available: true);
         _clearFolderOpenFailure(onlyPath: root);
         refreshed = true;
       } on AlulaException catch (error) {
-        if (error.code == 'NotFound' || error.code == 'NotADirectory') {
-          _treeRoots.clear();
-          refreshed = true;
+        _setWorkspaceRootAvailable(root, available: false);
+        _treeRoots.clear();
+        refreshed = true;
+        if (_folderOpenFailure == null || _folderOpenFailure?.path == root) {
+          _showFolderOpenFailure(root, error);
         }
-        _showFolderOpenFailure(root, error);
       }
     }
 
@@ -29070,11 +29143,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final node in nodes) {
         if (!node.isDir) continue;
         final previous = node.children;
-        if (previous == null && !node.expanded) continue;
+        final checkRoot = node.isWorkspaceRoot &&
+            (node.path == root || changes?.affects(node.path) == true);
+        if (previous == null && !node.expanded && !checkRoot) continue;
         if (changes?.refreshesDirectory(node.path) ?? true) {
           try {
             node.children = reload(node.path, previous ?? const []);
+            if (node.isWorkspaceRoot) {
+              _setWorkspaceRootAvailable(node.path, available: true);
+            }
           } on AlulaException catch (error) {
+            if (node.isWorkspaceRoot) {
+              _setWorkspaceRootAvailable(node.path, available: false);
+            }
             node.children = [
               TreeNode(name: '（无法读取: ${error.code}）', path: '', isDir: false),
             ];
@@ -29235,6 +29316,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       if (!current()) return;
       final branch = await git.currentBranch();
+      if (!current()) return;
       final entries = await git.status();
       if (!current()) return;
       setState(() {

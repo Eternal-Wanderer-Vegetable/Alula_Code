@@ -149,6 +149,7 @@ void main() {
       () async {
     final cancelStarted = Completer<void>();
     final finishCancellation = Completer<void>();
+    backend.cancelPath = root.path;
     backend.onCancel = () {
       cancelStarted.complete();
       return finishCancellation.future;
@@ -183,6 +184,7 @@ class _WatchBackend {
   final _streams = <String, List<StreamController<FileSystemEvent>>>{};
   bool rejectRecursive = false;
   String? denied;
+  String? cancelPath;
   Future<void> Function()? onCancel;
 
   Future<void> run(Future<void> Function() body) => IOOverrides.runZoned(
@@ -196,7 +198,8 @@ class _WatchBackend {
                 'permission denied', path, const OSError('denied', 13));
           }
           final controller =
-              StreamController<FileSystemEvent>(sync: true, onCancel: onCancel);
+              StreamController<FileSystemEvent>(
+                sync: true, onCancel: path == cancelPath ? onCancel : null);
           (_streams[path] ??= []).add(controller);
           return controller.stream;
         },

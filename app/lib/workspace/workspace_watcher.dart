@@ -73,6 +73,7 @@ class WorkspaceWatcher {
   static const _maxRetryDelay = Duration(seconds: 30);
 
   final _subscriptions = <String, StreamSubscription<FileSystemEvent>>{};
+  StreamSubscription<FileSystemEvent>? _rootParentSubscription;
   final _failed = <String, Directory>{};
   final _tasks = <Future<void>>{};
   Map<String, bool> _pending = {};
@@ -97,7 +98,49 @@ class WorkspaceWatcher {
     final generation = ++_generation;
     await _stopping;
     if (generation != _generation) return;
-    await _track(_watch(Directory(root).absolute, generation));
+    final directory = Directory(root).absolute;
+    _watchRootParent(directory, generation);
+    await _track(_watch(directory, generation));
+  }
+
+  // A watch attached to a directory can outlive a rename (e.g. inotify).
+  // Watch its name in the parent so an old inode cannot own the new path.
+  void _watchRootParent(Directory directory, int generation) {
+    final parent = directory.parent;
+    if (_rootParentSubscription != null || _pathKey(parent.path) == _rootKey) {
+      return;
+    }
+    try {
+      _rootParentSubscription = parent.watch().listen(
+        (event) {
+          if (generation != _generation || event is FileSystemModifyEvent) {
+            return;
+          }
+          final target = event is FileSystemMoveEvent ? event.destination : null;
+          if (_pathKey(event.path) == _rootKey ||
+              (target != null && _pathKey(target) == _rootKey)) {
+            _invalidateRoot(directory);
+          }
+        },
+        onError: (Object error) {
+          if (generation == _generation) _invalidateRoot(directory);
+        },
+        onDone: () {
+          if (generation != _generation) return;
+          _rootParentSubscription = null;
+          _invalidateRoot(directory);
+        },
+      );
+    } on FileSystemException {
+      // The existing root watch and its recovery still cover this directory.
+    } on UnsupportedError {
+      // Some providers cannot watch the parent.
+    }
+  }
+
+  void _invalidateRoot(Directory directory) {
+    _reportWatchFailure(directory, 'Workspace root path changed');
+    _record(directory.path, subtree: true);
   }
 
   Future<void> _track(Future<void> task) async {
@@ -190,6 +233,10 @@ class WorkspaceWatcher {
   void _onEvent(FileSystemEvent event, int generation) {
     if (generation != _generation) return;
     final structural = event is! FileSystemModifyEvent;
+    if (structural && _pathKey(event.path) == _rootKey) {
+      _invalidateRoot(Directory(root).absolute);
+      return;
+    }
     _record(event.path,
         subtree: structural || (Platform.isMacOS && event.isDirectory));
 
@@ -321,6 +368,7 @@ class WorkspaceWatcher {
         _forgetFailures(key);
         await _unwatchTree(key);
         if (generation != _generation) return;
+        if (key == _rootKey) _watchRootParent(directory, generation);
         await _watch(directory, generation);
         if (generation != _generation) return;
         // Subscribe first, then read back: writes between the lost event and
@@ -367,7 +415,11 @@ class WorkspaceWatcher {
     _timer?.cancel();
     _timer = null;
     _pending.clear();
-    final subscriptions = _subscriptions.values.toList();
+    final subscriptions = [
+      ..._subscriptions.values,
+      if (_rootParentSubscription case final parent?) parent,
+    ];
+    _rootParentSubscription = null;
     _subscriptions.clear();
     final stopping = _stopping;
     return _stopping = Future.wait<void>([
