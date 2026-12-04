@@ -4,6 +4,8 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
+Issue #75 对应 P06 FS-16 / feat-569，基线 `030de840`。监听恢复位于 `app/lib/workspace/workspace_watcher.dart`，工作台沿用 FS-15 路径刷新并报告状态。注入、原生 Windows 溢出、WSL2 Linux 权限恢复及固定版对照见[验收记录](docs/diagnostics/2026-12-04-p06/fs-16-watcher-recovery.md)。剩余平台覆盖包括 macOS、网络卷和运行时未上报的 Linux 内核溢出。
+
 Issue #74 的 FS-15 / feat-568 由分支 `codex/issue-74-recursive-watch` 交付。监听与路径合批位于 `app/lib/workspace/workspace_watcher.dart`，工作台更新在 `app/lib/workbench/workbench_page.dart`。两平台实测、复测命令与覆盖边界见[验收记录](docs/diagnostics/2026-12-04-p06/fs-15-recursive-watcher.md)。
 
 Issue #73 的 FS-14 / feat-567 完成本地文件 stat 与错误契约。Rust 入口在 `crates/editor-workspace/src/lib.rs`、`crates/editor-doc/src/lib.rs`，ABI 55 同步了 Dart bridge。复用了 `app/lib/workspace/workspace_watcher.dart`，原子保存触发监听已由真实目录复验。[平台、复测命令与覆盖边界](docs/diagnostics/2026-12-04-p06/fs-14-local-file-service.md)。
@@ -1007,7 +1009,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-从最新 `main` 核对 Issue #74 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
+从最新 `main` 核对 Issue #75 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
 
 从最新 `main` 接续。物理 Linux 显示设备和 Flutter 更新具备后，按 #67 和 #68 的验收项复测。
 
