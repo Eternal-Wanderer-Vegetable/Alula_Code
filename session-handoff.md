@@ -4,6 +4,8 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
+Issue #77 对应 P06 FS-10 / feat-571，基线 `cad4b7be`。有序根状态在 `app/lib/workbench/workspace_state.dart`，命令、Explorer 和会话恢复位于 `app/lib/workbench/workbench_page.dart`。固定版与工作台验收见[记录](docs/diagnostics/2026-12-04-p06/fs-10-workspace-roots.md)。下一会话从最新 `main` 查阅 #78 的根排序和自定义名称验收。
+
 Issue #76 对应 P06 FS-09 / feat-570，基线 `0aec51a8`。窗口决策在 `app/lib/workbench/window_open_routing.dart`，独立启动和最近项目分别在 `app/lib/main.dart` 与 `app/lib/workbench/recent_history_store.dart`。固定版、Windows 发布构建启动、WSL2 Linux X11 原生操作和覆盖边界见[验收记录](docs/diagnostics/2026-12-04-p06/fs-09-window-routing.md)。下个会话从最新 `main` 和 docs/03 核对下一项 P06 待办。
 
 Issue #75 对应 P06 FS-16 / feat-569，基线 `030de840`。监听恢复位于 `app/lib/workspace/workspace_watcher.dart`，工作台沿用 FS-15 路径刷新并报告状态。注入、原生 Windows 溢出、WSL2 Linux 权限恢复及固定版对照见[验收记录](docs/diagnostics/2026-12-04-p06/fs-16-watcher-recovery.md)。剩余平台覆盖包括 macOS、网络卷和运行时未上报的 Linux 内核溢出。
