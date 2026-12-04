@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-04 更新）
 
+### P06 FS-16 / feat-569 监听失效恢复（2026-12-04）
+
+- Issue #75。监听错误或结束后按受影响范围重订阅并重扫。权限不足时退避，递归能力不可用时使用逐目录订阅，切根或停止时取消重扫和订阅。复验 Windows 原生缓冲区溢出、WSL2 Linux 权限恢复、固定版对照、工作台漏事件及脏缓冲保护。[验收记录](docs/diagnostics/2026-12-04-p06/fs-16-watcher-recovery.md)
+
 ### P06 FS-15 / feat-568 递归文件监听与路径合批（2026-12-04）
 
 - Issue #74。文件事件按路径合批，Explorer 仅重列受影响的目录，已打开文档按路径过滤后沿用 P02 判定。切根释放旧订阅和待发批次。Windows、WSL2 Linux 和固定版对照见[验收记录](docs/diagnostics/2026-12-04-p06/fs-15-recursive-watcher.md)。

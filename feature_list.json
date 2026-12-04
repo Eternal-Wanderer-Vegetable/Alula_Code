@@ -7381,6 +7381,16 @@
       "evidence": "Windows 与 WSL2 Linux 的真实监听、工作台回归和固定版 Code-OSS 对照。复测命令与覆盖边界见 docs/diagnostics/2026-12-04-p06/fs-15-recursive-watcher.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-569",
+      "name": "P06 FS-16 文件监听溢出与失效恢复",
+      "description": "Issue #75。监听错误或中断时按作用域重订阅并重扫，显示恢复和降级状态，切根和停止释放旧任务。",
+      "dependencies": ["feat-568"],
+      "status": "done",
+      "evidence": "Windows 真实监听溢出、WSL2 Linux 真实权限恢复、故障注入和固定版 Code-OSS 对照。复测命令与覆盖边界见 docs/diagnostics/2026-12-04-p06/fs-16-watcher-recovery.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

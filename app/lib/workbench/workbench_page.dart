@@ -28304,7 +28304,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _stopWorkspaceWatcher();
       return;
     }
-    if (current != null && current.root == root && current.isWatching) return;
+    if (current?.root == root) return;
 
     final generation = ++_watcherGeneration;
     _watcher = null;
@@ -28327,6 +28327,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               _workspaceRoot == root) {
             unawaited(_onWorkspaceChanged(root, changes));
           }
+        },
+        onStatusChanged: (state, _) {
+          if (!mounted ||
+              _disposing ||
+              generation != _watcherGeneration ||
+              _workspaceRoot != root) {
+            return;
+          }
+          final (severity, message) = switch (state) {
+            WorkspaceWatchState.recovering => (
+                WorkbenchNotificationSeverity.warning,
+                '工作区文件监听中断，正在重新订阅并重扫受影响的目录。',
+              ),
+            WorkspaceWatchState.degraded => (
+                WorkbenchNotificationSeverity.warning,
+                '部分目录的文件监听暂不可用，将继续重扫并重试。',
+              ),
+            WorkspaceWatchState.perDirectory => (
+                WorkbenchNotificationSeverity.info,
+                '当前文件系统不支持递归监听，已切换到逐目录监听。',
+              ),
+            WorkspaceWatchState.watching => (
+                WorkbenchNotificationSeverity.info,
+                '工作区文件监听已恢复。',
+              ),
+          };
+          _notifications.notify(
+            severity: severity,
+            message: message,
+            source: '工作区文件监听',
+            sourceId: 'alula.workspaceWatcher',
+          );
         },
       );
       _watcher = watcher;

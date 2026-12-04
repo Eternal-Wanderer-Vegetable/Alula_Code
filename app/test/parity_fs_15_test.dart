@@ -111,6 +111,8 @@ void main() {
 
       oldFile.writeAsStringSync('old on disk');
       fixture.emit(FileSystemModifyEvent(oldFile.path, false, true));
+      fixture.stream(fixture.first.path).addError(const FileSystemException(
+          'injected watch overflow before switching'));
       await tester.tap(find.widgetWithText(FilledButton, '打开'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
@@ -147,6 +149,48 @@ void main() {
       expect(fixture.activeText, 'new on disk');
       await fixture.activate(10);
       expect(fixture.activeText, 'old original');
+    });
+  });
+
+  testWidgets(
+      'FS-16 re-scans missed Explorer and editor changes after overflow',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    final clean = _file(fixture.first, 'clean.txt', 'original');
+    final dirty = _file(fixture.first, 'dirty.txt', 'saved');
+    await fixture.run([clean, dirty], () async {
+      await fixture.activate(20);
+      await fixture.edit('unsaved local 😀');
+      await fixture.activate(10);
+      clean.writeAsStringSync('missed change 😀');
+      dirty.writeAsStringSync('external dirty change 😀');
+      _file(fixture.first, 'missed.txt', 'missed create');
+      final source = fixture.stream(fixture.first.path);
+      source.addError(const FileSystemException('injected watch overflow'));
+      await tester.pump();
+      expect(find.textContaining('工作区文件监听中断'), findsWidgets);
+
+      await tester.pump(const Duration(milliseconds: 810));
+      for (var attempt = 0;
+          attempt < 30 && _node('missed.txt').evaluate().isEmpty;
+          attempt++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)));
+        await tester.pump();
+      }
+      expect(_node('missed.txt'), findsOneWidget);
+      expect(fixture.activeText, 'missed change 😀');
+      expect(find.textContaining('工作区文件监听已恢复'), findsWidgets);
+      await fixture.activate(20);
+      expect(fixture.activeText, 'unsaved local 😀');
+      expect(dirty.readAsStringSync(), 'external dirty change 😀');
+      expect(find.textContaining('在磁盘上被外部修改'), findsWidgets);
+
+      clean.writeAsStringSync('after reattach');
+      fixture.emit(FileSystemModifyEvent(clean.path, false, true));
+      await fixture.flush();
+      await fixture.activate(10);
+      expect(fixture.activeText, 'after reattach');
     });
   });
 }
