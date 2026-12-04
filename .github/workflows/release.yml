@@ -7,12 +7,18 @@ on:
       - 'docs/releases/**'
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      source_tag:
+        description: Existing version tag to build macOS archives for
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event_name }}-${{ inputs.source_tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -22,9 +28,11 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       preview: ${{ steps.version.outputs.preview }}
+      source_sha: ${{ steps.version.outputs.source_sha }}
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.source_tag && format('refs/tags/{0}', inputs.source_tag) || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Check tag, app version and source
@@ -32,6 +40,7 @@ jobs:
         shell: bash
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SOURCE_TAG: ${{ inputs.source_tag }}
         run: |
           version=$(sed -nE 's/^version:[[:space:]]+([^[:space:]#]+).*/\1/p' app/pubspec.yaml)
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$ ]]; then
@@ -41,14 +50,19 @@ jobs:
           version=${version%%+*}
           tag="v$version"
           preview=false
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            tag="$GITHUB_REF_NAME"
+          source_sha=$(git rev-parse HEAD)
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            tag="${SOURCE_TAG:-$GITHUB_REF_NAME}"
             if [[ ! "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-preview(\.[0-9]+)?)?$ || "${BASH_REMATCH[1]}" != "$version" ]]; then
               echo "::error::Expected v$version, v$version-preview, or v$version-preview.N"
               exit 1
             fi
             if [[ -n "${BASH_REMATCH[2]}" ]]; then
               preview=true
+            fi
+            if [[ "$(git rev-parse "refs/tags/$tag^{commit}")" != "$source_sha" ]]; then
+              echo "::error::The source commit does not match $tag"
+              exit 1
             fi
             if ! git merge-base --is-ancestor HEAD "refs/remotes/origin/$DEFAULT_BRANCH"; then
               echo "::error::The release commit must be on $DEFAULT_BRANCH"
@@ -57,9 +71,12 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "preview=$preview" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+          echo "Release source: $source_sha ($tag)"
 
   package:
     name: Package ${{ matrix.platform }} x64
+    if: github.event_name != 'workflow_dispatch'
     needs: prepare
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
@@ -167,10 +184,102 @@ jobs:
           retention-days: 14
           overwrite: true
 
+  package-macos:
+    name: Package macOS ${{ matrix.arch }}
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, mach_arch: arm64, os: macos-15 }
+          - { arch: x64, mach_arch: x86_64, os: macos-15-intel }
+    env:
+      ARCHIVE: alula-code-${{ needs.prepare.outputs.tag }}-macos-${{ matrix.arch }}.zip
+      MACH_ARCH: ${{ matrix.mach_arch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.8
+          channel: stable
+          cache: true
+      - name: Build Rust core
+        run: bash scripts/build_core.sh
+      - name: Build desktop app
+        working-directory: app
+        shell: bash
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build macos --release --no-pub
+          git diff --exit-code -- ../Cargo.lock pubspec.lock
+      - name: Create and smoke-test macOS archive
+        shell: bash
+        run: |
+          test "$(uname -m)" = "$MACH_ARCH"
+          bundle=app/build/macos/Build/Products/Release/alula_app.app
+          install -m 755 app/native/libalula_core.dylib "$bundle/Contents/MacOS/libalula_core.dylib"
+          install -m 644 LICENSE "$bundle/Contents/Resources/LICENSE"
+          codesign --force --deep --sign - "$bundle"
+          ditto -c -k --sequesterRsrc --keepParent "$bundle" "$ARCHIVE"
+          scratch=$(mktemp -d "$RUNNER_TEMP/alula-archive-smoke.XXXXXX")
+          ditto -x -k "$ARCHIVE" "$scratch"
+          cd "$scratch"
+          unpacked="$(pwd -P)/alula_app.app"
+          executable="$unpacked/Contents/MacOS/alula_app"
+          core="$unpacked/Contents/MacOS/libalula_core.dylib"
+          lipo -verify_arch "$MACH_ARCH" "$executable"
+          lipo -verify_arch "$MACH_ARCH" "$core"
+          codesign --verify --deep --strict "$unpacked"
+
+          cat > window-ready.swift <<'SWIFT'
+          import CoreGraphics
+          import Darwin
+
+          guard CommandLine.arguments.count == 2,
+                let pid = Int32(CommandLine.arguments[1]) else { exit(2) }
+          let windows = CGWindowListCopyWindowInfo(
+              [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
+          ) as? [[String: Any]] ?? []
+          let ready = windows.contains {
+              ($0[kCGWindowOwnerPID as String] as? Int32) == pid &&
+              ($0[kCGWindowLayer as String] as? Int) == 0
+          }
+          exit(ready ? 0 : 1)
+          SWIFT
+          swiftc window-ready.swift -o window-ready
+          log="$scratch/launch.log"
+          DYLD_PRINT_LIBRARIES=1 "$executable" > "$log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true; tail -n 60 "$log"' EXIT
+          for ((attempt=0; attempt<60; attempt++)); do
+            kill -0 "$pid" || exit 1
+            if ./window-ready "$pid" && grep -Fq "$core" "$log"; then
+              echo 'Extracted Alula opened its main window and loaded the bundled Rust core.'
+              exit 0
+            fi
+            sleep 0.5
+          done
+          echo 'The main window or bundled Rust core did not become available' >&2
+          exit 1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-macos-${{ matrix.arch }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
   publish:
     name: Publish GitHub Release
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [prepare, package]
+    needs: [prepare, package, package-macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -180,7 +289,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          pattern: release-*-x64
+          pattern: release-*
           path: release-assets
           merge-multiple: true
       - name: Create checksums and publish verified packages
@@ -191,11 +300,19 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
           PREVIEW: ${{ needs.prepare.outputs.preview }}
         run: |
-          windows="alula-code-$TAG-windows-x64.zip"
-          linux="alula-code-$TAG-linux-x64.tar.gz"
-          test -s "$windows"
-          test -s "$linux"
-          sha256sum "$windows" "$linux" > SHA256SUMS.txt
+          packages=(
+            "alula-code-$TAG-windows-x64.zip"
+            "alula-code-$TAG-linux-x64.tar.gz"
+            "alula-code-$TAG-macos-arm64.zip"
+            "alula-code-$TAG-macos-x64.zip"
+          )
+          for package in "${packages[@]}"; do
+            if [[ ! -s "$package" ]]; then
+              echo "::error::Missing or empty archive: $package"
+              exit 1
+            fi
+          done
+          sha256sum "${packages[@]}" > SHA256SUMS.txt
           title="Alula Code ${TAG#v}"
           flags=(--generate-notes)
           if [[ -f "../docs/releases/$TAG.md" ]]; then
@@ -205,5 +322,5 @@ jobs:
             title="${title/-preview/ Preview}"
             flags+=(--prerelease --latest=false)
           fi
-          gh release create "$TAG" "$windows" "$linux" SHA256SUMS.txt \
+          gh release create "$TAG" "${packages[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" "${flags[@]}"
