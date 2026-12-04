@@ -7421,6 +7421,16 @@
       "evidence": "Windows 和 WSL2 Linux 各 17 项工作台专项，固定版各 24 次根状态转换。复测与待验收范围见 docs/diagnostics/2026-12-04-p06/fs-10-workspace-root-labels.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-573",
+      "name": "P06 FS-11 读取和打开 JSONC 工作区文件",
+      "description": "Issue #79。识别工作区根、名称、配置段和 schema。诊断错误并保留当前编辑会话，按配置文件路径恢复。",
+      "dependencies": ["feat-571"],
+      "status": "done",
+      "evidence": "Windows 和 WSL2 Linux 固定版夹具、工作台回归。复测与待验收范围见 docs/diagnostics/2026-12-04-p06/fs-11-workspace-file.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

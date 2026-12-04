@@ -1,8 +1,8 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'jsonc.dart';
 import 'recent_history_store.dart';
 
 enum WindowOpenDisposition { configured, reuse, newWindow }
@@ -40,18 +40,7 @@ Object? readWindowOpenSetting(String settingsPath, RecentHistoryKind kind) {
   try {
     final file = File(settingsPath);
     if (file.lengthSync() > 1024 * 1024) return null;
-    // Preserve strings while removing JSONC comments and trailing commas.
-    final text = file
-        .readAsStringSync()
-        .replaceAllMapped(
-          RegExp(r'"(?:[^"\\]|\\.)*"|//[^\r\n]*|/\*[\s\S]*?\*/'),
-          (match) => match[0]!.startsWith('"') ? match[0]! : ' ',
-        )
-        .replaceAllMapped(
-          RegExp(r'"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])'),
-          (match) => match[0] == ',' ? '' : match[0]!,
-        );
-    final settings = jsonDecode(text);
+    final settings = decodeJsonc(file.readAsStringSync());
     return settings is Map<String, dynamic> ? settings[key] : null;
   } on FileSystemException {
     return null;

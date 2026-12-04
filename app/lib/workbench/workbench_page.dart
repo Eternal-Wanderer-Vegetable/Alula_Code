@@ -139,6 +139,7 @@ import 'layout_grid.dart';
 import 'keybindings.dart';
 import 'layout_model.dart';
 import 'layout_store.dart';
+import 'workspace_file.dart';
 import 'workspace_state.dart';
 import 'locked_scroll_hold_input.dart';
 import 'locked_scroll_motion.dart';
@@ -1059,6 +1060,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _pendingFind = Future<void>.value();
 
   WorkspaceRoots _workspaceRoots = const WorkspaceRoots.empty();
+  WorkspaceFile? _workspaceFile;
   String? get _workspaceRoot => _workspaceRoots.primary;
   final List<TreeNode> _treeRoots = [];
   final List<String> _explorerMultiSelection = [];
@@ -1374,6 +1376,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _showOpenFileDialog,
     );
     reg('file.openFolder', '文件', '打开文件夹…', _showOpenFolderDialog);
+    reg('workbench.action.openWorkspace', '文件', '从文件打开工作区…',
+        () => _showOpenFileDialog(workspace: true));
     reg('workbench.action.addRootFolder', '工作区', '将文件夹添加到工作区…',
         _showAddWorkspaceRoot);
     reg('workbench.action.removeRootFolder', '工作区', '从工作区移除文件夹…',
@@ -5485,6 +5489,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
           separator,
           action('打开文件夹(&&O)', 'file.openFolder'),
+          action('从文件打开工作区…', 'workbench.action.openWorkspace'),
           action('将文件夹添加到工作区…', 'workbench.action.addRootFolder'),
           TitleMenuItem.submenu('打开最近(&&T)', children: _recentMenuItems()),
           separator,
@@ -8178,6 +8183,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'breadcrumbs.enabled': _breadcrumbsEnabled,
         'gotoLine.useZeroBasedOffset': _gotoZeroBasedOffset,
         if (_workspaceRoot != null) 'workspace': _workspaceRoot,
+        if (_workspaceFile case final file?) 'workspaceFile': file.path,
         if (_workspaceRoots.isUntitled)
           'workspaceFolders': _workspaceRoots.paths,
         if (_workspaceRoots.customNames.isNotEmpty)
@@ -8268,10 +8274,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _state = WbSyncState.idle;
       _statusDetail = _journalRecoveryNotice ?? '已连接 Rust 核心 v$_abiVersion';
       var openedFolder = false;
-      if (_workspaceRoot == null &&
-          !_workspaceRoots.isUntitled &&
-          widget.autoFolder != null) {
-        openedFolder = _openFolder(widget.autoFolder!);
+      if (widget.autoFolder case final path?
+          when _workspaceRoot == null && !_workspaceRoots.isUntitled) {
+        if (isWorkspaceFilePath(path) && !Directory(path).existsSync()) {
+          final workspace = _readWorkspaceFile(path);
+          if (workspace != null) {
+            _applyWorkspaceFile(workspace);
+            openedFolder = _workspaceRoot != null;
+          }
+        } else {
+          openedFolder = _openFolder(path);
+        }
       } else if (_workspaceRoot != null) {
         _reloadTreeRoots();
       }
@@ -8601,7 +8614,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _restoreLegacyWelcome(_focused);
       }
       final savedWorkspace = data['workspace'];
-      if (data['workspaceFolders'] case final List<Object?> folders) {
+      if (data['workspaceFile'] case final String path when p.isAbsolute(path)) {
+        _workspaceFile = _readWorkspaceFile(path);
+      }
+      if (_workspaceFile case final file?) {
+        _workspaceRoots = file.roots;
+      } else if (data['workspaceFolders'] case final List<Object?> folders) {
         _workspaceRoots = WorkspaceRoots.untitled(
           folders.whereType<String>().where(p.isAbsolute),
           names: data['workspaceFolderNames'],
@@ -16745,6 +16763,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       final entries = core.workspace.listDir(path);
       _clearFolderOpenFailure();
+      _workspaceFile = null;
       _applyWorkspaceRoots(
         WorkspaceRoots.folder(path),
         entries.map(_treeNodeFromEntry).toList(),
@@ -16757,6 +16776,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _showFolderOpenFailure(path, error);
       return false;
     }
+  }
+
+  WorkspaceFile? _readWorkspaceFile(String path) {
+    final String detail;
+    try {
+      return WorkspaceFile.read(path);
+    } on FormatException catch (error) {
+      detail = error.message;
+    } on FileSystemException catch (error) {
+      detail = error.message;
+    }
+    final message = '无法打开工作区文件 $path：$detail';
+    setState(() => _statusDetail = message);
+    _notifications.notify(
+      severity: WorkbenchNotificationSeverity.error,
+      message: message,
+      source: '工作区',
+      sourceId: 'alula.workspace',
+      banner: true,
+    );
+    return null;
+  }
+
+  void _applyWorkspaceFile(WorkspaceFile workspace) {
+    _workspaceFile = workspace;
+    _clearFolderOpenFailure();
+    final roots = workspace.roots;
+    _applyWorkspaceRoots(
+      roots,
+      [
+        for (final path in roots.paths)
+          _workspaceRootNode(path)..expanded = roots.paths.length <= 5,
+      ],
+      status: '工作区：${workspace.path}',
+      refreshPrimary: true,
+    );
+    _refreshTree();
+    _recordRecentWorkspace(workspace.path);
   }
 
   void _applyWorkspaceRoots(
@@ -17006,15 +17063,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return Directory.current.path;
   }
 
-  Future<void> _showOpenFileDialog() async {
+  Future<void> _showOpenFileDialog({bool workspace = false}) async {
     var path = '';
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('打开文件'),
+        title: Text(workspace ? '从文件打开工作区' : '打开文件'),
         content: TextField(
           autofocus: true,
-          decoration: const InputDecoration(labelText: '文件路径'),
+          decoration: InputDecoration(
+            labelText: workspace ? '.code-workspace 路径' : '文件路径',
+          ),
           onChanged: (value) => path = value,
           onSubmitted: (value) => Navigator.pop(context, value),
         ),
@@ -17028,8 +17087,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
     );
     if (!mounted || result == null || result.isEmpty) return;
+    final workspaceFile = workspace ? _readWorkspaceFile(result) : null;
+    if (workspace && workspaceFile == null) return;
     await _routeWorkbenchOpen(
-      RecentHistoryEntry(path: result, kind: RecentHistoryKind.file),
+      RecentHistoryEntry(
+        path: workspaceFile?.path ?? result,
+        kind: workspace ? RecentHistoryKind.workspace : RecentHistoryKind.file,
+      ),
+      workspaceFile: workspaceFile,
     );
   }
 
@@ -17243,10 +17308,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     RecentHistoryEntry entry, {
     WindowOpenSource source = WindowOpenSource.dialog,
     WindowOpenDisposition disposition = WindowOpenDisposition.configured,
+    WorkspaceFile? workspaceFile,
   }) async {
     if (_core == null || _disposing || _closingWorkbenchWindow) return;
     final launcher = widget.workspaceWindowLauncher;
-    final isFolder = entry.kind == RecentHistoryKind.workspace;
+    final isFolder =
+        entry.kind == RecentHistoryKind.workspace && workspaceFile == null;
+    if (_workspaceFile case final current?
+        when workspaceFile != null &&
+            _pathsEqual(current.path, workspaceFile.path)) {
+      _recordRecentWorkspace(current.path);
+      return;
+    }
     final currentFolder = _workspaceRoot;
     if (launcher != null &&
         isFolder &&
@@ -17291,7 +17364,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       return;
     }
-    if (!isFolder) {
+    if (workspaceFile != null) {
+      await _replaceFolderInWorkbench(entry.path, workspaceFile: workspaceFile);
+    } else if (!isFolder) {
       await _openFileAndFocus(entry.path);
     } else if (launcher != null) {
       await _replaceFolderInWorkbench(entry.path);
@@ -17302,13 +17377,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _replaceFolderInWorkbench(String path) async {
+  Future<void> _replaceFolderInWorkbench(
+    String path, {
+    WorkspaceFile? workspaceFile,
+  }) async {
     if (_replacingWorkbenchFolder) return;
     _replacingWorkbenchFolder = true;
     try {
       // Check access before asking the user to close any editors. The normal
       // open path lists again after confirmation, when the watcher can attach.
-      _core!.workspace.listDir(path);
+      if (workspaceFile == null) _core!.workspace.listDir(path);
       final previousRoots = _workspaceRoots;
       bool isCurrent() =>
           mounted &&
@@ -17329,7 +17407,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final group in _groups.values.toList()) {
         _closeWelcomeTab(group);
       }
-      if (_openFolder(path) && widget.autoLsp) {
+      if (workspaceFile != null) _applyWorkspaceFile(workspaceFile);
+      final opened = workspaceFile == null ? _openFolder(path) : true;
+      if (opened && _workspaceRoot != null && widget.autoLsp) {
         unawaited(_startLsp());
       }
     } on AlulaException catch (error) {
@@ -19230,10 +19310,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       // Let the normal open path surface access and I/O errors.
     }
     if (!mounted) return;
-    final expectedType = entry.kind == RecentHistoryKind.file
-        ? FileSystemEntityType.file
-        : FileSystemEntityType.directory;
-    if (actualType != null && actualType != expectedType) {
+    if (actualType != null && !entry.acceptsType(actualType)) {
       _removeRecentEntry(entry);
       _notifications.notify(
         severity: WorkbenchNotificationSeverity.info,
@@ -19243,10 +19320,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       return;
     }
+    final isWorkspaceFile = entry.kind == RecentHistoryKind.workspace &&
+        actualType != FileSystemEntityType.directory &&
+        isWorkspaceFilePath(entry.path);
+    final workspaceFile = isWorkspaceFile ? _readWorkspaceFile(entry.path) : null;
+    if (isWorkspaceFile && workspaceFile == null) return;
     await _routeWorkbenchOpen(
       entry,
       source: WindowOpenSource.recent,
       disposition: disposition,
+      workspaceFile: workspaceFile,
     );
   }
 
@@ -32845,9 +32928,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 children: [
                   Expanded(
                     child: Text(
-                      _workspaceRoots.isUntitled
-                          ? '无标题工作区'
-                          : treeRoot == null ? '资源管理器' : _nameOf(treeRoot),
+                      _workspaceFile?.label ??
+                          (_workspaceRoots.isUntitled
+                              ? '无标题工作区'
+                              : treeRoot == null
+                                  ? '资源管理器'
+                                  : _nameOf(treeRoot)),
                       style: TextStyle(
                         color: const Color(0xFFCCCCCC),
                         fontFamily: switch (platform) {
