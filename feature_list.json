@@ -7401,6 +7401,16 @@
       "evidence": "固定版 84 项路由判断，Windows 发布构建启动、WSL2 Linux X11 原生交互及工作台回归。复测命令与覆盖边界见 docs/diagnostics/2026-12-04-p06/fs-09-window-routing.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-571",
+      "name": "P06 FS-10 在当前窗口添加和移除工作区根",
+      "description": "Issue #77。按本地路径身份维护有序工作区根，允许同名和嵌套根独立增删，保留已经打开的编辑器。",
+      "dependencies": ["feat-566"],
+      "status": "done",
+      "evidence": "固定版根状态对照与真实目录工作台夹具。复测命令和平台范围见 docs/diagnostics/2026-12-04-p06/fs-10-workspace-roots.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

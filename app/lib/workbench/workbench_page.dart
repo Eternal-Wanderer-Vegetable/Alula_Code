@@ -844,8 +844,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ({String path, WorkbenchNotification notice})? _folderOpenFailure;
   int _searchGen = 0;
   SearchService? _searchService;
-  WorkspaceWatcher? _watcher;
-  int _watcherGeneration = 0;
+  final Map<String, WorkspaceWatcher> _watchers = {};
   Future<void> _watcherTransition = Future<void>.value();
 
   // ---------- 大纲视图（feat-outline） ----------
@@ -965,7 +964,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final TreeFindController _treeFind = TreeFindController();
   List<TreeNode> _treeFindRoots = [];
   String _treeFindPathsKey = '';
-  String? _treeKeyboardPath;
+  TreeNode? _treeKeyboardNode;
   final ScrollController _treeScroll = ScrollController();
   // LAY-14：Zen 模式（隐藏活动栏/侧栏/面板/状态栏 + 编辑器居中限宽）。
   bool _centeredLayout = false;
@@ -1059,7 +1058,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Completer<void>? _findWorkerCancellation;
   Future<void> _pendingFind = Future<void>.value();
 
-  String? _workspaceRoot;
+  WorkspaceRoots _workspaceRoots = const WorkspaceRoots.empty();
+  String? get _workspaceRoot => _workspaceRoots.primary;
   final List<TreeNode> _treeRoots = [];
   final List<String> _explorerMultiSelection = [];
   String? _explorerSelectionAnchor;
@@ -1374,6 +1374,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _showOpenFileDialog,
     );
     reg('file.openFolder', '文件', '打开文件夹…', _showOpenFolderDialog);
+    reg('workbench.action.addRootFolder', '工作区', '将文件夹添加到工作区…',
+        _showAddWorkspaceRoot);
+    reg('workbench.action.removeRootFolder', '工作区', '从工作区移除文件夹…',
+        _showRemoveWorkspaceRoot, enablement: 'workspaceOpen');
+    reg('removeRootFolder', '工作区', '从工作区移除文件夹',
+        _showRemoveWorkspaceRoot,
+        runWithArguments: (argument) async {
+          if (argument is String) _removeWorkspaceRoot(argument);
+        },
+        showInPalette: false,
+        enablement: 'workspaceOpen');
     if (widget.workspaceWindowLauncher != null) {
       reg(
         'workbench.action.files.openFolderInNewWindow',
@@ -5474,6 +5485,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
           separator,
           action('打开文件夹(&&O)', 'file.openFolder'),
+          action('将文件夹添加到工作区…', 'workbench.action.addRootFolder'),
           TitleMenuItem.submenu('打开最近(&&T)', children: _recentMenuItems()),
           separator,
           action('保存(&&S)', saveFileCommandId, showWhenDisabled: true),
@@ -8166,6 +8178,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'breadcrumbs.enabled': _breadcrumbsEnabled,
         'gotoLine.useZeroBasedOffset': _gotoZeroBasedOffset,
         if (_workspaceRoot != null) 'workspace': _workspaceRoot,
+        if (_workspaceRoots.isUntitled)
+          'workspaceFolders': _workspaceRoots.paths,
         'groups': [
           for (final g in _groups.values)
             {
@@ -8252,7 +8266,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _state = WbSyncState.idle;
       _statusDetail = _journalRecoveryNotice ?? '已连接 Rust 核心 v$_abiVersion';
       var openedFolder = false;
-      if (_workspaceRoot == null && widget.autoFolder != null) {
+      if (_workspaceRoot == null &&
+          !_workspaceRoots.isUntitled &&
+          widget.autoFolder != null) {
         openedFolder = _openFolder(widget.autoFolder!);
       } else if (_workspaceRoot != null) {
         _reloadTreeRoots();
@@ -8582,9 +8598,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (legacyWelcomeVisible && _focused._welcomeInput == null) {
         _restoreLegacyWelcome(_focused);
       }
-      final workspace = data['workspace'];
-      if (workspace is String && Directory(workspace).existsSync()) {
-        _workspaceRoot = workspace;
+      final savedWorkspace = data['workspace'];
+      if (data['workspaceFolders'] case final List<Object?> folders) {
+        _workspaceRoots = WorkspaceRoots.untitled(
+          folders.whereType<String>().where(p.isAbsolute),
+        );
+      } else if (savedWorkspace is String &&
+          Directory(savedWorkspace).existsSync()) {
+        _workspaceRoots = WorkspaceRoots.folder(savedWorkspace);
+      }
+      if (_workspaceRoot case final workspace?) {
         _git = GitCli(
           root: workspace,
           registerProcess: core.runtime.registerProcess,
@@ -8652,17 +8675,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final core = _core;
     final root = _workspaceRoot;
     if (core == null || root == null) return;
+    if (_workspaceRoots.isUntitled) {
+      _treeRoots.addAll(_workspaceRoots.paths.map((path) =>
+          _workspaceRootNode(path)..expanded = _workspaceRoots.paths.length <= 5));
+      _refreshTree();
+      return;
+    }
     try {
       final entries = core.workspace.listDir(root);
       _treeRoots
         ..clear()
-        ..addAll(entries
-            .map((e) => TreeNode(
-                  name: e['name'] as String,
-                  path: e['path'] as String,
-                  isDir: (e['is_dir'] as bool?) ?? false,
-                ))
-            .toList());
+        ..addAll(entries.map(_treeNodeFromEntry));
       _clearFolderOpenFailure(onlyPath: root);
     } on AlulaException catch (error) {
       if (_folderOpenFailure == null || _folderOpenFailure?.path == root) {
@@ -16719,128 +16742,188 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       final entries = core.workspace.listDir(path);
       _clearFolderOpenFailure();
-      final centeredWorkspaceChanged =
-          workspaceStateIdentity(_workspaceRoot) != workspaceStateIdentity(path);
-      final centered = centeredWorkspaceChanged
-          ? widget.layoutStore.loadCenteredLayout(path)
-          : _centeredLayout;
-      final outlineSort = centeredWorkspaceChanged
-          ? widget.layoutStore.loadOutlineSort(path)
-          : _outlineSort;
-      final outlineFollowCursor = centeredWorkspaceChanged
-          ? widget.layoutStore.loadOutlineFollowCursor(path)
-          : _outlineFollowCursor;
-      final outlineFilterOnType = centeredWorkspaceChanged
-          ? widget.layoutStore.loadOutlineFilterOnType(path)
-          : _outlineFilterOnType;
-      final historyWorkspaceChanged = _findHistoryWorkspaceIdentity !=
-          FindReplaceHistoryStore.workspaceIdentity(path);
-      if (historyWorkspaceChanged) _flushFindHistory();
-      if (_workspaceRoot != path) {
-        unawaited(_stopWorkspaceSearch());
-        if (_searchFailureId case final id?) {
-          _searchFailureId = null;
-          _notifications.dismiss(id);
-        }
-        for (final notice in _notifications.items) {
-          if (notice.actions.any((action) => action.key == _workspaceRetryActionKey)) {
-            _notifications.dismiss(notice.id);
-          }
-        }
-        _shutdownLspWorkspace();
-        _lspReady = false;
-        _lspStarting = false;
-        _lspStatus = 'LSP 未启动';
-        _replaceDiagnostics(const [], resetNavigation: true);
-        _problemsMessageLines.overrides.clear();
-        _syntaxByDoc.clear();
-        _syntaxVersionByDoc.clear();
-        _semanticTokensByDoc.clear();
-        _semanticTokensVersionByDoc.clear();
-        for (final timer in _syntaxRefreshTimers.values) {
-          timer.cancel();
-        }
-        _syntaxRefreshTimers.clear();
-        _pollTimer?.cancel();
-        _pollTimer = null;
-        for (final doc in _allDocs) {
-          doc.lspAttached = false;
-        }
-      }
-      setState(() {
-        if (_workspaceRoot != path) {
-          _quickOpenWorkspaceGeneration++;
-          _gitReady = false;
-          _gitEntries = [];
-          _gitError = null;
-          _searching = false;
-          _searchHits = [];
-          _searchBackendLabel = null;
-          _searchOutcome = null;
-          _selectedSearchHit = null;
-          _selectedSearchDocId = -1;
-          _selectedSearchDocVersion = -1;
-          for (final cancel in _quickOpenCancellations.toList()) { cancel(); }
-          _quickOpenCancellations.clear();
-          _explorerCompareSelection = null;
-          _explorerMultiSelection.clear();
-          _explorerSelectionAnchor = null;
-        }
-        _treeFind.workspaceChanged(path);
-        _workspaceRoot = path;
-        _centeredLayout = centered;
-        _outlineSort = outlineSort;
-        _outlineFollowCursor = outlineFollowCursor;
-        _outlineFilterOnType = outlineFilterOnType;
-        if (centeredWorkspaceChanged) {
-          _outlineFindOpen = false;
-          _outlineFocusBeforeFiltering = null;
-          _outlineFilter.clear();
-          _outlineFindHistory.replaceEntries(const []);
-          _outlineFindFuzzy = true;
-          _clearOutlineFollowSelection();
-        }
-        if (centeredWorkspaceChanged && _zenMode) {
-          _zenLayoutCentered = true;
-          _zenOwnsCentering = !centered;
-        }
-        _treeRoots.clear();
-        _treeRoots.addAll(entries
-            .map((e) => TreeNode(
-                  name: e['name'] as String,
-                  path: e['path'] as String,
-                  isDir: (e['is_dir'] as bool?) ?? false,
-                ))
-            .toList());
-        _pruneExplorerMultiSelection();
-        _statusDetail = '工作区：$path（${entries.length} 项）';
-        _git = GitCli(
-          root: path,
-          registerProcess: core.runtime.registerProcess,
-          unregisterProcess: core.runtime.unregisterProcess,
-        );
-        _refreshGit();
-        _searchService = SearchService(
-          root: path,
-          starter: widget.searchProcessStarter,
-          registerProcess: core.runtime.registerProcess,
-          unregisterProcess: core.runtime.unregisterProcess,
-        );
-        _layout.showRegion('sidebar');
-        _scheduleStateSave();
-      });
+      _applyWorkspaceRoots(
+        WorkspaceRoots.folder(path),
+        entries.map(_treeNodeFromEntry).toList(),
+        status: '工作区：$path（${entries.length} 项）',
+        refreshPrimary: true,
+      );
       _recordRecentWorkspace(path);
-      _loadFindHistoryForWorkspace(path);
-      _syncCenteredLayoutContext();
-      _attachWorkspaceWatcher();
-      _updateLanguageServicePolling();
-      _startResourceMonitoring();
-      _syncCommandContext();
       return true;
     } on AlulaException catch (error) {
       _showFolderOpenFailure(path, error);
       return false;
     }
+  }
+
+  void _applyWorkspaceRoots(
+    WorkspaceRoots roots,
+    List<TreeNode> tree, {
+    required String status,
+    bool refreshPrimary = false,
+  }) {
+    final core = _core!;
+    final path = roots.primary;
+    final primaryChanged = _workspaceRoot != path;
+    final restartPrimary = primaryChanged || refreshPrimary;
+    final centeredWorkspaceChanged =
+        workspaceStateIdentity(_workspaceRoot) != workspaceStateIdentity(path);
+    final centered = centeredWorkspaceChanged
+        ? widget.layoutStore.loadCenteredLayout(path)
+        : _centeredLayout;
+    final outlineSort = centeredWorkspaceChanged
+        ? widget.layoutStore.loadOutlineSort(path)
+        : _outlineSort;
+    final outlineFollowCursor = centeredWorkspaceChanged
+        ? widget.layoutStore.loadOutlineFollowCursor(path)
+        : _outlineFollowCursor;
+    final outlineFilterOnType = centeredWorkspaceChanged
+        ? widget.layoutStore.loadOutlineFilterOnType(path)
+        : _outlineFilterOnType;
+    final historyWorkspaceChanged = _findHistoryWorkspaceIdentity !=
+        FindReplaceHistoryStore.workspaceIdentity(path);
+    if (historyWorkspaceChanged) _flushFindHistory();
+    if (primaryChanged) {
+      unawaited(_stopWorkspaceSearch());
+      if (_searchFailureId case final id?) {
+        _searchFailureId = null;
+        _notifications.dismiss(id);
+      }
+      for (final notice in _notifications.items) {
+        if (notice.actions.any((action) => action.key == _workspaceRetryActionKey)) {
+          _notifications.dismiss(notice.id);
+        }
+      }
+      _shutdownLspWorkspace();
+      _lspReady = false;
+      _lspStarting = false;
+      _lspStatus = 'LSP 未启动';
+      _replaceDiagnostics(const [], resetNavigation: true);
+      _problemsMessageLines.overrides.clear();
+      _syntaxByDoc.clear();
+      _syntaxVersionByDoc.clear();
+      _semanticTokensByDoc.clear();
+      _semanticTokensVersionByDoc.clear();
+      for (final timer in _syntaxRefreshTimers.values) {
+        timer.cancel();
+      }
+      _syntaxRefreshTimers.clear();
+      _pollTimer?.cancel();
+      _pollTimer = null;
+      for (final doc in _allDocs) {
+        doc.lspAttached = false;
+      }
+    }
+    setState(() {
+      if (primaryChanged) {
+        _quickOpenWorkspaceGeneration++;
+        _gitReady = false;
+        _gitEntries = [];
+        _gitError = null;
+        _searching = false;
+        _searchHits = [];
+        _searchBackendLabel = null;
+        _searchOutcome = null;
+        _selectedSearchHit = null;
+        _selectedSearchDocId = -1;
+        _selectedSearchDocVersion = -1;
+        for (final cancel in _quickOpenCancellations.toList()) { cancel(); }
+        _quickOpenCancellations.clear();
+        _explorerCompareSelection = null;
+        _explorerMultiSelection.clear();
+        _explorerSelectionAnchor = null;
+      }
+      _treeFind.workspaceChanged(path);
+      _workspaceRoots = roots;
+      _centeredLayout = centered;
+      _outlineSort = outlineSort;
+      _outlineFollowCursor = outlineFollowCursor;
+      _outlineFilterOnType = outlineFilterOnType;
+      if (centeredWorkspaceChanged) {
+        _outlineFindOpen = false;
+        _outlineFocusBeforeFiltering = null;
+        _outlineFilter.clear();
+        _outlineFindHistory.replaceEntries(const []);
+        _outlineFindFuzzy = true;
+        _clearOutlineFollowSelection();
+      }
+      if (centeredWorkspaceChanged && _zenMode) {
+        _zenLayoutCentered = true;
+        _zenOwnsCentering = !centered;
+      }
+      _treeRoots
+        ..clear()
+        ..addAll(tree);
+      if (_treeKeyboardNode != null &&
+          !_visibleExplorerNodes().contains(_treeKeyboardNode)) {
+        _treeKeyboardNode = null;
+      }
+      _pruneExplorerMultiSelection();
+      _statusDetail = status;
+      if (restartPrimary) {
+        _git = path == null
+            ? null
+            : GitCli(
+                root: path,
+                registerProcess: core.runtime.registerProcess,
+                unregisterProcess: core.runtime.unregisterProcess,
+              );
+        _searchService = path == null
+            ? null
+            : SearchService(
+                root: path,
+                starter: widget.searchProcessStarter,
+                registerProcess: core.runtime.registerProcess,
+                unregisterProcess: core.runtime.unregisterProcess,
+              );
+        if (path != null) _refreshGit();
+      }
+      _layout.showRegion('sidebar');
+      _scheduleStateSave();
+    });
+    _loadFindHistoryForWorkspace(path);
+    _syncCenteredLayoutContext();
+    _attachWorkspaceWatcher();
+    _updateLanguageServicePolling();
+    if (restartPrimary) _startResourceMonitoring();
+    _syncCommandContext();
+  }
+
+  TreeNode _treeNodeFromEntry(Map<String, Object?> entry) => TreeNode(
+        name: entry['name'] as String,
+        path: entry['path'] as String,
+        isDir: (entry['is_dir'] as bool?) ?? false,
+      );
+
+  String _workspaceFolderLabel(String path) {
+    final name = p.basename(path);
+    return name.isEmpty ? path : name;
+  }
+
+  TreeNode _workspaceRootNode(String path, {List<TreeNode>? children}) =>
+      TreeNode(
+        name: _workspaceFolderLabel(path),
+        path: path,
+        isDir: true,
+        isWorkspaceRoot: true,
+      )
+        ..children = children
+        ..expanded = children != null;
+
+  List<TreeNode> _treeForUntitledWorkspace(WorkspaceRoots roots) {
+    if (!_workspaceRoots.isUntitled) {
+      return [
+        for (final path in roots.paths)
+          _workspaceRootNode(
+            path,
+            children: path == _workspaceRoot ? List.of(_treeRoots) : null,
+          ),
+      ];
+    }
+    final byPath = {for (final node in _treeRoots) node.path: node};
+    return [
+      for (final path in roots.paths) byPath[path] ?? _workspaceRootNode(path),
+    ];
   }
 
   void _showFolderOpenFailure(String path, AlulaException error) {
@@ -16959,31 +17042,140 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _showOpenFolderDialog({
     WindowOpenDisposition disposition = WindowOpenDisposition.configured,
   }) async {
-    final controller = TextEditingController(
-        text: _workspaceRoot ?? _defaultFolderSuggestion());
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('打开文件夹'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(labelText: '文件夹路径'),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context), child: const Text('取消')),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, controller.text),
-              child: const Text('打开')),
-        ],
-      ),
+    final result = await _pickWorkspaceFolderPath(
+      title: '打开文件夹',
+      confirm: '打开',
+      initialPath: _workspaceRoot ?? _defaultFolderSuggestion(),
     );
     if (!mounted || result == null || result.isEmpty) return;
     await _routeWorkbenchOpen(
       RecentHistoryEntry(path: result, kind: RecentHistoryKind.workspace),
       disposition: disposition,
     );
+  }
+
+  Future<String?> _pickWorkspaceFolderPath({
+    required String title,
+    required String confirm,
+    required String initialPath,
+  }) {
+    var path = initialPath;
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: TextFormField(
+          initialValue: initialPath,
+          decoration: const InputDecoration(labelText: '文件夹路径'),
+          autofocus: true,
+          onChanged: (value) => path = value,
+          onFieldSubmitted: (value) => Navigator.pop(context, value),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, path),
+            child: Text(confirm),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showAddWorkspaceRoot() async {
+    final core = _core;
+    if (core == null || _disposing || _closingWorkbenchWindow) return;
+    final current = _workspaceRoots;
+    final picked = await _pickWorkspaceFolderPath(
+      title: '将文件夹添加到工作区',
+      confirm: '添加',
+      initialPath: current.primary == null
+          ? _defaultFolderSuggestion()
+          : p.dirname(current.primary!),
+    );
+    if (!mounted || _disposing || _closingWorkbenchWindow ||
+        !identical(_workspaceRoots, current) ||
+        picked == null || picked.isEmpty) {
+      return;
+    }
+    final path = workspaceRootPath(picked);
+    final next = current.add(path);
+    if (identical(next, current)) return;
+    try {
+      final entries = core.workspace.listDir(path);
+      final tree = _treeForUntitledWorkspace(next);
+      tree.last
+        ..children = entries.map(_treeNodeFromEntry).toList()
+        ..expanded = tree.length <= 5;
+      _applyWorkspaceRoots(next, tree, status: '已将文件夹添加到工作区：$path');
+      if (current.primary == null && widget.autoLsp) unawaited(_startLsp());
+    } on AlulaException catch (error) {
+      final message = '无法将文件夹添加到工作区 $path：${error.code} ${error.detail}';
+      setState(() => _statusDetail = message);
+      _notifications.notify(
+        severity: WorkbenchNotificationSeverity.error,
+        message: message,
+        source: '工作区',
+        sourceId: 'alula.workspace',
+        banner: true,
+      );
+    }
+  }
+
+  Future<void> _showRemoveWorkspaceRoot() async {
+    final current = _workspaceRoots;
+    if (current.paths.isEmpty) return;
+    await QuickInput.show(
+      context,
+      hint: '选择要从工作区移除的文件夹',
+      items: [
+        for (final root in current.paths)
+          QuickItem(
+            label: _workspaceFolderLabel(root),
+            description: root,
+            onRun: () async {
+              if (identical(_workspaceRoots, current)) _removeWorkspaceRoot(root);
+            },
+          ),
+      ],
+    );
+  }
+
+  void _removeWorkspaceRoot(String path) {
+    if (!mounted || _core == null || _disposing || _closingWorkbenchWindow) {
+      return;
+    }
+    final current = _workspaceRoots;
+    final next = current.remove(path);
+    if (identical(next, current)) return;
+    _applyWorkspaceRoots(
+      next,
+      _treeForUntitledWorkspace(next),
+      status: '已从工作区移除文件夹：$path',
+    );
+    if (current.primary != next.primary && next.primary != null &&
+        widget.autoLsp) {
+      unawaited(_startLsp());
+    }
+  }
+
+  Future<void> _showWorkspaceRootMenu(TreeNode node, Offset position) async {
+    final current = _workspaceRoots;
+    final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final origin = overlay.globalToLocal(position);
+    final command = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromSize(origin & Size.zero, overlay.size),
+      items: const [
+        PopupMenuItem(value: 'removeRootFolder', child: Text('从工作区移除文件夹')),
+      ],
+    );
+    if (mounted && command != null && identical(_workspaceRoots, current)) {
+      _runCommand(command, arguments: node.path);
+    }
   }
 
   Future<void> _routeWorkbenchOpen(
@@ -16997,6 +17189,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final currentFolder = _workspaceRoot;
     if (launcher != null &&
         isFolder &&
+        !_workspaceRoots.isUntitled &&
         currentFolder != null &&
         _pathsEqual(currentFolder, entry.path)) {
       if (Directory(entry.path).existsSync()) {
@@ -17055,12 +17248,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       // Check access before asking the user to close any editors. The normal
       // open path lists again after confirmation, when the watcher can attach.
       _core!.workspace.listDir(path);
-      final previousRoot = _workspaceRoot;
+      final previousRoots = _workspaceRoots;
       bool isCurrent() =>
           mounted &&
           !_disposing &&
           !_closingWorkbenchWindow &&
-          previousRoot == _workspaceRoot;
+          identical(previousRoots, _workspaceRoots);
       await _requestCloseEditorViews(
         [
           for (final group in _groups.values)
@@ -17261,16 +17454,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return KeyEventResult.handled;
     }
     if (!_treeFind.inputFocus.hasFocus) {
-      final nodes = _visibleExplorerNodes();
-      final selectedIndex = nodes.indexWhere((item) => item.path == _treeKeyboardPath);
-      final selected = selectedIndex < 0 ? null : nodes[selectedIndex];
+      final rows = _visibleExplorerRows();
+      final selectedIndex =
+          rows.indexWhere((row) => identical(row.node, _treeKeyboardNode));
+      final selected = selectedIndex < 0 ? null : rows[selectedIndex].node;
       final key = event.logicalKey;
       if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.arrowUp) {
-        if (nodes.isEmpty) return KeyEventResult.handled;
+        if (rows.isEmpty) return KeyEventResult.handled;
         final step = key == LogicalKeyboardKey.arrowDown ? 1 : -1;
-        final next = (selectedIndex < 0 ? (step > 0 ? 0 : nodes.length - 1) : selectedIndex + step)
-            .clamp(0, nodes.length - 1);
-        final target = nodes[next];
+        final next = (selectedIndex < 0
+                ? (step > 0 ? 0 : rows.length - 1)
+                : selectedIndex + step)
+            .clamp(0, rows.length - 1);
+        final target = rows[next].node;
         if (HardwareKeyboard.instance.isShiftPressed) {
           _extendExplorerSelection(target, selected);
         } else {
@@ -17291,8 +17487,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (selected.isDir && selected.expanded) {
           unawaited(_toggleDir(selected));
         } else {
-          final parent = nodes.where((item) => item.isDir &&
-              _canonicalPath(item.path) == _canonicalPath(p.dirname(selected.path))).firstOrNull;
+          final parent = rows[selectedIndex].parent;
           if (parent != null) _focusExplorerNode(parent);
         }
         return KeyEventResult.handled;
@@ -17350,7 +17545,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _extendExplorerSelection(TreeNode target, TreeNode? previousFocus) {
     if (target.isDir) {
-      _treeKeyboardPath = target.path;
+      _treeKeyboardNode = target;
       setState(() {});
       return;
     }
@@ -17359,7 +17554,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !previousFocus.isDir) {
       _explorerSelectionAnchor = previousFocus.path;
     }
-    _treeKeyboardPath = target.path;
+    _treeKeyboardNode = target;
     final visibleFiles = _visibleExplorerFiles();
     final targetIndex = visibleFiles.indexWhere((file) =>
         _canonicalPath(file.path) == _canonicalPath(target.path));
@@ -17390,7 +17585,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_treeScroll.hasClients) return;
       final nodes = _visibleExplorerNodes();
-      final index = nodes.indexWhere((item) => item.path == node.path);
+      final index = nodes.indexOf(node);
       if (index < 0) return;
       final top = index * 22.0;
       final position = _treeScroll.position;
@@ -17404,7 +17599,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _focusExplorerNode(TreeNode node) {
-    _treeKeyboardPath = node.path;
+    _treeKeyboardNode = node;
     _revealExplorerNode(node);
     if (node.isDir) {
       setState(() {});
@@ -17413,19 +17608,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  List<TreeNode> _visibleExplorerNodes() {
-    final result = <TreeNode>[];
-    void visit(List<TreeNode> nodes) {
+  List<TreeNode> _visibleExplorerNodes() =>
+      _visibleExplorerRows().map((row) => row.node).toList();
+
+  List<_ExplorerTreeRow> _visibleExplorerRows() {
+    final rows = <_ExplorerTreeRow>[];
+    void visit(List<TreeNode> nodes, TreeNode? parent, TreeNode? root, int depth) {
       for (final node in nodes) {
-        if (node.path.isNotEmpty) result.add(node);
+        final owner = node.isWorkspaceRoot ? node : root;
+        if (node.path.isNotEmpty) {
+          rows.add((node: node, parent: parent, root: owner, depth: depth));
+        }
         if (node.isDir && node.expanded && node.children != null) {
-          visit(node.children!);
+          visit(node.children!, node, owner, depth + 1);
         }
       }
     }
 
-    visit(_displayedTreeRoots);
-    return result;
+    visit(_displayedTreeRoots, null, null, 0);
+    return rows;
   }
 
   List<TreeNode> _visibleExplorerFiles() =>
@@ -17449,7 +17650,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _selectExplorerFile(TreeNode node) {
     if (node.isDir || node.path.isEmpty) return;
-    _treeKeyboardPath = node.path;
+    _treeKeyboardNode = node;
     final visibleFiles = _visibleExplorerFiles();
     final clickedPath = _canonicalPath(node.path);
     final clickedIndex = visibleFiles.indexWhere(
@@ -28451,95 +28652,75 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 工作区文件监视（feat-filewatch） ----------
 
   void _attachWorkspaceWatcher() {
-    final root = _workspaceRoot;
-    final current = _watcher;
-    if (root == null) {
-      _stopWorkspaceWatcher();
-      return;
-    }
-    if (current?.root == root) return;
-
-    final generation = ++_watcherGeneration;
-    _watcher = null;
-    final stopping = current?.stop();
-    _watcherTransition =
-        _watcherTransition.catchError((Object error, StackTrace stack) {
-      debugPrint('工作区 watcher 上次切换失败：$error');
-    }).then((_) async {
-      await stopping;
-      if (!mounted ||
-          generation != _watcherGeneration ||
-          _workspaceRoot != root) {
+    final roots = _workspaceRoots.paths;
+    final stopping = [
+      for (final path in _watchers.keys.toList())
+        if (!roots.contains(path)) _watchers.remove(path)!.stop(),
+    ];
+    _watcherTransition = _watcherTransition.then((_) async {
+      await Future.wait(stopping);
+      if (!mounted || _disposing || !identical(roots, _workspaceRoots.paths)) {
         return;
       }
-      final watcher = WorkspaceWatcher(
-        root: root,
-        onChanged: (changes) {
-          if (mounted &&
-              generation == _watcherGeneration &&
-              _workspaceRoot == root) {
-            unawaited(_onWorkspaceChanged(root, changes));
-          }
-        },
-        onStatusChanged: (state, _) {
-          if (!mounted ||
-              _disposing ||
-              generation != _watcherGeneration ||
-              _workspaceRoot != root) {
-            return;
-          }
-          final (severity, message) = switch (state) {
-            WorkspaceWatchState.recovering => (
-                WorkbenchNotificationSeverity.warning,
-                '工作区文件监听中断，正在重新订阅并重扫受影响的目录。',
-              ),
-            WorkspaceWatchState.degraded => (
-                WorkbenchNotificationSeverity.warning,
-                '部分目录的文件监听暂不可用，将继续重扫并重试。',
-              ),
-            WorkspaceWatchState.perDirectory => (
-                WorkbenchNotificationSeverity.info,
-                '当前文件系统不支持递归监听，已切换到逐目录监听。',
-              ),
-            WorkspaceWatchState.watching => (
-                WorkbenchNotificationSeverity.info,
-                '工作区文件监听已恢复。',
-              ),
-          };
-          _notifications.notify(
-            severity: severity,
-            message: message,
-            source: '工作区文件监听',
-            sourceId: 'alula.workspaceWatcher',
-          );
-        },
-      );
-      _watcher = watcher;
-      await watcher.start();
-      if (generation != _watcherGeneration && identical(_watcher, watcher)) {
-        _watcher = null;
-        await watcher.stop();
-      }
+      await Future.wait([
+        for (final root in roots)
+          if (!_watchers.containsKey(root)) _startWorkspaceWatcher(root),
+      ]);
     }).catchError((Object error, StackTrace stack) {
       debugPrint('工作区 watcher 切换失败：$error');
     });
   }
 
+  Future<void> _startWorkspaceWatcher(String root) async {
+    late final WorkspaceWatcher watcher;
+    bool isCurrent() =>
+        mounted && !_disposing && identical(_watchers[root], watcher);
+    watcher = WorkspaceWatcher(
+      root: root,
+      onChanged: (changes) {
+        if (isCurrent()) unawaited(_onWorkspaceChanged(root, changes));
+      },
+      onStatusChanged: (state, _) {
+        if (!isCurrent()) return;
+        final (severity, message) = switch (state) {
+          WorkspaceWatchState.recovering => (
+              WorkbenchNotificationSeverity.warning,
+              '工作区文件监听中断，正在重新订阅并重扫受影响的目录。',
+            ),
+          WorkspaceWatchState.degraded => (
+              WorkbenchNotificationSeverity.warning,
+              '部分目录的文件监听暂不可用，将继续重扫并重试。',
+            ),
+          WorkspaceWatchState.perDirectory => (
+              WorkbenchNotificationSeverity.info,
+              '当前文件系统不支持递归监听，已切换到逐目录监听。',
+            ),
+          WorkspaceWatchState.watching => (
+              WorkbenchNotificationSeverity.info,
+              '工作区文件监听已恢复。',
+            ),
+        };
+        _notifications.notify(
+          severity: severity,
+          message: message,
+          source: '工作区文件监听',
+          sourceId: 'alula.workspaceWatcher',
+        );
+      },
+    );
+    _watchers[root] = watcher;
+    await watcher.start();
+  }
+
   void _stopWorkspaceWatcher() {
-    ++_watcherGeneration;
-    final watcher = _watcher;
-    _watcher = null;
-    // Start native watch cancellation now. Waiting for a queued workspace
-    // transition can delay handle release while the workbench is disposing.
-    final stopping = watcher?.stop();
-    _watcherTransition =
-        _watcherTransition.catchError((Object error, StackTrace stack) {
-      debugPrint('工作区 watcher 切换失败：$error');
-    }).then((_) async {
-      await stopping;
-    }).catchError((Object error, StackTrace stack) {
-      debugPrint('工作区 watcher 停止失败：$error');
-    });
+    final watchers = _watchers.values.toList();
+    _watchers.clear();
+    // Cancel native watches before the next queued reconciliation.
+    for (final watcher in watchers) {
+      unawaited(watcher.stop().catchError((Object error, StackTrace stack) {
+        debugPrint('工作区 watcher 停止失败：$error');
+      }));
+    }
   }
 
   /// 外部变更（防抖后）：刷新文件树 + Git 状态；打开文档若在磁盘上被外部
@@ -28548,9 +28729,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String root,
     WorkspaceChanges changes,
   ) async {
-    if (!mounted || _workspaceRoot != root) return;
+    if (!mounted || !_workspaceRoots.paths.contains(root)) return;
     _refreshTree(changes: changes);
-    _refreshGit();
+    if (_workspaceRoot == root) _refreshGit();
     await _checkExternalChanges(changes: changes);
   }
 
@@ -28583,7 +28764,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     var refreshed = false;
-    if (changes?.refreshesDirectory(root) ?? true) {
+    if (!_workspaceRoots.isUntitled &&
+        (changes?.refreshesDirectory(root) ?? true)) {
       try {
         final children = reload(root, _treeRoots);
         _treeRoots
@@ -32578,7 +32760,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildSidebar() {
-    final visibleTreeNodes = _visibleExplorerNodes();
+    final rows = _visibleExplorerRows();
     final treeRoot = _workspaceRoot;
     final platform = defaultTargetPlatform;
     return Container(
@@ -32595,7 +32777,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 children: [
                   Expanded(
                     child: Text(
-                      treeRoot == null ? '资源管理器' : _nameOf(treeRoot),
+                      _workspaceRoots.isUntitled
+                          ? '无标题工作区'
+                          : treeRoot == null ? '资源管理器' : _nameOf(treeRoot),
                       style: TextStyle(
                         color: const Color(0xFFCCCCCC),
                         fontFamily: switch (platform) {
@@ -32633,10 +32817,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           Expanded(
             child: _workspaceRoot == null
                 ? Center(
-                    child: Text('点击右上角图标打开文件夹',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: Colors.grey.shade500, fontSize: 12)))
+                    child: _workspaceRoots.isUntitled
+                        ? TextButton(
+                            onPressed: () => _runCommand('workbench.action.addRootFolder'),
+                            child: const Text('将文件夹添加到工作区…'),
+                          )
+                        : Text('点击右上角图标打开文件夹',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                color: Colors.grey.shade500, fontSize: 12)))
                 : Focus(
                     key: const ValueKey('explorer-tree-focus'),
                     focusNode: _treeFocusNode,
@@ -32652,13 +32841,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       Expanded(child: ListView.builder(
                         controller: _treeScroll,
                         itemExtent: 22,
-                        itemCount: visibleTreeNodes.length,
+                        itemCount: rows.length,
                         itemBuilder: (context, i) {
-                          final node = visibleTreeNodes[i];
-                          final depth = treeRoot == null ? 0 :
-                              (p.split(p.relative(node.path, from: treeRoot)).length - 1)
-                                  .clamp(0, TreeFindController.maxDirectoryDepth);
-                          return _buildNode(node, depth, includeChildren: false);
+                          final row = rows[i];
+                          return _buildNode(
+                            row.node,
+                            row.depth.clamp(0, TreeFindController.maxDirectoryDepth),
+                            root: row.root,
+                          );
                         },
                       )),
                     ]),
@@ -34165,7 +34355,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Widget _buildNode(TreeNode node, int depth, {bool includeChildren = true}) {
+  Widget _buildNode(TreeNode node, int depth, {TreeNode? root}) {
     final activePaths = _allDocs.map((d) => d.path).toSet();
     final compareSelection = _explorerCompareSelection;
     final isSelectedForCompare = compareSelection != null &&
@@ -34174,16 +34364,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _canonicalPath(node.path);
     final isExplorerMultiSelected =
         !node.isDir && _isExplorerFileSelected(node.path);
-    final isKeyboardFocused = _treeFocusNode.hasFocus && _treeKeyboardPath == node.path;
-    return Column(children: [
-      InkWell(
-        key: ValueKey('explorer-node:${node.path}'),
-        onSecondaryTapUp: node.isDir || node.path.isEmpty
-            ? null
-            : (details) => unawaited(
-                _showExplorerCompareContextMenu(node, details.globalPosition)),
+    final isKeyboardFocused =
+        _treeFocusNode.hasFocus && identical(_treeKeyboardNode, node);
+    final row = InkWell(
+        key: node.isWorkspaceRoot
+            ? ValueKey('workspace-root:${node.path}')
+            : root == null
+                ? ValueKey('explorer-node:${node.path}')
+                : ValueKey((root.path, node.path)),
+        onSecondaryTapUp: node.isWorkspaceRoot
+            ? (details) => unawaited(
+                _showWorkspaceRootMenu(node, details.globalPosition))
+            : node.isDir || node.path.isEmpty
+                ? null
+                : (details) => unawaited(
+                    _showExplorerCompareContextMenu(node, details.globalPosition)),
         onTap: () {
-          _treeKeyboardPath = node.path;
+          _treeKeyboardNode = node;
           if (node.isDir) {
             setState(() {
               _explorerMultiSelection.clear();
@@ -34234,10 +34431,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ],
           ),
         ),
-      ),
-      if (includeChildren && node.isDir && node.expanded && node.children != null)
-        ...node.children!.map((c) => _buildNode(c, depth + 1)),
-    ]);
+    );
+    return node.isWorkspaceRoot ? Tooltip(message: node.path, child: row) : row;
   }
 
   // ---------- 编辑器区：标签条 + 编辑器 ----------
@@ -43250,12 +43445,25 @@ class _ResolvedExplorerCompareFile {
   final DateTime modified;
 }
 
+typedef _ExplorerTreeRow = ({
+  TreeNode node,
+  TreeNode? parent,
+  TreeNode? root,
+  int depth,
+});
+
 class TreeNode {
-  TreeNode({required this.name, required this.path, required this.isDir});
+  TreeNode({
+    required this.name,
+    required this.path,
+    required this.isDir,
+    this.isWorkspaceRoot = false,
+  });
 
   final String name;
   final String path;
   final bool isDir;
+  final bool isWorkspaceRoot;
   bool expanded = false;
   List<TreeNode>? children;
 }
