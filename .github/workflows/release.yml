@@ -234,8 +234,8 @@ jobs:
           unpacked="$(pwd -P)/alula_app.app"
           executable="$unpacked/Contents/MacOS/alula_app"
           core="$unpacked/Contents/MacOS/libalula_core.dylib"
-          lipo -verify_arch "$MACH_ARCH" "$executable"
-          lipo -verify_arch "$MACH_ARCH" "$core"
+          lipo "$executable" -verify_arch "$MACH_ARCH"
+          lipo "$core" -verify_arch "$MACH_ARCH"
           codesign --verify --deep --strict "$unpacked"
 
           cat > window-ready.swift <<'SWIFT'
