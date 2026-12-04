@@ -13,6 +13,10 @@ Alula Code is a desktop code editor designed for a small memory footprint. Flutt
 
 Windows, Linux, and macOS are the target platforms. See the [milestones](docs/03-里程碑计划与验收标准.md) and [feature matrix](docs/11-VSCode功能对照矩阵.md) for platform validation and work in progress.
 
+## Download a preview
+
+Get the portable archives and launch instructions from [GitHub Releases](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases). The [release guide](docs/releases/README.md) covers building and publishing new versions.
+
 ## Run from source
 
 Install Git, stable Rust, Flutter 3.47.8, and the desktop build tools for your platform. Run `flutter doctor -v` to check your setup. Windows requires Visual Studio's Desktop development with C++ workload. Linux requires Clang, CMake, Ninja, pkg-config, and the GTK 3 development libraries. macOS requires Xcode. Start in the repository root.

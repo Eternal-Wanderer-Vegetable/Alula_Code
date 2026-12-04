@@ -1,85 +1,209 @@
 name: Release
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'docs/releases/**'
   push:
     tags: ['v*']
 
 permissions:
-  contents: write  # Required to publish a GitHub Release.
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  windows:
-    name: Package Windows x64
-    runs-on: windows-latest
+  prepare:
+    name: Validate release version
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      preview: ${{ steps.version.outputs.preview }}
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: subosito/flutter-action@v2
         with:
-          channel: stable
-          cache: true
-      - name: Build Rust core (alula_core.dll)
-        run: bash scripts/build_core.sh
-      - name: Flutter build (Release)
-        run: flutter build windows --release
-        working-directory: app
-      - name: Copy the Rust core DLL next to the executable
-        shell: pwsh
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check tag, app version and source
+        id: version
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          Copy-Item app/native/alula_core.dll app/build/windows/x64/runner/Release/ -Force
-      - name: Create the ZIP archive
-        shell: pwsh
-        run: |
-          Compress-Archive -Path app/build/windows/x64/runner/Release/* `
-            -DestinationPath alula-code-${{ github.ref_name }}-windows-x64.zip
-      - uses: actions/upload-artifact@v7
-        with:
-          name: windows-x64
-          path: alula-code-${{ github.ref_name }}-windows-x64.zip
+          version=$(sed -nE 's/^version:[[:space:]]+([^[:space:]#]+).*/\1/p' app/pubspec.yaml)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$ ]]; then
+            echo "::error::Expected a numeric version in app/pubspec.yaml"
+            exit 1
+          fi
+          version=${version%%+*}
+          tag="v$version"
+          preview=false
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            tag="$GITHUB_REF_NAME"
+            if [[ ! "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-preview(\.[0-9]+)?)?$ || "${BASH_REMATCH[1]}" != "$version" ]]; then
+              echo "::error::Expected v$version, v$version-preview, or v$version-preview.N"
+              exit 1
+            fi
+            if [[ -n "${BASH_REMATCH[2]}" ]]; then
+              preview=true
+            fi
+            if ! git merge-base --is-ancestor HEAD "refs/remotes/origin/$DEFAULT_BRANCH"; then
+              echo "::error::The release commit must be on $DEFAULT_BRANCH"
+              exit 1
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "preview=$preview" >> "$GITHUB_OUTPUT"
 
-  linux:
-    name: Package Linux x64
-    runs-on: ubuntu-latest
+  package:
+    name: Package ${{ matrix.platform }} x64
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: windows, os: windows-latest, extension: zip }
+          - { platform: linux, os: ubuntu-24.04, extension: tar.gz }
+    env:
+      ARCHIVE: alula-code-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}-x64.${{ matrix.extension }}
     steps:
       - uses: actions/checkout@v7
-      - name: Install Flutter Linux build dependencies
+        with:
+          persist-credentials: false
+      - name: Install Linux desktop build and smoke-test dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb xauth xdotool
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.47.8
           channel: stable
           cache: true
-      - name: Build Rust core (libalula_core.so)
+      - name: Build Rust core
+        shell: bash
         run: bash scripts/build_core.sh
-      - name: Flutter build (Release)
-        run: flutter build linux --release
+      - name: Build desktop app
         working-directory: app
-      - name: Copy the Rust core shared library into the bundle
-        run: cp app/native/libalula_core.so app/build/linux/x64/release/bundle/
-      - name: Create the tar.gz archive
+        shell: bash
         run: |
-          tar -czf alula-code-${{ github.ref_name }}-linux-x64.tar.gz -C app/build/linux/x64/release bundle
+          flutter pub get --enforce-lockfile
+          flutter build ${{ matrix.platform }} --release --no-pub
+          git diff --exit-code -- ../Cargo.lock pubspec.lock
+      - name: Create and smoke-test Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bundle = 'app/build/windows/x64/runner/Release'
+          Copy-Item app/native/alula_core.dll, LICENSE -Destination $bundle
+          Compress-Archive -Path "$bundle/*" -DestinationPath $env:ARCHIVE
+          $unpacked = Join-Path $env:RUNNER_TEMP 'alula-archive-smoke'
+          Expand-Archive -LiteralPath $env:ARCHIVE -DestinationPath $unpacked
+          $exe = Join-Path $unpacked 'alula_app.exe'
+          $core = (Resolve-Path (Join-Path $unpacked 'alula_core.dll')).Path
+          $log = Join-Path $env:RUNNER_TEMP 'alula-smoke-stderr.log'
+          $process = Start-Process -FilePath $exe -WorkingDirectory $unpacked -PassThru -RedirectStandardError $log
+          try {
+            $deadline = (Get-Date).AddSeconds(30)
+            do {
+              $process.Refresh()
+              if ($process.HasExited) { throw "Alula exited with code $($process.ExitCode)" }
+              if ($process.MainWindowHandle -ne [IntPtr]::Zero -and $process.Modules.FileName -contains $core) {
+                Write-Host 'Extracted Alula opened its main window and loaded the bundled Rust core.'
+                break
+              }
+              Start-Sleep -Milliseconds 250
+            } while ((Get-Date) -lt $deadline)
+            if ($process.MainWindowHandle -eq [IntPtr]::Zero -or $process.Modules.FileName -notcontains $core) {
+              throw 'The main window or bundled Rust core did not become available'
+            }
+          } finally {
+            if (!$process.HasExited) { Stop-Process -Id $process.Id }
+            Get-Content $log
+          }
+      - name: Create and smoke-test Linux archive
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          release=app/build/linux/x64/release
+          cp app/native/libalula_core.so LICENSE "$release/bundle/"
+          tar -czf "$ARCHIVE" -C "$release" bundle
+          unpacked=$(mktemp -d "$RUNNER_TEMP/alula-archive-smoke.XXXXXX")
+          tar -xzf "$ARCHIVE" -C "$unpacked"
+          cd "$unpacked/bundle"
+          dependencies=$(ldd ./alula_app ./libalula_core.so)
+          if [[ "$dependencies" == *'not found'* ]]; then
+            printf '%s\n' "$dependencies"
+            exit 1
+          fi
+          xvfb-run -a env GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 bash -euo pipefail <<'BASH'
+          ./alula_app > "$RUNNER_TEMP/alula-smoke.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true; cat "$RUNNER_TEMP/alula-smoke.log"' EXIT
+          for ((attempt=0; attempt<60; attempt++)); do
+            kill -0 "$pid" || exit 1
+            if xdotool search --onlyvisible --pid "$pid" >/dev/null 2>&1 &&
+               grep -Fq "$PWD/libalula_core.so" "/proc/$pid/maps"; then
+              echo 'Extracted Alula opened its main window and loaded the bundled Rust core.'
+              exit 0
+            fi
+            sleep 0.5
+          done
+          echo 'The main window or bundled Rust core did not become available' >&2
+          exit 1
+          BASH
       - uses: actions/upload-artifact@v7
         with:
-          name: linux-x64
-          path: alula-code-${{ github.ref_name }}-linux-x64.tar.gz
+          name: release-${{ matrix.platform }}-x64
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
 
   publish:
     name: Publish GitHub Release
-    needs: [windows, linux]
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [prepare, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
+          pattern: release-*-x64
+          path: release-assets
           merge-multiple: true
-      - uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            alula-code-*-windows-x64.zip
-            alula-code-*-linux-x64.tar.gz
-          generate_release_notes: true
-        # Add the macOS packaging job to needs when DMG packaging and signing are ready.
+      - name: Create checksums and publish verified packages
+        working-directory: release-assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          PREVIEW: ${{ needs.prepare.outputs.preview }}
+        run: |
+          windows="alula-code-$TAG-windows-x64.zip"
+          linux="alula-code-$TAG-linux-x64.tar.gz"
+          test -s "$windows"
+          test -s "$linux"
+          sha256sum "$windows" "$linux" > SHA256SUMS.txt
+          title="Alula Code ${TAG#v}"
+          flags=(--generate-notes)
+          if [[ -f "../docs/releases/$TAG.md" ]]; then
+            flags=(--notes-file "../docs/releases/$TAG.md")
+          fi
+          if [[ "$PREVIEW" == true ]]; then
+            title="${title/-preview/ Preview}"
+            flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$TAG" "$windows" "$linux" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" "${flags[@]}"
