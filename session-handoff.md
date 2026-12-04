@@ -4,6 +4,10 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
+0.1.0 开发预览（feat-565）已发布。标签 `v0.1.0-preview` 指向 `641dddbb`。两端归档和 Rust 核心通过解包启动检查，下载回读的 SHA-256 一致。[GitHub Release](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.1.0-preview) · [发布运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249480698)
+
+发布入口位于 `.github/workflows/release.yml`，维护步骤见[发布指南](docs/releases/README.md)。macOS 分发待签名、公证与平台验收。
+
 Issue #26 对应 P05.512 / feat-564 和 PR #66。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)记录两端发布构建与窗口操作，[最终排字复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/typography/README.md)记录中文 Explorer 标题、标签和正文基线。排字实现位于 `app/lib/workbench/editor_presentation.dart` 和 `workbench_page.dart`，Explorer 的窄窗、键盘和系统字号覆盖位于 `app/test/workbench_explorer_header_test.dart`。
 
 Dependabot 版本更新配置位于 `.github/dependabot.yml`，分支 `codex/enable-dependabot`。验证证据见启用 PR。后续从最新 `main` 接续产品待办。配置合入后可在 GitHub 的 Dependabot 页面核对 Cargo、Pub 和 GitHub Actions 的首次更新任务。

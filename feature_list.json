@@ -7337,6 +7337,15 @@
       "evidence": "PR #66 保存工作台修复和两端六态复测。补测 Linux 三组标签条上下缘均在 1 逻辑像素内，补齐标题区窗口控制和同文本排字。记录见 docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md 与 typography/README.md。物理 Linux 显示验收由 #67 跟踪，Flutter X11 关闭告警由 #68 跟踪。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-565",
+      "name": "开发预览发布流水线与 0.1.0 预览",
+      "description": "在 GitHub Actions 验证版本标签，构建 Windows x64 和 Linux x64 便携包，解包启动并核对随包 Rust 核心加载后发布 GitHub 预览版。",
+      "dependencies": [],
+      "status": "done",
+      "evidence": "PR #69 已合入 main。标签 v0.1.0-preview 指向 641dddbb。两端归档解包启动并加载 Rust 核心；发布后重新下载并核对 SHA-256。GitHub Release https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.1.0-preview；发布运行 https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249480698；主线 CI https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249390532。本地 bash init.sh 通过，Flutter 2,276 项通过、3 项跳过。",
+      "track": "release-engineering"
     }
   ],
   "active_track": "vscode-builtin-parity",
