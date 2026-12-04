@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-04 更新）
 
+### P06 FS-15 / feat-568 递归文件监听与路径合批（2026-12-04）
+
+- Issue #74。文件事件按路径合批，Explorer 仅重列受影响的目录，已打开文档按路径过滤后沿用 P02 判定。切根释放旧订阅和待发批次。Windows、WSL2 Linux 和固定版对照见[验收记录](docs/diagnostics/2026-12-04-p06/fs-15-recursive-watcher.md)。
+
 ### P06 FS-14 / feat-567 本地文件服务读写与错误契约（2026-12-04）
 
 - Issue #73。ABI 55 提供本地 stat 元数据，区分缺失、路径类型错误、文件只读、权限拒绝和原子替换失败。真实目录复验包含 Windows ACL、Windows 目标文件占用、Linux 目录权限及包含 BOM、Emoji、CRLF 的读写和监听。[验收记录](docs/diagnostics/2026-12-04-p06/fs-14-local-file-service.md)。

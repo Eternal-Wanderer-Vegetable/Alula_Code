@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:alula_app/workspace/workspace_watcher.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 void main() {
   late Directory dir;
@@ -20,7 +21,7 @@ void main() {
     final w = WorkspaceWatcher(
         root: dir.path,
         debounce: const Duration(milliseconds: 150),
-        onChanged: () => calls++);
+        onChanged: (_) => calls++);
     await w.start();
 
     File('${dir.path}${Platform.pathSeparator}a.txt').writeAsStringSync('1');
@@ -37,7 +38,7 @@ void main() {
     final w = WorkspaceWatcher(
         root: dir.path,
         debounce: const Duration(milliseconds: 100),
-        onChanged: () => calls++);
+        onChanged: (_) => calls++);
     await w.start();
     await w.stop();
 
@@ -52,7 +53,7 @@ void main() {
       ..createSync();
     final watcher = WorkspaceWatcher(
       root: workspace.path,
-      onChanged: () {},
+      onChanged: (_) {},
     );
     await watcher.start();
     await watcher.stop();
@@ -66,7 +67,7 @@ void main() {
     final w = WorkspaceWatcher(
         root: dir.path,
         debounce: const Duration(milliseconds: 150),
-        onChanged: () => calls++);
+        onChanged: (_) => calls++);
     await w.start();
 
     File('${dir.path}${Platform.pathSeparator}pending.txt')
@@ -84,7 +85,7 @@ void main() {
     final w = WorkspaceWatcher(
         root: dir.path,
         debounce: const Duration(milliseconds: 100),
-        onChanged: () => calls++);
+        onChanged: (_) => calls++);
 
     await w.start();
     await w.stop();
@@ -103,7 +104,7 @@ void main() {
     final w = WorkspaceWatcher(
         root: dir.path,
         debounce: const Duration(milliseconds: 100),
-        onChanged: () => calls++);
+        onChanged: (_) => calls++);
     await w.start();
 
     final sub = Directory('${dir.path}${Platform.pathSeparator}sub')
@@ -112,5 +113,57 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 500));
     expect(calls, greaterThanOrEqualTo(1), reason: '递归监视应捕获子目录事件');
     await w.stop();
+  });
+
+  test('existing and newly moved nested directories report change paths',
+      () async {
+    final nested = Directory(p.join(dir.path, 'nested', 'deep'))
+      ..createSync(recursive: true);
+    final original = File(p.join(nested.path, 'original.txt'))
+      ..writeAsStringSync('original');
+    final peer = p.join(dir.path, 'nested-peer', 'unrelated.txt');
+    final batches = <WorkspaceChanges>[];
+    final watcher = WorkspaceWatcher(
+      root: dir.path,
+      debounce: const Duration(milliseconds: 80),
+      onChanged: batches.add,
+    );
+    addTearDown(watcher.stop);
+    await watcher.start();
+
+    Future<void> expectChanged(List<String> paths) async {
+      bool seen() =>
+          paths.every((path) => batches.any((batch) => batch.affects(path)));
+      for (var attempt = 0; attempt < 100 && !seen(); attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+      expect(seen(), isTrue, reason: paths.join(', '));
+      expect(batches.any((batch) => batch.affects(peer)), isFalse);
+      batches.clear();
+    }
+
+    original.writeAsStringSync('updated');
+    await expectChanged([original.path]);
+    final branch = Directory(p.join(nested.path, 'new', 'leaf'))
+      ..createSync(recursive: true);
+    final added = File(p.join(branch.path, 'added.txt'))
+      ..writeAsStringSync('0');
+    for (var edit = 1; edit < 30; edit++) {
+      added.writeAsStringSync('$edit');
+    }
+    await expectChanged([added.path]);
+    expect(added.readAsStringSync(), '29');
+
+    final moved = nested.parent.renameSync(p.join(dir.path, 'moved'));
+    final movedFile = File(p.join(moved.path, 'deep', 'original.txt'));
+    await expectChanged([original.path, movedFile.path]);
+    expect(movedFile.readAsStringSync(), 'updated');
+    // A separate write to a previously existing leaf verifies the subscription
+    // was installed again at the new path, beyond the move's initial batch.
+    movedFile.writeAsStringSync('updated after move');
+    await expectChanged([movedFile.path]);
+    moved.deleteSync(recursive: true);
+    await expectChanged([movedFile.path]);
+    expect(moved.existsSync(), isFalse);
   });
 }

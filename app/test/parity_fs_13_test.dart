@@ -107,7 +107,7 @@ void main() {
     final watcher = WorkspaceWatcher(
       root: decoded,
       debounce: const Duration(milliseconds: 40),
-      onChanged: () {
+      onChanged: (_) {
         if (!changed.isCompleted) changed.complete();
       },
     );

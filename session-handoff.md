@@ -4,6 +4,8 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
+Issue #74 的 FS-15 / feat-568 由分支 `codex/issue-74-recursive-watch` 交付。监听与路径合批位于 `app/lib/workspace/workspace_watcher.dart`，工作台更新在 `app/lib/workbench/workbench_page.dart`。两平台实测、复测命令与覆盖边界见[验收记录](docs/diagnostics/2026-12-04-p06/fs-15-recursive-watcher.md)。
+
 Issue #73 的 FS-14 / feat-567 完成本地文件 stat 与错误契约。Rust 入口在 `crates/editor-workspace/src/lib.rs`、`crates/editor-doc/src/lib.rs`，ABI 55 同步了 Dart bridge。复用了 `app/lib/workspace/workspace_watcher.dart`，原子保存触发监听已由真实目录复验。[平台、复测命令与覆盖边界](docs/diagnostics/2026-12-04-p06/fs-14-local-file-service.md)。
 
 Issue #72 的 FS-13 / feat-566 已完成独立切片。转换位于 `app/lib/workspace/local_file_uri.dart`，Rust 握手 URI 位于 `crates/editor-lsp/src/lib.rs`，文件枚举与链接保存位于 `crates/editor-workspace`、`crates/editor-doc`。平台夹具和未覆盖状态见[验收记录](docs/diagnostics/2026-12-04-p06/fs-13-local-file-uri.md)。
@@ -571,6 +573,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- FS-15 的 macOS 实机与网络卷未验收。文件监听超限与原生事件溢出恢复由 P06 后续覆盖。
+
 - [#67 物理 Linux 显示验收](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/67) 等待接入实体显示器。已采集的 Linux 六态来自 WSL2 X11/Xvfb。[#68 Flutter X11 关闭告警](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/68) 绑定 Flutter 3.47.8 和上游 #197516。[补充复验](docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md)
 
 - P14 / feat-036 接续系统 URI 打开、确认、可信域与允许域持久化，并覆盖三个平台的真实系统行为。P05 已验证源编辑器焦点及本地 file URI 打开。
@@ -1003,7 +1007,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-从最新 `main` 核对 Issue #73 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
+从最新 `main` 核对 Issue #74 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
 
 从最新 `main` 接续。物理 Linux 显示设备和 Flutter 更新具备后，按 #67 和 #68 的验收项复测。
 

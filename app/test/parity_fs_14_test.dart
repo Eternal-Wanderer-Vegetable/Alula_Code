@@ -47,7 +47,7 @@ void main() {
     final watcher = WorkspaceWatcher(
       root: root.path,
       debounce: const Duration(milliseconds: 30),
-      onChanged: () {
+      onChanged: (_) {
         if (!observed.isCompleted) observed.complete();
       },
     );
