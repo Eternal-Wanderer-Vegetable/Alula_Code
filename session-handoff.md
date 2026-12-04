@@ -4,6 +4,8 @@ Last Updated: 2026-12-04
 
 ## Current Objective
 
+Issue #73 的 FS-14 / feat-567 完成本地文件 stat 与错误契约。Rust 入口在 `crates/editor-workspace/src/lib.rs`、`crates/editor-doc/src/lib.rs`，ABI 55 同步了 Dart bridge。复用了 `app/lib/workspace/workspace_watcher.dart`，原子保存触发监听已由真实目录复验。[平台、复测命令与覆盖边界](docs/diagnostics/2026-12-04-p06/fs-14-local-file-service.md)。
+
 Issue #72 的 FS-13 / feat-566 已完成独立切片。转换位于 `app/lib/workspace/local_file_uri.dart`，Rust 握手 URI 位于 `crates/editor-lsp/src/lib.rs`，文件枚举与链接保存位于 `crates/editor-workspace`、`crates/editor-doc`。平台夹具和未覆盖状态见[验收记录](docs/diagnostics/2026-12-04-p06/fs-13-local-file-uri.md)。
 
 0.1.0 开发预览（feat-565）已发布。标签 `v0.1.0-preview` 指向 `641dddbb`。两端归档和 Rust 核心通过解包启动检查，下载回读的 SHA-256 一致。[GitHub Release](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.1.0-preview) · [发布运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47249480698)
@@ -1001,7 +1003,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-从最新 `main` 核对 Issue #72 的关联 PR 和合入状态。P06 阶段入口仍由 #28 和总 Issue #71 跟踪。
+从最新 `main` 核对 Issue #73 的关联 PR 和合入状态，再按总 Issue #71 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
 
 从最新 `main` 接续。物理 Linux 显示设备和 Flutter 更新具备后，按 #67 和 #68 的验收项复测。
 

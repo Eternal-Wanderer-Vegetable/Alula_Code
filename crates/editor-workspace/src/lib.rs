@@ -1,12 +1,10 @@
-//! 工作区文件系统操作：目录枚举、文件读取。
-//!
-//! MVP 边界（docs/03 Phase 1）：UTF-8 文本文件；二进制/非 UTF-8 文件返回
-//! BinaryFile 错误（编码处理是 Phase 1 后续任务）。文件监视（notify）下一增量接入。
+//! 本地工作区文件元数据、目录枚举与文本读取。
 
 use editor_doc::{DecodeError, DecodedTextFile, TextEncoding};
 use serde::Serialize;
 use std::io;
 use std::path::Path;
+use std::time::UNIX_EPOCH;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct DirEntry {
@@ -17,10 +15,30 @@ pub struct DirEntry {
     pub size: u64,
 }
 
+#[derive(Debug, Clone, Copy, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FileKind {
+    File,
+    Directory,
+    Other,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FileStat {
+    pub kind: FileKind,
+    pub size: u64,
+    pub modified_ms: Option<i64>,
+    pub readonly: bool,
+    pub is_symlink: bool,
+}
+
 #[derive(Debug)]
 pub enum WorkspaceError {
     NotFound(String),
     NotADirectory(String),
+    IsADirectory(String),
+    PermissionDenied(String),
     BinaryFile(String),
     UnsupportedEncoding(String, String),
     Io(String),
@@ -31,6 +49,8 @@ impl std::fmt::Display for WorkspaceError {
         match self {
             WorkspaceError::NotFound(p) => write!(f, "路径不存在: {p}"),
             WorkspaceError::NotADirectory(p) => write!(f, "不是目录: {p}"),
+            WorkspaceError::IsADirectory(p) => write!(f, "路径是目录: {p}"),
+            WorkspaceError::PermissionDenied(p) => write!(f, "权限被拒绝: {p}"),
             WorkspaceError::BinaryFile(p) => write!(f, "二进制文件（MVP 暂不支持）: {p}"),
             WorkspaceError::UnsupportedEncoding(p, detail) => {
                 write!(f, "不支持或无法识别文件编码 ({p}): {detail}")
@@ -48,8 +68,42 @@ fn workspace_io_error(path: &str, error: io::Error) -> WorkspaceError {
     match error.kind() {
         io::ErrorKind::NotFound => WorkspaceError::NotFound(path.to_string()),
         io::ErrorKind::NotADirectory => WorkspaceError::NotADirectory(path.to_string()),
+        io::ErrorKind::IsADirectory => WorkspaceError::IsADirectory(path.to_string()),
+        io::ErrorKind::PermissionDenied => WorkspaceError::PermissionDenied(path.to_string()),
         _ => WorkspaceError::Io(error.to_string()),
     }
+}
+
+/// 获取本地元数据。符号链接使用目标的元数据，同时保留链接标记。
+pub fn stat(path: &str) -> Result<FileStat, WorkspaceError> {
+    let link = std::fs::symlink_metadata(path).map_err(|error| workspace_io_error(path, error))?;
+    let is_symlink = link.is_symlink();
+    let metadata = if is_symlink {
+        std::fs::metadata(path).map_err(|error| workspace_io_error(path, error))?
+    } else {
+        link
+    };
+    let kind = if metadata.is_file() {
+        FileKind::File
+    } else if metadata.is_dir() {
+        FileKind::Directory
+    } else {
+        FileKind::Other
+    };
+    let modified_ms = metadata.modified().ok().and_then(|time| {
+        let millis = match time.duration_since(UNIX_EPOCH) {
+            Ok(duration) => duration.as_millis() as i128,
+            Err(error) => -(error.duration().as_millis() as i128),
+        };
+        i64::try_from(millis).ok()
+    });
+    Ok(FileStat {
+        kind,
+        size: metadata.len(),
+        modified_ms,
+        readonly: metadata.permissions().readonly(),
+        is_symlink,
+    })
 }
 
 /// 枚举目录（目录在前，其余按名称不区分大小写排序）。
@@ -58,11 +112,14 @@ pub fn list_dir(path: &str) -> Result<Vec<DirEntry>, WorkspaceError> {
     let read = std::fs::read_dir(dir).map_err(|error| workspace_io_error(path, error))?;
     let mut entries = Vec::new();
     for e in read {
-        let e = e.map_err(|err| WorkspaceError::Io(err.to_string()))?;
+        let e = e.map_err(|error| workspace_io_error(path, error))?;
         let name_os = e.file_name();
+        let Some(path_str) = entry_path(dir, &name_os) else {
+            continue;
+        };
         let mut meta = e
             .metadata()
-            .map_err(|err| WorkspaceError::Io(err.to_string()))?;
+            .map_err(|error| workspace_io_error(&path_str, error))?;
         if meta.is_symlink() {
             match std::fs::metadata(e.path()) {
                 Ok(target) => meta = target,
@@ -71,9 +128,6 @@ pub fn list_dir(path: &str) -> Result<Vec<DirEntry>, WorkspaceError> {
                 Err(_) => continue,
             }
         }
-        let Some(path_str) = entry_path(dir, &name_os) else {
-            continue;
-        };
         let name = name_os.to_string_lossy().to_string();
         entries.push(DirEntry {
             name,
@@ -95,7 +149,17 @@ pub fn read_file_document(
     path: &str,
     encoding_override: Option<TextEncoding>,
 ) -> Result<DecodedTextFile, WorkspaceError> {
-    let bytes = std::fs::read(path).map_err(|error| workspace_io_error(path, error))?;
+    let bytes = std::fs::read(path).map_err(|error| {
+        // Windows reports access denied when opening a directory as a file.
+        if cfg!(windows)
+            && error.kind() == io::ErrorKind::PermissionDenied
+            && Path::new(path).is_dir()
+        {
+            WorkspaceError::IsADirectory(path.to_string())
+        } else {
+            workspace_io_error(path, error)
+        }
+    })?;
     editor_doc::decode_file(&bytes, encoding_override).map_err(|error| match error {
         DecodeError::BinaryContent => WorkspaceError::BinaryFile(path.to_string()),
         DecodeError::UnsupportedEncoding(detail) | DecodeError::InvalidData(detail) => {
@@ -191,7 +255,7 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn inaccessible_paths_report_io_errors() {
+    fn inaccessible_paths_report_permission_denied() {
         use std::os::unix::fs::PermissionsExt;
 
         let td = tmpdir("ws-permission");
@@ -208,8 +272,8 @@ mod tests {
 
         // A privileged test runner can still read and traverse the directory.
         if denied {
-            assert!(matches!(listing, Err(WorkspaceError::Io(_))));
-            assert!(matches!(reading, Err(WorkspaceError::Io(_))));
+            assert!(matches!(listing, Err(WorkspaceError::PermissionDenied(_))));
+            assert!(matches!(reading, Err(WorkspaceError::PermissionDenied(_))));
         }
     }
 

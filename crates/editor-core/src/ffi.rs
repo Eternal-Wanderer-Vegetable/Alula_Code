@@ -43,7 +43,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 54;
+pub const ALULA_ABI_VERSION: u32 = 55;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3761,6 +3761,25 @@ pub extern "C" fn alula_syntax(id: u64) -> *mut c_char {
 
 // ---------- 导出函数：工作区文件系统 / 原子保存 ----------
 
+/// 读取本地文件或目录的元数据。
+///
+/// # Safety
+/// `path` 必须是合法的 NUL 结尾 UTF-8。
+#[no_mangle]
+pub unsafe extern "C" fn alula_ws_stat(path: *const c_char) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let path = match read_c_str(path) {
+            Ok(s) => s,
+            Err(e) => return e,
+        };
+        match editor_workspace::stat(path) {
+            Ok(stat) => to_c_ptr(json!({ "ok": true, "stat": stat }).to_string()),
+            Err(e) => err_json(e_code(&e), json!(e.to_string())),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_stat")))
+}
+
 /// 枚举目录。
 ///
 /// # Safety
@@ -3869,10 +3888,7 @@ pub unsafe extern "C" fn alula_doc_save_file(
         }
         match editor_doc::atomic_save(&path, &text) {
             Ok(()) => to_c_ptr(json!({ "ok": true, "version": version, "path": path }).to_string()),
-            Err(editor_doc::SaveError::ReadOnlyTarget(path)) => {
-                err_json("ReadOnlyFile", json!({ "path": path }))
-            }
-            Err(e) => err_json("SaveFailed", json!(e.to_string())),
+            Err(e) => save_error_json(e),
         }
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_doc_save_file")))
@@ -3930,13 +3946,7 @@ pub unsafe extern "C" fn alula_doc_save_file_with_options(
         };
         match editor_doc::atomic_save_with_options(&path, &text, options) {
             Ok(()) => to_c_ptr(json!({ "ok": true, "version": version, "path": path }).to_string()),
-            Err(editor_doc::SaveError::UnrepresentableCharacters(encoding)) => {
-                err_json("UnrepresentableCharacter", json!({ "encoding": encoding }))
-            }
-            Err(editor_doc::SaveError::ReadOnlyTarget(path)) => {
-                err_json("ReadOnlyFile", json!({ "path": path }))
-            }
-            Err(e) => err_json("SaveFailed", json!(e.to_string())),
+            Err(e) => save_error_json(e),
         }
     }))
     .unwrap_or_else(|_| {
@@ -3966,11 +3976,49 @@ pub extern "C" fn alula_lsp_did_save(id: u64) -> *mut c_char {
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_did_save")))
 }
 
+fn save_error_json(error: editor_doc::SaveError) -> *mut c_char {
+    use editor_doc::SaveError;
+    use std::io::ErrorKind;
+
+    let io_error = match &error {
+        SaveError::ReadOnlyTarget(path) => {
+            return err_json("ReadOnlyFile", json!({ "path": path }))
+        }
+        SaveError::UnrepresentableCharacters(encoding) => {
+            return err_json("UnrepresentableCharacter", json!({ "encoding": encoding }));
+        }
+        // MoveFileEx can report ACCESS_DENIED for a destination held without
+        // delete sharing. At replacement time that code alone cannot identify
+        // an ACL denial, so report the failed atomic save.
+        SaveError::RenameFailed(_, source)
+            if cfg!(windows) && source.kind() == ErrorKind::PermissionDenied =>
+        {
+            None
+        }
+        SaveError::InspectTargetFailed(_, source)
+        | SaveError::CreateTempFailed(_, source)
+        | SaveError::WriteFailed(_, source)
+        | SaveError::SyncFailed(_, source)
+        | SaveError::RenameFailed(_, source) => Some(source),
+        _ => None,
+    };
+    let code = match io_error.map(std::io::Error::kind) {
+        Some(ErrorKind::NotFound) => "NotFound",
+        Some(ErrorKind::NotADirectory) => "NotADirectory",
+        Some(ErrorKind::IsADirectory) => "IsADirectory",
+        Some(ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem) => "PermissionDenied",
+        _ => "SaveFailed",
+    };
+    err_json(code, json!(error.to_string()))
+}
+
 fn e_code(e: &editor_workspace::WorkspaceError) -> &'static str {
     use editor_workspace::WorkspaceError as E;
     match e {
         E::NotFound(_) => "NotFound",
         E::NotADirectory(_) => "NotADirectory",
+        E::IsADirectory(_) => "IsADirectory",
+        E::PermissionDenied(_) => "PermissionDenied",
         E::BinaryFile(_) => "BinaryFile",
         E::UnsupportedEncoding(_, _) => "UnsupportedEncoding",
         E::Io(_) => "IoError",
@@ -3993,10 +4041,42 @@ mod tests {
         CString::new(s).unwrap()
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn atomic_save_failure_keeps_bytes_when_replacement_is_blocked() {
+        use std::os::windows::fs::OpenOptionsExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("文档 #.txt");
+        let original = "\u{feff}😀\r\noriginal".as_bytes();
+        std::fs::write(&path, original).unwrap();
+
+        // Allow read and write handles, but deny the delete access needed to
+        // rename over the destination.
+        let held = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0x1 | 0x2)
+            .open(&path)
+            .unwrap();
+        let id = 73014;
+        let opened = take(unsafe { alula_doc_open(id, c("replacement").as_ptr()) });
+        let version = opened["version"].as_u64().unwrap();
+        let wire_path = c(path.to_str().unwrap());
+        let saved = take(unsafe { alula_doc_save_file(id, wire_path.as_ptr(), version) });
+        assert_eq!(saved["error"]["code"], "SaveFailed", "{saved}");
+        assert_eq!(std::fs::read(&path).unwrap(), original);
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+        drop(held);
+        let saved = take(unsafe { alula_doc_save_file(id, wire_path.as_ptr(), version) });
+        assert_eq!(saved["ok"], true, "{saved}");
+        assert_eq!(std::fs::read(&path).unwrap(), b"replacement");
+        take(alula_doc_close(id));
+    }
+
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 54);
+        assert_eq!(alula_abi_version(), 55);
     }
 
     #[test]

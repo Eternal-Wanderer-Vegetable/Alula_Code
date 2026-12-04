@@ -470,6 +470,10 @@ class AlulaFfi {
     'alula_symbols',
   );
 
+  late final Pointer<Utf8> Function(Pointer<Utf8>) _wsStat =
+      lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
+          Pointer<Utf8> Function(Pointer<Utf8>)>('alula_ws_stat');
+
   late final Pointer<Utf8> Function(Pointer<Utf8>) _wsListDir =
       lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
           Pointer<Utf8> Function(Pointer<Utf8>)>('alula_ws_list_dir');
@@ -1001,6 +1005,15 @@ class AlulaFfi {
   String syntaxJson(int id) => _takeJson(_syntax(id));
 
   String symbolsJson(int id) => _takeJson(_symbols(id));
+
+  String wsStatJson(String path) {
+    final p = path.toNativeUtf8();
+    try {
+      return _takeJson(_wsStat(p));
+    } finally {
+      malloc.free(p);
+    }
+  }
 
   String wsListDirJson(String path) {
     final p = path.toNativeUtf8();

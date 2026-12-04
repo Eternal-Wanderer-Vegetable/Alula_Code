@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-04 更新）
 
+### P06 FS-14 / feat-567 本地文件服务读写与错误契约（2026-12-04）
+
+- Issue #73。ABI 55 提供本地 stat 元数据，区分缺失、路径类型错误、文件只读、权限拒绝和原子替换失败。真实目录复验包含 Windows ACL、Windows 目标文件占用、Linux 目录权限及包含 BOM、Emoji、CRLF 的读写和监听。[验收记录](docs/diagnostics/2026-12-04-p06/fs-14-local-file-service.md)。
+
 ### P06 FS-13 / feat-566 本地文件 URI 与平台路径身份（2026-12-04）
 
 - Issue #72 复用工作台和文件系统入口，修复 UTF-8 转义、Windows 盘符与 UNC 身份及 Unix 字面反斜杠。复验无效 URI、真实监听、权限、符号链接保存和两端 rust-analyzer。覆盖边界与复测命令见[验收记录](docs/diagnostics/2026-12-04-p06/fs-13-local-file-uri.md)。
