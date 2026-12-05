@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-03 / feat-579 Explorer 复制、粘贴与创建副本（2026-12-05）
+
+- Issue #85。共用排他复制服务。固定版、Windows 和 WSL2 复验默认命名、递归目录、多选、权限失败和取消，核对源脏文档及副本磁盘字节。[验收记录](docs/diagnostics/2026-12-05-p06/fs-03-explorer-copy.md)。
+
 ### P06 FS-02 / feat-578 Explorer 删除与回收站（2026-12-05）
 
 - Issue #84。两条删除路由分别确认并保护脏文档。原生移入回收站及取回校验字节。永久删除保留有界的普通文件撤销。[验收记录](docs/diagnostics/2026-12-05-p06/fs-02-explorer-delete.md)。

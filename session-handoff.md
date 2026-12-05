@@ -4,6 +4,8 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
+Issue #85 对应 P06 FS-03 / feat-579，基线为 `bfdb9a7a`。工作台入口位于 `app/lib/workbench/workbench_page.dart`，后台调用位于 `app/lib/workbench/explorer_copy.dart`，ABI 59 和排他发布在 Rust 文件服务。复测及未覆盖状态见[验收记录](docs/diagnostics/2026-12-05-p06/fs-03-explorer-copy.md)。下一会话从最新 `main` 依 docs/03 选择下一独立切片。
+
 Issue #84 对应 P06 FS-02 / feat-578，基于 `a5f69508`。工作台入口在 `app/lib/workbench/workbench_page.dart`，Rust 删除及恢复在 `crates/editor-workspace/src/delete.rs`。ABI 58、原生恢复及复测命令见[验收记录](docs/diagnostics/2026-12-05-p06/fs-02-explorer-delete.md)。下次从最新 main 和 docs/03 选择下一独立切片。macOS 实机 Trash、网络卷和原生窗口键鼠待覆盖。
 
 Issue #83 对应 P06 FS-01 / feat-577，分支 `codex/issue-83-explorer-rename` 基于 main 的 `5f3e5004`。Explorer 命令与文档身份迁移位于 `app/lib/workbench/workbench_page.dart`，排他重命名位于 `crates/editor-workspace/src/lib.rs`，FFI ABI 57 由 Rust 和 Dart 同步。
@@ -1034,6 +1036,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+从最新 `main` 按 `docs/03` 选择下一个 P06 独立切片。文件剪切与移动沿 #85 的工作区复制边界另行验收。
 
 从最新 `main` 核对 Issue #81 的关联 PR 和合入状态，再按总 Issue #71 与 docs/03 的依赖顺序选择下一项。P06 阶段入口仍跟踪 #28。
 

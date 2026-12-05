@@ -1,0 +1,13 @@
+{
+  "file": "note.txt",
+  "firstCopy": "note copy.txt",
+  "secondCopy": "note copy 2.txt",
+  "folder": "source.v1",
+  "folderCopy": "source.v1 copy",
+  "destination": "destination",
+  "child": "nested/数据.bin",
+  "empty": "empty",
+  "bytes": [239, 187, 191, 240, 159, 140, 159, 13, 10],
+  "binary": [0, 255, 7, 13, 10],
+  "dirty": "Unsaved 🌟\n"
+}

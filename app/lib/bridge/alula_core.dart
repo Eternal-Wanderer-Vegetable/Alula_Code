@@ -24,7 +24,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 58;
+const int expectedAbiVersion = 59;
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;
@@ -1362,6 +1362,13 @@ class AlulaWorkspace {
   /// Renames an entry within its parent without replacing another resource.
   void renameEntry(String source, String name) {
     _check(_core._ffi.wsRenameEntryJson(source, name));
+  }
+
+  ({String name, bool directory}) copyEntry(String source, String parent) {
+    final response = _core._ffi.wsCopyEntryJson(source, parent);
+    final result = jsonDecode(response) as Map<String, Object?>;
+    if (result['ok'] != true) _check(response);
+    return (name: result['name'] as String, directory: result['directory'] as bool);
   }
 
   Uint8List? deleteEntry(String root, String path,

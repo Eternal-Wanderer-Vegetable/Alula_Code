@@ -7481,6 +7481,16 @@
       "evidence": "固定版、Windows 与 WSL2 原生复测和覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-02-explorer-delete.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-579",
+      "name": "P06 FS-03 Explorer 复制、粘贴与创建副本",
+      "description": "Issue #85。共享复制文件服务，覆盖递归目录、名称冲突、权限、多选、取消与脏文档身份。",
+      "dependencies": ["feat-567"],
+      "status": "done",
+      "evidence": "固定版、Windows 与 WSL2 的共享夹具、字节回读与覆盖范围见 docs/diagnostics/2026-12-05-p06/fs-03-explorer-copy.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

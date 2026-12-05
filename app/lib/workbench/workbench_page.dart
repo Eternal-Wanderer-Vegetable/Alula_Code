@@ -122,6 +122,7 @@ import 'commands.dart';
 import 'context_keys.dart';
 import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
+import 'explorer_copy.dart';
 import 'explorer_delete.dart';
 import 'editor_tab_action_location.dart';
 import 'editor_tab_close_policy.dart';
@@ -675,6 +676,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _explorerRename = 'renameFile';
   static const _explorerTrash = 'moveFileToTrash';
   static const _explorerDelete = 'deleteFile';
+  static const _explorerCopy = 'filesExplorer.copy';
+  static const _explorerPaste = 'filesExplorer.paste';
+  static const _explorerDuplicate = 'filesExplorer.duplicate';
   static const _explorerUndoDelete = 'alula.explorer.undoDelete';
   static const _compareSelectedExplorerFilesAction = 'explorer.compareSelected';
   static const _explorerDoubleClickTimeout = Duration(milliseconds: 500);
@@ -1069,6 +1073,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   WorkspaceRoots _workspaceRoots = const WorkspaceRoots.empty();
   bool _explorerDeleteBusy = false;
+  bool _explorerCopyBusy = false;
+  ({int generation, List<String> paths})? _explorerClipboard;
   WorkspaceRoots? _explorerDeleteUndoRoots;
   List<ExplorerDeleteBackup> _explorerDeleteBackups = const [];
   final _unavailableWorkspaceRoots = <String>{};
@@ -1350,6 +1356,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       runWithArguments: (target) => _deleteExplorerSelection(false, target),
     );
     reg(_explorerUndoDelete, '资源管理器', '撤销永久删除', _undoExplorerDelete);
+    reg(_explorerCopy, '资源管理器', '复制资源', _copyExplorerSelection,
+        runWithArguments: _copyExplorerSelection);
+    reg(_explorerPaste, '资源管理器', '粘贴资源', () => _pasteExplorerSelection(),
+        runWithArguments: (target) => _pasteExplorerSelection(target: target));
+    reg(_explorerDuplicate, '资源管理器', '创建副本',
+        () => _pasteExplorerSelection(duplicate: true),
+        runWithArguments: (target) =>
+            _pasteExplorerSelection(target: target, duplicate: true));
     reg(
       'workbench.action.files.newUntitledFile',
       '文件',
@@ -17561,6 +17575,228 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool get _hasExplorerClipboard =>
+      _explorerClipboard?.generation == _quickOpenWorkspaceGeneration;
+
+  List<String> _explorerCopySelection(TreeNode? node) {
+    if (node == null) return const [];
+    final rows = _visibleExplorerRows();
+    if (!rows.any((row) => identical(row.node, node))) return const [];
+    final selected = [
+      for (final row in rows)
+        if (identical(row.node, node) ||
+            (_isExplorerFileSelected(node.path) &&
+                _isExplorerFileSelected(row.node.path)))
+          row.node,
+    ];
+    final seen = <String>{};
+    return [
+      for (final item in selected)
+        if (seen.add(_canonicalPath(item.path)) &&
+            !selected.any(
+              (parent) =>
+                  parent.isDir &&
+                  _isStrictWorkspaceChild(parent.path, item.path),
+            ))
+          item.path,
+    ];
+  }
+
+  Future<void> _copyExplorerSelection([Object? target]) async {
+    final paths = _explorerCopySelection(
+      target is TreeNode ? target : _treeKeyboardNode,
+    );
+    if (paths.isEmpty) return;
+    setState(() {
+      _explorerClipboard = (
+        generation: _quickOpenWorkspaceGeneration,
+        paths: paths,
+      );
+      _statusDetail = '已复制 ${paths.length} 项资源';
+    });
+    _treeFocusNode.requestFocus();
+  }
+
+  Future<void> _pasteExplorerSelection({
+    Object? target,
+    bool duplicate = false,
+  }) async {
+    final roots = _workspaceRoots;
+    final root = roots.primary;
+    if (root == null ||
+        _core == null ||
+        _explorerCopyBusy ||
+        _disposing ||
+        _closingWorkbenchWindow) {
+      return;
+    }
+    final node = target is TreeNode ? target : _treeKeyboardNode;
+    if (node != null &&
+        !_visibleExplorerRows().any((row) => identical(row.node, node))) {
+      return;
+    }
+    final sources = duplicate
+        ? _explorerCopySelection(node)
+        : _hasExplorerClipboard
+        ? _explorerClipboard!.paths
+        : const <String>[];
+    if (sources.isEmpty) return;
+    final plans = <ExplorerCopyPlan>[
+      for (final source in sources)
+        (
+          source: source,
+          parent:
+              duplicate ||
+                  (node != null &&
+                      (!node.isDir || _pathsEqual(node.path, source)))
+              ? p.dirname(duplicate ? source : node!.path)
+              : node?.path ?? root,
+        ),
+    ];
+    // An Explorer copy must stay within one of its open destination roots.
+    if (plans.any(
+      (plan) => !roots.paths.any(
+        (root) =>
+            _pathsEqual(root, plan.parent) ||
+            _isStrictWorkspaceChild(root, plan.parent),
+      ),
+    )) {
+      _notifyOperationFailure(
+        message: '复制失败：目标不在打开的工作区中。',
+        source: '资源管理器',
+        sourceId: 'alula.explorer.copy',
+      );
+      return;
+    }
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        identical(_workspaceRoots, roots);
+    var cancelled = false;
+    _explorerCopyBusy = true;
+    final progress = _notifications.notify(
+      severity: WorkbenchNotificationSeverity.info,
+      message: '正在复制资源…',
+      source: '资源管理器',
+      sourceId: 'alula.explorer.copy',
+      progress: NotificationProgress(
+        infinite: true,
+        onCancel: () async {
+          cancelled = true;
+        },
+      ),
+    );
+    final copied = <({String path, bool directory})>[];
+    try {
+      await validateExplorerCopies(plans);
+      if (!current() || cancelled) return;
+      final dirty = <String, String>{};
+      var budget = _undoHistoryBudget.maxTotalChars;
+      for (final doc in _allDocs) {
+        final path = doc.path;
+        if (path == null ||
+            dirty.containsKey(path) ||
+            !sources.any(
+              (source) =>
+                  _pathsEqual(source, path) ||
+                  _isStrictWorkspaceChild(source, path),
+            )) {
+          continue;
+        }
+        _flushInput(doc, commitComposition: true);
+        if (!doc.isDirty) continue;
+        final length = doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+        if (length > budget) throw StateError('未保存文本超过复制容量上限');
+        dirty[path] = _readDocumentRange(doc, 0, length);
+        budget -= length;
+      }
+      for (final plan in plans) {
+        if (!current() || cancelled) break;
+        final result = await copyExplorerEntry(plan);
+        copied.add(result);
+        if (!current()) return;
+        for (final entry in dirty.entries) {
+          final String destination;
+          if (_pathsEqual(entry.key, plan.source)) {
+            destination = result.path;
+          } else if (_isStrictWorkspaceChild(plan.source, entry.key)) {
+            destination = p.join(
+              result.path,
+              p.relative(entry.key, from: plan.source),
+            );
+          } else {
+            continue;
+          }
+          await _openFileByPath(
+            destination,
+            inBackground: true,
+            openInModal: false,
+          );
+          if (!current()) return;
+          final workingCopy = _findOpenDocumentByPath(destination);
+          if (workingCopy != null && !workingCopy.isDirty) {
+            _applyProgrammaticEdit(
+              workingCopy,
+              entry.value,
+              selection: const TextSelection.collapsed(offset: 0),
+            );
+          }
+        }
+      }
+      if (!current() || cancelled || copied.isEmpty) return;
+      final first = copied.first;
+      if (copied.length == 1 &&
+          !first.directory &&
+          _findOpenDocumentByPath(first.path) == null) {
+        await _openFileByPath(
+          first.path,
+          inBackground: true,
+          openInModal: false,
+        );
+      }
+    } on Object catch (error) {
+      if (current() && !cancelled) {
+        _notifyOperationFailure(
+          message: '复制失败（已完成 ${copied.length} 项）：$error',
+          source: '资源管理器',
+          sourceId: 'alula.explorer.copy',
+        );
+      }
+    } finally {
+      _explorerCopyBusy = false;
+      if (mounted && !_disposing) _notifications.dismiss(progress.id);
+      if (current()) {
+        if (copied.isNotEmpty) {
+          _treeFind.close();
+          _refreshTree();
+          final first = copied.first.path;
+          final parent = _visibleExplorerNodes()
+              .where((node) => _pathsEqual(node.path, p.dirname(first)))
+              .firstOrNull;
+          if (parent != null && !parent.expanded) await _toggleDir(parent);
+          if (current()) {
+            final row = _visibleExplorerNodes()
+                .where((node) => _pathsEqual(node.path, first))
+                .firstOrNull;
+            if (row != null) _focusExplorerNode(row);
+            unawaited(_refreshGit());
+          }
+        }
+        if (current()) {
+          if (cancelled || copied.length == plans.length) {
+            setState(
+              () => _statusDetail = cancelled
+                  ? '已取消复制（已完成 ${copied.length} 项）'
+                  : '已复制 ${copied.length} 项资源',
+            );
+          }
+          _treeFocusNode.requestFocus();
+        }
+      }
+    }
+  }
+
   Future<void> _deleteExplorerSelection(bool trash, [Object? argument]) async {
     if (_explorerDeleteBusy || _core == null || _closingWorkbenchWindow) return;
     final node = argument is TreeNode ? argument : _treeKeyboardNode;
@@ -17935,6 +18171,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       position: RelativeRect.fromSize(origin & Size.zero, overlay.size),
       items: [
         ..._explorerCreateMenuItems,
+        PopupMenuItem(
+          value: _explorerPaste, enabled: _hasExplorerClipboard,
+          child: const Text('粘贴资源'),
+        ),
         const PopupMenuItem(value: 'rename', child: Text('更改显示名称…')),
         if (index > 0)
           const PopupMenuItem(value: 'moveUp', child: Text('上移工作区根')),
@@ -17950,6 +18190,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     switch (command) {
       case _explorerNewFile:
       case _explorerNewFolder:
+      case _explorerPaste:
         _runCommand(command!, arguments: node);
       case 'rename':
         await _renameWorkspaceRoot(node.path);
@@ -18338,6 +18579,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return KeyEventResult.handled;
       }
       final commandModifier = isMac ? keyboard.isMetaPressed : keyboard.isControlPressed;
+      if (commandModifier && !keyboard.isShiftPressed && !keyboard.isAltPressed &&
+          (isMac ? !keyboard.isControlPressed : !keyboard.isMetaPressed) &&
+          (key == LogicalKeyboardKey.keyC || key == LogicalKeyboardKey.keyV)) {
+        if (event is KeyDownEvent) {
+          _runCommand(key == LogicalKeyboardKey.keyC ? _explorerCopy : _explorerPaste,
+              arguments: selected);
+        }
+        return KeyEventResult.handled;
+      }
       if (commandModifier && key == LogicalKeyboardKey.keyZ &&
           !keyboard.isShiftPressed && !keyboard.isAltPressed &&
           identical(_explorerDeleteUndoRoots, _workspaceRoots) &&
@@ -18715,6 +18965,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
       items: [
         ..._explorerCreateMenuItems,
+        const PopupMenuItem(value: _explorerCopy, child: Text('复制资源')),
+        PopupMenuItem(
+          value: _explorerPaste, enabled: _hasExplorerClipboard,
+          child: const Text('粘贴资源'),
+        ),
+        const PopupMenuItem(value: _explorerDuplicate, child: Text('创建副本')),
         const PopupMenuItem<String>(
           value: _explorerRename,
           child: Text('重命名…'),
@@ -18747,6 +19003,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || action == null) return;
     if (action == _explorerNewFile ||
         action == _explorerNewFolder ||
+        action == _explorerCopy ||
+        action == _explorerPaste ||
+        action == _explorerDuplicate ||
         action == _explorerRename ||
         action == _explorerTrash ||
         action == _explorerDelete) {
