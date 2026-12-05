@@ -5,6 +5,7 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,18 +17,14 @@ Finder _explorerNode(String fileName) => find.byWidgetPredicate((widget) {
           key.value.replaceAll(r'\', '/').endsWith('/$fileName');
     });
 
-/// 类型导航选中态以多选高亮色呈现（`_isExplorerFileSelected` → 0xFF24476D）。
-bool _isSelected(WidgetTester tester, String fileName) {
-  final color = tester.widget<Container>(
-    find
-        .descendant(
-          of: _explorerNode(fileName),
-          matching: find.byType(Container),
-        )
-        .first,
-  ).color;
-  return color == const Color(0xFF24476D);
-}
+SemanticsProperties _rowState(WidgetTester tester, String fileName) => tester
+    .widget<Semantics>(find.descendant(
+      of: _explorerNode(fileName),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.selected != null,
+      ),
+    ))
+    .properties;
 
 void main() {
   late Directory temp;
@@ -55,10 +52,10 @@ void main() {
   Future<void> prepareWorkspace(WidgetTester tester) async {
     temp = Directory.systemTemp.createTempSync('alula-tree-typeahead');
     workspace = Directory('${temp.path}/workspace')..createSync();
-    layoutStore = LayoutStore(
-        path: '${temp.path.replaceAll(r'\', '/')}/layout.json');
-    sessionStore = SessionStore(
-        path: '${temp.path.replaceAll(r'\', '/')}/session.json');
+    layoutStore =
+        LayoutStore(path: '${temp.path.replaceAll(r'\', '/')}/layout.json');
+    sessionStore =
+        SessionStore(path: '${temp.path.replaceAll(r'\', '/')}/session.json');
     // 文件名首字母覆盖不同分支：alpha/beta/main + zebra（大小写混合）。
     File('${workspace.path}/alpha.txt').writeAsStringSync('a\n');
     File('${workspace.path}/beta.txt').writeAsStringSync('b\n');
@@ -97,13 +94,13 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.keyM);
       await tester.pump();
-      expect(_isSelected(tester, 'main.rs'), isTrue,
-          reason: "typing 'm' selects main.rs");
+      expect(_rowState(tester, 'main.rs').focused, isTrue);
+      expect(_rowState(tester, 'main.rs').selected, isFalse);
 
       // 缓冲超时前继续键入：'ma' 仍匹配 main.rs。
       await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
       await tester.pump();
-      expect(_isSelected(tester, 'main.rs'), isTrue);
+      expect(_rowState(tester, 'main.rs').focused, isTrue);
     },
   );
 
@@ -115,13 +112,12 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
       await tester.pump();
-      expect(_isSelected(tester, 'beta.txt'), isTrue);
+      expect(_rowState(tester, 'beta.txt').focused, isTrue);
 
-      // 超过 500ms 空闲后缓冲清空：'z' 从头匹配 zebra.md。
-      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 850));
       await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
       await tester.pump();
-      expect(_isSelected(tester, 'zebra.md'), isTrue,
+      expect(_rowState(tester, 'zebra.md').focused, isTrue,
           reason: "the buffer reset so 'z' matches zebra.md");
     },
   );
@@ -133,21 +129,27 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.keyM);
     await tester.pump();
-    expect(_isSelected(tester, 'main.rs'), isTrue);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(_rowState(tester, 'main.rs').selected, isTrue);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await tester.pump();
-    expect(_isSelected(tester, 'main.rs'), isTrue);
-    expect(_isSelected(tester, 'zebra.md'), isTrue);
+    expect(_rowState(tester, 'main.rs').selected, isTrue);
+    expect(_rowState(tester, 'zebra.md').selected, isTrue);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await tester.pump();
-    expect(_isSelected(tester, 'main.rs'), isTrue);
-    expect(_isSelected(tester, 'zebra.md'), isFalse);
+    expect(_rowState(tester, 'main.rs').selected, isTrue);
+    expect(_rowState(tester, 'zebra.md').selected, isFalse);
   });
 
   testWidgets(
@@ -161,7 +163,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyM);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pump();
-      expect(_isSelected(tester, 'main.rs'), isFalse,
+      expect(_rowState(tester, 'main.rs').focused, isFalse,
           reason: 'modifier chords do not drive type navigation');
     },
   );
