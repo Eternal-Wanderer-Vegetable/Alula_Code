@@ -1,0 +1,55 @@
+{
+  "platform": "Windows 26200",
+  "releaseBuildSha256": {
+    "runner": "3d188f839d554dcfeb25788541c98064ad67befcdfe5ef08f83bf59f9717e4a5",
+    "dartAot": "3bf07b7770b2c8e15e5bed8f5f91f7a643cfb5890bd1f3d930c1e77c6ea622fa",
+    "core": "ecfc492f974b760fb3d3ad9987b5649584a7c7161c5386d9e9c7bd03d957dffa"
+  },
+  "records": [
+    {
+      "name": "Escape cancels native drag",
+      "sourceSha256": "32d1fbd69d124e598cf30f090620c6dc54af7fd4208c2d1c4e72a0d5a3ca54f2",
+      "destinationExists": false
+    },
+    {
+      "name": "file-row import and editor focus",
+      "sourceSha256": "32d1fbd69d124e598cf30f090620c6dc54af7fd4208c2d1c4e72a0d5a3ca54f2",
+      "destinationSha256": "32d1fbd69d124e598cf30f090620c6dc54af7fd4208c2d1c4e72a0d5a3ca54f2",
+      "focusedDocument": 2
+    },
+    {
+      "name": "Escape cancels overwrite and restores Explorer focus",
+      "sourceSha256": "20f7f2a7c8a46b82757ea03e0019bd0636ee1ec96a60c6fe5d34746c995d13f8",
+      "destinationSha256": "32d1fbd69d124e598cf30f090620c6dc54af7fd4208c2d1c4e72a0d5a3ca54f2"
+    },
+    {
+      "name": "confirmed overwrite and editor focus",
+      "sourceSha256": "20f7f2a7c8a46b82757ea03e0019bd0636ee1ec96a60c6fe5d34746c995d13f8",
+      "destinationSha256": "20f7f2a7c8a46b82757ea03e0019bd0636ee1ec96a60c6fe5d34746c995d13f8",
+      "focusedDocument": 3
+    },
+    {
+      "name": "directory copy preserves binary and empty directory",
+      "sourceSha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8",
+      "destinationSha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8"
+    },
+    {
+      "name": "editor drop opens source in place",
+      "sourceSha256": "4c32b163af62b9b7fcf2ce062218a2272d25d19b87defd119368f95850130eb1",
+      "focusedDocument": 4
+    },
+    {
+      "name": "auxiliary tab copies saved bytes and retains dirty source",
+      "sourceDocument": 4,
+      "unsavedText": "cross window saved",
+      "sourceSha256": "4c32b163af62b9b7fcf2ce062218a2272d25d19b87defd119368f95850130eb1",
+      "destinationSha256": "4c32b163af62b9b7fcf2ce062218a2272d25d19b87defd119368f95850130eb1"
+    },
+    {
+      "name": "Escape cancels folder choice"
+    },
+    {
+      "name": "folder becomes a workspace root without copying"
+    }
+  ]
+}

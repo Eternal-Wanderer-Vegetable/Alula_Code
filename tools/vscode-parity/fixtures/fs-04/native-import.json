@@ -1,0 +1,17 @@
+{
+  "file": "来源 #1.txt",
+  "text": "﻿source 😀\r\n",
+  "previous": "previous\r\n",
+  "folder": "外部目录",
+  "cases": [
+    {"name": "file-row", "target": "nested/marker.txt", "result": "open"},
+    {"name": "background", "target": "", "result": "open"},
+    {"name": "overwrite", "target": "nested", "collision": true, "replace": true, "result": "open"},
+    {"name": "overwrite-escape", "target": "nested", "collision": true, "replace": false, "result": "unchanged"},
+    {"name": "directory-copy", "target": "nested", "directory": true, "result": "copy"},
+    {"name": "copy-folder-to-root", "target": ".", "directory": true, "folderChoice": "copy", "result": "copy"},
+    {"name": "add-folder-to-root", "target": ".", "directory": true, "folderChoice": "add", "result": "add"},
+    {"name": "folder-escape", "target": ".", "directory": true, "result": "unchanged"},
+    {"name": "cross-window-file", "target": "nested", "crossWindow": true, "result": "open"}
+  ]
+}
