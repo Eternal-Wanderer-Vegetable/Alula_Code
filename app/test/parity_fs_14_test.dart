@@ -20,7 +20,7 @@ void main() {
     addTearDown(() => root.deleteSync(recursive: true));
     file = File(p.join(root.path, '文档 #.txt'))..writeAsStringSync(original);
     final core = AlulaCore.load();
-    expect(core.abiVersion, 55);
+    expect(core.abiVersion, 56);
     workspace = AlulaWorkspace.of(core);
     doc = core.openDoc(73014, '😀\nreplacement');
     addTearDown(doc.close);

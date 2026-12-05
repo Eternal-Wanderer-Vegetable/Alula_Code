@@ -1,8 +1,12 @@
 # Session Handoff
 
-Last Updated: 2026-12-04
+Last Updated: 2026-12-05
 
 ## Current Objective
+
+Issue #82 对应 P06 FS-01 / feat-576，基线 8c375f96。Explorer 入口位于 app/lib/workbench/workbench_page.dart，排他创建在 crates/editor-workspace/src/lib.rs，ABI 56 由 Rust 和 Dart 同步。[共享夹具和复测](docs/diagnostics/2026-12-05-p06/fs-01-explorer-create.md)。
+
+覆盖边界为 macOS、原生窗口键鼠和网络卷。下次从最新 main 和 docs/03 核对下一个独立 P06 切片。
 
 Issue #81 对应 P06 FS-12 / feat-575，基线 ae26c82c。根路径失效的订阅恢复在 app/lib/workspace/workspace_watcher.dart，脏缓冲保留和工作区切换在 app/lib/workbench/workbench_page.dart。[复测和覆盖边界](docs/diagnostics/2026-12-04-p06/fs-12-workspace-recovery.md)。
 

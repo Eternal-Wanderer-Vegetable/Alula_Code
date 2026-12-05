@@ -7451,6 +7451,16 @@
       "evidence": "固定版 Code-OSS、Windows 和 WSL2 复测与覆盖边界见 docs/diagnostics/2026-12-04-p06/fs-12-workspace-recovery.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-576",
+      "name": "P06 FS-01 Explorer 文件与文件夹创建",
+      "description": "Issue #82。通过 Explorer 工具栏、资源菜单和命令创建文件或文件夹，覆盖目标、嵌套路径与失败后的资源和焦点。",
+      "dependencies": ["feat-567"],
+      "status": "done",
+      "evidence": "固定版 Code-OSS、Windows 和 WSL2 夹具与覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-01-explorer-create.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

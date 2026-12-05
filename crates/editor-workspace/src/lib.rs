@@ -3,7 +3,7 @@
 use editor_doc::{DecodeError, DecodedTextFile, TextEncoding};
 use serde::Serialize;
 use std::io;
-use std::path::Path;
+use std::path::{Component, Path};
 use std::time::UNIX_EPOCH;
 
 #[derive(Debug, Clone, Serialize)]
@@ -106,6 +106,44 @@ pub fn stat(path: &str) -> Result<FileStat, WorkspaceError> {
     })
 }
 
+/// Create an empty file or directory beneath an existing parent without replacing a resource.
+/// Existing intermediate directories can be reused.
+pub fn create_entry(parent: &str, relative: &str, directory: bool) -> io::Result<()> {
+    let mut target = Path::new(parent).to_path_buf();
+    let relative = Path::new(relative);
+    let (Some(leaf), Some(ancestors)) = (relative.file_name(), relative.parent()) else {
+        return Err(io::ErrorKind::InvalidInput.into());
+    };
+    if !relative
+        .components()
+        .all(|component| matches!(component, Component::Normal(_)))
+    {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    if !std::fs::metadata(&target)?.is_dir() {
+        return Err(io::ErrorKind::NotADirectory.into());
+    }
+
+    for component in ancestors.components() {
+        target.push(component);
+        match std::fs::create_dir(&target) {
+            Ok(()) => {}
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+                if !std::fs::metadata(&target)?.is_dir() {
+                    return Err(io::ErrorKind::NotADirectory.into());
+                }
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    target.push(leaf);
+    if directory {
+        std::fs::create_dir(target)
+    } else {
+        std::fs::File::create_new(target).map(drop)
+    }
+}
+
 /// 枚举目录（目录在前，其余按名称不区分大小写排序）。
 pub fn list_dir(path: &str) -> Result<Vec<DirEntry>, WorkspaceError> {
     let dir = Path::new(path);
@@ -183,6 +221,40 @@ mod tests {
 
     fn tmpdir(name: &str) -> tempfile::TempDir {
         tempdir_named(name)
+    }
+
+    #[test]
+    fn create_nested_entries_without_replacing_existing_resources() {
+        let root = tempfile::tempdir().unwrap();
+        let base = root.path().to_str().unwrap();
+        create_entry(base, "nested/deep", true).unwrap();
+        create_entry(base, "nested/deep/文档🐙.txt", false).unwrap();
+        let file = root.path().join("nested/deep/文档🐙.txt");
+        assert_eq!(std::fs::metadata(&file).unwrap().len(), 0);
+        std::fs::write(&file, "original").unwrap();
+
+        for (path, directory, kind) in [
+            (
+                "nested/deep/文档🐙.txt",
+                false,
+                io::ErrorKind::AlreadyExists,
+            ),
+            ("nested/deep", true, io::ErrorKind::AlreadyExists),
+            (
+                "nested/deep/文档🐙.txt/blocked",
+                false,
+                io::ErrorKind::NotADirectory,
+            ),
+            ("new/../outside.txt", false, io::ErrorKind::InvalidInput),
+        ] {
+            assert_eq!(
+                create_entry(base, path, directory).unwrap_err().kind(),
+                kind
+            );
+        }
+        assert_eq!(std::fs::read(file).unwrap(), b"original");
+        assert!(!root.path().join("new").exists());
+        assert!(!root.path().join("outside.txt").exists());
     }
 
     fn tempdir_named(_name: &str) -> tempfile::TempDir {

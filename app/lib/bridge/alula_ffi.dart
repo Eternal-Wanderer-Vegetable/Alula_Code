@@ -474,6 +474,13 @@ class AlulaFfi {
       lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
           Pointer<Utf8> Function(Pointer<Utf8>)>('alula_ws_stat');
 
+  late final Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, bool)
+      _wsCreateEntry = lib.lookupFunction<
+          Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, Bool),
+          Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, bool)>(
+    'alula_ws_create_entry',
+  );
+
   late final Pointer<Utf8> Function(Pointer<Utf8>) _wsListDir =
       lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
           Pointer<Utf8> Function(Pointer<Utf8>)>('alula_ws_list_dir');
@@ -1012,6 +1019,18 @@ class AlulaFfi {
       return _takeJson(_wsStat(p));
     } finally {
       malloc.free(p);
+    }
+  }
+
+  String wsCreateEntryJson(String parent, String relative, bool directory) {
+    final parentPointer = parent.toNativeUtf8();
+    final relativePointer = relative.toNativeUtf8();
+    try {
+      return _takeJson(
+          _wsCreateEntry(parentPointer, relativePointer, directory));
+    } finally {
+      malloc.free(relativePointer);
+      malloc.free(parentPointer);
     }
   }
 

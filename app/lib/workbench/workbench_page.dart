@@ -669,6 +669,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _maxExplorerCompareDiskBytes = 6000016;
   static const _selectForCompareCommandId = 'selectForCompare';
   static const _compareFilesCommandId = 'compareFiles';
+  static const _explorerNewFile = 'explorer.newFile';
+  static const _explorerNewFolder = 'explorer.newFolder';
   static const _compareSelectedExplorerFilesAction = 'explorer.compareSelected';
   static const _explorerDoubleClickTimeout = Duration(milliseconds: 500);
 
@@ -1306,6 +1308,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ));
     }
 
+    reg(
+      _explorerNewFile,
+      '文件',
+      '新建文件',
+      () => _createExplorerEntry(directory: false),
+      runWithArguments: (target) =>
+          _createExplorerEntry(directory: false, target: target),
+    );
+    reg(
+      _explorerNewFolder,
+      '文件',
+      '新建文件夹',
+      () => _createExplorerEntry(directory: true),
+      runWithArguments: (target) =>
+          _createExplorerEntry(directory: true, target: target),
+    );
     reg(
       'workbench.action.files.newUntitledFile',
       '文件',
@@ -17379,6 +17397,176 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  static const _explorerCreateMenuItems = [
+    PopupMenuItem(value: _explorerNewFile, child: Text('新建文件')),
+    PopupMenuItem(value: _explorerNewFolder, child: Text('新建文件夹')),
+  ];
+
+  Future<void> _createExplorerEntry({
+    required bool directory,
+    Object? target,
+  }) async {
+    final roots = _workspaceRoots;
+    final firstRoot = roots.paths.firstOrNull;
+    final core = _core;
+    if (core == null || _closingWorkbenchWindow) return;
+    if (firstRoot == null) {
+      if (directory) {
+        _notifyOperationFailure(
+          message: '请先打开文件夹或工作区。',
+          source: '资源管理器',
+          sourceId: 'alula.explorer',
+        );
+      } else {
+        await _newUntitledFile();
+      }
+      return;
+    }
+
+    final rows = _visibleExplorerRows();
+    final node = target is TreeNode ? target : _treeKeyboardNode;
+    final row = rows.where((row) => identical(row.node, node)).firstOrNull;
+    if (target is TreeNode && row == null) return;
+    final root = row?.root?.path ?? firstRoot;
+    final parent = row == null
+        ? root
+        : row.node.isDir
+            ? row.node.path
+            : p.dirname(row.node.path);
+    final generation = _quickOpenWorkspaceGeneration;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        identical(roots, _workspaceRoots) &&
+        generation == _quickOpenWorkspaceGeneration;
+
+    _selectSidebarView('explorer', toggleIfVisible: false);
+    if (row != null) _treeKeyboardNode = row.node;
+    final title = directory ? '新建文件夹' : '新建文件';
+    final input = await QuickInput.input(
+      context,
+      prompt: '$title · $parent',
+      restoreFocus: _treeFocusNode,
+      validateInputMessage: (value) {
+        if (!isCurrent()) {
+          return const QuickInputValidationMessage(
+            '工作区已变化，请重新选择目标。',
+            QuickInputValidationSeverity.error,
+          );
+        }
+        final path = _explorerCreatePath(value);
+        if (path == null) {
+          return const QuickInputValidationMessage(
+            '请输入有效的相对文件或文件夹路径。',
+            QuickInputValidationSeverity.error,
+          );
+        }
+        try {
+          core.workspace.stat(p.join(parent, path));
+          return const QuickInputValidationMessage(
+            '目标位置已存在同名文件或文件夹。',
+            QuickInputValidationSeverity.error,
+          );
+        } on AlulaException catch (error) {
+          if (error.code != 'NotFound') {
+            return QuickInputValidationMessage(
+              '无法访问目标：${error.code}',
+              QuickInputValidationSeverity.error,
+            );
+          }
+        }
+        if (path.split('/').any((part) => part != part.trim())) {
+          return const QuickInputValidationMessage(
+            '名称含有前导或尾随空格。',
+            QuickInputValidationSeverity.warning,
+          );
+        }
+        return null;
+      },
+    );
+    if (input == null || !isCurrent()) return;
+    final relative = _explorerCreatePath(input);
+    if (relative == null) return;
+    final path = p.normalize(p.join(parent, relative));
+    final createsDirectory = directory || input.endsWith('/');
+    try {
+      core.workspace.createEntry(parent, relative, directory: createsDirectory);
+    } on AlulaException catch (error) {
+      _notifyOperationFailure(
+        message: '$title失败：${error.code} ${error.detail}',
+        source: '资源管理器',
+        sourceId: 'alula.explorer',
+      );
+      _treeFocusNode.requestFocus();
+      return;
+    }
+    _treeFind.close();
+    _refreshTree();
+
+    // Expand ancestors in the selected root before revealing the created item.
+    var children = _treeRoots;
+    if (roots.isUntitled) {
+      final rootNode = children.where((node) => node.path == root).firstOrNull;
+      if (rootNode != null) {
+        if (!rootNode.expanded) await _toggleDir(rootNode);
+        children = rootNode.children ?? const [];
+      }
+    }
+    TreeNode? created;
+    final parts = p.split(p.relative(path, from: root));
+    for (var index = 0; index < parts.length && isCurrent(); index++) {
+      final child =
+          children.where((node) => p.equals(node.name, parts[index])).firstOrNull;
+      if (child == null) break;
+      if (index == parts.length - 1) {
+        created = child;
+      } else {
+        if (!child.expanded) await _toggleDir(child);
+        children = child.children ?? const [];
+      }
+    }
+    if (!isCurrent()) return;
+    if (created != null) _focusExplorerNode(created);
+    if (createsDirectory) {
+      _treeFocusNode.requestFocus();
+    } else {
+      await _openFileAndFocus(path);
+    }
+  }
+
+  String? _explorerCreatePath(String value) {
+    final name = value
+        .replaceAll(RegExp(r'^\t+|\t+$'), '')
+        .replaceFirst(RegExp(r'[/\\]+$'), '');
+    if (name.isEmpty || name.startsWith('/') || name.startsWith(r'\')) {
+      return null;
+    }
+    final parts = name.split(RegExp(r'[/\\]+')).where((part) => part.isNotEmpty);
+    final invalidWindows = RegExp(r'[<>:"|?*\x00-\x1f]');
+    final reservedWindows = RegExp(
+      r'^(con|prn|aux|clock\$|nul|lpt[0-9¹²³]|com[0-9¹²³])(\..*)?$',
+      caseSensitive: false,
+    );
+    for (final part in parts) {
+      if (part.trim().isEmpty ||
+          part == '.' ||
+          part == '..' ||
+          part.length > 255 ||
+          part.contains('\u0000') ||
+          (Platform.isWindows &&
+              (invalidWindows.hasMatch(part) ||
+                  reservedWindows.hasMatch(part) ||
+                  part.endsWith('.') ||
+                  part != part.trim()))) {
+        return null;
+      }
+    }
+    // The reference joins a slash-separated URI path. A backslash is also
+    // a filesystem separator on Windows and stays literal on Unix.
+    return Platform.isWindows ? parts.join('/') : p.posix.normalize(name);
+  }
+
   Future<void> _showWorkspaceRootMenu(TreeNode node, Offset position) async {
     final current = _workspaceRoots;
     final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
@@ -17388,6 +17576,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       context: context,
       position: RelativeRect.fromSize(origin & Size.zero, overlay.size),
       items: [
+        ..._explorerCreateMenuItems,
         const PopupMenuItem(value: 'rename', child: Text('更改显示名称…')),
         if (index > 0)
           const PopupMenuItem(value: 'moveUp', child: Text('上移工作区根')),
@@ -17401,6 +17590,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     if (!mounted || !identical(_workspaceRoots, current)) return;
     switch (command) {
+      case _explorerNewFile:
+      case _explorerNewFolder:
+        _runCommand(command!, arguments: node);
       case 'rename':
         await _renameWorkspaceRoot(node.path);
       case 'moveUp':
@@ -18096,8 +18288,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Offset globalPosition,
   ) async {
     final root = _workspaceRoot;
-    if (root == null || node.isDir || node.path.isEmpty) return;
-    if (!_isExplorerFileSelected(node.path)) {
+    if (root == null || node.path.isEmpty) return;
+    if (!node.isDir && !_isExplorerFileSelected(node.path)) {
       setState(() {
         _explorerMultiSelection
           ..clear()
@@ -18128,16 +18320,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         Offset.zero & renderObject.size,
       ),
       items: [
-        const PopupMenuItem<String>(
-          value: _selectForCompareCommandId,
-          child: Text('Select for Compare'),
-        ),
-        if (canCompareSelected)
+        ..._explorerCreateMenuItems,
+        if (!node.isDir)
+          const PopupMenuItem<String>(
+            value: _selectForCompareCommandId,
+            child: Text('Select for Compare'),
+          ),
+        if (!node.isDir && canCompareSelected)
           const PopupMenuItem<String>(
             value: _compareSelectedExplorerFilesAction,
             child: Text('Compare Selected'),
           ),
-        if (canCompareWithSelected)
+        if (!node.isDir && canCompareWithSelected)
           const PopupMenuItem<String>(
             value: _compareFilesCommandId,
             child: Text('Compare with Selected'),
@@ -18145,6 +18339,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ],
     );
     if (!mounted || action == null) return;
+    if (action == _explorerNewFile || action == _explorerNewFolder) {
+      _runCommand(action, arguments: node);
+      return;
+    }
     if (action == _compareSelectedExplorerFilesAction) {
       if (_workspaceRoot != root ||
           !_sameExplorerSelection(selectedPaths) ||
@@ -33167,6 +33365,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  if (treeRoot != null)
+                    for (final (command, label, icon) in const [
+                      (_explorerNewFile, '新建文件', Icons.note_add_outlined),
+                      (
+                        _explorerNewFolder,
+                        '新建文件夹',
+                        Icons.create_new_folder_outlined,
+                      ),
+                    ])
+                      SizedBox(
+                        width: 28,
+                        height: 32,
+                        child: IconButton(
+                          tooltip: label,
+                          padding: EdgeInsets.zero,
+                          onPressed: () => _runCommand(command),
+                          icon: Icon(icon, size: 15),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
                   SizedBox(
                     height: 32,
                     child: IconButton(
@@ -34751,7 +34969,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         onSecondaryTapUp: node.isWorkspaceRoot
             ? (details) => unawaited(
                 _showWorkspaceRootMenu(node, details.globalPosition))
-            : node.isDir || node.path.isEmpty
+            : node.path.isEmpty
                 ? null
                 : (details) => unawaited(
                     _showExplorerCompareContextMenu(node, details.globalPosition)),

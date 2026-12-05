@@ -1,0 +1,54 @@
+[
+  {
+    "target": "default",
+    "command": "file",
+    "input": "first.txt",
+    "result": "file",
+    "path": "left/first.txt"
+  },
+  {
+    "target": "keep",
+    "command": "file",
+    "input": "branch/notes 🐙.txt",
+    "result": "file",
+    "path": "right/selected/branch/notes 🐙.txt"
+  },
+  {
+    "target": "selected",
+    "command": "folder",
+    "input": "folder/nested",
+    "result": "folder",
+    "path": "right/selected/folder/nested"
+  },
+  {
+    "target": "selected",
+    "command": "file",
+    "input": "slash/",
+    "result": "folder",
+    "path": "right/selected/slash"
+  },
+  {
+    "target": "keep",
+    "command": "file",
+    "input": "keep.txt",
+    "result": "conflict"
+  },
+  {
+    "target": "selected",
+    "command": "file",
+    "input": "../escape.txt",
+    "result": "invalid"
+  },
+  {
+    "target": "selected",
+    "command": "folder",
+    "input": "/absolute",
+    "result": "invalid"
+  },
+  {
+    "target": "selected",
+    "command": "file",
+    "input": "cancelled.txt",
+    "result": "cancel"
+  }
+]
