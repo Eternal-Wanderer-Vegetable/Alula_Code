@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
+import 'helpers/save_chord.dart';
 
 void main() {
   setUpAll(mockNativeDragDrop);
@@ -227,4 +228,182 @@ void main() {
     expect(await retry, CommandExecutionStatus.executed);
     expect(resource(p.join(folderCopy, child)).readAsBytesSync(), binary);
   });
+
+  testWidgets('FS-03 cut moves a dirty file and Explorer Undo moves it back',
+      (tester) async {
+    await start(tester);
+    await tester.tap(row(file));
+    await tester.pumpAndSettle();
+    final input = find.byType(RustTextInputField);
+    final source =
+        tester.widget<RustTextInputField>(input).inputWindow.document;
+    await tester.enterText(input, dirty);
+    await tester.pumpAndSettle();
+    final version = source.version;
+    final modifier = defaultTargetPlatform == TargetPlatform.macOS
+        ? LogicalKeyboardKey.metaLeft
+        : LogicalKeyboardKey.controlLeft;
+    final focus = tester
+        .widget<Focus>(find.byKey(const ValueKey('explorer-tree-focus')))
+        .focusNode!;
+
+    Future<void> shortcut(LogicalKeyboardKey key) async {
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(key);
+      await tester.sendKeyUpEvent(modifier);
+      await tester.pumpAndSettle();
+    }
+
+    final mark = find.descendant(of: row(file), matching: find.byType(Opacity));
+
+    focus.requestFocus();
+    await tester.pump();
+    await shortcut(LogicalKeyboardKey.keyX);
+    expect(tester.widget<Opacity>(mark).opacity, 0.5);
+    expect(resource(file).readAsBytesSync(), bytes);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(mark, findsNothing);
+
+    await shortcut(LogicalKeyboardKey.keyX);
+    await tester.tap(row(destination));
+    await tester.pumpAndSettle();
+    focus.requestFocus();
+    await tester.pump();
+    await shortcut(LogicalKeyboardKey.keyV);
+    final moved = p.join(destination, file);
+    expect(row(moved), findsOneWidget);
+    expect(row(file), findsNothing);
+    expect(resource(file).existsSync(), isFalse);
+    expect(resource(moved).readAsBytesSync(), bytes);
+    expect(tester.widget<RustTextInputField>(input).inputWindow.document.id,
+        source.id);
+    expect(source.version, version);
+    expect(source.resync().content, dirty);
+    expect(focus.hasFocus, isTrue);
+
+    resource(file).writeAsBytesSync(binary);
+    await shortcut(LogicalKeyboardKey.keyZ);
+    expect(find.textContaining('撤销移动失败'), findsWidgets);
+    expect(resource(file).readAsBytesSync(), binary);
+    expect(resource(moved).readAsBytesSync(), bytes);
+    expect(source.resync().content, dirty);
+    resource(file).deleteSync();
+
+    await shortcut(LogicalKeyboardKey.keyZ);
+    expect(row(file), findsOneWidget);
+    expect(resource(file).readAsBytesSync(), bytes);
+    expect(resource(moved).existsSync(), isFalse);
+    expect(source.resync().content, dirty);
+    expect(
+        await commands.execute('editor.undo'), CommandExecutionStatus.executed);
+    await tester.pumpAndSettle();
+    expect(source.resync().content, '🌟\n');
+  },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+      }));
+
+  testWidgets('FS-03 cut keeps both files and the dirty editor on conflict',
+      (tester) async {
+    await start(tester);
+    await tester.tap(row(file));
+    await tester.pumpAndSettle();
+    final input = find.byType(RustTextInputField);
+    final source =
+        tester.widget<RustTextInputField>(input).inputWindow.document;
+    await tester.enterText(input, dirty);
+    await tester.pumpAndSettle();
+    final target = resource(p.join(destination, file))
+      ..writeAsBytesSync(binary);
+    await action(tester, file, '剪切资源');
+    await action(tester, destination, '粘贴资源');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('同名文件或文件夹'), findsWidgets);
+    expect(row(file), findsOneWidget);
+    final mark = find.descendant(of: row(file), matching: find.byType(Opacity));
+    expect(mark, findsNothing);
+    expect(resource(file).readAsBytesSync(), bytes);
+    expect(target.readAsBytesSync(), binary);
+    expect(source.resync().content, dirty);
+    await sendDefaultSaveChord(tester);
+    await tester.pumpAndSettle();
+    expect(resource(file).readAsBytesSync(), isNot(bytes));
+    expect(target.readAsBytesSync(), binary);
+  });
+
+  testWidgets('FS-03 moving a folder rebinds its open descendants',
+      (tester) async {
+    await start(tester);
+    final nested = resource(p.join(directory, p.dirname(child), file))
+      ..writeAsBytesSync(bytes);
+    await tester.tap(row(directory));
+    await tester.pumpAndSettle();
+    await tester.tap(row(p.join(directory, p.dirname(child))));
+    await tester.pumpAndSettle();
+    await tester.tap(row(p.relative(nested.path, from: root.path)));
+    await tester.pumpAndSettle();
+    final input = find.byType(RustTextInputField);
+    final id = tester.widget<RustTextInputField>(input).inputWindow.document.id;
+    await tester.enterText(input, dirty);
+    await tester.pumpAndSettle();
+    await action(tester, directory, '剪切资源');
+    await action(tester, destination, '粘贴资源');
+    await tester.pumpAndSettle();
+    expect(row(directory), findsNothing);
+    expect(row(p.join(destination, directory)), findsOneWidget);
+    expect(nested.existsSync(), isFalse);
+    final movedFolder = p.join(destination, directory);
+    expect(resource(p.join(movedFolder, child)).readAsBytesSync(), binary);
+    expect(Directory(resource(p.join(movedFolder, empty)).path).existsSync(),
+        isTrue);
+    expect(
+        tester.widget<RustTextInputField>(input).inputWindow.document.id, id);
+    final moved =
+        resource(p.join(destination, p.relative(nested.path, from: root.path)));
+    expect(moved.readAsBytesSync(), bytes);
+    await sendDefaultSaveChord(tester);
+    await tester.pumpAndSettle();
+    expect(moved.readAsBytesSync(), isNot(bytes));
+    expect(nested.existsSync(), isFalse);
+  });
+
+  testWidgets('FS-03 permission denial retains the source editor and selection',
+      (tester) async {
+    await start(tester);
+    await tester.tap(row(file));
+    await tester.pumpAndSettle();
+    final input = find.byType(RustTextInputField);
+    final source =
+        tester.widget<RustTextInputField>(input).inputWindow.document;
+    await tester.enterText(input, dirty);
+    await tester.pumpAndSettle();
+    await action(tester, file, '剪切资源');
+
+    void chmod(String mode) {
+      expect(
+          Process.runSync('chmod', [mode, resource(destination).path]).exitCode,
+          0);
+    }
+
+    chmod('555');
+    try {
+      await action(tester, destination, '粘贴资源');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('PermissionDenied'), findsWidgets);
+      expect(resource(p.join(destination, file)).existsSync(), isFalse);
+      expect(resource(file).readAsBytesSync(), bytes);
+      expect(source.resync().content, dirty);
+      expect(row(file), findsOneWidget);
+    } finally {
+      chmod('755');
+    }
+    await sendDefaultSaveChord(tester);
+    await tester.pumpAndSettle();
+    expect(resource(file).readAsBytesSync(), isNot(bytes));
+  },
+      skip: !Platform.isLinux ||
+          Process.runSync('id', ['-u']).stdout.toString().trim() == '0');
 }

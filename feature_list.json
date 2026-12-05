@@ -7491,6 +7491,16 @@
       "evidence": "固定版、Windows 与 WSL2 的共享夹具、字节回读与覆盖范围见 docs/diagnostics/2026-12-05-p06/fs-03-explorer-copy.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-580",
+      "name": "P06 FS-03 Explorer 剪切、跨目录移动与撤销",
+      "description": "Issue #86。验证剪切标记、跨目录排他移动、名称冲突、权限失败、脏文档身份和工作区内的移动撤销。",
+      "dependencies": ["feat-577"],
+      "status": "done",
+      "evidence": "固定版、Windows 与 WSL2 共享夹具、原生权限失败及覆盖范围见 docs/diagnostics/2026-12-05-p06/fs-03-explorer-cut.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

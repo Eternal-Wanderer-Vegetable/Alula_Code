@@ -171,6 +171,27 @@ pub fn rename_entry(source: &str, name: &str) -> io::Result<()> {
     rename_without_replace(source, &parent.join(name_path))
 }
 
+/// Move a local entry without replacing the destination.
+pub fn move_entry(source: &str, destination: &str) -> io::Result<()> {
+    let entry_path = |value: &str| {
+        let path = Path::new(value);
+        path.is_absolute()
+            && path
+                .file_name()
+                .is_some_and(|name| !cfg!(windows) || !name.to_string_lossy().contains(':'))
+            && !value.contains('\0')
+    };
+    if !entry_path(source) || !entry_path(destination) {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    let source = Path::new(source);
+    let destination = Path::new(destination);
+    if source.as_os_str() == destination.as_os_str() {
+        return std::fs::symlink_metadata(source).map(drop);
+    }
+    rename_without_replace(source, destination)
+}
+
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn rename_without_replace(source: &Path, target: &Path) -> io::Result<()> {
     use rustix::fs::{renameat_with, RenameFlags, CWD};

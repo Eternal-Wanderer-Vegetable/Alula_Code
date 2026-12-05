@@ -677,6 +677,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _explorerTrash = 'moveFileToTrash';
   static const _explorerDelete = 'deleteFile';
   static const _explorerCopy = 'filesExplorer.copy';
+  static const _explorerCut = 'filesExplorer.cut';
+  static const _explorerUndoMove = 'alula.explorer.undoMove';
+  static const _maxExplorerMoveUndoEntries = 256;
   static const _explorerPaste = 'filesExplorer.paste';
   static const _explorerDuplicate = 'filesExplorer.duplicate';
   static const _explorerUndoDelete = 'alula.explorer.undoDelete';
@@ -1074,7 +1077,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   WorkspaceRoots _workspaceRoots = const WorkspaceRoots.empty();
   bool _explorerDeleteBusy = false;
   bool _explorerCopyBusy = false;
-  ({int generation, List<String> paths})? _explorerClipboard;
+  ({int generation, List<String> paths, Set<String>? cutKeys})? _explorerClipboard;
+  ({WorkspaceRoots roots, List<_ExplorerMove> moves})? _explorerMoveUndo;
+  bool _preferExplorerMoveUndo = false;
   WorkspaceRoots? _explorerDeleteUndoRoots;
   List<ExplorerDeleteBackup> _explorerDeleteBackups = const [];
   final _unavailableWorkspaceRoots = <String>{};
@@ -1356,8 +1361,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       runWithArguments: (target) => _deleteExplorerSelection(false, target),
     );
     reg(_explorerUndoDelete, '资源管理器', '撤销永久删除', _undoExplorerDelete);
-    reg(_explorerCopy, '资源管理器', '复制资源', _copyExplorerSelection,
-        runWithArguments: _copyExplorerSelection);
+    reg(_explorerCopy, '资源管理器', '复制资源', () => _copyExplorerSelection(),
+        runWithArguments: (target) => _copyExplorerSelection(target: target));
+    reg(_explorerCut, '资源管理器', '剪切资源',
+        () => _copyExplorerSelection(cut: true),
+        runWithArguments: (target) => _copyExplorerSelection(target: target, cut: true));
+    reg(_explorerUndoMove, '资源管理器', '撤销移动', _undoExplorerMove);
     reg(_explorerPaste, '资源管理器', '粘贴资源', () => _pasteExplorerSelection(),
         runWithArguments: (target) => _pasteExplorerSelection(target: target));
     reg(_explorerDuplicate, '资源管理器', '创建副本',
@@ -17578,15 +17587,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool get _hasExplorerClipboard =>
       _explorerClipboard?.generation == _quickOpenWorkspaceGeneration;
 
-  List<String> _explorerCopySelection(TreeNode? node) {
-    if (node == null) return const [];
+  Set<String>? get _explorerCutKeys =>
+      _hasExplorerClipboard ? _explorerClipboard!.cutKeys : null;
+
+  List<String> _explorerCopySelection(TreeNode? node, {bool cut = false}) {
+    if (node == null || (cut && node.isWorkspaceRoot)) return const [];
     final rows = _visibleExplorerRows();
     if (!rows.any((row) => identical(row.node, node))) return const [];
     final selected = [
       for (final row in rows)
-        if (identical(row.node, node) ||
-            (_isExplorerFileSelected(node.path) &&
-                _isExplorerFileSelected(row.node.path)))
+        if ((!cut || !row.node.isWorkspaceRoot) &&
+            (identical(row.node, node) ||
+                (_isExplorerFileSelected(node.path) &&
+                    _isExplorerFileSelected(row.node.path))))
           row.node,
     ];
     final seen = <String>{};
@@ -17602,17 +17615,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ];
   }
 
-  Future<void> _copyExplorerSelection([Object? target]) async {
+  Future<void> _copyExplorerSelection({Object? target, bool cut = false}) async {
     final paths = _explorerCopySelection(
       target is TreeNode ? target : _treeKeyboardNode,
+      cut: cut,
     );
     if (paths.isEmpty) return;
     setState(() {
       _explorerClipboard = (
         generation: _quickOpenWorkspaceGeneration,
         paths: paths,
+        cutKeys: cut ? paths.map(_canonicalPath).toSet() : null,
       );
-      _statusDetail = '已复制 ${paths.length} 项资源';
+      _statusDetail = '已${cut ? '剪切' : '复制'} ${paths.length} 项资源';
     });
     _treeFocusNode.requestFocus();
   }
@@ -17653,6 +17668,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               : node?.path ?? root,
         ),
     ];
+    if (!duplicate && _explorerCutKeys != null) {
+      if (_explorerDeleteBusy) return;
+      setState(() => _explorerClipboard = null);
+      await _moveExplorerEntries([
+        for (final plan in plans)
+          (source: plan.source, destination: p.join(plan.parent, p.basename(plan.source))),
+      ]);
+      return;
+    }
     // An Explorer copy must stay within one of its open destination roots.
     if (plans.any(
       (plan) => !roots.paths.any(
@@ -17797,6 +17821,161 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool get _canUndoExplorerMove =>
+      identical(_explorerMoveUndo?.roots, _workspaceRoots);
+
+  Future<void> _undoExplorerMove() async {
+    if (!_canUndoExplorerMove || _explorerCopyBusy || _explorerDeleteBusy) {
+      return;
+    }
+    await _moveExplorerEntries(_explorerMoveUndo!.moves, undo: true);
+  }
+
+  Future<void> _moveExplorerEntries(
+    List<_ExplorerMove> moves, {
+    bool undo = false,
+  }) async {
+    final core = _core;
+    final roots = _workspaceRoots;
+    if (core == null || _disposing || _closingWorkbenchWindow) return;
+    final label = undo ? '撤销移动' : '移动';
+    final prepared =
+        <
+          ({_ExplorerMove move, bool directory, Map<OpenDoc, String> documents})
+        >[];
+    final completed = <_ExplorerMove>[];
+    final destinations = <String>{};
+    _ExplorerMove? failed;
+    Object? failure;
+    bool inWorkspace(String path) => roots.paths.any(
+      (root) => _pathsEqual(root, path) || _isStrictWorkspaceChild(root, path),
+    );
+    try {
+      for (final move in moves) {
+        failed = move;
+        final (source: source, destination: destination) = move;
+        if (!inWorkspace(source) || !inWorkspace(p.dirname(destination))) {
+          throw StateError('源或目标不在打开的工作区中。');
+        }
+        final stat = core.workspace.stat(source);
+        if (_pathsEqual(source, destination)) continue;
+        if (_isStrictWorkspaceChild(source, destination)) {
+          throw StateError('不能将目录移动到其子目录。');
+        }
+        if (!destinations.add(_canonicalPath(destination)) ||
+            FileSystemEntity.typeSync(destination, followLinks: false) !=
+                FileSystemEntityType.notFound) {
+          throw StateError('目标位置已存在同名文件或文件夹。');
+        }
+        final directory = stat.kind == LocalFileKind.directory;
+        prepared.add((
+          move: move,
+          directory: directory,
+          documents: _prepareExplorerRelocation(move, directory),
+        ));
+      }
+      // Rename and document rebinding run in the same turn as the preflight.
+      // A save, watcher callback or workspace switch cannot interleave them.
+      for (final entry in prepared) {
+        final move = entry.move;
+        failed = move;
+        core.workspace.moveEntry(move.source, move.destination);
+        completed.add(move);
+        _rebindExplorerDocuments(entry.documents);
+      }
+      failed = null;
+    } on Object catch (error) {
+      failure = error;
+    }
+
+    if (completed.isNotEmpty) {
+      if (undo) {
+        final remaining = moves.skip(completed.length).toList();
+        _explorerMoveUndo = remaining.isEmpty
+            ? null
+            : (roots: roots, moves: remaining);
+      } else {
+        // Keep only the most recent bounded set of inverse paths.
+        _explorerMoveUndo = completed.length > _maxExplorerMoveUndoEntries
+            ? null
+            : (
+                roots: roots,
+                moves: [
+                  for (final move in completed.reversed)
+                    (source: move.destination, destination: move.source),
+                ],
+              );
+        _preferExplorerMoveUndo = true;
+      }
+      _treeFind.close();
+      _refreshTree();
+      _syncCommandContext();
+      _scheduleStateSave();
+      unawaited(_refreshGit());
+    }
+    if (failure != null) {
+      _notifyOperationFailure(
+        message:
+            '$label失败（已完成 ${completed.length} 项）：'
+            '${failed!.source} → ${failed.destination} · $failure',
+        source: '资源管理器',
+        sourceId: 'alula.explorer.move',
+      );
+    } else {
+      setState(() => _statusDetail = '已$label ${completed.length} 项资源');
+    }
+
+    final reveal = failed?.source ?? completed.firstOrNull?.destination;
+    if (reveal != null) {
+      // Walk the open root and expand only the ancestors of the result.
+      final root = roots.paths.reversed.firstWhere(
+        (path) =>
+            _pathsEqual(path, reveal) || _isStrictWorkspaceChild(path, reveal),
+        orElse: () => '',
+      );
+      if (root.isNotEmpty) {
+        var nodes = _treeRoots;
+        final parts = [
+          if (roots.isUntitled) root,
+          ...p.split(p.relative(reveal, from: root)),
+        ];
+        var path = root;
+        for (var index = 0; index < parts.length; index++) {
+          if (!roots.isUntitled || index != 0) {
+            path = p.join(path, parts[index]);
+          }
+          final node = nodes
+              .where((node) => _pathsEqual(node.path, path))
+              .firstOrNull;
+          if (node == null) break;
+          if (index == parts.length - 1) {
+            _focusExplorerNode(node);
+          } else {
+            if (!node.expanded) await _toggleDir(node);
+            if (!mounted || !identical(roots, _workspaceRoots)) return;
+            nodes = node.children ?? const [];
+          }
+        }
+      }
+    }
+    _treeFocusNode.requestFocus();
+    if (!undo &&
+        failure == null &&
+        completed.length == 1 &&
+        !prepared.first.directory) {
+      final destination = completed.single.destination;
+      if (_findOpenDocumentByPath(destination) == null) {
+        await _openFileByPath(
+          destination,
+          inBackground: true,
+          openInModal: false,
+        );
+      } else {
+        _pinOpenExplorerPreview(destination);
+      }
+    }
+  }
+
   Future<void> _deleteExplorerSelection(bool trash, [Object? argument]) async {
     if (_explorerDeleteBusy || _core == null || _closingWorkbenchWindow) return;
     final node = argument is TreeNode ? argument : _treeKeyboardNode;
@@ -17900,6 +18079,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (!trash) {
           _explorerDeleteUndoRoots = roots;
           _explorerDeleteBackups = result.backups;
+          if (result.backups.isNotEmpty) _preferExplorerMoveUndo = false;
         }
         // A view may have acquired new edits while filesystem work was running.
         final closed = [
@@ -17980,6 +18160,66 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
 
+  String? _relocatedExplorerPath(
+    _ExplorerMove move,
+    bool directory,
+    String path,
+  ) {
+    if (_pathsEqual(move.source, path)) return move.destination;
+    if (!directory || !_isStrictWorkspaceChild(move.source, path)) return null;
+    return p.joinAll([
+      move.destination,
+      ...p
+          .split(p.normalize(path))
+          .skip(p.split(p.normalize(move.source)).length),
+    ]);
+  }
+
+  Map<OpenDoc, String> _prepareExplorerRelocation(
+    _ExplorerMove move,
+    bool directory,
+  ) {
+    String? relocated(String path) =>
+        _relocatedExplorerPath(move, directory, path);
+    if (_workspaceRoots.paths.any((path) => relocated(path) != null)) {
+      throw StateError('目录包含当前工作区根。');
+    }
+    final documents = <int, OpenDoc>{
+      for (final doc in _allDocs) doc.id: doc,
+      ..._auxiliarySharedDocuments,
+      for (final doc in _detachedModalDocuments.values) doc.id: doc,
+    };
+    final rebound = <OpenDoc, String>{};
+    for (final doc in documents.values) {
+      final path = doc.path;
+      if (path == null) continue;
+      final next = relocated(path);
+      if (next != null) {
+        if (doc._shared.pendingSave != null ||
+            doc.mergeResultSession != null ||
+            _detachedModalDocuments.containsValue(doc)) {
+          throw StateError('请先完成相关文档的保存或关闭模态编辑器。');
+        }
+        rebound[doc] = next;
+      } else if (_pathsEqual(path, move.destination) ||
+          (directory && _isStrictWorkspaceChild(move.destination, path))) {
+        throw StateError('目标路径已在其他编辑器中打开。');
+      }
+    }
+    return rebound;
+  }
+
+  void _rebindExplorerDocuments(Map<OpenDoc, String> documents) {
+    // Keep each shared Rust document, savepoint, views and text undo stack.
+    for (final entry in documents.entries) {
+      final doc = entry.key;
+      _rebindOpenDocumentPath(doc, entry.value);
+      if (_auxiliarySharedDocuments.containsKey(doc.id)) {
+        _publishSharedDocumentChange(doc);
+      }
+    }
+  }
+
   Future<void> _renameExplorerEntry([Object? target]) async {
     final roots = _workspaceRoots;
     final core = _core;
@@ -18001,15 +18241,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !_closingWorkbenchWindow &&
         identical(roots, _workspaceRoots) &&
         _visibleExplorerRows().any((row) => identical(row.node, node));
-
-    String? movedPath(String path, String destination) {
-      if (_pathsEqual(source, path)) return destination;
-      if (!node.isDir || !_isStrictWorkspaceChild(source, path)) return null;
-      return p.joinAll([
-        destination,
-        ...p.split(p.normalize(path)).skip(p.split(p.normalize(source)).length),
-      ]);
-    }
 
     _selectSidebarView('explorer', toggleIfVisible: false);
     _treeKeyboardNode = node;
@@ -18056,25 +18287,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     if (input == null || input == node.name || !isCurrent()) return;
     final destination = p.join(parent, input);
-
-    final documents = <int, OpenDoc>{
-      for (final doc in _allDocs) doc.id: doc,
-      ..._auxiliarySharedDocuments,
-      for (final doc in _detachedModalDocuments.values) doc.id: doc,
-    };
-    final renamed = <OpenDoc, String>{};
-    var targetIsOpen = false;
-    for (final doc in documents.values) {
-      final path = doc.path;
-      if (path == null) continue;
-      final next = movedPath(path, destination);
-      if (next != null) {
-        renamed[doc] = next;
-      } else if (_pathsEqual(path, destination) ||
-          (node.isDir && _isStrictWorkspaceChild(destination, path))) {
-        targetIsOpen = true;
-      }
-    }
+    final move = (source: source, destination: destination);
     void reportFailure(String message) {
       _notifyOperationFailure(
         message: '重命名失败：$message',
@@ -18084,40 +18297,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _treeFocusNode.requestFocus();
     }
 
-    if (roots.paths.any((path) => movedPath(path, destination) != null)) {
-      reportFailure('目录包含当前工作区根。');
-      return;
-    }
-    if (renamed.keys.any((doc) =>
-        doc._shared.pendingSave != null ||
-        doc.mergeResultSession != null ||
-        _detachedModalDocuments.containsValue(doc))) {
-      reportFailure('请先完成相关文档的保存或关闭模态编辑器。');
-      return;
-    }
-    if (targetIsOpen) {
-      reportFailure('目标路径已在其他编辑器中打开。');
-      return;
-    }
-
     try {
+      final documents = _prepareExplorerRelocation(move, node.isDir);
       core.workspace.renameEntry(source, input);
+      _rebindExplorerDocuments(documents);
     } on AlulaException catch (error) {
       reportFailure('${error.code} ${error.detail}');
       return;
-    }
-
-    // Retain each shared Rust document and its savepoint, views and undo stack.
-    for (final entry in renamed.entries) {
-      final doc = entry.key;
-      _rebindOpenDocumentPath(doc, entry.value);
-      if (_auxiliarySharedDocuments.containsKey(doc.id)) {
-        _publishSharedDocumentChange(doc);
-      }
+    } on StateError catch (error) {
+      reportFailure(error.message);
+      return;
     }
 
     _treeFind.close();
-    _refreshTree(renamedPath: (path) => movedPath(path, destination));
+    _refreshTree(
+      renamedPath: (path) => _relocatedExplorerPath(move, node.isDir, path),
+    );
     final renamedNode = _visibleExplorerNodes()
         .where((node) => _pathsEqual(node.path, destination))
         .firstOrNull;
@@ -18555,6 +18750,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           rows.indexWhere((row) => identical(row.node, _treeKeyboardNode));
       final selected = selectedIndex < 0 ? null : rows[selectedIndex].node;
       final key = event.logicalKey;
+      if (key == LogicalKeyboardKey.escape && _explorerCutKeys != null) {
+        setState(() {
+          _explorerClipboard = null;
+          _statusDetail = '已取消剪切';
+        });
+        return KeyEventResult.handled;
+      }
       final keyboard = HardwareKeyboard.instance;
       final isMac = defaultTargetPlatform == TargetPlatform.macOS;
       final deleteKey = key == LogicalKeyboardKey.delete &&
@@ -18581,19 +18783,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final commandModifier = isMac ? keyboard.isMetaPressed : keyboard.isControlPressed;
       if (commandModifier && !keyboard.isShiftPressed && !keyboard.isAltPressed &&
           (isMac ? !keyboard.isControlPressed : !keyboard.isMetaPressed) &&
-          (key == LogicalKeyboardKey.keyC || key == LogicalKeyboardKey.keyV)) {
+          (key == LogicalKeyboardKey.keyC || key == LogicalKeyboardKey.keyV ||
+              (key == LogicalKeyboardKey.keyX && selected != null && !selected.isWorkspaceRoot))) {
         if (event is KeyDownEvent) {
-          _runCommand(key == LogicalKeyboardKey.keyC ? _explorerCopy : _explorerPaste,
-              arguments: selected);
+          final command = switch (key) {
+            LogicalKeyboardKey.keyC => _explorerCopy,
+            LogicalKeyboardKey.keyX => _explorerCut,
+            _ => _explorerPaste,
+          };
+          _runCommand(command, arguments: selected);
         }
         return KeyEventResult.handled;
       }
       if (commandModifier && key == LogicalKeyboardKey.keyZ &&
-          !keyboard.isShiftPressed && !keyboard.isAltPressed &&
-          identical(_explorerDeleteUndoRoots, _workspaceRoots) &&
-          _explorerDeleteBackups.isNotEmpty) {
-        if (event is KeyDownEvent) _runCommand(_explorerUndoDelete);
-        return KeyEventResult.handled;
+          !keyboard.isShiftPressed && !keyboard.isAltPressed) {
+        final canUndoDelete = identical(_explorerDeleteUndoRoots, _workspaceRoots) &&
+            _explorerDeleteBackups.isNotEmpty;
+        if (_canUndoExplorerMove && (_preferExplorerMoveUndo || !canUndoDelete)) {
+          if (event is KeyDownEvent) _runCommand(_explorerUndoMove);
+          return KeyEventResult.handled;
+        }
+        if (canUndoDelete) {
+          if (event is KeyDownEvent) _runCommand(_explorerUndoDelete);
+          return KeyEventResult.handled;
+        }
       }
       if (key == LogicalKeyboardKey.f2 && selected != null) {
         if (event is KeyDownEvent) {
@@ -18965,6 +19178,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
       items: [
         ..._explorerCreateMenuItems,
+        const PopupMenuItem(value: _explorerCut, child: Text('剪切资源')),
         const PopupMenuItem(value: _explorerCopy, child: Text('复制资源')),
         PopupMenuItem(
           value: _explorerPaste, enabled: _hasExplorerClipboard,
@@ -19003,6 +19217,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || action == null) return;
     if (action == _explorerNewFile ||
         action == _explorerNewFolder ||
+        action == _explorerCut ||
         action == _explorerCopy ||
         action == _explorerPaste ||
         action == _explorerDuplicate ||
@@ -35619,12 +35834,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildNode(TreeNode node, int depth, {TreeNode? root}) {
     final name = _explorerNodeLabel(node);
+    final isCut =
+        _explorerCutKeys?.contains(_canonicalPath(node.path)) ?? false;
     final description = node.isWorkspaceRoot
         ? _workspaceRoots.duplicateLabelDescription(node.path)
         : null;
     final activePaths = _allDocs.map((d) => d.path).toSet();
     final compareSelection = _explorerCompareSelection;
-    final isSelectedForCompare = compareSelection != null &&
+    final isSelectedForCompare =
+        compareSelection != null &&
         compareSelection.workspaceRoot == _workspaceRoot &&
         _canonicalPath(compareSelection.requestedPath) ==
             _canonicalPath(node.path);
@@ -35632,100 +35850,109 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !node.isWorkspaceRoot && _isExplorerFileSelected(node.path);
     final isKeyboardFocused =
         _treeFocusNode.hasFocus && identical(_treeKeyboardNode, node);
-    final row = InkWell(
-        key: node.isWorkspaceRoot
-            ? ValueKey('workspace-root:${node.path}')
-            : root == null
-                ? ValueKey('explorer-node:${node.path}')
-                : ValueKey((root.path, node.path)),
-        onSecondaryTapUp: node.isWorkspaceRoot
-            ? (details) => unawaited(
-                _showWorkspaceRootMenu(node, details.globalPosition))
-            : node.path.isEmpty
-                ? null
-                : (details) => unawaited(
-                    _showExplorerCompareContextMenu(node, details.globalPosition)),
-        onTap: () {
-          _treeKeyboardNode = node;
-          if (node.isWorkspaceRoot) _treeFocusNode.requestFocus();
-          if (node.isDir) {
-            final keyboard = HardwareKeyboard.instance;
-            final toggle = defaultTargetPlatform == TargetPlatform.macOS
-                ? keyboard.isMetaPressed
-                : keyboard.isControlPressed;
-            if (!node.isWorkspaceRoot && toggle) {
-              _treeFocusNode.requestFocus();
-              setState(() {
-                if (_isExplorerFileSelected(node.path)) {
-                  _explorerMultiSelection.removeWhere(
-                    (path) => _pathsEqual(path, node.path),
-                  );
-                } else {
-                  _explorerMultiSelection.add(node.path);
-                }
-              });
-              return;
-            }
-            setState(() {
-              _explorerMultiSelection.clear();
-              _explorerSelectionAnchor = null;
-            });
-            _toggleDir(node);
-          } else if (HardwareKeyboard.instance.isShiftPressed ||
-              (defaultTargetPlatform == TargetPlatform.macOS
-                  ? HardwareKeyboard.instance.isMetaPressed
-                  : HardwareKeyboard.instance.isControlPressed)) {
-            _selectExplorerFile(node);
-          } else {
-            _selectExplorerFile(node);
-            _openTreeFile(node);
-          }
-        },
-        child: Container(
-          height: 22,
-          alignment: Alignment.centerLeft,
-          padding: EdgeInsets.only(left: 8.0 + depth * 14),
-          color: isExplorerMultiSelected || isKeyboardFocused
-              ? const Color(0xFF24476D)
-              : activePaths.contains(node.path)
-                  ? const Color(0xFF20252E)
-                  : isSelectedForCompare
-                      ? const Color(0xFF29394F)
-                      : null,
-          child: Row(
-            children: [
-              Icon(
-                node.isDir
-                    ? (node.expanded ? Icons.folder_open : Icons.folder)
-                    : Icons.description_outlined,
-                size: 14,
-                color: node.isDir ? Colors.amber.shade200 : Colors.grey,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: !_treeFind.isOpen || _treeFind.query.isEmpty
-                    ? Text(name,
-                        style: const TextStyle(fontSize: 12),
-                        overflow: TextOverflow.ellipsis)
-                    : Text.rich(
-                        treeFindLabel(_treeFind.query, name, fuzzy: _treeFind.fuzzy),
-                        style: const TextStyle(fontSize: 12),
-                        overflow: TextOverflow.ellipsis),
-              ),
-              if (description != null) ...[
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    description,
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade400),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 6),
-              ],
-            ],
-          ),
+    final contents = Row(
+      children: [
+        Icon(
+          node.isDir
+              ? (node.expanded ? Icons.folder_open : Icons.folder)
+              : Icons.description_outlined,
+          size: 14,
+          color: node.isDir ? Colors.amber.shade200 : Colors.grey,
         ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: !_treeFind.isOpen || _treeFind.query.isEmpty
+              ? Text(
+                  name,
+                  style: const TextStyle(fontSize: 12),
+                  overflow: TextOverflow.ellipsis,
+                )
+              : Text.rich(
+                  treeFindLabel(
+                    _treeFind.query,
+                    name,
+                    fuzzy: _treeFind.fuzzy,
+                  ),
+                  style: const TextStyle(fontSize: 12),
+                  overflow: TextOverflow.ellipsis,
+                ),
+        ),
+        if (description != null) ...[
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              description,
+              style: TextStyle(fontSize: 11, color: Colors.grey.shade400),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
+      ],
+    );
+    final row = InkWell(
+      key: node.isWorkspaceRoot
+          ? ValueKey('workspace-root:${node.path}')
+          : root == null
+          ? ValueKey('explorer-node:${node.path}')
+          : ValueKey((root.path, node.path)),
+      onSecondaryTapUp: node.isWorkspaceRoot
+          ? (details) =>
+                unawaited(_showWorkspaceRootMenu(node, details.globalPosition))
+          : node.path.isEmpty
+          ? null
+          : (details) => unawaited(
+              _showExplorerCompareContextMenu(node, details.globalPosition),
+            ),
+      onTap: () {
+        _treeKeyboardNode = node;
+        if (node.isWorkspaceRoot) _treeFocusNode.requestFocus();
+        if (node.isDir) {
+          final keyboard = HardwareKeyboard.instance;
+          final toggle = defaultTargetPlatform == TargetPlatform.macOS
+              ? keyboard.isMetaPressed
+              : keyboard.isControlPressed;
+          if (!node.isWorkspaceRoot && toggle) {
+            _treeFocusNode.requestFocus();
+            setState(() {
+              if (_isExplorerFileSelected(node.path)) {
+                _explorerMultiSelection.removeWhere(
+                  (path) => _pathsEqual(path, node.path),
+                );
+              } else {
+                _explorerMultiSelection.add(node.path);
+              }
+            });
+            return;
+          }
+          setState(() {
+            _explorerMultiSelection.clear();
+            _explorerSelectionAnchor = null;
+          });
+          _toggleDir(node);
+        } else if (HardwareKeyboard.instance.isShiftPressed ||
+            (defaultTargetPlatform == TargetPlatform.macOS
+                ? HardwareKeyboard.instance.isMetaPressed
+                : HardwareKeyboard.instance.isControlPressed)) {
+          _selectExplorerFile(node);
+        } else {
+          _selectExplorerFile(node);
+          _openTreeFile(node);
+        }
+      },
+      child: Container(
+        height: 22,
+        alignment: Alignment.centerLeft,
+        padding: EdgeInsets.only(left: 8.0 + depth * 14),
+        color: isExplorerMultiSelected || isKeyboardFocused
+            ? const Color(0xFF24476D)
+            : activePaths.contains(node.path)
+            ? const Color(0xFF20252E)
+            : isSelectedForCompare
+            ? const Color(0xFF29394F)
+            : null,
+        child: isCut ? Opacity(opacity: 0.5, child: contents) : contents,
+      ),
     );
     if (!node.isWorkspaceRoot) return row;
     final tooltip = Tooltip(message: node.path, child: row);
@@ -44783,6 +45010,8 @@ class _ResolvedExplorerCompareFile {
   final int size;
   final DateTime modified;
 }
+
+typedef _ExplorerMove = ({String source, String destination});
 
 typedef _ExplorerTreeRow = ({
   TreeNode node,

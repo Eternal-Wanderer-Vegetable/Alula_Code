@@ -43,7 +43,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 59;
+pub const ALULA_ABI_VERSION: u32 = 60;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3827,6 +3827,29 @@ pub unsafe extern "C" fn alula_ws_rename_entry(
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_rename_entry")))
 }
 
+/// Move a local resource to a destination without replacing an entry.
+///
+/// # Safety
+/// Both strings must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_ws_move_entry(
+    source: *const c_char,
+    destination: *const c_char,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let source = match read_c_str(source) {
+            Ok(s) => s,
+            Err(e) => return e,
+        };
+        let destination = match read_c_str(destination) {
+            Ok(s) => s,
+            Err(e) => return e,
+        };
+        workspace_mutation_json(editor_workspace::move_entry(source, destination))
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_move_entry")))
+}
+
 /// Copy a local resource into an existing directory.
 ///
 /// # Safety
@@ -4234,7 +4257,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 59);
+        assert_eq!(alula_abi_version(), 60);
     }
 
     #[test]

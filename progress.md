@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-03 / feat-580 Explorer 剪切、跨目录移动与撤销（2026-12-05）
+
+- Issue #86。剪切、排他移动和撤销验证目录字节、冲突、权限拒绝、剪切标记和脏文档路径迁移。[共享夹具与复测](docs/diagnostics/2026-12-05-p06/fs-03-explorer-cut.md)。
+
 ### P06 FS-03 / feat-579 Explorer 复制、粘贴与创建副本（2026-12-05）
 
 - Issue #85。共用排他复制服务。固定版、Windows 和 WSL2 复验默认命名、递归目录、多选、权限失败和取消，核对源脏文档及副本磁盘字节。[验收记录](docs/diagnostics/2026-12-05-p06/fs-03-explorer-copy.md)。
