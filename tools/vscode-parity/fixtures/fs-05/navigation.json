@@ -1,0 +1,68 @@
+{
+  "files": [
+    "folder/child.txt",
+    "folder/notes.txt",
+    "alpha.txt",
+    "beta.txt",
+    "bravo.txt",
+    "delta.txt",
+    "zeta.txt"
+  ],
+  "folder": "folder",
+  "cases": [
+    {
+      "name": "tree arrows and keyboard selection",
+      "steps": [
+        {"click": "folder", "focus": "folder", "selection": ["folder"], "open": true},
+        {"key": "ArrowRight", "focus": "child.txt", "selection": ["folder"], "open": true},
+        {"key": "Mod+Shift+Enter", "focus": "child.txt", "selection": ["child.txt", "folder"], "open": true},
+        {"key": "ArrowLeft", "focus": "folder", "selection": ["child.txt", "folder"], "open": true},
+        {"key": "ArrowLeft", "focus": "folder", "selection": ["folder"], "open": false},
+        {"key": "ArrowRight", "focus": "folder", "selection": ["child.txt", "folder"], "open": true},
+        {"key": "ArrowDown", "focus": "child.txt", "selection": ["child.txt", "folder"], "open": true},
+        {"key": "Shift+ArrowDown", "focus": "notes.txt", "selection": ["child.txt", "folder", "notes.txt"], "open": true},
+        {"key": "Shift+ArrowUp", "focus": "child.txt", "selection": ["child.txt", "folder"], "open": true},
+        {"key": "Home", "focus": "folder", "selection": ["child.txt", "folder"], "open": true}
+      ]
+    },
+    {
+      "name": "type navigation searches from focus and wraps",
+      "steps": [
+        {"click": "folder", "focus": "folder", "selection": ["folder"], "open": true},
+        {"key": "End", "focus": "zeta.txt", "selection": ["folder"], "open": true},
+        {"key": "b", "focus": "beta.txt", "selection": ["folder"], "open": true},
+        {"key": "r", "focus": "bravo.txt", "selection": ["folder"], "open": true},
+        {"pause": 850},
+        {"key": "b", "focus": "beta.txt", "selection": ["folder"], "open": true},
+        {"pause": 850},
+        {"key": "b", "focus": "bravo.txt", "selection": ["folder"], "open": true}
+      ]
+    },
+    {
+      "name": "pointer range shrinks and retains disjoint resources",
+      "steps": [
+        {"click": "folder", "focus": "folder", "selection": ["folder"], "open": true},
+        {"click": "zeta.txt", "modifier": "Mod", "focus": "zeta.txt", "selection": ["folder", "zeta.txt"], "open": true},
+        {"click": "alpha.txt", "modifier": "Mod", "focus": "alpha.txt", "selection": ["alpha.txt", "folder", "zeta.txt"], "open": true},
+        {"click": "beta.txt", "modifier": "Shift", "focus": "beta.txt", "selection": ["alpha.txt", "beta.txt", "folder", "zeta.txt"], "open": true},
+        {"click": "bravo.txt", "modifier": "Shift", "focus": "bravo.txt", "selection": ["alpha.txt", "beta.txt", "bravo.txt", "folder", "zeta.txt"], "open": true},
+        {"click": "beta.txt", "modifier": "Shift", "focus": "beta.txt", "selection": ["alpha.txt", "beta.txt", "folder", "zeta.txt"], "open": true},
+        {"click": "beta.txt", "modifier": "Mod", "focus": "beta.txt", "selection": ["alpha.txt", "folder", "zeta.txt"], "open": true},
+        {"click": "bravo.txt", "modifier": "Shift", "focus": "bravo.txt", "selection": ["alpha.txt", "beta.txt", "bravo.txt", "folder", "zeta.txt"], "open": true}
+      ]
+    },
+    {
+      "name": "refresh preserves selection and expansion by resource identity",
+      "steps": [
+        {"click": "folder", "focus": "folder", "selection": ["folder"], "open": true},
+        {"key": "ArrowRight", "focus": "child.txt", "selection": ["folder"], "open": true},
+        {"key": "Mod+Shift+Enter", "focus": "child.txt", "selection": ["child.txt", "folder"], "open": true},
+        {"click": "beta.txt", "modifier": "Mod", "focus": "beta.txt", "selection": ["beta.txt", "child.txt", "folder"], "open": true},
+        {"write": "aaaa.txt", "focus": "beta.txt", "selection": ["beta.txt", "child.txt", "folder"], "open": true},
+        {"remove": "beta.txt", "focus": null, "selection": ["child.txt", "folder"], "open": true},
+        {"write": "beta.txt", "focus": null, "selection": ["child.txt", "folder"], "open": true},
+        {"key": "ArrowDown", "focus": "folder", "selection": ["child.txt", "folder"], "open": true}
+      ]
+    }
+  ]
+}

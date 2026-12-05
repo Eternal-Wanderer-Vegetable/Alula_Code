@@ -7521,6 +7521,16 @@
       "evidence": "固定版共享夹具、Windows 原生窗口复验与覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-04-native-import.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-583",
+      "name": "P06 FS-05 Explorer 多选和树导航",
+      "description": "Issue #89。验证方向键、范围选择、展开折叠、输入定位和文件监听刷新后的资源身份。",
+      "dependencies": ["feat-105"],
+      "status": "done",
+      "evidence": "固定版共享夹具、Windows 与 WSL2 专项及未覆盖状态见 docs/diagnostics/2026-12-05-p06/fs-05-explorer-navigation.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

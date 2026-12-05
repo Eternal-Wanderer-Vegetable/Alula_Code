@@ -4,6 +4,8 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
+Issue #89 对应 P06 FS-05 / feat-583，基线 `4f9fe42b`。焦点、多选、展开态和刷新位于 `app/lib/workbench/workbench_page.dart`，共享数据位于 `tools/vscode-parity/fixtures/fs-05/navigation.json`。固定版对照、专项与未覆盖平台登记在[验收记录](docs/diagnostics/2026-12-05-p06/fs-05-explorer-navigation.md)。下一会话从最新 `main` 核对 docs/03 的下一项 P06 待办。
+
 Issue #88 对应 P06 FS-04 / feat-582，基线 `4d685667`。落点和确认在 `app/lib/workbench/workbench_page.dart`，原生事件在 `explorer_native_drop.dart`，辅助窗资源由 `auxiliary_window.dart` 提供。[固定版、桌面复测和未覆盖状态](docs/diagnostics/2026-12-05-p06/fs-04-native-import.md)。下一会话从最新 `main` 核对 docs/03 及 P06 下一独立切片。
 
 Issue #87 对应 P06 FS-04 / feat-581，基线 `e93c9976`。资源拖放和确认在 `app/lib/workbench/workbench_page.dart`，拖动交互与失败还原在 `explorer_drag.dart`。跨卷、跨窗和系统导入的验收边界及共享夹具命令见[复测记录](docs/diagnostics/2026-12-05-p06/fs-04-explorer-drag-drop.md)。下一会话从最新 `main` 读取 docs/03 并核对 P06 下一独立切片。
