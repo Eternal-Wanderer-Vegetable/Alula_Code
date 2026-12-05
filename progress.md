@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-02 / feat-578 Explorer 删除与回收站（2026-12-05）
+
+- Issue #84。两条删除路由分别确认并保护脏文档。原生移入回收站及取回校验字节。永久删除保留有界的普通文件撤销。[验收记录](docs/diagnostics/2026-12-05-p06/fs-02-explorer-delete.md)。
+
 ### P06 FS-01 / feat-577 Explorer 重命名与文档身份迁移（2026-12-05）
 
 - Issue #83。排他重命名成功后更新树与共享文档路径，保留脏缓冲和撤销。Windows 和 WSL2 的固定版与工作台共享夹具覆盖大小写、打开后代、冲突和取消。[复测与覆盖边界](docs/diagnostics/2026-12-05-p06/fs-01-explorer-rename.md)。

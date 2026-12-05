@@ -1,5 +1,8 @@
 //! 本地工作区文件元数据、目录枚举与文本读取。
 
+mod delete;
+pub use delete::{remove_entry, restore_entry, DELETE_UNDO_LIMIT};
+
 use editor_doc::{DecodeError, DecodedTextFile, TextEncoding};
 use serde::Serialize;
 use std::io;

@@ -4,6 +4,8 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
+Issue #84 对应 P06 FS-02 / feat-578，基于 `a5f69508`。工作台入口在 `app/lib/workbench/workbench_page.dart`，Rust 删除及恢复在 `crates/editor-workspace/src/delete.rs`。ABI 58、原生恢复及复测命令见[验收记录](docs/diagnostics/2026-12-05-p06/fs-02-explorer-delete.md)。下次从最新 main 和 docs/03 选择下一独立切片。macOS 实机 Trash、网络卷和原生窗口键鼠待覆盖。
+
 Issue #83 对应 P06 FS-01 / feat-577，分支 `codex/issue-83-explorer-rename` 基于 main 的 `5f3e5004`。Explorer 命令与文档身份迁移位于 `app/lib/workbench/workbench_page.dart`，排他重命名位于 `crates/editor-workspace/src/lib.rs`，FFI ABI 57 由 Rust 和 Dart 同步。
 
 Windows 和 WSL2 对照与专项已通过。macOS、网络卷和原生键鼠保留范围见[验收记录](docs/diagnostics/2026-12-05-p06/fs-01-explorer-rename.md)。下次从最新 main 核对 docs/03 与下一个独立待办。

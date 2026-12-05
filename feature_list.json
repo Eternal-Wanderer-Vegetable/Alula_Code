@@ -7471,6 +7471,16 @@
       "evidence": "固定版 Code-OSS、Windows 和 WSL2 夹具及覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-01-explorer-rename.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-578",
+      "name": "P06 FS-02 Explorer 删除与回收站",
+      "description": "Issue #84。区分原生回收站与永久删除，覆盖确认、脏缓冲、多选、失败和有界字节撤销。",
+      "dependencies": ["feat-567"],
+      "status": "done",
+      "evidence": "固定版、Windows 与 WSL2 原生复测和覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-02-explorer-delete.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
