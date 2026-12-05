@@ -989,6 +989,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String _treeFindPathsKey = '';
   TreeNode? _treeKeyboardNode;
   _ExplorerSettings? _explorerSettings;
+  ({WorkspaceRoots roots, String? path})? _explorerActiveResource;
+  Object? _manualExplorerReveal;
   var _explorerOrderCache = Expando<List<TreeNode>>();
   final _explorerIgnoreCache = Expando<({ExplorerIgnoreFile? file})>();
   var _explorerNestCache = Expando<_ExplorerSiblingNests>();
@@ -1363,6 +1365,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _reloadExplorerSettings();
         _refreshTree();
       },
+    );
+    reg(
+      'workbench.files.action.showActiveFileInExplorer',
+      '文件',
+      '在资源管理器中显示活动文件',
+      () async => _revealInExplorer(_active?.path),
+    );
+    reg(
+      'revealInExplorer',
+      '文件',
+      '在资源管理器中显示',
+      () async => _revealInExplorer(_active?.path),
+      runWithArguments: (target) async {
+        if (target is String) _revealInExplorer(target);
+      },
+      showInPalette: false,
     );
     reg(
       _explorerRename,
@@ -18996,16 +19014,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       var current = node;
       final chain = [node];
       while (true) {
-        if (current.children == null || current.children?.singleOrNull?.path == '') {
-          try {
-            current.children = core.workspace.listDir(current.path)
-                .map(_treeNodeFromEntry).toList();
-          } on AlulaException catch (e) {
-            current.children = [
-              TreeNode(name: '（无法读取: ${e.code}）', path: '', isDir: false),
-            ];
-          }
-        }
+        _loadExplorerChildren(core, current);
         current.expanded = true;
         final child = followChain && chain.length < TreeFindController.maxDirectoryDepth
             ? _singleExplorerSubfolder(current)
@@ -19019,6 +19028,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _retargetExplorerRowSelection(chain, current);
       }
     });
+  }
+
+  List<TreeNode> _loadExplorerChildren(AlulaCore core, TreeNode node) {
+    if (node.children case final children?
+        when children.singleOrNull?.path != '') {
+      return children;
+    }
+    try {
+      return node.children =
+          core.workspace.listDir(node.path).map(_treeNodeFromEntry).toList();
+    } on AlulaException catch (error) {
+      return node.children = [
+        TreeNode(name: '（无法读取: ${error.code}）', path: '', isDir: false),
+      ];
+    }
   }
 
   TreeNode? _singleExplorerSubfolder(TreeNode node) {
@@ -19439,14 +19463,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _focusExplorerNode(target, select: false);
   }
 
-  void _revealExplorerNode(TreeNode node) {
+  void _revealExplorerNode(TreeNode node, {bool center = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_treeScroll.hasClients) return;
+      if (!mounted ||
+          !_treeScroll.hasClients ||
+          !identical(_treeKeyboardNode, node)) {
+        return;
+      }
       final rows = _visibleExplorerDisplayRows();
       final index = rows.indexWhere((row) => row.segments.contains(node));
       if (index < 0) return;
       final top = index * 22.0;
       final position = _treeScroll.position;
+      if (center) {
+        if (top < position.pixels ||
+            top + 22 > position.pixels + position.viewportDimension) {
+          position.jumpTo((top + 11 - position.viewportDimension / 2)
+              .clamp(0.0, position.maxScrollExtent));
+        }
+        return;
+      }
       if (top < position.pixels) {
         position.jumpTo(top.clamp(0, position.maxScrollExtent));
       } else if (top + 22 > position.pixels + position.viewportDimension) {
@@ -19454,6 +19490,153 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             .clamp(0, position.maxScrollExtent));
       }
     });
+  }
+
+  String? _closestExplorerRoot(String path) {
+    String? closest;
+    for (final root in _workspaceRoots.paths) {
+      if (_pathsEqual(root, path)) return root;
+      if (_isStrictWorkspaceChild(root, path) &&
+          (closest == null || root.length > closest.length)) {
+        closest = root;
+      }
+    }
+    return closest;
+  }
+
+  void _scheduleExplorerAutoReveal() {
+    if (_layout.root.sidebarGroupCollapsedPanes.contains('explorer')) return;
+    final path = _active?.path;
+    final resource = (roots: _workspaceRoots, path: path);
+    final newlyVisible = !_treeScroll.hasClients;
+    if (_explorerActiveResource == resource && !newlyVisible) return;
+    _explorerActiveResource = resource;
+    if (path == null || _manualExplorerReveal != null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _disposing ||
+          !_treeScroll.hasClients ||
+          _manualExplorerReveal != null ||
+          _active?.path != path ||
+          !identical(resource.roots, _workspaceRoots)) {
+        return;
+      }
+      final settings = _currentExplorerSettings;
+      final mode = settings.autoReveal;
+      final focused = _treeKeyboardNode;
+      if (mode == ExplorerAutoReveal.off ||
+          (focused != null &&
+              _pathsEqual(focused.path, path) &&
+              _explorerMultiSelection.length == 1 &&
+              _isExplorerFileSelected(path))) {
+        return;
+      }
+      final root = _closestExplorerRoot(path);
+      if (root != null) {
+        _selectExplorerResource(root, path,
+            scroll: newlyVisible || mode == ExplorerAutoReveal.scroll,
+            excludes: settings.revealExcludes);
+      }
+    });
+  }
+
+  void _revealInExplorer(String? path) {
+    if (path == null) return;
+    final root = _closestExplorerRoot(path);
+    if (root == null) {
+      _focusOpenEditorsView();
+      return;
+    }
+    final request = _manualExplorerReveal = Object();
+    final roots = _workspaceRoots;
+    _selectSidebarView('explorer', toggleIfVisible: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _disposing || _manualExplorerReveal != request) return;
+      _manualExplorerReveal = null;
+      if (!_treeScroll.hasClients || !identical(roots, _workspaceRoots)) return;
+      if (_selectExplorerResource(root, path, scroll: true)) {
+        _treeFocusNode.requestFocus();
+      }
+    });
+  }
+
+  bool _selectExplorerResource(
+    String root,
+    String path, {
+    required bool scroll,
+    ExplorerRevealExcludes? excludes,
+  }) {
+    final core = _core;
+    if (core == null || !identical(_displayedTreeRoots, _treeRoots)) return false;
+
+    final ancestors = <TreeNode>[];
+    var siblings = _treeRoots;
+    TreeNode? target;
+    if (_workspaceRoots.isUntitled) {
+      target = siblings.where((node) => _pathsEqual(node.path, root)).firstOrNull;
+      if (target == null) return false;
+      if (!_pathsEqual(root, path)) {
+        ancestors.add(target);
+        siblings = _loadExplorerChildren(core, target);
+      }
+    }
+    if (!_pathsEqual(root, path)) {
+      final parts = p.split(p.relative(path, from: root));
+      for (var i = 0; i < parts.length; i++) {
+        final node =
+            siblings.where((node) => p.equals(node.name, parts[i])).firstOrNull;
+        if (node == null || node.path.isEmpty) return false;
+        final last = i == parts.length - 1;
+        if (excludes?.matches(
+              node.path,
+              root,
+              hasSibling: last
+                  ? (name) => siblings.any((sibling) => _pathsEqual(
+                      sibling.path, p.join(p.dirname(node.path), name)))
+                  : null,
+            ) ==
+            true) {
+          return false;
+        }
+        if (last) {
+          target = node;
+        } else {
+          if (!node.isDir) return false;
+          ancestors.add(node);
+          siblings = _loadExplorerChildren(core, node);
+        }
+      }
+    }
+    if (target == null) return false;
+
+    final collapsed = ancestors.where((node) => !node.expanded).toList();
+    for (final node in collapsed) {
+      node.expanded = true;
+    }
+    final nesting = _currentExplorerSettings.nesting;
+    final nest = !target.isDir && nesting.enabled
+        ? _explorerSiblingNests(siblings, p.dirname(target.path), nesting)
+            .childrenOf
+            .entries
+            .where((entry) => entry.value.contains(target))
+            .firstOrNull
+            ?.key
+        : null;
+    final wasNestExpanded = nest?.fileNestExpanded;
+    if (nest != null) nest.fileNestExpanded = true;
+
+    if (!_visibleExplorerDisplayRows()
+        .any((row) => row.segments.contains(target))) {
+      // The root's visibility rules still apply during a forced reveal.
+      for (final node in collapsed) {
+        node.expanded = false;
+      }
+      if (nest != null) nest.fileNestExpanded = wasNestExpanded;
+      return false;
+    }
+    _selectExplorerNode(target);
+    if (scroll) _revealExplorerNode(target, center: true);
+    return true;
   }
 
   void _focusExplorerNode(TreeNode node, {bool select = true}) {
@@ -19518,6 +19701,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         root: read(p.join(root, '.vscode', 'settings.json'),
             previous?.folders[root] ?? const {}),
     };
+    final folderSettings =
+        _workspaceRoots.isUntitled ? null : folders[_workspaceRoots.primary];
+    final windowConfigurations = [
+      user,
+      workspace,
+      if (folderSettings != null) folderSettings,
+    ];
+    final windowSettings = {
+      for (final configuration in windowConfigurations) ...configuration,
+    };
     return (
       roots: _workspaceRoots,
       user: user,
@@ -19525,12 +19718,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       folders: folders,
       compact: {...user, ...workspace}['explorer.compactFolders'] != false,
       nesting: ExplorerFileNesting(user, caseSensitive: Platform.isLinux),
-      sort: ExplorerSort({
-        ...user,
-        ...workspace,
-        if (!_workspaceRoots.isUntitled)
-          ...?folders[_workspaceRoots.primary],
-      }),
+      sort: ExplorerSort(windowSettings),
+      autoReveal: switch (windowSettings['explorer.autoReveal']) {
+        false => ExplorerAutoReveal.off,
+        'focusNoScroll' => ExplorerAutoReveal.focusNoScroll,
+        _ => ExplorerAutoReveal.scroll,
+      },
+      revealExcludes: ExplorerRevealExcludes(windowConfigurations),
       filters: {
         for (final MapEntry(key: root, value: folder) in folders.entries)
           root: ExplorerFolderRules([user, workspace, folder]),
@@ -19605,14 +19799,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final active = group.active?.path;
       if (active == null || _layout.isCollapsed(group.region)) continue;
       final activeKey = _canonicalPath(active);
-      String? closest;
-      for (final root in _workspaceRoots.paths) {
-        final key = _canonicalPath(root);
-        if (p.isWithin(key, activeKey) &&
-            (closest == null || root.length > closest.length)) {
-          closest = root;
-        }
-      }
+      final closest = _closestExplorerRoot(active);
       if (closest == null) continue;
       final rootKey = _canonicalPath(closest);
       for (var key = activeKey; p.isWithin(rootKey, key);) {
@@ -35066,6 +35253,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildSidebar() {
+    _scheduleExplorerAutoReveal();
     final rows = _visibleExplorerDisplayRows();
     final treeRoot = _workspaceRoot;
     final platform = defaultTargetPlatform;
@@ -36129,6 +36317,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (doc != null) rowAction('open-side', '在侧边打开'),
         if (path != null) ...[
           rowAction('reveal', '在系统文件管理器中显示'),
+          rowAction('revealInExplorer', '在资源管理器中显示'),
           pathAction(copyFilePathCommandId, '复制路径'),
           pathAction(copyRelativeFilePathCommandId, '复制相对路径'),
         ],
@@ -36158,6 +36347,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _openEditorsRowsToSide(targets);
       case 'reveal':
         await _revealOpenEditorsPaths(paths, isCurrent);
+      case 'revealInExplorer':
+        _revealInExplorer(path);
       case 'save':
         await _saveOpenEditorsPaths(paths, generation);
         await _saveUntitledOpenEditorsRows(targets, generation);
@@ -37865,6 +38056,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           child: Text(isSticky ? '取消固定编辑器' : '固定编辑器'),
         ),
         const PopupMenuDivider(),
+        if (doc.path != null)
+          const PopupMenuItem(
+              value: 'revealInExplorer', child: Text('在资源管理器中显示')),
         const PopupMenuItem(value: 'new-window', child: Text('在新窗口打开')),
         const PopupMenuItem(
             value: 'copy-new-window', child: Text('在新窗口打开共享视图')),
@@ -37888,6 +38082,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         break;
       case 'unpin':
         _setEditorSticky(group, doc, false);
+        break;
+      case 'revealInExplorer':
+        if (_ownerOfView(doc) == group) _revealInExplorer(doc.path);
         break;
       case 'new-window':
         await _moveEditorToNewWindow(group, doc);
@@ -45974,6 +46171,8 @@ typedef _ExplorerSettings = ({
   bool compact,
   ExplorerFileNesting nesting,
   ExplorerSort sort,
+  ExplorerAutoReveal autoReveal,
+  ExplorerRevealExcludes revealExcludes,
   Map<String, ExplorerFolderRules> filters,
 });
 

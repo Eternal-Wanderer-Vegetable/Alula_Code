@@ -4,6 +4,8 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
+Issue #93 对应 P06 FS-06 / feat-587，基线为 `c3321c1e`。活动资源定位与手动命令位于 `app/lib/workbench/workbench_page.dart`，排除规则位于 `app/lib/workbench/explorer_view_rules.dart`。本地与固定版共用 `tools/vscode-parity/fixtures/fs-06/auto-reveal.json`。[复测与覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-auto-reveal.md)。下一会话从最新 `main` 核对 docs/03 的下一项 P06 待办。
+
 Issue #92 对应 P06 FS-06 / feat-586，基线为 `edc65087`。规则和排序位于 `app/lib/workbench/explorer_view_rules.dart`，设置读取、文件监听与树行投影位于 `app/lib/workbench/workbench_page.dart`。本地多根夹具、固定版差异和未覆盖平台见[复测记录](docs/diagnostics/2026-12-05-p06/fs-06-explorer-filter-sort.md)。下一会话从最新 `main` 按 docs/03 核对 P06 待办。
 
 Issue #91 对应 P06 FS-06 / feat-585，基线为 `cac328e7`。规则位于 `app/lib/workbench/explorer_file_nesting.dart`，设置和树行投影位于 `app/lib/workbench/workbench_page.dart`。[共享夹具、复测及覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-file-nesting.md)。下一会话从最新 `main` 核对 docs/03 和 P06 下一项待办。

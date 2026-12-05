@@ -204,14 +204,18 @@ void main() {
   testWidgets(
       'WithPicker shortcuts replace the contents and anchor of an open picker',
       (tester) async {
+    Finder pickerText(String text) => find.descendant(
+          of: _pickerRows(),
+          matching: find.text(text),
+        );
     await mount(tester);
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     await tester.tap(_segment('editor', 0));
     await tester.pumpAndSettle();
     expectSelected(tester, 0);
-    expect(find.text('src/'), findsOneWidget);
-    expect(find.text('lib.rs'), findsNothing);
+    expect(pickerText('src/'), findsOneWidget);
+    expect(pickerText('lib.rs'), findsNothing);
     expect(commands.context['breadcrumbsPickerOpen'], isTrue);
     expect(commands.context['breadcrumbsPickerFocused'], isTrue);
     expect(commands.isEnabled('breadcrumbs.focusNextWithPicker'), isTrue);
@@ -220,16 +224,16 @@ void main() {
 
     await pickerNavigationShortcut(tester, LogicalKeyboardKey.arrowRight);
     expectSelected(tester, 1);
-    expect(find.text('lib.rs'), findsOneWidget);
-    expect(find.text('fn main'), findsNothing);
+    expect(pickerText('lib.rs'), findsOneWidget);
+    expect(pickerText('fn main'), findsNothing);
     final pathRow = _pickerRows().first;
     expect(tester.getTopLeft(pathRow).dx,
         moreOrLessEquals(tester.getTopLeft(_segment('editor', 1)).dx));
 
     await pickerNavigationShortcut(tester, LogicalKeyboardKey.arrowRight);
     expectSelected(tester, 2);
-    expect(find.text('lib.rs'), findsNothing);
-    expect(find.text('fn main'), findsOneWidget);
+    expect(pickerText('lib.rs'), findsNothing);
+    expect(pickerText('fn main'), findsOneWidget);
     expect(commands.context['breadcrumbsPickerOpen'], isTrue);
     expect(commands.context['breadcrumbsPickerFocused'], isTrue);
     final symbolRow = _pickerRows();
@@ -237,14 +241,14 @@ void main() {
         moreOrLessEquals(tester.getTopLeft(_segment('editor', 2)).dx));
     await pickerNavigationShortcut(tester, LogicalKeyboardKey.arrowLeft);
     expectSelected(tester, 1);
-    expect(find.text('lib.rs'), findsOneWidget);
+    expect(pickerText('lib.rs'), findsOneWidget);
     expect(find.text('fn main'), findsNothing);
 
     await pickerNavigationShortcut(tester, LogicalKeyboardKey.arrowLeft);
     expectSelected(tester, 0);
-    expect(find.text('src/'), findsOneWidget);
-    expect(find.text('lib.rs'), findsNothing);
-    expect(find.text('fn main'), findsNothing);
+    expect(pickerText('src/'), findsOneWidget);
+    expect(pickerText('lib.rs'), findsNothing);
+    expect(pickerText('fn main'), findsNothing);
     final folderRow = _pickerRows().first;
     expect(tester.getTopLeft(folderRow).dx,
         moreOrLessEquals(tester.getTopLeft(_segment('editor', 0)).dx));

@@ -3121,8 +3121,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byKey(const ValueKey('quick-input')), findsNothing);
-    expect(find.text('main.rs'), findsNWidgets(2),
-        reason: '标签 + 面包屑 两处（快速打开不展开文件树，树里没有 main.rs）');
+    expect(find.text('main.rs'), findsNWidgets(3));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('explorer-tree-focus')),
+        matching: find.byWidgetPredicate((widget) =>
+            widget is Semantics && widget.properties.selected == true),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('W3-2 keybindings.json：重绑定与移除', (tester) async {

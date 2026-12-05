@@ -47,6 +47,59 @@ Glob? _compileGlob(String pattern, {required bool caseSensitive}) {
   }
 }
 
+enum ExplorerAutoReveal { scroll, focusNoScroll, off }
+
+class ExplorerRevealExcludes {
+  ExplorerRevealExcludes(Iterable<Map<String, Object?>> configurations) {
+    final entries = <String, Object?>{
+      '**/node_modules': true,
+      '**/bower_components': true,
+    };
+    for (final configuration in configurations) {
+      if (configuration['explorer.autoRevealExclude'] case final Map excludes) {
+        for (final MapEntry(:key, :value) in excludes.entries) {
+          if (key is String) entries[key] = value;
+        }
+      }
+    }
+    for (final MapEntry(key: pattern, :value) in entries.entries) {
+      final when = value is Map ? value['when'] : null;
+      if (value != true && when is! String) continue;
+      var normalized = pattern.trim();
+      if (Platform.isWindows && p.windows.isAbsolute(normalized)) {
+        normalized = normalized.replaceAll('\\', '/');
+      }
+      final absolute = p.posix.isAbsolute(normalized) ||
+          (Platform.isWindows && p.windows.isAbsolute(normalized));
+      if (Platform.isWindows && normalized.length > 1 && normalized[1] == ':') {
+        normalized = normalized[0].toLowerCase() + normalized.substring(1);
+      }
+      final glob = _compileGlob(normalized, caseSensitive: true);
+      if (glob != null) {
+        _rules.add((glob: glob, absolute: absolute, when: when as String?));
+      }
+    }
+  }
+
+  final _rules = <({Glob glob, bool absolute, String? when})>[];
+
+  bool matches(String path, String root, {bool Function(String)? hasSibling}) {
+    final relative = p.split(p.relative(path, from: root)).join('/');
+    var absolute = p.normalize(path).replaceAll('\\', '/');
+    if (Platform.isWindows && absolute.length > 1 && absolute[1] == ':') {
+      absolute = absolute[0].toLowerCase() + absolute.substring(1);
+    }
+    return _rules.any((rule) {
+      if (!rule.glob.matches(rule.absolute ? absolute : relative)) return false;
+      final when = rule.when;
+      return when == null ||
+          (hasSibling?.call(when.replaceFirst(
+                  r'$(basename)', p.basenameWithoutExtension(path))) ??
+              false);
+    });
+  }
+}
+
 class ExplorerFolderRules {
   ExplorerFolderRules(Iterable<Map<String, Object?>> configurations) {
     final entries = <String, Object?>{

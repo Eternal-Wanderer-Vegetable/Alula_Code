@@ -22,7 +22,8 @@ void main() {
       (tester) async {
     final fixture = _Fixture(tester);
     File(p.join(fixture.temp.path, 'settings.json'))
-        .writeAsStringSync('{"explorer.compactFolders": false}');
+        .writeAsStringSync(
+            '{"explorer.compactFolders": false, "explorer.autoReveal": false}');
     final nested = Directory(p.join(fixture.first.path, 'nested', 'deep'))
       ..createSync(recursive: true);
     final peer = Directory(p.join(fixture.first.path, 'nested-peer'))
