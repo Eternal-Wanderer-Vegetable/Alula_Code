@@ -2377,7 +2377,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     }
 
     completion.addListener(onComplete);
-    return DragItem(localData: drag.ticket.toLocalData());
+    final item = DragItem(localData: drag.ticket.toLocalData());
+    final path = tab.path;
+    if (path != null) item.add(Formats.fileUri(Uri.file(path)));
+    return item;
   }
 
   Map<String, Object?>? _prepareTabReturn(Object? sequence) {

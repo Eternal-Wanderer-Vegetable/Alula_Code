@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +5,7 @@ import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 import 'auxiliary_window_transfer.dart';
 import 'editor_drop_overlay.dart';
+import 'native_resource_drop.dart';
 
 /// Presents a native drop target for auxiliary tabs and, where enabled, files.
 class AuxiliaryTabDropTarget extends StatefulWidget {
@@ -77,28 +76,12 @@ class _AuxiliaryTabDropTargetState extends State<AuxiliaryTabDropTarget> {
         (item) => item.localData == null && item.canProvide(Formats.fileUri),
       );
 
-  Future<Uri?> _readResource(DropItem item) async {
-    final reader = item.dataReader;
-    if (reader == null || !reader.canProvide(Formats.fileUri)) return null;
-    final result = Completer<Uri?>();
-    final progress = reader.getValue<Uri>(
-      Formats.fileUri,
-      result.complete,
-      onError: (_) => result.complete(null),
-    );
-    if (progress == null) return null;
-    return result.future.timeout(const Duration(seconds: 10), onTimeout: () {
-      progress.cancel();
-      return null;
-    });
-  }
-
   Future<void> _performResourceDrop(PerformDropEvent event) async {
     final session = event.session;
     _handledResourceDrops[session] = true;
     final onDrop = widget.onResourceDrop!;
     final bodyOverlayAt = widget.bodyOverlayAt;
-    final reads = Future.wait(session.items.map(_readResource));
+    final reads = Future.wait(session.items.map(readNativeResourceUri));
     final disableSplit = bodyOverlayAt != null && await _splitTogglePressed();
     if (!mounted || widget.acceptsResources?.call() != true) return;
     final mode =

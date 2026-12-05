@@ -7511,6 +7511,16 @@
       "evidence": "固定版与工作台共享 14 个磁盘场景。复测命令和覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-04-explorer-drag-drop.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-582",
+      "name": "P06 FS-04 Explorer 系统文件导入与跨窗资源拖放",
+      "description": "Issue #88。验证原生文件和目录在 Explorer 中的落点、目录复制或添加、替换确认、Escape 取消、焦点和跨窗源文档的未保存文本。",
+      "dependencies": ["feat-556", "feat-581"],
+      "status": "done",
+      "evidence": "固定版共享夹具、Windows 原生窗口复验与覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-04-native-import.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
