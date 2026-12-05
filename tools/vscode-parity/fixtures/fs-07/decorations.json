@@ -1,0 +1,41 @@
+{
+  "reference": {
+    "product": "Code-OSS",
+    "version": "1.145.0",
+    "commit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e"
+  },
+  "cases": [
+    {
+      "id": "dirty",
+      "file": "tracked.txt",
+      "decoration": "dirty",
+      "clearAfter": "save"
+    },
+    {
+      "id": "scm-untracked",
+      "file": "untracked.txt",
+      "badge": "U",
+      "clearAfter": "stage-and-reset"
+    },
+    {
+      "id": "scm-modified",
+      "file": "tracked.txt",
+      "badge": "M",
+      "clearAfter": "restore"
+    },
+    {
+      "id": "readonly",
+      "file": "readonly.txt",
+      "decoration": "readonly"
+    },
+    {
+      "id": "symlink",
+      "file": "linked.txt",
+      "decoration": "symlink"
+    },
+    {
+      "id": "workspace-clear",
+      "expectNoStaleDecorationAfter": ["refresh", "workspace-service-reset"]
+    }
+  ]
+}
