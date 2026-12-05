@@ -123,6 +123,7 @@ import 'context_keys.dart';
 import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
 import 'explorer_copy.dart';
+import 'explorer_drag.dart';
 import 'explorer_delete.dart';
 import 'editor_tab_action_location.dart';
 import 'editor_tab_close_policy.dart';
@@ -1077,6 +1078,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   WorkspaceRoots _workspaceRoots = const WorkspaceRoots.empty();
   bool _explorerDeleteBusy = false;
   bool _explorerCopyBusy = false;
+  bool _explorerDropPending = false;
   ({int generation, List<String> paths, Set<String>? cutKeys})? _explorerClipboard;
   ({WorkspaceRoots roots, List<_ExplorerMove> moves})? _explorerMoveUndo;
   bool _preferExplorerMoveUndo = false;
@@ -17677,6 +17679,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ]);
       return;
     }
+    await _copyExplorerEntries(plans);
+  }
+
+  Future<void> _copyExplorerEntries(List<ExplorerCopyPlan> plans) async {
+    final roots = _workspaceRoots;
+    final sources = plans.map((plan) => plan.source);
     // An Explorer copy must stay within one of its open destination roots.
     if (plans.any(
       (plan) => !roots.paths.any(
@@ -17824,6 +17832,125 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool get _canUndoExplorerMove =>
       identical(_explorerMoveUndo?.roots, _workspaceRoots);
 
+  String? _explorerDropParent(ExplorerResourceDrag drag, TreeNode? target) {
+    if (drag.cancelled ||
+        drag.paths.isEmpty ||
+        !identical(drag.roots, _workspaceRoots) ||
+        _core == null ||
+        _disposing ||
+        _closingWorkbenchWindow ||
+        _explorerDropPending ||
+        _explorerCopyBusy ||
+        _explorerDeleteBusy) {
+      return null;
+    }
+    final parent = target == null
+        ? drag.roots.paths.last
+        : target.isDir
+        ? target.path
+        : p.dirname(target.path);
+    if (drag.paths.any(
+      (path) =>
+          (target != null && _pathsEqual(path, target.path)) ||
+          _pathsEqual(path, parent) ||
+          _isStrictWorkspaceChild(path, parent),
+    )) {
+      return null;
+    }
+    if (!drag.copy) {
+      final noMove = target == null
+          ? drag.paths.every((path) => drag.roots.paths.any(
+                (root) => _pathsEqual(p.dirname(path), root),
+              ))
+          : drag.paths.any((path) => _pathsEqual(p.dirname(path), parent));
+      if (noMove) return null;
+    }
+    return parent;
+  }
+
+  Future<void> _dropExplorerResources(
+    ExplorerResourceDrag drag,
+    TreeNode? target,
+  ) async {
+    final parent = _explorerDropParent(drag, target);
+    if (parent == null) return;
+    if (drag.copy) {
+      await _copyExplorerEntries([
+        for (final path in drag.paths) (source: path, parent: parent),
+      ]);
+      return;
+    }
+    final moves = [
+      for (final path in drag.paths)
+        if (!_pathsEqual(p.dirname(path), parent))
+          (source: path, destination: p.join(parent, p.basename(path))),
+    ];
+    if (moves.isEmpty) return;
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        identical(drag.roots, _workspaceRoots);
+
+    _explorerDropPending = true;
+    try {
+      final names = moves.take(8).map((move) => p.basename(move.source)).join('、');
+      final remaining = moves.length > 8 ? '等 ${moves.length} 项' : '';
+      if (!await _confirmExplorerDrop(
+            '移动所选资源？', '$names$remaining\n\n目标：$parent', '移动',
+          ) ||
+          !current()) {
+        return;
+      }
+      final collisions = <String, FileSystemEntityType>{};
+      for (final move in moves) {
+        final type = FileSystemEntity.typeSync(
+          move.destination, followLinks: false,
+        );
+        if (type != FileSystemEntityType.notFound) {
+          collisions[move.destination] = type;
+        }
+      }
+      if (collisions.isNotEmpty) {
+        final names = collisions.keys.take(8).map(p.basename).join('、');
+        final remaining = collisions.length > 8 ? '等 ${collisions.length} 项' : '';
+        if (!await _confirmExplorerDrop(
+              '替换目标中的同名资源？', '$names$remaining', '替换',
+            ) ||
+            !current()) {
+          return;
+        }
+      }
+      await _moveExplorerEntries(moves, replacements: collisions);
+    } finally {
+      _explorerDropPending = false;
+      if (current()) _treeFocusNode.requestFocus();
+    }
+  }
+
+  Future<bool> _confirmExplorerDrop(
+    String title, String detail, String action,
+  ) async {
+    return await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(detail),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    ) == true;
+  }
+
   Future<void> _undoExplorerMove() async {
     if (!_canUndoExplorerMove || _explorerCopyBusy || _explorerDeleteBusy) {
       return;
@@ -17834,6 +17961,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _moveExplorerEntries(
     List<_ExplorerMove> moves, {
     bool undo = false,
+    Map<String, FileSystemEntityType> replacements = const {},
   }) async {
     final core = _core;
     final roots = _workspaceRoots;
@@ -17844,6 +17972,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ({_ExplorerMove move, bool directory, Map<OpenDoc, String> documents})
         >[];
     final completed = <_ExplorerMove>[];
+    final replaced = <Directory>[];
     final destinations = <String>{};
     _ExplorerMove? failed;
     Object? failure;
@@ -17862,16 +17991,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (_isStrictWorkspaceChild(source, destination)) {
           throw StateError('不能将目录移动到其子目录。');
         }
+        final targetType = FileSystemEntity.typeSync(
+          destination, followLinks: false,
+        );
+        final approved = replacements[destination];
         if (!destinations.add(_canonicalPath(destination)) ||
-            FileSystemEntity.typeSync(destination, followLinks: false) !=
-                FileSystemEntityType.notFound) {
+            (targetType != FileSystemEntityType.notFound &&
+                targetType != approved)) {
           throw StateError('目标位置已存在同名文件或文件夹。');
         }
         final directory = stat.kind == LocalFileKind.directory;
         prepared.add((
           move: move,
           directory: directory,
-          documents: _prepareExplorerRelocation(move, directory),
+          documents: _prepareExplorerRelocation(
+            move,
+            directory,
+            replacing: approved != null,
+          ),
         ));
       }
       // Rename and document rebinding run in the same turn as the preflight.
@@ -17879,7 +18016,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final entry in prepared) {
         final move = entry.move;
         failed = move;
-        core.workspace.moveEntry(move.source, move.destination);
+        final approved = replacements[move.destination];
+        if (approved != null && FileSystemEntity.typeSync(
+              move.destination, followLinks: false,
+            ) == approved) {
+          replaced.add(moveReplacingExplorerEntry(
+            move.source, move.destination, core.workspace.moveEntry,
+          ));
+        } else {
+          core.workspace.moveEntry(move.source, move.destination);
+        }
         completed.add(move);
         _rebindExplorerDocuments(entry.documents);
       }
@@ -17887,6 +18033,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } on Object catch (error) {
       failure = error;
     }
+
+    for (final backup in replaced) {
+      try {
+        await backup.delete(recursive: true);
+      } on FileSystemException catch (error) {
+        if (mounted && !_disposing) {
+          _notifyOperationFailure(
+            message: '移动已完成，无法清理旧目标 ${backup.path}：$error',
+            source: '资源管理器',
+            sourceId: 'alula.explorer.move',
+          );
+        }
+      }
+    }
+    if (!mounted || _disposing || !identical(roots, _workspaceRoots)) return;
 
     if (completed.isNotEmpty) {
       if (undo) {
@@ -18177,11 +18338,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Map<OpenDoc, String> _prepareExplorerRelocation(
     _ExplorerMove move,
-    bool directory,
-  ) {
+    bool directory, {
+    bool replacing = false,
+  }) {
     String? relocated(String path) =>
         _relocatedExplorerPath(move, directory, path);
-    if (_workspaceRoots.paths.any((path) => relocated(path) != null)) {
+    bool replaces(String path) => replacing &&
+        (_pathsEqual(move.destination, path) ||
+            _isStrictWorkspaceChild(move.destination, path));
+    if (_workspaceRoots.paths.any(
+      (path) => relocated(path) != null || replaces(path),
+    )) {
       throw StateError('目录包含当前工作区根。');
     }
     final documents = <int, OpenDoc>{
@@ -18201,7 +18368,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           throw StateError('请先完成相关文档的保存或关闭模态编辑器。');
         }
         rebound[doc] = next;
-      } else if (_pathsEqual(path, move.destination) ||
+      } else if (replaces(path) ||
+          _pathsEqual(path, move.destination) ||
           (directory && _isStrictWorkspaceChild(move.destination, path))) {
         throw StateError('目标路径已在其他编辑器中打开。');
       }
@@ -34312,18 +34480,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           onClose: _closeTreeFind,
                           onReturnToTree: _treeFocusNode.requestFocus,
                         ),
-                      Expanded(child: ListView.builder(
+                      Expanded(child: CustomScrollView(
                         controller: _treeScroll,
-                        itemExtent: 22,
-                        itemCount: rows.length,
-                        itemBuilder: (context, i) {
-                          final row = rows[i];
-                          return _buildNode(
-                            row.node,
-                            row.depth.clamp(0, TreeFindController.maxDirectoryDepth),
-                            root: row.root,
-                          );
-                        },
+                        slivers: [
+                          SliverFixedExtentList.builder(
+                            itemExtent: 22,
+                            itemCount: rows.length,
+                            itemBuilder: (context, i) {
+                              final row = rows[i];
+                              return _buildNode(
+                                row.node,
+                                row.depth.clamp(0, TreeFindController.maxDirectoryDepth),
+                                root: row.root,
+                              );
+                            },
+                          ),
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: explorerDropTarget(
+                              canDrop: (drag) => _explorerDropParent(drag, null) != null,
+                              onDrop: (drag) => unawaited(_dropExplorerResources(drag, null)),
+                              child: const SizedBox.expand(key: ValueKey('explorer-drop-background')),
+                            ),
+                          ),
+                        ],
                       )),
                     ]),
                   ),
@@ -35954,10 +36134,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         child: isCut ? Opacity(opacity: 0.5, child: contents) : contents,
       ),
     );
-    if (!node.isWorkspaceRoot) return row;
-    final tooltip = Tooltip(message: node.path, child: row);
-    if (_workspaceRoots.paths.length < 2) return tooltip;
-    return _workspaceRootDropRow(node, name, tooltip);
+    if (node.path.isEmpty) return row;
+    final Widget resourceRow;
+    if (node.isWorkspaceRoot) {
+      final tooltip = Tooltip(message: node.path, child: row);
+      resourceRow = _workspaceRoots.paths.length < 2
+          ? tooltip
+          : _workspaceRootDropRow(node, name, tooltip);
+    } else {
+      resourceRow = explorerDragSource(
+        roots: _workspaceRoots,
+        label: name,
+        selection: () => _explorerCopySelection(node, cut: true),
+        child: row,
+      );
+    }
+    return explorerDropTarget(
+      canDrop: (drag) => _explorerDropParent(drag, node) != null,
+      onDrop: (drag) => unawaited(_dropExplorerResources(drag, node)),
+      child: resourceRow,
+    );
   }
 
   Widget _workspaceRootDropRow(TreeNode node, String label, Widget row) {

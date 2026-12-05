@@ -4,6 +4,8 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
+Issue #87 对应 P06 FS-04 / feat-581，基线 `e93c9976`。资源拖放和确认在 `app/lib/workbench/workbench_page.dart`，拖动交互与失败还原在 `explorer_drag.dart`。跨卷、跨窗和系统导入的验收边界及共享夹具命令见[复测记录](docs/diagnostics/2026-12-05-p06/fs-04-explorer-drag-drop.md)。下一会话从最新 `main` 读取 docs/03 并核对 P06 下一独立切片。
+
 Issue #86 对应 P06 FS-03 / feat-580，基线 `ad536816`。Explorer 剪切、粘贴和撤销位于 `app/lib/workbench/workbench_page.dart`，排他移动位于 `crates/editor-workspace/src/lib.rs`，Rust 与 Dart ABI 60 同步。[复测和覆盖边界](docs/diagnostics/2026-12-05-p06/fs-03-explorer-cut.md)。下一会话从最新 `main` 核对 docs/03 和下一个独立切片。
 
 Issue #85 对应 P06 FS-03 / feat-579，基线为 `bfdb9a7a`。工作台入口位于 `app/lib/workbench/workbench_page.dart`，后台调用位于 `app/lib/workbench/explorer_copy.dart`，ABI 59 和排他发布在 Rust 文件服务。复测及未覆盖状态见[验收记录](docs/diagnostics/2026-12-05-p06/fs-03-explorer-copy.md)。下一会话从最新 `main` 依 docs/03 选择下一独立切片。

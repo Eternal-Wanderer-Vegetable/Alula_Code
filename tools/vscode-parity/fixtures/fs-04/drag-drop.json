@@ -1,0 +1,28 @@
+{
+  "file": "note.txt",
+  "folder": "folder",
+  "child": "nested/bytes.bin",
+  "empty": "empty",
+  "other": "other.txt",
+  "landing": "landing.txt",
+  "bytes": [239, 187, 191, 65, 13, 10, 240, 159, 153, 130, 13, 10],
+  "binary": [0, 255, 128, 13, 10],
+  "old": [111, 108, 100],
+  "copy": "note copy.txt",
+  "cases": [
+    { "name": "same-root file move onto a file", "sources": ["note.txt"], "target": "left/dest/landing.txt", "confirm": [true], "result": "move" },
+    { "name": "cross-root folder and file move", "sources": ["folder", "folder/nested/bytes.bin", "other.txt"], "target": "right", "confirm": [true], "result": "move" },
+    { "name": "cross-root copy", "sources": ["folder", "other.txt"], "target": "right", "copy": true, "confirm": [], "result": "copy" },
+    { "name": "same-parent copy gets an incremental name", "sources": ["note.txt"], "target": "left/source", "copy": true, "confirm": [], "result": "copy" },
+    { "name": "same-parent move is rejected", "sources": ["note.txt"], "target": "left/source", "confirm": [], "result": "unchanged" },
+    { "name": "blank area targets the last root", "sources": ["note.txt"], "target": "", "confirm": [true], "result": "move" },
+    { "name": "drop on self is rejected", "sources": ["note.txt"], "target": "left/source/note.txt", "copy": true, "confirm": [], "result": "unchanged" },
+    { "name": "copy into a descendant is rejected", "sources": ["folder"], "target": "left/source/folder/nested", "copy": true, "confirm": [], "result": "unchanged" },
+    { "name": "move into a descendant is rejected", "sources": ["folder"], "target": "left/source/folder/nested", "confirm": [], "result": "unchanged" },
+    { "name": "cancel initial move confirmation", "sources": ["note.txt"], "target": "right", "confirm": [false], "result": "unchanged" },
+    { "name": "cancel overwrite before other selected items move", "sources": ["note.txt", "other.txt"], "target": "right", "collision": "note.txt", "confirm": [true, false], "result": "unchanged" },
+    { "name": "confirm overwrite of a file", "sources": ["note.txt"], "target": "right", "collision": "note.txt", "confirm": [true, true], "result": "move" },
+    { "name": "confirm replacement of a nonempty directory", "sources": ["folder"], "target": "right", "collision": "folder", "confirm": [true, true], "result": "move" },
+    { "name": "copy preserves the pre-existing destination", "sources": ["note.txt"], "target": "right", "collision": "note.txt", "copy": true, "confirm": [], "result": "copy" }
+  ]
+}
