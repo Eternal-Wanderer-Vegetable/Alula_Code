@@ -120,6 +120,15 @@ Future<void> _saveWithCtrlS(WidgetTester tester) async {
   await _finishAsyncIo(tester);
 }
 
+Future<void> _setCompareFileReadOnly(File file, bool value) async {
+  final result = Platform.isWindows
+      ? await Process.run('attrib', [value ? '+R' : '-R', file.path])
+      : await Process.run('chmod', [value ? '444' : '644', file.path]);
+  if (result.exitCode != 0) {
+    throw StateError('设置比较夹具只读状态失败：${result.stderr}');
+  }
+}
+
 void main() {
   setUpAll(() {
     final mockContext = MockMessageChannelContext();
@@ -218,6 +227,68 @@ void main() {
         'edited through compare\nshared',
       );
     } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  testWidgets(
+      'same-name files compare by path and a failed reselection clears the old source',
+      (tester) async {
+    File? readonlyOriginal;
+    try {
+      final (temp, workspace) = await _createWorkspace(tester);
+      final left = Directory('${workspace.path}/left')..createSync();
+      final right = Directory('${workspace.path}/right')..createSync();
+      readonlyOriginal = File('${left.path}/same.rs')
+        ..writeAsStringSync('left source\nshared');
+      final modified = File('${right.path}/same.rs')
+        ..writeAsStringSync('right source\nshared');
+      final binary = File('${workspace.path}/invalid.bin')
+        ..writeAsBytesSync([0, 1, 2]);
+      await tester.runAsync(() => _setCompareFileReadOnly(readonlyOriginal!, true));
+      await _mountWorkspace(tester, temp, workspace);
+      await tester.tap(explorerFileNode(left.path));
+      await tester.pumpAndSettle();
+      await tester.tap(explorerFileNode(right.path));
+      await tester.pumpAndSettle();
+
+      await _rightClickNode(tester, readonlyOriginal.path);
+      await _chooseContextAction(tester, 'Select for Compare');
+      await _rightClickNode(tester, modified.path);
+      await _chooseContextAction(tester, 'Compare with Selected');
+
+      final preview = find.byKey(const ValueKey('explorer-compare-preview'));
+      expect(preview, findsOneWidget);
+      expect(find.text('same.rs ↔ same.rs'), findsOneWidget);
+      expect(
+        find.descendant(of: preview, matching: find.text('left source')),
+        findsOneWidget,
+      );
+      final modifiedPane = find.byKey(
+        const ValueKey('explorer-compare-modified-pane'),
+      );
+      final modifiedEditor = tester.widget<RustTextInputField>(
+        find.descendant(of: modifiedPane, matching: find.byType(RustTextInputField)),
+      );
+      expect(modifiedEditor.inputWindow.document.resync().content,
+          'right source\nshared');
+      await tester.tap(find.byKey(const ValueKey('explorer-compare-close')));
+      await tester.pumpAndSettle();
+
+      await _rightClickNode(tester, readonlyOriginal.path);
+      await _chooseContextAction(tester, 'Select for Compare');
+      await _rightClickNode(tester, binary.path);
+      await _chooseContextAction(tester, 'Select for Compare');
+      expect(find.textContaining('二进制文件'), findsOneWidget);
+      await _rightClickNode(tester, modified.path);
+      expect(find.text('Compare with Selected'), findsNothing);
+    } finally {
+      if (readonlyOriginal?.existsSync() ?? false) {
+        await tester.runAsync(
+          () => _setCompareFileReadOnly(readonlyOriginal!, false),
+        );
+      }
       await tester.pumpWidget(const SizedBox.shrink());
       debugDefaultTargetPlatformOverride = null;
     }

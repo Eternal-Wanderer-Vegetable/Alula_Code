@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-08 / feat-590 Explorer Compare 身份复验（Issue #97）
+
+- 固定版 Code-OSS 复验 Select for Compare + Compare with Selected 及 Compare Selected；双根同名文件的 diff 两侧按完整路径取值，原文件只读时仍可比较。
+- 修复无效目标重选后遗留旧比较来源的问题，并补 Explorer widget 回归和共享 FS-08 对照夹具。[实现、命令与覆盖边界](docs/diagnostics/2026-12-05-p06/issue-97-explorer-compare-identity.md)。
+- 全量 Flutter 2,371 passed、6 skipped、11 failed；失败中含未生成的 LSP/FFI fixture 可执行文件（如 `async_completion_fake_lsp.exe`），不是 Explorer Compare 用例。Compare 专项 14/14、FS-08 fixture 2/2、静态分析、Rust fmt/clippy、Windows core ABI 与固定版对照通过；完整覆盖边界见复验记录。
+
 ### P06 FS-08 / feat-590 Explorer 路径操作（Issue #96）
 
 - 修复多根工作区相对路径复制总以首根为基准的问题；改为按每个资源的最长所属根计算。Explorer 右键新增路径操作子菜单，包含系统文件管理器定位、绝对路径和相对路径复制。定位命令按 Windows/macOS/Linux 传递独立参数，Linux 文件定位失败时回退打开父目录。

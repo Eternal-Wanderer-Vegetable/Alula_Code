@@ -27,9 +27,36 @@ def check(page, workspace, _settings_file, _settings, _steps):
         item = page.locator(".context-view .action-label").get_by_text(title, exact=True)
         expect(item).to_be_visible()
         if click:
+            item.hover()
+            page.wait_for_timeout(150)
             item.click()
         else:
             page.keyboard.press("Escape")
+
+    def assert_diff(original_text, modified_text):
+        diff = page.locator(".monaco-diff-editor:visible")
+        expect(diff).to_be_visible(timeout=20000)
+        original = diff.locator(".original-in-monaco-diff-editor .view-lines:visible")
+        modified = diff.locator(".modified-in-monaco-diff-editor .view-lines:visible")
+        expect(original).to_contain_text(original_text)
+        expect(modified.last).to_contain_text(modified_text)
+
+    readonly_original = workspace / "left root" / "same" / "notes with space 🐙.txt"
+    subprocess.run(["attrib", "+R", str(readonly_original)], check=True)
+    try:
+        action(files.first, "Select for Compare")
+        action(files.last, "Compare with Selected")
+        assert_diff("left compare source", "right compare source")
+    finally:
+        subprocess.run(["attrib", "-R", str(readonly_original)], check=True)
+    print("PASS Select for Compare resolves two same-name files by owning root")
+
+    files.first.click()
+    files.last.click(modifiers=["Control"])
+    action(files.last, "Compare Selected")
+    assert_diff("left compare source", "right compare source")
+    print("PASS Compare Selected preserves exact same-name resource identities")
+    files.first.click()
 
     def clipboard():
         return subprocess.check_output(

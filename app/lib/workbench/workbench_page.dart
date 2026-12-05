@@ -4143,6 +4143,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       first.modified == second.modified;
 
   Future<void> _selectExplorerFileForCompare(Object? arguments) async {
+    if (_explorerCompareSelection != null && mounted) {
+      setState(() => _explorerCompareSelection = null);
+    }
     final target = arguments;
     if (target is! _ExplorerCompareTarget) {
       _showExplorerCompareStatus('请在资源管理器文件菜单中选择用于比较的文件');

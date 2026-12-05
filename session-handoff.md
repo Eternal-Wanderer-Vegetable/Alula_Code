@@ -4,7 +4,9 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
-Issue #96 对应 P06 FS-08 / feat-590，分支 `codex/issue-96-path-actions` 基于 `origin/main` `e0f48f89`。入口与共享剪贴板路由位于 `app/lib/workbench/workbench_page.dart`，系统定位位于 `app/lib/workbench/path_actions.dart`。夹具、复测命令和平台边界见 [FS-08 验收记录](docs/diagnostics/2026-12-05-p06/fs-08-path-actions.md)。P10 接入终端宿主并验证真实进程。下次会话先核对 #96 的关联 PR 检查，再从最新 `main` 选择下一项。
+Issue #97 对应 P06 FS-08 / feat-590，分支 `codex/issue-97-explorer-compare` 基于 `origin/main` `982a9a57`。Explorer Compare 入口位于 `app/lib/workbench/workbench_page.dart`；无效重选会清除旧来源。固定 Code-OSS 对照和本地覆盖边界见 [复验记录](docs/diagnostics/2026-12-05-p06/issue-97-explorer-compare-identity.md)。全量 Flutter 为 2,371 passed / 6 skipped / 11 failed，包含缺少 LSP fixture 可执行文件的无关失败。下一步核对 #97 关联 PR 与 exact-head CI，再从最新 `main` 选择下一项。
+
+Issue #96 对应 P06 FS-08 / feat-590，分支 `codex/issue-96-path-actions` 基于 `origin/main` `e0f48f89`。入口与共享剪贴板路由位于 `app/lib/workbench/workbench_page.dart`，系统定位位于 `app/lib/workbench/path_actions.dart`。夹具、复测命令和平台边界见 [FS-08 验收记录](docs/diagnostics/2026-12-05-p06/fs-08-path-actions.md)。P10 接入终端宿主并验证真实进程。
 
 Issue #95 对应 P06 FS-07 / feat-589，分支 `codex/issue-95-explorer-open-with` 基于 `origin/main` `1b34901b`。Explorer 和标签的 Open With、side open、reopen default 及 dirty buffer 复用位于 `app/lib/workbench/workbench_page.dart`；专项测试为 `app/test/parity_fs_07_open_with_test.dart`，fixture 为 `tools/vscode-parity/fixtures/fs-07/open-with.json`。实现、覆盖边界和验证结果见 [记录](docs/diagnostics/2026-12-05-p06/fs-07-explorer-open-with.md)。下一步检查此 PR 的 exact-head CI 与关联 issue。
 

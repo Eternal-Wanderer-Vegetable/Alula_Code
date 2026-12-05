@@ -12,7 +12,29 @@
     "left root/same/notes with space 🐙.txt",
     "right root/same/notes with space 🐙.txt"
   ],
+  "contents": {
+    "left root/same/notes with space 🐙.txt": "left compare source",
+    "right root/same/notes with space 🐙.txt": "right compare source"
+  },
   "cases": [
+    {
+      "id": "compare-with-selected-same-name-resources",
+      "resources": [
+        "left root/same/notes with space 🐙.txt",
+        "right root/same/notes with space 🐙.txt"
+      ],
+      "actions": ["Select for Compare", "Compare with Selected"],
+      "expect": "the pinned diff binds each side to the exact selected root path, including a read-only original"
+    },
+    {
+      "id": "compare-selected-same-name-resources",
+      "resources": [
+        "left root/same/notes with space 🐙.txt",
+        "right root/same/notes with space 🐙.txt"
+      ],
+      "action": "Compare Selected",
+      "expect": "the two selected resources open with left as original and right as modified"
+    },
     {
       "id": "copy-absolute-path-from-second-root",
       "resource": "right root/same/notes with space 🐙.txt",
