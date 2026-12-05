@@ -7561,6 +7561,16 @@
       "evidence": "固定版 26 个检查点、Alula 复测和覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-06-explorer-filter-sort.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-587",
+      "name": "P06 FS-06 Explorer 活动编辑器自动定位",
+      "description": "Issue #93。核对编辑器切换、自动定位模式、排除规则、手动 Reveal 与多根同名资源。",
+      "dependencies": ["feat-571", "feat-586"],
+      "status": "done",
+      "evidence": "固定版 16 个检查点、Alula 工作台专项和平台覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-06-explorer-auto-reveal.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

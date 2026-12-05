@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-06 / feat-587 Explorer 活动编辑器自动定位（2026-12-05）
+
+- Issue #93。自动定位使用活动资源的完整路径和所属根，按设置控制展开、选中和滚动。命令面板、标签和 Open Editors 的手动 Reveal 共用定位入口。Windows 固定参考通过 16 个检查点。[复测和覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-auto-reveal.md)
+
 ### P06 FS-06 / feat-586 Explorer 隐藏规则与排序（2026-12-05）
 
 - Issue #92。按根合并排除设置，复用 Explorer 文件监听和路径选择，覆盖六种排序、嵌套忽略文件、可见编辑器的隐藏祖先及撤回规则后的展开与选择。Windows 固定参考通过 26 个检查点。[复测和覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-filter-sort.md)

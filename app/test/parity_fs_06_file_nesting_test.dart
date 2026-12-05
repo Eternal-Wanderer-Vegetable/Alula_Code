@@ -57,7 +57,8 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-file-nesting-');
     final workspace = Directory(p.join(temp.path, 'workspace'))..createSync();
     final settings = File(p.join(temp.path, 'settings.json'));
-    final configuration = <String, dynamic>{};
+    final configuration = <String, dynamic>{'explorer.autoReveal': false};
+    settings.writeAsStringSync(jsonEncode(configuration));
     String path(String relative) =>
         p.joinAll([workspace.path, ...relative.split('/')]);
 

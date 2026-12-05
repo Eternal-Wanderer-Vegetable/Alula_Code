@@ -218,6 +218,77 @@ def check_filter_sort(page, workspace, settings_file, settings, steps):
         print(f"PASS {index}: {step}", flush=True)
 
 
+def check_auto_reveal(page, workspace, settings_file, settings, steps):
+    tree = page.locator(".explorer-folders-view")
+    selected = tree.locator(".monaco-list-row.selected")
+    rendered = tree.locator(".monaco-list-rows")
+    editor = page.locator(".editor-instance .view-lines:visible")
+    primary = "Meta" if sys.platform == "darwin" else "Control"
+
+    def row(name):
+        return tree.get_by_role("treeitem", name=name, exact=True)
+
+    def scroll():
+        return int(float(rendered.evaluate("node => parseFloat(node.style.top) || 0")))
+
+    def wheel(delta):
+        tree.locator(".monaco-scrollable-element").evaluate("""(node, delta) => {
+            const event = new WheelEvent('wheel', {deltaY: delta, bubbles: true, cancelable: true});
+            // The fixed Chromium's Monaco wheel handler reads this legacy field first.
+            Object.defineProperty(event, 'wheelDeltaY', {value: -delta});
+            node.dispatchEvent(event);
+        }""", delta)
+
+    def quick_input(key, value):
+        page.keyboard.press(key)
+        field = page.locator(".quick-input-widget input:visible")
+        field.fill(value)
+        expect(page.locator(".quick-input-list .monaco-list-row.focused")).to_be_visible()
+        field.press("Enter")
+
+    expect(row("z-root")).to_be_visible(timeout=45000)
+    for index, step in enumerate(steps, start=1):
+        old_scroll = scroll()
+        if "settings" in step:
+            settings.update(step["settings"])
+            settings_file.write_text(json.dumps(settings), encoding="utf-8")
+            page.wait_for_timeout(650)
+        if "open" in step:
+            path = step["open"]
+            quick_input(primary + "+p", os.path.abspath(workspace / path))
+            expect(editor).to_have_text(path)
+        if step.get("manual"):
+            quick_input("F1", ">Reveal Active File in Explorer View")
+        if "selection" in step:
+            parent, name = step["selection"].rsplit("/", 1)
+            expect(selected).to_have_attribute("aria-label", name)
+            expect(selected).to_have_class(re.compile(r"\bfocused\b"))
+            if not step.get("scrolled"):
+                parent_name = parent.rsplit("/", 1)[-1]
+                expect(row(parent_name)).to_have_attribute("aria-expanded", "true")
+                assert int(selected.get_attribute("data-index")) == int(
+                    row(parent_name).get_attribute("data-index")
+                ) + 1, step
+        if "collapsed" in step:
+            expect(row(step["collapsed"])).to_have_attribute("aria-expanded", "false")
+        if step.get("noScroll"):
+            page.wait_for_timeout(350)
+            assert scroll() == old_scroll, (step, old_scroll, scroll())
+        if "offscreenSelected" in step:
+            name = Path(step["offscreenSelected"]).name
+            expect(row(name)).not_to_be_in_viewport()
+            wheel(2000)
+            expect(selected).to_have_attribute("aria-label", name)
+            expect(selected).to_have_class(re.compile(r"\bfocused\b"))
+            expect(selected).to_be_in_viewport()
+            wheel(-2000)
+            expect(row(name)).not_to_be_in_viewport()
+        if step.get("scrolled"):
+            assert scroll() != old_scroll, (step, old_scroll, scroll())
+            expect(selected).to_be_in_viewport()
+        print(f"PASS {index}: {step}", flush=True)
+
+
 def run(reference, exe, fixture, check):
     with tempfile.TemporaryDirectory(prefix="alula-fs06-", ignore_cleanup_errors=True) as scratch:
         temp = Path(scratch)
@@ -297,15 +368,20 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--file-nesting", action="store_true", help="run the file nesting fixture")
     mode.add_argument("--filter-sort", action="store_true", help="run the filtering and sorting fixture")
+    mode.add_argument("--auto-reveal", action="store_true", help="run the active editor reveal fixture")
     args = parser.parse_args()
     reference = args.reference.resolve()
     actual = subprocess.check_output(["git", "-C", str(reference), "rev-parse", "HEAD"], text=True).strip()
     assert actual == PINNED, (actual, PINNED)
     executable = "Code - OSS.exe" if sys.platform == "win32" else "code-oss"
-    name, check = ("filter-sort.json", check_filter_sort) if args.filter_sort else (
-        ("file-nesting.json", check_file_nesting) if args.file_nesting
-        else ("compact-folders.json", check_steps)
-    )
+    if args.auto_reveal:
+        name, check = "auto-reveal.json", check_auto_reveal
+    elif args.filter_sort:
+        name, check = "filter-sort.json", check_filter_sort
+    elif args.file_nesting:
+        name, check = "file-nesting.json", check_file_nesting
+    else:
+        name, check = "compact-folders.json", check_steps
     fixture = json.loads((FIXTURES / name).read_text(encoding="utf-8"))
     run(reference, args.electron or reference / ".build/electron" / executable, fixture, check)
     print(f"{PINNED} {sys.platform}: {len(fixture['steps'])} checkpoints")

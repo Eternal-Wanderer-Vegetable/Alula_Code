@@ -1,0 +1,154 @@
+{
+  "folders": [
+    "z-root",
+    "a-root"
+  ],
+  "workspaceSettings": {
+    "explorer.compactFolders": false,
+    "files.exclude": {
+      "**/hidden": true
+    },
+    "workbench.editor.enablePreviewFromQuickOpen": false,
+    "explorer.autoRevealExclude": {
+      "cache": true,
+      "hidden": true
+    }
+  },
+  "files": [
+    "z-root/alpha/same.txt",
+    "a-root/beta/same.txt",
+    "z-root/cache/generated.txt",
+    "a-root/scope/generated.txt",
+    "z-root/hidden/invisible.txt",
+    "z-root/scroll/zz-end.txt",
+    "../external/same.txt",
+    "z-root/.vscode/settings.json",
+    "z-root/scroll/item-00.txt",
+    "z-root/scroll/item-01.txt",
+    "z-root/scroll/item-02.txt",
+    "z-root/scroll/item-03.txt",
+    "z-root/scroll/item-04.txt",
+    "z-root/scroll/item-05.txt",
+    "z-root/scroll/item-06.txt",
+    "z-root/scroll/item-07.txt",
+    "z-root/scroll/item-08.txt",
+    "z-root/scroll/item-09.txt",
+    "z-root/scroll/item-10.txt",
+    "z-root/scroll/item-11.txt",
+    "z-root/scroll/item-12.txt",
+    "z-root/scroll/item-13.txt",
+    "z-root/scroll/item-14.txt",
+    "z-root/scroll/item-15.txt",
+    "z-root/scroll/item-16.txt",
+    "z-root/scroll/item-17.txt",
+    "z-root/scroll/item-18.txt",
+    "z-root/scroll/item-19.txt",
+    "z-root/scroll/item-20.txt",
+    "z-root/scroll/item-21.txt",
+    "z-root/scroll/item-22.txt",
+    "z-root/scroll/item-23.txt",
+    "z-root/scroll/item-24.txt",
+    "z-root/scroll/item-25.txt",
+    "z-root/scroll/item-26.txt",
+    "z-root/scroll/item-27.txt",
+    "z-root/scroll/item-28.txt",
+    "z-root/scroll/item-29.txt",
+    "z-root/scroll/item-30.txt",
+    "z-root/scroll/item-31.txt",
+    "z-root/scroll/item-32.txt",
+    "z-root/scroll/item-33.txt",
+    "z-root/scroll/item-34.txt",
+    "z-root/scroll/item-35.txt",
+    "z-root/scroll/item-36.txt",
+    "z-root/scroll/item-37.txt",
+    "z-root/scroll/item-38.txt",
+    "z-root/scroll/item-39.txt",
+    "z-root/scroll/item-40.txt",
+    "z-root/scroll/item-41.txt",
+    "z-root/scroll/item-42.txt",
+    "z-root/scroll/item-43.txt",
+    "z-root/scroll/item-44.txt",
+    "z-root/scroll/item-45.txt",
+    "z-root/scroll/item-46.txt",
+    "z-root/scroll/item-47.txt",
+    "z-root/scroll/item-48.txt",
+    "z-root/scroll/item-49.txt"
+  ],
+  "contents": {
+    "z-root/.vscode/settings.json": "{\"explorer.autoReveal\": false, \"explorer.autoRevealExclude\": {\"cache\": false}}"
+  },
+  "steps": [
+    {
+      "settings": {
+        "explorer.autoReveal": true
+      }
+    },
+    {
+      "open": "z-root/alpha/same.txt",
+      "selection": "z-root/alpha/same.txt"
+    },
+    {
+      "open": "a-root/beta/same.txt",
+      "selection": "a-root/beta/same.txt"
+    },
+    {
+      "open": "z-root/cache/generated.txt",
+      "selection": "a-root/beta/same.txt",
+      "collapsed": "cache"
+    },
+    {
+      "manual": true,
+      "selection": "z-root/cache/generated.txt"
+    },
+    {
+      "open": "a-root/scope/generated.txt",
+      "selection": "a-root/scope/generated.txt"
+    },
+    {
+      "open": "z-root/hidden/invisible.txt",
+      "selection": "a-root/scope/generated.txt"
+    },
+    {
+      "open": "../external/same.txt",
+      "selection": "a-root/scope/generated.txt"
+    },
+    {
+      "settings": {
+        "explorer.autoReveal": false
+      }
+    },
+    {
+      "open": "z-root/alpha/same.txt",
+      "selection": "a-root/scope/generated.txt"
+    },
+    {
+      "manual": true,
+      "selection": "z-root/alpha/same.txt"
+    },
+    {
+      "settings": {
+        "explorer.autoReveal": "focusNoScroll"
+      }
+    },
+    {
+      "open": "z-root/scroll/zz-end.txt",
+      "noScroll": true,
+      "offscreenSelected": "z-root/scroll/zz-end.txt"
+    },
+    {
+      "manual": true,
+      "selection": "z-root/scroll/zz-end.txt",
+      "scrolled": true
+    },
+    {
+      "settings": {
+        "explorer.autoReveal": true
+      }
+    },
+    {
+      "open": "z-root/alpha/same.txt",
+      "selection": "z-root/alpha/same.txt",
+      "scrolled": true
+    }
+  ]
+}

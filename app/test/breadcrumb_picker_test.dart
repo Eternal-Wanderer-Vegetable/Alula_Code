@@ -1035,7 +1035,13 @@ void main() {
 
       await tester.tap(_breadcrumbSegment('editor', 'z_source.rs'));
       await tester.pumpAndSettle();
-      expect(find.text('a_target.rs'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PopupMenuItem<String>),
+          matching: find.text('a_target.rs'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('z_source.rs'), findsWidgets);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
@@ -1213,7 +1219,13 @@ void main() {
 
       await tester.tap(_breadcrumbSegment('editor', 'z_source.rs'));
       await tester.pumpAndSettle();
-      expect(find.text('a_target.rs'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PopupMenuItem<String>),
+          matching: find.text('a_target.rs'),
+        ),
+        findsOneWidget,
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pump();
 
