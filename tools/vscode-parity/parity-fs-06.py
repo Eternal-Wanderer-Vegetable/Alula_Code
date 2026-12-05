@@ -134,6 +134,90 @@ def check_file_nesting(page, workspace, settings_file, settings, steps):
         print(f"PASS {index}: {step}", flush=True)
 
 
+def check_filter_sort(page, workspace, settings_file, settings, steps):
+    tree = page.locator(".explorer-folders-view")
+
+    def paths():
+        return tree.locator(".monaco-list-row[aria-level]").evaluate_all("""rows => {
+            const ancestors = [];
+            return Object.fromEntries(rows.map(row => {
+                const depth = Number(row.getAttribute('aria-level'));
+                ancestors.length = depth - 1;
+                ancestors.push(row.getAttribute('aria-label'));
+                return [ancestors.join('/'), Number(row.dataset.index)];
+            }));
+        }""")
+
+    def row(path):
+        index = paths().get(path)
+        assert index is not None, (path, paths())
+        return tree.locator(f'.monaco-list-row[data-index="{index}"]')
+
+    def expand(path):
+        name = Path(path).name
+        expect(tree.get_by_role("treeitem", name=name, exact=True)).to_be_visible()
+        target = row(path)
+        if target.get_attribute("aria-expanded") == "false":
+            target.locator(".monaco-tl-twistie").click()
+        expect(row(path)).to_have_attribute("aria-expanded", "true")
+
+    try:
+        expect(tree.locator(".label-name").filter(has_text=re.compile(r"^z-root$"))).to_be_visible(timeout=12000)
+    except AssertionError as error:
+        raise AssertionError((page.title(), page.locator("body").inner_text()[:2000], paths())) from error
+    for name in ("z-root", "a-root"):
+        expand(name)
+    expect(tree.locator(".label-name").filter(has_text=re.compile(r"^file2\.txt$"))).to_be_visible()
+    for index, step in enumerate(steps, start=1):
+        if "settings" in step:
+            settings.update(step["settings"])
+            settings_file.write_text(json.dumps(settings), encoding="utf-8")
+        if "write" in step:
+            for name, content in step["write"].items():
+                (workspace / name).write_text(content, encoding="utf-8")
+        if "remove" in step:
+            (workspace / step["remove"]).unlink()
+        if step.get("reparseIgnore"):
+            # Restart the reference's ignore tree after changing a nested file.
+            root_settings = workspace / step["reparseIgnore"] / ".vscode/settings.json"
+            scoped = json.loads(root_settings.read_text(encoding="utf-8"))
+            root_settings.write_text(
+                json.dumps({**scoped, "explorer.excludeGitIgnore": False}), encoding="utf-8",
+            )
+            anchored = tree.locator(".label-name").filter(has_text=re.compile(r"^anchored\.txt$"))
+            expect(anchored).to_have_count(2)
+            root_settings.write_text(json.dumps(scoped), encoding="utf-8")
+            expect(anchored).to_have_count(1)
+        for path in ([step["expand"]] if "expand" in step else []) + step.get("referenceExpand", []):
+            expand(path)
+        if "select" in step:
+            row(step["select"]).locator(".label-name").click(
+                modifiers=["Meta" if sys.platform == "darwin" else "Control"],
+            )
+        if "open" in step:
+            row(step["open"]).locator(".label-name").click()
+            expect(page.locator(".editor-instance .view-lines:visible")).to_have_text(step["open"])
+
+        deadline = time.monotonic() + 8
+        while True:
+            visible = paths()
+            order = step.get("order", [])
+            positions = [visible.get(path, -1) for path in order]
+            selection = step.get("selected", [])
+            if (all(path in visible for path in step.get("visible", []) + selection)
+                and all(path not in visible for path in step.get("hidden", []))
+                and -1 not in positions and positions == sorted(positions)
+                and all("selected" in (row(path).get_attribute("class") or "").split()
+                        for path in selection)):
+                break
+            assert time.monotonic() < deadline, (index, step, visible)
+            page.wait_for_timeout(80)
+        for path in step.get("restoredSelection", []):
+            # The fixed reference restores the row and drops its hidden selection.
+            expect(row(path)).not_to_have_class(re.compile(r"\bselected\b"))
+        print(f"PASS {index}: {step}", flush=True)
+
+
 def run(reference, exe, fixture, check):
     with tempfile.TemporaryDirectory(prefix="alula-fs06-", ignore_cleanup_errors=True) as scratch:
         temp = Path(scratch)
@@ -141,7 +225,17 @@ def run(reference, exe, fixture, check):
         for file in fixture["files"]:
             path = workspace / file
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(file, encoding="utf-8")
+            path.write_text(fixture.get("contents", {}).get(file, file), encoding="utf-8")
+        for name, modified in fixture.get("modified", {}).items():
+            stamp = 1700000000 + modified
+            os.utime(workspace / name, (stamp, stamp))
+        target = workspace
+        if "folders" in fixture:
+            target = workspace / "parity.code-workspace"
+            target.write_text(json.dumps({
+                "folders": [{"path": name} for name in fixture["folders"]],
+                "settings": fixture.get("workspaceSettings", {}),
+            }), encoding="utf-8")
 
         profile = temp / "profile"
         settings_file = profile / "User/settings.json"
@@ -156,7 +250,7 @@ def run(reference, exe, fixture, check):
         }
         settings_file.write_text(json.dumps(settings), encoding="utf-8")
         command = [
-            str(exe), str(reference), str(workspace), "--locale=en",
+            str(exe), str(reference), str(target), "--locale=en", "--new-window",
             "--disable-extensions", "--disable-updates", "--skip-release-notes",
             f"--user-data-dir={profile}", f"--extensions-dir={temp / 'extensions'}",
             "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
@@ -200,15 +294,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path, help="compiled checkout of the pinned Code-OSS commit")
     parser.add_argument("--electron", type=Path, help="override the Code-OSS Electron executable")
-    parser.add_argument("--file-nesting", action="store_true", help="run the file nesting fixture")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--file-nesting", action="store_true", help="run the file nesting fixture")
+    mode.add_argument("--filter-sort", action="store_true", help="run the filtering and sorting fixture")
     args = parser.parse_args()
     reference = args.reference.resolve()
     actual = subprocess.check_output(["git", "-C", str(reference), "rev-parse", "HEAD"], text=True).strip()
     assert actual == PINNED, (actual, PINNED)
     executable = "Code - OSS.exe" if sys.platform == "win32" else "code-oss"
-    name = "file-nesting.json" if args.file_nesting else "compact-folders.json"
+    name, check = ("filter-sort.json", check_filter_sort) if args.filter_sort else (
+        ("file-nesting.json", check_file_nesting) if args.file_nesting
+        else ("compact-folders.json", check_steps)
+    )
     fixture = json.loads((FIXTURES / name).read_text(encoding="utf-8"))
-    check = check_file_nesting if args.file_nesting else check_steps
     run(reference, args.electron or reference / ".build/electron" / executable, fixture, check)
     print(f"{PINNED} {sys.platform}: {len(fixture['steps'])} checkpoints")
 
