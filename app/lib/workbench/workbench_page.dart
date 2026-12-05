@@ -125,6 +125,7 @@ import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
 import 'explorer_copy.dart';
 import 'explorer_drag.dart';
+import 'explorer_file_nesting.dart';
 import 'explorer_import.dart';
 import 'explorer_native_drop.dart';
 import 'explorer_delete.dart';
@@ -987,7 +988,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<TreeNode> _treeFindRoots = [];
   String _treeFindPathsKey = '';
   TreeNode? _treeKeyboardNode;
-  bool? _compactExplorerFolders;
+  ({bool compact, ExplorerFileNesting nesting})? _explorerSettings;
+  var _explorerNestCache = Expando<_ExplorerSiblingNests>();
   final ScrollController _treeScroll = ScrollController();
   // LAY-14：Zen 模式（隐藏活动栏/侧栏/面板/状态栏 + 编辑器居中限宽）。
   bool _centeredLayout = false;
@@ -1356,7 +1358,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '资源管理器',
       '刷新资源管理器',
       () async {
-        _reloadExplorerCompactFolders();
+        _reloadExplorerSettings();
         _refreshTree();
       },
     );
@@ -19022,6 +19024,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _toggleExplorerRow(_ExplorerDisplayRow row) {
+    if (row.nestedFiles.isNotEmpty) {
+      setState(() => row.node.fileNestExpanded = !row.expanded);
+      return;
+    }
     if (row.expanded) {
       unawaited(_toggleDir(row.node));
       return;
@@ -19326,7 +19332,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       if (unmodified && !keyboard.isShiftPressed && selectedRow != null) {
         if (key == LogicalKeyboardKey.arrowRight) {
-          if (selectedRow.node.isDir && !selectedRow.expanded) {
+          if (selectedRow.expandable && !selectedRow.expanded) {
             _toggleExplorerRow(selectedRow);
           } else if (selectedIndex + 1 < rows.length &&
               identical(rows[selectedIndex + 1].parent, selectedRow.node)) {
@@ -19466,44 +19472,91 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             if (segment.path.isNotEmpty) (node: segment, root: row.root),
       ];
 
-  bool get _explorerCompactFolders =>
-      _compactExplorerFolders ??= _readExplorerCompactFolders();
+  bool get _explorerCompactFolders => _currentExplorerSettings.compact;
 
-  bool _readExplorerCompactFolders() {
+  ({bool compact, ExplorerFileNesting nesting}) get _currentExplorerSettings =>
+      _explorerSettings ??= _readExplorerSettings();
+
+  ({bool compact, ExplorerFileNesting nesting}) _readExplorerSettings() {
+    Map<String, dynamic> settings = const {};
     final file = File(_userSettingsPath);
     try {
-      if (!file.existsSync()) return true;
-      if (file.lengthSync() <= 1024 * 1024) {
-        final settings = decodeJsonc(file.readAsStringSync());
-        if (settings is Map<String, dynamic>) {
-          return settings['explorer.compactFolders'] != false;
+      if (file.existsSync()) {
+        if (file.lengthSync() > 1024 * 1024) {
+          throw const FormatException('Explorer settings exceed the size limit');
         }
+        final decoded = decodeJsonc(file.readAsStringSync());
+        if (decoded is! Map<String, dynamic>) {
+          throw const FormatException('Expected an object in Explorer settings');
+        }
+        settings = decoded;
       }
     } on FileSystemException {
-      // Keep the last setting if the file is temporarily unavailable.
+      // Retain the current settings while the file is unavailable.
+      if (_explorerSettings case final current?) return current;
     } on FormatException {
-      // Keep the last setting while the JSONC is incomplete.
+      // Retain the current settings while the JSONC is incomplete.
+      if (_explorerSettings case final current?) return current;
     }
-    return _compactExplorerFolders ?? true;
+    return (
+      compact: settings['explorer.compactFolders'] != false,
+      nesting: ExplorerFileNesting(settings, caseSensitive: Platform.isLinux),
+    );
   }
 
-  void _reloadExplorerCompactFolders() {
-    final enabled = _readExplorerCompactFolders();
-    if (_explorerCompactFolders == enabled) return;
+  void _reloadExplorerSettings() {
+    final settings = _readExplorerSettings();
+    if (identical(_explorerSettings, settings)) return;
     setState(() {
-      _compactExplorerFolders = enabled;
+      _explorerSettings = settings;
+      _explorerNestCache = Expando<_ExplorerSiblingNests>();
       _pruneExplorerMultiSelection();
     });
   }
 
+  _ExplorerSiblingNests _explorerSiblingNests(
+    List<TreeNode> nodes,
+    String directory,
+    ExplorerFileNesting settings,
+  ) {
+    final rootListing = identical(nodes, _treeRoots);
+    final cached = _explorerNestCache[nodes];
+    if (cached != null && cached.directory == directory &&
+        (!rootListing || listEquals(cached.nodes, nodes))) {
+      return cached;
+    }
+    final files = {
+      for (final node in nodes)
+        if (!node.isDir && node.path.isNotEmpty) node.name: node,
+    };
+    final groups = settings.group(files.keys, p.basename(directory));
+    final nested = <TreeNode, List<TreeNode>>{
+      for (final group in groups.entries)
+        files[group.key]!: [for (final name in group.value) files[name]!],
+    };
+    return _explorerNestCache[nodes] = _ExplorerSiblingNests(
+      directory,
+      rootListing ? List.of(nodes) : null,
+      nested,
+      {for (final children in nested.values) ...children},
+    );
+  }
+
   List<_ExplorerDisplayRow> _visibleExplorerDisplayRows() {
     final roots = _displayedTreeRoots;
-    final compact = _explorerCompactFolders && identical(roots, _treeRoots);
+    final settings = _currentExplorerSettings;
+    final regularTree = identical(roots, _treeRoots);
+    final compact = settings.compact && regularTree;
+    final nesting = settings.nesting;
     final rows = <_ExplorerDisplayRow>[];
 
     void visit(List<TreeNode> nodes, TreeNode? parent, TreeNode? root, int depth) {
+      final directory = parent?.path ?? _workspaceRoot;
+      final nests = regularTree && nesting.enabled && directory != null
+          ? _explorerSiblingNests(nodes, directory, nesting)
+          : null;
       for (final node in nodes) {
-        if (node.path.isEmpty) continue;
+        if (node.path.isEmpty || (nests?.nested.contains(node) ?? false)) continue;
         final owner = node.isWorkspaceRoot ? node : root;
         final segments = [node];
         if (compact && node.isDir && !node.isWorkspaceRoot) {
@@ -19513,8 +19566,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             segments.add(child);
           }
         }
-        final row = _ExplorerDisplayRow(segments, parent, owner, depth);
+        final nestedFiles = nests?.childrenOf[node] ?? const <TreeNode>[];
+        if (!node.isDir && regularTree) {
+          node.fileNestExpanded ??= nestedFiles.isNotEmpty && nesting.expand;
+        }
+        final row = _ExplorerDisplayRow(
+          segments, parent, owner, depth, nestedFiles: nestedFiles,
+        );
         rows.add(row);
+        if (row.expanded) {
+          for (final child in nestedFiles) {
+            child.fileNestExpanded ??= false;
+            rows.add(_ExplorerDisplayRow([child], node, owner, depth + 1));
+          }
+        }
         if (row.node.children case final children? when row.expanded) {
           visit(children, row.node, owner, depth + 1);
         }
@@ -26159,7 +26224,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       final lspWarning = pathChanged && !_rebindOpenDocumentPath(doc, targetPath);
       if (_pathsEqual(targetPath, _userSettingsPath)) {
-        _reloadExplorerCompactFolders();
+        _reloadExplorerSettings();
       }
       if (pathChanged && _workspaceRoot != null) _refreshTree();
       doc.fileOptions = targetOptions;
@@ -36530,6 +36595,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final contents = Row(
       children: [
+        if (display.nestedFiles.isNotEmpty)
+          Tooltip(
+            message: display.expanded ? '折叠嵌套文件' : '展开嵌套文件',
+            child: GestureDetector(
+              key: ValueKey('explorer-file-nest:${node.path}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                _selectExplorerNode(node);
+                _treeFocusNode.requestFocus();
+                _toggleExplorerRow(display);
+              },
+              child: SizedBox(
+                width: 18,
+                height: 22,
+                child: Icon(
+                  display.expanded ? Icons.expand_more : Icons.chevron_right,
+                  size: 15,
+                  color: Colors.grey.shade400,
+                ),
+              ),
+            ),
+          )
+        else if (display.parent?.isDir == false)
+          const SizedBox(width: 18),
         Icon(
           node.isDir
               ? (display.expanded ? Icons.folder_open : Icons.folder)
@@ -36620,7 +36709,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         child: Semantics(
           selected: node.path.isEmpty ? null : isExplorerMultiSelected,
           focused: node.path.isNotEmpty && isKeyboardFocused,
-          expanded: node.isDir ? display.expanded : null,
+          expanded: display.expandable ? display.expanded : null,
           child: isCut ? Opacity(opacity: 0.5, child: contents) : contents,
         ),
       ),
@@ -45703,16 +45792,37 @@ class _ResolvedExplorerCompareFile {
 
 typedef _ExplorerMove = ({String source, String destination});
 
+class _ExplorerSiblingNests {
+  const _ExplorerSiblingNests(
+    this.directory, this.nodes, this.childrenOf, this.nested,
+  );
+
+  final String directory;
+  final List<TreeNode>? nodes;
+  final Map<TreeNode, List<TreeNode>> childrenOf;
+  final Set<TreeNode> nested;
+}
+
 class _ExplorerDisplayRow {
-  const _ExplorerDisplayRow(this.segments, this.parent, this.root, this.depth);
+  const _ExplorerDisplayRow(
+    this.segments,
+    this.parent,
+    this.root,
+    this.depth, {
+    this.nestedFiles = const [],
+  });
 
   final List<TreeNode> segments;
   final TreeNode? parent;
   final TreeNode? root;
   final int depth;
+  final List<TreeNode> nestedFiles;
 
   TreeNode get node => segments.last;
-  bool get expanded => segments.every((segment) => segment.expanded);
+  bool get expandable => node.isDir || nestedFiles.isNotEmpty;
+  bool get expanded => node.isDir
+      ? segments.every((segment) => segment.expanded)
+      : nestedFiles.isNotEmpty && node.fileNestExpanded == true;
 }
 
 class TreeNode {
@@ -45728,6 +45838,7 @@ class TreeNode {
   final bool isDir;
   final bool isWorkspaceRoot;
   bool expanded = false;
+  bool? fileNestExpanded;
   List<TreeNode>? children;
 }
 

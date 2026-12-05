@@ -1,0 +1,236 @@
+{
+  "files": [
+    "main.ts",
+    "main.js",
+    "main.js.map",
+    "main.min.js",
+    "main.d.ts",
+    "other.ts",
+    "package.json",
+    "package-lock.json",
+    "alpha.project.json",
+    "alpha.project.gen.json",
+    "workspace.alpha.lock",
+    "artifact.client.alpha",
+    "artifact.folder.alpha/keep.txt",
+    "one.cycle",
+    "two.cycle",
+    "unrelated.txt",
+    "fresh/new.ts",
+    "fresh/new.js"
+  ],
+  "steps": [
+    {
+      "flat": [
+        "main.ts",
+        "main.js",
+        "main.js.map",
+        "main.min.js",
+        "main.d.ts",
+        "package-lock.json"
+      ]
+    },
+    {
+      "settings": {
+        "explorer.fileNesting.enabled": true
+      },
+      "groups": {
+        "package.json": false,
+        "main.ts": false
+      }
+    },
+    {
+      "folder": "fresh",
+      "groups": {
+        "fresh/new.ts": true
+      },
+      "nested": {
+        "fresh/new.ts": [
+          "fresh/new.js"
+        ]
+      }
+    },
+    {
+      "folder": "fresh",
+      "hidden": [
+        "fresh/new.js",
+        "fresh/new.ts"
+      ]
+    },
+    {
+      "groups": {
+        "main.ts": true
+      },
+      "nested": {
+        "main.ts": [
+          "main.d.ts",
+          "main.js",
+          "main.js.map",
+          "main.min.js"
+        ]
+      },
+      "toggle": "main.ts"
+    },
+    {
+      "groups": {
+        "main.ts": false
+      },
+      "toggle": "main.ts",
+      "hidden": [
+        "main.js",
+        "main.js.map",
+        "main.min.js",
+        "main.d.ts"
+      ]
+    },
+    {
+      "open": "main.ts",
+      "groups": {
+        "main.ts": false
+      }
+    },
+    {
+      "toggle": "main.ts",
+      "groups": {
+        "main.ts": true
+      },
+      "nested": {
+        "main.ts": [
+          "main.js"
+        ]
+      }
+    },
+    {
+      "open": "main.js",
+      "nested": {
+        "main.ts": [
+          "main.js"
+        ]
+      }
+    },
+    {
+      "rename": [
+        "main.js",
+        "loose.js"
+      ],
+      "flat": [
+        "main.ts",
+        "loose.js",
+        "main.js.map",
+        "main.min.js",
+        "main.d.ts"
+      ],
+      "missing": [
+        "main.js"
+      ]
+    },
+    {
+      "rename": [
+        "loose.js",
+        "other.js"
+      ],
+      "groups": {
+        "other.ts": false
+      },
+      "hidden": [
+        "other.js"
+      ],
+      "missing": [
+        "loose.js"
+      ]
+    },
+    {
+      "toggle": "other.ts",
+      "groups": {
+        "other.ts": true
+      },
+      "nested": {
+        "other.ts": [
+          "other.js"
+        ]
+      }
+    },
+    {
+      "settings": {
+        "explorer.fileNesting.enabled": false
+      },
+      "flat": [
+        "other.js",
+        "package-lock.json"
+      ]
+    },
+    {
+      "settings": {
+        "explorer.fileNesting.enabled": true,
+        "explorer.fileNesting.expand": false,
+        "explorer.fileNesting.patterns": {
+          "*.project.json": " ${basename}.gen.${extname}, ${dirname}.${capture}.lock, artifact.*.${capture}, , ​",
+          "one.cycle": "two.cycle",
+          "two.cycle": "one.cycle",
+          "unrelated.txt": 42
+        }
+      },
+      "groups": {
+        "alpha.project.json": false
+      },
+      "hidden": [
+        "alpha.project.gen.json",
+        "workspace.alpha.lock",
+        "artifact.client.alpha"
+      ],
+      "flat": [
+        "artifact.folder.alpha",
+        "one.cycle",
+        "two.cycle",
+        "unrelated.txt"
+      ]
+    },
+    {
+      "toggle": "alpha.project.json",
+      "groups": {
+        "alpha.project.json": true
+      },
+      "nested": {
+        "alpha.project.json": [
+          "alpha.project.gen.json",
+          "artifact.client.alpha",
+          "workspace.alpha.lock"
+        ]
+      },
+      "flat": [
+        "artifact.folder.alpha"
+      ]
+    },
+    {
+      "settings": {
+        "explorer.fileNesting.patterns": {
+          "*.project.json": "${dirname}.${capture}.lock"
+        }
+      },
+      "flat": [
+        "alpha.project.gen.json",
+        "artifact.client.alpha"
+      ],
+      "groups": {
+        "alpha.project.json": true
+      },
+      "nested": {
+        "alpha.project.json": [
+          "workspace.alpha.lock"
+        ]
+      }
+    },
+    {
+      "settings": {
+        "explorer.fileNesting.enabled": false
+      },
+      "flat": [
+        "alpha.project.gen.json",
+        "artifact.client.alpha",
+        "workspace.alpha.lock",
+        "other.js",
+        "package-lock.json"
+      ]
+    }
+  ]
+}

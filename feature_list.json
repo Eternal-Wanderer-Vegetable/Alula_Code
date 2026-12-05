@@ -7541,6 +7541,16 @@
       "evidence": "固定版 25 个检查点、Windows 发布版和 WSL2 完整门禁见 docs/diagnostics/2026-12-05-p06/fs-06-explorer-compact-folders.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-585",
+      "name": "P06 FS-06 Explorer 文件嵌套规则",
+      "description": "Issue #91。核对命名模式、展开默认值、可逆配置、重命名重新分组和子项的真实资源。",
+      "dependencies": ["feat-583"],
+      "status": "done",
+      "evidence": "固定版 17 个检查点、Windows 工作台专项和覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-06-explorer-file-nesting.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

@@ -4,6 +4,8 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
+Issue #91 对应 P06 FS-06 / feat-585，基线为 `cac328e7`。规则位于 `app/lib/workbench/explorer_file_nesting.dart`，设置和树行投影位于 `app/lib/workbench/workbench_page.dart`。[共享夹具、复测及覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-file-nesting.md)。下一会话从最新 `main` 核对 docs/03 和 P06 下一项待办。
+
 Issue #90 对应 P06 FS-06 / feat-584，基线 `cea692c3`。紧凑投影及键鼠、菜单和设置入口位于 `app/lib/workbench/workbench_page.dart`，共享夹具位于 `tools/vscode-parity/fixtures/fs-06/compact-folders.json`。[平台复测及覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-compact-folders.md)。下一会话从最新 `main` 核对 docs/03 的下一项 P06 待办。
 
 Issue #89 对应 P06 FS-05 / feat-583，基线 `4f9fe42b`。焦点、多选、展开态和刷新位于 `app/lib/workbench/workbench_page.dart`，共享数据位于 `tools/vscode-parity/fixtures/fs-05/navigation.json`。固定版对照、专项与未覆盖平台登记在[验收记录](docs/diagnostics/2026-12-05-p06/fs-05-explorer-navigation.md)。下一会话从最新 `main` 核对 docs/03 的下一项 P06 待办。

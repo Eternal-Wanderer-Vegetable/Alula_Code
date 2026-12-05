@@ -1,4 +1,4 @@
-"""Run the compact-folder fixture against the pinned Code-OSS desktop."""
+"""Run an FS-06 fixture against the pinned Code-OSS desktop."""
 
 import argparse
 import json
@@ -14,7 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 PINNED = "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e"
-FIXTURE = Path(__file__).parent / "fixtures/fs-06/compact-folders.json"
+FIXTURES = Path(__file__).parent / "fixtures/fs-06"
 
 
 def check_steps(page, workspace, settings_file, settings, steps):
@@ -68,8 +68,74 @@ def check_steps(page, workspace, settings_file, settings, steps):
         print(f"PASS {index}: {step}", flush=True)
 
 
-def run(reference, exe, fixture):
-    with tempfile.TemporaryDirectory(prefix="alula-fs06-") as scratch:
+def check_file_nesting(page, workspace, settings_file, settings, steps):
+    tree = page.locator(".explorer-folders-view")
+    editor_text = page.locator(".editor-instance .view-lines:visible")
+
+    def row(name):
+        name = Path(name).name
+        label = tree.locator(".label-name").filter(has_text=re.compile(rf"^{re.escape(name)}$"))
+        return label.locator("xpath=ancestor::*[contains(@class, 'monaco-list-row')][1]")
+
+    def indent(item):
+        return item.locator(".monaco-tl-twistie")
+
+    expect(row("main.ts")).to_be_visible(timeout=45000)
+    for index, step in enumerate(steps, start=1):
+        if "settings" in step:
+            settings.update(step["settings"])
+            settings_file.write_text(json.dumps(settings), encoding="utf-8")
+        elif "folder" in step:
+            row(step["folder"]).locator(".label-name").click()
+        elif "toggle" in step:
+            row(step["toggle"]).locator(".monaco-tl-twistie").click()
+        elif "open" in step:
+            name = step["open"]
+            row(name).locator(".label-name").click()
+            expect(editor_text).to_have_text(name)
+        elif "rename" in step:
+            old, new = step["rename"]
+            row(old).locator(".label-name").click(button="right")
+            action = page.get_by_role("menuitem", name=re.compile(r"^Rename\b"))
+            action.hover()
+            page.wait_for_timeout(150)
+            action.click()
+            field = tree.locator("input:visible")
+            expect(field).to_have_value(old)
+            field.fill(new)
+            field.press("Enter")
+            expect(field).to_have_count(0)
+            deadline = time.monotonic() + 5
+            while (workspace / old).exists() and time.monotonic() < deadline:
+                page.wait_for_timeout(50)
+            assert not (workspace / old).exists()
+            assert (workspace / new).read_text(encoding="utf-8") == "main.js"
+        for name in step.get("flat", []):
+            expect(row(name)).to_be_visible()
+            top_indent = indent(row("unrelated.txt")).evaluate("node => node.style.paddingLeft")
+            expect(indent(row(name))).to_have_css("padding-left", top_indent)
+        for name, expanded in step.get("groups", {}).items():
+            expect(row(name)).to_have_attribute("aria-expanded", str(expanded).lower())
+        for parent, children in step.get("nested", {}).items():
+            expect(row(parent)).to_be_visible()
+            for name in children:
+                expect(row(name)).to_be_visible()
+                level = row(name).evaluate("""node => {
+                    const indent = row => parseFloat(row.querySelector('.monaco-tl-twistie').style.paddingLeft);
+                    const depth = indent(node);
+                    for (let previous = node.previousElementSibling; previous; previous = previous.previousElementSibling) {
+                        if (indent(previous) < depth) return previous.getAttribute('aria-label');
+                    }
+                    return null;
+                }""")
+                assert level == Path(parent).name, (name, level, parent)
+        for name in step.get("hidden", []) + step.get("missing", []):
+            expect(row(name)).to_have_count(0)
+        print(f"PASS {index}: {step}", flush=True)
+
+
+def run(reference, exe, fixture, check):
+    with tempfile.TemporaryDirectory(prefix="alula-fs06-", ignore_cleanup_errors=True) as scratch:
         temp = Path(scratch)
         workspace = temp / "workspace"
         for file in fixture["files"]:
@@ -117,7 +183,7 @@ def run(reference, exe, fixture):
                     page = next((item for item in context.pages if "workbench" in item.url), None)
                     if page is None:
                         page = context.wait_for_event("page", predicate=lambda item: "workbench" in item.url, timeout=30000)
-                    check_steps(page, workspace, settings_file, settings, fixture["steps"])
+                    check(page, workspace, settings_file, settings, fixture["steps"])
             except Exception:
                 log.seek(0)
                 print(log.read().decode(errors="replace")[-4000:], file=sys.stderr)
@@ -134,13 +200,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path, help="compiled checkout of the pinned Code-OSS commit")
     parser.add_argument("--electron", type=Path, help="override the Code-OSS Electron executable")
+    parser.add_argument("--file-nesting", action="store_true", help="run the file nesting fixture")
     args = parser.parse_args()
     reference = args.reference.resolve()
     actual = subprocess.check_output(["git", "-C", str(reference), "rev-parse", "HEAD"], text=True).strip()
     assert actual == PINNED, (actual, PINNED)
     executable = "Code - OSS.exe" if sys.platform == "win32" else "code-oss"
-    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    run(reference, args.electron or reference / ".build/electron" / executable, fixture)
+    name = "file-nesting.json" if args.file_nesting else "compact-folders.json"
+    fixture = json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+    check = check_file_nesting if args.file_nesting else check_steps
+    run(reference, args.electron or reference / ".build/electron" / executable, fixture, check)
     print(f"{PINNED} {sys.platform}: {len(fixture['steps'])} checkpoints")
 
 
