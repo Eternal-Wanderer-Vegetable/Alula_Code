@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-06 / feat-585 Explorer 文件嵌套规则（2026-12-05）
+
+- Issue #91。Explorer 按同级文件生成可折叠的虚拟分组。共享夹具覆盖默认与自定义规则、父子实际路径、两次重命名和可逆的设置变更。[固定版对照与复测](docs/diagnostics/2026-12-05-p06/fs-06-explorer-file-nesting.md)。
+- Windows 固定版通过 17 个检查点，Alula Windows 专项通过 9 项。设置优先级与原生平台的待验收项见复测记录。
+
 ### P06 FS-06 / feat-584 Explorer 紧凑目录逐段交互（2026-12-05）
 
 - Issue #90。紧凑显示复用资源树和文件操作，三段目录可逐段定位并发起重命名。切换用户设置、插入和移除同级目录及手动刷新均有共享夹具。[固定版对照、复测与覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-compact-folders.md)。
