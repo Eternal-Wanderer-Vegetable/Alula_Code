@@ -17082,7 +17082,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         name: entry['name'] as String,
         path: entry['path'] as String,
         isDir: (entry['is_dir'] as bool?) ?? false,
-      );
+      )..refreshFileMetadata(_core);
 
   String _workspaceFolderLabel(String path) {
     final name = p.basename(path);
@@ -17097,7 +17097,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         isWorkspaceRoot: true,
       )
         ..children = children
-        ..expanded = children != null;
+        ..expanded = children != null
+        ..refreshFileMetadata(_core);
 
   List<TreeNode> _treeForUntitledWorkspace(WorkspaceRoots roots) {
     if (!_workspaceRoots.isUntitled) {
@@ -31225,13 +31226,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final path = entry['path'] as String;
         final name = entry['name'] as String;
         final isDir = (entry['is_dir'] as bool?) ?? false;
+        final current = _treeNodeFromEntry(entry);
         final old = byPath[localFilePathKey(path)];
         if (old == null || old.isDir != isDir) {
-          return TreeNode(name: name, path: path, isDir: isDir);
+          return current;
         }
+        old.readonly = current.readonly;
+        old.isSymlink = current.isSymlink;
         if (old.path == path && old.name == name) return old;
         // Keep the expansion and cached children of a renamed resource.
-        return TreeNode(name: name, path: path, isDir: isDir)
+        return current
           ..expanded = old.expanded
           ..children = old.children;
       }).toList();
@@ -36912,7 +36916,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final description = node.isWorkspaceRoot
         ? _workspaceRoots.duplicateLabelDescription(node.path)
         : null;
-    final activePaths = _allDocs.map((d) => d.path).toSet();
+    final dirty = _allDocs.any((doc) =>
+        doc.isDirty &&
+        doc.path != null &&
+        (_canonicalPath(doc.path!) == _canonicalPath(node.path) ||
+            (node.isDir &&
+                p.isWithin(
+                  _canonicalPath(node.path),
+                  _canonicalPath(doc.path!),
+                ))));
+    final activePaths = _allDocs.map((doc) => doc.path).toSet();
+    final scm = _explorerScmDecoration(node);
     final compareSelection = _explorerCompareSelection;
     final isSelectedForCompare =
         compareSelection != null &&
@@ -37025,6 +37039,45 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 )
               : label(name),
         ),
+        if (node.isSymlink)
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Icon(
+              Icons.link,
+              key: ValueKey('explorer-symlink-decoration:${node.path}'),
+              size: 12,
+              color: const Color(0xFF9AA0A6),
+            ),
+          ),
+        if (node.readonly)
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Icon(
+              Icons.lock_outline,
+              key: ValueKey('explorer-readonly-decoration:${node.path}'),
+              size: 12,
+              color: const Color(0xFF9AA0A6),
+            ),
+          ),
+        if (dirty)
+          Padding(
+            padding: const EdgeInsets.only(left: 5),
+            child: Icon(
+              Icons.circle,
+              key: ValueKey('explorer-dirty-decoration:${node.path}'),
+              size: 7,
+              color: const Color(0xFFE2C08D),
+            ),
+          ),
+        if (scm != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 5, right: 6),
+            child: Text(
+              scm.code,
+              key: ValueKey('explorer-scm-decoration:${node.path}'),
+              style: TextStyle(fontSize: 11, color: scm.color),
+            ),
+          ),
         if (description != null) ...[
           const SizedBox(width: 6),
           Flexible(
@@ -37101,6 +37154,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         onDrop: (drag) => unawaited(_dropExplorerResources(drag, node)),
         child: resourceRow,
       ),
+    );
+  }
+
+  _ExplorerScmDecoration? _explorerScmDecoration(TreeNode node) {
+    final git = _git;
+    if (!_gitReady || git == null || node.path.isEmpty) return null;
+    final path = _canonicalPath(node.path);
+    GitStatusEntry? match;
+    for (final entry in _gitEntries) {
+      final absolute = _canonicalPath(p.join(git.root, entry.path));
+      if (absolute == path || (node.isDir && p.isWithin(path, absolute))) {
+        match = entry;
+        break;
+      }
+    }
+    if (match == null) return null;
+    return _ExplorerScmDecoration(
+      code: match.isUntracked ? 'U' : match.code,
+      color: match.isUntracked
+          ? const Color(0xFF73C991)
+          : const Color(0xFFE2C08D),
     );
   }
 
@@ -46211,6 +46285,13 @@ class _ExplorerDisplayRow {
       : nestedFiles.isNotEmpty && node.fileNestExpanded == true;
 }
 
+class _ExplorerScmDecoration {
+  const _ExplorerScmDecoration({required this.code, required this.color});
+
+  final String code;
+  final Color color;
+}
+
 class TreeNode {
   TreeNode({
     required this.name,
@@ -46223,9 +46304,24 @@ class TreeNode {
   final String path;
   final bool isDir;
   final bool isWorkspaceRoot;
+  bool readonly = false;
+  bool isSymlink = false;
   bool expanded = false;
   bool? fileNestExpanded;
   List<TreeNode>? children;
+
+  void refreshFileMetadata(AlulaCore? core) {
+    readonly = false;
+    isSymlink = false;
+    if (core == null || path.isEmpty) return;
+    try {
+      final stat = core.workspace.stat(path);
+      readonly = stat.readonly;
+      isSymlink = stat.isSymlink;
+    } on AlulaException {
+      // Keep the row visible when metadata disappears between listing and stat.
+    }
+  }
 }
 
 typedef _CallHierarchyTarget = ({_CallHierarchyNode node, bool more});

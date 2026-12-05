@@ -7571,6 +7571,16 @@
       "evidence": "固定版 16 个检查点、Alula 工作台专项和平台覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-06-explorer-auto-reveal.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-588",
+      "name": "P06 FS-07 Explorer 文件状态装饰",
+      "description": "Issue #94。让 dirty、已有 SCM 状态、只读权限和符号链接装饰随编辑保存、文件状态变化、刷新及工作区关闭更新和清理。",
+      "dependencies": ["feat-567", "feat-583", "feat-586"],
+      "status": "done",
+      "evidence": "Windows FS-07 专项、FS-06/FS-14 回归和全量 Flutter 2,750 passed / 6 skipped；固定 Code-OSS commit 4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e 行状态采样。详见 docs/diagnostics/2026-12-05-p06/fs-07-explorer-decorations.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

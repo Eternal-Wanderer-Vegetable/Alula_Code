@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-07 / feat-588 Explorer 文件状态装饰（2026-12-05）
+
+- Issue #94。Explorer 行投影当前文档 dirty、已有 Git 状态、只读属性与符号链接；目录汇总后代 dirty/SCM 状态。刷新时重取文件元数据，保存、Git 更新和 workspace service 重置沿用既有状态源。[固定版 fixture、专项和覆盖边界](docs/diagnostics/2026-12-05-p06/fs-07-explorer-decorations.md)。
+
 ### P06 FS-06 / feat-587 Explorer 活动编辑器自动定位（2026-12-05）
 
 - Issue #93。自动定位使用活动资源的完整路径和所属根，按设置控制展开、选中和滚动。命令面板、标签和 Open Editors 的手动 Reveal 共用定位入口。Windows 固定参考通过 16 个检查点。[复测和覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-auto-reveal.md)
