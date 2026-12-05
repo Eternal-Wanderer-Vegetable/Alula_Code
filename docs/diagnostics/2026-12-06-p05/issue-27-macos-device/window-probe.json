@@ -1,0 +1,109 @@
+{
+  "platform": "macos",
+  "complete": true,
+  "passed": true,
+  "startedAt": "2026-12-05T16:49:03.045267Z",
+  "updatedAt": "2026-12-05T16:49:14.760305Z",
+  "steps": [
+    {
+      "name": "window.initial",
+      "ok": true,
+      "data": {
+        "x": 455,
+        "y": 278,
+        "width": 1200,
+        "height": 760,
+        "focused": false
+      }
+    },
+    {
+      "name": "window.move",
+      "ok": true,
+      "data": {
+        "x": 160,
+        "y": 120
+      }
+    },
+    {
+      "name": "window.resize",
+      "ok": true,
+      "data": {
+        "width": 1000,
+        "height": 700
+      }
+    },
+    {
+      "name": "window.minimize",
+      "ok": true,
+      "data": {
+        "minimized": true,
+        "restored": true
+      }
+    },
+    {
+      "name": "window.maximize",
+      "ok": true,
+      "data": {
+        "maximized": true,
+        "restored": true
+      }
+    },
+    {
+      "name": "window.fullscreen",
+      "ok": true,
+      "data": {
+        "fullScreen": true,
+        "windowed": true
+      }
+    },
+    {
+      "name": "auxiliary.create",
+      "ok": true,
+      "data": {
+        "windowId": "C0198ACB-B1C1-47F6-8001-5C286D68F760",
+        "windows": [
+          "C0198ACB-B1C1-47F6-8001-5C286D68F760",
+          "C79C08AF-6ACC-47D3-A0DE-0DFE36E3D6F5"
+        ]
+      }
+    },
+    {
+      "name": "auxiliary.move",
+      "ok": true,
+      "data": {
+        "before": {
+          "x": 0,
+          "y": 417,
+          "width": 800,
+          "height": 600
+        },
+        "after": {
+          "x": 420,
+          "y": 300,
+          "width": 760,
+          "height": 520
+        },
+        "focused": true
+      }
+    },
+    {
+      "name": "auxiliary.focus",
+      "ok": true,
+      "data": {
+        "auxiliaryFocused": true,
+        "mainFocusedWhileAuxiliary": false,
+        "mainFocusedAfterFocus": true
+      }
+    },
+    {
+      "name": "auxiliary.close",
+      "ok": true,
+      "data": {
+        "windows": [
+          "C79C08AF-6ACC-47D3-A0DE-0DFE36E3D6F5"
+        ],
+        "mainAlive": true
+      }
+    }
+  ]
+}

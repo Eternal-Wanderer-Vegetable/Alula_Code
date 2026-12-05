@@ -1,0 +1,41 @@
+{
+  "recordedAt": "2026-12-05T16:59:20.019Z",
+  "device": {
+    "model": "MacBook Air (Mac15,13)",
+    "chip": "Apple M3",
+    "cores": 8,
+    "memoryBytes": 8589934592
+  },
+  "os": {
+    "name": "macOS",
+    "version": "27.0",
+    "build": "26A428",
+    "arch": "arm64"
+  },
+  "display": {
+    "points": "1710x1107",
+    "backingScaleFactor": 2,
+    "panel": "2880x1864",
+    "appearance": "Aqua (light)",
+    "systemFontSize": 13
+  },
+  "locale": "zh_CN",
+  "toolchain": {
+    "flutter": "3.47.8",
+    "dart": "3.13.7",
+    "engine": "dfd2e6cb7d319db05e3bf1503f3e2ac60f6288a2",
+    "xcode": "27.2 (27B52)",
+    "rust": "1.98.1",
+    "rustHost": "aarch64-apple-darwin"
+  },
+  "source": {
+    "commit": "08fe752f573d8abfd0f5cd8680d434d1b407db60",
+    "describe": "v0.1.0-preview-5-g08fe752f",
+    "appSourceDiffVsPreview": "empty (app/, app/pubspec.lock, app/macos 与 v0.1.0-preview 提交 641dddbb 相同)"
+  },
+  "releaseAsset": {
+    "name": "alula-code-v0.1.0-preview-macos-arm64.zip",
+    "sha256": "2b1abcedc7990bba786ea75a1b3e376334e73bbe5edeb9e3482819513bdba81c",
+    "hostedRun": "47255040536"
+  }
+}

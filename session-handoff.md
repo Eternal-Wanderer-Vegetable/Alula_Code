@@ -1,8 +1,10 @@
 # Session Handoff
 
-Last Updated: 2026-12-05
+Last Updated: 2026-12-06
 
 ## Current Objective
+
+Issue #27 对应 P05.513 / feat-591（in-progress）。分支 `codex/issue-27-macos-device` 基于 `08fe752f`。已完成 Apple Silicon 实机窗口/辅助窗验收并修复辅助窗关闭退出整个应用的缺陷（`app/lib/workbench/auxiliary_window.dart`）。探针与证据见 [macOS 实机验收](docs/diagnostics/2026-12-06-p05/issue-27-macos-device/README.md)，入口为 `app/tool/macos_native_probe.dart` 与 `tools/vscode-parity/macos-device-probe.swift`。实机运行 `cargo test --workspace` 需要 mem-probe 平台门（本 PR 已补）。剩余菜单 AX、系统级键盘与拖放、像素对照需要 Accessibility/Screen Recording 授权，未验证。Next Session 首步：运行 PR CI 并核对干净 TMPDIR 的 Flutter 全量结果；有授权的机器上补跑 native menu/DnD 步骤。
 
 Issue #97 对应 P06 FS-08 / feat-590，分支 `codex/issue-97-explorer-compare` 基于 `origin/main` `982a9a57`。Explorer Compare 入口位于 `app/lib/workbench/workbench_page.dart`；无效重选会清除旧来源。固定 Code-OSS 对照和本地覆盖边界见 [复验记录](docs/diagnostics/2026-12-05-p06/issue-97-explorer-compare-identity.md)。全量 Flutter 为 2,371 passed / 6 skipped / 11 failed，包含缺少 LSP fixture 可执行文件的无关失败。下一步核对 #97 关联 PR 与 exact-head CI，再从最新 `main` 选择下一项。
 

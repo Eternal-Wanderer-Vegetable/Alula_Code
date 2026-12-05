@@ -1,0 +1,27 @@
+{
+  "flutterAnalyze": "No issues found!",
+  "fullRun": {
+    "passed": 2272,
+    "skipped": 3,
+    "failed": 4,
+    "command": "flutter test (TMPDIR 位于仓库内的首次运行)",
+    "failures": [
+      "test/git_integration_test.dart: 非仓库：isRepo false",
+      "test/workbench_bounded_input_test.dart: regex find runs asynchronously and rejects stale results",
+      "test/workbench_definition_navigation_test.dart: selected reference row uses the resolved UTF-16 column",
+      "test/workbench_tree_find_test.dart: tree find filters unloaded files, restores the tree and focus"
+    ],
+    "cause": "测试临时目录位于仓库内：git_integration_test 的“非仓库”夹具被判成 git 仓库，其余三项留下 GitCli 子进程定时器。"
+  },
+  "rerun": {
+    "command": "flutter test 上述 4 个文件（TMPDIR=/tmp）",
+    "passed": 48,
+    "failed": 0
+  },
+  "rust": {
+    "fmt": "pass",
+    "test": "pass",
+    "clippy": "pass",
+    "note": "mem-probe 的 /proc 快照测试与集成测试在 macOS 上按平台跳过。"
+  }
+}
