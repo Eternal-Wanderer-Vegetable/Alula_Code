@@ -126,6 +126,7 @@ import 'editor_presentation.dart';
 import 'explorer_copy.dart';
 import 'explorer_drag.dart';
 import 'explorer_file_nesting.dart';
+import 'explorer_view_rules.dart';
 import 'explorer_import.dart';
 import 'explorer_native_drop.dart';
 import 'explorer_delete.dart';
@@ -144,7 +145,6 @@ import 'layout_controller.dart';
 import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
 import 'keybindings.dart';
-import 'jsonc.dart';
 import 'layout_model.dart';
 import 'layout_store.dart';
 import 'workspace_file.dart';
@@ -988,7 +988,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<TreeNode> _treeFindRoots = [];
   String _treeFindPathsKey = '';
   TreeNode? _treeKeyboardNode;
-  ({bool compact, ExplorerFileNesting nesting})? _explorerSettings;
+  _ExplorerSettings? _explorerSettings;
+  var _explorerOrderCache = Expando<List<TreeNode>>();
+  final _explorerIgnoreCache = Expando<({ExplorerIgnoreFile? file})>();
   var _explorerNestCache = Expando<_ExplorerSiblingNests>();
   final ScrollController _treeScroll = ScrollController();
   // LAY-14：Zen 模式（隐藏活动栏/侧栏/面板/状态栏 + 编辑器居中限宽）。
@@ -16952,6 +16954,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _treeRoots
         ..clear()
         ..addAll(tree);
+      _explorerIgnoreCache[_treeRoots] = null;
       if (primaryChanged) _treeKeyboardNode = null;
       _pruneExplorerMultiSelection();
       _statusDetail = status;
@@ -19474,42 +19477,73 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   bool get _explorerCompactFolders => _currentExplorerSettings.compact;
 
-  ({bool compact, ExplorerFileNesting nesting}) get _currentExplorerSettings =>
-      _explorerSettings ??= _readExplorerSettings();
-
-  ({bool compact, ExplorerFileNesting nesting}) _readExplorerSettings() {
-    Map<String, dynamic> settings = const {};
-    final file = File(_userSettingsPath);
-    try {
-      if (file.existsSync()) {
-        if (file.lengthSync() > 1024 * 1024) {
-          throw const FormatException('Explorer settings exceed the size limit');
-        }
-        final decoded = decodeJsonc(file.readAsStringSync());
-        if (decoded is! Map<String, dynamic>) {
-          throw const FormatException('Expected an object in Explorer settings');
-        }
-        settings = decoded;
-      }
-    } on FileSystemException {
-      // Retain the current settings while the file is unavailable.
-      if (_explorerSettings case final current?) return current;
-    } on FormatException {
-      // Retain the current settings while the JSONC is incomplete.
-      if (_explorerSettings case final current?) return current;
+  _ExplorerSettings get _currentExplorerSettings {
+    if (_explorerSettings case final current?
+        when identical(current.roots, _workspaceRoots)) {
+      return current;
     }
+    _explorerOrderCache = Expando<List<TreeNode>>();
+    return _explorerSettings = _readExplorerSettings();
+  }
+
+  _ExplorerSettings _readExplorerSettings() {
+    final previous = _explorerSettings;
+    Map<String, Object?> read(String path, Map<String, Object?> fallback) {
+      try {
+        return readExplorerConfiguration(path);
+      } on FileSystemException {
+        return fallback;
+      } on FormatException {
+        return fallback;
+      }
+    }
+
+    final user = read(_userSettingsPath, previous?.user ?? const {});
+    Map<String, Object?> workspace = const {};
+    if (_workspaceFile case final file?) {
+      try {
+        workspace = WorkspaceFile.read(file.path).settings;
+      } on FileSystemException {
+        workspace = identical(previous?.roots, _workspaceRoots)
+            ? previous?.workspace ?? file.settings
+            : file.settings;
+      } on FormatException {
+        workspace = identical(previous?.roots, _workspaceRoots)
+            ? previous?.workspace ?? file.settings
+            : file.settings;
+      }
+    }
+    final folders = {
+      for (final root in _workspaceRoots.paths)
+        root: read(p.join(root, '.vscode', 'settings.json'),
+            previous?.folders[root] ?? const {}),
+    };
     return (
-      compact: settings['explorer.compactFolders'] != false,
-      nesting: ExplorerFileNesting(settings, caseSensitive: Platform.isLinux),
+      roots: _workspaceRoots,
+      user: user,
+      workspace: workspace,
+      folders: folders,
+      compact: {...user, ...workspace}['explorer.compactFolders'] != false,
+      nesting: ExplorerFileNesting(user, caseSensitive: Platform.isLinux),
+      sort: ExplorerSort({
+        ...user,
+        ...workspace,
+        if (!_workspaceRoots.isUntitled)
+          ...?folders[_workspaceRoots.primary],
+      }),
+      filters: {
+        for (final MapEntry(key: root, value: folder) in folders.entries)
+          root: ExplorerFolderRules([user, workspace, folder]),
+      },
     );
   }
 
   void _reloadExplorerSettings() {
     final settings = _readExplorerSettings();
-    if (identical(_explorerSettings, settings)) return;
     setState(() {
       _explorerSettings = settings;
       _explorerNestCache = Expando<_ExplorerSiblingNests>();
+      _explorerOrderCache = Expando<List<TreeNode>>();
       _pruneExplorerMultiSelection();
     });
   }
@@ -19542,6 +19576,53 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  List<TreeNode> _orderedExplorerSiblings(
+    List<TreeNode> nodes,
+    ExplorerSort sort, {
+    _ExplorerSiblingNests? nests,
+  }) {
+    if (nodes.length < 2 || nodes.first.isWorkspaceRoot) return nodes;
+    if (_explorerOrderCache[nodes] case final cached?) return cached;
+    final keys = {
+      for (final node in nodes)
+        node: (
+          name: node.name,
+          isDirectory: node.isDir,
+          hasNests: sort.prioritizesNests &&
+              (nests?.childrenOf.containsKey(node) ?? false),
+          modified: sort.needsModifiedTime && node.path.isNotEmpty
+              ? FileStat.statSync(node.path).modified.millisecondsSinceEpoch
+              : null,
+        ),
+    };
+    return _explorerOrderCache[nodes] = List.of(nodes)
+      ..sort((a, b) => sort.compare(keys[a]!, keys[b]!));
+  }
+
+  Set<({String root, String path})> _visibleEditorExplorerPaths() {
+    final paths = <({String root, String path})>{};
+    for (final group in _groups.values) {
+      final active = group.active?.path;
+      if (active == null || _layout.isCollapsed(group.region)) continue;
+      final activeKey = _canonicalPath(active);
+      String? closest;
+      for (final root in _workspaceRoots.paths) {
+        final key = _canonicalPath(root);
+        if (p.isWithin(key, activeKey) &&
+            (closest == null || root.length > closest.length)) {
+          closest = root;
+        }
+      }
+      if (closest == null) continue;
+      final rootKey = _canonicalPath(closest);
+      for (var key = activeKey; p.isWithin(rootKey, key);) {
+        paths.add((root: closest, path: key));
+        key = _canonicalPath(p.dirname(key));
+      }
+    }
+    return paths;
+  }
+
   List<_ExplorerDisplayRow> _visibleExplorerDisplayRows() {
     final roots = _displayedTreeRoots;
     final settings = _currentExplorerSettings;
@@ -19549,24 +19630,111 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final compact = settings.compact && regularTree;
     final nesting = settings.nesting;
     final rows = <_ExplorerDisplayRow>[];
+    final editorPaths = _visibleEditorExplorerPaths();
+    final settingsRoot = _workspaceRoot;
 
-    void visit(List<TreeNode> nodes, TreeNode? parent, TreeNode? root, int depth) {
-      final directory = parent?.path ?? _workspaceRoot;
+    void visit(
+      List<TreeNode> nodes,
+      TreeNode? parent,
+      TreeNode? root,
+      int depth, {
+      List<_ExplorerIgnoreScope> inherited = const [],
+      bool parentExcluded = false,
+    }) {
+      final rootPath = root?.path ?? settingsRoot;
+      final directory = parent?.path ?? rootPath;
+      final filter = settings.filters[rootPath];
+      List<_ExplorerIgnoreScope> rulesFor(
+        List<TreeNode> siblings,
+        String? location,
+        List<_ExplorerIgnoreScope> ancestors,
+      ) {
+        if (location == null || filter?.excludeGitIgnore != true) {
+          return ancestors;
+        }
+        final cached = _explorerIgnoreCache[siblings] ??= (
+          file: !regularTree || siblings.any((node) => node.name == '.gitignore')
+              ? ExplorerIgnoreFile.read(p.join(location, '.gitignore'),
+                  caseSensitive: Platform.isLinux)
+              : null,
+        );
+        final rule = cached.file;
+        return rule == null
+            ? ancestors
+            : [(directory: location, file: rule), ...ancestors];
+      }
+
+      bool isExcluded(
+        TreeNode node,
+        List<TreeNode> siblings,
+        List<_ExplorerIgnoreScope> rules,
+        bool ancestorExcluded,
+      ) {
+        if (node.isWorkspaceRoot || filter == null || rootPath == null) {
+          return false;
+        }
+        if (ancestorExcluded) return true;
+        if (node.name == '.gitignore' && filter.excludeGitIgnore) return false;
+        if (filter.excludes(
+          p.split(p.relative(node.path, from: rootPath)).join('/'),
+          node.name,
+          (name) {
+            final path = p.join(p.dirname(node.path), name);
+            return regularTree
+                ? siblings.any((sibling) => _pathsEqual(sibling.path, path))
+                : FileSystemEntity.typeSync(path) != FileSystemEntityType.notFound;
+          },
+        )) {
+          return true;
+        }
+        for (final rule in rules) {
+          final match = rule.file.ignores(
+            p.split(p.relative(node.path, from: rule.directory)).join('/'),
+            isDirectory: node.isDir,
+          );
+          if (match != null) return match;
+        }
+        return false;
+      }
+
+      bool isVisible(TreeNode node, bool excluded) =>
+          !excluded ||
+          editorPaths.contains((root: rootPath, path: _canonicalPath(node.path)));
+
+      final scopes = nodes.firstOrNull?.isWorkspaceRoot == true
+          ? inherited
+          : rulesFor(nodes, directory, inherited);
       final nests = regularTree && nesting.enabled && directory != null
           ? _explorerSiblingNests(nodes, directory, nesting)
           : null;
-      for (final node in nodes) {
+      final ordered = _orderedExplorerSiblings(nodes, settings.sort, nests: nests);
+      for (final node in ordered) {
         if (node.path.isEmpty || (nests?.nested.contains(node) ?? false)) continue;
+        var excluded = isExcluded(node, nodes, scopes, parentExcluded);
+        if (!isVisible(node, excluded)) continue;
         final owner = node.isWorkspaceRoot ? node : root;
         final segments = [node];
+        var segmentScopes = scopes;
         if (compact && node.isDir && !node.isWorkspaceRoot) {
           while (segments.length < TreeFindController.maxDirectoryDepth) {
-            final child = _singleExplorerSubfolder(segments.last);
+            final segment = segments.last;
+            final child = _singleExplorerSubfolder(segment);
             if (child == null) break;
+            final children = segment.children!;
+            final childScopes = rulesFor(children, segment.path, segmentScopes);
+            final childExcluded = isExcluded(child, children, childScopes, excluded);
+            if (!isVisible(child, childExcluded)) break;
             segments.add(child);
+            segmentScopes = childScopes;
+            excluded = childExcluded;
           }
         }
-        final nestedFiles = nests?.childrenOf[node] ?? const <TreeNode>[];
+        final nested = nests?.childrenOf[node] ?? const <TreeNode>[];
+        final nestedFiles = <TreeNode>[
+          for (final child in _orderedExplorerSiblings(nested, settings.sort))
+            if (isVisible(child, isExcluded(child, nodes, scopes, parentExcluded)))
+              child,
+        ];
         if (!node.isDir && regularTree) {
           node.fileNestExpanded ??= nestedFiles.isNotEmpty && nesting.expand;
         }
@@ -19581,7 +19749,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
         }
         if (row.node.children case final children? when row.expanded) {
-          visit(children, row.node, owner, depth + 1);
+          visit(children, row.node, owner, depth + 1,
+              inherited: segmentScopes, parentExcluded: excluded);
         }
       }
     }
@@ -30841,6 +31010,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     WorkspaceChanges changes,
   ) async {
     if (!mounted || !_workspaceRoots.paths.contains(root)) return;
+    if (changes.affects(p.join(root, '.vscode', 'settings.json'))) {
+      _reloadExplorerSettings();
+    }
     _refreshTree(changes: changes);
     if (_workspaceRoot == root) _refreshGit();
     await _checkExternalChanges(changes: changes);
@@ -30886,6 +31058,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _treeRoots
           ..clear()
           ..addAll(children);
+        _explorerOrderCache[_treeRoots] = null;
+        _explorerIgnoreCache[_treeRoots] = null;
         _setWorkspaceRootAvailable(root, available: true);
         _clearFolderOpenFailure(onlyPath: root);
         refreshed = true;
@@ -45791,6 +45965,19 @@ class _ResolvedExplorerCompareFile {
 }
 
 typedef _ExplorerMove = ({String source, String destination});
+
+typedef _ExplorerSettings = ({
+  WorkspaceRoots roots,
+  Map<String, Object?> user,
+  Map<String, Object?> workspace,
+  Map<String, Map<String, Object?>> folders,
+  bool compact,
+  ExplorerFileNesting nesting,
+  ExplorerSort sort,
+  Map<String, ExplorerFolderRules> filters,
+});
+
+typedef _ExplorerIgnoreScope = ({String directory, ExplorerIgnoreFile file});
 
 class _ExplorerSiblingNests {
   const _ExplorerSiblingNests(

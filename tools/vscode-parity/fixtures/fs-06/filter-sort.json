@@ -1,0 +1,63 @@
+{
+  "folders": ["z-root", "a-root"],
+  "workspaceSettings": {
+    "files.exclude": {"**/workspace-only.txt": true},
+    "explorer.compactFolders": false
+  },
+  "files": [
+    "z-root/.git/config", "z-root/.DS_Store",
+    "z-root/.gitignore", "z-root/area/.gitignore", "a-root/.gitignore",
+    "z-root/.vscode/settings.json", "a-root/.vscode/settings.json",
+    "z-root/area/allowed.tmp", "z-root/area/scoped.log", "z-root/area/anchored.txt",
+    "z-root/area/visible.txt", "z-root/anchored.txt",
+    "z-root/hidden/deep/keep.txt", "z-root/hidden/deep/quiet.txt",
+    "z-root/blocked/unignore.txt", "z-root/build/artifact.log",
+    "z-root/build2/other.log", "z-root/dir10/more.txt",
+    "z-root/Upper.txt", "z-root/file2.txt", "z-root/file10.txt",
+    "z-root/sample.js", "z-root/sample.ts", "z-root/prelude.md",
+    "z-root/workspace-only.txt", "a-root/workspace-only.txt",
+    "z-root/root-only.txt", "a-root/root-only.txt",
+    "z-root/lone.js", "z-root/ignore.me", "a-root/independent.tmp"
+  ],
+  "contents": {
+    "z-root/.gitignore": "*.tmp\n*.log\n/anchored.txt\nblocked/\n!blocked/unignore.txt\n",
+    "z-root/area/.gitignore": "!allowed.tmp\n!scoped.log\n",
+    "a-root/.gitignore": "*.tmp\n",
+    "z-root/.vscode/settings.json": "{\"files.exclude\":{\"root-only.txt\":true,\"**/workspace-only.txt\":false},\"explorer.excludeGitIgnore\":true}",
+    "a-root/.vscode/settings.json": "{\"files.exclude\":{\"**/root-only.txt\":false}}"
+  },
+  "modified": {
+    "z-root/file2.txt": 2, "z-root/file10.txt": 4, "z-root/Upper.txt": 3
+  },
+  "steps": [
+    {"order":["z-root","a-root"],
+     "hidden":["z-root/.git","z-root/.DS_Store","z-root/root-only.txt","a-root/workspace-only.txt","z-root/anchored.txt","z-root/blocked"],
+     "visible":["z-root/workspace-only.txt","a-root/root-only.txt","a-root/independent.tmp","z-root/.gitignore"]},
+    {"expand":"z-root/area","visible":["z-root/area/allowed.tmp","z-root/area/scoped.log","z-root/area/anchored.txt"]},
+    {"write":{"z-root/area/.gitignore":"!scoped.log\n"},"reparseIgnore":"z-root","hidden":["z-root/area/allowed.tmp"],"visible":["z-root/area/scoped.log"]},
+    {"remove":"z-root/area/.gitignore","reparseIgnore":"z-root","hidden":["z-root/area/.gitignore","z-root/area/scoped.log"]},
+    {"write":{"z-root/area/.gitignore":"!allowed.tmp\n!scoped.log\n"},"reparseIgnore":"z-root","visible":["z-root/area/allowed.tmp","z-root/area/scoped.log"]},
+    {"settings":{"files.exclude":{"**/.git":false,"build":true,"**/*.js":{"when":"$(basename).ts"},"**/{ignore.me,unused.me}":true}},
+     "hidden":["z-root/build","z-root/sample.js","z-root/ignore.me"],"visible":["z-root/.git","z-root/build2","z-root/lone.js","z-root/sample.ts","a-root/root-only.txt"]},
+    {"settings":{"files.exclude":{}},"visible":["z-root/build","z-root/sample.js","z-root/ignore.me"],"hidden":["z-root/.git"]},
+    {"select":"z-root/file2.txt","selected":["z-root/file2.txt"]},
+    {"settings":{"explorer.sortOrder":"default"},"order":["z-root/area","z-root/build","z-root/dir10","z-root/hidden","z-root/file2.txt","z-root/file10.txt","z-root/Upper.txt"]},
+    {"settings":{"explorer.sortOrder":"mixed"},"order":["z-root/area","z-root/build","z-root/dir10","z-root/file2.txt","z-root/file10.txt","z-root/hidden","z-root/Upper.txt"]},
+    {"settings":{"explorer.sortOrder":"filesFirst"},"order":["z-root/file2.txt","z-root/file10.txt","z-root/Upper.txt","z-root/area","z-root/build","z-root/dir10"],"selected":["z-root/file2.txt"]},
+    {"settings":{"explorer.sortOrder":"type"},"order":["z-root/area","z-root/build","z-root/dir10","z-root/sample.js","z-root/prelude.md","z-root/sample.ts","z-root/file2.txt"]},
+    {"settings":{"explorer.sortOrder":"modified"},"order":["z-root/area","z-root/file10.txt","z-root/Upper.txt","z-root/file2.txt"]},
+    {"settings":{"explorer.sortOrder":"foldersNestsFiles","explorer.fileNesting.enabled":true},"order":["z-root/area","z-root/sample.ts","z-root/file2.txt"]},
+    {"settings":{"explorer.sortOrder":"default","explorer.sortOrderLexicographicOptions":"upper","explorer.fileNesting.enabled":false},"order":["z-root/Upper.txt","z-root/file2.txt","z-root/file10.txt"]},
+    {"settings":{"explorer.sortOrderLexicographicOptions":"lower"},"order":["z-root/file2.txt","z-root/file10.txt","z-root/Upper.txt"]},
+    {"settings":{"explorer.sortOrderLexicographicOptions":"unicode","explorer.sortOrderReverse":true},"order":["z-root","z-root/file2.txt","z-root/file10.txt","z-root/Upper.txt","a-root"],"selected":["z-root/file2.txt"]},
+    {"settings":{"explorer.sortOrderLexicographicOptions":"default","explorer.sortOrderReverse":false,"files.exclude":{"**/file2.txt":true}},"hidden":["z-root/file2.txt"]},
+    {"settings":{"files.exclude":{}},"visible":["z-root/file2.txt"],"restoredSelection":["z-root/file2.txt"]},
+    {"expand":"z-root/hidden"},
+    {"expand":"z-root/hidden/deep"},
+    {"open":"z-root/hidden/deep/keep.txt","visible":["z-root/hidden/deep/quiet.txt"]},
+    {"settings":{"files.exclude":{"hidden":true}},"visible":["z-root/hidden","z-root/hidden/deep","z-root/hidden/deep/keep.txt"],"hidden":["z-root/hidden/deep/quiet.txt"]},
+    {"open":"z-root/sample.ts","hidden":["z-root/hidden"]},
+    {"settings":{"files.exclude":{}},"referenceExpand":["z-root/hidden","z-root/hidden/deep"],"visible":["z-root/hidden/deep/keep.txt","z-root/hidden/deep/quiet.txt"]},
+    {"write":{"z-root/.vscode/settings.json":"{\"explorer.excludeGitIgnore\":false}"},"visible":["z-root/anchored.txt","z-root/root-only.txt","z-root/area/scoped.log"],"hidden":["z-root/workspace-only.txt","a-root/workspace-only.txt"]}
+  ]
+}

@@ -7551,6 +7551,16 @@
       "evidence": "固定版 17 个检查点、Windows 工作台专项和覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-06-explorer-file-nesting.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-586",
+      "name": "P06 FS-06 Explorer 隐藏规则与排序",
+      "description": "Issue #92。核对多根排除规则、Explorer Git 忽略、六种排序、隐藏祖先与规则撤回后树和选择的恢复。",
+      "dependencies": ["feat-583"],
+      "status": "done",
+      "evidence": "固定版 26 个检查点、Alula 复测和覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-06-explorer-filter-sort.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

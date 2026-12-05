@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-06 / feat-586 Explorer 隐藏规则与排序（2026-12-05）
+
+- Issue #92。按根合并排除设置，复用 Explorer 文件监听和路径选择，覆盖六种排序、嵌套忽略文件、可见编辑器的隐藏祖先及撤回规则后的展开与选择。Windows 固定参考通过 26 个检查点。[复测和覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-filter-sort.md)
+- Windows 完整门禁通过，Flutter 2,375 项通过、6 项跳过。WSL2 FS-05/06 专项 8 项通过。Windows 发布构建和 1,500 文件夹具的内存对照已登记。
+
 ### P06 FS-06 / feat-585 Explorer 文件嵌套规则（2026-12-05）
 
 - Issue #91。Explorer 按同级文件生成可折叠的虚拟分组。共享夹具覆盖默认与自定义规则、父子实际路径、两次重命名和可逆的设置变更。[固定版对照与复测](docs/diagnostics/2026-12-05-p06/fs-06-explorer-file-nesting.md)。
