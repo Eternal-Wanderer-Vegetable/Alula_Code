@@ -7461,6 +7461,16 @@
       "evidence": "固定版 Code-OSS、Windows 和 WSL2 夹具与覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-01-explorer-create.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-577",
+      "name": "P06 FS-01 Explorer 重命名与文档身份迁移",
+      "description": "Issue #83。对文件、目录和仅大小写变化执行同目录排他重命名。成功后迁移打开文档路径并保留脏内容与撤销栈，失败和取消保留身份。",
+      "dependencies": ["feat-567"],
+      "status": "done",
+      "evidence": "固定版 Code-OSS、Windows 和 WSL2 夹具及覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-01-explorer-rename.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

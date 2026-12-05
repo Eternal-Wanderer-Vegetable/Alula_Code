@@ -43,7 +43,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 56;
+pub const ALULA_ABI_VERSION: u32 = 57;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3799,25 +3799,50 @@ pub unsafe extern "C" fn alula_ws_create_entry(
             Ok(s) => s,
             Err(e) => return e,
         };
-        match editor_workspace::create_entry(parent, relative, directory) {
-            Ok(()) => to_c_ptr(json!({ "ok": true }).to_string()),
-            Err(error) => {
-                use std::io::ErrorKind;
-                let code = match error.kind() {
-                    ErrorKind::AlreadyExists => "AlreadyExists",
-                    ErrorKind::NotFound => "NotFound",
-                    ErrorKind::NotADirectory => "NotADirectory",
-                    ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem => {
-                        "PermissionDenied"
-                    }
-                    ErrorKind::InvalidInput => "InvalidPath",
-                    _ => "IoError",
-                };
-                err_json(code, json!(error.to_string()))
-            }
-        }
+        workspace_mutation_json(editor_workspace::create_entry(parent, relative, directory))
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_create_entry")))
+}
+
+/// Rename an existing entry within its parent without replacing a destination.
+///
+/// # Safety
+/// Both strings must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_ws_rename_entry(
+    source: *const c_char,
+    name: *const c_char,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let source = match read_c_str(source) {
+            Ok(s) => s,
+            Err(e) => return e,
+        };
+        let name = match read_c_str(name) {
+            Ok(s) => s,
+            Err(e) => return e,
+        };
+        workspace_mutation_json(editor_workspace::rename_entry(source, name))
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_rename_entry")))
+}
+
+fn workspace_mutation_json(result: std::io::Result<()>) -> *mut c_char {
+    match result {
+        Ok(()) => to_c_ptr(json!({ "ok": true }).to_string()),
+        Err(error) => {
+            use std::io::ErrorKind;
+            let code = match error.kind() {
+                ErrorKind::AlreadyExists => "AlreadyExists",
+                ErrorKind::NotFound => "NotFound",
+                ErrorKind::NotADirectory => "NotADirectory",
+                ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem => "PermissionDenied",
+                ErrorKind::InvalidInput => "InvalidPath",
+                _ => "IoError",
+            };
+            err_json(code, json!(error.to_string()))
+        }
+    }
 }
 
 /// 枚举目录。
@@ -4116,7 +4141,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 56);
+        assert_eq!(alula_abi_version(), 57);
     }
 
     #[test]

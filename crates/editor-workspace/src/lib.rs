@@ -144,6 +144,65 @@ pub fn create_entry(parent: &str, relative: &str, directory: bool) -> io::Result
     }
 }
 
+/// Rename a sibling entry atomically, preserving any existing destination.
+pub fn rename_entry(source: &str, name: &str) -> io::Result<()> {
+    let source = Path::new(source);
+    let name_path = Path::new(name);
+    if name_path.file_name() != Some(name_path.as_os_str())
+        || name.contains('\0')
+        || (cfg!(windows) && name.contains(':'))
+    {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    let Some(parent) = source.parent() else {
+        return Err(io::ErrorKind::InvalidInput.into());
+    };
+    let Some(old_name) = source.file_name() else {
+        return Err(io::ErrorKind::InvalidInput.into());
+    };
+    if old_name == name_path.as_os_str() {
+        return std::fs::symlink_metadata(source).map(drop);
+    }
+    rename_without_replace(source, &parent.join(name_path))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn rename_without_replace(source: &Path, target: &Path) -> io::Result<()> {
+    use rustix::fs::{renameat_with, RenameFlags, CWD};
+
+    renameat_with(CWD, source, CWD, target, RenameFlags::NOREPLACE).map_err(Into::into)
+}
+
+#[cfg(windows)]
+fn rename_without_replace(source: &Path, target: &Path) -> io::Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::MoveFileExW;
+
+    // Canonicalize only the parent to keep link entries and the requested case.
+    let parent = source.parent().unwrap().canonicalize()?;
+    let encode = |path: &Path| -> Vec<u16> {
+        parent
+            .join(path.file_name().unwrap())
+            .as_os_str()
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect()
+    };
+    let source = encode(source);
+    let target = encode(target);
+    // Both buffers are NUL-terminated and live through the call.
+    if unsafe { MoveFileExW(source.as_ptr(), target.as_ptr(), 0) } == 0 {
+        Err(io::Error::last_os_error())
+    } else {
+        Ok(())
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
+fn rename_without_replace(_source: &Path, _target: &Path) -> io::Result<()> {
+    Err(io::ErrorKind::Unsupported.into())
+}
+
 /// 枚举目录（目录在前，其余按名称不区分大小写排序）。
 pub fn list_dir(path: &str) -> Result<Vec<DirEntry>, WorkspaceError> {
     let dir = Path::new(path);

@@ -116,8 +116,10 @@ name = "editor-workspace"
 version = "0.1.0"
 dependencies = [
  "editor-doc",
+ "rustix",
  "serde",
  "tempfile",
+ "windows-sys",
 ]
 
 [[package]]

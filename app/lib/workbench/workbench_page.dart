@@ -671,6 +671,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _compareFilesCommandId = 'compareFiles';
   static const _explorerNewFile = 'explorer.newFile';
   static const _explorerNewFolder = 'explorer.newFolder';
+  static const _explorerRename = 'renameFile';
   static const _compareSelectedExplorerFilesAction = 'explorer.compareSelected';
   static const _explorerDoubleClickTimeout = Duration(milliseconds: 500);
 
@@ -1323,6 +1324,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () => _createExplorerEntry(directory: true),
       runWithArguments: (target) =>
           _createExplorerEntry(directory: true, target: target),
+    );
+    reg(
+      _explorerRename,
+      '资源管理器',
+      '重命名',
+      _renameExplorerEntry,
+      runWithArguments: _renameExplorerEntry,
     );
     reg(
       'workbench.action.files.newUntitledFile',
@@ -17535,6 +17543,155 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _renameExplorerEntry([Object? target]) async {
+    final roots = _workspaceRoots;
+    final core = _core;
+    final node = target is TreeNode ? target : _treeKeyboardNode;
+    if (core == null ||
+        node == null ||
+        node.isWorkspaceRoot ||
+        node.path.isEmpty ||
+        _closingWorkbenchWindow ||
+        !_visibleExplorerRows().any((row) => identical(row.node, node))) {
+      return;
+    }
+
+    final source = node.path;
+    final parent = p.dirname(source);
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        identical(roots, _workspaceRoots) &&
+        _visibleExplorerRows().any((row) => identical(row.node, node));
+
+    String? movedPath(String path, String destination) {
+      if (_pathsEqual(source, path)) return destination;
+      if (!node.isDir || !_isStrictWorkspaceChild(source, path)) return null;
+      return p.joinAll([
+        destination,
+        ...p.split(p.normalize(path)).skip(p.split(p.normalize(source)).length),
+      ]);
+    }
+
+    _selectSidebarView('explorer', toggleIfVisible: false);
+    _treeKeyboardNode = node;
+    final input = await QuickInput.input(
+      context,
+      prompt: '重命名 · $parent',
+      value: node.name,
+      restoreFocus: _treeFocusNode,
+      validateInputMessage: (value) {
+        if (!isCurrent()) {
+          return const QuickInputValidationMessage(
+            '资源或工作区已变化，请重新选择目标。',
+            QuickInputValidationSeverity.error,
+          );
+        }
+        if (p.basename(value) != value || _explorerCreatePath(value) != value) {
+          return const QuickInputValidationMessage(
+            '请输入有效的文件或文件夹名称。',
+            QuickInputValidationSeverity.error,
+          );
+        }
+        if (value == node.name) return null;
+        try {
+          core.workspace.stat(p.join(parent, value));
+          // On case-insensitive volumes stat can resolve the source itself.
+          if (value.toLowerCase() == node.name.toLowerCase() &&
+              !core.workspace
+                  .listDir(parent)
+                  .any((entry) => entry['name'] == value)) {
+            return null;
+          }
+          return const QuickInputValidationMessage(
+            '目标位置已存在同名文件或文件夹。',
+            QuickInputValidationSeverity.error,
+          );
+        } on AlulaException catch (error) {
+          if (error.code == 'NotFound') return null;
+          return QuickInputValidationMessage(
+            '无法访问目标：${error.code}',
+            QuickInputValidationSeverity.error,
+          );
+        }
+      },
+    );
+    if (input == null || input == node.name || !isCurrent()) return;
+    final destination = p.join(parent, input);
+
+    final documents = <int, OpenDoc>{
+      for (final doc in _allDocs) doc.id: doc,
+      ..._auxiliarySharedDocuments,
+      for (final doc in _detachedModalDocuments.values) doc.id: doc,
+    };
+    final renamed = <OpenDoc, String>{};
+    var targetIsOpen = false;
+    for (final doc in documents.values) {
+      final path = doc.path;
+      if (path == null) continue;
+      final next = movedPath(path, destination);
+      if (next != null) {
+        renamed[doc] = next;
+      } else if (_pathsEqual(path, destination) ||
+          (node.isDir && _isStrictWorkspaceChild(destination, path))) {
+        targetIsOpen = true;
+      }
+    }
+    void reportFailure(String message) {
+      _notifyOperationFailure(
+        message: '重命名失败：$message',
+        source: '资源管理器',
+        sourceId: 'alula.explorer',
+      );
+      _treeFocusNode.requestFocus();
+    }
+
+    if (roots.paths.any((path) => movedPath(path, destination) != null)) {
+      reportFailure('目录包含当前工作区根。');
+      return;
+    }
+    if (renamed.keys.any((doc) =>
+        doc._shared.pendingSave != null ||
+        doc.mergeResultSession != null ||
+        _detachedModalDocuments.containsValue(doc))) {
+      reportFailure('请先完成相关文档的保存或关闭模态编辑器。');
+      return;
+    }
+    if (targetIsOpen) {
+      reportFailure('目标路径已在其他编辑器中打开。');
+      return;
+    }
+
+    try {
+      core.workspace.renameEntry(source, input);
+    } on AlulaException catch (error) {
+      reportFailure('${error.code} ${error.detail}');
+      return;
+    }
+
+    // Retain each shared Rust document and its savepoint, views and undo stack.
+    for (final entry in renamed.entries) {
+      final doc = entry.key;
+      _rebindOpenDocumentPath(doc, entry.value);
+      if (_auxiliarySharedDocuments.containsKey(doc.id)) {
+        _publishSharedDocumentChange(doc);
+      }
+    }
+
+    _treeFind.close();
+    _refreshTree(renamedPath: (path) => movedPath(path, destination));
+    final renamedNode = _visibleExplorerNodes()
+        .where((node) => _pathsEqual(node.path, destination))
+        .firstOrNull;
+    if (renamedNode != null) _focusExplorerNode(renamedNode);
+    _treeFocusNode.requestFocus();
+    _syncCommandContext();
+    setState(() => _statusDetail = '已重命名为 $input');
+    _scheduleStateSave();
+    unawaited(_refreshGit());
+  }
+
   String? _explorerCreatePath(String value) {
     final name = value
         .replaceAll(RegExp(r'^\t+|\t+$'), '')
@@ -17956,9 +18113,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           rows.indexWhere((row) => identical(row.node, _treeKeyboardNode));
       final selected = selectedIndex < 0 ? null : rows[selectedIndex].node;
       final key = event.logicalKey;
-      if (key == LogicalKeyboardKey.f2 && selected?.isWorkspaceRoot == true) {
+      if (key == LogicalKeyboardKey.f2 && selected != null) {
         if (event is KeyDownEvent) {
-          unawaited(_renameWorkspaceRoot(selected!.path));
+          if (selected.isWorkspaceRoot) {
+            unawaited(_renameWorkspaceRoot(selected.path));
+          } else {
+            _runCommand(_explorerRename, arguments: selected);
+          }
         }
         return KeyEventResult.handled;
       }
@@ -18321,6 +18482,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
       items: [
         ..._explorerCreateMenuItems,
+        const PopupMenuItem<String>(
+          value: _explorerRename,
+          child: Text('重命名…'),
+        ),
         if (!node.isDir)
           const PopupMenuItem<String>(
             value: _selectForCompareCommandId,
@@ -18339,7 +18504,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ],
     );
     if (!mounted || action == null) return;
-    if (action == _explorerNewFile || action == _explorerNewFolder) {
+    if (action == _explorerNewFile ||
+        action == _explorerNewFolder ||
+        action == _explorerRename) {
       _runCommand(action, arguments: node);
       return;
     }
@@ -24522,6 +24689,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return _saveDocToPath(doc, path, isCurrent: isCurrent);
   }
 
+  bool _rebindOpenDocumentPath(OpenDoc doc, String path) {
+    if (doc.lspAttached && _lspReady) {
+      try {
+        doc.doc.core.lsp.didClose(doc.id);
+      } catch (_) {}
+    }
+    doc.path = path;
+    doc.uri = _pathToUri(path);
+    doc.name = _nameOf(path);
+    if (!_lspReady) return true;
+    try {
+      doc.doc.core.lsp.setUri(doc.id, doc.uri!);
+      doc.doc.core.lsp.didOpen(doc.id, languageId: _languageIdOf(path));
+      doc.lspAttached = true;
+      return true;
+    } catch (_) {
+      doc.lspAttached = false;
+      return false;
+    }
+  }
+
   Future<bool> _saveDocToPath(
     OpenDoc doc,
     String requestedPath, {
@@ -24529,10 +24717,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool Function()? isCurrent,
   }) async {
     final generation = _quickOpenWorkspaceGeneration;
+    final oldPath = doc.path;
     bool canSave() =>
         mounted &&
         generation == _quickOpenWorkspaceGeneration &&
         !doc._shared.closed &&
+        doc.path == oldPath &&
         isCurrent?.call() != false;
 
     if (!canSave() || doc._shared.pendingSave != null) return false;
@@ -24541,7 +24731,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final targetOptions = options ?? doc.fileOptions;
     final targetPath = File(requestedPath).absolute.path;
-    final oldPath = doc.path;
     final pathChanged = oldPath == null ||
         _canonicalPath(oldPath) != _canonicalPath(targetPath);
 
@@ -24644,31 +24833,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       } on MergeResultSessionException {
         mergeSessionOutOfSync = true;
       }
-      var lspWarning = false;
-      if (pathChanged) {
-        if (doc.lspAttached && _lspReady) {
-          try {
-            doc.doc.core.lsp.didClose(doc.id);
-          } catch (_) {}
-        }
-        doc.path = targetPath;
-        doc.uri = _pathToUri(targetPath);
-        doc.name = _nameOf(targetPath);
-        if (_lspReady) {
-          try {
-            doc.doc.core.lsp.setUri(doc.id, doc.uri!);
-            doc.doc.core.lsp.didOpen(
-              doc.id,
-              languageId: _languageIdOf(targetPath),
-            );
-            doc.lspAttached = true;
-          } catch (_) {
-            doc.lspAttached = false;
-            lspWarning = true;
-          }
-        }
-        if (_workspaceRoot != null) _refreshTree();
-      }
+      final lspWarning = pathChanged && !_rebindOpenDocumentPath(doc, targetPath);
+      if (pathChanged && _workspaceRoot != null) _refreshTree();
       doc.fileOptions = targetOptions;
       doc.savedFileOptions = targetOptions;
       doc.diskState = DiskDocumentState.current;
@@ -29289,7 +29455,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   /// Reload affected listings and keep cached nodes and their expanded state.
-  void _refreshTree({WorkspaceChanges? changes}) {
+  void _refreshTree({
+    WorkspaceChanges? changes,
+    String? Function(String)? renamedPath,
+  }) {
     final core = _core;
     final root = _workspaceRoot;
     if (core == null || root == null) return;
@@ -29298,7 +29467,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     List<TreeNode> reload(String path, List<TreeNode> previous) {
       final byPath = {
         for (final node in previous)
-          if (node.path.isNotEmpty) localFilePathKey(node.path): node,
+          if (node.path.isNotEmpty)
+            localFilePathKey(renamedPath?.call(node.path) ?? node.path): node,
       };
       return workspace.listDir(path).map((entry) {
         final path = entry['path'] as String;
@@ -29309,7 +29479,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           return TreeNode(name: name, path: path, isDir: isDir);
         }
         if (old.path == path && old.name == name) return old;
-        // A case-only rename still has the same identity on Windows.
+        // Keep the expansion and cached children of a renamed resource.
         return TreeNode(name: name, path: path, isDir: isDir)
           ..expanded = old.expanded
           ..children = old.children;
