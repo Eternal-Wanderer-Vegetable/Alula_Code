@@ -376,8 +376,8 @@
         "feat-024",
         "feat-027"
       ],
-      "status": "not-started",
-      "evidence": "",
+      "status": "in-progress",
+      "evidence": "Issue #98 / P06 FS-17 / feat-591 delivered as an independent slice; acceptance record: docs/diagnostics/2026-12-05-p06/issue-98-timeline.md. Timeline host, deterministic provider paging, stale-response rejection, filters, ordering, UI states and per-source retention cap implemented. Full bash init.sh passed (Flutter 2,390 passed, 4 skipped). Concrete Git and Local History providers remain separately tracked; parent P06 remains in progress.",
       "track": "vscode-builtin-parity",
       "phase": "P06"
     },
