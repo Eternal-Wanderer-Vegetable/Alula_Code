@@ -31,6 +31,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final root = Directory(p.join(temp.path, 'workspace'))..createSync();
+    File(p.join(temp.path, 'settings.json'))
+        .writeAsStringSync('{"explorer.compactFolders": false}');
     String path(String relative) => p.normalize(p.join(root.path, relative));
     Finder row(String relative) =>
         find.byKey(ValueKey('explorer-node:${path(relative)}'));

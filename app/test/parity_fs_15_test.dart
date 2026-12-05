@@ -21,6 +21,8 @@ void main() {
       'watch bursts refresh affected Explorer listings and open buffers',
       (tester) async {
     final fixture = _Fixture(tester);
+    File(p.join(fixture.temp.path, 'settings.json'))
+        .writeAsStringSync('{"explorer.compactFolders": false}');
     final nested = Directory(p.join(fixture.first.path, 'nested', 'deep'))
       ..createSync(recursive: true);
     final peer = Directory(p.join(fixture.first.path, 'nested-peer'))

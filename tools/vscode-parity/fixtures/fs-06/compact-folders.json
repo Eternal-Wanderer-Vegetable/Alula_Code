@@ -1,0 +1,30 @@
+{
+  "files": ["base/anchor.txt", "base/one/two/three/leaf.txt"],
+  "steps": [
+    {"click": "base", "row": ["one"], "open": false},
+    {"click": "one", "active": "three", "row": ["one", "two", "three"], "open": true, "visible": ["leaf.txt"]},
+    {"click": "three", "active": "three", "row": ["one", "two", "three"], "open": false},
+    {"click": "three", "active": "three", "row": ["one", "two", "three"], "open": true},
+    {"key": "ArrowLeft", "active": "two"},
+    {"key": "ArrowLeft", "active": "one"},
+    {"key": "End", "active": "three"},
+    {"key": "Home", "active": "one"},
+    {"key": "ArrowRight", "active": "two"},
+    {"key": "ArrowRight", "active": "three"},
+    {"key": "ArrowLeft", "active": "two"},
+    {"renameFocused": "two"},
+    {"rename": "one"},
+    {"rename": "two", "row": ["one", "two", "three"], "open": true},
+    {"rename": "three"},
+    {"compact": false, "row": ["one"], "open": true, "visible": ["two", "three", "leaf.txt"]},
+    {"rename": "two"},
+    {"compact": true, "row": ["one", "two", "three"], "open": true, "visible": ["leaf.txt"]},
+    {"mkdir": "base/one/sibling", "row": ["one"], "open": false},
+    {"click": "one", "row": ["one"], "open": true, "visible": ["sibling"]},
+    {"row": ["two", "three"], "open": true},
+    {"rename": "two"},
+    {"rmdir": "base/one/sibling", "row": ["one", "two", "three"], "open": true, "visible": ["leaf.txt"]},
+    {"refresh": true, "row": ["one", "two", "three"], "open": true, "visible": ["leaf.txt"]},
+    {"rename": "one"}
+  ]
+}

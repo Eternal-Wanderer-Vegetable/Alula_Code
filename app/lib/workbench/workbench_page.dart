@@ -143,6 +143,7 @@ import 'layout_controller.dart';
 import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
 import 'keybindings.dart';
+import 'jsonc.dart';
 import 'layout_model.dart';
 import 'layout_store.dart';
 import 'workspace_file.dart';
@@ -676,6 +677,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _selectForCompareCommandId = 'selectForCompare';
   static const _compareFilesCommandId = 'compareFiles';
   static const _explorerNewFile = 'explorer.newFile';
+  static const _explorerRefresh = 'workbench.files.action.refreshFilesExplorer';
   static const _explorerNewFolder = 'explorer.newFolder';
   static const _explorerRename = 'renameFile';
   static const _explorerTrash = 'moveFileToTrash';
@@ -985,6 +987,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<TreeNode> _treeFindRoots = [];
   String _treeFindPathsKey = '';
   TreeNode? _treeKeyboardNode;
+  bool? _compactExplorerFolders;
   final ScrollController _treeScroll = ScrollController();
   // LAY-14：Zen 模式（隐藏活动栏/侧栏/面板/状态栏 + 编辑器居中限宽）。
   bool _centeredLayout = false;
@@ -1347,6 +1350,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () => _createExplorerEntry(directory: true),
       runWithArguments: (target) =>
           _createExplorerEntry(directory: true, target: target),
+    );
+    reg(
+      _explorerRefresh,
+      '资源管理器',
+      '刷新资源管理器',
+      () async {
+        _reloadExplorerCompactFolders();
+        _refreshTree();
+      },
     );
     reg(
       _explorerRename,
@@ -18973,25 +18985,56 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() => node.expanded = false);
       return;
     }
-    final priorReadFailed = node.children?.length == 1 &&
-        node.children!.single.path.isEmpty;
-    if (node.children == null || priorReadFailed) {
-      try {
-        final entries = core.workspace.listDir(node.path);
-        node.children = entries
-            .map((e) => TreeNode(
-                  name: e['name'] as String,
-                  path: e['path'] as String,
-                  isDir: (e['is_dir'] as bool?) ?? false,
-                ))
-            .toList();
-      } on AlulaException catch (e) {
-        node.children = [
-          TreeNode(name: '（无法读取: ${e.code}）', path: '', isDir: false)
-        ];
+    final followChain = _explorerCompactFolders &&
+        !node.isWorkspaceRoot && identical(_displayedTreeRoots, _treeRoots);
+    setState(() {
+      var current = node;
+      final chain = [node];
+      while (true) {
+        if (current.children == null || current.children?.singleOrNull?.path == '') {
+          try {
+            current.children = core.workspace.listDir(current.path)
+                .map(_treeNodeFromEntry).toList();
+          } on AlulaException catch (e) {
+            current.children = [
+              TreeNode(name: '（无法读取: ${e.code}）', path: '', isDir: false),
+            ];
+          }
+        }
+        current.expanded = true;
+        final child = followChain && chain.length < TreeFindController.maxDirectoryDepth
+            ? _singleExplorerSubfolder(current)
+            : null;
+        if (child == null) break;
+        chain.add(child);
+        current = child;
       }
+      if (chain.length > 1 && identical(_treeKeyboardNode, node)) {
+        _treeKeyboardNode = current;
+        _retargetExplorerRowSelection(chain, current);
+      }
+    });
+  }
+
+  TreeNode? _singleExplorerSubfolder(TreeNode node) {
+    final child = node.children?.singleOrNull;
+    return child != null && child.isDir && child.path.isNotEmpty ? child : null;
+  }
+
+  void _toggleExplorerRow(_ExplorerDisplayRow row) {
+    if (row.expanded) {
+      unawaited(_toggleDir(row.node));
+      return;
     }
-    setState(() => node.expanded = true);
+    for (final segment in row.segments) {
+      if (identical(segment, row.node)) break;
+      segment.expanded = true;
+    }
+    if (!row.node.expanded) {
+      unawaited(_toggleDir(row.node));
+    } else {
+      setState(() {});
+    }
   }
 
   void _openTreeFile(TreeNode node) {
@@ -19136,10 +19179,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return KeyEventResult.handled;
     }
     if (!_treeFind.inputFocus.hasFocus) {
-      final rows = _visibleExplorerRows();
-      final selectedIndex =
-          rows.indexWhere((row) => identical(row.node, _treeKeyboardNode));
-      final selected = selectedIndex < 0 ? null : rows[selectedIndex].node;
+      final rows = _visibleExplorerDisplayRows();
+      final selectedIndex = rows.indexWhere(
+        (row) => row.segments.contains(_treeKeyboardNode),
+      );
+      final selectedRow = selectedIndex < 0 ? null : rows[selectedIndex];
+      final selected = selectedRow == null ? null : _treeKeyboardNode;
       final key = event.logicalKey;
       if (key == LogicalKeyboardKey.escape && _explorerCutKeys != null) {
         setState(() {
@@ -19212,6 +19257,42 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final unmodified = !keyboard.isControlPressed &&
           !keyboard.isMetaPressed &&
           !keyboard.isAltPressed;
+      if (selected != null && selectedRow != null &&
+          selectedRow.segments.length > 1 && unmodified) {
+        final segments = selectedRow.segments;
+        final index = segments.indexOf(selected);
+        if ((key == LogicalKeyboardKey.contextMenu && !keyboard.isShiftPressed) ||
+            (key == LogicalKeyboardKey.f10 && keyboard.isShiftPressed)) {
+          final box = _treeScroll.hasClients
+              ? _treeScroll.position.context.notificationContext?.findRenderObject()
+              : null;
+          if (event is KeyDownEvent && box is RenderBox && box.hasSize) {
+            final y = (selectedIndex * 22.0 - _treeScroll.offset + 22)
+                .clamp(0.0, box.size.height);
+            unawaited(_showExplorerCompareContextMenu(
+              selected,
+              box.localToGlobal(Offset(8.0 + selectedRow.depth * 14, y)),
+              compactRow: selectedRow,
+            ));
+          }
+          return KeyEventResult.handled;
+        }
+        if (!keyboard.isShiftPressed) {
+          final nextSegment = switch (key) {
+            LogicalKeyboardKey.arrowLeft when index > 0 => index - 1,
+            LogicalKeyboardKey.arrowRight when index < segments.length - 1 => index + 1,
+            LogicalKeyboardKey.home when index > 0 => 0,
+            LogicalKeyboardKey.end when index < segments.length - 1 => segments.length - 1,
+            _ => null,
+          };
+          if (nextSegment != null) {
+            final target = segments[nextSegment];
+            _retargetExplorerRowSelection(selectedRow.segments, target);
+            _focusExplorerNode(target, select: false);
+            return KeyEventResult.handled;
+          }
+        }
+      }
       if (commandModifier &&
           (isMac ? !keyboard.isControlPressed : !keyboard.isMetaPressed) &&
           keyboard.isShiftPressed &&
@@ -19219,7 +19300,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           key == LogicalKeyboardKey.enter &&
           selected != null) {
         if (event is KeyDownEvent) {
-          setState(() => _toggleExplorerSelection(selected.path));
+          setState(() => _toggleExplorerSelection(selected.path, row: selectedRow));
         }
         return KeyEventResult.handled;
       }
@@ -19243,12 +19324,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
         return KeyEventResult.handled;
       }
-      if (unmodified && !keyboard.isShiftPressed && selected != null) {
+      if (unmodified && !keyboard.isShiftPressed && selectedRow != null) {
         if (key == LogicalKeyboardKey.arrowRight) {
-          if (selected.isDir && !selected.expanded) {
-            unawaited(_toggleDir(selected));
+          if (selectedRow.node.isDir && !selectedRow.expanded) {
+            _toggleExplorerRow(selectedRow);
           } else if (selectedIndex + 1 < rows.length &&
-              identical(rows[selectedIndex + 1].parent, selected)) {
+              identical(rows[selectedIndex + 1].parent, selectedRow.node)) {
             final child = rows[selectedIndex + 1].node;
             _explorerSelectionAnchor = child.path;
             _focusExplorerNode(child, select: false);
@@ -19256,9 +19337,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           return KeyEventResult.handled;
         }
         if (key == LogicalKeyboardKey.arrowLeft) {
-          if (selected.isDir && selected.expanded) {
-            unawaited(_toggleDir(selected));
-          } else if (rows[selectedIndex].parent case final parent?) {
+          if (selectedRow.expanded) {
+            _toggleExplorerRow(selectedRow);
+          } else if (selectedRow.parent case final parent?) {
             _explorerSelectionAnchor = parent.path;
             _focusExplorerNode(parent, select: false);
           }
@@ -19268,11 +19349,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (unmodified &&
           !keyboard.isShiftPressed &&
           key == LogicalKeyboardKey.space &&
-          selected?.isDir == true) {
-        unawaited(_toggleDir(selected!));
+          selectedRow != null && selectedRow.node.isDir) {
+        _toggleExplorerRow(selectedRow);
         return KeyEventResult.handled;
       }
-      if (selected != null &&
+      if (selected != null && selectedRow != null &&
           ((unmodified &&
                   !keyboard.isShiftPressed &&
                   key == LogicalKeyboardKey.enter) ||
@@ -19284,7 +19365,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   key == LogicalKeyboardKey.arrowDown))) {
         _selectExplorerNode(selected);
         if (selected.isDir) {
-          unawaited(_toggleDir(selected));
+          _toggleExplorerRow(selectedRow);
         } else {
           _openTreeFile(selected);
         }
@@ -19314,13 +19395,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _treeTypeAheadTimer = Timer(const Duration(milliseconds: 800), () {
       _treeTypeAheadBuffer = '';
     });
-    final nodes = _visibleExplorerNodes();
-    final focusIndex =
-        nodes.indexWhere((node) => identical(node, _treeKeyboardNode));
+    final rows = _visibleExplorerDisplayRows();
+    final focusIndex = rows.indexWhere(
+      (row) => row.segments.contains(_treeKeyboardNode),
+    );
     final start = (focusIndex < 0 ? 0 : focusIndex) + (startAfterFocus ? 1 : 0);
     final query = _treeTypeAheadBuffer;
-    for (var offset = 0; offset < nodes.length; offset++) {
-      final target = nodes[(start + offset) % nodes.length];
+    for (var offset = 0; offset < rows.length; offset++) {
+      final target = rows[(start + offset) % rows.length].node;
       final label = _explorerNodeLabel(target);
       final prefix = label.toLowerCase().startsWith(query);
       final fuzzy = !prefix && query.length > 1
@@ -19351,8 +19433,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _revealExplorerNode(TreeNode node) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_treeScroll.hasClients) return;
-      final nodes = _visibleExplorerNodes();
-      final index = nodes.indexOf(node);
+      final rows = _visibleExplorerDisplayRows();
+      final index = rows.indexWhere((row) => row.segments.contains(node));
       if (index < 0) return;
       final top = index * 22.0;
       final position = _treeScroll.position;
@@ -19378,21 +19460,68 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<TreeNode> _visibleExplorerNodes() =>
       _visibleExplorerRows().map((row) => row.node).toList();
 
-  List<_ExplorerTreeRow> _visibleExplorerRows() {
-    final rows = <_ExplorerTreeRow>[];
+  List<({TreeNode node, TreeNode? root})> _visibleExplorerRows() => [
+        for (final row in _visibleExplorerDisplayRows())
+          for (final segment in row.segments)
+            if (segment.path.isNotEmpty) (node: segment, root: row.root),
+      ];
+
+  bool get _explorerCompactFolders =>
+      _compactExplorerFolders ??= _readExplorerCompactFolders();
+
+  bool _readExplorerCompactFolders() {
+    final file = File(_userSettingsPath);
+    try {
+      if (!file.existsSync()) return true;
+      if (file.lengthSync() <= 1024 * 1024) {
+        final settings = decodeJsonc(file.readAsStringSync());
+        if (settings is Map<String, dynamic>) {
+          return settings['explorer.compactFolders'] != false;
+        }
+      }
+    } on FileSystemException {
+      // Keep the last setting if the file is temporarily unavailable.
+    } on FormatException {
+      // Keep the last setting while the JSONC is incomplete.
+    }
+    return _compactExplorerFolders ?? true;
+  }
+
+  void _reloadExplorerCompactFolders() {
+    final enabled = _readExplorerCompactFolders();
+    if (_explorerCompactFolders == enabled) return;
+    setState(() {
+      _compactExplorerFolders = enabled;
+      _pruneExplorerMultiSelection();
+    });
+  }
+
+  List<_ExplorerDisplayRow> _visibleExplorerDisplayRows() {
+    final roots = _displayedTreeRoots;
+    final compact = _explorerCompactFolders && identical(roots, _treeRoots);
+    final rows = <_ExplorerDisplayRow>[];
+
     void visit(List<TreeNode> nodes, TreeNode? parent, TreeNode? root, int depth) {
       for (final node in nodes) {
+        if (node.path.isEmpty) continue;
         final owner = node.isWorkspaceRoot ? node : root;
-        if (node.path.isNotEmpty) {
-          rows.add((node: node, parent: parent, root: owner, depth: depth));
+        final segments = [node];
+        if (compact && node.isDir && !node.isWorkspaceRoot) {
+          while (segments.length < TreeFindController.maxDirectoryDepth) {
+            final child = _singleExplorerSubfolder(segments.last);
+            if (child == null) break;
+            segments.add(child);
+          }
         }
-        if (node.isDir && node.expanded && node.children != null) {
-          visit(node.children!, node, owner, depth + 1);
+        final row = _ExplorerDisplayRow(segments, parent, owner, depth);
+        rows.add(row);
+        if (row.node.children case final children? when row.expanded) {
+          visit(children, row.node, owner, depth + 1);
         }
       }
     }
 
-    visit(_displayedTreeRoots, null, null, 0);
+    visit(roots, null, null, 0);
     return rows;
   }
 
@@ -19438,35 +19567,64 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  void _toggleExplorerSelection(String path) {
-    final index = _explorerMultiSelection.indexWhere(
-      (selected) => _pathsEqual(selected, path),
+  bool _removeExplorerRowSelection(List<TreeNode> segments) {
+    final count = _explorerMultiSelection.length;
+    _explorerMultiSelection.removeWhere(
+      (path) => segments.any((segment) => _pathsEqual(segment.path, path)),
     );
-    if (index < 0) {
-      _explorerMultiSelection.add(path);
-    } else {
-      _explorerMultiSelection.removeAt(index);
+    return _explorerMultiSelection.length != count;
+  }
+
+  bool _retargetExplorerRowSelection(List<TreeNode> segments, TreeNode target) {
+    if (!_removeExplorerRowSelection(segments)) return false;
+    _explorerMultiSelection.add(target.path);
+    final anchor = _explorerSelectionAnchor;
+    if (anchor != null && segments.any((segment) => _pathsEqual(segment.path, anchor))) {
+      _explorerSelectionAnchor = target.path;
     }
+    return true;
+  }
+
+  void _toggleExplorerSelection(String path, {_ExplorerDisplayRow? row}) {
+    final count = _explorerMultiSelection.length;
+    if (row != null) {
+      _removeExplorerRowSelection(row.segments);
+    } else {
+      _explorerMultiSelection.removeWhere((selected) => _pathsEqual(selected, path));
+    }
+    if (_explorerMultiSelection.length == count) _explorerMultiSelection.add(path);
   }
 
   void _selectExplorerNode(
     TreeNode node, {
     bool extend = false,
     bool toggle = false,
+    _ExplorerDisplayRow? display,
   }) {
     if (node.path.isEmpty) return;
     final previousFocus = _treeKeyboardNode;
     _treeKeyboardNode = node;
     setState(() {
       if (extend) {
-        final nodes = _visibleExplorerNodes();
-        var anchor = nodes.indexWhere((item) =>
-            _explorerSelectionAnchor != null &&
-            _pathsEqual(item.path, _explorerSelectionAnchor!));
-        if (anchor < 0) anchor = nodes.indexOf(previousFocus ?? node);
-        final target = nodes.indexOf(node);
+        final rows = _visibleExplorerDisplayRows();
+        final anchorPath = _explorerSelectionAnchor;
+        var anchor = anchorPath == null ? -1 : rows.indexWhere(
+          (row) => row.segments.any((item) => _pathsEqual(item.path, anchorPath)),
+        );
+        if (anchor < 0) {
+          anchor = rows.indexWhere((row) => row.segments.contains(previousFocus ?? node));
+        }
+        final target = rows.indexWhere((row) => row.segments.contains(node));
         if (target < 0) return;
         if (anchor < 0) anchor = target;
+        final nodes = [
+          for (final row in rows)
+            if (row.segments.contains(node)) node
+            else row.segments.where((item) =>
+                anchorPath != null && _pathsEqual(item.path, anchorPath)).firstOrNull ??
+                row.segments.where((item) => _isExplorerFileSelected(item.path)).firstOrNull ??
+                row.node,
+        ];
         _explorerSelectionAnchor = nodes[anchor].path;
 
         final selected = {
@@ -19485,7 +19643,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
         }
         final previousRange = {
-          for (var i = first; i <= last; i++) _canonicalPath(nodes[i].path),
+          for (var i = first; i <= last; i++)
+            for (final segment in rows[i].segments) _canonicalPath(segment.path),
         };
         final rangeStart = anchor < target ? anchor : target;
         final rangeEnd = anchor > target ? anchor : target;
@@ -19502,7 +19661,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           range.where((path) => paths.add(_canonicalPath(path))),
         );
       } else if (toggle) {
-        _toggleExplorerSelection(node.path);
+        _toggleExplorerSelection(node.path, row: display);
         _explorerSelectionAnchor = node.path;
       } else {
         _explorerMultiSelection
@@ -19582,11 +19741,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _showExplorerCompareContextMenu(
     TreeNode node,
-    Offset globalPosition,
-  ) async {
+    Offset globalPosition, {
+    _ExplorerDisplayRow? compactRow,
+  }) async {
     final root = _workspaceRoot;
     if (root == null || node.path.isEmpty) return;
-    if (!node.isDir && !_isExplorerFileSelected(node.path)) {
+    if (compactRow != null) {
+      if (_retargetExplorerRowSelection(compactRow.segments, node)) {
+        _focusExplorerNode(node, select: false);
+      } else {
+        _selectExplorerNode(node);
+      }
+      _treeFocusNode.requestFocus();
+    } else if (!node.isDir && !_isExplorerFileSelected(node.path)) {
       setState(() {
         _explorerMultiSelection
           ..clear()
@@ -25991,6 +26158,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         mergeSessionOutOfSync = true;
       }
       final lspWarning = pathChanged && !_rebindOpenDocumentPath(doc, targetPath);
+      if (_pathsEqual(targetPath, _userSettingsPath)) {
+        _reloadExplorerCompactFolders();
+      }
       if (pathChanged && _workspaceRoot != null) _refreshTree();
       doc.fileOptions = targetOptions;
       doc.savedFileOptions = targetOptions;
@@ -30673,7 +30843,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (previous == null && !node.expanded && !checkRoot) continue;
         if (changes?.refreshesDirectory(node.path) ?? true) {
           try {
+            final wasCompactParent = _explorerCompactFolders &&
+                !node.isWorkspaceRoot && _singleExplorerSubfolder(node) != null;
             node.children = reload(node.path, previous ?? const []);
+            if (wasCompactParent && _singleExplorerSubfolder(node) == null) {
+              // The leading segment has become its own collapsed tree row.
+              node.expanded = false;
+            }
             if (node.isWorkspaceRoot) {
               _setWorkspaceRootAvailable(node.path, available: true);
             }
@@ -34651,7 +34827,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildSidebar() {
-    final rows = _visibleExplorerRows();
+    final rows = _visibleExplorerDisplayRows();
     final treeRoot = _workspaceRoot;
     final platform = defaultTargetPlatform;
     return Container(
@@ -34664,7 +34840,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             child: ConstrainedBox(
               key: const ValueKey('explorer-header'),
               constraints: const BoxConstraints(minHeight: 32),
-              child: Row(
+              child: LayoutBuilder(builder: (context, constraints) => Row(
                 children: [
                   Expanded(
                     child: Text(
@@ -34712,6 +34888,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
+                  if (treeRoot != null && constraints.maxWidth >= 160)
+                    SizedBox(
+                      width: 28,
+                      height: 32,
+                      child: IconButton(
+                        tooltip: '刷新资源管理器',
+                        padding: EdgeInsets.zero,
+                        onPressed: () => _runCommand(_explorerRefresh),
+                        icon: const Icon(Icons.refresh, size: 15),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
                   SizedBox(
                     height: 32,
                     child: IconButton(
@@ -34722,7 +34910,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ),
                   ),
                 ],
-              ),
+              )),
             ),
           ),
           const Divider(height: 1),
@@ -34761,14 +34949,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           SliverFixedExtentList.builder(
                             itemExtent: 22,
                             itemCount: rows.length,
-                            itemBuilder: (context, i) {
-                              final row = rows[i];
-                              return _buildNode(
-                                row.node,
-                                row.depth.clamp(0, TreeFindController.maxDirectoryDepth),
-                                root: row.root,
-                              );
-                            },
+                            itemBuilder: (context, i) => _buildNode(rows[i]),
                           ),
                           SliverFillRemaining(
                             hasScrollBody: false,
@@ -36290,7 +36471,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String _explorerNodeLabel(TreeNode node) =>
       node.isWorkspaceRoot ? _workspaceRoots.label(node.path) : node.name;
 
-  Widget _buildNode(TreeNode node, int depth, {TreeNode? root}) {
+  Widget _buildNode(_ExplorerDisplayRow display) {
+    final node = display.node;
+    final root = display.root;
+    final depth = display.depth.clamp(0, TreeFindController.maxDirectoryDepth);
+    final compact = display.segments.length > 1;
     final name = _explorerNodeLabel(node);
     final isCut =
         _explorerCutKeys?.contains(_canonicalPath(node.path)) ?? false;
@@ -36304,35 +36489,87 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         compareSelection.workspaceRoot == _workspaceRoot &&
         _canonicalPath(compareSelection.requestedPath) ==
             _canonicalPath(node.path);
-    final isExplorerMultiSelected = _isExplorerFileSelected(node.path);
+    final isExplorerMultiSelected = display.segments.any(
+      (segment) => _isExplorerFileSelected(segment.path),
+    );
     final isKeyboardFocused =
-        _treeFocusNode.hasFocus && identical(_treeKeyboardNode, node);
+        _treeFocusNode.hasFocus && display.segments.contains(_treeKeyboardNode);
+
+    void activate(TreeNode target) {
+      if (target.path.isEmpty) return;
+      final keyboard = HardwareKeyboard.instance;
+      final extend = keyboard.isShiftPressed;
+      final toggle = defaultTargetPlatform == TargetPlatform.macOS
+          ? keyboard.isMetaPressed
+          : keyboard.isControlPressed;
+      _selectExplorerNode(target, extend: extend, toggle: toggle, display: display);
+      if (target.isDir || extend || toggle) _treeFocusNode.requestFocus();
+      if (extend || toggle) return;
+      if (target.isDir) {
+        _toggleExplorerRow(display);
+      } else {
+        _openTreeFile(target);
+      }
+    }
+
+    Widget label(String text, {bool active = false}) {
+      final style = TextStyle(
+        fontSize: 12,
+        decoration: active ? TextDecoration.underline : null,
+      );
+      if (!_treeFind.isOpen || _treeFind.query.isEmpty) {
+        return Text(text, style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
+      }
+      return Text.rich(
+        treeFindLabel(_treeFind.query, text, fuzzy: _treeFind.fuzzy),
+        style: style,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
     final contents = Row(
       children: [
         Icon(
           node.isDir
-              ? (node.expanded ? Icons.folder_open : Icons.folder)
+              ? (display.expanded ? Icons.folder_open : Icons.folder)
               : Icons.description_outlined,
           size: 14,
           color: node.isDir ? Colors.amber.shade200 : Colors.grey,
         ),
         const SizedBox(width: 6),
         Expanded(
-          child: !_treeFind.isOpen || _treeFind.query.isEmpty
-              ? Text(
-                  name,
+          child: compact
+              ? Text.rich(
+                  TextSpan(children: [
+                    for (final (index, segment) in display.segments.indexed) ...[
+                      if (index > 0) TextSpan(text: p.separator),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: GestureDetector(
+                          key: ValueKey('explorer-compact-segment:${segment.path}'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => activate(segment),
+                          onSecondaryTapUp: (details) => unawaited(
+                            _showExplorerCompareContextMenu(
+                              segment, details.globalPosition, compactRow: display,
+                            ),
+                          ),
+                          child: Semantics(
+                            focused: isKeyboardFocused && identical(_treeKeyboardNode, segment),
+                            child: label(segment.name,
+                              active: isKeyboardFocused && identical(_treeKeyboardNode, segment),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ]),
                   style: const TextStyle(fontSize: 12),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 )
-              : Text.rich(
-                  treeFindLabel(
-                    _treeFind.query,
-                    name,
-                    fuzzy: _treeFind.fuzzy,
-                  ),
-                  style: const TextStyle(fontSize: 12),
-                  overflow: TextOverflow.ellipsis,
-                ),
+              : label(name),
         ),
         if (description != null) ...[
           const SizedBox(width: 6),
@@ -36359,24 +36596,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           : node.path.isEmpty
           ? null
           : (details) => unawaited(
-              _showExplorerCompareContextMenu(node, details.globalPosition),
+              _showExplorerCompareContextMenu(
+                node, details.globalPosition, compactRow: compact ? display : null,
+              ),
             ),
-      onTap: () {
-        if (node.path.isEmpty) return;
-        final keyboard = HardwareKeyboard.instance;
-        final extend = keyboard.isShiftPressed;
-        final toggle = defaultTargetPlatform == TargetPlatform.macOS
-            ? keyboard.isMetaPressed
-            : keyboard.isControlPressed;
-        _selectExplorerNode(node, extend: extend, toggle: toggle);
-        if (node.isDir || extend || toggle) _treeFocusNode.requestFocus();
-        if (extend || toggle) return;
-        if (node.isDir) {
-          unawaited(_toggleDir(node));
-        } else {
-          _openTreeFile(node);
-        }
-      },
+      onTap: () => activate(node),
       child: Container(
         height: 22,
         alignment: Alignment.centerLeft,
@@ -36396,7 +36620,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         child: Semantics(
           selected: node.path.isEmpty ? null : isExplorerMultiSelected,
           focused: node.path.isNotEmpty && isKeyboardFocused,
-          expanded: node.isDir ? node.expanded : null,
+          expanded: node.isDir ? display.expanded : null,
           child: isCut ? Opacity(opacity: 0.5, child: contents) : contents,
         ),
       ),
@@ -45479,12 +45703,17 @@ class _ResolvedExplorerCompareFile {
 
 typedef _ExplorerMove = ({String source, String destination});
 
-typedef _ExplorerTreeRow = ({
-  TreeNode node,
-  TreeNode? parent,
-  TreeNode? root,
-  int depth,
-});
+class _ExplorerDisplayRow {
+  const _ExplorerDisplayRow(this.segments, this.parent, this.root, this.depth);
+
+  final List<TreeNode> segments;
+  final TreeNode? parent;
+  final TreeNode? root;
+  final int depth;
+
+  TreeNode get node => segments.last;
+  bool get expanded => segments.every((segment) => segment.expanded);
+}
 
 class TreeNode {
   TreeNode({
