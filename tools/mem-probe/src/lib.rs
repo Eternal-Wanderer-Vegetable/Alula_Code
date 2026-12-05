@@ -299,7 +299,10 @@ fn chrono_now() -> String {
 mod tests {
     use super::*;
 
+    // macOS 上的 mem-probe 还没有采集后端（Linux 读 /proc，Windows 用 ToolHelp），
+    // 进程快照断言只在这两个平台执行，避免 macOS 实机 DoD 误报。
     #[test]
+    #[cfg(any(target_os = "linux", windows))]
     fn snapshot_contains_self() {
         let all = snapshot().unwrap();
         let me = std::process::id() as u64;
@@ -309,6 +312,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(any(target_os = "linux", windows))]
     fn tree_of_self_includes_self() {
         let all = snapshot().unwrap();
         let me = std::process::id() as u64;
@@ -317,6 +321,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(any(target_os = "linux", windows))]
     fn tree_missing_root_returns_none() {
         let all = snapshot().unwrap();
         assert!(tree(&all, u64::MAX).is_none());

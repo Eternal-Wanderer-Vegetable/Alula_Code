@@ -312,6 +312,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   Iterable<_AuxiliaryEditorTab> get _tabs =>
       _groups.expand((group) => group.tabs);
   bool _closing = false;
+  bool _closingNativeWindow = false;
   int _closeReturnSequence = 0;
   List<({int id, int version})>? _closeReturnVersions;
   bool? _alwaysOnTop;
@@ -1347,6 +1348,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
 
   @override
   void onWindowClose() {
+    // macOS 关闭原生窗口时会同步触发一次 close 事件；此时文档已移交完毕，
+    // 不能再走一次移交或销毁流程。
+    if (_closingNativeWindow) return;
     unawaited(_sendClosedAndDestroy(restoreMainFocus: true));
   }
 
@@ -2303,6 +2307,11 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         }
       }
       // destroy() posts WM_QUIT to the message loop shared with the main window.
+      await windowManager.close();
+    } else if (defaultTargetPlatform == TargetPlatform.macOS) {
+      // window_manager.destroy() 在 macOS 直接调用 NSApp.terminate(nil)，
+      // 关闭辅助窗会退出整个应用。这里只关闭辅助窗自己的 NSWindow。
+      _closingNativeWindow = true;
       await windowManager.close();
     } else {
       await windowManager.destroy();

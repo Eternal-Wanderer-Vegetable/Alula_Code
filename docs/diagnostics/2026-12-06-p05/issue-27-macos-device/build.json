@@ -1,0 +1,20 @@
+{
+  "baseCommit": "08fe752f573d8abfd0f5cd8680d434d1b407db60",
+  "method": "App.framework 由 flutter assemble 从当前源码构建，注入 v0.1.0-preview 的 macOS arm64 宿主包（宿主可执行文件、FlutterMacOS.framework 与插件框架来自该归档）；Rust 核心由 scripts/build_core.sh 在本机构建。",
+  "assembledAppFrameworkSha256": "36e4c1dc8910b0767705cd68c3a55aaf866170a9738431a3b043812a07a92d9a",
+  "coreSha256": "53ac00d9592a28a75f25e5378ac1308af6d19e9adfa77f586d5b82f95b54a727",
+  "hostExecutableSha256": "1d5adfefd4748ea943510aef00b488b04aae1c7977aca4b0099f796f5f155fd1",
+  "hostArchs": [
+    "x86_64",
+    "arm64"
+  ],
+  "bundleId": "com.alula.alula-app",
+  "version": "0.1.0",
+  "signature": "adhoc",
+  "probeEntry": "app/tool/macos_native_probe.dart",
+  "probeTarget": "release_macos_bundle_flutter_assets",
+  "probeEnvironment": {
+    "ALULA_MACOS_PROBE_DIR": "target/mac-evidence/probe-fixed"
+  },
+  "note": "探针入口在记录后增加了 LaunchServices 激活诊断与 --probe-dir 参数；产品代码与记录时一致。记录在解锁的活动桌面会话执行，之后会话锁定，重复运行无法激活窗口（activated=false），不作为产品回归。 分支随后 rebase 到上游 main 9c827d30；辅助窗关闭逻辑在合并后未改动，辅助窗专项 17/17 通过。实机会话已锁定，无法在 rebase 后重跑窗口探针。"
+}

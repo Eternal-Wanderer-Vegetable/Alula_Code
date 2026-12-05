@@ -1,0 +1,28 @@
+{
+  "appTerminated" : false,
+  "elapsedMs" : -1000,
+  "pid" : 79720,
+  "terminateSent" : false,
+  "windowCountAfter" : 1,
+  "windowCountBefore" : 1,
+  "windowsAfter" : [
+    {
+      "height" : 491,
+      "layer" : 0,
+      "name" : "",
+      "width" : 720,
+      "x" : 495,
+      "y" : 355
+    }
+  ],
+  "windowsBefore" : [
+    {
+      "height" : 491,
+      "layer" : 0,
+      "name" : "",
+      "width" : 720,
+      "x" : 495,
+      "y" : 355
+    }
+  ]
+}
