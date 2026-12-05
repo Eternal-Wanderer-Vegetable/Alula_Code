@@ -678,6 +678,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _selectForCompareCommandId = 'selectForCompare';
   static const _compareFilesCommandId = 'compareFiles';
   static const _explorerNewFile = 'explorer.newFile';
+  static const _explorerOpenWith = 'workbench.action.files.openWith';
+  static const _explorerOpenToSide = 'workbench.action.files.openFileInSide';
+  static const _explorerReopenWithDefault =
+      'workbench.action.files.reopenWithDefaultEditor';
   static const _explorerRefresh = 'workbench.files.action.refreshFilesExplorer';
   static const _explorerNewFolder = 'explorer.newFolder';
   static const _explorerRename = 'renameFile';
@@ -1364,6 +1368,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async {
         _reloadExplorerSettings();
         _refreshTree();
+      },
+    );
+    reg(
+      _explorerOpenWith,
+      '资源管理器',
+      '打开方式…',
+      () async {
+        final path = _active?.path;
+        if (path != null) await _showOpenWithPicker(path);
+      },
+      runWithArguments: (target) async {
+        if (target is String) await _showOpenWithPicker(target);
+      },
+    );
+    reg(
+      _explorerOpenToSide,
+      '资源管理器',
+      '在侧边打开',
+      () async {
+        final path = _active?.path;
+        if (path != null) await _openExplorerFilePath(path, side: true);
+      },
+      runWithArguments: (target) async {
+        if (target is String) {
+          await _openExplorerFilePath(target, side: true);
+        }
+      },
+    );
+    reg(
+      _explorerReopenWithDefault,
+      '资源管理器',
+      '用默认编辑器重新打开',
+      () async {
+        final path = _active?.path;
+        if (path != null) await _reopenExplorerFileWithDefault(path);
+      },
+      runWithArguments: (target) async {
+        if (target is String) await _reopenExplorerFileWithDefault(target);
       },
     );
     reg(
@@ -20207,6 +20249,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
       items: [
         ..._explorerCreateMenuItems,
+        PopupMenuItem(
+          value: 'explorer.open',
+          enabled: !node.isDir,
+          child: const Text('打开'),
+        ),
+        if (!node.isDir)
+          const PopupMenuItem(
+            value: _explorerOpenToSide,
+            child: Text('在侧边打开'),
+          ),
+        if (!node.isDir)
+          const PopupMenuItem(
+            value: _explorerOpenWith,
+            child: Text('打开方式…'),
+          ),
+        if (!node.isDir)
+          const PopupMenuItem(
+            value: _explorerReopenWithDefault,
+            child: Text('用默认编辑器重新打开'),
+          ),
+        const PopupMenuDivider(),
         const PopupMenuItem(value: _explorerCut, child: Text('剪切资源')),
         const PopupMenuItem(value: _explorerCopy, child: Text('复制资源')),
         PopupMenuItem(
@@ -20256,6 +20319,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _runCommand(action, arguments: node);
       return;
     }
+    if (action == 'explorer.open') {
+      await _openExplorerFilePath(node.path);
+      return;
+    }
+    if (action == _explorerOpenToSide) {
+      await _openExplorerFilePath(node.path, side: true);
+      return;
+    }
+    if (action == _explorerOpenWith) {
+      await _showOpenWithPicker(node.path);
+      return;
+    }
+    if (action == _explorerReopenWithDefault) {
+      await _reopenExplorerFileWithDefault(node.path);
+      return;
+    }
     if (action == _compareSelectedExplorerFilesAction) {
       if (_workspaceRoot != root ||
           !_sameExplorerSelection(selectedPaths) ||
@@ -20276,6 +20355,81 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || status == CommandExecutionStatus.executed) return;
     _showExplorerCompareStatus('比较命令当前不可用：$action');
   }
+
+  Future<void> _showOpenWithPicker(String path) async {
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text('选择用于打开 ${_nameOf(path)} 的编辑器'),
+        children: [
+          SimpleDialogOption(
+            key: const ValueKey('open-with-text-editor'),
+            onPressed: () => Navigator.pop(dialogContext, 'text'),
+            child: const Text('Text Editor'),
+          ),
+          if (isConfigurationEditorPath(path))
+            SimpleDialogOption(
+              key: const ValueKey('open-with-modal-editor'),
+              onPressed: () => Navigator.pop(dialogContext, 'modal'),
+              child: const Text('Modal Editor'),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || selected == null) return;
+    await _openExplorerFilePath(
+      path,
+      forceTextEditor: selected == 'text',
+      forceModalEditor: selected == 'modal',
+    );
+  }
+
+  Future<void> _openExplorerFilePath(
+    String path, {
+    bool side = false,
+    bool forceTextEditor = false,
+    bool forceModalEditor = false,
+  }) async {
+    final workspace = _workspaceRoot;
+    final workspaceGeneration = _quickOpenWorkspaceGeneration;
+    final source = _focused;
+    EditorGroup? destination;
+    EditorGroup? target(OpenDoc? existing) {
+      if (!mounted ||
+          _workspaceRoot != workspace ||
+          _quickOpenWorkspaceGeneration != workspaceGeneration) {
+        return null;
+      }
+      return destination = side
+          ? _quickAccessSideGroup(source, existing)
+          : _editorGroupForImplicitOpen(existing: existing);
+    }
+
+    await _openFileByPath(
+      path,
+      pinPreview: true,
+      openInModal: forceModalEditor ? true : forceTextEditor ? false : null,
+      allowExistingDocumentInModal: forceModalEditor,
+      targetForOpen: target,
+    );
+    if (!mounted ||
+        _workspaceRoot != workspace ||
+        _quickOpenWorkspaceGeneration != workspaceGeneration) {
+      return;
+    }
+    final group = destination;
+    final doc = group?.active;
+    if (group == null || doc?.path == null || !_pathsEqual(doc!.path!, path)) {
+      return;
+    }
+    _focusEditorAfterLayout(group, doc);
+  }
+
+  Future<void> _reopenExplorerFileWithDefault(String path) =>
+      _openExplorerFilePath(
+        path,
+        forceModalEditor: _modalEditorUseMode.opensAutomatically(path),
+      );
 
   Future<void> _openMergeEditorWithoutArguments() async {
     _showMergeEditorOpenError(
@@ -20493,6 +20647,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool pinPreview = false,
     bool inBackground = false,
     bool? openInModal,
+    bool allowExistingDocumentInModal = false,
     EditorGroup? Function(OpenDoc? existing)? targetForOpen,
   }) async {
     EditorGroup? targetGroup([OpenDoc? existing]) => targetForOpen == null
@@ -20512,7 +20667,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !inBackground &&
         expectedContent == null &&
         opensModal &&
-        _findOpenDocumentByPath(path) == null) {
+        (_findOpenDocumentByPath(path) == null ||
+            allowExistingDocumentInModal)) {
+      final existing = _findOpenDocumentByPath(path);
+      if (existing != null) {
+        final active = _active;
+        if (active != null) _flushInput(active, commitComposition: true);
+        _updateDirty(existing);
+      }
       await _openModalEditor(core, path);
       return;
     }
@@ -20844,7 +21006,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 以模态对话框打开文档，移回标签前保持视图独立。
   Future<void> _openModalEditor(AlulaCore core, String path) async {
-    final doc = _createDetachedModalDoc(core, path);
+    final existing = _findOpenDocumentByPath(path);
+    final doc = existing == null
+        ? _createDetachedModalDoc(core, path)
+        : OpenDoc.viewOf(existing);
     if (doc == null || !mounted) return;
     final modalPath = _canonicalPath(path);
     _detachedModalDocuments[modalPath] = doc;
@@ -20955,6 +21120,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (moveBack == true) {
       // 移回标签：同一 OpenDoc 视图入焦点组（状态/选区随行）。
       final group = _focused;
+      final existingView = group.docs
+          .where((candidate) => candidate.sameDocumentAs(doc))
+          .firstOrNull;
+      if (existingView != null) {
+        _disposeModalEditorDoc(doc);
+        setState(() => group.activeDocId = existingView.id);
+        _noteActiveDocument(group, existingView.id);
+        _syncCommandContext();
+        _focusEditorAfterLayout(group, existingView, scrollOffset: scrollOffset);
+        return;
+      }
       setState(() {
         group.docs.add(doc);
         group.activeDocId = doc.id;
@@ -38133,6 +38309,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (doc.path != null)
           const PopupMenuItem(
               value: 'revealInExplorer', child: Text('在资源管理器中显示')),
+        if (doc.path != null)
+          const PopupMenuItem(value: 'open-with', child: Text('打开方式…')),
+        if (doc.path != null)
+          const PopupMenuItem(value: 'open-to-side', child: Text('在侧边打开')),
+        if (doc.path != null)
+          const PopupMenuItem(
+              value: 'reopen-with-default', child: Text('用默认编辑器重新打开')),
         const PopupMenuItem(value: 'new-window', child: Text('在新窗口打开')),
         const PopupMenuItem(
             value: 'copy-new-window', child: Text('在新窗口打开共享视图')),
@@ -38159,6 +38342,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         break;
       case 'revealInExplorer':
         if (_ownerOfView(doc) == group) _revealInExplorer(doc.path);
+        break;
+      case 'open-with':
+        if (doc.path case final path?) await _showOpenWithPicker(path);
+        break;
+      case 'open-to-side':
+        if (doc.path case final path?) {
+          await _openExplorerFilePath(path, side: true);
+        }
+        break;
+      case 'reopen-with-default':
+        if (doc.path case final path?) {
+          await _reopenExplorerFileWithDefault(path);
+        }
         break;
       case 'new-window':
         await _moveEditorToNewWindow(group, doc);
