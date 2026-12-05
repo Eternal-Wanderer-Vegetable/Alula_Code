@@ -1,0 +1,41 @@
+{
+  "reference": {
+    "product": "Code-OSS",
+    "version": "1.145.0",
+    "commit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e"
+  },
+  "workspaceFolders": [
+    "left root/same",
+    "right root/same"
+  ],
+  "files": [
+    "left root/same/notes with space 🐙.txt",
+    "right root/same/notes with space 🐙.txt"
+  ],
+  "cases": [
+    {
+      "id": "copy-absolute-path-from-second-root",
+      "resource": "right root/same/notes with space 🐙.txt",
+      "action": "Copy Path",
+      "expect": "clipboard contains the selected resource's absolute path"
+    },
+    {
+      "id": "copy-relative-path-from-second-root",
+      "resource": "right root/same/notes with space 🐙.txt",
+      "action": "Copy Relative Path",
+      "expect": "clipboard contains notes with space 🐙.txt relative to right root/same"
+    },
+    {
+      "id": "reveal-file-in-system-manager",
+      "resource": "right root/same/notes with space 🐙.txt",
+      "action": "Reveal in File Manager",
+      "expect": "the OS file manager selects the exact file path"
+    },
+    {
+      "id": "terminal-working-directory",
+      "resource": "right root/same/notes with space 🐙.txt",
+      "action": "Open in Integrated Terminal",
+      "expect": "terminal cwd is the selected file's containing directory; runtime is verified with P10"
+    }
+  ]
+}

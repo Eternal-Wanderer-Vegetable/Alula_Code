@@ -128,6 +128,7 @@ import 'explorer_drag.dart';
 import 'explorer_file_nesting.dart';
 import 'explorer_view_rules.dart';
 import 'explorer_import.dart';
+import 'path_actions.dart';
 import 'explorer_native_drop.dart';
 import 'explorer_delete.dart';
 import 'editor_tab_action_location.dart';
@@ -443,6 +444,8 @@ class WorkbenchPage extends StatefulWidget {
     this.mergeResultSessionFactory,
     this.onCommandServiceReady,
     this.onAuxiliaryFocusContextChanged,
+    this.explorerPathRevealer,
+    this.openIntegratedTerminal,
   })  : layoutStore = layoutStore ?? _defaultStore,
         sessionStore = sessionStore ?? _defaultSessionStore,
         keybindingsStore = keybindingsStore ?? _defaultKeybindingsStore;
@@ -536,6 +539,12 @@ class WorkbenchPage extends StatefulWidget {
   /// the active window/group identifiers and revision.
   final ValueChanged<AuxiliaryFocusContextSnapshot>?
       onAuxiliaryFocusContextChanged;
+
+  @visibleForTesting
+  final Future<bool> Function(String path)? explorerPathRevealer;
+
+  /// Opens an integrated terminal in the directory requested by Explorer.
+  final Future<void> Function({required String cwd})? openIntegratedTerminal;
 
   /// Host integration hook invoked after Workbench commands are registered.
   /// The service remains owned and disposed by this Workbench.
@@ -677,6 +686,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _maxExplorerCompareDiskBytes = 6000016;
   static const _selectForCompareCommandId = 'selectForCompare';
   static const _compareFilesCommandId = 'compareFiles';
+  static const _explorerPathActions = 'explorer.pathActions';
+  static const _explorerRevealInFileManager = 'explorer.revealInFileManager';
+  static const _explorerOpenInTerminal = 'openInIntegratedTerminal';
   static const _explorerNewFile = 'explorer.newFile';
   static const _explorerOpenWith = 'workbench.action.files.openWith';
   static const _explorerOpenToSide = 'workbench.action.files.openFileInSide';
@@ -8084,7 +8096,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   onRun: () => _writeWorkbenchPathsToClipboard(
                     [path],
                     relative: relative,
-                    root: workspace,
                     isCurrent: currentRequest,
                   ),
                 ),
@@ -18836,9 +18847,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
     final origin = overlay.globalToLocal(position);
     final index = current.paths.indexOf(node.path);
+    final generation = _quickOpenWorkspaceGeneration;
+    final menuPosition = RelativeRect.fromSize(origin & Size.zero, overlay.size);
     final command = await showMenu<String>(
       context: context,
-      position: RelativeRect.fromSize(origin & Size.zero, overlay.size),
+      position: menuPosition,
       items: [
         ..._explorerCreateMenuItems,
         PopupMenuItem(
@@ -18846,6 +18859,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           child: const Text('粘贴资源'),
         ),
         const PopupMenuItem(value: 'rename', child: Text('更改显示名称…')),
+        const PopupMenuItem(
+          value: _explorerPathActions,
+          child: Text('路径操作…'),
+        ),
         if (index > 0)
           const PopupMenuItem(value: 'moveUp', child: Text('上移工作区根')),
         if (index >= 0 && index + 1 < current.paths.length)
@@ -18858,6 +18875,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     if (!mounted || !identical(_workspaceRoots, current)) return;
     switch (command) {
+      case _explorerPathActions:
+        await _showExplorerPathActions(
+          node, menuPosition, current, generation, [node.path],
+        );
       case _explorerNewFile:
       case _explorerNewFolder:
       case _explorerPaste:
@@ -20210,6 +20231,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) async {
     final root = _workspaceRoot;
     if (root == null || node.path.isEmpty) return;
+    final rootsSnapshot = _workspaceRoots;
+    final generation = _quickOpenWorkspaceGeneration;
     if (compactRow != null) {
       if (_retargetExplorerRowSelection(compactRow.segments, node)) {
         _focusExplorerNode(node, select: false);
@@ -20240,13 +20263,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final renderObject = overlay.context.findRenderObject();
     if (renderObject is! RenderBox || !renderObject.hasSize) return;
     final localPosition = renderObject.globalToLocal(globalPosition);
+    final menuPosition = RelativeRect.fromRect(
+      Rect.fromLTWH(localPosition.dx, localPosition.dy, 1, 1),
+      Offset.zero & renderObject.size,
+    );
     final action = await showMenu<String>(
       context: context,
       useRootNavigator: true,
-      position: RelativeRect.fromRect(
-        Rect.fromLTWH(localPosition.dx, localPosition.dy, 1, 1),
-        Offset.zero & renderObject.size,
-      ),
+      position: menuPosition,
       items: [
         ..._explorerCreateMenuItems,
         PopupMenuItem(
@@ -20289,6 +20313,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           value: _explorerDelete,
           child: Text('永久删除…'),
         ),
+        const PopupMenuItem(
+          value: _explorerPathActions,
+          child: Text('路径操作…'),
+        ),
         if (!node.isDir)
           const PopupMenuItem<String>(
             value: _selectForCompareCommandId,
@@ -20307,6 +20335,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ],
     );
     if (!mounted || action == null) return;
+    if (action == _explorerPathActions) {
+      await _showExplorerPathActions(
+        node, menuPosition, rootsSnapshot, generation,
+        selectedPaths.contains(node.path) ? selectedPaths : [node.path],
+      );
+      return;
+    }
     if (action == _explorerNewFile ||
         action == _explorerNewFolder ||
         action == _explorerCut ||
@@ -20354,6 +20389,68 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final status = await _commands.execute(action, arguments: target);
     if (!mounted || status == CommandExecutionStatus.executed) return;
     _showExplorerCompareStatus('比较命令当前不可用：$action');
+  }
+
+  Future<void> _showExplorerPathActions(
+    TreeNode node,
+    RelativeRect position,
+    WorkspaceRoots roots,
+    int generation,
+    List<String> paths,
+  ) async {
+    bool isCurrent() =>
+        mounted &&
+        generation == _quickOpenWorkspaceGeneration &&
+        identical(roots, _workspaceRoots);
+    if (!isCurrent()) return;
+
+    final action = await showMenu<String>(
+      context: context,
+      useRootNavigator: true,
+      position: position,
+      items: const [
+        PopupMenuItem(
+          value: _explorerRevealInFileManager,
+          child: Text('在系统文件管理器中显示'),
+        ),
+        PopupMenuItem(value: copyFilePathCommandId, child: Text('复制路径')),
+        PopupMenuItem(
+          value: copyRelativeFilePathCommandId,
+          child: Text('复制相对路径'),
+        ),
+        PopupMenuItem(
+          value: _explorerOpenInTerminal,
+          child: Text('在集成终端中打开'),
+        ),
+      ],
+    );
+    if (!isCurrent()) return;
+    switch (action) {
+      case copyFilePathCommandId || copyRelativeFilePathCommandId:
+        await _writeWorkbenchPathsToClipboard(
+          paths,
+          relative: action == copyRelativeFilePathCommandId,
+          isCurrent: isCurrent,
+        );
+      case _explorerRevealInFileManager:
+        final revealed = await (widget.explorerPathRevealer ??
+            WorkbenchPathActions.revealInFileManager)(node.path);
+        if (!revealed && isCurrent()) {
+          setState(() => _statusDetail = '无法在系统文件管理器中显示 ${node.name}');
+        }
+      case _explorerOpenInTerminal:
+        final openTerminal = widget.openIntegratedTerminal;
+        if (openTerminal == null) {
+          setState(() => _statusDetail = '当前窗口没有可用的集成终端');
+          return;
+        }
+        await openTerminal(
+          cwd: WorkbenchPathActions.terminalWorkingDirectory(
+            node.path,
+            isDirectory: node.isDir,
+          ),
+        );
+    }
   }
 
   Future<void> _showOpenWithPicker(String path) async {
@@ -36595,44 +36692,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           !seen.add(_canonicalPath(path))) {
         continue;
       }
-      try {
-        if (Platform.isWindows) {
-          await Process.start('explorer.exe', ['/select,', path],
-              mode: ProcessStartMode.detached);
-        } else if (Platform.isMacOS) {
-          final result = await Process.run('/usr/bin/open', ['-R', path]);
-          if (result.exitCode != 0 && isCurrent()) {
-            _showSavedCompareStatus('无法在 Finder 中显示 ${doc.name}');
-          }
-        } else if (Platform.isLinux) {
-          final uri = Uri.file(path).toString().replaceAll("'", '%27');
-          var revealed = false;
-          try {
-            final result = await Process.run('gdbus', [
-              'call',
-              '--session',
-              '--timeout',
-              '3',
-              '--dest',
-              'org.freedesktop.FileManager1',
-              '--object-path',
-              '/org/freedesktop/FileManager1',
-              '--method',
-              'org.freedesktop.FileManager1.ShowItems',
-              "['$uri']",
-              "''",
-            ]);
-            revealed = result.exitCode == 0;
-          } on ProcessException {
-            // Some desktop environments only support opening the directory.
-          }
-          if (!revealed && isCurrent()) {
-            await Process.start('xdg-open', [p.dirname(path)],
-                mode: ProcessStartMode.detached);
-          }
-        }
-      } on ProcessException {
-        if (isCurrent()) _showSavedCompareStatus('无法在文件管理器中显示 ${doc.name}');
+      final revealed = await (widget.explorerPathRevealer ??
+          WorkbenchPathActions.revealInFileManager)(path);
+      if (!revealed && isCurrent()) {
+        _showSavedCompareStatus('无法在文件管理器中显示 ${doc.name}');
       }
     }
   }
@@ -37022,7 +37085,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required bool relative,
   }) async {
     if (targets.isEmpty) return;
-    final root = _workspaceRoot;
     final generation = _quickOpenWorkspaceGeneration;
     bool isCurrent() {
       if (!mounted || generation != _quickOpenWorkspaceGeneration) return false;
@@ -37044,7 +37106,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     await _writeWorkbenchPathsToClipboard(
       [for (final target in targets) target.path],
       relative: relative,
-      root: root,
       isCurrent: isCurrent,
     );
   }
@@ -37052,15 +37113,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _writeWorkbenchPathsToClipboard(
     List<String> paths, {
     required bool relative,
-    required String? root,
     required bool Function() isCurrent,
   }) async {
-    if (!isCurrent()) return;
-    final text = paths
-        .map((path) => relative && root != null && p.isWithin(root, path)
-            ? p.relative(path, from: root)
-            : path)
-        .join(Platform.isWindows ? '\r\n' : '\n');
+    if (paths.isEmpty || !isCurrent()) return;
+    final text = paths.map((path) {
+      final root = relative ? _closestExplorerRoot(path) : null;
+      if (root == null) return path;
+      return _pathsEqual(root, path) ? '' : p.relative(path, from: root);
+    }).join(Platform.isWindows ? '\r\n' : '\n');
     try {
       await Clipboard.setData(ClipboardData(text: text));
     } on PlatformException catch (error) {
