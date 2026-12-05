@@ -35,14 +35,14 @@ const services = Object.fromEntries([
   'IEditorService', 'IConfigurationService', 'IUriIdentityService', 'IDialogService',
   'IHostService',
 ].map(name => [name, name]));
-const { copyFileHandler, pasteFileHandler } = Function(
+const { copyFileHandler, cutFileHandler, pasteFileHandler } = Function(
   ...Object.keys(services), 'nls', 'URI', 'resources', 'coalesce', 'ResourceFileEdit',
   'basename', 'extname', 'Constants', 'UndoConfirmLevel', 'toErrorMessage',
   'getPathForFile', 'isAbsolute',
   section('async function findValidPasteFileTarget(', 'async function askForOverwrite(')
-    + section('let pasteShouldMove', 'const cutFileHandler')
+    + section('let pasteShouldMove', 'const downloadFileHandler')
     + section('const pasteFileHandler =', 'const openFilePreserveFocusHandler')
-    + '\nreturn { copyFileHandler, pasteFileHandler };',
+    + '\nreturn { copyFileHandler, cutFileHandler, pasteFileHandler };',
 )(
   ...Object.values(services), { localize }, URI, resources, coalesce, ResourceFileEdit,
   basename, extname, { MAX_SAFE_SMALL_INTEGER: (1 << 30) - 1 },
@@ -50,6 +50,11 @@ const { copyFileHandler, pasteFileHandler } = Function(
 );
 
 const fixture = JSON.parse(await readFile(new URL('./fixtures/fs-03/copy.json', import.meta.url)));
+const bulkEdits = await readFile(join(reference,
+  'out/vs/workbench/contrib/bulkEdit/browser/bulkFileEdits.js'), 'utf8');
+const { RenameEdit, RenameOperation } = Function(bulkEdits.slice(
+  bulkEdits.indexOf('class Noop {'), bulkEdits.indexOf('RenameOperation = __decorateClass('),
+) + '\nreturn { RenameEdit, RenameOperation };')();
 const compiledModels = await readFile(join(reference,
   'out/vs/workbench/services/textfile/common/textFileEditorModelManager.js'), 'utf8');
 const modelHooks = compiledModels.slice(
@@ -80,6 +85,8 @@ const destination = item(join(scratch, fixture.destination), true, root);
 const existing = new Map();
 let selection = [];
 let clipboard = [];
+let cut = false;
+let undoMove;
 let confirmationCount = 0;
 const errors = [];
 const selected = [];
@@ -101,23 +108,62 @@ const models = {
   mapCorrelationIdToModelsToRestore: new Map(),
   uriIdentityService: { extUri: extUriBiasedIgnorePathCase, asCanonicalUri: uri => uri },
   get(uri) {
-    return extUriBiasedIgnorePathCase.isEqual(uri, sourceModel.resource)
-      ? sourceModel : undefined;
+    return this.models.find(model => extUriBiasedIgnorePathCase.isEqual(uri, model.resource));
   },
   async resolve(uri, options) {
-    const model = { resource: uri, contents: options.contents, encoding: options.encoding };
+    const model = {
+      ...sourceModel, resource: uri, contents: options.contents, encoding: options.encoding,
+      dirty: options.contents !== undefined,
+    };
     restored.set(uri.fsPath, model);
     return model;
+  },
+};
+const workingCopyMoves = {
+  async move(moves) {
+    for (const { file: { source, target }, overwrite } of moves) {
+      const allowed = await fileService.canMove(source, target, overwrite);
+      if (allowed !== true) throw allowed;
+    }
+    const operation = { operation: FileOperation.MOVE, correlationId: 2,
+      files: moves.map(move => move.file) };
+    models.onWillRunWorkingCopyFileOperation(operation);
+    try {
+      for (const { file: { source, target }, overwrite } of moves) {
+        const result = await fileService.move(source, target, overwrite);
+        existing.delete(extUriBiasedIgnorePathCase.getComparisonKey(source));
+        remember(item(target.fsPath, result.isDirectory));
+      }
+    } catch (error) {
+      models.onDidFailWorkingCopyFileOperation(operation);
+      throw error;
+    }
+    const work = [];
+    models.onDidRunWorkingCopyFileOperation({ ...operation, waitUntil: task => work.push(task) });
+    await Promise.all(work);
+    const movedModel = restored.get(moves[0]?.file.target.fsPath);
+    if (movedModel) models.models = [movedModel];
   },
 };
 const explorer = {
   roots: [root],
   getContext: multi => multi ? selection : selection.slice(0, 1),
   getEditable: () => undefined,
-  async setToCopy(items) { clipboard = items.map(item => item.resource); },
+  async setToCopy(items, cutMode) {
+    clipboard = items.map(item => item.resource);
+    cut = cutMode && items.length > 0;
+  },
   findClosest: uri => existing.get(extUriBiasedIgnorePathCase.getComparisonKey(uri)),
   async select(uri) { selected.push(uri.fsPath); },
-  async applyBulkEdit(edits) {
+  async applyBulkEdit(edits, options) {
+    if (!edits[0].options.copy) {
+      assert.equal(options.confirmBeforeUndo, false);
+      assert.match(options.undoLabel, /^Move /);
+      undoMove = await new RenameOperation(edits.map(edit =>
+        new RenameEdit(edit.newResource, edit.oldResource, edit.options)),
+      {}, workingCopyMoves, fileService).perform();
+      return;
+    }
     const operation = {
       operation: FileOperation.COPY,
       correlationId: 1,
@@ -225,6 +271,51 @@ try {
     }
   }
   assert.deepEqual(errors, []);
+  const movedFile = join(destination.resource.fsPath, fixture.file);
+  selection = [file];
+  await cutFileHandler(accessor);
+  assert(cut);
+  assert.deepEqual(Array.from(await disk(file.resource.fsPath)), fixture.bytes);
+  selection = [destination];
+  await pasteFileHandler(accessor);
+  assert.match(errors.pop(), /already exists/i);
+  assert(!cut);
+  assert.deepEqual(clipboard, []);
+  assert.deepEqual(Array.from(await disk(file.resource.fsPath)), fixture.bytes);
+  assert.equal(sourceModel.contents, fixture.dirty);
+  assert.equal(sourceModel.isDirty(), true);
+
+  await fileService.del(URI.file(movedFile));
+  if (process.platform === 'linux' && process.getuid() !== 0) {
+    await chmod(destination.resource.fsPath, 0o555);
+    try {
+      selection = [file];
+      await cutFileHandler(accessor);
+      selection = [destination];
+      await pasteFileHandler(accessor);
+      assert.match(errors.pop(), /EACCES|permission|denied/i);
+      assert(!cut);
+      assert.equal(await fileService.exists(URI.file(movedFile)), false);
+      assert.deepEqual(Array.from(await disk(file.resource.fsPath)), fixture.bytes);
+      assert.equal(sourceModel.isDirty(), true);
+    } finally {
+      await chmod(destination.resource.fsPath, 0o755);
+    }
+  }
+
+  selection = [file];
+  await cutFileHandler(accessor);
+  selection = [destination];
+  await pasteFileHandler(accessor);
+  assert.deepEqual(errors, []);
+  assert(!cut);
+  assert.equal(await fileService.exists(file.resource), false);
+  assert.deepEqual(Array.from(await disk(movedFile)), fixture.bytes);
+  assert.equal(restored.get(URI.file(movedFile).fsPath).contents, fixture.dirty);
+  await undoMove.perform();
+  assert.equal(await fileService.exists(URI.file(movedFile)), false);
+  assert.deepEqual(Array.from(await disk(file.resource.fsPath)), fixture.bytes);
+  assert.equal(restored.get(file.resource.fsPath).contents, fixture.dirty);
   console.log(`FS-03 pinned Code-OSS ${pinned} passed on ${process.platform}`);
 } finally {
   registration.dispose();

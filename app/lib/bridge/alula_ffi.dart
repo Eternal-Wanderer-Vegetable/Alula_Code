@@ -488,6 +488,12 @@ class AlulaFfi {
     'alula_ws_rename_entry',
   );
 
+  late final Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>) _wsMoveEntry =
+      lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>),
+          Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>)>(
+    'alula_ws_move_entry',
+  );
+
   late final Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>) _wsCopyEntry =
       lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>),
           Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>)>(
@@ -1058,6 +1064,17 @@ class AlulaFfi {
       return _takeJson(_wsRenameEntry(sourcePointer, namePointer));
     } finally {
       malloc.free(namePointer);
+      malloc.free(sourcePointer);
+    }
+  }
+
+  String wsMoveEntryJson(String source, String destination) {
+    final sourcePointer = source.toNativeUtf8();
+    final destinationPointer = destination.toNativeUtf8();
+    try {
+      return _takeJson(_wsMoveEntry(sourcePointer, destinationPointer));
+    } finally {
+      malloc.free(destinationPointer);
       malloc.free(sourcePointer);
     }
   }
