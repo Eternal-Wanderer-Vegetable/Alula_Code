@@ -24,5 +24,6 @@ Validated in the isolated `codex/issue-98-timeline` worktree on WSL2 Linux again
 - `flutter analyze --no-pub`: no issues.
 - Full `bash init.sh`: Rust formatting, workspace tests, clippy, Linux core build, Flutter analysis and full Flutter suite passed; Flutter reported 2,390 passed and 4 skipped.
 - Existing `activity_bar_focus_test.dart` regression passed alongside the Timeline tests.
+- Draft [PR #147](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/147) closes Issue #98. Exact-head `b6502b728665c67940ac9b879f1fa6606d4e6805` passed all hosted checks in [CI run 47544891692](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47544891692): Flutter analyze/test and four shards, Windows/Linux Rust, Flutter native test dependencies and Repository Harness Validation.
 
 Native Windows/macOS GUI behavior and concrete Git/Local History providers are outside this slice and are not claimed as validated here.

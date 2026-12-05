@@ -9,7 +9,7 @@
 
 - 在 Explorer 下挂载 Timeline 区域；provider 独立加载和分页，支持刷新、source 筛选、稳定合并排序、空/错误态、重试、活动资源切换及过期响应丢弃。每个来源默认最多保留 500 条并显示上限状态。
 - 固定版参考、实现范围和验收边界见[记录](docs/diagnostics/2026-12-05-p06/issue-98-timeline.md)。Git 与 Local History provider 由独立切片验收。
-- 专项 6/6、Flutter analyze 无问题；完整 `bash init.sh` 通过，Flutter 2,390 passed / 4 skipped，Rust 工作区测试、clippy、格式和 Linux core build 全绿。PR 创建后补链接和 hosted CI 状态。
+- PR [#147](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/147) 关联 Issue #98，exact-head `b6502b728665c67940ac9b879f1fa6606d4e6805` 的 hosted CI 全绿（run [47544891692](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47544891692)）。专项 6/6、Flutter analyze 无问题；完整 `bash init.sh` 通过，Flutter 2,390 passed / 4 skipped，Rust 工作区测试、clippy、格式和 Linux core build 全绿。
 
 ### P06 FS-08 / feat-590 Explorer Compare 身份复验（Issue #97）
 

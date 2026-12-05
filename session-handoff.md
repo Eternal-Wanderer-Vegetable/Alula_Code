@@ -4,7 +4,7 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
-Issue #98 / P06 FS-17 / feat-591 已在分支 `codex/issue-98-timeline` 实现，基于 `origin/main` `9c827d309ff1aeeee5902dc41a7699160068cf6c`。Timeline host 和 provider paging 位于 `app/lib/workbench/timeline_view.dart`，从 `workbench_page.dart` 挂载，测试在 `app/test/timeline_view_test.dart`。验收记录：[Timeline](docs/diagnostics/2026-12-05-p06/issue-98-timeline.md)。完整 `bash init.sh` 通过（Flutter 2,390 passed / 4 skipped），专项 6/6、analyze 通过。P06 保持进行中，Git 与 Local History provider 留给各自切片。下一步检查 #98 PR exact-head CI 和 issue 关联，再从最新 `main` 选 P06 下一项。
+Issue #98 / P06 FS-17 / feat-591 已在分支 `codex/issue-98-timeline` 实现，基于 `origin/main` `9c827d309ff1aeeee5902dc41a7699160068cf6c`。Draft [PR #147](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/147) closes #98；exact-head `b6502b728665c67940ac9b879f1fa6606d4e6805` 的 CI run [47544891692](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47544891692) 全绿。Timeline host 和 provider paging 位于 `app/lib/workbench/timeline_view.dart`，从 `workbench_page.dart` 挂载，测试在 `app/test/timeline_view_test.dart`。验收记录：[Timeline](docs/diagnostics/2026-12-05-p06/issue-98-timeline.md)。完整 `bash init.sh` 通过（Flutter 2,390 passed / 4 skipped），专项 6/6、analyze 通过。P06 保持进行中，Git 与 Local History provider 留给各自切片。下一步从最新 `main` 选 P06 下一项。
 
 Issue #97 对应 P06 FS-08 / feat-590，分支 `codex/issue-97-explorer-compare` 基于 `origin/main` `982a9a57`。Explorer Compare 入口位于 `app/lib/workbench/workbench_page.dart`；无效重选会清除旧来源。固定 Code-OSS 对照和本地覆盖边界见 [复验记录](docs/diagnostics/2026-12-05-p06/issue-97-explorer-compare-identity.md)。全量 Flutter 为 2,371 passed / 6 skipped / 11 failed，包含缺少 LSP fixture 可执行文件的无关失败。下一步核对 #97 关联 PR 与 exact-head CI，再从最新 `main` 选择下一项。
 
