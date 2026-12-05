@@ -7531,6 +7531,16 @@
       "evidence": "固定版共享夹具、Windows 与 WSL2 专项及未覆盖状态见 docs/diagnostics/2026-12-05-p06/fs-05-explorer-navigation.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-584",
+      "name": "P06 FS-06 Explorer 紧凑目录逐段交互",
+      "description": "Issue #90。验证单子目录链各段的键鼠焦点和菜单目标，以及配置切换、同级目录变化或刷新后的展开状态。",
+      "dependencies": ["feat-583"],
+      "status": "done",
+      "evidence": "固定版 25 个检查点、Windows 发布版和 WSL2 完整门禁见 docs/diagnostics/2026-12-05-p06/fs-06-explorer-compact-folders.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
