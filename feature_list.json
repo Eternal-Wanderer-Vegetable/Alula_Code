@@ -7501,6 +7501,16 @@
       "evidence": "固定版、Windows 与 WSL2 共享夹具、原生权限失败及覆盖范围见 docs/diagnostics/2026-12-05-p06/fs-03-explorer-cut.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-581",
+      "name": "P06 FS-04 Explorer 内部拖放与跨根拖放",
+      "description": "Issue #87。同一工作台内根据修饰键移动或复制文件、目录及多选，验证同卷跨根、非法落点、同名资源确认和取消。",
+      "dependencies": ["feat-571", "feat-577", "feat-579", "feat-580"],
+      "status": "done",
+      "evidence": "固定版与工作台共享 14 个磁盘场景。复测命令和覆盖边界见 docs/diagnostics/2026-12-05-p06/fs-04-explorer-drag-drop.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
