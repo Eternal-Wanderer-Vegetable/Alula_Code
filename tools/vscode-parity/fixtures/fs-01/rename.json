@@ -1,0 +1,43 @@
+[
+  {
+    "source": "folder/nested/keep.txt",
+    "input": "/outside.txt",
+    "result": "invalid"
+  },
+  {
+    "source": "folder/nested/keep.txt",
+    "input": "existing.txt",
+    "result": "conflict"
+  },
+  {
+    "source": "folder/nested/keep.txt",
+    "input": "cancelled.txt",
+    "result": "cancel"
+  },
+  {
+    "source": "folder/nested/keep.txt",
+    "input": "failed.txt",
+    "result": "missing"
+  },
+  {
+    "source": "folder/nested/keep.txt",
+    "input": "renamed-🐙.txt",
+    "result": "rename"
+  },
+  {
+    "source": "folder/nested/renamed-🐙.txt",
+    "input": "RENAMED-🐙.txt",
+    "result": "rename",
+    "keyboard": true
+  },
+  {
+    "source": "folder",
+    "input": "Folder",
+    "result": "rename"
+  },
+  {
+    "source": "Folder",
+    "input": "moved",
+    "result": "rename"
+  }
+]

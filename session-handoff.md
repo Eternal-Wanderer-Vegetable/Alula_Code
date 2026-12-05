@@ -4,6 +4,10 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
+Issue #83 对应 P06 FS-01 / feat-577，分支 `codex/issue-83-explorer-rename` 基于 main 的 `5f3e5004`。Explorer 命令与文档身份迁移位于 `app/lib/workbench/workbench_page.dart`，排他重命名位于 `crates/editor-workspace/src/lib.rs`，FFI ABI 57 由 Rust 和 Dart 同步。
+
+Windows 和 WSL2 对照与专项已通过。macOS、网络卷和原生键鼠保留范围见[验收记录](docs/diagnostics/2026-12-05-p06/fs-01-explorer-rename.md)。下次从最新 main 核对 docs/03 与下一个独立待办。
+
 Issue #82 对应 P06 FS-01 / feat-576，基线 8c375f96。Explorer 入口位于 app/lib/workbench/workbench_page.dart，排他创建在 crates/editor-workspace/src/lib.rs，ABI 56 由 Rust 和 Dart 同步。[共享夹具和复测](docs/diagnostics/2026-12-05-p06/fs-01-explorer-create.md)。
 
 覆盖边界为 macOS、原生窗口键鼠和网络卷。下次从最新 main 和 docs/03 核对下一个独立 P06 切片。

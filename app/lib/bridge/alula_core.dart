@@ -23,7 +23,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 56;
+const int expectedAbiVersion = 57;
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;
@@ -1356,6 +1356,11 @@ class AlulaWorkspace {
   /// Creates an empty local file or directory without replacing existing entries.
   void createEntry(String parent, String relative, {required bool directory}) {
     _check(_core._ffi.wsCreateEntryJson(parent, relative, directory));
+  }
+
+  /// Renames an entry within its parent without replacing another resource.
+  void renameEntry(String source, String name) {
+    _check(_core._ffi.wsRenameEntryJson(source, name));
   }
 
   /// 枚举目录：[{name, path, is_dir, size}]（目录在前）。

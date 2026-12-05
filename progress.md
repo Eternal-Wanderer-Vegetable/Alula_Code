@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-01 / feat-577 Explorer 重命名与文档身份迁移（2026-12-05）
+
+- Issue #83。排他重命名成功后更新树与共享文档路径，保留脏缓冲和撤销。Windows 和 WSL2 的固定版与工作台共享夹具覆盖大小写、打开后代、冲突和取消。[复测与覆盖边界](docs/diagnostics/2026-12-05-p06/fs-01-explorer-rename.md)。
+
 ### P06 FS-01 / feat-576 Explorer 文件与文件夹创建（2026-12-05）
 
 - Issue #82。工作台入口共用 Rust 排他创建，覆盖默认根、资源选择与嵌套输入。Windows 与 WSL2 夹具验证已有字节保留、真实权限拒绝和焦点恢复。[验收记录](docs/diagnostics/2026-12-05-p06/fs-01-explorer-create.md)。
