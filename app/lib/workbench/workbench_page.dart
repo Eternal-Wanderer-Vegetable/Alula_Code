@@ -170,6 +170,7 @@ import 'sidebar_group_split.dart';
 import 'sidebar_view_locations.dart';
 import 'session_store.dart';
 import 'status_bar.dart';
+import 'timeline_view.dart';
 import 'title_bar.dart';
 import 'window_chrome_configuration.dart';
 import 'window_open_routing.dart';
@@ -35674,6 +35675,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ]),
                   ),
           ),
+          TimelineView(resource: _active?.path),
         ],
       ),
     );
