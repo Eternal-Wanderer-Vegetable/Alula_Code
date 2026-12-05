@@ -122,6 +122,7 @@ import 'commands.dart';
 import 'context_keys.dart';
 import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
+import 'explorer_delete.dart';
 import 'editor_tab_action_location.dart';
 import 'editor_tab_close_policy.dart';
 import 'editor_tab_close_action.dart';
@@ -672,6 +673,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _explorerNewFile = 'explorer.newFile';
   static const _explorerNewFolder = 'explorer.newFolder';
   static const _explorerRename = 'renameFile';
+  static const _explorerTrash = 'moveFileToTrash';
+  static const _explorerDelete = 'deleteFile';
+  static const _explorerUndoDelete = 'alula.explorer.undoDelete';
   static const _compareSelectedExplorerFilesAction = 'explorer.compareSelected';
   static const _explorerDoubleClickTimeout = Duration(milliseconds: 500);
 
@@ -1064,6 +1068,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _pendingFind = Future<void>.value();
 
   WorkspaceRoots _workspaceRoots = const WorkspaceRoots.empty();
+  bool _explorerDeleteBusy = false;
+  WorkspaceRoots? _explorerDeleteUndoRoots;
+  List<ExplorerDeleteBackup> _explorerDeleteBackups = const [];
   final _unavailableWorkspaceRoots = <String>{};
   WorkspaceFile? _workspaceFile;
   String? get _workspaceRoot => _workspaceRoots.primary;
@@ -1332,6 +1339,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _renameExplorerEntry,
       runWithArguments: _renameExplorerEntry,
     );
+    reg(
+      _explorerTrash, '资源管理器', '移到回收站',
+      () => _deleteExplorerSelection(true),
+      runWithArguments: (target) => _deleteExplorerSelection(true, target),
+    );
+    reg(
+      _explorerDelete, '资源管理器', '永久删除',
+      () => _deleteExplorerSelection(false),
+      runWithArguments: (target) => _deleteExplorerSelection(false, target),
+    );
+    reg(_explorerUndoDelete, '资源管理器', '撤销永久删除', _undoExplorerDelete);
     reg(
       'workbench.action.files.newUntitledFile',
       '文件',
@@ -17543,6 +17561,189 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _deleteExplorerSelection(bool trash, [Object? argument]) async {
+    if (_explorerDeleteBusy || _core == null || _closingWorkbenchWindow) return;
+    final node = argument is TreeNode ? argument : _treeKeyboardNode;
+    if (node == null || node.isWorkspaceRoot) return;
+
+    final roots = _workspaceRoots;
+    final primary = roots.primary;
+    if (primary == null) return;
+    final rows = _visibleExplorerRows();
+    if (!rows.any((row) => identical(row.node, node))) return;
+    final selected = rows.where((row) =>
+        !row.node.isWorkspaceRoot &&
+        (identical(row.node, node) ||
+            (_isExplorerFileSelected(node.path) &&
+                _isExplorerFileSelected(row.node.path))));
+    final eligible = selected.toList();
+    final folders = eligible.where((row) => row.node.isDir).toList();
+    final seen = <String>{};
+    final targets = [
+      for (final row in eligible)
+        if (seen.add(localFilePathKey(row.node.path)) &&
+            !folders.any((other) =>
+                _isStrictWorkspaceChild(other.node.path, row.node.path)))
+          (root: row.root?.path ?? primary, path: row.node.path),
+    ];
+    bool covers(String path, List<ExplorerDeleteTarget> entries) =>
+        entries.any((entry) => _pathsEqual(entry.path, path) ||
+            _isStrictWorkspaceChild(entry.path, path));
+    bool current() => mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        identical(roots, _workspaceRoots);
+    bool blocksDelete(OpenDoc doc) =>
+        doc.path != null && covers(doc.path!, targets) &&
+        (doc._shared.pendingSave != null || doc.mergeResultSession != null);
+    bool hasBlockedEditor() =>
+        _allDocs.any(blocksDelete) ||
+        [..._auxiliarySharedDocuments.values, ..._detachedModalDocuments.values]
+            .any((doc) => doc.path != null && covers(doc.path!, targets));
+
+    if (roots.paths.any((path) => covers(path, targets))) {
+      _reportExplorerDeleteFailure('所选目录包含当前工作区根。');
+      return;
+    }
+    if (hasBlockedEditor()) {
+      _reportExplorerDeleteFailure('请先完成相关保存并关闭相关辅助窗口或模态编辑器。');
+      return;
+    }
+
+    final versions = {
+      for (final doc in _allDocs)
+        if (doc.path != null && covers(doc.path!, targets))
+          doc.id: (version: doc.doc.version, dirty: doc.isDirty),
+    };
+    final dirtyCount = versions.values.where((value) => value.dirty).length;
+    final label = trash ? '移到回收站' : '永久删除';
+    final names = targets.take(8).map((target) => p.basename(target.path)).join('\n');
+    final more = targets.length > 8 ? '\n… 共 ${targets.length} 项' : '';
+    final detail = trash
+        ? '可在系统回收站中还原。'
+        : '可尝试撤销最近一次删除中的普通小文件。目录、链接和超出容量的文件无法通过工作台还原。';
+
+    _explorerDeleteBusy = true;
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('$label所选资源？'),
+          content: Text('$names$more\n\n'
+              '${dirtyCount == 0 ? '' : '有 $dirtyCount 个文档包含未保存的修改。继续将丢弃这些修改。\n\n'}'
+              '$detail'),
+          actions: [
+            TextButton(
+              autofocus: true,
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              key: const ValueKey('explorer-delete-confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(label),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !current()) return;
+      if (hasBlockedEditor() || _allDocs.any((doc) {
+        if (!doc.isDirty || doc.path == null || !covers(doc.path!, targets)) {
+          return false;
+        }
+        final consent = versions[doc.id];
+        return consent == null || !consent.dirty || consent.version != doc.doc.version;
+      })) {
+        _reportExplorerDeleteFailure('相关文档在确认期间发生变化，请重新确认。');
+        return;
+      }
+
+      final result = await deleteExplorerEntries(targets, trash);
+      if (!current()) return;
+      if (result.removed.isNotEmpty) {
+        if (!trash) {
+          _explorerDeleteUndoRoots = roots;
+          _explorerDeleteBackups = result.backups;
+        }
+        // A view may have acquired new edits while filesystem work was running.
+        final closed = [
+          for (final group in _groups.values)
+            for (final doc in group.docs)
+              if (doc.path != null &&
+                  covers(doc.path!, result.removed) &&
+                  doc._shared.pendingSave == null &&
+                  doc.mergeResultSession == null &&
+                  (!doc.isDirty ||
+                      (versions[doc.id]?.dirty == true &&
+                          versions[doc.id]?.version == doc.doc.version)))
+                (group: group, doc: doc),
+        ];
+        for (final entry in closed) {
+          _closeDocNow(entry.group, entry.doc, keepEmptyGroup: true);
+        }
+        _treeFind.close();
+        _refreshTree();
+        _scheduleStateSave();
+        unawaited(_refreshGit());
+        final undo = !trash && result.backups.isNotEmpty
+            ? ' · 可使用“撤销永久删除”恢复 ${result.backups.length} 个文件'
+            : '';
+        setState(() => _statusDetail = '已$label ${result.removed.length} 项$undo');
+      }
+      if (result.failures.isNotEmpty) {
+        _reportExplorerDeleteFailure(
+          '$label失败（${result.failures.length} 项）：'
+          '${p.basename(result.failures.first.target.path)} · '
+          '${result.failures.first.message}',
+        );
+        if (result.removed.isEmpty) _refreshTree();
+      }
+    } finally {
+      _explorerDeleteBusy = false;
+      if (current()) _treeFocusNode.requestFocus();
+    }
+  }
+
+  Future<void> _undoExplorerDelete() async {
+    if (_explorerDeleteBusy ||
+        !identical(_explorerDeleteUndoRoots, _workspaceRoots) ||
+        _explorerDeleteBackups.isEmpty) {
+      return;
+    }
+    final roots = _workspaceRoots;
+    final backups = _explorerDeleteBackups;
+    _explorerDeleteBusy = true;
+    try {
+      final failures = await restoreExplorerEntries(backups);
+      _explorerDeleteBackups = [
+        for (final backup in backups)
+          if (failures.any((failure) => failure.target == backup.target)) backup,
+      ];
+      if (!mounted || _disposing || !identical(roots, _workspaceRoots)) return;
+      _refreshTree();
+      unawaited(_refreshGit());
+      if (failures.isNotEmpty) {
+        _reportExplorerDeleteFailure(
+          '恢复失败（${failures.length} 项）：'
+          '${p.basename(failures.first.target.path)} · ${failures.first.message}',
+        );
+      }
+      final restored = backups.length - failures.length;
+      if (restored > 0) setState(() => _statusDetail = '已恢复 $restored 个文件');
+    } finally {
+      _explorerDeleteBusy = false;
+    }
+  }
+
+  void _reportExplorerDeleteFailure(String message) {
+    _notifyOperationFailure(
+      message: message,
+      source: '资源管理器',
+      sourceId: 'alula.explorer',
+    );
+  }
+
+
   Future<void> _renameExplorerEntry([Object? target]) async {
     final roots = _workspaceRoots;
     final core = _core;
@@ -18113,6 +18314,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           rows.indexWhere((row) => identical(row.node, _treeKeyboardNode));
       final selected = selectedIndex < 0 ? null : rows[selectedIndex].node;
       final key = event.logicalKey;
+      final keyboard = HardwareKeyboard.instance;
+      final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+      final deleteKey = key == LogicalKeyboardKey.delete &&
+          !keyboard.isControlPressed &&
+          !keyboard.isAltPressed &&
+          !keyboard.isMetaPressed &&
+          (!isMac || !keyboard.isShiftPressed);
+      final macDeleteKey = isMac &&
+          keyboard.isMetaPressed &&
+          !keyboard.isControlPressed &&
+          !keyboard.isShiftPressed &&
+          key == LogicalKeyboardKey.backspace;
+      if (selected != null && !selected.isWorkspaceRoot &&
+          (deleteKey || macDeleteKey)) {
+        final permanent = isMac
+            ? macDeleteKey && keyboard.isAltPressed
+            : keyboard.isShiftPressed;
+        if (event is KeyDownEvent) {
+          _runCommand(permanent ? _explorerDelete : _explorerTrash,
+              arguments: selected);
+        }
+        return KeyEventResult.handled;
+      }
+      final commandModifier = isMac ? keyboard.isMetaPressed : keyboard.isControlPressed;
+      if (commandModifier && key == LogicalKeyboardKey.keyZ &&
+          !keyboard.isShiftPressed && !keyboard.isAltPressed &&
+          identical(_explorerDeleteUndoRoots, _workspaceRoots) &&
+          _explorerDeleteBackups.isNotEmpty) {
+        if (event is KeyDownEvent) _runCommand(_explorerUndoDelete);
+        return KeyEventResult.handled;
+      }
       if (key == LogicalKeyboardKey.f2 && selected != null) {
         if (event is KeyDownEvent) {
           if (selected.isWorkspaceRoot) {
@@ -18301,7 +18533,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       .any((selected) => _canonicalPath(selected) == _canonicalPath(path));
 
   void _pruneExplorerMultiSelection() {
-    final visible = _visibleExplorerFiles()
+    final visible = _visibleExplorerNodes()
+        .where((node) => !node.isWorkspaceRoot)
         .map((node) => _canonicalPath(node.path))
         .toSet();
     _explorerMultiSelection.removeWhere(
@@ -18486,6 +18719,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           value: _explorerRename,
           child: Text('重命名…'),
         ),
+        const PopupMenuItem<String>(
+          value: _explorerTrash,
+          child: Text('移到回收站…'),
+        ),
+        const PopupMenuItem<String>(
+          value: _explorerDelete,
+          child: Text('永久删除…'),
+        ),
         if (!node.isDir)
           const PopupMenuItem<String>(
             value: _selectForCompareCommandId,
@@ -18506,7 +18747,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || action == null) return;
     if (action == _explorerNewFile ||
         action == _explorerNewFolder ||
-        action == _explorerRename) {
+        action == _explorerRename ||
+        action == _explorerTrash ||
+        action == _explorerDelete) {
       _runCommand(action, arguments: node);
       return;
     }
@@ -35127,7 +35370,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _canonicalPath(compareSelection.requestedPath) ==
             _canonicalPath(node.path);
     final isExplorerMultiSelected =
-        !node.isDir && _isExplorerFileSelected(node.path);
+        !node.isWorkspaceRoot && _isExplorerFileSelected(node.path);
     final isKeyboardFocused =
         _treeFocusNode.hasFocus && identical(_treeKeyboardNode, node);
     final row = InkWell(
@@ -35147,6 +35390,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _treeKeyboardNode = node;
           if (node.isWorkspaceRoot) _treeFocusNode.requestFocus();
           if (node.isDir) {
+            final keyboard = HardwareKeyboard.instance;
+            final toggle = defaultTargetPlatform == TargetPlatform.macOS
+                ? keyboard.isMetaPressed
+                : keyboard.isControlPressed;
+            if (!node.isWorkspaceRoot && toggle) {
+              _treeFocusNode.requestFocus();
+              setState(() {
+                if (_isExplorerFileSelected(node.path)) {
+                  _explorerMultiSelection.removeWhere(
+                    (path) => _pathsEqual(path, node.path),
+                  );
+                } else {
+                  _explorerMultiSelection.add(node.path);
+                }
+              });
+              return;
+            }
             setState(() {
               _explorerMultiSelection.clear();
               _explorerSelectionAnchor = null;

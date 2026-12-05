@@ -1,0 +1,9 @@
+{
+  "file": "文档🐙.txt",
+  "folder": "nested",
+  "child": "child.txt",
+  "other": "keep.txt",
+  "missing": "vanished.txt",
+  "bytes": "﻿original 🐙\r\nsecond line\r\n",
+  "dirty": "unsaved 🐙\nsecond line\n"
+}

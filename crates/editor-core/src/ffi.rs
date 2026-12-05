@@ -43,7 +43,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 57;
+pub const ALULA_ABI_VERSION: u32 = 58;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3827,6 +3827,71 @@ pub unsafe extern "C" fn alula_ws_rename_entry(
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_rename_entry")))
 }
 
+#[derive(Deserialize)]
+#[serde(tag = "operation", rename_all = "camelCase")]
+enum WorkspaceDeleteRequest {
+    Delete {
+        root: String,
+        path: String,
+        trash: bool,
+        undo_budget: usize,
+    },
+    Restore {
+        root: String,
+        path: String,
+        contents: String,
+    },
+}
+
+/// Delete a local workspace entry or restore a bounded byte snapshot.
+///
+/// # Safety
+/// `request` must point to valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_ws_delete_operation(request: *const c_char) -> *mut c_char {
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+    catch_unwind(AssertUnwindSafe(|| {
+        let request = match read_c_str(request) {
+            Ok(request) => request,
+            Err(error) => return error,
+        };
+        match serde_json::from_str(request) {
+            Ok(WorkspaceDeleteRequest::Delete {
+                root,
+                path,
+                trash,
+                undo_budget,
+            }) => match editor_workspace::remove_entry(&root, &path, trash, undo_budget) {
+                Ok(contents) => to_c_ptr(
+                    json!({
+                        "ok": true,
+                        "contents": contents.map(|bytes| STANDARD.encode(bytes)),
+                    })
+                    .to_string(),
+                ),
+                Err(error) => workspace_mutation_json(Err(error)),
+            },
+            Ok(WorkspaceDeleteRequest::Restore {
+                root,
+                path,
+                contents,
+            }) => {
+                if contents.len() > editor_workspace::DELETE_UNDO_LIMIT.div_ceil(3) * 4 {
+                    return err_json("InvalidPath", json!("Delete snapshot is too large"));
+                }
+                match STANDARD.decode(contents) {
+                    Ok(bytes) => workspace_mutation_json(editor_workspace::restore_entry(
+                        &root, &path, &bytes,
+                    )),
+                    Err(error) => err_json("InvalidArgument", json!(error.to_string())),
+                }
+            }
+            Err(error) => err_json("InvalidArgument", json!(error.to_string())),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_delete_operation")))
+}
+
 fn workspace_mutation_json(result: std::io::Result<()>) -> *mut c_char {
     match result {
         Ok(()) => to_c_ptr(json!({ "ok": true }).to_string()),
@@ -4141,7 +4206,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 57);
+        assert_eq!(alula_abi_version(), 58);
     }
 
     #[test]

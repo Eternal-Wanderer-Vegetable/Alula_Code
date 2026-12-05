@@ -17,13 +17,14 @@ export 'alula_merge.dart'
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'alula_ffi.dart';
 import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 57;
+const int expectedAbiVersion = 58;
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;
@@ -1361,6 +1362,30 @@ class AlulaWorkspace {
   /// Renames an entry within its parent without replacing another resource.
   void renameEntry(String source, String name) {
     _check(_core._ffi.wsRenameEntryJson(source, name));
+  }
+
+  Uint8List? deleteEntry(String root, String path,
+      {required bool trash, required int undoBudget}) {
+    final response = _core._ffi.wsDeleteOperationJson(jsonEncode({
+      'operation': 'delete',
+      'root': root,
+      'path': path,
+      'trash': trash,
+      'undo_budget': undoBudget,
+    }));
+    final result = jsonDecode(response) as Map<String, Object?>;
+    if (result['ok'] != true) _check(response);
+    final contents = result['contents'] as String?;
+    return contents == null ? null : base64Decode(contents);
+  }
+
+  void restoreDeletedEntry(String root, String path, Uint8List contents) {
+    _check(_core._ffi.wsDeleteOperationJson(jsonEncode({
+      'operation': 'restore',
+      'root': root,
+      'path': path,
+      'contents': base64Encode(contents),
+    })));
   }
 
   /// 枚举目录：[{name, path, is_dir, size}]（目录在前）。
