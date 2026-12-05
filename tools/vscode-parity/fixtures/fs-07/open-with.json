@@ -1,0 +1,39 @@
+{
+  "reference": {
+    "product": "Code-OSS",
+    "version": "1.145.0",
+    "commit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e"
+  },
+  "cases": [
+    {
+      "id": "open-with-text-editor",
+      "file": "notes.md",
+      "action": "Open With",
+      "choice": "Text Editor",
+      "expect": "the selected file opens in the text editor and receives focus"
+    },
+    {
+      "id": "open-with-modal-editor",
+      "file": "settings.json",
+      "action": "Open With",
+      "choice": "Modal Editor",
+      "expect": "the existing dirty document is shown without rereading disk"
+    },
+    {
+      "id": "cancel-picker",
+      "action": "Open With",
+      "choice": "cancel",
+      "expect": "the current preview and focus remain usable"
+    },
+    {
+      "id": "open-to-side",
+      "action": "Open to Side",
+      "expect": "the same dirty document is visible in the side group"
+    },
+    {
+      "id": "reopen-with-default",
+      "action": "Reopen With Default Editor",
+      "expect": "the current default route opens the same in-memory document"
+    }
+  ]
+}

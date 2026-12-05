@@ -7581,6 +7581,16 @@
       "evidence": "Windows FS-07 专项、FS-06/FS-14 回归和全量 Flutter 2,750 passed / 6 skipped；固定 Code-OSS commit 4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e 行状态采样。详见 docs/diagnostics/2026-12-05-p06/fs-07-explorer-decorations.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-589",
+      "name": "P06 FS-07 Explorer Open With 与重新打开",
+      "description": "Issue #95。支持 Open With、侧边打开和默认编辑器重新打开；保持 dirty 文档、编辑器焦点和同一文档视图一致。",
+      "dependencies": ["feat-588", "feat-583", "feat-587"],
+      "status": "done",
+      "evidence": "Windows init.sh 全部门禁通过；Flutter 2,379 passed / 6 skipped。专项验证选择、取消、侧边打开、默认路由、modal 切换及 dirty buffer。详见 docs/diagnostics/2026-12-05-p06/fs-07-explorer-open-with.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

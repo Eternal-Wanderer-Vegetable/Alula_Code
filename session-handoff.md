@@ -4,6 +4,8 @@ Last Updated: 2026-12-05
 
 ## Current Objective
 
+Issue #95 对应 P06 FS-07 / feat-589，分支 `codex/issue-95-explorer-open-with` 基于 `origin/main` `1b34901b`。Explorer 和标签的 Open With、side open、reopen default 及 dirty buffer 复用位于 `app/lib/workbench/workbench_page.dart`；专项测试为 `app/test/parity_fs_07_open_with_test.dart`，fixture 为 `tools/vscode-parity/fixtures/fs-07/open-with.json`。实现、覆盖边界和验证结果见 [记录](docs/diagnostics/2026-12-05-p06/fs-07-explorer-open-with.md)。下一步检查此 PR 的 exact-head CI 与关联 issue。
+
 Issue #94 对应 P06 FS-07 / feat-588，分支 `codex/issue-94-explorer-decorations` 基于 `origin/main` `97020f9d`。行渲染、Git 状态与 Explorer 元数据刷新位于 `app/lib/workbench/workbench_page.dart`；FS-07 共用 fixture 位于 `tools/vscode-parity/fixtures/fs-07/decorations.json`，固定版行状态采样脚本位于 `tools/vscode-parity/parity-fs-07.py`。Windows Rust/Flutter DoD 通过；全量 Flutter 2,750 passed / 6 skipped。[实现与复测边界](docs/diagnostics/2026-12-05-p06/fs-07-explorer-decorations.md)。当前 PR 等待 hosted CI 与审阅；下一步查询该 PR 的 CI，再从最新 `main` 核对 P06 下一项。
 
 Issue #93 对应 P06 FS-06 / feat-587，基线为 `c3321c1e`。活动资源定位与手动命令位于 `app/lib/workbench/workbench_page.dart`，排除规则位于 `app/lib/workbench/explorer_view_rules.dart`。本地与固定版共用 `tools/vscode-parity/fixtures/fs-06/auto-reveal.json`。[复测与覆盖边界](docs/diagnostics/2026-12-05-p06/fs-06-explorer-auto-reveal.md)。
