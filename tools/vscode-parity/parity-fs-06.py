@@ -318,6 +318,7 @@ def run(reference, exe, fixture, check):
             "telemetry.telemetryLevel": "off",
             "workbench.startupEditor": "none",
             "workbench.welcomePage.experimentalOnboarding": False,
+            **fixture.get("userSettings", {}),
         }
         settings_file.write_text(json.dumps(settings), encoding="utf-8")
         command = [

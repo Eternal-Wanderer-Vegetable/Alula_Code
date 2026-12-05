@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-05 更新）
 
+### P06 FS-08 / feat-590 Explorer 路径操作（Issue #96）
+
+- 修复多根工作区相对路径复制总以首根为基准的问题；改为按每个资源的最长所属根计算。Explorer 右键新增路径操作子菜单，包含系统文件管理器定位、绝对路径和相对路径复制。定位命令按 Windows/macOS/Linux 传递独立参数，Linux 文件定位失败时回退打开父目录。
+- 双根同名文件、空格和 Unicode 的 Windows widget 专项、跨平台命令参数、P10 cwd 规则单元专项通过。Windows 原生 Explorer 实际选中 `notes with spaces 🐙.txt`；终端运行时按 Issue #96 留待 P10。
+- 固定版夹具、完整 DoD 与覆盖边界见 [FS-08 验收记录](docs/diagnostics/2026-12-05-p06/fs-08-path-actions.md)。
+
 ### P06 FS-07 / feat-589 Explorer Open With 与重新打开（2026-12-05）
 
 - Issue #95。Explorer 和标签支持 Open With、在侧边打开、用默认编辑器重新打开；dirty 文档在组间和 Modal Editor 往返时复用同一文档。共享 fixture 固定 Code-OSS 1.145.0；本地专项覆盖选择、取消、焦点和缓冲保留。[实现及覆盖边界](docs/diagnostics/2026-12-05-p06/fs-07-explorer-open-with.md)。

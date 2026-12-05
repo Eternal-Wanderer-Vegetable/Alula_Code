@@ -7591,6 +7591,16 @@
       "evidence": "Windows init.sh 全部门禁通过；Flutter 2,379 passed / 6 skipped。专项验证选择、取消、侧边打开、默认路由、modal 切换及 dirty buffer。详见 docs/diagnostics/2026-12-05-p06/fs-07-explorer-open-with.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-590",
+      "name": "P06 FS-08 Explorer 路径操作",
+      "description": "Issue #96。复验绝对/相对路径复制、系统文件管理器定位和集成终端 cwd 参数。",
+      "dependencies": ["feat-571"],
+      "status": "done",
+      "evidence": "Windows 双根同名文件含空格/Unicode 的 Explorer、剪贴板、原生文件管理器复验；跨平台 reveal 命令参数和 P10 cwd 规则专项通过。终端运行时依 Issue #96 留待 P10。详见 docs/diagnostics/2026-12-05-p06/fs-08-path-actions.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
