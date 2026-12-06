@@ -217,8 +217,14 @@ jobs:
             session = (Join-Path $env:RUNNER_TEMP 'alula-msaa-editor-session.json')
             chrome = '--custom-titlebar'
           } | ConvertTo-Json -Compress
-          $process = Start-Process -FilePath $exe -PassThru -WindowStyle Normal `
-            -Environment @{ ALULA_WORKBENCH_WINDOW_OPEN = $launch }
+          $previousLaunch = $env:ALULA_WORKBENCH_WINDOW_OPEN
+          try {
+            $env:ALULA_WORKBENCH_WINDOW_OPEN = $launch
+            $process = Start-Process -FilePath $exe -PassThru -WindowStyle Normal
+          }
+          finally {
+            $env:ALULA_WORKBENCH_WINDOW_OPEN = $previousLaunch
+          }
           try {
             $deadline = (Get-Date).AddSeconds(30)
             $window = [IntPtr]::Zero

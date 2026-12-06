@@ -9,3 +9,5 @@
 | macOS 实际文件监视 | Reims-Go macOS 26.7.0 的 Dart 3.13.7 探针连续三轮收到订阅前创建工作区根目录的 `FileSystemCreateEvent`。根变更触发保守的工作区重扫，旧断言把同工作区的兄弟分支失效视为失败。原生用例继续检查嵌套写入、创建、移动、移后写入与删除，并检查工作区外的同前缀路径。更新后客体探针 15/15 项通过。同工作区兄弟分支的精确刷新继续由 `parity_fs_15_test.dart` 的注入事件验证。 |
 
 Windows 本地专项 22 项通过。完整 bash init.sh 通过，Flutter 2,428 项通过、6 项跳过。Rust 格式检查、Flutter 静态分析和 harness 校验通过。YAML 与 Windows PowerShell 脚本均通过解析。macOS 实机验收继续由 [#155](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/155) 跟踪。
+
+首轮托管复跑发现 Windows PowerShell 的 `Start-Process` 不支持 `-Environment`。修改后在启动子进程期间设置文件启动参数，启动后恢复当前步骤的环境。使用 Windows PowerShell 本机重跑已修改的步骤，MSAA 聚焦、夹具值和退出全部通过。首轮同一任务还记录了原生文本拖放等待 `drop.json` 超时，对照基线运行的三种拖放均通过。 [首轮 Windows 日志](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47632353036/job/146027567564)
