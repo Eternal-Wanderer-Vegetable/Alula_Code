@@ -1,0 +1,32 @@
+[
+  {
+    "type": "regex",
+    "query": "(ALPHA)\\n(βeta)",
+    "replacement": "$2\\n$1!",
+    "caseSensitive": false,
+    "preserveCase": false,
+    "source": "😀ALPHA\r\nβeta\r\n😀alpha\r\nβeta\r\n",
+    "single": "😀βeta\nALPHA!\n😀alpha\nβeta\n",
+    "all": "😀βeta\nALPHA!\n😀βeta\nalpha!\n"
+  },
+  {
+    "type": "literal",
+    "query": "greet",
+    "replacement": "wave",
+    "caseSensitive": false,
+    "preserveCase": true,
+    "source": "GREET greet Greet gReeT\n😀GREET\n",
+    "single": "WAVE greet Greet gReeT\n😀GREET\n",
+    "all": "WAVE wave Wave wave\n😀WAVE\n"
+  },
+  {
+    "type": "regex",
+    "query": "(greet) (x)",
+    "replacement": "$2-word-$1",
+    "caseSensitive": false,
+    "preserveCase": true,
+    "source": "😀GREET X\ngreet x\n",
+    "single": "😀X-WORD-GREET\ngreet x\n",
+    "all": "😀X-WORD-GREET\nx-word-greet\n"
+  }
+]

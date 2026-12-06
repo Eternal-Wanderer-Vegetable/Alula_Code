@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P06 SRC-09 / feat-609 全局搜索替换预览（Issue #115）
+
+- 单条、文件和完整结果使用相同的工作区编辑计划，核对 CRLF、Emoji、捕获组和保留大小写。取消后仍可查看原缓冲，磁盘字节一致。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-115-search-replace-preview.md)
+
 ### P06 SRC-14 / feat-608 Quick Open 跨根搜索及续取（Issue #114）
 
 - 保留 #20 的父目录提示、剪贴板和在侧边打开等动作。双同名根夹具共 2020 个可见文件，11 批可达并验证筛选、重查、打开和取消焦点恢复。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-114-quick-open-multi-root.md)

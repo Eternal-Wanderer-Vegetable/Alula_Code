@@ -91,8 +91,9 @@ import '../git/git_diff_navigation.dart';
 import '../git/git_diff_patch_view.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
-import '../search/search_service.dart';
+import '../search/search_replace_plan.dart';
 import '../search/search_result_page.dart';
+import '../search/search_service.dart';
 import 'workspace_search_results.dart';
 import '../workspace/local_file_uri.dart';
 import '../workspace/workspace_watcher.dart';
@@ -910,6 +911,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<SearchResultLine> _searchResults = [];
   int _searchMatchCount = 0;
   SearchPageCursor? _nextSearchPage;
+  bool _searchIsContinuation = false;
+  bool _showSearchReplace = false;
+  bool _searchReplacePreserveCase = false;
+  final _searchReplaceText = TextEditingController();
+  Completer<void>? _searchReplaceCancellation;
   SearchHit? _selectedSearchHit;
   int _selectedSearchDocId = -1;
   int _selectedSearchDocVersion = -1;
@@ -32421,6 +32427,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _searchResults = [];
       _searchMatchCount = 0;
       _nextSearchPage = null;
+      _searchIsContinuation = cursor != null;
       _searchBackendLabel = null;
       _searchOutcome = null;
       _searchNavigationStatus = null;
@@ -32732,6 +32739,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _stopWorkspaceSearch() {
     _searchGen++;
+    final replacement = _searchReplaceCancellation;
+    if (replacement != null && !replacement.isCompleted) replacement.complete();
+    _searchReplaceCancellation = null;
     _searchBufferRefreshTimer?.cancel();
     _searchBufferRefreshTimer = null;
     _searchBufferOverlay = null;
@@ -32779,6 +32789,148 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!mounted || _disposing || _searchGen != generation) return;
       _searchResultViewKey.currentState?.moveMatch(forward: forward);
     });
+  }
+
+  Future<void> _previewSearchReplacement(List<SearchHit> hits) async {
+    final core = _core;
+    final search = _searchBufferOverlay?.request;
+    if (core == null || search == null || hits.isEmpty ||
+        _searchReplaceCancellation != null || _searching) {
+      return;
+    }
+    final generation = _searchGen;
+    final replacement = _searchReplaceText.text;
+    final preserveCase = _searchReplacePreserveCase;
+    final cancel = Completer<void>();
+    bool current() => mounted &&
+        !_disposing &&
+        !cancel.isCompleted &&
+        generation == _searchGen &&
+        _showSearchReplace &&
+        _searchQuery.text == search.query &&
+        _searchInclude.text == search.include &&
+        _searchExclude.text == search.exclude &&
+        _searchReplaceText.text == replacement &&
+        _searchReplacePreserveCase == preserveCase &&
+        !_searchBufferResultsAreStale();
+    if (!current()) {
+      setState(() => _searchNavigationStatus = '搜索结果已过期，请重新搜索。');
+      return;
+    }
+    setState(() {
+      _searchReplaceCancellation = cancel;
+      _searchNavigationStatus = '正在准备替换预览…';
+    });
+    try {
+      final byPath = <String, List<SearchHit>>{};
+      for (final hit in hits) {
+        final root = hit.root;
+        if (root == null || !_workspaceRoots.paths.contains(root) ||
+            hit.matchRanges.isEmpty) {
+          throw const WorkspaceEditException('替换预览需要精确匹配，请重新搜索。');
+        }
+        final path = p.normalize(p.join(root, hit.path));
+        if (!p.isWithin(root, path)) {
+          throw const WorkspaceEditException('匹配路径不在工作区内。');
+        }
+        byPath.putIfAbsent(path, () => []).add(hit);
+      }
+      final openDocs = {
+        for (final doc in [
+          ..._allDocs,
+          ..._auxiliarySharedDocuments.values,
+          ..._detachedModalDocuments.values,
+        ])
+          if (doc.path case final path?) _canonicalPath(path): doc,
+      };
+      final sources = <SearchReplacementSource>[];
+      var remaining = maxSearchReplacementUtf16;
+      for (final entry in byPath.entries) {
+        // Yield between reads so Search cancellation and workspace changes are observed.
+        await Future<void>.delayed(Duration.zero);
+        if (!current()) return;
+        final path = entry.key;
+        final open = openDocs[_canonicalPath(path)];
+        final String text;
+        final int version;
+        if (open != null) {
+          final offset = open.doc.lineOffset(0);
+          if (offset.totalUtf16Length > remaining) {
+            throw const WorkspaceEditException('文件内容超过替换预览上限，请缩小搜索范围。');
+          }
+          text = _readDocumentRange(open, 0, offset.totalUtf16Length);
+          version = offset.version;
+        } else {
+          if (await File(path).length() > remaining * 4) {
+            throw const WorkspaceEditException('文件内容超过替换预览上限，请缩小搜索范围。');
+          }
+          if (!current()) return;
+          text = core.workspace.readFileDocument(path, encoding: entry.value.first.encoding)
+              .content.replaceAll('\r\n', '\n');
+          version = 0;
+        }
+        remaining -= text.length;
+        if (remaining < 0) {
+          throw const WorkspaceEditException('文件内容超过替换预览上限，请缩小搜索范围。');
+        }
+        sources.add((
+          snapshot: WorkspaceDocumentSnapshot(
+            id: open?.id ?? -1 - sources.length,
+            uri: open?.uri ?? _pathToUri(path),
+            version: version,
+            text: text,
+          ),
+          hits: entry.value,
+        ));
+      }
+      final edit = await prepareSearchReplacement(
+        sources: sources,
+        options: (
+          query: search.query,
+          replacement: replacement,
+          isRegExp: search.isRegExp,
+          caseSensitive: search.caseSensitive,
+          preserveCase: preserveCase,
+        ),
+        cancelSignal: cancel.future,
+      );
+      if (!mounted || edit == null || !current()) return;
+      if (edit.documents.isEmpty) {
+        setState(() => _searchNavigationStatus = '替换后文本没有变化。');
+        return;
+      }
+      setState(() => _searchNavigationStatus = null);
+      await showBulkEditPreview(
+        context: context,
+        edit: edit,
+        snapshots: sources.map((source) => source.snapshot).toList(),
+        title: '搜索替换预览',
+        multiDiffTitle: '搜索替换预览',
+        applyLabel: '确认方案',
+        keyPrefix: 'search-replace-preview',
+        onApply: (selected) async {
+          if (!current()) {
+            throw const WorkspaceEditException('搜索条件已变化，请重新生成预览。');
+          }
+          final count = selected.documents.fold(0, (n, doc) => n + doc.edits.length);
+          setState(() => _searchNavigationStatus = '已确认 $count 处替换预览。');
+          return true;
+        },
+      );
+    } on WorkspaceEditException catch (error) {
+      if (current()) setState(() => _searchNavigationStatus = error.message);
+    } catch (error) {
+      if (current()) setState(() => _searchNavigationStatus = '无法准备替换预览：$error');
+    } finally {
+      if (mounted && !_disposing && identical(_searchReplaceCancellation, cancel)) {
+        setState(() {
+          _searchReplaceCancellation = null;
+          if (_searchNavigationStatus == '正在准备替换预览…') {
+            _searchNavigationStatus = null;
+          }
+        });
+      }
+    }
   }
 
   /// Opens a search result and reveals its verified UTF-16 selection.
@@ -34319,6 +34471,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _layout.removeListener(_syncPanelMaximizationCommandContext);
     _layout.removeListener(_onProblemsWorkspaceVisibilityChanged);
     _searchQuery.dispose();
+    _searchReplaceText.dispose();
     _searchInclude.dispose();
     _searchExclude.dispose();
     _findQuery.dispose();
@@ -36259,6 +36412,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildSearchPanel({required bool autofocus}) {
     final refreshing = _searchBufferResultsAreStale();
+    final preparingReplacement = _searchReplaceCancellation != null;
+    final replaceReady = _showSearchReplace &&
+        !preparingReplacement && !_searching && !refreshing &&
+        _searchBufferOverlay != null && _searchMatchCount > 0;
+    final allReplaceReady =
+        replaceReady && !_searchIsContinuation && _nextSearchPage == null;
     if ((_searchDetailsVisible || _searchOnlyChangedFiles) &&
         _searchChangedScopeDirty &&
         !_readingSearchChanges) {
@@ -36331,6 +36490,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 visualDensity: VisualDensity.compact,
               ),
               IconButton(
+                key: const ValueKey('search-replace-toggle'),
+                tooltip: '切换替换预览',
+                isSelected: _showSearchReplace,
+                onPressed: () => setState(() => _showSearchReplace = !_showSearchReplace),
+                icon: const Icon(Icons.find_replace, size: 16),
+                visualDensity: VisualDensity.compact,
+              ),
+              IconButton(
                 key: const ValueKey('search-path-filters'),
                 tooltip: '切换搜索路径筛选',
                 isSelected: _searchDetailsVisible,
@@ -36397,6 +36564,59 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ],
           ),
         ),
+        if (_showSearchReplace)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey('search-replace-input'),
+                    controller: _searchReplaceText,
+                    minLines: 1,
+                    maxLines: 3,
+                    style: const TextStyle(fontSize: 12),
+                    decoration: const InputDecoration(
+                      hintText: '替换文本',
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    ),
+                  ),
+                ),
+                _searchOptionButton(
+                  label: '保留大小写',
+                  glyph: 'AB',
+                  selected: _searchReplacePreserveCase,
+                  onPressed: () => setState(
+                    () => _searchReplacePreserveCase = !_searchReplacePreserveCase,
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('search-replace-all'),
+                  tooltip: _searchIsContinuation || _nextSearchPage != null
+                      ? '缩小搜索范围后预览全部替换'
+                      : '预览全部替换',
+                  icon: const Icon(Icons.playlist_add_check, size: 16),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: allReplaceReady
+                      ? () => _previewSearchReplacement(
+                          _searchResultViewKey.currentState?.visibleHits() ?? const [])
+                      : null,
+                ),
+                if (preparingReplacement)
+                  IconButton(
+                    tooltip: '取消替换预览准备',
+                    onPressed: () {
+                      final cancel = _searchReplaceCancellation;
+                      if (cancel != null && !cancel.isCompleted) cancel.complete();
+                    },
+                    icon: const Icon(Icons.close, size: 16),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+          ),
         if (_searchDetailsVisible) ...[
           Row(
             children: [
@@ -36461,6 +36681,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         open: _openSearchHit,
         openFocused: (result) => _openSearchHit(result, focusEditor: true),
         openBeside: (result) => _openSearchHit(result, beside: true),
+        previewReplace: replaceReady ? _previewSearchReplacement : null,
+        allowFileReplacePreview: allReplaceReady,
         header: controls,
         searching: _searching,
         refreshing: refreshing,

@@ -209,6 +209,30 @@ const int maxFindRegexMatches = 19999;
 const int maxRegexReplaceOutputUtf16 = 64 * 1024 * 1024;
 const Duration findRegexMatchTimeout = Duration(milliseconds: 750);
 
+/// Uses the editor's capture and escape expansion for workspace replacements.
+String Function(RegExpMatch) compileSearchRegexReplacement(
+  String replacement, {
+  required bool preserveCase,
+}) {
+  if (!preserveCase) return _RegexReplacePattern.parse(replacement).expand;
+  final template = replacement.replaceAllMapped(RegExp(r'\\[\\nt]'), (match) {
+    return switch (match[0]!) {
+      r'\n' => '\n',
+      r'\t' => '\t',
+      final escape => escape,
+    };
+  });
+  final pattern = _RegexReplacePattern.parse(template);
+  return (match) {
+    final source = match.group(0) ?? '';
+    final adjusted = buildPreserveCaseReplacement(source, template);
+    return (adjusted == template
+            ? pattern
+            : _RegexReplacePattern.parse(adjusted))
+        .expand(match);
+  };
+}
+
 /// Builds one replacement in a bounded isolate. When [targetStart] is set,
 /// only the match at that original UTF-16 offset is replaced.
 Future<ReplaceRegexMatchesResult> replaceRegexMatches(
