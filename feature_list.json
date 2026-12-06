@@ -7726,6 +7726,18 @@
       "evidence": "固定版与 Alula 通过共享子进程夹具复验，并核对旧任务退出与新结果隔离。复测命令与平台见 docs/diagnostics/2026-12-07-p06/issue-108-search-lifecycle.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-603",
+      "name": "P06 SRC-06 搜索结果树、列表与统计",
+      "description": "Issue #109。文件与文件夹分组、排序、折叠、移除、焦点及搜索状态。",
+      "dependencies": [
+        "feat-602"
+      ],
+      "status": "done",
+      "evidence": "固定版与 Alula 通过同名文件和增量批次夹具，复验计数、移除、焦点和搜索上限边界。证据见 docs/diagnostics/2026-12-07-p06/issue-109-search-result-view.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

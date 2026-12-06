@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #109 对应 P06 SRC-06 / feat-603。结果分组、排序、折叠、移除和键盘焦点位于 `app/lib/workbench/workspace_search_results.dart`。固定版夹具入口为 `tools/vscode-parity/parity-src-06.mjs`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-109-search-result-view.md)
+
+- 接续从最新 `main` 核对 #109 合并与关闭状态，再处理 #110 的命中导航。500 条之后的结果浏览由 #113 跟踪。
+
 Issue #108 对应 P06 SRC-05 / feat-602。生命周期回归在 `app/test/operation_notifications_test.dart`，固定版对照入口为 `tools/vscode-parity/parity-src-05.mjs`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-108-search-lifecycle.md)
 
 - 接续从最新 `main` 核对 #108 合并与关闭状态，再处理 #109 的结果树、列表和统计。
