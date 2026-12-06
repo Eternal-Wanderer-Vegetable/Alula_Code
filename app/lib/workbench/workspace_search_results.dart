@@ -92,6 +92,8 @@ class WorkspaceSearchResults extends StatefulWidget {
     this.outcome,
     this.openBeside,
     this.openFocused,
+    this.previewReplace,
+    this.allowFileReplacePreview = false,
   });
 
   final List<SearchResultLine> lines;
@@ -100,6 +102,8 @@ class WorkspaceSearchResults extends StatefulWidget {
   final ValueChanged<SearchResultLine> open;
   final ValueChanged<SearchResultLine>? openBeside;
   final ValueChanged<SearchResultLine>? openFocused;
+  final ValueChanged<List<SearchHit>>? previewReplace;
+  final bool allowFileReplacePreview;
   final Widget header;
   final bool searching;
   final bool refreshing;
@@ -114,6 +118,11 @@ class WorkspaceSearchResults extends StatefulWidget {
 }
 
 class WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
+  List<SearchHit> visibleHits() => [
+        for (final (row, _) in _project(includeCollapsed: true).rows)
+          if (row.line case final SearchHit hit) hit,
+      ];
+
   final _collapsed = <_Id>{};
   final _dismissed = <_Id>{};
   final _modified = <_Id, DateTime?>{};
@@ -556,6 +565,23 @@ class WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
                         if (group)
                           Text('${row.count}',
                               style: const TextStyle(fontSize: 10)),
+                        if (widget.previewReplace case final preview?
+                            when row.line is SearchHit ||
+                                (row.id.kind == _Kind.file &&
+                                    widget.allowFileReplacePreview))
+                          IconButton(
+                            tooltip: row.line is SearchHit
+                                ? '预览替换此匹配'
+                                : '预览替换此文件',
+                            icon: const Icon(Icons.find_replace, size: 14),
+                            onPressed: () => preview([
+                              if (row.line case final SearchHit hit) hit
+                              else
+                                for (final child in row.children)
+                                  if (child.line case final SearchHit hit) hit,
+                            ]),
+                            visualDensity: VisualDensity.compact,
+                          ),
                         IconButton(
                           tooltip: '移除此搜索结果',
                           icon: const Icon(Icons.close, size: 14),

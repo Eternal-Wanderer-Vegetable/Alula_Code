@@ -7797,6 +7797,16 @@
       "evidence": "双同名根夹具共 2020 个可见文件，11 批完整不重复。复验配置排除、重查、取消和文件焦点。见 docs/diagnostics/2026-12-07-p06/issue-114-quick-open-multi-root.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-609",
+      "name": "P06 SRC-09 全局搜索替换预览",
+      "description": "Issue #115。预览单条、文件和搜索全部命中的 UTF-16 替换计划，验证取消无副作用。",
+      "dependencies": ["feat-597", "feat-604"],
+      "status": "done",
+      "evidence": "固定版共享跨行、Emoji、捕获组和保留大小写夹具。工作台取消三种范围时原始磁盘及脏缓冲不变。见 docs/diagnostics/2026-12-07-p06/issue-115-search-replace-preview.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

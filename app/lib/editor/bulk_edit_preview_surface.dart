@@ -16,6 +16,8 @@ Future<bool> showBulkEditPreview({
   required List<WorkspaceDocumentSnapshot> snapshots,
   required Future<bool> Function(WorkspaceEdit selectedEdit) onApply,
   String title = '应用工作区编辑',
+  String applyLabel = 'Apply',
+  String multiDiffTitle = '重构预览',
   String keyPrefix = 'bulk-edit-preview',
 }) async {
   final BulkEditPreviewSession session;
@@ -51,6 +53,8 @@ Future<bool> showBulkEditPreview({
           snapshots: frozenSnapshots,
           onApply: onApply,
           title: title,
+          applyLabel: applyLabel,
+          multiDiffTitle: multiDiffTitle,
           keyPrefix: keyPrefix,
           onClose: () => Navigator.of(dialogContext).maybePop(false),
         ),
@@ -69,6 +73,8 @@ class _BulkEditPreviewDialog extends StatefulWidget {
     required this.snapshots,
     required this.onApply,
     required this.title,
+    required this.applyLabel,
+    required this.multiDiffTitle,
     required this.keyPrefix,
     required this.onClose,
   });
@@ -77,6 +83,8 @@ class _BulkEditPreviewDialog extends StatefulWidget {
   final List<WorkspaceDocumentSnapshot> snapshots;
   final Future<bool> Function(WorkspaceEdit selectedEdit) onApply;
   final String title;
+  final String applyLabel;
+  final String multiDiffTitle;
   final String keyPrefix;
   final VoidCallback onClose;
 
@@ -138,7 +146,7 @@ class _BulkEditPreviewDialogState extends State<_BulkEditPreviewDialog> {
       await showBulkEditMultiDiffPreview(
         context: context,
         projection: projection,
-        title: '重构预览',
+        title: widget.multiDiffTitle,
         keyPrefix: '${widget.keyPrefix}-multidiff',
       );
     } on BulkEditPreviewException catch (error) {
@@ -313,7 +321,7 @@ class _BulkEditPreviewDialogState extends State<_BulkEditPreviewDialog> {
                                   child:
                                       CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Text('Apply'),
+                              : Text(widget.applyLabel),
                         ),
                       ],
                     ),

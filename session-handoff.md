@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #115 对应 P06 SRC-09 / feat-609。替换计划由 `app/lib/search/search_replace_plan.dart` 生成，搜索栏通过现有工作区编辑预览核对选中范围。确认输出同一份 WorkspaceEdit 内容。[复测记录](docs/diagnostics/2026-12-07-p06/issue-115-search-replace-preview.md)
+
+- 接续从最新 `main` 核对 #115 合并与关闭状态，再由 #116 将确认计划接入已有文档事务、磁盘版本校验、保存和撤销。
+
 Issue #114 对应 P06 SRC-14 / feat-608。工作台将当前工作区根交给 `app/lib/workbench/quick_open_query.dart`，复用原有有界分页。共享夹具也可用固定版检索服务运行。[复测记录](docs/diagnostics/2026-12-07-p06/issue-114-quick-open-multi-root.md)
 
 - 接续从最新 `main` 核对 #114 合并与关闭状态，再处理 #115 的替换预览。
