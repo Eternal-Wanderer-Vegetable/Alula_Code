@@ -88,6 +88,9 @@ class LocalHistoryEntry {
   final String? name;
   final String _snapshot;
 
+  /// The save merge window can replace a snapshot while retaining its ID.
+  String get revision => _snapshot;
+
   factory LocalHistoryEntry._fromJson(Map<String, Object?> json) {
     final id = json['id'] as String;
     final snapshot = json['snapshot'] as String;
@@ -159,6 +162,74 @@ class LocalHistoryStore {
     return null;
   }
 
+  Future<void> renameVersion(
+      String resource, String id, String revision, String name) {
+    return _updateEntry(resource, id, revision, (entry) {
+      return LocalHistoryEntry._(
+          entry.id, entry.timestamp, name, entry._snapshot);
+    });
+  }
+
+  Future<void> deleteVersion(String resource, String id, String revision) {
+    return _updateEntry(resource, id, revision, (_) => null);
+  }
+
+  /// Keeps the selected snapshot alive until the synchronous consumer finishes.
+  Future<T> useVersion<T>(
+    String resource,
+    String id,
+    String revision,
+    T Function(String snapshotPath) use,
+  ) {
+    final key = _resourceKey(resource);
+    final bucket = _bucket(key);
+    return _withWriter(bucket, () async {
+      final entries = await _readIndex(bucket, key);
+      final entry = entries[_entryIndex(entries, id, revision)];
+      return use(p.join(bucket.path, '${entry._snapshot}.snapshot'));
+    });
+  }
+
+  int _entryIndex(List<LocalHistoryEntry> entries, String id, String revision) {
+    final index = entries.indexWhere(
+      (entry) => entry.id == id && entry.revision == revision,
+    );
+    if (index < 0) throw StateError('本地历史条目已变化，请刷新时间线后重试');
+    return index;
+  }
+
+  Future<void> _updateEntry(
+    String resource,
+    String id,
+    String revision,
+    LocalHistoryEntry? Function(LocalHistoryEntry) update,
+  ) {
+    final key = _resourceKey(resource);
+    final bucket = _bucket(key);
+    return _withWriter(bucket, () async {
+      final entries = await _readIndex(bucket, key);
+      final position = _entryIndex(entries, id, revision);
+      final previous = entries[position];
+      final next = update(previous);
+      if (next == null) {
+        entries.removeAt(position);
+      } else {
+        entries[position] = next;
+      }
+      final temporary = File(p.join(bucket.path, '${_newToken()}.tmp'));
+      try {
+        await _publishIndex(bucket, key, entries, temporary);
+      } on FileSystemException {
+        await _deleteSnapshot(temporary);
+        rethrow;
+      }
+      if (next == null) {
+        await _deleteSnapshot(
+            File(p.join(bucket.path, '${previous._snapshot}.snapshot')));
+      }
+    });
+  }
+
   Future<bool> record(
     String resource,
     LocalHistorySettings settings, {
@@ -193,7 +264,18 @@ class LocalHistoryStore {
     if (bytes == null && settings.maxEntries != 0) return false;
     _queuedWrites++;
     _queuedBytes += capture;
+    try {
+      return await _withWriter(
+        bucket,
+        () => _write(bucket, key, settings, time, name, bytes),
+      );
+    } finally {
+      _queuedWrites--;
+      _queuedBytes -= capture;
+    }
+  }
 
+  Future<T> _withWriter<T>(Directory bucket, Future<T> Function() run) async {
     final pending = Completer<void>();
     final previous = _writers[bucket.path];
     _writers[bucket.path] = pending.future;
@@ -204,7 +286,7 @@ class LocalHistoryStore {
           .open(mode: FileMode.append);
       try {
         await lock.lock(FileLock.blockingExclusive);
-        return await _write(bucket, key, settings, time, name, bytes);
+        return await run();
       } finally {
         await lock.close();
       }
@@ -212,8 +294,6 @@ class LocalHistoryStore {
       if (identical(_writers[bucket.path], pending.future)) {
         _writers.remove(bucket.path);
       }
-      _queuedWrites--;
-      _queuedBytes -= capture;
       pending.complete();
     }
   }
@@ -239,6 +319,22 @@ class LocalHistoryStore {
     }
   }
 
+  static String _newToken() =>
+      '${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}-'
+      '${_random.nextInt(1 << 32).toRadixString(16)}';
+
+  Future<void> _publishIndex(Directory bucket, String key,
+      List<LocalHistoryEntry> entries, File temporary) async {
+    await temporary.writeAsString(
+      jsonEncode({
+        'resource': key,
+        'entries': entries.map((entry) => entry._toJson()).toList(),
+      }),
+      flush: true,
+    );
+    await temporary.rename(p.join(bucket.path, 'entries.json'));
+  }
+
   Future<bool> _write(
     Directory bucket,
     String key,
@@ -248,9 +344,7 @@ class LocalHistoryStore {
     List<int>? bytes,
   ) async {
     final entries = await _readIndex(bucket, key);
-    final index = File(p.join(bucket.path, 'entries.json'));
-    final nonce = '${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}-'
-        '${_random.nextInt(1 << 32).toRadixString(16)}';
+    final nonce = _newToken();
     final temporary = File(p.join(bucket.path, '$nonce.tmp'));
     final snapshot = File(p.join(bucket.path, '$nonce.snapshot'));
     try {
@@ -275,13 +369,7 @@ class LocalHistoryStore {
       if (entries.length > settings.maxEntries) {
         entries.removeRange(settings.maxEntries, entries.length);
       }
-      await temporary.writeAsString(
-          jsonEncode({
-            'resource': key,
-            'entries': entries.map((entry) => entry._toJson()).toList(),
-          }),
-          flush: true);
-      await temporary.rename(index.path);
+      await _publishIndex(bucket, key, entries, temporary);
     } on FileSystemException {
       for (final file in [temporary, snapshot]) {
         if (await file.exists()) await _deleteSnapshot(file);

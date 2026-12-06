@@ -33,6 +33,7 @@ class LocalHistoryTimelineProvider implements TimelineProvider {
         for (final entry in page)
           TimelineItem(
             id: entry.id,
+            revision: entry.revision,
             timestamp: entry.timestamp,
             label: entry.name ?? '文件已保存',
           ),

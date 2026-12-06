@@ -4,6 +4,11 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
+Issue #100 对应 P06 FS-17 / FS-18 / DOC-17 / feat-594。隔离分支 `codex/issue-100-history-management` 基于同时包含 #99 的 `00c3d82c`。Timeline 动作通过 `app/lib/workbench/workbench_page.dart` 与 `timeline_view.dart` 进入，管理复用 `local_history_store.dart`，恢复复用 `crates/editor-doc` 的原子保存。[复测与覆盖边界](docs/diagnostics/2026-12-06-p06/issue-100-local-history-management.md)
+
+- Blockers：已删除文件的索引查询、比较与空路径恢复由 #101 验收。产品原生窗口交互与 macOS 实机仍缺专项采证。
+- Next Session 首步：从最新 `origin/main` 核对 #100 的关联 PR 与验收记录，再按 docs/03 推进 #101。
+
 Issue #99 对应 P06 FS-17 / DOC-17 / feat-593，隔离分支 codex/issue-99-local-history 基于 f20f392e。产品文件为 app/lib/workbench/local_history_store.dart、local_history_timeline.dart、timeline_view.dart 和 workbench_page.dart。[复验与未覆盖状态](docs/diagnostics/2026-12-06-p06/issue-99-local-history.md)
 
 - Blockers：历史条目管理、比较与恢复由 #100 验收，已删文件恢复由 FS-18 后续切片验收。

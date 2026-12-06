@@ -1,0 +1,10 @@
+{
+  "file": "note.txt",
+  "olderLabel": "Before refactor",
+  "newerLabel": "After refactor",
+  "renamedLabel": "Reviewed baseline",
+  "olderText": "historical 🐙\nsecond line\n",
+  "newerText": "saved version",
+  "draftText": "unsaved draft",
+  "externalText": "outside write"
+}

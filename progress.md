@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### P06 FS-17 / FS-18 / DOC-17 / feat-594 现有文件历史管理与恢复（Issue #100）
+
+- Timeline 可查看、行内重命名及删除条目，历史与当前脏文本分侧比较。ABI 61 复用 Rust 原子写入，恢复后更新共享文档及保存点。
+- 固定版 Windows Code-OSS 与 Alula 专项覆盖取消、外部写入冲突、缺少快照、只读拒绝及恢复字节。已删除文件恢复由 #101 跟进。[复测与覆盖边界](docs/diagnostics/2026-12-06-p06/issue-100-local-history-management.md)
+- Windows 完整门禁通过，Flutter 2,396 项通过、6 项跳过。Rust 格式、Flutter 静态分析与仓库 harness 校验也通过。
+
 ### P06 FS-17 / DOC-17 / feat-593 本地历史条目（Issue #99）
 
 - 成功保存后以提交到磁盘的字节建立历史。支持命令面板手动命名、同源合并、按文件淘汰、大小与排除规则、重启回读和 Explorer Timeline 自动刷新。

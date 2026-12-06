@@ -7624,6 +7624,16 @@
       "evidence": "共享夹具 tools/vscode-parity/fixtures/fs-17/local-history.json 在固定版 Code-OSS Windows 通过 7 步和 3 项重启检查；Alula 的真实保存、命令面板、Timeline 刷新、文件字节与分页专项见 docs/diagnostics/2026-12-06-p06/issue-99-local-history.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-594",
+      "name": "P06 FS-17 / FS-18 / DOC-17 管理和恢复现有文件的历史版本",
+      "description": "Issue #100。复用 #99 的历史快照和 Timeline，覆盖查看、行内重命名、删除、比较和原子恢复。",
+      "dependencies": ["feat-593"],
+      "status": "done",
+      "evidence": "Windows 固定版 Code-OSS 和 Alula Flutter/Rust 共享夹具验证比较、行内重命名和删除及恢复。恢复覆盖确认、冲突、失败保全、原字节回写和 Rust 保存点同步。复测与未覆盖状态见 docs/diagnostics/2026-12-06-p06/issue-100-local-history-management.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
