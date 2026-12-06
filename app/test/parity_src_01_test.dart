@@ -96,6 +96,10 @@ void main() {
   testWidgets('workbench searches, shows context and selects a CRLF range',
       skip: !hasRipgrep, (tester) async {
     mockNativeDragDrop();
+    tester.view.physicalSize = const Size(1250, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final state = Directory.systemTemp.createTempSync('alula-src-01-state-');
     addTearDown(() => state.deleteSync(recursive: true));
 
@@ -125,7 +129,10 @@ void main() {
       await tester.enterText(input, r'first\n第.');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await _waitUntil(
-          tester, () => tester.widget<Text>(status).data!.contains('3 个匹配'));
+          tester,
+          () =>
+              find.byKey(const ValueKey('search-cancel')).evaluate().isEmpty &&
+              tester.widget<Text>(status).data!.contains('3 个匹配'));
       expect(find.text('before'), findsWidgets);
       expect(find.text('after'), findsWidgets);
 

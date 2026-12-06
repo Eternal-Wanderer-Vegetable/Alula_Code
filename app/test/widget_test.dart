@@ -3640,7 +3640,7 @@ void main() {
         find.textContaining('find the needle here'),
         reason: '命中行文本应出现在结果列表',
       );
-      expect(find.textContaining('needle.py'), findsOneWidget,
+      expect(find.text('needle.py'), findsOneWidget,
           reason: '文件名展示');
 
       final status = tester.widget<Text>(
@@ -3649,7 +3649,13 @@ void main() {
       final exactRanges = status.data!.contains('ripgrep');
 
       // 点击命中 → 打开文件
-      await tester.tap(find.byKey(const ValueKey('search-hit-0')));
+      final hit = find.ancestor(
+        of: find.text('src/needle.py · 行 1'),
+        matching: find.byType(ListTile),
+      );
+      await tester.ensureVisible(hit);
+      await tester.pump();
+      await tester.tap(hit);
       await Future<void>.delayed(const Duration(milliseconds: 400));
       await tester.pump();
 

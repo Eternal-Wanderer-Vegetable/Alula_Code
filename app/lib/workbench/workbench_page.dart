@@ -92,6 +92,7 @@ import '../git/git_diff_patch_view.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
 import '../search/search_service.dart';
+import 'workspace_search_results.dart';
 import '../workspace/local_file_uri.dart';
 import '../workspace/workspace_watcher.dart';
 import 'activity_bar.dart';
@@ -32216,7 +32217,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
 
     final backends = <SearchBackend>{};
-    void finish({String? failure}) {
+    void finish({String? failure, String? outcome}) {
       if (!current()) return;
       _searchSub = null;
       _clearSearchProgress();
@@ -32226,7 +32227,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _searchResults = [];
           _searchMatchCount = 0;
         }
-        _searchOutcome = failure;
+        _searchOutcome = failure ?? outcome;
       });
       if (failure == null) return;
       _searchFailureId = _notifications.notify(
@@ -32274,7 +32275,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     if (paths.isEmpty) {
-      finish();
+      finish(outcome: '无搜索结果 · 0 个匹配，0 个文件');
       return;
     }
 
@@ -36114,79 +36115,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ],
           ),
         ],
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-          child: Text(
-            refreshing
-                ? '正在更新编辑缓冲区的搜索结果…'
-                : _searching
-                ? '搜索中…'
-                : _searchOutcome ?? '${_searchBackendLabel == null ? '' : '$_searchBackendLabel · '}$_searchMatchCount 个匹配（上限 500）',
-            key: const ValueKey('search-status'),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
-          ),
-        ),
-        const Divider(height: 1),
       ],
     );
     return Container(
       color: const Color(0xFF181B20),
-      child: LayoutBuilder(builder: (context, constraints) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: math.max(0, constraints.maxHeight - 24),
-              ),
-              child: SingleChildScrollView(primary: false, child: controls),
-            ),
-            Expanded(
-              child: refreshing || _searchResults.isEmpty
-                  ? Center(
-                      child: Text(
-                        refreshing || _searching || _searchOutcome != null
-                            ? ''
-                            : '输入关键词后回车搜索',
-                        style:
-                            TextStyle(color: Colors.grey.shade500, fontSize: 12),
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: _searchResults.length,
-                      itemBuilder: (context, i) {
-                        final result = _searchResults[i];
-                        final root = result.root!;
-                        final label =
-                            _workspaceRoots.duplicateLabelDescription(root) ??
-                                _workspaceRoots.label(root);
-                        final location = _workspaceRoots.isUntitled
-                            ? '$label/${result.path}'
-                            : result.path;
-                        return Tooltip(
-                          message: p.join(root, result.path),
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: ListTile(
-                              key: ValueKey('search-hit-$i'),
-                              dense: true,
-                              title: _searchResultPreview(result),
-                              subtitle: Text('$location · 行 ${result.line}',
-                                  style: TextStyle(
-                                      fontSize: 10, color: Colors.grey.shade500),
-                                  overflow: TextOverflow.ellipsis),
-                              onTap: () => _openSearchHit(result),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        );
-      }),
+      child: WorkspaceSearchResults(
+        lines: _searchResults,
+        roots: {
+          for (final root in _workspaceRoots.paths)
+            root: _workspaceRoots.duplicateLabelDescription(root) ??
+                _workspaceRoots.label(root),
+        },
+        preview: _searchResultPreview,
+        open: _openSearchHit,
+        header: controls,
+        searching: _searching,
+        refreshing: refreshing,
+        searched: _searching || _searchBufferOverlay != null ||
+            _searchBackendLabel != null || _searchOutcome != null,
+        limit: _workspaceSearchMaxHits,
+        truncated: _searchMatchCount >= _workspaceSearchMaxHits,
+        backend: _searchBackendLabel,
+        outcome: _searchOutcome,
+      ),
     );
   }
 
