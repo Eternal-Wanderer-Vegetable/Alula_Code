@@ -1,0 +1,13 @@
+{
+  "roots": [
+    "left",
+    "right"
+  ],
+  "leftCount": 2000,
+  "rightCount": 18,
+  "prefix": "candidate-",
+  "target": "candidate-zz-target.txt",
+  "excludedDirectory": "private",
+  "excludedFile": "candidate-zz-hidden.txt",
+  "referenceLimit": 512
+}

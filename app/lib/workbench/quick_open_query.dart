@@ -99,6 +99,17 @@ String? quickOpenDirectoryLabel(
   return directory;
 }
 
+String? quickOpenOwningRoot(String path, Iterable<String> roots) {
+  String? owner;
+  for (final root in roots) {
+    if ((p.equals(root, path) || p.isWithin(root, path)) &&
+        (owner == null || root.length > owner.length)) {
+      owner = root;
+    }
+  }
+  return owner;
+}
+
 /// Highlight ranges for the visible columns of Quick Open file rows.
 class QuickOpenFileHighlighter {
   QuickOpenFileHighlighter(String pathQuery)
@@ -239,6 +250,8 @@ class QuickOpenSearch {
   Future<List<QuickOpenMatch>> searchMatches(
     String root,
     String query, {
+    Iterable<String> additionalRoots = const [],
+    bool Function(String root, String path)? includePath,
     List<String> recentPaths = const [],
     int page = 0,
     bool includeFileResults = true,
@@ -251,7 +264,13 @@ class QuickOpenSearch {
     final generation = ++_generation;
     hasMore = false;
     bool current() => generation == _generation;
-    final rootPath = p.normalize(p.absolute(_native(root)));
+    final roots = <String, String>{};
+    for (final path in [root, ...additionalRoots]) {
+      final normalized = p.normalize(p.absolute(_native(path)));
+      roots.putIfAbsent(_key(normalized), () => normalized);
+    }
+    final rootKeys = roots.keys.toSet();
+    final rootPath = roots.values.first;
     final pathQuery = _native(parseQuickOpenQuery(query).pathQuery);
     final pattern = pathQuery == '.' ? '' : pathQuery;
     final terms = _prepareTerms(pattern);
@@ -291,10 +310,15 @@ class QuickOpenSearch {
     try {
       // Resolve exact paths before traversing the workspace, including paths
       // outside it. All returned paths are normalized, native and absolute.
-      final directPath = !includeFileResults || pattern.isEmpty
-          ? null
-          : p.normalize(
-              p.isAbsolute(pattern) ? pattern : p.join(rootPath, pattern));
+      final absolute = p.isAbsolute(pattern);
+      final directPaths = <String, String>{};
+      if (includeFileResults && pattern.isNotEmpty) {
+        for (final root in roots.values) {
+          final path = p.normalize(absolute ? pattern : p.join(root, pattern));
+          directPaths[_key(path)] = path;
+          if (absolute) break;
+        }
+      }
       for (final recent in recentPaths) {
         if (!current()) return [];
         final native = _native(recent);
@@ -302,9 +326,11 @@ class QuickOpenSearch {
             p.isAbsolute(native) ? native : p.join(rootPath, native));
         final key = _key(path);
         if (!recentKeys.add(key)) continue;
-        if (key != (directPath == null ? null : _key(directPath)) &&
+        if (!directPaths.containsKey(key) &&
             (!allowScoredMatches ||
-                _score(terms, path, rootPath, preferLabel: preferLabel) ==
+                _score(terms, path,
+                        quickOpenOwningRoot(path, roots.values) ?? rootPath,
+                        preferLabel: preferLabel) ==
                     null)) {
           continue;
         }
@@ -316,25 +342,32 @@ class QuickOpenSearch {
       if (!includeFileResults) return finish();
       if (results.isNotEmpty && current()) onRecentMatches?.call(finish());
 
-      final directExists =
-          directPath != null && await File(directPath).exists();
-      if (!current()) return [];
-
-      final directKey = directPath == null ? null : _key(directPath);
-      if (directExists && !recentKeys.contains(directKey)) {
-        if (add(directPath, null)) return finish();
+      final directMatches = <String>{};
+      for (final entry in directPaths.entries) {
+        if (recentKeys.contains(entry.key)) continue;
+        final exists = await File(entry.value).exists();
+        if (!current()) return [];
+        if (exists) {
+          directMatches.add(entry.key);
+          if (add(entry.value, null)) return finish();
+        }
       }
       // Absolute queries resolve directly; they need not open the workspace.
-      if (!allowScoredMatches || p.isAbsolute(pattern)) return finish();
+      if (!allowScoredMatches || absolute) return finish();
 
-      await for (final path in _walk(rootPath, 0, generation)) {
-        if (!current()) return [];
-        final key = _key(path);
-        if (recentKeys.contains(key) || (directExists && key == directKey)) {
-          continue;
+      for (final root in roots.values) {
+        await for (final path in _walk(root, 0, generation, rootKeys)) {
+          if (!current()) return [];
+          final key = _key(path);
+          if (recentKeys.contains(key) || directMatches.contains(key)) continue;
+          if (includePath != null &&
+              !includePath(root,
+                  p.posix.joinAll(p.split(p.relative(path, from: root))))) {
+            continue;
+          }
+          final score = _score(terms, path, root, preferLabel: preferLabel);
+          if (score != null && add(path, score)) return finish();
         }
-        final score = _score(terms, path, rootPath, preferLabel: preferLabel);
-        if (score != null && add(path, score)) return finish();
       }
       return finish();
     } catch (_) {
@@ -343,7 +376,8 @@ class QuickOpenSearch {
     }
   }
 
-  Stream<String> _walk(String directory, int depth, int generation) async* {
+  Stream<String> _walk(
+      String directory, int depth, int generation, Set<String> roots) async* {
     if (generation != _generation) return;
     if (depth > maxDirectoryDepth) {
       throw FileSystemException(
@@ -352,8 +386,11 @@ class QuickOpenSearch {
     await for (final entity in Directory(directory).list(followLinks: false)) {
       if (generation != _generation) return;
       if (entity is Directory) {
-        if (p.basename(entity.path) == '.git') continue;
-        yield* _walk(entity.path, depth + 1, generation);
+        if (p.basename(entity.path) == '.git' ||
+            roots.contains(_key(p.normalize(entity.path)))) {
+          continue;
+        }
+        yield* _walk(entity.path, depth + 1, generation, roots);
       } else if (entity is File) {
         yield p.normalize(entity.path);
       }
