@@ -10,6 +10,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../process/process_lifecycle.dart';
 
@@ -74,6 +75,14 @@ class GitStatusEntry {
   String get code => isUntracked ? '??' : (x.trim() + y.trim());
 }
 
+typedef GitFileVersion = ({String commit, String path, bool exists});
+
+typedef GitFileCommit = ({
+  GitFileVersion version,
+  DateTime timestamp,
+  String subject,
+});
+
 class GitCli {
   GitCli({
     required this.root,
@@ -84,25 +93,33 @@ class GitCli {
 
   /// 工作区根（git 命令的 cwd）。
   final String root;
+
   /// Injected runner for tests or callers that provide their own process policy.
   /// The default path uses Process.start so the Rust supervisor can track its PID.
   final ProcessRunner? runner;
   final ProcessRegistrar? registerProcess;
   final ProcessUnregistrar? unregisterProcess;
 
-  Future<ProcessResult> _git(List<String> args) async {
+  Future<ProcessResult> _git(
+    List<String> args, {
+    int? allowedExitCode,
+    bool binaryOutput = false,
+  }) async {
     final customRunner = runner;
     final r = customRunner != null
         ? await customRunner('git', args, workingDirectory: root)
-        : await _runTracked(args);
-    if (r.exitCode != 0) {
+        : await _runTracked(args, binaryOutput: binaryOutput);
+    if (r.exitCode != 0 && r.exitCode != allowedExitCode) {
       final err = (r.stderr as String).trim();
       throw GitError(err.isEmpty ? 'git ${args.first} 失败' : err);
     }
     return r;
   }
 
-  Future<ProcessResult> _runTracked(List<String> args) async {
+  Future<ProcessResult> _runTracked(
+    List<String> args, {
+    required bool binaryOutput,
+  }) async {
     final process = await Process.start(
       'git',
       args,
@@ -113,7 +130,12 @@ class GitCli {
     try {
       registerProcess?.call(process.pid, 'git', 'git ${args.first}', root);
     } catch (_) {}
-    final stdout = process.stdout.transform(utf8.decoder).join();
+    final Future<Object> stdout = binaryOutput
+        ? process.stdout.fold(BytesBuilder(copy: false), (output, chunk) {
+            output.add(chunk);
+            return output;
+          }).then((output) => output.takeBytes())
+        : process.stdout.transform(utf8.decoder).join();
     final stderr = process.stderr.transform(utf8.decoder).join();
     try {
       final exitCode = await process.exitCode;
@@ -209,5 +231,72 @@ class GitCli {
         .split('\n')
         .where((l) => l.trim().isNotEmpty)
         .toList();
+  }
+
+  /// Use a commit ID to keep later pages on the same history after HEAD moves.
+  Future<String?> historyHead() async {
+    final result = await _git(
+      ['rev-parse', '--verify', '--quiet', 'HEAD'],
+      allowedExitCode: 1,
+    );
+    return result.exitCode == 0 ? (result.stdout as String).trim() : null;
+  }
+
+  /// Follow a single literal path relative to [root]. Each result records the
+  /// path at that commit, relative to the repository's top level.
+  Future<List<GitFileCommit>> fileLog(
+    String path, {
+    required String head,
+    required int skip,
+    required int limit,
+  }) async {
+    final result = await _git([
+      '--literal-pathspecs',
+      'log',
+      '--follow',
+      '--name-status',
+      '-z',
+      '--format=%x00%H%x00%ct%x00%<(160,trunc)%s',
+      '--encoding=UTF-8',
+      // Git can lose rename traversal when --follow and --skip are combined.
+      // Walk from the pinned HEAD and drop the prefix after Git follows it.
+      '--max-count=${skip + limit}',
+      head,
+      '--',
+      path,
+    ]);
+    final fields = (result.stdout as String).split('\u0000');
+    final commits = <GitFileCommit>[];
+    var index = 0;
+    while (index < fields.length) {
+      final hash = fields[index++];
+      if (hash.isEmpty) continue;
+      final seconds = int.parse(fields[index++]);
+      final subject = fields[index++].trimRight();
+      final status = fields[index++].trim();
+      var historicalPath = fields[index++];
+      if (status.startsWith('R') || status.startsWith('C')) {
+        historicalPath = fields[index++];
+      }
+      commits.add((
+        version: (commit: hash, path: historicalPath, exists: status != 'D'),
+        timestamp:
+            DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true),
+        subject: subject,
+      ));
+    }
+    return commits.skip(skip).toList();
+  }
+
+  Future<List<int>> readFileVersion(GitFileVersion version,
+      {required int maxBytes}) async {
+    if (!version.exists) return const [];
+    final object = '${version.commit}:${version.path}';
+    final size = await _git(['cat-file', '-s', object]);
+    if (int.parse((size.stdout as String).trim()) > maxBytes) {
+      throw GitError('Git 版本超过预览大小限制');
+    }
+    final result = await _git(['cat-file', 'blob', object], binaryOutput: true);
+    return result.stdout as List<int>;
   }
 }

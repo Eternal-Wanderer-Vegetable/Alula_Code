@@ -1,0 +1,13 @@
+{
+  "oldFile": "src/旧版本.txt",
+  "file": "src/文件 history.txt",
+  "untrackedFile": "未跟踪.txt",
+  "localLabel": "manual local snapshot",
+  "pageSize": 2,
+  "commits": [
+    {"label": "initial historical file", "text": "initial 😀\nline two\n"},
+    {"label": "rename historical file"},
+    {"label": "edit historical file", "text": "edited Ω\n"},
+    {"label": "latest historical file", "text": "latest 内容\n"}
+  ]
+}

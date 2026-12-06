@@ -1,4 +1,4 @@
-"""Run the FS-17/DOC-17 Local History fixture on pinned Code-OSS desktop."""
+"""Run FS-17 Timeline fixtures on pinned Code-OSS desktop."""
 
 import argparse
 import json
@@ -17,21 +17,32 @@ PINNED = "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e"
 FIXTURE = Path(__file__).parent / "fixtures/fs-17/local-history.json"
 MANAGEMENT_FIXTURE = FIXTURE.with_name("history-management.json")
 DELETED_FIXTURE = FIXTURE.parent.parent / "fs-18/deleted-history.json"
+GIT_FIXTURE = FIXTURE.with_name("git-history.json")
 PRIMARY = "Meta" if sys.platform == "darwin" else "Control"
 
 
 @contextmanager
-def launch(playwright, reference, executable, workspace, profile):
+def launch(playwright, reference, executable, workspace, profile, *, enable_extensions=False):
     port_file = profile / "DevToolsActivePort"
     port_file.unlink(missing_ok=True)
     command = [
         str(executable), str(reference), str(workspace), "--locale=en",
-        "--new-window", "--disable-extensions", "--disable-updates",
+        "--new-window", "--disable-updates",
         "--skip-release-notes", f"--user-data-dir={profile}",
         f"--extensions-dir={profile.parent / 'extensions'}",
         "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
     ]
+    if not enable_extensions:
+        command.append("--disable-extensions")
     env = dict(os.environ, NODE_ENV="development", VSCODE_DEV="1", VSCODE_CLI="1")
+    if enable_extensions:
+        # Electron can omit empty inherited values from the extension host.
+        # Keep caller-supplied Git command configuration out of this profile.
+        env.pop("GIT_CONFIG_COUNT", None)
+        env.pop("GIT_CONFIG_PARAMETERS", None)
+        for name in tuple(env):
+            if name.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_")):
+                env.pop(name)
     for key, label in (("HOME", "home"), ("USERPROFILE", "home"),
                        ("APPDATA", "roaming"), ("LOCALAPPDATA", "local")):
         directory = profile.parent / label
@@ -67,6 +78,9 @@ def launch(playwright, reference, executable, workspace, profile):
         except Exception:
             log.seek(0)
             print(log.read().decode(errors="replace")[-3000:], file=sys.stderr)
+            if enable_extensions:
+                for git_log in profile.glob("logs/*/window*/exthost/vscode.git/Git.log"):
+                    print(git_log.read_text(encoding="utf-8")[-3000:], file=sys.stderr)
             raise
         finally:
             if process.poll() is None:
@@ -400,6 +414,123 @@ def run_deleted(reference, executable, fixture):
             print("vacant path: confirmed restore publishes exact BOM/CRLF bytes and opens the editor", flush=True)
 
 
+def run_git_history(reference, executable, fixture):
+    with tempfile.TemporaryDirectory(prefix="alula-fs17-git-") as temporary, sync_playwright() as playwright:
+        root = Path(temporary)
+        workspace = root / "repository"
+        workspace.mkdir()
+        profile = root / "profile"
+        user = profile / "User"
+        user.mkdir(parents=True)
+        old_file = workspace / fixture["oldFile"]
+        file = workspace / fixture["file"]
+        old_file.parent.mkdir()
+        untracked = workspace / fixture["untrackedFile"]
+        untracked.write_text("untracked", encoding="utf-8")
+        outside = root / "outside.txt"
+        outside.write_text("outside Git", encoding="utf-8")
+
+        def git(*args, date=None):
+            env = dict(os.environ)
+            if date:
+                env.update(GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
+            subprocess.run(
+                ["git", "-C", workspace, "-c", "user.name=Timeline fixture",
+                 "-c", "user.email=timeline@example.invalid", "-c", "commit.gpgsign=false",
+                 "-c", "core.autocrlf=false", *args],
+                check=True, stdout=subprocess.DEVNULL, env=env,
+            )
+
+        git("init", "--quiet")
+        for index, commit in enumerate(fixture["commits"]):
+            if index == 0:
+                old_file.write_bytes(("\ufeff" + commit["text"].replace("\n", "\r\n")).encode("utf-8"))
+                git("add", "--", fixture["oldFile"])
+            elif index == 1:
+                git("mv", "--", fixture["oldFile"], fixture["file"])
+            else:
+                file.write_bytes(commit["text"].encode("utf-8"))
+                git("add", "--", fixture["file"])
+            git("commit", "--quiet", "-m", commit["label"], date=f"2025-01-0{index + 1}T12:00:00Z")
+
+        (user / "settings.json").write_text(json.dumps({
+            "chat.disableAIFeatures": True,
+            "security.workspace.trust.enabled": False,
+            "telemetry.telemetryLevel": "off",
+            "workbench.startupEditor": "none",
+            "window.confirmBeforeClose": "never",
+            "timeline.pageSize": fixture["pageSize"],
+            "timeline.pageOnScroll": False,
+            "git.timeline.showUncommitted": False,
+            "git.autorefresh": False,
+        }), encoding="utf-8")
+        key = "cmd" if sys.platform == "darwin" else "ctrl"
+        (user / "keybindings.json").write_text(json.dumps([
+            {"key": f"{key}+alt+q", "command": "workbench.action.quit"},
+            {"key": f"{key}+alt+t", "command": "timeline.focus"},
+        ]), encoding="utf-8")
+        labels = [commit["label"] for commit in reversed(fixture["commits"])]
+        with launch(playwright, reference, executable, workspace, profile, enable_extensions=True) as page:
+            quick_pick(page, "F1", ">View: Show Source Control")
+            expect(page.get_by_text(fixture["untrackedFile"], exact=True)).to_be_visible(timeout=15000)
+            quick_pick(page, "F1", ">View: Show Explorer")
+            open_file(page, workspace, fixture["file"])
+            header = page.locator(".pane-header").filter(has_text="Timeline")
+            if header.get_attribute("aria-expanded") == "false":
+                header.click()
+            page.keyboard.press(PRIMARY + "+Alt+t")
+            timeline = page.locator(".timeline-tree-view")
+            rows = timeline.locator(".monaco-list-row")
+            expect(rows.nth(0)).to_contain_text(labels[0], timeout=15000)
+            expect(rows.nth(1)).to_contain_text(labels[1])
+            expect(timeline.get_by_text(labels[2], exact=True)).to_have_count(0)
+            timeline.get_by_text("Load more", exact=True).click()
+            for index, label in enumerate(labels):
+                expect(rows.nth(index)).to_contain_text(label)
+            expect(timeline.get_by_text("Load more", exact=True)).to_have_count(0)
+            print("Git commit order, continuation and exhaustion passed", flush=True)
+
+            timeline.get_by_text(labels[0], exact=True).dblclick()
+            modified = page.locator(".monaco-diff-editor .modified .view-lines[data-mprt]:visible")
+            expect(modified).to_contain_text(fixture["commits"][-1]["text"].strip())
+            assert file.read_text(encoding="utf-8") == fixture["commits"][-1]["text"]
+            page.keyboard.press(PRIMARY + "+w")
+            print("a commit opens the historical comparison under its current name", flush=True)
+
+            open_file(page, workspace, fixture["file"])
+            if not timeline.get_by_text(labels[-1], exact=True).is_visible():
+                timeline.get_by_text("Load more", exact=True).click()
+            timeline.get_by_text(labels[-1], exact=True).dblclick()
+            expect(page.get_by_text("The editor could not be opened because the file was not found.",
+                                    exact=True)).to_be_visible()
+            page.keyboard.press(PRIMARY + "+w")
+            print("pinned Code-OSS cannot open the pre-rename revision through Timeline", flush=True)
+
+            open_file(page, workspace, fixture["file"])
+            quick_pick(page, "F1", ">Local History: Create Entry")
+            field = page.locator(".quick-input-widget input:visible")
+            field.fill(fixture["localLabel"])
+            field.press("Enter")
+            expect(timeline.get_by_text(fixture["localLabel"], exact=True)).to_be_visible()
+            expect(timeline.get_by_text(labels[0], exact=True)).to_be_visible()
+            filter_button = header.locator(".codicon-timeline-filter")
+            filter_button.click()
+            page.get_by_role("menuitemcheckbox", name="Git History").click()
+            expect(timeline.get_by_text(labels[0], exact=True)).to_have_count(0)
+            expect(timeline.get_by_text(fixture["localLabel"], exact=True)).to_be_visible()
+            header.hover()
+            filter_button.click()
+            page.get_by_role("menuitemcheckbox", name="Git History").click()
+            expect(timeline.get_by_text(labels[0], exact=True)).to_be_visible()
+            print("Local History coexists with Git History and survives filtering Git", flush=True)
+
+            for resource in (untracked, outside):
+                open_file(page, resource.parent, resource.name)
+                expect(page.get_by_text("Local History will track recent changes")).to_be_visible()
+                expect(timeline.get_by_text(labels[0], exact=True)).to_have_count(0)
+            print("untracked and non-repository files show an empty timeline", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
@@ -407,6 +538,7 @@ def main():
     scenarios = parser.add_mutually_exclusive_group()
     scenarios.add_argument("--management", action="store_true")
     scenarios.add_argument("--deleted", action="store_true")
+    scenarios.add_argument("--git-history", action="store_true")
     args = parser.parse_args()
     reference = args.reference.resolve()
     actual = subprocess.check_output(["git", "-C", str(reference), "rev-parse", "HEAD"], text=True).strip()
@@ -416,11 +548,14 @@ def main():
         runner, fixture, coverage = run_deleted, DELETED_FIXTURE, "FS-18"
     elif args.management:
         runner, fixture, coverage = run_management, MANAGEMENT_FIXTURE, "FS-17/FS-18"
+    elif args.git_history:
+        runner, fixture, coverage = run_git_history, GIT_FIXTURE, "FS-17 Git History"
     else:
         runner, fixture, coverage = run, FIXTURE, "FS-17"
     runner(reference, args.electron or reference / ".build/electron" / executable,
            json.loads(fixture.read_text(encoding="utf-8-sig")))
-    print(f"{PINNED} {sys.platform}: {coverage}/DOC-17 passed")
+    suffix = "" if args.git_history else "/DOC-17"
+    print(f"{PINNED} {sys.platform}: {coverage}{suffix} passed")
 
 
 if __name__ == "__main__":

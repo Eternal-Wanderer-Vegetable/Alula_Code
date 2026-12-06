@@ -11,6 +11,7 @@ class TimelineItem {
     required this.label,
     this.description,
     this.revision,
+    this.sequence = 0,
   });
 
   final String id;
@@ -18,14 +19,21 @@ class TimelineItem {
   final String label;
   final String? description;
   final String? revision;
+  final int sequence;
+
+  int compareAtSameTime(TimelineItem other) {
+    final bySequence = sequence.compareTo(other.sequence);
+    return bySequence == 0 ? id.compareTo(other.id) : bySequence;
+  }
 }
 
 @immutable
 class TimelinePage {
-  const TimelinePage({required this.items, this.cursor});
+  const TimelinePage({required this.items, this.cursor, this.emptyMessage});
 
   final List<TimelineItem> items;
   final String? cursor;
+  final String? emptyMessage;
 }
 
 abstract interface class TimelineProvider {
@@ -60,6 +68,7 @@ class TimelineSourceState {
   bool loaded = false;
   bool reachedLimit = false;
   Object? error;
+  String? emptyMessage;
 
   String get id => provider.id;
   String get label => provider.label;
@@ -121,7 +130,7 @@ class TimelineController extends ChangeNotifier {
           .compareTo(providerOrder[right.providerId]!);
       return byProvider != 0
           ? byProvider
-          : left.item.id.compareTo(right.item.id);
+          : left.item.compareAtSameTime(right.item);
     });
     return List<TimelineEntry>.unmodifiable(entries);
   }
@@ -240,8 +249,10 @@ class TimelineController extends ChangeNotifier {
       if (replace) source.items.clear();
       final existing = source.items.map((item) => item.id).toSet();
       source.items.addAll(page.items.where((item) => existing.add(item.id)));
-      source.items
-          .sort((left, right) => right.timestamp.compareTo(left.timestamp));
+      source.items.sort((left, right) {
+        final byTime = right.timestamp.compareTo(left.timestamp);
+        return byTime == 0 ? left.compareAtSameTime(right) : byTime;
+      });
       if (source.items.length > maxItemsPerSource) {
         source.items.removeRange(maxItemsPerSource, source.items.length);
       }
@@ -249,6 +260,7 @@ class TimelineController extends ChangeNotifier {
           source.items.length >= maxItemsPerSource && page.cursor != null;
       source.cursor = source.reachedLimit ? null : page.cursor;
       source.loaded = true;
+      source.emptyMessage = page.emptyMessage;
     } catch (error) {
       if (!_isCurrent(source, generation, resource)) return;
       source.error = error;
@@ -279,6 +291,7 @@ class TimelineController extends ChangeNotifier {
     source.loaded = false;
     source.reachedLimit = false;
     source.error = null;
+    source.emptyMessage = null;
   }
 }
 
@@ -379,6 +392,7 @@ class _TimelineViewState extends State<TimelineView> {
 
   Widget _buildContent() {
     final sources = _controller.sources;
+    final enabledSources = sources.where((source) => source.enabled);
     final items = _controller.visibleItems;
     return SizedBox(
       height: 240,
@@ -471,14 +485,17 @@ class _TimelineViewState extends State<TimelineView> {
                         ),
                       if (widget.resource != null &&
                           items.isEmpty &&
-                          sources.every(
-                            (source) => !source.loading && source.error == null,
+                          enabledSources.every(
+                            (source) =>
+                                !source.loading &&
+                                source.error == null &&
+                                source.emptyMessage == null,
                           ))
                         const ListTile(
                           dense: true,
                           title: Text('没有时间线条目'),
                         ),
-                      for (final source in sources)
+                      for (final source in enabledSources)
                         if (source.reachedLimit)
                           ListTile(
                             key: ValueKey('timeline-limit-${source.id}'),
@@ -508,7 +525,13 @@ class _TimelineViewState extends State<TimelineView> {
                             dense: true,
                             title: Text('${source.label} 加载中…'),
                           )
-                        else if (source.enabled && source.hasMore)
+                        else if (source.emptyMessage case final message?)
+                          ListTile(
+                            key: ValueKey('timeline-empty-${source.id}'),
+                            dense: true,
+                            title: Text(message),
+                          )
+                        else if (source.hasMore)
                           ListTile(
                             key: ValueKey('timeline-more-${source.id}'),
                             dense: true,
