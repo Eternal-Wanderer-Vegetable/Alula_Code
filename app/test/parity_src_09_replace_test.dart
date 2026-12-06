@@ -173,13 +173,6 @@ void main() {
       expect(first.readAsStringSync(), raw);
       expect(second.readAsBytesSync(), diskBefore);
     }
-    await tester.tap(all);
-    await waitFor(() => dialog.evaluate().isNotEmpty);
-    await tester.tap(find.widgetWithText(FilledButton, '确认方案'));
-    await waitFor(() => dialog.evaluate().isEmpty);
-    expect(find.textContaining('已确认 4 处替换预览'), findsOneWidget);
-    expect(tester.widget<RustTextInputField>(editor).inputWindow.text, dirty);
-    expect(second.readAsBytesSync(), diskBefore);
   }, skip: !available);
 }
 

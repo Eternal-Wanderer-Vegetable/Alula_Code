@@ -7807,6 +7807,16 @@
       "evidence": "固定版共享跨行、Emoji、捕获组和保留大小写夹具。工作台取消三种范围时原始磁盘及脏缓冲不变。见 docs/diagnostics/2026-12-07-p06/issue-115-search-replace-preview.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-610",
+      "name": "P06 SRC-10 全局替换提交与撤销",
+      "description": "Issue #116。确认后的替换使用 P02 文档事务、磁盘字节校验和原子保存，失败可重试，已写入项可撤销。",
+      "dependencies": ["feat-609", "feat-601"],
+      "status": "done",
+      "evidence": "真文件核对正常、脏缓冲、只读、并发磁盘改写、缓冲版本变化、重试和有冲突的撤销，见 docs/diagnostics/2026-12-07-p06/issue-116-search-replace-commit.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
