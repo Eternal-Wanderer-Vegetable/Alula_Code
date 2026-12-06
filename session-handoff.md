@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #118 对应 P06 SRC-12 / feat-612。`app/lib/search/search_editor_document.dart` 读取固定版 `.code-search` 文本格式，工作台复用现有真实文件保存、重开及结果位置检查。[复测记录](docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md)
+
+- 接续从最新 `main` 核对 #118 合并与关闭状态，再处理 #119 的重搜、配置复用、侧开和正文编辑。
+
 Issue #117 对应 P06 SRC-11 / feat-611。Quick Text Search 在 `app/lib/workbench/workbench_page.dart` 复用 Quick Input、搜索过程及已验证的 UTF-16 打开位置。[复测记录](docs/diagnostics/2026-12-07-p06/issue-117-quick-text-search.md)
 
 - 接续从最新 `main` 核对 #117 合并与关闭状态，再处理 #118 Search Editor 文件保存和重开。

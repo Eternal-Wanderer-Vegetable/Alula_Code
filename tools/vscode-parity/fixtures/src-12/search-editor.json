@@ -1,0 +1,12 @@
+{
+  "query": "(Needle😀)\n(next\\b)",
+  "include": "**/*.txt",
+  "exclude": "**/ignored/**",
+  "contextLines": 1,
+  "caseSensitive": true,
+  "isRegExp": true,
+  "useExcludeSettingsAndIgnoreFiles": false,
+  "relative": "样本.txt",
+  "source": "before\r\nprefix Needle😀\r\nnext suffix\r\nafter\r\n",
+  "body": "1 result - 1 file\n\n样本.txt:\n  1  before\n  2: prefix Needle😀\n  3: next suffix\n  4  after\n"
+}

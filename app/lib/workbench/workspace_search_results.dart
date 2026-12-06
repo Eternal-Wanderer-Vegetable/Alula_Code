@@ -118,6 +118,11 @@ class WorkspaceSearchResults extends StatefulWidget {
 }
 
 class WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
+  List<SearchResultLine> visibleResultLines() => [
+        for (final (row, _) in _project(includeCollapsed: true).rows)
+          if (row.line case final line?) line,
+      ];
+
   List<SearchHit> visibleHits() => [
         for (final (row, _) in _project(includeCollapsed: true).rows)
           if (row.line case final SearchHit hit) hit,

@@ -7827,6 +7827,16 @@
       "evidence": "固定版原生 Windows 和 Alula 共用 Unicode 文件夹具。真实进程复验取消、改词、UTF-16 定位及转 Search，见 docs/diagnostics/2026-12-07-p06/issue-117-quick-text-search.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-612",
+      "name": "P06 SRC-12 创建、保存和重开 Search Editor",
+      "description": "Issue #118。生成和读取固定版 .code-search 头与正文，验证真实保存、取消和结果导航。",
+      "dependencies": ["feat-597", "feat-604"],
+      "status": "done",
+      "evidence": "共享固定版 .code-search 夹具验证查询转义、上下文、磁盘往返和 Emoji 跨行定位，见 docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
