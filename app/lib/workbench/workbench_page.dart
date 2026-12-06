@@ -918,6 +918,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _searchInclude = TextEditingController();
   final _searchExclude = TextEditingController();
   bool _searchDetailsVisible = false;
+  bool _searchUseExcludesAndIgnoreFiles = true;
   final Map<String, WorkspaceWatcher> _watchers = {};
   Future<void> _watcherTransition = Future<void>.value();
 
@@ -8384,6 +8385,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (_searchIsRegExp) 'searchViewRegex': true,
         if (_searchContextLines != 0)
           'searchViewContextLines': _searchContextLines,
+        if (!_searchUseExcludesAndIgnoreFiles)
+          'searchViewUseExcludesAndIgnoreFiles': false,
         'focused': _focusedRegion,
         'openEditorsCollapsed': _openEditorsCollapsed,
         'openEditorsSortOrder': _openEditorsSortOrder.name,
@@ -8873,6 +8876,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final searchQuery = data['searchViewQuery'];
       if (searchQuery is String) _searchQuery.text = searchQuery;
       _searchCaseSensitive = data['searchViewCaseSensitive'] == true;
+      _searchUseExcludesAndIgnoreFiles =
+          data['searchViewUseExcludesAndIgnoreFiles'] != false;
+      if (!_searchUseExcludesAndIgnoreFiles) _searchDetailsVisible = true;
       _searchWholeWord = data['searchViewWholeWord'] == true;
       _searchIsRegExp = data['searchViewRegex'] == true;
       final searchContextLines = data['searchViewContextLines'];
@@ -32123,6 +32129,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         contextLines: _searchContextLines,
         include: _searchInclude.text,
         exclude: _searchExclude.text,
+        useExcludesAndIgnoreFiles: _searchUseExcludesAndIgnoreFiles,
       );
 
   Future<void> _searchWorkspace(
@@ -32133,6 +32140,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required int contextLines,
     required String include,
     required String exclude,
+    required bool useExcludesAndIgnoreFiles,
   }) async {
     final roots = _workspaceRoots;
     final core = _core;
@@ -32206,6 +32214,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 contextLines: contextLines,
                 include: include,
                 exclude: exclude,
+                useExcludesAndIgnoreFiles: useExcludesAndIgnoreFiles,
               );
             },
           ),
@@ -32215,11 +32224,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final Map<String, SearchPathFilter> paths;
     try {
+      final config = useExcludesAndIgnoreFiles ? _readExplorerSettings() : null;
       paths = SearchPathFilter.forWorkspace(
         roots: {for (final root in roots.paths) root: roots.label(root)},
         multiRoot: roots.isUntitled,
         include: include,
         exclude: exclude,
+        settings: {
+          for (final root in roots.paths)
+            root: SearchFolderSettings(
+              [
+                if (config != null) ...[
+                  config.user,
+                  config.workspace,
+                  if (config.folders[root] case final folder?) folder,
+                ],
+              ],
+              useExcludesAndIgnoreFiles: useExcludesAndIgnoreFiles,
+            ),
+        },
       )..removeWhere((root, _) => _unavailableWorkspaceRoots.contains(root));
     } on FormatException catch (error) {
       finish(failure: '搜索路径无效：${error.message}');
@@ -35889,7 +35912,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
         if (_searchDetailsVisible) ...[
           _buildSearchPathField('search-include', '要包含的文件', _searchInclude),
-          _buildSearchPathField('search-exclude', '要排除的文件', _searchExclude),
+          Row(
+            children: [
+              Expanded(
+                child: _buildSearchPathField(
+                    'search-exclude', '要排除的文件', _searchExclude),
+              ),
+              IconButton(
+                key: const ValueKey('search-use-excludes-and-ignore-files'),
+                tooltip: '使用排除设置和忽略文件',
+                isSelected: _searchUseExcludesAndIgnoreFiles,
+                onPressed: () => updateOption(() {
+                  _searchUseExcludesAndIgnoreFiles =
+                      !_searchUseExcludesAndIgnoreFiles;
+                }),
+                icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
+                selectedIcon: const Icon(Icons.filter_alt, size: 16),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
         ],
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),

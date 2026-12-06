@@ -378,6 +378,7 @@ class SearchService {
               '--json',
               '--no-config',
               '--crlf',
+              ...filter.ripgrepArguments,
               caseSensitive ? '--case-sensitive' : '--ignore-case',
               if (pattern.isRegExp) ...[
                 '--engine',
@@ -392,10 +393,15 @@ class SearchService {
               '.',
             ]
           : [
+              if (filter.useGlobalIgnoreFiles == false) ...[
+                '-c',
+                'core.excludesFile=',
+              ],
               'grep',
               '-n',
               '-I',
               '--untracked',
+              if (filter.useIgnoreFiles == false) '--no-exclude-standard',
               if (!caseSensitive) '-i',
               isRegExp ? '-E' : '-F',
               '-e',
@@ -431,7 +437,7 @@ class SearchService {
             if (result == null) return;
             if (result.path != lastPath) {
               lastPath = result.path;
-              allowed = filter.allows(result.path);
+              allowed = filter.allows(result.path, ripgrep: isRipgrep);
             }
             if (!allowed) return;
             if (result is SearchContextLine) {

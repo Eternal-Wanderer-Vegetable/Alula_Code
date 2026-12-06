@@ -1,0 +1,163 @@
+{
+  "query": "src02-ignore-needle",
+  "globalIgnore": "global-only.txt\n",
+  "parents": {
+    "left": {
+      ".ignore": "parent-only.txt\n",
+      ".gitignore": "parent-git.txt\n"
+    }
+  },
+  "roots": {
+    "left": {
+      ".hidden.txt": true,
+      ".gitignore": "nested/reinclude.txt\n",
+      "plain.txt": true,
+      "parent-only.txt": true,
+      "parent-git.txt": true,
+      "global-only.txt": true,
+      "nested/.gitignore": "git-only.txt\n!reblocked.txt\n",
+      "nested/.ignore": "ignore-only.txt\n!reinclude.txt\nreblocked.txt\n",
+      "nested/git-only.txt": true,
+      "nested/ignore-only.txt": true,
+      "nested/reinclude.txt": true,
+      "nested/reblocked.txt": true,
+      "config-file.txt": true,
+      "config-search.txt": true,
+      "scope.txt": true,
+      "cross.txt": true,
+      "node_modules/dependency.txt": true,
+      "same/add.js": true,
+      "same/add.ts": false,
+      "same/solo.js": true
+    },
+    "right": {
+      "plain.txt": true,
+      "scope.txt": true,
+      "cross.txt": true,
+      "parent-only.txt": true,
+      "parent-git.txt": true,
+      "global-only.txt": true,
+      "config-file.txt": true,
+      "config-search.txt": true
+    }
+  },
+  "settings": {
+    "user": {
+      "files.exclude": {
+        "**/config-file.txt": true,
+        "**/cross.txt": true
+      },
+      "search.exclude": {
+        "**/config-search.txt": true,
+        "**/scope.txt": true,
+        "**/*.js": { "when": "$(basename).ts" }
+      }
+    },
+    "workspace": {
+      "search.exclude": { "**/cross.txt": false }
+    },
+    "left": {
+      "search.exclude": { "**/scope.txt": false }
+    },
+    "right": {
+      "files.exclude": { "**/config-file.txt": false }
+    }
+  },
+  "cases": [
+    {
+      "id": "defaults outside a Git repository",
+      "roots": ["left"],
+      "defaults": true,
+      "omitted": [
+        "left/nested/git-only.txt",
+        "left/nested/ignore-only.txt",
+        "left/nested/reblocked.txt",
+        "left/node_modules/dependency.txt"
+      ]
+    },
+    {
+      "id": "settings merge per folder and search overrides files",
+      "roots": ["left", "right"],
+      "omitted": [
+        "left/config-file.txt",
+        "left/config-search.txt",
+        "left/nested/git-only.txt",
+        "left/nested/ignore-only.txt",
+        "left/nested/reblocked.txt",
+        "left/node_modules/dependency.txt",
+        "left/same/add.js",
+        "right/config-search.txt",
+        "right/scope.txt"
+      ]
+    },
+    {
+      "id": "parent ignore opt-in in one folder only",
+      "roots": ["left", "right"],
+      "defaults": true,
+      "overrides": { "left": { "search.useParentIgnoreFiles": true } },
+      "omitted": [
+        "left/nested/git-only.txt",
+        "left/nested/ignore-only.txt",
+        "left/nested/reblocked.txt",
+        "left/node_modules/dependency.txt",
+        "left/parent-only.txt",
+        "left/parent-git.txt"
+      ]
+    },
+    {
+      "id": "global ignore opt-in in one folder only",
+      "roots": ["left", "right"],
+      "defaults": true,
+      "overrides": { "left": { "search.useGlobalIgnoreFiles": true } },
+      "omitted": [
+        "left/global-only.txt",
+        "left/nested/git-only.txt",
+        "left/nested/ignore-only.txt",
+        "left/nested/reblocked.txt",
+        "left/node_modules/dependency.txt"
+      ]
+    },
+    {
+      "id": "local disabled also bypasses parent and global, while settings remain active",
+      "roots": ["left"],
+      "overrides": {
+        "left": {
+          "search.useIgnoreFiles": false,
+          "search.useGlobalIgnoreFiles": true,
+          "search.useParentIgnoreFiles": true
+        }
+      },
+      "omitted": [
+        "left/config-file.txt",
+        "left/config-search.txt",
+        "left/node_modules/dependency.txt",
+        "left/same/add.js"
+      ]
+    },
+    {
+      "id": "temporary bypass preserves the explicit exclude",
+      "roots": ["left", "right"],
+      "bypass": true,
+      "exclude": "config-file.txt",
+      "omitted": ["left/config-file.txt", "right/config-file.txt"]
+    },
+    {
+      "id": "scoped explicit include can override an ignore file",
+      "roots": ["left", "right"],
+      "include": "./left/nested/git-only.txt",
+      "expected": ["left/nested/git-only.txt"]
+    },
+    {
+      "id": "explicit include still obeys configured excludes",
+      "roots": ["left"],
+      "include": "config-file.txt",
+      "expected": []
+    },
+    {
+      "id": "switching to another root resolves only that folder and window settings",
+      "roots": ["right"],
+      "noWorkspaceSettings": true,
+      "omitted": ["right/config-search.txt", "right/cross.txt", "right/scope.txt"]
+    }
+  ]
+}
