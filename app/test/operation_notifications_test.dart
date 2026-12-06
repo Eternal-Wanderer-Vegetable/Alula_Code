@@ -30,8 +30,13 @@ void main() {
     );
     expect(
         await service.search('nothing-matches-this-query').toList(), isEmpty);
+    expect(await service.search('[').toList(), isEmpty);
     await expectLater(
-        service.search('[').toList(), throwsA(isA<ProcessException>()));
+        service.search('[', isRegExp: true).toList(), throwsFormatException);
+    await expectLater(
+      service.search('(?=seed)', isRegExp: true).toList(),
+      throwsA(isA<ProcessException>()),
+    );
   });
 
   test('cancel waits for a process still being started and reaps it once',

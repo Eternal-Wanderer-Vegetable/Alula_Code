@@ -31,3 +31,14 @@ Windows 用同一 1,200 文件语料独立编译 Dart AOT 搜索探针，循环�
 ## 影响分析
 
 GitNexus 修改前对搜索面板、结果打开和查询入口评为 LOW，对 SearchService 与工作区根更新评为 MEDIUM。精确查询未解析出搜索方法和 Flutter dispose 的部分调用，已核对工作台入口、框架生命周期和现有测试调用。全范围扫描为 11 个文件、35 个符号、421 条流程，等级 CRITICAL。图谱把新增的私有 `_parse` 关联到其他文件的同名函数和流程。源码复核该解析函数的调用只来自同文件的 `SearchPathFilter.forWorkspace`。
+
+## 与 SRC-01 对齐
+
+PR #153 合入后，匹配选项和路径条件共用搜索任务。普通命中、同一行拆分的命中以及上下文行都携带来源根。文件筛选在派发结果与消耗命中限额之前进行，限额按所有根的匹配次数累计。点击结果保留 #153 的 UTF-16 跨行选区和 CRLF 到 LF 的映射。
+
+组合回归覆盖排除文件的上下文、跨根命中限额及次根同名文件的上下文回跳与跨行选区。固定版两套夹具分别通过 14 和 12 个场景。Windows 与 WSL2 分别通过 46 项专项。Windows 完整门禁的 Flutter 为 2,424 项通过、6 项跳过，静态分析无问题。仓库 harness 100/100。
+
+```powershell
+cd app
+flutter test --no-pub -j 1 test/parity_src_01_test.dart test/parity_src_02_test.dart test/search_service_test.dart test/operation_notifications_test.dart test/workspace_search_decorations_test.dart test/parity_fs_12_test.dart
+```

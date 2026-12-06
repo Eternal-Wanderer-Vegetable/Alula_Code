@@ -4,10 +4,15 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
-Issue #104 对应 P06 SRC-02 / feat-598，分支 `codex/issue-104-search-path-filters` 基于 `1d250a07`。路径条件编译位于 `app/lib/search/search_path_filter.dart`，各根流式搜索复用 `app/lib/search/search_service.dart`，筛选输入和结果回跳位于 `app/lib/workbench/workbench_page.dart`。[验收记录](docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md)
+Issue #104 对应 P06 SRC-02 / feat-598，分支 `codex/issue-104-search-path-filters` 已与 `59df8660` 对齐。路径条件编译位于 `app/lib/search/search_path_filter.dart`，各根流式搜索复用 `app/lib/search/search_service.dart`，筛选输入和结果回跳位于 `app/lib/workbench/workbench_page.dart`。[验收记录](docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md)
 
-- 固定版 Windows 参考与 Alula Windows、WSL2 专项已复验。系统级桌面输入、macOS 实机和配置化排除项仍待后续验收。
+- 对齐 #153 后，正则、跨行、上下文和多根路径筛选共用搜索。固定版 Windows 参考、Alula Windows 与 WSL2 专项复验见验收记录。系统级桌面输入、macOS 实机和配置化排除项仍待后续验收。
 - Next Session 首步：从最新 `origin/main` 核对 #104 关联 PR 与 docs/03，再继续独立的搜索待办。
+
+Issue #103 对应 P06 SRC-01 / feat-597，分支 codex/issue-103-search-options 基于 1d250a07。搜索参数和结果解析位于 app/lib/search/，选项入口与命中选择位于 app/lib/workbench/workbench_page.dart。[复测记录](docs/diagnostics/2026-12-06-p06/issue-103-workspace-search.md)
+
+- 共享夹具复验固定版与 Alula 的 Unicode、LF/CRLF、上下文及错误状态，并验证点击跨行结果后的 Rust 编辑选择。原生桌面窗口与 macOS 实机待复测。
+- Next Session 首步：核对 #103 的关联 PR 与 CI，从最新 main 按 docs/03 选择下一独立项。
 
 Issue #102 对应 P06 FS-17 / feat-596，分支 `codex/issue-102-git-timeline` 基于 `99e80781`。历史查询位于 `app/lib/git/git_cli.dart`，提供程序在 `app/lib/workbench/git_timeline.dart`，筛选与预览复用工作台入口。[复测记录](docs/diagnostics/2026-12-06-p06/issue-102-git-timeline.md)
 

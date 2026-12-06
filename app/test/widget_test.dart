@@ -3594,6 +3594,7 @@ void main() {
   });
 
   testWidgets('feat-search 搜索视图：Ctrl+Shift+F/流式结果/点击跳行', (tester) async {
+    mockNativeDragDrop();
     await tester.runAsync(() async {
       final repo = await createTempRepo(
           prefix: 'alula_search_widget',
@@ -3642,6 +3643,11 @@ void main() {
       expect(find.textContaining('needle.py'), findsOneWidget,
           reason: '文件名展示');
 
+      final status = tester.widget<Text>(
+        find.byKey(const ValueKey('search-status')),
+      );
+      final exactRanges = status.data!.contains('ripgrep');
+
       // 点击命中 → 打开文件
       await tester.tap(find.byKey(const ValueKey('search-hit-0')));
       await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -3651,8 +3657,12 @@ void main() {
           tester.widget<TextField>(find.byType(TextField).last);
       expect(editor.controller!.text, contains('find the needle here'),
           reason: '命中文件应在编辑器打开（.last 排除侧栏搜索框）');
-      expect(editor.controller!.selection.baseOffset, 0,
-          reason: '命中在第 1 行，光标应跳到行首');
+      final controller = editor.controller!;
+      if (exactRanges) {
+        expect(controller.selection.textInside(controller.text), 'needle');
+      } else {
+        expect(controller.selection, const TextSelection.collapsed(offset: 0));
+      }
     });
   });
 

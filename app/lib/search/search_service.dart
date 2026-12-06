@@ -15,35 +15,56 @@ import 'dart:io';
 
 import '../process/process_lifecycle.dart';
 import 'search_path_filter.dart';
+import 'search_pattern.dart';
 
-/// 一条搜索命中。
-class SearchHit {
-  const SearchHit({
+/// A matching block or a context line from a workspace search.
+sealed class SearchResultLine {
+  const SearchResultLine({
     required this.path,
     required this.line,
     required this.lineText,
-    this.matchRanges = const [],
     this.root,
   });
 
-  /// 相对工作区根的路径（'/' 分隔）。
+  /// Workspace-relative path.
   final String path;
 
-  /// The workspace root used to search [path]. Raw parser results have no root.
+  /// The filesystem root that produced this result. Raw parser results omit it.
   final String? root;
 
-  /// 1-based 行号。
+  /// 1-based starting line.
   final int line;
 
-  /// 该行文本（已去行尾换行）。
+  /// Text without the final line ending, except when a match includes it.
+  /// Embedded line endings retain their original width.
   final String lineText;
-
-  /// Relative UTF-16 match ranges. Backends that do not provide submatch
-  /// offsets leave this empty; the editor can then mark the result line.
-  final List<SearchHitRange> matchRanges;
 }
 
-/// A half-open match range relative to [SearchHit.lineText], in UTF-16 units.
+class SearchHit extends SearchResultLine {
+  const SearchHit({
+    required super.path,
+    required super.line,
+    required super.lineText,
+    super.root,
+    this.matchRanges = const [],
+  });
+
+  /// git grep reports matching lines and leaves these offsets empty.
+  final List<SearchHitRange> matchRanges;
+
+  int get matchCount => matchRanges.isEmpty ? 1 : matchRanges.length;
+}
+
+class SearchContextLine extends SearchResultLine {
+  const SearchContextLine({
+    required super.path,
+    required super.line,
+    required super.lineText,
+    super.root,
+  });
+}
+
+/// A half-open UTF-16 match range relative to the first line of a [SearchHit].
 class SearchHitRange {
   const SearchHitRange({required this.startUtf16, required this.endUtf16});
 
@@ -51,75 +72,105 @@ class SearchHitRange {
   final int endUtf16;
 }
 
-/// 解析 ripgrep `--json` 的单行输出；只关心 match 事件，其余返回 null。
 SearchHit? parseRgJsonLine(String line) {
-  if (line.trim().isEmpty) return null;
+  final result = _parseRgResult(line, maxRanges: 500);
+  return result is SearchHit ? result : null;
+}
+
+SearchResultLine? _parseRgResult(
+  String line, {
+  required int maxRanges,
+  String? root,
+}) {
   Object? decoded;
   try {
     decoded = jsonDecode(line);
-  } catch (_) {
+  } on FormatException {
     return null;
   }
-  if (decoded is! Map || decoded['type'] != 'match') return null;
+  if (decoded is! Map) return null;
+  final type = decoded['type'];
+  if (type != 'match' && type != 'context') return null;
   final data = decoded['data'];
   if (data is! Map) return null;
   final pathObj = data['path'];
   final linesObj = data['lines'];
   final lineNum = data['line_number'];
-  final textObj = linesObj is Map ? linesObj['text'] : null;
-  final pathText = pathObj is Map ? pathObj['text'] : null;
-  if (pathText is! String || lineNum is! int || textObj is! String) return null;
-  final lineText = textObj.endsWith('\n')
-      ? textObj.substring(0, textObj.length - 1)
-      : textObj;
+  final rawText = linesObj is Map ? linesObj['text'] : null;
+  final rawPath = pathObj is Map ? pathObj['text'] : null;
+  if (rawPath is! String || lineNum is! int || rawText is! String) return null;
+
+  final path = _searchRelativePath(rawPath);
+  final endOfContent = rawText.endsWith('\r\n')
+      ? rawText.length - 2
+      : (rawText.endsWith('\n') ? rawText.length - 1 : rawText.length);
+  if (type == 'context') {
+    return SearchContextLine(
+      root: root,
+      path: path,
+      line: lineNum,
+      lineText: rawText.substring(0, endOfContent),
+    );
+  }
+
+  final byteRanges = <(int, int)>[];
   final submatches = data['submatches'];
-  final ranges = <SearchHitRange>[];
   if (submatches is List) {
     for (final submatch in submatches) {
+      if (byteRanges.length >= maxRanges) break;
       if (submatch is! Map) continue;
-      final startByte = submatch['start'];
-      final endByte = submatch['end'];
-      if (startByte is! int || endByte is! int || endByte <= startByte) {
-        continue;
+      final start = submatch['start'];
+      final end = submatch['end'];
+      if (start is int && end is int && start >= 0 && end >= start) {
+        byteRanges.add((start, end));
       }
-      final start = _utf16OffsetAtUtf8Byte(lineText, startByte);
-      final end = _utf16OffsetAtUtf8Byte(lineText, endByte);
-      if (start == null || end == null || end <= start) continue;
-      ranges.add(SearchHitRange(startUtf16: start, endUtf16: end));
     }
   }
+  final offsets = _utf16OffsetsAtUtf8Bytes(rawText, {
+    for (final (start, end) in byteRanges) ...[start, end],
+  });
+  final ranges = <SearchHitRange>[];
+  var textEnd = endOfContent;
+  for (final (startByte, endByte) in byteRanges) {
+    final start = offsets[startByte];
+    final end = offsets[endByte];
+    if (start == null || end == null) continue;
+    ranges.add(SearchHitRange(startUtf16: start, endUtf16: end));
+    if (end > textEnd) textEnd = end;
+  }
   return SearchHit(
-    path: pathText,
+    root: root,
+    path: path,
     line: lineNum,
-    lineText: lineText,
+    lineText: rawText.substring(0, textEnd),
     matchRanges: List.unmodifiable(ranges),
   );
 }
 
-/// Converts a UTF-8 byte boundary from ripgrep into Dart's UTF-16 offsets.
-/// Returns null when the byte offset splits a UTF-8 code point.
-int? _utf16OffsetAtUtf8Byte(String text, int byteOffset) {
-  if (byteOffset < 0) return null;
+/// Converts only requested UTF-8 boundaries into offsets, in one pass.
+/// Byte indices inside a UTF-8 code point have no entry in the result.
+Map<int, int> _utf16OffsetsAtUtf8Bytes(String text, Set<int> boundaries) {
+  final offsets = <int, int>{};
   var bytes = 0;
   var utf16 = 0;
   for (final rune in text.runes) {
-    if (bytes == byteOffset) return utf16;
-    final runeBytes = rune <= 0x7f
+    if (boundaries.contains(bytes)) offsets[bytes] = utf16;
+    if (offsets.length == boundaries.length) return offsets;
+    bytes += rune <= 0x7f
         ? 1
         : rune <= 0x7ff
-            ? 2
-            : rune <= 0xffff
-                ? 3
-                : 4;
-    if (byteOffset < bytes + runeBytes) return null;
-    bytes += runeBytes;
+        ? 2
+        : rune <= 0xffff
+        ? 3
+        : 4;
     utf16 += rune > 0xffff ? 2 : 1;
   }
-  return bytes == byteOffset ? utf16 : null;
+  if (boundaries.contains(bytes)) offsets[bytes] = utf16;
+  return offsets;
 }
 
 /// 解析 `git grep -n` 输出行（path:line:text；路径内含冒号按前三段切）。
-SearchHit? parseGitGrepLine(String line) {
+SearchHit? parseGitGrepLine(String line, {String? root}) {
   if (line.isEmpty) return null;
   final first = line.indexOf(':');
   if (first < 0) return null;
@@ -129,7 +180,16 @@ SearchHit? parseGitGrepLine(String line) {
   final lineNum = int.tryParse(line.substring(first + 1, second));
   if (lineNum == null) return null;
   return SearchHit(
-      path: path, line: lineNum, lineText: line.substring(second + 1));
+    root: root,
+    path: root == null ? path : _searchRelativePath(path),
+    line: lineNum,
+    lineText: line.substring(second + 1),
+  );
+}
+
+String _searchRelativePath(String rawPath) {
+  final path = Platform.isWindows ? rawPath.replaceAll(r'\', '/') : rawPath;
+  return path.startsWith('./') ? path.substring(2) : path;
 }
 
 /// 进程启动器（与 Process.start 对齐，测试可注入）。
@@ -171,31 +231,42 @@ class SearchService {
     String? workingRoot,
   }) async {
     final directory = workingRoot ?? root;
-    final process =
-        await starter(executable, args, workingDirectory: directory);
+    final process = await starter(
+      executable,
+      args,
+      workingDirectory: directory,
+    );
     try {
       registerProcess?.call(process.pid, 'search', label, directory);
     } catch (_) {
       process.kill();
       rethrow;
     }
-    unawaited(process.exitCode.then((_) {
-      try {
-        unregisterProcess?.call(process.pid);
-      } catch (_) {}
-    }, onError: (Object _) {
-      try {
-        unregisterProcess?.call(process.pid);
-      } catch (_) {}
-    }));
+    unawaited(
+      process.exitCode.then(
+        (_) {
+          try {
+            unregisterProcess?.call(process.pid);
+          } catch (_) {}
+        },
+        onError: (Object _) {
+          try {
+            unregisterProcess?.call(process.pid);
+          } catch (_) {}
+        },
+      ),
+    );
     return process;
   }
 
   /// 探测可用后端；都不可用返回 null。
   Future<SearchBackend?> detectBackend() =>
       _detectBackend((executable, args) async {
-        final process = await _startTracked(executable, args,
-            label: '$executable ${args.first}');
+        final process = await _startTracked(
+          executable,
+          args,
+          label: '$executable ${args.first}',
+        );
         return _probeSucceeded(process);
       });
 
@@ -237,11 +308,15 @@ class SearchService {
   Stream<SearchHit> search(
     String query, {
     bool caseSensitive = false,
+    bool wholeWord = false,
+    bool isRegExp = false,
+    int contextLines = 0,
     SearchBackend? backend,
     Map<String, SearchPathFilter>? paths,
     void Function(SearchBackend?)? onBackend,
+    void Function(SearchContextLine)? onContext,
   }) {
-    late final StreamController<SearchHit> controller;
+    late final StreamController<SearchResultLine> controller;
     Future<void>? running;
     Process? activeProcess;
     var cancelled = false;
@@ -253,8 +328,12 @@ class SearchService {
       required String label,
     }) async {
       if (cancelled) return null;
-      final process = await _startTracked(executable, args,
-          label: label, workingRoot: searchRoot);
+      final process = await _startTracked(
+        executable,
+        args,
+        label: label,
+        workingRoot: searchRoot,
+      );
       if (cancelled) {
         process.kill();
         await process.exitCode;
@@ -269,8 +348,12 @@ class SearchService {
       String executable,
       List<String> args,
     ) async {
-      final process = await start(searchRoot, executable, args,
-          label: '$executable ${args.first}');
+      final process = await start(
+        searchRoot,
+        executable,
+        args,
+        label: '$executable ${args.first}',
+      );
       if (process == null) return null;
       final result = await _probeSucceeded(process);
       activeProcess = null;
@@ -283,24 +366,49 @@ class SearchService {
       String directory,
       SearchPathFilter filter,
       SearchBackend resolved,
+      ({String pattern, bool isRegExp, bool multiline}) pattern,
     ) async {
       final isRipgrep = resolved == SearchBackend.ripgrep;
       final executable = isRipgrep ? 'rg' : 'git';
+      if (!isRipgrep && (pattern.multiline || wholeWord || contextLines > 0)) {
+        throw UnsupportedError('全词、跨行和上下文搜索需要 ripgrep。');
+      }
       final args = isRipgrep
-          ? ['--json', if (!caseSensitive) '-i', '--', query, '.']
+          ? [
+              '--json',
+              '--no-config',
+              '--crlf',
+              caseSensitive ? '--case-sensitive' : '--ignore-case',
+              if (pattern.isRegExp) ...[
+                '--engine',
+                'auto',
+              ] else
+                '--fixed-strings',
+              if (pattern.multiline) '--multiline',
+              if (contextLines > 0) ...['--context', '$contextLines'],
+              '--regexp',
+              pattern.pattern,
+              '--',
+              '.',
+            ]
           : [
               'grep',
               '-n',
               '-I',
               '--untracked',
               if (!caseSensitive) '-i',
+              isRegExp ? '-E' : '-F',
               '-e',
               query,
               '--',
-              '.'
+              '.',
             ];
-      final process = await start(directory, executable, args,
-          label: isRipgrep ? 'rg search' : 'git grep');
+      final process = await start(
+        directory,
+        executable,
+        args,
+        label: isRipgrep ? 'rg search' : 'git grep',
+      );
       if (process == null) return;
 
       final errorBytes = <int>[];
@@ -308,36 +416,35 @@ class SearchService {
       var hitLimit = false;
       String? lastPath;
       var allowed = false;
-      final parse = isRipgrep ? parseRgJsonLine : parseGitGrepLine;
       final stdout = process.stdout
           .transform(const Utf8Decoder(allowMalformed: true))
           .transform(const LineSplitter())
           .forEach((line) {
-        if (cancelled || hitLimit) return;
-        final hit = parse(line);
-        if (hit == null) return;
-        var path =
-            Platform.isWindows ? hit.path.replaceAll(r'\', '/') : hit.path;
-        if (path.startsWith('./')) path = path.substring(2);
-        if (path != lastPath) {
-          lastPath = path;
-          allowed = filter.allows(path);
-        }
-        if (!allowed) return;
-        if (count >= maxHits) {
-          hitLimit = true;
-          process.kill();
-          return;
-        }
-        count++;
-        controller.add(SearchHit(
-          root: directory,
-          path: path,
-          line: hit.line,
-          lineText: hit.lineText,
-          matchRanges: hit.matchRanges,
-        ));
-      });
+            if (cancelled || hitLimit) return;
+            final result = isRipgrep
+                ? _parseRgResult(
+                    line,
+                    maxRanges: maxHits - count,
+                    root: directory,
+                  )
+                : parseGitGrepLine(line, root: directory);
+            if (result == null) return;
+            if (result.path != lastPath) {
+              lastPath = result.path;
+              allowed = filter.allows(result.path);
+            }
+            if (!allowed) return;
+            if (result is SearchContextLine) {
+              if (onContext != null) controller.add(result);
+              return;
+            }
+            count += (result as SearchHit).matchCount;
+            controller.add(result);
+            if (count >= maxHits) {
+              hitLimit = true;
+              process.kill();
+            }
+          });
       final stderr = process.stderr.forEach(
         (chunk) =>
             errorBytes.addAll(chunk.take(errorLimit - errorBytes.length)),
@@ -355,13 +462,21 @@ class SearchService {
 
     Future<void> run() async {
       try {
-        if (query.trim().isEmpty) return;
+        if (query.trim().isEmpty || maxHits < 1) return;
+        if (isRegExp) RegExp(query, unicode: true);
+        RangeError.checkValueInInterval(contextLines, 0, 20, 'contextLines');
+        final pattern = ripgrepPattern(
+          query,
+          isRegExp: isRegExp,
+          wholeWord: wholeWord,
+        );
         final backends = <SearchBackend>{};
         final selected = paths ?? {root: const SearchPathFilter.all()};
         for (final MapEntry(key: directory, value: filter)
             in selected.entries) {
           if (cancelled || count >= maxHits) return;
-          final resolved = backend ??
+          final resolved =
+              backend ??
               defaultBackend ??
               (backends.contains(SearchBackend.ripgrep)
                   ? SearchBackend.ripgrep
@@ -371,7 +486,7 @@ class SearchService {
           if (cancelled) return;
           if (resolved == null) continue;
           if (backends.add(resolved)) onBackend?.call(resolved);
-          await searchRoot(directory, filter, resolved);
+          await searchRoot(directory, filter, resolved, pattern);
         }
         if (!cancelled && backends.isEmpty) onBackend?.call(null);
       } catch (error, stack) {
@@ -386,7 +501,7 @@ class SearchService {
       }
     }
 
-    controller = StreamController<SearchHit>(
+    controller = StreamController<SearchResultLine>(
       onListen: () => running = run(),
       onCancel: () async {
         cancelled = true;
@@ -394,6 +509,12 @@ class SearchService {
         await running;
       },
     );
-    return controller.stream;
+    return controller.stream.where((result) {
+      if (result is SearchContextLine) {
+        onContext?.call(result);
+        return false;
+      }
+      return true;
+    }).cast<SearchHit>();
   }
 }

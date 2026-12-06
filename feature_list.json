@@ -7656,6 +7656,16 @@
       "phase": "P06"
     },
     {
+      "id": "feat-597",
+      "name": "P06 SRC-01 全文搜索匹配选项与跨行结果",
+      "description": "Issue #103。复用现有全文搜索子进程，对照大小写、全词、正则、跨行、上下文与错误状态，验证 Unicode、BOM 和 CRLF 的命中位置。",
+      "dependencies": ["feat-018"],
+      "status": "done",
+      "evidence": "固定版 Code-OSS 14 项共享夹具、Alula 全文搜索与编辑器选区复验。命令、平台、内存观测和待复测范围见 docs/diagnostics/2026-12-06-p06/issue-103-workspace-search.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
       "id": "feat-598",
       "name": "P06 SRC-02 全文搜索 include/exclude 路径匹配",
       "description": "Issue #104。补齐搜索视图的 glob、多根路径与排除优先，按结果来源根回跳。",
