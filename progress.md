@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P06 SRC-11 / feat-611 Quick Text Search 选择器（Issue #117）
+
+- Quick Access 的 `%` 搜索有界候选，按键切换会临时预览匹配位置，关闭恢复源编辑器。改词和取消回收真实进程，转完整搜索保留字面查询及大小写语义。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-117-quick-text-search.md)
+
 ### P06 SRC-10 / feat-610 全局替换提交与撤销（Issue #116）
 
 - 已确认计划通过 P02 文档事务写入暂存文件，磁盘字节核对通过后原子发布。搜索栏显示成功、失败和已撤销文件。只读转可写可重试，冲突时保护外部版本，撤销能复原磁盘原字节及原先未保存的缓冲。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-116-search-replace-commit.md)

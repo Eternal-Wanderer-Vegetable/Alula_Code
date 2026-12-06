@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #117 对应 P06 SRC-11 / feat-611。Quick Text Search 在 `app/lib/workbench/workbench_page.dart` 复用 Quick Input、搜索过程及已验证的 UTF-16 打开位置。[复测记录](docs/diagnostics/2026-12-07-p06/issue-117-quick-text-search.md)
+
+- 接续从最新 `main` 核对 #117 合并与关闭状态，再处理 #118 Search Editor 文件保存和重开。
+
 Issue #116 对应 P06 SRC-10 / feat-610。实际写入位于 `app/lib/search/search_replace_transaction.dart`，工作台管理确认计划、逐文件提交、重试和最近一次搜索替换撤销。[复测记录](docs/diagnostics/2026-12-07-p06/issue-116-search-replace-commit.md)
 
 - 接续从最新 `main` 核对 #116 合并与关闭状态，再处理 #117 Quick Text Search。

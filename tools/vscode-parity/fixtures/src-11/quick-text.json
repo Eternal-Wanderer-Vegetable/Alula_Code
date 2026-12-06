@@ -1,0 +1,9 @@
+{
+  "query": "Needle😀",
+  "requery": "Beta二",
+  "files": {
+    "origin.txt": "origin unchanged\n",
+    "a-matches.txt": "prefix Needle😀 suffix\r\nrepeat Needle😀 here\r\n",
+    "z-alternate.txt": "alt Beta二 tail\n"
+  }
+}

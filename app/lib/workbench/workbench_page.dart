@@ -2014,6 +2014,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       showInPalette: false,
     );
     reg('view.search', '查看', '全局搜索…', () async => _revealSearchView());
+    reg('workbench.action.quickTextSearch', '搜索', '快速搜索…', () async {
+      unawaited(_showQuickTextSearch());
+    });
     reg(
       findInExplorerFolderCommandId,
       '资源管理器',
@@ -7735,6 +7738,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               prefixRedirect: redirect),
         ),
         (
+          prefix: '%',
+          title: '快速搜索',
+          command: 'workbench.action.quickTextSearch',
+          run: (value, redirect) => _showQuickTextSearch(
+              initialValue: value, restoreFocus: restoreFocus, prefixRedirect: redirect),
+        ),
+        (
           prefix: 'view ',
           title: '打开视图',
           command: openViewCommandId,
@@ -7998,6 +8008,383 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       itemsProvider: navigation == null ? itemsFor : null,
       commands: _commands,
     ));
+  }
+
+  Future<void> _showQuickTextSearch({
+    String initialValue = '%',
+    FocusNode? restoreFocus,
+    _QuickAccessRedirect? prefixRedirect,
+  }) async {
+    final core = _core;
+    final roots = _workspaceRoots;
+    final group = _focused;
+    final startingInput = group.activeDocId;
+    final previousFocus = restoreFocus ?? QuickInput.externalFocus();
+    final workspace = _quickOpenWorkspaceGeneration;
+    bool currentWorkspace() => mounted &&
+        !_disposing &&
+        workspace == _quickOpenWorkspaceGeneration &&
+        identical(_groups[group.region], group);
+    final config = _readExplorerSettings();
+    final smartCase = (config.workspace['search.smartCase'] ??
+            config.user['search.smartCase']) == true;
+    bool caseSensitive(String query) =>
+        smartCase && query.toLowerCase() != query;
+    String queryText(String value) =>
+        value.startsWith('%') ? value.substring(1) : value;
+    var request = 0;
+    var previewRequest = 0;
+    var closed = false;
+    var cleanup = Future<void>.value();
+    var previewTail = Future<void>.value();
+    StreamIterator<SearchHit>? activeIterator;
+    Completer<void>? bufferCancellation;
+    VoidCallback? restorePreview;
+    SearchHit? previewed;
+    VoidCallback? redirect;
+    String? transferQuery;
+    String? failure;
+
+    void cancelSearch() {
+      bufferCancellation?.complete();
+      bufferCancellation = null;
+      if (activeIterator case final iterator?) {
+        activeIterator = null;
+        cleanup = Future.wait<void>([cleanup, iterator.cancel()]).then((_) {});
+      }
+    }
+
+    void resetPreview() {
+      final restore = restorePreview;
+      restorePreview = null;
+      previewed = null;
+      restore?.call();
+    }
+
+    void close() {
+      if (closed) return;
+      closed = true;
+      previewRequest++;
+      cancelSearch();
+      resetPreview();
+    }
+
+    String? pathFor(SearchHit hit) =>
+        hit.root == null ? null : p.normalize(p.join(hit.root!, hit.path));
+
+    Future<void> preview(SearchHit hit, int generation, int revision) async {
+      bool current() => currentWorkspace() && !closed &&
+          generation == request && revision == previewRequest;
+      if (!current() || identical(previewed, hit)) return;
+      final path = pathFor(hit);
+      if (path == null) return;
+      final sharedPreview = previewed != null && pathFor(previewed!) == path;
+      if (!sharedPreview) {
+        resetPreview();
+        final existing = group.docs.where((doc) =>
+            doc.path != null && _pathsEqual(doc.path!, path)).firstOrNull;
+        final originalVersion = existing?.doc.version;
+        final originalSelection = existing?.selectionSet;
+        final originalColumns = existing?.columnSelection;
+        final originalScroll = existing?._scrollOffset;
+        await _openFileByPath(
+          path,
+          searchEncoding: hit.encoding,
+          openInModal: false,
+          inBackground: true,
+          targetForOpen: (_) => current() ? group : null,
+        );
+        if (!currentWorkspace()) return;
+        final view = group.active;
+        if (view == null || view.path == null || !_pathsEqual(view.path!, path)) return;
+        final openedVersion = view.doc.version;
+        restorePreview = () {
+          if (!currentWorkspace() || !group.docs.contains(view)) return;
+          final wasActive = identical(group.active, view);
+          if (wasActive &&
+              startingInput != null &&
+              group.docs.any((doc) => doc.id == startingInput)) {
+            setState(() => group.activeDocId = startingInput);
+            _syncCommandContext();
+          }
+          if (existing == null && !view.isDirty && view.doc.version == openedVersion) {
+            if (identical(group.active, view)) {
+              _closeDocNow(group, view, keepEmptyGroup: true);
+            } else {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (currentWorkspace() &&
+                    !identical(group.active, view) &&
+                    group.docs.contains(view) &&
+                    !view.isDirty &&
+                    view.doc.version == openedVersion) {
+                  _closeDocNow(group, view, keepEmptyGroup: true);
+                }
+              });
+            }
+          } else if (identical(existing, view) && view.doc.version == originalVersion) {
+            _setDocSelections(view, originalSelection!,
+                columnSelection: originalColumns, recordHistory: false);
+            final scroll = editorPrimaryScrollPosition(view.editorScrollController);
+            if (scroll != null && originalScroll != null) {
+              scroll.jumpTo(originalScroll.clamp(0, scroll.maxScrollExtent));
+            }
+          }
+        };
+      }
+      if (!current()) {
+        resetPreview();
+        return;
+      }
+      final target = group.active;
+      if (target == null) return;
+      if (_verifiedSearchLocation(target, hit) case final location?) {
+        previewed = hit;
+        _setDocSelections(target, [location.selection], recordHistory: false);
+      }
+    }
+
+    Future<void> open(SearchHit hit, int generation, {bool side = false}) async {
+      previewRequest++;
+      resetPreview();
+      await previewTail;
+      if (!currentWorkspace() || generation != request) return;
+      final path = pathFor(hit);
+      if (path == null) return;
+      await _openFileByPath(
+        path,
+        searchEncoding: hit.encoding,
+        openInModal: false,
+        targetForOpen: side ? (existing) => _quickAccessSideGroup(group, existing) : null,
+      );
+      if (!currentWorkspace() || generation != request) return;
+      final view = _active;
+      if (view?.path == null || !_pathsEqual(view!.path!, path)) return;
+      final location = _verifiedSearchLocation(view, hit);
+      if (location == null) {
+        setState(() => _statusDetail = '搜索结果已过期，请重新搜索：${hit.path}');
+        return;
+      }
+      _setDocSelection(view, location.selection);
+      _focusEditorAfterLayout(_focused, view);
+    }
+
+    Future<List<QuickItem>> find(String raw, void Function(List<QuickItem>) publish) async {
+      final generation = ++request;
+      previewRequest++;
+      cancelSearch();
+      resetPreview();
+      failure = null;
+      final query = queryText(raw);
+      bool current() => currentWorkspace() && !closed && generation == request;
+      await cleanup;
+      if (!current() || query.trim().isEmpty || core == null || roots.paths.isEmpty) {
+        return const [];
+      }
+      final paths = SearchPathFilter.forWorkspace(
+        roots: {for (final root in roots.paths) root: roots.label(root)},
+        multiRoot: roots.isUntitled,
+        include: '',
+        exclude: '',
+        settings: {
+          for (final root in roots.paths)
+            root: SearchFolderSettings([
+              config.user, config.workspace,
+              if (config.folders[root] case final settings?) settings,
+            ]),
+        },
+      )..removeWhere((root, _) => _unavailableWorkspaceRoots.contains(root));
+      if (paths.isEmpty) return const [];
+      final grouped = <String, List<QuickItem>>{};
+      final page = SearchResultPage(size: _workspaceSearchMaxHits);
+      var more = false;
+      var count = 0;
+      List<QuickItem> rows() => [
+        for (final items in grouped.values) ...items,
+        if (more)
+          QuickItem(label: '在搜索视图中查看更多', onRun: () async => transferQuery = query),
+      ];
+
+      void add(SearchHit rawHit) {
+        for (final hit in page.take(rawHit)) {
+          final path = pathFor(hit);
+          if (path == null) continue;
+          if (grouped.length == 30 && !grouped.containsKey(path)) {
+            more = true;
+            continue;
+          }
+          final results = grouped.putIfAbsent(path, () => [
+            QuickItem(
+              label: _nameOf(path),
+              description: quickOpenDirectoryLabel(path, workspace: hit.root),
+              kind: QuickItemKind.separator,
+            ),
+          ]);
+          if (results.length == 11) {
+            more = true;
+            continue;
+          }
+          final line = hit.lineText.split('\n').first.replaceFirst(RegExp(r'\r$'), '');
+          final span = hit.matchRanges.firstOrNull;
+          final label = line.length > 1000
+              ? line.substring(0, splitsUtf16SurrogatePair(line, 1000) ? 999 : 1000)
+              : line;
+          results.add(QuickItem(
+            label: label.isEmpty ? '空行' : label,
+            description: '行 ${hit.line}',
+            highlights: span == null || span.startUtf16 >= label.length
+                ? null
+                : () => (
+                    label: [TextRange(start: span.startUtf16,
+                        end: span.endUtf16.clamp(span.startUtf16, label.length).toInt())],
+                    description: const [],
+                  ),
+            onRun: () => open(hit, generation),
+            onPreview: () {
+              final revision = ++previewRequest;
+              previewTail = previewTail.then((_) => preview(hit, generation, revision))
+                  .catchError((Object _) {});
+            },
+            buttons: [
+              QuickItemButton(
+                icon: Icons.vertical_split,
+                tooltip: '在侧边打开搜索匹配',
+                altEnter: true,
+                ctrlCmdEnter: true,
+                onRun: () => open(hit, generation, side: true),
+              ),
+            ],
+          ));
+          count++;
+          if (count == 1 || count % 10 == 0) publish(rows());
+        }
+      }
+
+      final buffers = _workspaceSearchBuffers(paths);
+      final signal = Completer<void>();
+      bufferCancellation = signal;
+      try {
+        for (final buffer in buffers.values) {
+          if (!current() || page.remainingReads <= 0) break;
+          final length = buffer.doc.doc.lineOffset(0).totalUtf16Length;
+          if (length > 16 * 1024 * 1024) {
+            throw UnsupportedError('快速搜索的未保存缓冲区过大：${buffer.path}');
+          }
+          final text = _readDocumentRange(buffer.doc, 0, length);
+          final matches = await findRegexMatches(
+            text, RegExp.escape(query),
+            caseSensitive: caseSensitive(query),
+            cancelSignal: signal.future,
+          );
+          if (!current() || matches.cancelled) return const [];
+          if (matches.error case final error?) throw StateError(error);
+          if (buffer.doc.doc.version != buffer.version) {
+            throw StateError('搜索中的缓冲区已变化，请重查。');
+          }
+          for (final line in searchBufferResults(
+            document: buffer.doc.doc, text: text, root: buffer.root,
+            path: buffer.path,
+            matches: matches.matches.take(page.remainingReads),
+            contextLines: 0,
+          ).whereType<SearchHit>()) {
+            add(line);
+          }
+          more = more || matches.truncated;
+        }
+        if (!current() || page.remainingReads <= 0) {
+          more = more || page.next != null;
+          return current() ? rows() : const [];
+        }
+        final iterator = StreamIterator(SearchService(
+          root: roots.paths.first,
+          maxHits: page.remainingReads,
+          starter: widget.searchProcessStarter,
+          registerProcess: core.runtime.registerProcess,
+          unregisterProcess: core.runtime.unregisterProcess,
+        ).search(
+          query, caseSensitive: caseSensitive(query), paths: paths,
+          omitPath: (root, relative) =>
+              buffers.containsKey(_canonicalPath(p.join(root, relative))),
+        ));
+        activeIterator = iterator;
+        try {
+          while (await iterator.moveNext()) {
+            if (!current()) return const [];
+            add(iterator.current);
+            if (page.remainingReads <= 0) break;
+          }
+        } finally {
+          if (identical(activeIterator, iterator)) {
+            activeIterator = null;
+            await iterator.cancel();
+          }
+        }
+        more = more || page.next != null;
+        return current() ? rows() : const [];
+      } catch (error) {
+        if (current()) failure = '快速搜索失败：$error';
+        return const [];
+      } finally {
+        if (identical(bufferCancellation, signal)) bufferCancellation = null;
+      }
+    }
+
+    _quickOpenCancellations.add(close);
+    try {
+      await QuickInput.show(
+        context,
+        topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
+        hint: '跨文件快速搜索',
+        initialValue: initialValue,
+        queryPrefix: '%',
+        filePicker: true,
+        restoreFocus: previousFocus,
+        dismissForKeyEvent: _quickInputFocusTransfer,
+        items: const [],
+        emptyMessageForQuery: (raw) => failure ??
+            (queryText(raw).trim().isEmpty ? '输入要搜索的文本' : '无匹配项'),
+        redirectOnInput: (value) {
+          if (value.startsWith('%')) return null;
+          final next = prefixRedirect?.call(value) ??
+              _quickAccessHelpRedirect(value, previousFocus);
+          return next == null ? null : () => redirect = next;
+        },
+        onClose: close,
+        inputActionBuilder: (context, value, refresh) => IconButton(
+          key: const ValueKey('quick-search-transfer'),
+          tooltip: '在搜索视图中打开',
+          icon: const Icon(Icons.manage_search, size: 16),
+          onPressed: queryText(value).trim().isEmpty
+              ? null
+              : () {
+                  transferQuery = queryText(value);
+                  Navigator.of(context).pop();
+                },
+        ),
+        progressiveItemsProvider: find,
+      );
+    } finally {
+      close();
+      _quickOpenCancellations.remove(close);
+    }
+    await cleanup;
+    if (!currentWorkspace()) return;
+    if (transferQuery case final query?) {
+      setState(() {
+        _searchQuery.text = query;
+        _searchCaseSensitive = caseSensitive(query);
+        _searchIsRegExp = false;
+        _searchWholeWord = false;
+        _searchInclude.clear();
+        _searchExclude.clear();
+        _searchOnlyChangedFiles = false;
+        _searchUseExcludesAndIgnoreFiles = true;
+      });
+      _revealSearchView();
+      await _runSearch();
+      return;
+    }
+    redirect?.call();
   }
 
   void _showQuickOpen({
@@ -33301,12 +33688,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       report('无法打开搜索结果：${result.path}');
       return;
     }
+    final location = _verifiedSearchLocation(active, result);
+    if (location == null) {
+      report('搜索结果已过期，请重新搜索：${result.path}');
+      return;
+    }
+    _setDocSelection(active, location.selection);
+    if (beside || focusEditor) {
+      final group = _ownerOfView(active);
+      if (group != null) _focusEditorAfterLayout(group, active);
+    }
+    if (location.hit == null || active.doc.version != location.version) return;
+    setState(() {
+      _selectedSearchHit = location.hit;
+      _selectedSearchDocId = active.id;
+      _selectedSearchDocVersion = location.version;
+    });
+  }
+
+  ({TextSelection selection, SearchHit? hit, int version})? _verifiedSearchLocation(
+    OpenDoc active,
+    SearchResultLine result,
+  ) {
     final doc = active.doc;
     final firstLine = doc.lineOffset(0);
     final requestedLine = result.line - 1;
     if (requestedLine < 0 || requestedLine >= firstLine.lineCount) {
-      report('搜索结果已过期，请重新搜索：${result.path}');
-      return;
+      return null;
     }
     final lineOffset =
         requestedLine == 0 ? firstLine : doc.lineOffset(requestedLine);
@@ -33331,29 +33739,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       }
       if (hit == null || doc.version != lineOffset.version) {
-        report('搜索结果已过期，请重新搜索：${result.path}');
-        return;
+        return null;
       }
     }
     final range =
         hit == null || hit.matchRanges.isEmpty ? null : hit.matchRanges.first;
-    _setDocSelection(
-      active,
-      TextSelection(
+    return (
+      selection: TextSelection(
         baseOffset: start + (range?.startUtf16 ?? 0),
         extentOffset: start + (range?.endUtf16 ?? 0),
       ),
+      hit: hit,
+      version: lineOffset.version,
     );
-    if (beside || focusEditor) {
-      final group = _ownerOfView(active);
-      if (group != null) _focusEditorAfterLayout(group, active);
-    }
-    if (hit == null || doc.version != lineOffset.version) return;
-    setState(() {
-      _selectedSearchHit = hit;
-      _selectedSearchDocId = active.id;
-      _selectedSearchDocVersion = doc.version;
-    });
   }
 
   // ---------- 工作区文件监视（feat-filewatch） ----------
