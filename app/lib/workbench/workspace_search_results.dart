@@ -7,6 +7,23 @@ import 'package:path/path.dart' as p;
 import '../search/search_service.dart';
 import 'breadcrumb_navigation.dart';
 
+enum _ResultAction { openBeside, copyMatch, copyPath }
+
+String workspaceSearchMatchClipboardText(SearchHit hit) {
+  final lines = hit.lineText.split(RegExp(r'\r?\n'));
+  if (lines.length > 1 && lines.last.isEmpty) lines.removeLast();
+  final prefixes = [
+    '${hit.line},${(hit.matchRanges.firstOrNull?.startUtf16 ?? 0) + 1}',
+    for (var index = 1; index < lines.length; index++) '${hit.line + index}',
+  ];
+  final width = prefixes.fold<int>(0,
+      (longest, prefix) => prefix.length > longest ? prefix.length : longest);
+  return [
+    for (var index = 0; index < lines.length; index++)
+      '${prefixes[index]}: ${' ' * (width - prefixes[index].length)}${lines[index]}',
+  ].join('\n');
+}
+
 enum _Sort {
   path('路径'),
   name('文件名'),
@@ -73,12 +90,16 @@ class WorkspaceSearchResults extends StatefulWidget {
     required this.truncated,
     this.backend,
     this.outcome,
+    this.openBeside,
+    this.openFocused,
   });
 
   final List<SearchResultLine> lines;
   final Map<String, String> roots;
   final Widget Function(SearchResultLine) preview;
   final ValueChanged<SearchResultLine> open;
+  final ValueChanged<SearchResultLine>? openBeside;
+  final ValueChanged<SearchResultLine>? openFocused;
   final Widget header;
   final bool searching;
   final bool refreshing;
@@ -89,10 +110,10 @@ class WorkspaceSearchResults extends StatefulWidget {
   final String? outcome;
 
   @override
-  State<WorkspaceSearchResults> createState() => _WorkspaceSearchResultsState();
+  WorkspaceSearchResultsState createState() => WorkspaceSearchResultsState();
 }
 
-class _WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
+class WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
   final _collapsed = <_Id>{};
   final _dismissed = <_Id>{};
   final _modified = <_Id, DateTime?>{};
@@ -102,6 +123,7 @@ class _WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
   bool _tree = false;
   _Sort _sort = _Sort.path;
   var _statGeneration = 0;
+  bool hasMatches = false;
 
   @override
   void didUpdateWidget(WorkspaceSearchResults oldWidget) {
@@ -176,7 +198,7 @@ class _WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
     List<(_Row, int)> rows,
     int files,
     int count,
-  }) _project() {
+  }) _project({bool includeCollapsed = false}) {
     final files = <_Id, _Row>{};
     final roots = <String, _Row>{};
     final folders = <_Id, _Row>{};
@@ -250,7 +272,7 @@ class _WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
     final rows = <(_Row, int)>[];
     void visit(_Row row, int depth) {
       rows.add((row, depth));
-      if (_collapsed.contains(row.id)) return;
+      if (!includeCollapsed && _collapsed.contains(row.id)) return;
       if (row.id.kind == _Kind.file) {
         row.children.sort((a, b) {
           final line = a.id.line.compareTo(b.id.line);
@@ -313,6 +335,37 @@ class _WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
     if (activate && line != null) widget.open(line);
   }
 
+  void moveMatch({required bool forward}) {
+    if (!mounted || widget.refreshing) return;
+    final rows = _project(includeCollapsed: true).rows;
+    final selected = rows.indexWhere((item) => item.$1.id == _active);
+    final step = forward ? 1 : -1;
+    final start = selected < 0 ? (forward ? -1 : rows.length) : selected;
+    for (var offset = 1; offset <= rows.length; offset++) {
+      final index = (start + step * offset) % rows.length;
+      final (row, depth) = rows[index];
+      final line = row.line;
+      if (line is! SearchHit) continue;
+      setState(() {
+        _active = row.id;
+        var ancestorDepth = depth;
+        for (var i = index - 1; i >= 0 && ancestorDepth > 0; i--) {
+          final (ancestor, level) = rows[i];
+          if (level >= ancestorDepth) continue;
+          _collapsed.remove(ancestor.id);
+          ancestorDepth = level;
+        }
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _active != row.id) return;
+        final visible = _project().rows;
+        _reveal(visible.indexWhere((item) => item.$1.id == row.id), visible);
+      });
+      (widget.openFocused ?? widget.open)(line);
+      return;
+    }
+  }
+
   void _dismiss(_Row row, List<(_Row, int)> before) {
     final old = before.indexWhere((item) => item.$1.id == (_active ?? row.id));
     setState(() {
@@ -352,9 +405,19 @@ class _WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
           .clamp(0, rows.length - 1);
       _select(rows[next].$1);
       _reveal(next, rows);
+    } else if (key == LogicalKeyboardKey.keyC && _copyKey(row)) {
+      return KeyEventResult.handled;
     } else if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter) {
-      _select(row, activate: true);
+      if (row.line case final line?) {
+        final keyboard = HardwareKeyboard.instance;
+        final beside = keyboard.isControlPressed || keyboard.isMetaPressed;
+        (beside
+            ? widget.openBeside ?? widget.open
+            : widget.openFocused ?? widget.open)(line);
+      } else {
+        _select(row, activate: true);
+      }
     } else if (key == LogicalKeyboardKey.delete ||
         (key == LogicalKeyboardKey.backspace &&
             HardwareKeyboard.instance.isMetaPressed)) {
@@ -386,6 +449,64 @@ class _WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
     return KeyEventResult.handled;
   }
 
+  bool _copyKey(_Row row) {
+    final keyboard = HardwareKeyboard.instance;
+    final command = keyboard.isControlPressed || keyboard.isMetaPressed;
+    final path = keyboard.isAltPressed &&
+        (command || (Platform.isWindows && keyboard.isShiftPressed));
+    if (path) {
+      _actOnRow(row, _ResultAction.copyPath);
+      return true;
+    }
+    if (command && row.line is SearchHit) {
+      _actOnRow(row, _ResultAction.copyMatch);
+      return true;
+    }
+    return false;
+  }
+
+  void _actOnRow(_Row row, _ResultAction action) {
+    switch (action) {
+      case _ResultAction.openBeside:
+        if (row.line case final line?) (widget.openBeside ?? widget.open)(line);
+      case _ResultAction.copyMatch:
+        if (row.line case final SearchHit hit) {
+          Clipboard.setData(
+              ClipboardData(text: workspaceSearchMatchClipboardText(hit)));
+        }
+      case _ResultAction.copyPath:
+        Clipboard.setData(
+            ClipboardData(text: p.normalize(p.join(row.id.root, row.id.path))));
+    }
+  }
+
+  Future<void> _showResultActions(_Row row, Offset position) async {
+    _select(row);
+    final lines = widget.lines;
+    final overlay =
+        Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final action = await showMenu<_ResultAction>(
+      context: context,
+      position: RelativeRect.fromSize(
+          overlay.globalToLocal(position) & Size.zero, overlay.size),
+      items: [
+        if (row.line != null)
+          const PopupMenuItem(
+              value: _ResultAction.openBeside, child: Text('在侧边打开')),
+        if (row.line is SearchHit)
+          const PopupMenuItem(
+              value: _ResultAction.copyMatch, child: Text('复制匹配')),
+        const PopupMenuItem(value: _ResultAction.copyPath, child: Text('复制路径')),
+      ],
+    );
+    if (mounted &&
+        action != null &&
+        identical(widget.lines, lines) &&
+        !widget.refreshing) {
+      _actOnRow(row, action);
+    }
+  }
+
   Widget _resultRow(_Row row, int depth, List<(_Row, int)> rows) {
     final path = row.id.path;
     final group = row.isGroup;
@@ -393,58 +514,77 @@ class _WorkspaceSearchResultsState extends State<WorkspaceSearchResults> {
     final label = widget.roots[row.id.root];
     final location =
         widget.roots.length > 1 && label != null ? '$label/$path' : path;
-    return Tooltip(
-      message: p.join(row.id.root, path),
-      child: Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-          key: ValueKey(row.id),
-          selected: _focus.hasFocus && (_active ?? rows.first.$1.id) == row.id,
-          selectedTileColor: const Color(0x554E86CC),
-          contentPadding:
-              EdgeInsets.only(left: 8 + 8.0 * depth.clamp(0, 6), right: 2),
-          dense: true,
-          minVerticalPadding: 0,
-          minLeadingWidth: 16,
-          leading: group
-              ? Icon(collapsed ? Icons.chevron_right : Icons.expand_more,
-                  size: 16)
-              : null,
-          title: group
-              ? Text(row.label, overflow: TextOverflow.ellipsis)
-              : widget.preview(row.line!),
-          subtitle: !group
-              ? Text('$location · 行 ${row.id.line}',
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10, color: Colors.grey.shade500))
-              : row.id.kind == _Kind.file && !_tree && p.dirname(path) != '.'
-                  ? Text(p.dirname(path), overflow: TextOverflow.ellipsis)
+    return GestureDetector(
+        onSecondaryTapDown: (event) =>
+            _showResultActions(row, event.globalPosition),
+        child: Tooltip(
+          message: p.join(row.id.root, path),
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              key: ValueKey(row.id),
+              selected:
+                  _focus.hasFocus && (_active ?? rows.first.$1.id) == row.id,
+              selectedTileColor: const Color(0x554E86CC),
+              contentPadding:
+                  EdgeInsets.only(left: 8 + 8.0 * depth.clamp(0, 6), right: 2),
+              dense: true,
+              minVerticalPadding: 0,
+              minLeadingWidth: 16,
+              leading: group
+                  ? Icon(collapsed ? Icons.chevron_right : Icons.expand_more,
+                      size: 16)
                   : null,
-          trailing: row.id.kind == _Kind.context
-              ? null
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (group)
-                      Text('${row.count}',
-                          style: const TextStyle(fontSize: 10)),
-                    IconButton(
-                      tooltip: '移除此搜索结果',
-                      icon: const Icon(Icons.close, size: 14),
-                      onPressed: () => _dismiss(row, rows),
-                      visualDensity: VisualDensity.compact,
+              title: group
+                  ? Text(row.label, overflow: TextOverflow.ellipsis)
+                  : widget.preview(row.line!),
+              subtitle: !group
+                  ? Text('$location · 行 ${row.id.line}',
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          TextStyle(fontSize: 10, color: Colors.grey.shade500))
+                  : row.id.kind == _Kind.file &&
+                          !_tree &&
+                          p.dirname(path) != '.'
+                      ? Text(p.dirname(path), overflow: TextOverflow.ellipsis)
+                      : null,
+              trailing: row.id.kind == _Kind.context
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (group)
+                          Text('${row.count}',
+                              style: const TextStyle(fontSize: 10)),
+                        IconButton(
+                          tooltip: '移除此搜索结果',
+                          icon: const Icon(Icons.close, size: 14),
+                          onPressed: () => _dismiss(row, rows),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-          onTap: () => _select(row, activate: true),
-        ),
-      ),
-    );
+              onTap: () {
+                final keyboard = HardwareKeyboard.instance;
+                if (row.line != null &&
+                    (keyboard.isControlPressed ||
+                        keyboard.isMetaPressed ||
+                        keyboard.isAltPressed)) {
+                  _select(row);
+                  _actOnRow(row, _ResultAction.openBeside);
+                } else {
+                  _select(row, activate: true);
+                }
+              },
+            ),
+          ),
+        ));
   }
 
   @override
   Widget build(BuildContext context) {
     final (:rows, :files, :count) = _project();
+    hasMatches = count > 0 && !widget.refreshing;
     final description =
         '${widget.backend == null ? '' : '${widget.backend} · '}$count 个匹配，$files 个文件';
     final summary =

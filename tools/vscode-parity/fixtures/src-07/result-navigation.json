@@ -1,0 +1,15 @@
+{
+  "query": "跨😀\\n换行",
+  "unicodeFile": "a-unicode.txt",
+  "staleFile": "m-stale.txt",
+  "missingFile": "z-missing.txt",
+  "files": {
+    "a-unicode.txt": "开头😀 跨😀\r\n换行 后缀\r\n段落\r\n再来 跨😀\r\n换行 结束\r\n",
+    "m-stale.txt": "以前 跨😀\r\n换行 旧的\r\n",
+    "z-missing.txt": "即将删除 跨😀\r\n换行\r\n"
+  },
+  "positions": [[1,6,2,3],[4,4,5,3]],
+  "normalizedOffsets": [[5,11],[21,27]],
+  "selected": "跨😀\n换行",
+  "clipboard": "1,6: 开头😀 跨😀\n2:   换行 后缀"
+}

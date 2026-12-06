@@ -144,7 +144,9 @@ void main() {
       expect(row('removed.txt', 1), findsNothing);
 
       await tester.tap(row('added.txt', 2));
-      await tester.pumpAndSettle();
+      await waitFor(() => tester.widgetList<EditableText>(editor(editedAdded))
+          .any((view) => view.controller.selection.textInside(view.controller.text) ==
+              fixture['query']));
       expect(
         tester.widgetList<EditableText>(editor(editedAdded)).map((view) =>
             view.controller.selection.textInside(view.controller.text)),

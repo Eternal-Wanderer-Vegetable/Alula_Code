@@ -1019,11 +1019,13 @@ void main() {
         final context = ContextKeyService();
         addTearDown(context.dispose);
         String? command(String chord,
-            {required bool peek, bool editor = true, bool result = false}) {
+            {required bool peek, bool editor = true, bool result = false,
+            bool workspaceResults = false}) {
           context.setValues({
             'referenceSearchVisible': peek,
             'peekResultFocused': result,
             'editorTextFocus': editor,
+            'workspaceSearchHasResults': workspaceResults,
           });
           return keys
               .bindingForChord(parseChord(chord)!, matchesWhen: context.matches)
@@ -1041,11 +1043,16 @@ void main() {
         expect(command('f4', peek: false), isNull);
         expect(command('f4', peek: true, editor: false), isNull);
         expect(command('shift+f4', peek: false), isNull);
+        expect(command('f4', peek: false, workspaceResults: true),
+            focusNextSearchResultCommandId);
+        expect(command('shift+f4', peek: false, workspaceResults: true),
+            focusPreviousSearchResultCommandId);
         expect(command('f12', peek: false), 'editor.action.revealDefinition');
         expect(command('f12', peek: false, editor: false), isNull);
         expect(
             command('shift+f12', peek: false), 'editor.action.goToReferences');
-        expect(command('f4', peek: true), 'goToNextReference');
+        expect(command('f4', peek: true, workspaceResults: true),
+            'goToNextReference');
         expect(keys.shortcutFor('goToNextReference'), 'F4');
         expect(keys.shortcutFor('goToPreviousReference'), 'Shift+F4');
         expect(command('f12', peek: true), 'goToNextReference');
@@ -1059,7 +1066,10 @@ void main() {
       ]''');
       expect(remapped.commandForChord(parseChord('ctrl+shift+f4')!),
           'goToPreviousReference');
-      expect(remapped.commandForChord(parseChord('f4')!), isNull);
+      final noResults = ContextKeyService();
+      addTearDown(noResults.dispose);
+      expect(remapped.bindingForChord(parseChord('f4')!,
+          matchesWhen: noResults.matches), isNull);
     });
 
     test('implementation Go and Peek use the platform editor shortcuts', () {

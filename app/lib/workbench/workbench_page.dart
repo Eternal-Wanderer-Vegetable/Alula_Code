@@ -741,6 +741,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _hasActiveHierarchyProvider(HierarchyKind.call),
       'editorHasTypeHierarchyProvider': () =>
           _hasActiveHierarchyProvider(HierarchyKind.type),
+      'workspaceSearchHasResults': () => _searchMatchCount > 0 &&
+          (_searchResultViewKey.currentState?.hasMatches ?? true),
     }),
   );
   final ValueNotifier<EditorTabMode> _editorTabMode =
@@ -898,6 +900,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 搜索视图（feat-search） ----------
   final _searchQuery = TextEditingController();
+  final _searchResultViewKey = GlobalKey<WorkspaceSearchResultsState>();
+  int _searchNavigationGeneration = 0;
+  String? _searchNavigationStatus;
   List<SearchResultLine> _searchResults = [];
   int _searchMatchCount = 0;
   SearchHit? _selectedSearchHit;
@@ -1990,6 +1995,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       showInPalette: false,
     );
     reg('view.search', '查看', '全局搜索…', () async => _revealSearchView());
+    for (final (id, title, forward) in const [
+      (focusNextSearchResultCommandId, '转到下一条搜索结果', true),
+      (focusPreviousSearchResultCommandId, '转到上一条搜索结果', false),
+    ]) {
+      reg(
+        id,
+        '导航',
+        title,
+        () async => _moveWorkspaceSearchMatch(forward: forward),
+        shortcut: _keybindings.shortcutFor(id),
+        when: 'workspaceSearchHasResults',
+      );
+    }
     for (final (id, view, title) in const [
       ('workbench.view.explorer', 'explorer', '资源管理器'),
       ('workbench.view.scm', 'git', '源代码管理'),
@@ -17154,6 +17172,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _resetWorkspaceSearch() {
     unawaited(_stopWorkspaceSearch());
+    _searchNavigationStatus = null;
     if (_searchFailureId case final id?) {
       _searchFailureId = null;
       _notifications.dismiss(id);
@@ -32193,6 +32212,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _searchMatchCount = 0;
       _searchBackendLabel = null;
       _searchOutcome = null;
+      _searchNavigationStatus = null;
       _selectedSearchHit = null;
       _selectedSearchDocId = -1;
       _selectedSearchDocVersion = -1;
@@ -32532,36 +32552,84 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  /// Opens a search result and reveals its verified UTF-16 selection.
-  Future<void> _openSearchHit(SearchResultLine result) async {
-    if (_searchBufferResultsAreStale()) return;
-    final root = result.root;
-    if (root == null || !_workspaceRoots.paths.contains(root)) return;
+  void _moveWorkspaceSearchMatch({required bool forward}) {
+    if (_searchResults.isEmpty) return;
+    if (_searchResultViewKey.currentState case final view?) {
+      view.moveMatch(forward: forward);
+      return;
+    }
+    _revealSearchView();
     final generation = _searchGen;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _disposing || _searchGen != generation) return;
+      _searchResultViewKey.currentState?.moveMatch(forward: forward);
+    });
+  }
+
+  /// Opens a search result and reveals its verified UTF-16 selection.
+  Future<void> _openSearchHit(
+    SearchResultLine result, {
+    bool beside = false,
+    bool focusEditor = false,
+  }) async {
+    final root = result.root;
+    void report(String message) =>
+        setState(() => _searchNavigationStatus = message);
+    if (root == null ||
+        !_workspaceRoots.paths.contains(root) ||
+        _searchBufferResultsAreStale()) {
+      report('搜索结果已过期，请重新搜索。');
+      return;
+    }
+    final generation = _searchGen;
+    final navigation = ++_searchNavigationGeneration;
+    bool current() => mounted &&
+        !_disposing &&
+        _searchGen == generation &&
+        navigation == _searchNavigationGeneration;
     setState(() {
+      _searchNavigationStatus = null;
       _selectedSearchHit = null;
       _selectedSearchDocId = -1;
       _selectedSearchDocVersion = -1;
     });
     final path = p.join(root, result.path);
-    await _openFileByPath(path, searchEncoding: result.encoding);
-    if (!mounted || _disposing || _searchGen != generation) return;
+    final exists = await File(path).exists();
+    if (!current()) return;
+    if (!exists) {
+      report('无法打开搜索结果，文件已失效：${result.path}');
+      return;
+    }
+    final source = _focused;
+    await _openFileByPath(
+      path,
+      searchEncoding: result.encoding,
+      openInModal: false,
+      targetForOpen:
+          beside ? (existing) => _quickAccessSideGroup(source, existing) : null,
+    );
+    if (!current()) return;
     final active = _active;
     if (active == null ||
         active.path == null ||
         _canonicalPath(active.path!) != _canonicalPath(path)) {
+      report('无法打开搜索结果：${result.path}');
       return;
     }
     final doc = active.doc;
     final firstLine = doc.lineOffset(0);
     final requestedLine = result.line - 1;
-    final line = requestedLine.clamp(0, firstLine.lineCount - 1);
-    final lineOffset = line == 0 ? firstLine : doc.lineOffset(line);
+    if (requestedLine < 0 || requestedLine >= firstLine.lineCount) {
+      report('搜索结果已过期，请重新搜索：${result.path}');
+      return;
+    }
+    final lineOffset =
+        requestedLine == 0 ? firstLine : doc.lineOffset(requestedLine);
     final start = lineOffset.offsetUtf16;
     SearchHit? hit;
-    if (result is SearchHit && line == requestedLine) {
+    if (result is SearchHit) {
       final includesLineEnding = result.lineText.endsWith('\n');
-      final nextLine = line +
+      final nextLine = requestedLine +
           '\n'.allMatches(result.lineText).length +
           (includesLineEnding ? 0 : 1);
       if (nextLine <= lineOffset.lineCount) {
@@ -32577,6 +32645,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
         }
       }
+      if (hit == null || doc.version != lineOffset.version) {
+        report('搜索结果已过期，请重新搜索：${result.path}');
+        return;
+      }
     }
     final range =
         hit == null || hit.matchRanges.isEmpty ? null : hit.matchRanges.first;
@@ -32587,6 +32659,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         extentOffset: start + (range?.endUtf16 ?? 0),
       ),
     );
+    if (beside || focusEditor) {
+      final group = _ownerOfView(active);
+      if (group != null) _focusEditorAfterLayout(group, active);
+    }
     if (hit == null || doc.version != lineOffset.version) return;
     setState(() {
       _selectedSearchHit = hit;
@@ -36120,6 +36196,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return Container(
       color: const Color(0xFF181B20),
       child: WorkspaceSearchResults(
+        key: _searchResultViewKey,
         lines: _searchResults,
         roots: {
           for (final root in _workspaceRoots.paths)
@@ -36128,6 +36205,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         },
         preview: _searchResultPreview,
         open: _openSearchHit,
+        openFocused: (result) => _openSearchHit(result, focusEditor: true),
+        openBeside: (result) => _openSearchHit(result, beside: true),
         header: controls,
         searching: _searching,
         refreshing: refreshing,
@@ -36136,7 +36215,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         limit: _workspaceSearchMaxHits,
         truncated: _searchMatchCount >= _workspaceSearchMaxHits,
         backend: _searchBackendLabel,
-        outcome: _searchOutcome,
+        outcome: _searchNavigationStatus ?? _searchOutcome,
       ),
     );
   }

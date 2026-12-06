@@ -7738,6 +7738,19 @@
       "evidence": "固定版与 Alula 通过同名文件和增量批次夹具，复验计数、移除、焦点和搜索上限边界。证据见 docs/diagnostics/2026-12-07-p06/issue-109-search-result-view.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-604",
+      "name": "P06 SRC-07 搜索命中导航与复制",
+      "description": "Issue #110。前后导航、侧开、复制和失效状态复用现有文件打开与 UTF-16 选区。",
+      "dependencies": [
+        "feat-597",
+        "feat-603"
+      ],
+      "status": "done",
+      "evidence": "固定版和 Alula 共用中文、Emoji、CRLF 与跨行夹具，验证导航、侧开和复制。Alula 另验证过期结果和失效文件。见 docs/diagnostics/2026-12-07-p06/issue-110-search-navigation.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
