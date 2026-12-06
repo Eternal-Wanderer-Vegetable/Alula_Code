@@ -33,7 +33,7 @@ import 'package:flutter/gestures.dart'
         PointerUpEvent,
         SerialTapGestureRecognizer,
         TapGestureRecognizer;
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide LocalHistoryEntry;
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, RenderBox, RenderEditable, RenderObject,
         RenderSliverList;
@@ -1683,6 +1683,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _createLocalHistoryEntry,
       when: 'editorHasPath',
       enablement: 'editorHasPath',
+    );
+    reg(
+      'workbench.action.localHistory.restoreViaPicker',
+      '本地历史记录',
+      '查找要恢复的条目',
+      _findLocalHistoryEntry,
     );
     reg(
       saveAllEditorsCommandId,
@@ -26932,6 +26938,326 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _findLocalHistoryEntry() async {
+    final core = _core;
+    final generation = _quickOpenWorkspaceGeneration;
+    if (core == null || !_localHistorySettings(_workspaceRoot).enabled) return;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        generation == _quickOpenWorkspaceGeneration;
+    final restoreFocus = QuickInput.externalFocus();
+    String? resource;
+    var request = 0;
+    try {
+      await QuickInput.show(
+        context,
+        hint: '选择具有本地历史记录的文件',
+        items: const [],
+        topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
+        restoreFocus: restoreFocus,
+        emptyMessage: '没有匹配的本地历史文件',
+        onClose: () => request++,
+        itemsProvider: (query) async {
+          final scan = ++request;
+          final filter = query.trim().replaceAll(r'\', '/');
+          final paths = <String>[];
+          bool currentScan() => isCurrent() && scan == request;
+          await for (final path
+              in _localHistory.resources(shouldContinue: currentScan)) {
+            if (!currentScan()) return const [];
+            if (filter.isNotEmpty &&
+                fuzzyScore(filter, path.replaceAll(r'\', '/')) == null) {
+              continue;
+            }
+            if (!_localHistorySettings(_closestExplorerRoot(path)).enabled) {
+              continue;
+            }
+            paths.add(path);
+            if (paths.length == 200) break;
+          }
+          paths.sort();
+          return [
+            for (final path in paths)
+              QuickItem(
+                label: p.basename(path),
+                description: p.dirname(path),
+                onRun: () async => resource = path,
+              ),
+          ];
+        },
+      );
+      final path = resource;
+      if (path == null || !mounted || !isCurrent()) return;
+      final settings = _localHistorySettings(_closestExplorerRoot(path));
+      final entries = (await _localHistory.entries(path))
+          .take(settings.maxEntries)
+          .toList();
+      if (!mounted || !isCurrent()) return;
+      final date = MaterialLocalizations.of(context);
+      int? selected;
+      await QuickInput.show(
+        context,
+        hint: '选择要打开的本地历史条目',
+        items: [
+          for (var index = 0; index < entries.length; index++)
+            QuickItem(
+              label: entries[index].name ?? '文件已保存',
+              description:
+                  '${date.formatShortDate(entries[index].timestamp)} '
+                  '${date.formatTimeOfDay(TimeOfDay.fromDateTime(entries[index].timestamp))}',
+              onRun: () async => selected = index,
+            ),
+        ],
+        topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
+        restoreFocus: restoreFocus,
+        emptyMessage: '没有匹配的本地历史条目',
+      );
+      final index = selected;
+      if (index == null || !isCurrent()) return;
+      final entry = entries[index];
+      final _LocalHistoryTarget target = (
+        resource: path,
+        id: entry.id,
+        revision: entry.revision,
+        label: entry.name ?? '文件已保存',
+      );
+      final kind = await FileSystemEntity.type(path, followLinks: false);
+      if (!isCurrent()) return;
+      if (kind == FileSystemEntityType.notFound) {
+        final previous = index + 1 < entries.length ? entries[index + 1] : null;
+        await _previewMissingHistory(core, target, previous, isCurrent);
+      } else {
+        await _openExplorerFilePath(path, forceTextEditor: true);
+        final activePath = _active?.path;
+        if (isCurrent() &&
+            activePath != null &&
+            _pathsEqual(path, activePath)) {
+          await _runHistoryAction((
+            resource: activePath,
+            id: target.id,
+            revision: target.revision,
+            label: target.label,
+          ), _LocalHistoryAction.compareFile);
+        }
+      }
+    } on Object catch (error) {
+      if (isCurrent()) _reportHistoryFinderFailure(resource, error);
+    }
+  }
+
+  Future<void> _previewMissingHistory(
+    AlulaCore core,
+    _LocalHistoryTarget target,
+    LocalHistoryEntry? previous,
+    bool Function() isCurrent,
+  ) async {
+    final version = await _localHistory.useVersion(
+      target.resource,
+      target.id,
+      target.revision,
+      (snapshot) => isCurrent() ? _decodeHistorySnapshot(core, snapshot) : null,
+    );
+    if (version == null || !mounted || !isCurrent()) return;
+    if (version.content.length > _maxExplorerCompareUtf16) {
+      throw StateError('历史文本超过 2,000,000 UTF-16 单元');
+    }
+    var restoring = false;
+    final restored = await showDialog<bool>(
+      context: context,
+      builder: (previewContext) => AlertDialog(
+        key: const ValueKey('local-history-missing-preview'),
+        title: Text('${p.basename(target.resource)} · ${target.label}'),
+        content: SizedBox(
+          width: 720,
+          child: SingleChildScrollView(child: SelectableText(version.content)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(previewContext),
+            child: const Text('关闭'),
+          ),
+          if (previous != null)
+            TextButton(
+              onPressed: () async {
+                if (restoring) return;
+                try {
+                  final before = await _localHistory.useVersion(
+                    target.resource,
+                    previous.id,
+                    previous.revision,
+                    (snapshot) => isCurrent()
+                        ? _decodeHistorySnapshot(core, snapshot)
+                        : null,
+                  );
+                  if (before == null ||
+                      !previewContext.mounted ||
+                      !isCurrent() ||
+                      ModalRoute.of(previewContext)?.isCurrent != true) {
+                    return;
+                  }
+                  if (before.content.length + version.content.length >
+                      _maxExplorerCompareUtf16) {
+                    throw StateError('两侧文本合计超过 2,000,000 UTF-16 单元');
+                  }
+                  final diff = computeDiffViewModel(
+                    before.content,
+                    version.content,
+                  );
+                  if (diff.isApproximate) throw StateError('差异超过当前预览预算');
+                  await showDialog<void>(
+                    context: previewContext,
+                    builder: (context) => SnapshotComparePreview(
+                      title: '本地历史比较 · ${p.basename(target.resource)}',
+                      originalLabel: '历史版本 · ${previous.name ?? '文件已保存'}',
+                      modifiedLabel: '历史版本 · ${target.label}',
+                      diff: diff,
+                      keyPrefix: 'local-history-missing-compare',
+                      onClose: () => Navigator.pop(context),
+                    ),
+                  );
+                } on Object catch (error) {
+                  if (isCurrent()) {
+                    _reportHistoryFinderFailure(target.resource, error);
+                  }
+                }
+              },
+              child: const Text('与上一版本比较'),
+            ),
+          TextButton(
+            key: const ValueKey('local-history-missing-restore'),
+            onPressed: () async {
+              if (restoring) return;
+              restoring = true;
+              bool previewCurrent() =>
+                  previewContext.mounted &&
+                  ModalRoute.of(previewContext)?.isCurrent == true &&
+                  isCurrent();
+              try {
+                final published = await _restoreMissingHistory(
+                    core, target, previewCurrent);
+                if (published && previewContext.mounted && previewCurrent()) {
+                  Navigator.pop(previewContext, true);
+                }
+              } on Object catch (error) {
+                if (previewContext.mounted && previewCurrent()) {
+                  _reportHistoryFinderFailure(target.resource, error);
+                  await showDialog<void>(
+                    context: previewContext,
+                    builder: (context) => AlertDialog(
+                      title: const Text('恢复已删除的文件失败'),
+                      content: Text(error.toString()),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('关闭'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+              } finally {
+                restoring = false;
+              }
+            },
+            child: const Text('恢复内容…'),
+          ),
+        ],
+      ),
+    );
+    if (restored != true || !isCurrent()) return;
+    _refreshTree();
+    await _openExplorerFilePath(target.resource, forceTextEditor: true);
+  }
+
+  Future<bool> _restoreMissingHistory(
+    AlulaCore core,
+    _LocalHistoryTarget target,
+    bool Function() isCurrent,
+  ) async {
+    final path = target.resource;
+    OpenDoc? checkEditor() {
+      bool matches(OpenDoc doc) =>
+          doc.path != null && _pathsEqual(doc.path!, path);
+      if (_detachedModalDocuments.values.any(matches) ||
+          _auxiliarySharedDocuments.values.any(matches)) {
+        throw StateError('请先关闭此文件的模态编辑器或辅助窗口');
+      }
+      final doc = _findOpenDocumentByPath(path);
+      if (doc != null) {
+        _flushHistoryViews(doc);
+        if (doc.isDirty ||
+            doc._shared.pendingSave != null ||
+            doc.mergeResultSession != null) {
+          throw StateError('请先处理此文件的未保存修改或正在进行的保存');
+        }
+      }
+      return doc;
+    }
+
+    final opened = checkEditor();
+    final parent = File(path).parent.resolveSymbolicLinksSync();
+    final version = opened?.doc.version;
+    final confirmed = await _confirmHistoryAction(
+      title: '恢复已删除的文件？',
+      message: '将“${target.label}”恢复到原路径：\n$path',
+      action: '恢复',
+      key: 'local-history-missing-confirm',
+    );
+    if (!confirmed || !isCurrent()) return false;
+    if (widget.beforeDocumentWrite case final beforeWrite?) {
+      await beforeWrite(path);
+    }
+    return _localHistory.useVersion(
+      path,
+      target.id,
+      target.revision,
+      (snapshot) {
+        if (!isCurrent()) return false;
+        final doc = checkEditor();
+        if (!identical(opened, doc) || doc?.doc.version != version) {
+          throw StateError('编辑器在确认后已变化');
+        }
+        final historical = _decodeHistorySnapshot(
+          core,
+          snapshot,
+          preferredEncoding: doc?.savedFileOptions.encoding,
+        );
+        if (File(path).parent.resolveSymbolicLinksSync() != parent) {
+          throw StateError('原目录在确认后已变化');
+        }
+        core.workspace.restoreFileSnapshot(
+          p.join(parent, p.basename(path)),
+          snapshot,
+          null,
+        );
+        if (doc != null) {
+          _replaceDocumentFromDisk(
+            doc,
+            historical,
+            '已恢复 ${p.basename(path)} 的历史版本',
+          );
+        }
+        unawaited(_recordLocalHistory(path, name: '文件已恢复'));
+        return true;
+      },
+    );
+  }
+
+  void _reportHistoryFinderFailure(String? path, Object error) {
+    final name = path == null ? '' : ' ${p.basename(path)}';
+    final message = '本地历史操作失败$name：$error';
+    setState(() => _statusDetail = message);
+    _notifyOperationFailure(
+      message: message,
+      source: '本地历史记录',
+      sourceId: 'localHistory',
+    );
+  }
+
   Future<void> _createLocalHistoryEntry() async {
     final path = _active?.path;
     if (path == null ||
@@ -27123,19 +27449,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  DecodedTextFile _decodeHistorySnapshot(OpenDoc doc, String path) {
+  DecodedTextFile _decodeHistorySnapshot(AlulaCore core, String path,
+      {TextEncoding? preferredEncoding}) {
     if (File(path).lengthSync() > LocalHistorySettings.maxSnapshotBytes) {
       throw StateError('历史快照超过 16 MiB');
     }
     try {
       // History can predate an encoding change. Auto-detection honors a BOM.
-      return doc.doc.core.workspace.readFileDocument(path);
+      return core.workspace.readFileDocument(path);
     } on AlulaException {
-      return _readDiskDocument(
-        doc.doc.core,
-        path,
-        preferredEncoding: doc.savedFileOptions.encoding,
-      );
+      if (preferredEncoding == null) rethrow;
+      return _readDiskDocument(core, path, preferredEncoding: preferredEncoding);
     }
   }
 
@@ -27148,7 +27472,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         target.resource,
         target.id,
         target.revision,
-        (snapshot) => isCurrent() ? _decodeHistorySnapshot(doc, snapshot) : null,
+        (snapshot) => isCurrent()
+            ? _decodeHistorySnapshot(doc.doc.core, snapshot,
+                preferredEncoding: doc.savedFileOptions.encoding)
+            : null,
       );
 
   Future<void> _compareHistory(
@@ -27276,7 +27603,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           file.resolveSymbolicLinksSync() != resolvedPath) {
         throw StateError('文件或文档在确认后已变化');
       }
-      final historical = _decodeHistorySnapshot(doc, snapshot);
+      final historical = _decodeHistorySnapshot(doc.doc.core, snapshot,
+          preferredEncoding: doc.savedFileOptions.encoding);
       doc.doc.core.workspace.restoreFileSnapshot(resolvedPath, snapshot, expected);
       _replaceDocumentFromDisk(doc, historical, '已恢复 ${doc.name} 的历史版本');
       unawaited(_recordLocalHistory(target.resource, name: '文件已恢复'));
@@ -36109,6 +36437,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
           TimelineView(
             resource: timelineResource,
+            onFindHistory: _localHistorySettings(_workspaceRoot).enabled
+                ? () => unawaited(_findLocalHistoryEntry())
+                : null,
             actionsFor: (entry) => _historyActions(timelineResource, entry),
             onOpen: (entry) {
               final target = _historyTarget(timelineResource, entry);

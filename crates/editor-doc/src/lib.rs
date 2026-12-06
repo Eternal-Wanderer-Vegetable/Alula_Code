@@ -5,6 +5,7 @@ use encoding_rs::GBK;
 use std::borrow::Cow;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TextEncoding {
@@ -296,6 +297,8 @@ impl std::fmt::Display for SaveError {
 }
 
 fn temp_path(parent: &Path, target: &Path) -> PathBuf {
+    static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
+    let sequence = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
     let pid = std::process::id();
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -303,8 +306,8 @@ fn temp_path(parent: &Path, target: &Path) -> PathBuf {
         .unwrap_or(0);
     let name = target
         .file_name()
-        .map(|n| format!(".{}.tmp{pid}{nanos}", n.to_string_lossy()))
-        .unwrap_or_else(|| format!(".alula-tmp{pid}{nanos}"));
+        .map(|n| format!(".{}.tmp{pid}-{nanos:x}-{sequence:x}", n.to_string_lossy()))
+        .unwrap_or_else(|| format!(".alula-tmp{pid}-{nanos:x}-{sequence:x}"));
     parent.join(name)
 }
 
@@ -333,6 +336,17 @@ pub const LOCAL_HISTORY_RESTORE_LIMIT: usize = 16 * 1024 * 1024;
 /// Replace an existing regular file with the exact snapshot bytes, provided
 /// its current bytes still match the version shown at confirmation time.
 pub fn restore_snapshot(path: &str, snapshot: &str, expected: &[u8]) -> Result<(), SaveError> {
+    let bytes = read_restore_snapshot(snapshot)?;
+    write_replacement(path, &bytes, SaveTarget::Matching(expected))
+}
+
+/// Publish exact snapshot bytes at an absent path without replacing another entry.
+pub fn restore_missing_snapshot(path: &str, snapshot: &str) -> Result<(), SaveError> {
+    let bytes = read_restore_snapshot(snapshot)?;
+    write_replacement(path, &bytes, SaveTarget::Missing)
+}
+
+fn read_restore_snapshot(snapshot: &str) -> Result<Vec<u8>, SaveError> {
     let inspect = |error| SaveError::InspectTargetFailed(snapshot.to_string(), error);
     let file = std::fs::File::open(snapshot).map_err(inspect)?;
     let mut bytes = Vec::new();
@@ -345,11 +359,17 @@ pub fn restore_snapshot(path: &str, snapshot: &str, expected: &[u8]) -> Result<(
             "local history snapshot exceeds 16 MiB",
         )));
     }
-    write_replacement(path, &bytes, Some(expected))
+    Ok(bytes)
+}
+
+enum SaveTarget<'a> {
+    Unchecked,
+    Matching(&'a [u8]),
+    Missing,
 }
 
 fn atomic_save_bytes(path: &str, bytes: &[u8]) -> Result<(), SaveError> {
-    write_replacement(path, bytes, None)
+    write_replacement(path, bytes, SaveTarget::Unchecked)
 }
 
 fn verify_restore_target(path: &Path, expected: &[u8]) -> Result<(), SaveError> {
@@ -374,14 +394,17 @@ fn verify_restore_target(path: &Path, expected: &[u8]) -> Result<(), SaveError> 
     Ok(())
 }
 
-fn write_replacement(path: &str, bytes: &[u8], expected: Option<&[u8]>) -> Result<(), SaveError> {
+fn write_replacement(path: &str, bytes: &[u8], policy: SaveTarget<'_>) -> Result<(), SaveError> {
     let requested = Path::new(path);
     // A rename over the alias would destroy the link. Resolve the final link
     // and stage the replacement beside its target, including across volumes.
     let resolved;
     let inspect_error = |error| SaveError::InspectTargetFailed(path.to_string(), error);
     let (target, metadata) = match requested.symlink_metadata() {
-        Ok(link) if expected.is_some() && !link.is_file() => {
+        Ok(_) if matches!(policy, SaveTarget::Missing) => {
+            return Err(SaveError::TargetChanged(path.to_string()));
+        }
+        Ok(link) if matches!(policy, SaveTarget::Matching(_)) && !link.is_file() => {
             return Err(SaveError::TargetChanged(path.to_string()));
         }
         Ok(link) if link.is_symlink() => {
@@ -390,7 +413,10 @@ fn write_replacement(path: &str, bytes: &[u8], expected: Option<&[u8]>) -> Resul
             (resolved.as_path(), Some(metadata))
         }
         Ok(metadata) => (requested, Some(metadata)),
-        Err(error) if expected.is_none() && error.kind() == std::io::ErrorKind::NotFound => {
+        Err(error)
+            if !matches!(policy, SaveTarget::Matching(_))
+                && error.kind() == std::io::ErrorKind::NotFound =>
+        {
             (requested, None)
         }
         Err(error) => return Err(inspect_error(error)),
@@ -444,7 +470,7 @@ fn write_replacement(path: &str, bytes: &[u8], expected: Option<&[u8]>) -> Resul
     })();
     drop(file);
     let write_result = write_result.and_then(|()| {
-        if let Some(expected) = expected {
+        if let SaveTarget::Matching(expected) = policy {
             verify_restore_target(target, expected)?;
         }
         Ok(())
@@ -452,6 +478,20 @@ fn write_replacement(path: &str, bytes: &[u8], expected: Option<&[u8]>) -> Resul
     if let Err(error) = write_result {
         let _ = std::fs::remove_file(&tmp);
         return Err(error);
+    }
+
+    if matches!(policy, SaveTarget::Missing) {
+        // Publishing the staged inode as a new directory entry is atomic and
+        // fails if any file, directory or link appeared after the initial check.
+        let published = std::fs::hard_link(&tmp, target);
+        let _ = std::fs::remove_file(&tmp);
+        return published.map_err(|error| {
+            if error.kind() == std::io::ErrorKind::AlreadyExists {
+                SaveError::TargetChanged(path.to_string())
+            } else {
+                SaveError::RenameFailed(format!("{} -> {}", tmp.display(), target.display()), error)
+            }
+        });
     }
 
     if let Err(e) = std::fs::rename(&tmp, target) {

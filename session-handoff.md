@@ -4,6 +4,11 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
+Issue #101 对应 P06 FS-18 / DOC-17 / feat-595，分支 codex/issue-101-deleted-file-history 基于 71c6bd80。路径选择、快照预览和比较位于 `app/lib/workbench/workbench_page.dart`，索引位于 `local_history_store.dart`，恢复经 ABI 62 接入 `editor-doc` 原子写入。[验收记录](docs/diagnostics/2026-12-06-p06/issue-101-deleted-local-history.md)
+
+- 已验证 Windows 固定版 Code-OSS 与 Alula Flutter/Rust。Alula 原生窗口、macOS 实机和像素对照仍待采证。
+- Next Session 首步：核对 #101 的关联 PR 和 CI，从最新 main 按 docs/03 选择下一独立项。
+
 Issue #100 对应 P06 FS-17 / FS-18 / DOC-17 / feat-594。隔离分支 `codex/issue-100-history-management` 基于同时包含 #99 的 `00c3d82c`。Timeline 动作通过 `app/lib/workbench/workbench_page.dart` 与 `timeline_view.dart` 进入，管理复用 `local_history_store.dart`，恢复复用 `crates/editor-doc` 的原子保存。[复测与覆盖边界](docs/diagnostics/2026-12-06-p06/issue-100-local-history-management.md)
 
 - Blockers：已删除文件的索引查询、比较与空路径恢复由 #101 验收。产品原生窗口交互与 macOS 实机仍缺专项采证。

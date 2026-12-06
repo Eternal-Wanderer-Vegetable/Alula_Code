@@ -43,7 +43,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 61;
+pub const ALULA_ABI_VERSION: u32 = 62;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -4042,10 +4042,11 @@ pub unsafe extern "C" fn alula_ws_read_file_document(
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_read_file_document")))
 }
 
-/// Atomically restore a local history snapshot over an existing file.
+/// Atomically restore a local history snapshot. Null `expected` with length
+/// zero requires an absent target; a non-null buffer identifies an existing file.
 ///
 /// # Safety
-/// Paths must be valid NUL-terminated UTF-8. `expected` must point to
+/// Paths must be valid NUL-terminated UTF-8. A non-null `expected` must point to
 /// `expected_len` readable bytes for the duration of the call.
 #[no_mangle]
 pub unsafe extern "C" fn alula_doc_restore_snapshot(
@@ -4063,11 +4064,18 @@ pub unsafe extern "C" fn alula_doc_restore_snapshot(
             Ok(snapshot) => snapshot,
             Err(error) => return error,
         };
-        if expected.is_null() || expected_len > editor_doc::LOCAL_HISTORY_RESTORE_LIMIT {
+        if (expected.is_null() && expected_len != 0)
+            || expected_len > editor_doc::LOCAL_HISTORY_RESTORE_LIMIT
+        {
             return err_json("InvalidArgument", json!("invalid expected snapshot bytes"));
         }
-        let expected = unsafe { std::slice::from_raw_parts(expected, expected_len) };
-        match editor_doc::restore_snapshot(path, snapshot, expected) {
+        let result = if expected.is_null() {
+            editor_doc::restore_missing_snapshot(path, snapshot)
+        } else {
+            let expected = unsafe { std::slice::from_raw_parts(expected, expected_len) };
+            editor_doc::restore_snapshot(path, snapshot, expected)
+        };
+        match result {
             Ok(()) => to_c_ptr(json!({ "ok": true }).to_string()),
             Err(error) => save_error_json(error),
         }
@@ -4293,7 +4301,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 61);
+        assert_eq!(alula_abi_version(), 62);
     }
 
     #[test]

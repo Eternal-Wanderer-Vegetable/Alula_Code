@@ -294,6 +294,7 @@ class TimelineView extends StatefulWidget {
     this.actionsFor,
     this.onOpen,
     this.inlineEdit,
+    this.onFindHistory,
   });
 
   final String? resource;
@@ -302,6 +303,7 @@ class TimelineView extends StatefulWidget {
   final List<TimelineItemAction> Function(TimelineEntry)? actionsFor;
   final ValueChanged<TimelineEntry>? onOpen;
   final TimelineInlineEdit? inlineEdit;
+  final VoidCallback? onFindHistory;
 
   @override
   State<TimelineView> createState() => _TimelineViewState();
@@ -395,6 +397,14 @@ class _TimelineViewState extends State<TimelineView> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
+                if (widget.onFindHistory case final findHistory?)
+                  IconButton(
+                    key: const ValueKey('timeline-find-history'),
+                    tooltip: '本地历史记录：查找要恢复的条目',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: findHistory,
+                    icon: const Icon(Icons.history, size: 16),
+                  ),
                 IconButton(
                   key: const ValueKey('timeline-refresh'),
                   tooltip: '刷新时间线',
