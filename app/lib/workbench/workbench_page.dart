@@ -7998,7 +7998,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) {
     if (!mounted) return;
     final previousFocus = restoreFocus ?? QuickInput.externalFocus();
-    final root = _workspaceRoot ?? Directory.current.path;
+    final roots = _workspaceRoots;
+    final availableRoots = [
+      for (final root in roots.paths)
+        if (!_unavailableWorkspaceRoots.contains(root)) root,
+    ];
+    final root =
+        availableRoots.firstOrNull ?? roots.primary ?? Directory.current.path;
+    final canSearchWorkspace = roots.paths.isEmpty || availableRoots.isNotEmpty;
+    late final pathFilters = () {
+      final config = _readExplorerSettings();
+      return SearchPathFilter.forWorkspace(
+        roots: {for (final path in availableRoots) path: roots.label(path)},
+        multiRoot: roots.isUntitled,
+        include: '',
+        exclude: '',
+        settings: {
+          for (final path in availableRoots)
+            path: SearchFolderSettings([
+              for (final values in [
+                config.user,
+                config.workspace,
+                if (config.folders[path] case final folder?) folder,
+              ])
+                {
+                  'files.exclude': values['files.exclude'],
+                  'search.exclude': values['search.exclude'],
+                },
+            ]),
+        },
+      );
+    }();
     final search = QuickOpenSearch();
     final entries = _quickAccessEntries(previousFocus,
         includeCommandCenterModes: includeCommandCenterModes);
@@ -8137,11 +8167,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         QuickItem item(String path, {bool recent = false}) {
           final label = _nameOf(path);
           final dirty = dirtyPaths.contains(p.canonicalize(path));
-          final description = quickOpenDirectoryLabel(
+          final owner = quickOpenOwningRoot(path, roots.paths);
+          final directory = quickOpenDirectoryLabel(
             path,
-            workspace: workspace,
+            workspace: owner ?? workspace,
             userHome: userHome,
           );
+          final description = roots.paths.length > 1 && owner != null
+              ? p.join(
+                  roots.duplicateLabelDescription(owner) ?? roots.label(owner),
+                  directory ?? '',
+                )
+              : directory;
           // Virtual rows only calculate highlights when first mounted.
           late final highlights = highlighter.find(
             path: path,
@@ -8223,10 +8260,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           matches = await search.searchMatches(
             root,
             query,
+            additionalRoots: availableRoots.skip(1),
+            includePath: availableRoots.isEmpty
+                ? null
+                : (root, path) => pathFilters[root]?.allows(path) ?? true,
             recentPaths: recentPaths,
             excludedPaths: removedPaths,
             page: requestedPage,
-            includeFileResults: key.includeFileResults,
+            includeFileResults: key.includeFileResults &&
+                (canSearchWorkspace || p.isAbsolute(key.pattern)),
             onRecentMatches: (recent) {
               if (currentRequest()) publish(group(recent));
             },

@@ -7787,6 +7787,16 @@
       "evidence": "固定版和 Alula 使用 1055 条共享命中夹具。Alula 三批逐条校验 UTF-16 位置，复验续读失效和取消后退出。见 docs/diagnostics/2026-12-07-p06/issue-113-continue-text-search.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-608",
+      "name": "P06 SRC-14 Quick Open 跨根搜索及续取",
+      "description": "Issue #114。复用 Quick Open 候选分页和文件动作，定位双根第 2001 个之后的文件。",
+      "dependencies": ["feat-558", "feat-571", "feat-586"],
+      "status": "done",
+      "evidence": "双同名根夹具共 2020 个可见文件，11 批完整不重复。复验配置排除、重查、取消和文件焦点。见 docs/diagnostics/2026-12-07-p06/issue-114-quick-open-multi-root.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

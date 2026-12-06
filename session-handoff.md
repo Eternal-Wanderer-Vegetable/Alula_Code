@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #114 对应 P06 SRC-14 / feat-608。工作台将当前工作区根交给 `app/lib/workbench/quick_open_query.dart`，复用原有有界分页。共享夹具也可用固定版检索服务运行。[复测记录](docs/diagnostics/2026-12-07-p06/issue-114-quick-open-multi-root.md)
+
+- 接续从最新 `main` 核对 #114 合并与关闭状态，再处理 #115 的替换预览。
+
 Issue #113 对应 P06 SRC-14 / feat-607。批次选择和验证位于 `app/lib/search/search_result_page.dart`，续读入口和请求取消位于 `app/lib/workbench/workbench_page.dart`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-113-continue-text-search.md)
 
 - 接续从最新 `main` 核对 #113 合并与关闭状态，再处理 #114 Quick Open 的候选边界。

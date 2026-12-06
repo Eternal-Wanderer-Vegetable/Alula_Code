@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P06 SRC-14 / feat-608 Quick Open 跨根搜索及续取（Issue #114）
+
+- 保留 #20 的父目录提示、剪贴板和在侧边打开等动作。双同名根夹具共 2020 个可见文件，11 批可达并验证筛选、重查、打开和取消焦点恢复。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-114-quick-open-multi-root.md)
+
 ### P06 SRC-14 / feat-607 续读超过 500 条的全文搜索结果（Issue #113）
 
 - 每批最多 500 条，继续前核对已读前缀。共享夹具的 1055 条命中按 500、500、55 逐条对齐，取消可以回收子进程。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-113-continue-text-search.md)
