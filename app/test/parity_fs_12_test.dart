@@ -237,8 +237,7 @@ class _Fixture {
     await tester.enterText(
         find.byKey(const ValueKey('search-input')), 'needle');
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-    await tester.pump();
+    await waitForIo(() => searchWorkers.isNotEmpty);
     expect(searchWorkers, hasLength(1));
     await commands.execute('workbench.view.explorer');
     await tester.pump();

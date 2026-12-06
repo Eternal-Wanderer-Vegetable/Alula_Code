@@ -7701,6 +7701,19 @@
       "evidence": "固定版 Code-OSS 7 个场景通过。Alula 使用真实 ripgrep、链接夹具和 Rust 编辑器验证路径与 UTF-16 选区。命令和覆盖边界见 docs/diagnostics/2026-12-07-p06/issue-106-search-file-scope.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-601",
+      "name": "P06 SRC-04 未保存缓冲覆盖磁盘搜索结果",
+      "description": "Issue #107。按文档身份合并缓冲区与磁盘搜索，覆盖多视图、并发编辑和关闭。",
+      "dependencies": [
+        "feat-597",
+        "feat-566"
+      ],
+      "status": "done",
+      "evidence": "固定版 3 个共享场景通过。Alula 工作台使用真实 Rust 文档、双视图和 ripgrep 验证版本、取消与磁盘回退。复测命令与范围见 docs/diagnostics/2026-12-07-p06/issue-107-search-open-buffers.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
