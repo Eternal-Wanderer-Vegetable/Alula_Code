@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### P06 SRC-02 / feat-598 全文搜索路径筛选（Issue #104）
+
+- 展开全文搜索的路径条件可指定 include/exclude glob、按根名选择搜索范围并在清空后恢复两根。结果保留源根和相对路径，点击次根同名文件跳至其命中行。
+- Windows 固定版 Code-OSS 12 个共享场景通过，Windows 与 WSL2 Ubuntu 的 Alula 专项各 26 项通过。ignore 与配置开关由后续切片验收。[复测记录](docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md)
+- PR #154 对齐已合入的 #153。新增组合回归覆盖排除文件的上下文、跨根匹配限额和次根 CRLF 跨行选区。
+
 ### P06 SRC-01 / feat-597 全文搜索匹配选项与跨行结果（Issue #103）
 
 - 复用 ripgrep，支持大小写、全词、正则、跨行与上下文。匹配范围换算为 UTF-16，CRLF 结果在 LF 编辑缓冲区内精确定位。

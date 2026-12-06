@@ -15,6 +15,7 @@ SearchHit? projectWorkspaceSearchHit(SearchHit hit, String documentText) {
       offset -
       carriageReturns.takeWhile((position) => position < offset).length;
   return SearchHit(
+    root: hit.root,
     path: hit.path,
     line: hit.line,
     lineText: documentText,

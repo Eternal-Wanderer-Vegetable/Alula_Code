@@ -1,0 +1,132 @@
+{
+  "query": "needle",
+  "roots": {
+    "left": {
+      "shared/same.txt": "left header\nneedle left\n",
+      "shared/private/skip.txt": "needle private left\n",
+      "nested/shared/deep.txt": "needle nested left\n",
+      "shared/notes.md": "needle notes left\n",
+      "root.txt": "needle root left\n",
+      "shared/none.txt": "unrelated\n"
+    },
+    "right": {
+      "shared/same.txt": "right header\nneedle right\n",
+      "shared/private/skip.txt": "needle private right\n",
+      "nested/shared/deep.txt": "needle nested right\n",
+      "shared/notes.md": "needle notes right\n",
+      "root.txt": "needle root right\n",
+      "shared/none.txt": "unrelated\n"
+    }
+  },
+  "cases": [
+    {
+      "id": "global directory at any depth",
+      "include": "shared",
+      "exclude": "private",
+      "expected": [
+        "left/nested/shared/deep.txt",
+        "left/shared/notes.md",
+        "left/shared/same.txt",
+        "right/nested/shared/deep.txt",
+        "right/shared/notes.md",
+        "right/shared/same.txt"
+      ]
+    },
+    {
+      "id": "qualified root and forward slashes",
+      "include": "./Right/shared",
+      "expected": [
+        "right/shared/notes.md",
+        "right/shared/private/skip.txt",
+        "right/shared/same.txt"
+      ]
+    },
+    {
+      "id": "qualified root and backslashes",
+      "include": ".\\Right\\shared\\*.txt",
+      "expected": [
+        "right/shared/same.txt"
+      ]
+    },
+    {
+      "id": "qualified exclude only applies to its root",
+      "include": "shared/same.txt",
+      "exclude": ".\\Left\\shared",
+      "expected": [
+        "right/shared/same.txt"
+      ]
+    },
+    {
+      "id": "exclude beats matching include",
+      "include": "./Right/shared",
+      "exclude": "**/shared/**",
+      "expected": []
+    },
+    {
+      "id": "include braces and comma separated patterns",
+      "include": "**/shared/*.{txt,md}, root.txt",
+      "exclude": "*.md, **/nested",
+      "expected": [
+        "left/root.txt",
+        "left/shared/same.txt",
+        "right/root.txt",
+        "right/shared/same.txt"
+      ]
+    },
+    {
+      "id": "empty root after excluding the whole root",
+      "include": "./Right",
+      "exclude": "./Right",
+      "expected": []
+    },
+    {
+      "id": "duplicate root labels select both roots",
+      "duplicateLabels": true,
+      "include": "./Mirror/shared/same.txt",
+      "expected": [
+        "left/shared/same.txt",
+        "right/shared/same.txt"
+      ]
+    },
+    {
+      "id": "qualified and global includes share selected roots",
+      "include": "./Right/shared/same.txt, .md",
+      "expected": [
+        "right/shared/notes.md",
+        "right/shared/same.txt"
+      ]
+    },
+    {
+      "id": "unknown root",
+      "include": "./Missing/shared",
+      "error": true
+    },
+    {
+      "id": "clearing filters restores both roots",
+      "include": " , ",
+      "exclude": "",
+      "expected": [
+        "left/nested/shared/deep.txt",
+        "left/root.txt",
+        "left/shared/notes.md",
+        "left/shared/private/skip.txt",
+        "left/shared/same.txt",
+        "right/nested/shared/deep.txt",
+        "right/root.txt",
+        "right/shared/notes.md",
+        "right/shared/private/skip.txt",
+        "right/shared/same.txt"
+      ]
+    },
+    {
+      "id": "single folder anchors dot slash at its root",
+      "singleFolder": true,
+      "include": "./shared",
+      "exclude": "./shared/private",
+      "expected": [
+        "left/shared/notes.md",
+        "left/shared/same.txt"
+      ]
+    }
+  ]
+}

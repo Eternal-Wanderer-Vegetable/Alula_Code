@@ -89,6 +89,7 @@ import '../git/git_changes_list.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
 import '../git/git_diff_patch_view.dart';
+import '../search/search_path_filter.dart';
 import '../search/search_service.dart';
 import '../workspace/local_file_uri.dart';
 import '../workspace/workspace_watcher.dart';
@@ -914,7 +915,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   int? _searchFailureId;
   ({String path, WorkbenchNotification notice})? _folderOpenFailure;
   int _searchGen = 0;
-  SearchService? _searchService;
+  final _searchInclude = TextEditingController();
+  final _searchExclude = TextEditingController();
+  bool _searchDetailsVisible = false;
   final Map<String, WorkspaceWatcher> _watchers = {};
   Future<void> _watcherTransition = Future<void>.value();
 
@@ -8847,12 +8850,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (_workspaceRoot case final workspace?) {
         _git = GitCli(
           root: workspace,
-          registerProcess: core.runtime.registerProcess,
-          unregisterProcess: core.runtime.unregisterProcess,
-        );
-        _searchService = SearchService(
-          root: workspace,
-          starter: widget.searchProcessStarter,
           registerProcess: core.runtime.registerProcess,
           unregisterProcess: core.runtime.unregisterProcess,
         );
@@ -17056,7 +17053,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final historyWorkspaceChanged = _findHistoryWorkspaceIdentity !=
         FindReplaceHistoryStore.workspaceIdentity(path);
     if (historyWorkspaceChanged) _flushFindHistory();
-    if (restartPrimary) _resetPrimaryWorkspaceServices();
+    if (restartPrimary) {
+      _resetPrimaryWorkspaceServices();
+    } else if (!listEquals(roots.paths, _workspaceRoots.paths) ||
+        roots.isUntitled != _workspaceRoots.isUntitled) {
+      _resetWorkspaceSearch();
+    }
     setState(() {
       if (primaryChanged) {
         _explorerMultiSelection.clear();
@@ -17100,11 +17102,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _resetPrimaryWorkspaceServices() {
-    unawaited(_stopWorkspaceSearch());
-    if (_searchFailureId case final id?) {
-      _searchFailureId = null;
-      _notifications.dismiss(id);
-    }
+    _resetWorkspaceSearch();
     for (final notice in _notifications.items) {
       if (notice.actions.any((action) => action.key == _workspaceRetryActionKey)) {
         _notifications.dismiss(notice.id);
@@ -17131,10 +17129,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _quickOpenWorkspaceGeneration++;
     _git = null;
-    _searchService = null;
     _gitReady = false;
     _gitEntries = [];
     _gitError = null;
+    for (final cancel in _quickOpenCancellations.toList()) {
+      cancel();
+    }
+    _quickOpenCancellations.clear();
+    _explorerCompareSelection = null;
+  }
+
+  void _resetWorkspaceSearch() {
+    unawaited(_stopWorkspaceSearch());
+    if (_searchFailureId case final id?) {
+      _searchFailureId = null;
+      _notifications.dismiss(id);
+    }
     _searching = false;
     _searchResults = [];
     _searchMatchCount = 0;
@@ -17143,11 +17153,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _selectedSearchHit = null;
     _selectedSearchDocId = -1;
     _selectedSearchDocVersion = -1;
-    for (final cancel in _quickOpenCancellations.toList()) {
-      cancel();
-    }
-    _quickOpenCancellations.clear();
-    _explorerCompareSelection = null;
   }
 
   void _createPrimaryWorkspaceServices() {
@@ -17163,12 +17168,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       registerProcess: core.runtime.registerProcess,
       unregisterProcess: core.runtime.unregisterProcess,
     );
-    _searchService = SearchService(
-      root: root,
-      starter: widget.searchProcessStarter,
-      registerProcess: core.runtime.registerProcess,
-      unregisterProcess: core.runtime.unregisterProcess,
-    );
     unawaited(_refreshGit());
   }
 
@@ -17176,7 +17175,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final changed = available
         ? _unavailableWorkspaceRoots.remove(path)
         : _unavailableWorkspaceRoots.add(path);
-    if (!changed || path != _workspaceRoot) return;
+    if (!changed) return;
+    if (path != _workspaceRoot) {
+      if (!available) _resetWorkspaceSearch();
+      return;
+    }
     if (available) {
       _createPrimaryWorkspaceServices();
       _startResourceMonitoring();
@@ -32118,6 +32121,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         wholeWord: _searchWholeWord,
         isRegExp: _searchIsRegExp,
         contextLines: _searchContextLines,
+        include: _searchInclude.text,
+        exclude: _searchExclude.text,
       );
 
   Future<void> _searchWorkspace(
@@ -32126,8 +32131,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required bool wholeWord,
     required bool isRegExp,
     required int contextLines,
+    required String include,
+    required String exclude,
   }) async {
-    final service = _searchService;
+    final roots = _workspaceRoots;
+    final core = _core;
     final cleanup = _stopWorkspaceSearch();
     final generation = _searchGen;
     bool current() => mounted && !_disposing && generation == _searchGen;
@@ -32137,7 +32145,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _notifications.dismiss(id);
     }
     setState(() {
-      _searching = service != null && query.trim().isNotEmpty;
+      _searching =
+          core != null && roots.paths.isNotEmpty && query.trim().isNotEmpty;
       _searchResults = [];
       _searchMatchCount = 0;
       _searchBackendLabel = null;
@@ -32147,7 +32156,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _selectedSearchDocVersion = -1;
     });
     await cleanup;
-    if (!current() || !_searching || service == null) return;
+    if (!current() || !_searching || core == null) return;
 
     _searchProgressDelay = Timer(const Duration(milliseconds: 300), () {
       if (!current()) return;
@@ -32165,7 +32174,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     });
 
-    SearchBackend? backend;
+    final backends = <SearchBackend>{};
     void finish({String? failure}) {
       if (!current()) return;
       _searchSub = null;
@@ -32195,6 +32204,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 wholeWord: wholeWord,
                 isRegExp: isRegExp,
                 contextLines: contextLines,
+                include: include,
+                exclude: exclude,
               );
             },
           ),
@@ -32202,24 +32213,48 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ).id;
     }
 
+    final Map<String, SearchPathFilter> paths;
+    try {
+      paths = SearchPathFilter.forWorkspace(
+        roots: {for (final root in roots.paths) root: roots.label(root)},
+        multiRoot: roots.isUntitled,
+        include: include,
+        exclude: exclude,
+      )..removeWhere((root, _) => _unavailableWorkspaceRoots.contains(root));
+    } on FormatException catch (error) {
+      finish(failure: '搜索路径无效：${error.message}');
+      return;
+    }
+    if (paths.isEmpty) {
+      finish();
+      return;
+    }
+
+    final service = SearchService(
+      root: paths.keys.first,
+      starter: widget.searchProcessStarter,
+      registerProcess: core.runtime.registerProcess,
+      unregisterProcess: core.runtime.unregisterProcess,
+    );
     _searchSub = service.search(
       query,
       caseSensitive: caseSensitive,
       wholeWord: wholeWord,
       isRegExp: isRegExp,
       contextLines: contextLines,
+      paths: paths,
       onContext: (line) {
         if (current()) setState(() => _searchResults.add(line));
       },
       onBackend: (resolved) {
-        if (!current()) return;
-        backend = resolved;
+        if (!current() || resolved == null || !backends.add(resolved)) return;
         setState(() {
-          _searchBackendLabel = switch (resolved) {
-            SearchBackend.ripgrep => 'ripgrep',
-            SearchBackend.gitGrep => 'git grep',
-            null => null,
-          };
+          _searchBackendLabel = backends
+              .map((backend) => switch (backend) {
+                    SearchBackend.ripgrep => 'ripgrep',
+                    SearchBackend.gitGrep => 'git grep',
+                  })
+              .join(' / ');
         });
       },
     ).listen(
@@ -32232,6 +32267,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           } else {
             for (final range in hit.matchRanges) {
               _searchResults.add(SearchHit(
+                root: hit.root,
                 path: hit.path,
                 line: hit.line,
                 lineText: hit.lineText,
@@ -32242,7 +32278,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         });
       },
       onDone: () => finish(
-        failure: backend == null ? '搜索不可用：需要 ripgrep 或 Git 工作树。' : null,
+        failure:
+            backends.isEmpty ? '搜索不可用：需要 ripgrep 或 Git 工作树。' : null,
       ),
       onError: (Object error) => finish(
         failure: error is FormatException
@@ -32294,8 +32331,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// Opens a search result and reveals its verified UTF-16 selection.
   Future<void> _openSearchHit(SearchResultLine result) async {
-    final root = _workspaceRoot;
-    if (root == null) return;
+    final root = result.root;
+    if (root == null || !_workspaceRoots.paths.contains(root)) return;
     final generation = _searchGen;
     setState(() {
       _selectedSearchHit = null;
@@ -33781,6 +33818,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _layout.removeListener(_syncPanelMaximizationCommandContext);
     _layout.removeListener(_onProblemsWorkspaceVisibilityChanged);
     _searchQuery.dispose();
+    _searchInclude.dispose();
+    _searchExclude.dispose();
     _findQuery.dispose();
     _replaceInput.dispose();
     _outlineTimer?.cancel();
@@ -35782,6 +35821,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 icon: const Icon(Icons.search, size: 16),
                 visualDensity: VisualDensity.compact,
               ),
+              IconButton(
+                key: const ValueKey('search-path-filters'),
+                tooltip: '切换搜索路径筛选',
+                isSelected: _searchDetailsVisible,
+                onPressed: () => setState(
+                  () => _searchDetailsVisible = !_searchDetailsVisible,
+                ),
+                icon: const Icon(Icons.expand_more, size: 16),
+                selectedIcon: const Icon(Icons.expand_less, size: 16),
+                visualDensity: VisualDensity.compact,
+              ),
               if (_searching)
                 IconButton(
                   key: const ValueKey('search-cancel'),
@@ -35837,6 +35887,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ],
           ),
         ),
+        if (_searchDetailsVisible) ...[
+          _buildSearchPathField('search-include', '要包含的文件', _searchInclude),
+          _buildSearchPathField('search-exclude', '要排除的文件', _searchExclude),
+        ],
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
           child: Text(
@@ -35877,17 +35931,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       itemCount: _searchResults.length,
                       itemBuilder: (context, i) {
                         final result = _searchResults[i];
-                        return Material(
-                          type: MaterialType.transparency,
-                          child: ListTile(
-                            key: ValueKey('search-hit-$i'),
-                            dense: true,
-                            title: _searchResultPreview(result),
-                            subtitle: Text('${_nameOf(result.path)} · 行 ${result.line}',
-                                style: TextStyle(
-                                    fontSize: 10, color: Colors.grey.shade500),
-                                overflow: TextOverflow.ellipsis),
-                            onTap: () => _openSearchHit(result),
+                        final root = result.root!;
+                        final label =
+                            _workspaceRoots.duplicateLabelDescription(root) ??
+                                _workspaceRoots.label(root);
+                        final location = _workspaceRoots.isUntitled
+                            ? '$label/${result.path}'
+                            : result.path;
+                        return Tooltip(
+                          message: p.join(root, result.path),
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: ListTile(
+                              key: ValueKey('search-hit-$i'),
+                              dense: true,
+                              title: _searchResultPreview(result),
+                              subtitle: Text('$location · 行 ${result.line}',
+                                  style: TextStyle(
+                                      fontSize: 10, color: Colors.grey.shade500),
+                                  overflow: TextOverflow.ellipsis),
+                              onTap: () => _openSearchHit(result),
+                            ),
                           ),
                         );
                       },
@@ -35942,6 +36006,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         selectedIcon: Text(glyph,
             style: const TextStyle(fontSize: 11, color: Colors.lightBlueAccent)),
         visualDensity: VisualDensity.compact,
+      );
+
+  Widget _buildSearchPathField(
+    String key,
+    String label,
+    TextEditingController controller,
+  ) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+        child: TextField(
+          key: ValueKey(key),
+          controller: controller,
+          style: const TextStyle(fontSize: 12),
+          decoration: InputDecoration(
+            labelText: label,
+            isDense: true,
+            border: const OutlineInputBorder(),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          ),
+          onSubmitted: (_) => _runSearch(),
+        ),
       );
 
   // ---------- 侧栏：源代码管理（Git） ----------
