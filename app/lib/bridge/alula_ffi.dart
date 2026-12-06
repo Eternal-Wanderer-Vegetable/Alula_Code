@@ -1145,16 +1145,20 @@ class AlulaFfi {
   }
 
   String docRestoreSnapshotJson(
-      String path, String snapshot, Uint8List expected) {
+      String path, String snapshot, Uint8List? expected) {
     final target = path.toNativeUtf8();
     final source = snapshot.toNativeUtf8();
-    final buffer = malloc<Uint8>(expected.isEmpty ? 1 : expected.length);
+    final buffer = expected == null
+        ? nullptr.cast<Uint8>()
+        : malloc<Uint8>(expected.isEmpty ? 1 : expected.length);
     try {
-      buffer.asTypedList(expected.length).setAll(0, expected);
+      if (expected != null) {
+        buffer.asTypedList(expected.length).setAll(0, expected);
+      }
       return _takeJson(
-          _docRestoreSnapshot(target, source, buffer, expected.length));
+          _docRestoreSnapshot(target, source, buffer, expected?.length ?? 0));
     } finally {
-      malloc.free(buffer);
+      if (expected != null) malloc.free(buffer);
       malloc.free(source);
       malloc.free(target);
     }

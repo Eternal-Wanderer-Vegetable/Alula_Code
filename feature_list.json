@@ -7634,6 +7634,16 @@
       "evidence": "Windows 固定版 Code-OSS 和 Alula Flutter/Rust 共享夹具验证比较、行内重命名和删除及恢复。恢复覆盖确认、冲突、失败保全、原字节回写和 Rust 保存点同步。复测与未覆盖状态见 docs/diagnostics/2026-12-06-p06/issue-100-local-history-management.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-595",
+      "name": "P06 FS-18 / DOC-17 从本地历史查找并恢复已删除文件",
+      "description": "Issue #101。从 Explorer Timeline 和命令面板按原路径查找历史条目，预览、比较和排他恢复快照。",
+      "dependencies": ["feat-594"],
+      "status": "done",
+      "evidence": "Windows 固定版 Code-OSS 与 Alula Flutter/Rust 共享夹具覆盖重启查找、同名路径、取消、冲突、失败及原字节恢复。复测命令和平台边界见 docs/diagnostics/2026-12-06-p06/issue-101-deleted-local-history.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

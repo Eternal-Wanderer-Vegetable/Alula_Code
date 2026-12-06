@@ -1,0 +1,11 @@
+{
+  "file": "Lost Note.txt",
+  "folder": "original",
+  "otherFolder": "elsewhere",
+  "olderLabel": "Older checkpoint",
+  "newerLabel": "Newer checkpoint",
+  "olderText": "older 🐙\nsecond line\n",
+  "newerText": "latest 🌙\nsecond line\n",
+  "externalText": "same-name replacement",
+  "draftText": "unrelated unsaved draft"
+}

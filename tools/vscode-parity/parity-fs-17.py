@@ -16,6 +16,7 @@ from playwright.sync_api import Error, expect, sync_playwright
 PINNED = "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e"
 FIXTURE = Path(__file__).parent / "fixtures/fs-17/local-history.json"
 MANAGEMENT_FIXTURE = FIXTURE.with_name("history-management.json")
+DELETED_FIXTURE = FIXTURE.parent.parent / "fs-18/deleted-history.json"
 PRIMARY = "Meta" if sys.platform == "darwin" else "Control"
 
 
@@ -294,20 +295,132 @@ def run_management(reference, executable, fixture):
             print("restart: rename, delete and restore persisted", flush=True)
 
 
+def run_deleted(reference, executable, fixture):
+    with tempfile.TemporaryDirectory(prefix="alula-fs18-deleted-") as temporary, sync_playwright() as playwright:
+        root = Path(temporary)
+        workspace = root / "workspace"
+        profile = root / "profile"
+        user = profile / "User"
+        user.mkdir(parents=True)
+        file = workspace / fixture["folder"] / fixture["file"]
+        other = workspace / fixture["otherFolder"] / fixture["file"]
+        file.parent.mkdir(parents=True)
+        other.parent.mkdir()
+        old_bytes = b"\xef\xbb\xbf" + fixture["olderText"].replace("\n", "\r\n").encode()
+        file.write_bytes(old_bytes)
+        other.write_text("other file contents", encoding="utf-8")
+        (user / "settings.json").write_text(json.dumps({
+            "chat.disableAIFeatures": True,
+            "security.workspace.trust.enabled": False,
+            "telemetry.telemetryLevel": "off",
+            "workbench.startupEditor": "none",
+            "window.confirmBeforeClose": "never",
+            "window.dialogStyle": "custom",
+            "workbench.localHistory.mergeWindow": 0,
+        }), encoding="utf-8")
+        key = "cmd" if sys.platform == "darwin" else "ctrl"
+        (user / "keybindings.json").write_text(json.dumps([
+            {"key": f"{key}+alt+q", "command": "workbench.action.quit"},
+            {"key": f"{key}+alt+t", "command": "timeline.focus"},
+        ]), encoding="utf-8")
+
+        with launch(playwright, reference, executable, workspace, profile) as page:
+            open_file(page, file.parent, file.name)
+            quick_pick(page, "F1", ">Local History: Create Entry")
+            field = page.locator(".quick-input-widget input:visible")
+            field.fill(fixture["olderLabel"])
+            field.press("Enter")
+            check_timeline(page, [fixture["olderLabel"]])
+            edit(page, fixture["newerText"])
+            page.keyboard.press(PRIMARY + "+s")
+            check_timeline(page, ["File Saved", fixture["olderLabel"]])
+            open_file(page, other.parent, other.name)
+            quick_pick(page, "F1", ">Local History: Create Entry")
+            field.fill("Other file checkpoint")
+            field.press("Enter")
+            check_timeline(page, ["Other file checkpoint"])
+
+        file.unlink()
+        with launch(playwright, reference, executable, workspace, profile) as page:
+            field = page.locator(".quick-input-widget input:visible")
+            picker = page.locator(".quick-input-widget:visible")
+            modal = page.locator(".monaco-dialog-box:visible")
+            restore = page.locator(".editor-actions [aria-label^='Restore Contents']:visible")
+            lines = page.locator(".editor-instance .view-lines:visible")
+
+            def choose_snapshot():
+                quick_pick(page, "F1", ">Local History: Find Entry to Restore")
+                expect(field).to_have_attribute("placeholder", "Select the file to show local history for")
+                field.fill(fixture["folder"])
+                row = picker.locator(".monaco-list-row").filter(has_text=fixture["file"])
+                expect(row).to_have_count(1)
+                expect(row).to_contain_text(fixture["folder"])
+                row.click()
+                picker.get_by_text(fixture["olderLabel"], exact=True).click()
+
+            choose_snapshot()
+            expected = fixture["olderText"].splitlines()[0]
+            expect(lines).to_contain_text(expected)
+            expect(restore).to_be_visible()
+            assert not file.exists()
+            restore.click()
+            modal.get_by_role("button", name="Cancel", exact=True).click()
+            assert not file.exists()
+            expect(lines).to_contain_text(expected)
+            print("restart: original path found among identical names; cancelling preserves disk and preview", flush=True)
+
+            file.write_text(fixture["externalText"], encoding="utf-8")
+            choose_snapshot()
+            diff = page.locator(".monaco-diff-editor:visible .view-lines")
+            expect(diff.first).to_contain_text(expected)
+            expect(diff.last).to_contain_text(fixture["externalText"])
+            assert file.read_text(encoding="utf-8") == fixture["externalText"]
+            page.keyboard.press(PRIMARY + "+w")
+            file.unlink()
+            print("same-name file: picker compares snapshot with the replacement", flush=True)
+
+            choose_snapshot()
+            expect(lines).to_contain_text(expected)
+            restore.click()
+            file.mkdir()
+            modal.get_by_role("button", name="Restore", exact=True).click()
+            expect(modal).to_contain_text("Unable to restore")
+            assert file.is_dir()
+            expect(lines).to_contain_text(expected)
+            modal.get_by_role("button", name="OK", exact=True).click()
+            file.rmdir()
+            print("failed restore: occupied directory and preview preserved", flush=True)
+
+            restore.click()
+            modal.get_by_role("button", name="Restore", exact=True).click()
+            check_timeline(page, ["File Restored", "File Saved", fixture["olderLabel"]])
+            expect(lines).to_contain_text(expected)
+            assert file.read_bytes() == old_bytes
+            assert other.read_text(encoding="utf-8") == "other file contents"
+            print("vacant path: confirmed restore publishes exact BOM/CRLF bytes and opens the editor", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("--electron", type=Path)
-    parser.add_argument("--management", action="store_true")
+    scenarios = parser.add_mutually_exclusive_group()
+    scenarios.add_argument("--management", action="store_true")
+    scenarios.add_argument("--deleted", action="store_true")
     args = parser.parse_args()
     reference = args.reference.resolve()
     actual = subprocess.check_output(["git", "-C", str(reference), "rev-parse", "HEAD"], text=True).strip()
     assert actual == PINNED, (actual, PINNED)
     executable = "Code - OSS.exe" if sys.platform == "win32" else "code-oss"
-    runner, fixture = (run_management, MANAGEMENT_FIXTURE) if args.management else (run, FIXTURE)
+    if args.deleted:
+        runner, fixture, coverage = run_deleted, DELETED_FIXTURE, "FS-18"
+    elif args.management:
+        runner, fixture, coverage = run_management, MANAGEMENT_FIXTURE, "FS-17/FS-18"
+    else:
+        runner, fixture, coverage = run, FIXTURE, "FS-17"
     runner(reference, args.electron or reference / ".build/electron" / executable,
            json.loads(fixture.read_text(encoding="utf-8-sig")))
-    print(f"{PINNED} {sys.platform}: {'FS-17/FS-18' if args.management else 'FS-17'}/DOC-17 passed")
+    print(f"{PINNED} {sys.platform}: {coverage}/DOC-17 passed")
 
 
 if __name__ == "__main__":

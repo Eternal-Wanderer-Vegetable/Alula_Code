@@ -143,6 +143,41 @@ class LocalHistoryStore {
     ]);
   }
 
+  /// Reads the persisted resource catalogue without opening live files or snapshots.
+  Stream<String> resources({bool Function()? shouldContinue}) async* {
+    final root = Directory(_storageRoot);
+    if (!await root.exists()) return;
+    await for (final bucket in root.list(followLinks: false)) {
+      if (shouldContinue?.call() == false) return;
+      if (bucket is! Directory) continue;
+      String? resource;
+      try {
+        final data = await _readIndexData(bucket);
+        if (data
+            case {
+              'resource': final String key,
+              'entries': final List entries,
+            } when entries.isNotEmpty) {
+          final path =
+              data['path'] ?? key; // Indexes written before the picker.
+          if (path is String &&
+              p.isAbsolute(path) &&
+              _resourceKey(path) == key &&
+              p.basename(bucket.path) == workspaceStateFileKey(key)) {
+            resource = path;
+          }
+        }
+      } on FormatException {
+        continue;
+      } on TypeError {
+        continue;
+      } on FileSystemException {
+        continue;
+      }
+      if (resource != null) yield resource;
+    }
+  }
+
   Future<List<LocalHistoryEntry>> entries(String resource) {
     final key = _resourceKey(resource);
     return _readIndex(_bucket(key), key);
@@ -218,7 +253,7 @@ class LocalHistoryStore {
       }
       final temporary = File(p.join(bucket.path, '${_newToken()}.tmp'));
       try {
-        await _publishIndex(bucket, key, entries, temporary);
+        await _publishIndex(bucket, key, resource, entries, temporary);
       } on FileSystemException {
         await _deleteSnapshot(temporary);
         rethrow;
@@ -267,7 +302,7 @@ class LocalHistoryStore {
     try {
       return await _withWriter(
         bucket,
-        () => _write(bucket, key, settings, time, name, bytes),
+        () => _write(bucket, key, resource, settings, time, name, bytes),
       );
     } finally {
       _queuedWrites--;
@@ -323,11 +358,12 @@ class LocalHistoryStore {
       '${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}-'
       '${_random.nextInt(1 << 32).toRadixString(16)}';
 
-  Future<void> _publishIndex(Directory bucket, String key,
+  Future<void> _publishIndex(Directory bucket, String key, String resource,
       List<LocalHistoryEntry> entries, File temporary) async {
     await temporary.writeAsString(
       jsonEncode({
         'resource': key,
+        'path': p.normalize(p.absolute(resource)),
         'entries': entries.map((entry) => entry._toJson()).toList(),
       }),
       flush: true,
@@ -338,6 +374,7 @@ class LocalHistoryStore {
   Future<bool> _write(
     Directory bucket,
     String key,
+    String resource,
     LocalHistorySettings settings,
     DateTime timestamp,
     String? name,
@@ -369,7 +406,7 @@ class LocalHistoryStore {
       if (entries.length > settings.maxEntries) {
         entries.removeRange(settings.maxEntries, entries.length);
       }
-      await _publishIndex(bucket, key, entries, temporary);
+      await _publishIndex(bucket, key, resource, entries, temporary);
     } on FileSystemException {
       for (final file in [temporary, snapshot]) {
         if (await file.exists()) await _deleteSnapshot(file);
@@ -399,11 +436,16 @@ class LocalHistoryStore {
     }
   }
 
+  Future<Map<String, Object?>?> _readIndexData(Directory bucket) async {
+    final index = File(p.join(bucket.path, 'entries.json'));
+    if (!await index.exists()) return null;
+    return jsonDecode(await index.readAsString()) as Map<String, Object?>;
+  }
+
   Future<List<LocalHistoryEntry>> _readIndex(
       Directory bucket, String key) async {
-    final index = File(p.join(bucket.path, 'entries.json'));
-    if (!await index.exists()) return [];
-    final data = jsonDecode(await index.readAsString()) as Map<String, Object?>;
+    final data = await _readIndexData(bucket);
+    if (data == null) return [];
     if (data['resource'] != key) {
       throw const FormatException('Local history resource mismatch');
     }

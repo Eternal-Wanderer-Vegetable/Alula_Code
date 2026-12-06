@@ -24,7 +24,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 61;
+const int expectedAbiVersion = 62;
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;
@@ -1433,7 +1433,8 @@ class AlulaWorkspace {
 
   String readFile(String path) => readFileDocument(path).content;
 
-  void restoreFileSnapshot(String path, String snapshot, Uint8List expected) {
+  /// A null [expected] requires the original path to be vacant.
+  void restoreFileSnapshot(String path, String snapshot, Uint8List? expected) {
     _check(_core._ffi.docRestoreSnapshotJson(path, snapshot, expected));
   }
 }

@@ -5,6 +5,13 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### P06 FS-18 / DOC-17 / feat-595 已删文件查找与恢复（Issue #101）
+
+- Explorer 时间线和命令面板可按原路径查找已删文件的持久化快照。可预览、与上一版本比较，或比较同名重建文件。
+- ABI 62 支持以排他方式发布快照。Windows 固定版 Code-OSS 夹具与 Alula 48 项专项通过，覆盖取消、同名竞争、失败保全及 BOM/CRLF/Emoji 原字节恢复。[验收记录](docs/diagnostics/2026-12-06-p06/issue-101-deleted-local-history.md)
+
+- Windows 完整门禁通过，Flutter 2,400 项通过、6 项跳过。Rust 格式、Flutter 分析与 harness 校验通过。
+
 ### P06 FS-17 / FS-18 / DOC-17 / feat-594 现有文件历史管理与恢复（Issue #100）
 
 - Timeline 可查看、行内重命名及删除条目，历史与当前脏文本分侧比较。ABI 61 复用 Rust 原子写入，恢复后更新共享文档及保存点。
