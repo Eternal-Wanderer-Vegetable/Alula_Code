@@ -7837,6 +7837,16 @@
       "evidence": "共享固定版 .code-search 夹具验证查询转义、上下文、磁盘往返和 Emoji 跨行定位，见 docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-613",
+      "name": "P06 SRC-13 Search Editor 重搜与编辑交互",
+      "description": "Issue #119。验证查询焦点、重搜结果归属、取消、手工正文、复用配置和侧开。",
+      "dependencies": ["feat-612", "feat-602"],
+      "status": "done",
+      "evidence": "固定版 Windows 桌面与 Alula 共用 Unicode 夹具。改词和取消复验真实子进程回收与当前正文，见 docs/diagnostics/2026-12-07-p06/issue-119-search-editor-rerun.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
