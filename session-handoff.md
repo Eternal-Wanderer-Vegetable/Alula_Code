@@ -4,6 +4,11 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
+Issue #102 对应 P06 FS-17 / feat-596，分支 `codex/issue-102-git-timeline` 基于 `99e80781`。历史查询位于 `app/lib/git/git_cli.dart`，提供程序在 `app/lib/workbench/git_timeline.dart`，筛选与预览复用工作台入口。[复测记录](docs/diagnostics/2026-12-06-p06/issue-102-git-timeline.md)
+
+- 已复验 Windows 固定版 Code-OSS 和 Alula 的真实 Git 工作台夹具。Alula 原生窗口、macOS 实机和像素对照留待复测。blame、graph 归 P09。
+- Next Session 首步：核对 #102 的关联 PR 与 CI，从最新 `main` 按 docs/03 选择下一独立项。
+
 Issue #101 对应 P06 FS-18 / DOC-17 / feat-595，分支 codex/issue-101-deleted-file-history 基于 71c6bd80。路径选择、快照预览和比较位于 `app/lib/workbench/workbench_page.dart`，索引位于 `local_history_store.dart`，恢复经 ABI 62 接入 `editor-doc` 原子写入。[验收记录](docs/diagnostics/2026-12-06-p06/issue-101-deleted-local-history.md)
 
 - 已验证 Windows 固定版 Code-OSS 与 Alula Flutter/Rust。Alula 原生窗口、macOS 实机和像素对照仍待采证。

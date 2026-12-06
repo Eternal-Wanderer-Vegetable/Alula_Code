@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### P06 FS-17 / feat-596 Git 文件历史（Issue #102）
+
+- Explorer Timeline 按活动文件加载真实 Git 提交，来源可以独立筛选。翻页期间固定 HEAD，按提交时的文件路径打开历史版本。Git 不可用、仓库外文件及无提交状态有独立提示。
+- Windows 共享夹具复测 Git 提交顺序、来源筛选、分页和只读打开。重命名前版本的固定版差异、Alula 实测及覆盖边界见[验收记录](docs/diagnostics/2026-12-06-p06/issue-102-git-timeline.md)。
+- Windows 完整门禁通过，Flutter 2,403 项通过、6 项跳过。
+
 ### P06 FS-18 / DOC-17 / feat-595 已删文件查找与恢复（Issue #101）
 
 - Explorer 时间线和命令面板可按原路径查找已删文件的持久化快照。可预览、与上一版本比较，或比较同名重建文件。

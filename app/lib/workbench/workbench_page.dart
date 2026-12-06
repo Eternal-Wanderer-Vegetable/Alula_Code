@@ -149,6 +149,7 @@ import 'keybindings.dart';
 import 'layout_model.dart';
 import 'layout_store.dart';
 import 'local_history_store.dart';
+import 'git_timeline.dart';
 import 'local_history_timeline.dart';
 import 'workspace_file.dart';
 import 'workspace_state.dart';
@@ -849,7 +850,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'local-history',
     ),
   );
-  late final List<TimelineProvider> _localHistoryProviders = [
+  late final _gitTimelineProvider = GitTimelineProvider(_timelineGitForDirectory);
+  late final List<TimelineProvider> _gitTimelineProviders = [
+    _gitTimelineProvider,
+  ];
+  late final List<TimelineProvider> _timelineProviders = [
+    _gitTimelineProvider,
     LocalHistoryTimelineProvider(
       _localHistory,
       entryLimit: (path) =>
@@ -857,6 +863,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ),
   ];
   int _localHistoryRevision = 0;
+  int _gitTimelineOpenGeneration = 0;
   _LocalHistoryTarget? _historyCompareSource;
   _LocalHistoryTarget? _historyRenameTarget;
   bool _recentHistoryFailureNotified = false;
@@ -27315,6 +27322,114 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  GitCli _timelineGitForDirectory(String directory) {
+    final runtime = _core!.runtime;
+    return GitCli(
+      root: directory,
+      registerProcess: runtime.registerProcess,
+      unregisterProcess: runtime.unregisterProcess,
+    );
+  }
+
+  Future<void> _openGitTimeline(
+    String? resource,
+    GitTimelineItem item, {
+    bool showContents = false,
+  }) async {
+    final doc = _active;
+    if (resource == null || doc == null || doc.path != resource) return;
+    final git = _timelineGitForDirectory(p.dirname(resource));
+    final generation = ++_gitTimelineOpenGeneration;
+    final workspaceGeneration = _quickOpenWorkspaceGeneration;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        generation == _gitTimelineOpenGeneration &&
+        workspaceGeneration == _quickOpenWorkspaceGeneration &&
+        identical(_active, doc) &&
+        doc.path == resource &&
+        !doc._shared.closed;
+
+    Future<String?> read(GitFileVersion? version) async {
+      if (version == null || !version.exists) return '';
+      final bytes = await git.readFileVersion(version, maxBytes: 8 * 1024 * 1024);
+      if (!isCurrent()) return null;
+      // Decode with the same encoding and line-ending rules as Local History.
+      final temporary = await Directory.systemTemp.createTemp('alula-git-');
+      try {
+        final snapshot = await File(p.join(temporary.path, 'snapshot'))
+            .writeAsBytes(bytes);
+        if (!isCurrent()) return null;
+        return _decodeHistorySnapshot(doc.doc.core, snapshot.path,
+                preferredEncoding: doc.savedFileOptions.encoding)
+            .content;
+      } finally {
+        await temporary.delete(recursive: true);
+      }
+    }
+
+    final title = 'Git 历史 · ${doc.name}';
+    try {
+      final after = await read(item.version);
+      if (after == null || !isCurrent()) return;
+      if (showContents) {
+        if (after.length > _maxExplorerCompareUtf16) {
+          throw StateError('历史文本超过 2,000,000 UTF-16 单元');
+        }
+        if (!mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            key: const ValueKey('git-timeline-contents'),
+            title: Text('$title · ${item.description}'),
+            content: SizedBox(
+              width: 720,
+              child: SingleChildScrollView(child: SelectableText(after)),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('关闭'),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+      final previous = item.previous;
+      final before = await read(previous);
+      if (before == null || !mounted || !isCurrent()) return;
+      if (before.length + after.length > _maxExplorerCompareUtf16) {
+        throw StateError('两侧文本合计超过 2,000,000 UTF-16 单元');
+      }
+      final diff = computeDiffViewModel(before, after);
+      if (diff.isApproximate) throw StateError('差异超过当前预览预算');
+      await showDialog<void>(
+        context: context,
+        builder: (context) => SnapshotComparePreview(
+          title: title,
+          originalLabel: previous == null || !previous.exists
+              ? '此前没有文件'
+              : '${previous.commit.substring(0, 8)} · ${previous.path}',
+          modifiedLabel: item.version.exists
+              ? '${item.description} · ${item.version.path}'
+              : '${item.description} · 文件已删除',
+          diff: diff,
+          keyPrefix: 'git-timeline-compare',
+          onClose: () => Navigator.pop(context),
+        ),
+      );
+    } catch (error) {
+      if (!isCurrent()) return;
+      _notifyOperationFailure(
+        message: '打开 Git 历史版本失败：$error',
+        source: 'Git 历史',
+        sourceId: 'alula.gitTimeline',
+      );
+    }
+  }
+
   _LocalHistoryTarget? _historyTarget(String? resource, TimelineEntry entry) {
     final revision = entry.item.revision;
     if (resource == null ||
@@ -36440,8 +36555,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onFindHistory: _localHistorySettings(_workspaceRoot).enabled
                 ? () => unawaited(_findLocalHistoryEntry())
                 : null,
-            actionsFor: (entry) => _historyActions(timelineResource, entry),
+            actionsFor: (entry) => switch (entry.item) {
+              final GitTimelineItem item => [
+                  if (item.version.exists)
+                    (
+                      label: '查看提交版本',
+                      run: () => unawaited(_openGitTimeline(
+                            timelineResource,
+                            item,
+                            showContents: true,
+                          )),
+                    ),
+                ],
+              _ => _historyActions(timelineResource, entry),
+            },
             onOpen: (entry) {
+              if (entry.item case final GitTimelineItem item) {
+                unawaited(_openGitTimeline(timelineResource, item));
+                return;
+              }
               final target = _historyTarget(timelineResource, entry);
               if (target != null) {
                 unawaited(_runHistoryAction(target, _LocalHistoryAction.compareFile));
@@ -36457,8 +36589,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             providers: _currentExplorerSettings.user[
                         'workbench.localHistory.enabled'] ==
                     false
-                ? const []
-                : _localHistoryProviders,
+                ? _gitTimelineProviders
+                : _timelineProviders,
             changedProvider: (
               id: LocalHistoryTimelineProvider.sourceId,
               revision: _localHistoryRevision,

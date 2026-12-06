@@ -7644,6 +7644,16 @@
       "evidence": "Windows 固定版 Code-OSS 与 Alula Flutter/Rust 共享夹具覆盖重启查找、同名路径、取消、冲突、失败及原字节恢复。复测命令和平台边界见 docs/diagnostics/2026-12-06-p06/issue-101-deleted-local-history.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-596",
+      "name": "P06 FS-17 在 Timeline 接入 Git 文件历史",
+      "description": "Issue #102。复用 Timeline 宿主与 Git CLI，支持提交历史与本地历史并列、单来源筛选、分页及只读打开提交版本。",
+      "dependencies": ["feat-591"],
+      "status": "done",
+      "evidence": "Windows 固定版 Code-OSS 与 Alula Flutter/Rust 的真实 Git 夹具验证提交顺序、筛选、分页、内容预览与空态。重命名前版本的参考版差异、复测命令和覆盖边界见 docs/diagnostics/2026-12-06-p06/issue-102-git-timeline.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
