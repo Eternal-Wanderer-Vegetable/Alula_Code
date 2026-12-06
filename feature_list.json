@@ -7751,6 +7751,18 @@
       "evidence": "固定版和 Alula 共用中文、Emoji、CRLF 与跨行夹具，验证导航、侧开和复制。Alula 另验证过期结果和失效文件。见 docs/diagnostics/2026-12-07-p06/issue-110-search-navigation.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-605",
+      "name": "P06 SRC-08 从 Explorer 限定搜索目录",
+      "description": "Issue #111。接通 Explorer 单根、同名根与多选目录，保留可编辑范围。",
+      "dependencies": [
+        "feat-598"
+      ],
+      "status": "done",
+      "evidence": "固定版 6 个共享目录范围场景通过，Alula 工作台覆盖多选同名根、目录外负样本、清空与整根快捷键。见 docs/diagnostics/2026-12-07-p06/issue-111-explorer-folder-search.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

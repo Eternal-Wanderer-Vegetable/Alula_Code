@@ -1,0 +1,62 @@
+{
+  "query": "needle",
+  "roots": {
+    "left": {
+      "pkg/hit-left.txt": "needle from selected left directory",
+      "pkg-other/outside-left.txt": "needle outside the selection",
+      "literal[dir]/escaped.txt": "needle from a literal directory"
+    },
+    "right": {
+      "extra/hit-right.txt": "needle from selected right directory",
+      "pkg/outside-right.txt": "needle with same relative folder"
+    }
+  },
+  "cases": [
+    {
+      "id": "single-root",
+      "single": true,
+      "selected": ["left/pkg"],
+      "relative": ["./pkg"],
+      "expected": ["left/pkg/hit-left.txt"]
+    },
+    {
+      "id": "same-name-roots",
+      "duplicates": true,
+      "selected": ["left/pkg", "right/extra"],
+      "absolute": true,
+      "expected": ["left/pkg/hit-left.txt", "right/extra/hit-right.txt"]
+    },
+    {
+      "id": "distinct-roots",
+      "selected": ["left/pkg", "right/extra"],
+      "relative": ["./Left/pkg", "./Right/extra"],
+      "expected": ["left/pkg/hit-left.txt", "right/extra/hit-right.txt"]
+    },
+    {
+      "id": "literal-directory",
+      "single": true,
+      "selected": ["left/literal[dir]"],
+      "relative": ["./literal[[]dir[]]"],
+      "expected": ["left/literal[dir]/escaped.txt"]
+    },
+    {
+      "id": "entire-duplicate-root",
+      "duplicates": true,
+      "selected": ["right"],
+      "absolute": true,
+      "expected": ["right/extra/hit-right.txt", "right/pkg/outside-right.txt"]
+    },
+    {
+      "id": "cleared",
+      "selected": [],
+      "relative": [],
+      "expected": [
+        "left/literal[dir]/escaped.txt",
+        "left/pkg-other/outside-left.txt",
+        "left/pkg/hit-left.txt",
+        "right/extra/hit-right.txt",
+        "right/pkg/outside-right.txt"
+      ]
+    }
+  ]
+}

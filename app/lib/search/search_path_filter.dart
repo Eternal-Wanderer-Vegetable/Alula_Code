@@ -5,6 +5,47 @@ import 'package:path/path.dart' as p;
 
 import '../bridge/alula_core.dart';
 
+/// Projects Explorer directories into the editable search include field.
+String? searchIncludeForFolders({
+  required Map<String, String> roots,
+  required Iterable<String> directories,
+  required bool multiRoot,
+}) {
+  final includes = <String>{};
+  for (final directory in directories) {
+    String? owner;
+    for (final root in roots.keys) {
+      if ((p.equals(root, directory) || p.isWithin(root, directory)) &&
+          (owner == null || root.length > owner.length)) {
+        owner = root;
+      }
+    }
+    if (owner == null) continue;
+    final relative = p.relative(directory, from: owner);
+    if (!multiRoot) {
+      if (relative == '.') return '';
+      includes.add('./${_escapeSearchFolderPath(relative)}');
+      continue;
+    }
+    final name = roots[owner]!;
+    final sameName = roots.values.where((value) => value == name);
+    if (sameName.length > 1 || RegExp(r'[/\\,{}*?\[\]]').hasMatch(name)) {
+      includes.add(_escapeSearchFolderPath(directory));
+    } else {
+      final subpath =
+          relative == '.' ? '' : '/${_escapeSearchFolderPath(relative)}';
+      includes.add('./$name$subpath');
+    }
+  }
+  return includes.isEmpty ? null : includes.join(', ');
+}
+
+String _escapeSearchFolderPath(String path) =>
+    path.replaceAll('\\', '/').replaceAllMapped(
+          RegExp(r'[?*\[\],{}]'),
+          (match) => '[${match[0]}]',
+        );
+
 /// Include and exclude patterns compiled for a single workspace root.
 class SearchPathFilter {
   const SearchPathFilter.all()
@@ -85,16 +126,23 @@ class SearchPathFilter {
     required String exclude,
     Map<String, SearchFolderSettings> settings = const {},
   }) {
-    final includes = _parse(include, roots, multiRoot);
+    final includes = _parse(include, roots, multiRoot, owningRootOnly: true);
     final excludes = _parse(exclude, roots, multiRoot);
+    final wholeRoots = {
+      for (final entry in includes.scoped.entries)
+        if (entry.value.contains('')) entry.key,
+    };
     return {
       for (final root in roots.keys)
         if ((includes.scoped.isEmpty || includes.scoped.containsKey(root)) &&
             !(excludes.scoped[root]?.contains('') ?? false))
           root: SearchPathFilter._(
             root: root,
-            globalIncludes: includes.global,
-            scopedIncludes: includes.scoped[root] ?? const [],
+            globalIncludes:
+                wholeRoots.contains(root) ? const [] : includes.global,
+            scopedIncludes: wholeRoots.contains(root)
+                ? const []
+                : includes.scoped[root] ?? const [],
             excludes: [...excludes.global, ...?excludes.scoped[root]],
             settings: settings[root],
           ),
@@ -104,7 +152,13 @@ class SearchPathFilter {
   static List<Glob> _compile(Iterable<String> patterns) => [
         for (final pattern in patterns.toSet())
           if (pattern.isNotEmpty)
-            Glob(pattern, context: p.posix, caseSensitive: Platform.isLinux),
+            Glob(
+              // Code-OSS and ripgrep allow bracket literals as character classes.
+              pattern.replaceAllMapped(RegExp(r'\[\[\]|\[\]\]'),
+                  (match) => match[0] == '[[]' ? r'\[' : r'\]'),
+              context: p.posix,
+              caseSensitive: Platform.isLinux,
+            ),
       ];
 }
 
@@ -236,8 +290,9 @@ Iterable<String> _includeWithAncestors(String pattern) sync* {
 ({List<String> global, Map<String, List<String>> scoped}) _parse(
   String input,
   Map<String, String> roots,
-  bool multiRoot,
-) {
+  bool multiRoot, {
+  bool owningRootOnly = false,
+}) {
   final global = <String>[];
   final scoped = <String, List<String>>{};
   void addScoped(String root, String pattern) {
@@ -248,15 +303,26 @@ Iterable<String> _includeWithAncestors(String pattern) sync* {
     final slashes = segment.replaceAll('\\', '/');
     final pattern = slashes.replaceFirst(RegExp(r'/+$'), '');
     if (p.isAbsolute(slashes)) {
-      final matchingRoots = roots.keys.where(
-        (root) => p.equals(root, slashes) || p.isWithin(root, slashes),
-      );
-      if (matchingRoots.isEmpty) {
+      final matches = <String, String>{};
+      for (final root in roots.keys) {
+        final escapedRoot = _escapeSearchFolderPath(root);
+        final base =
+            p.equals(escapedRoot, slashes) || p.isWithin(escapedRoot, slashes)
+                ? escapedRoot
+                : root;
+        if (!p.equals(base, slashes) && !p.isWithin(base, slashes)) continue;
+        final relative = p.relative(slashes, from: base).replaceAll('\\', '/');
+        matches[root] = relative == '.' ? '' : relative;
+      }
+      if (matches.isEmpty) {
         throw FormatException('搜索路径不在当前工作区内：$segment');
       }
-      for (final root in matchingRoots) {
-        final relative = p.relative(slashes, from: root).replaceAll('\\', '/');
-        addScoped(root, relative == '.' ? '' : relative);
+      if (owningRootOnly) {
+        final owner =
+            matches.keys.reduce((a, b) => a.length >= b.length ? a : b);
+        addScoped(owner, matches[owner]!);
+      } else {
+        matches.forEach(addScoped);
       }
     } else if (pattern == '..' || pattern.startsWith('../')) {
       throw FormatException('搜索路径不在当前工作区内：$segment');
