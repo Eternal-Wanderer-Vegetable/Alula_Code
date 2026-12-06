@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #116 对应 P06 SRC-10 / feat-610。实际写入位于 `app/lib/search/search_replace_transaction.dart`，工作台管理确认计划、逐文件提交、重试和最近一次搜索替换撤销。[复测记录](docs/diagnostics/2026-12-07-p06/issue-116-search-replace-commit.md)
+
+- 接续从最新 `main` 核对 #116 合并与关闭状态，再处理 #117 Quick Text Search。
+
 Issue #115 对应 P06 SRC-09 / feat-609。替换计划由 `app/lib/search/search_replace_plan.dart` 生成，搜索栏通过现有工作区编辑预览核对选中范围。确认输出同一份 WorkspaceEdit 内容。[复测记录](docs/diagnostics/2026-12-07-p06/issue-115-search-replace-preview.md)
 
 - 接续从最新 `main` 核对 #115 合并与关闭状态，再由 #116 将确认计划接入已有文档事务、磁盘版本校验、保存和撤销。

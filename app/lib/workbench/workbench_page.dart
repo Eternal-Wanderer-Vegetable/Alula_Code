@@ -92,6 +92,7 @@ import '../git/git_diff_patch_view.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
 import '../search/search_replace_plan.dart';
+import '../search/search_replace_transaction.dart';
 import '../search/search_result_page.dart';
 import '../search/search_service.dart';
 import 'workspace_search_results.dart';
@@ -916,6 +917,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _searchReplacePreserveCase = false;
   final _searchReplaceText = TextEditingController();
   Completer<void>? _searchReplaceCancellation;
+  _SearchReplacementTransaction? _lastSearchReplacement;
+  bool _searchReplacementWriting = false;
   SearchHit? _selectedSearchHit;
   int _selectedSearchDocId = -1;
   int _selectedSearchDocVersion = -1;
@@ -32794,7 +32797,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _previewSearchReplacement(List<SearchHit> hits) async {
     final core = _core;
     final search = _searchBufferOverlay?.request;
-    if (core == null || search == null || hits.isEmpty ||
+    if (core == null || search == null || hits.isEmpty || _searchReplacementWriting ||
         _searchReplaceCancellation != null || _searching) {
       return;
     }
@@ -32835,22 +32838,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
         byPath.putIfAbsent(path, () => []).add(hit);
       }
-      final openDocs = {
-        for (final doc in [
-          ..._allDocs,
-          ..._auxiliarySharedDocuments.values,
-          ..._detachedModalDocuments.values,
-        ])
-          if (doc.path case final path?) _canonicalPath(path): doc,
-      };
+      final openDocs = _searchReplacementDocuments();
       final sources = <SearchReplacementSource>[];
+      final targets = <String, _SearchReplacementTarget>{};
       var remaining = maxSearchReplacementUtf16;
+      var remainingDisk = LocalHistorySettings.maxSnapshotBytes;
       for (final entry in byPath.entries) {
         // Yield between reads so Search cancellation and workspace changes are observed.
         await Future<void>.delayed(Duration.zero);
         if (!current()) return;
         final path = entry.key;
         final open = openDocs[_canonicalPath(path)];
+        final resolved = File(path).resolveSymbolicLinksSync();
+        final diskFile = File(resolved);
+        if (diskFile.lengthSync() > remainingDisk) {
+          throw const WorkspaceEditException('原始文件超过本次替换的字节上限，请缩小搜索范围。');
+        }
+        final bytes = _captureHistoryRestoreTarget(diskFile);
+        final diskDocument = core.workspace.readFileDocument(
+          resolved,
+          encoding: open?.savedFileOptions.encoding ?? entry.value.first.encoding,
+        );
+        if (!listEquals(bytes, _captureHistoryRestoreTarget(diskFile))) {
+          throw const WorkspaceEditException('文件在预览准备期间已变化，请重新搜索。');
+        }
+        remainingDisk -= bytes.length;
+        if (remainingDisk < 0) {
+          throw const WorkspaceEditException('原始文件超过本次替换的字节上限，请缩小搜索范围。');
+        }
+        final uri = open?.uri ?? _pathToUri(path);
+        targets[uri] = (
+          disk: SearchReplaceDiskFile(path: path, resolvedPath: resolved,
+              originalBytes: bytes, originalDocument: diskDocument),
+          options: open?.fileOptions ?? diskDocument.options,
+        );
         final String text;
         final int version;
         if (open != null) {
@@ -32861,12 +32882,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           text = _readDocumentRange(open, 0, offset.totalUtf16Length);
           version = offset.version;
         } else {
-          if (await File(path).length() > remaining * 4) {
-            throw const WorkspaceEditException('文件内容超过替换预览上限，请缩小搜索范围。');
-          }
-          if (!current()) return;
-          text = core.workspace.readFileDocument(path, encoding: entry.value.first.encoding)
-              .content.replaceAll('\r\n', '\n');
+          text = diskDocument.content;
           version = 0;
         }
         remaining -= text.length;
@@ -32876,7 +32892,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         sources.add((
           snapshot: WorkspaceDocumentSnapshot(
             id: open?.id ?? -1 - sources.length,
-            uri: open?.uri ?? _pathToUri(path),
+            uri: uri,
             version: version,
             text: text,
           ),
@@ -32906,14 +32922,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         snapshots: sources.map((source) => source.snapshot).toList(),
         title: '搜索替换预览',
         multiDiffTitle: '搜索替换预览',
-        applyLabel: '确认方案',
+        applyLabel: '替换并保存',
         keyPrefix: 'search-replace-preview',
         onApply: (selected) async {
           if (!current()) {
             throw const WorkspaceEditException('搜索条件已变化，请重新生成预览。');
           }
-          final count = selected.documents.fold(0, (n, doc) => n + doc.edits.length);
-          setState(() => _searchNavigationStatus = '已确认 $count 处替换预览。');
+          final plan = const WorkspaceEditPlanner().plan(
+            selected, sources.map((source) => source.snapshot));
+          await _commitSearchReplacement(_SearchReplacementTransaction(
+            _quickOpenWorkspaceGeneration,
+            [
+              for (final change in plan.documents)
+                (target: targets[change.uri]!, change: change),
+            ],
+          ));
           return true;
         },
       );
@@ -32931,6 +32954,301 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         });
       }
     }
+  }
+
+  Map<String, OpenDoc> _searchReplacementDocuments() => {
+        for (final doc in [
+          ..._allDocs,
+          ..._auxiliarySharedDocuments.values,
+          ..._detachedModalDocuments.values,
+        ])
+          if (doc.path case final path?) _canonicalPath(path): doc,
+      };
+
+  _SearchReplacementTransaction? get _activeSearchReplacement {
+    final history = _lastSearchReplacement;
+    return history?.workspace == _quickOpenWorkspaceGeneration ? history : null;
+  }
+
+  void _flushSearchReplacementDocument(OpenDoc document) {
+    for (final view in _viewsOf(document).toList(growable: false)) {
+      _flushInput(view, commitComposition: true);
+    }
+    if (document._shared.closed ||
+        document._shared.pendingSave != null ||
+        document.diskState != DiskDocumentState.current ||
+        document.mergeResultSession != null) {
+      throw const WorkspaceEditException('请先解决正在保存、只读或磁盘冲突状态。');
+    }
+  }
+
+  /// Write and adopt one validated file. A failed publication leaves the editor
+  /// untouched. If the versioned model update fails, restore the exact bytes.
+  int? _publishSearchReplacement({
+    required AlulaCore core,
+    required SearchReplaceDiskFile disk,
+    required File staged,
+    required Uint8List expected,
+    required Uint8List nextBytes,
+    required OpenDoc? document,
+    required List<TextOp> ops,
+    required File rollback,
+  }) {
+    disk.publish(core, staged, expected);
+    if (document == null) return null;
+    try {
+      return core.applyWorkspaceEdit([
+        AlulaWorkspaceEditDocument(
+          id: document.id,
+          baseVersion: document.doc.version,
+          ops: ops,
+        ),
+      ]).versions[document.id]!;
+    } catch (_) {
+      rollback.writeAsBytesSync(expected);
+      disk.publish(core, rollback, nextBytes);
+      rethrow;
+    }
+  }
+
+  void _adoptSearchReplacementVersion(
+    OpenDoc document, {
+    required int version,
+    required List<TextOp> ops,
+    required String savepoint,
+    required TextFileOptions savedOptions,
+  }) {
+    final caret = mapWorkspaceEditOffset(document.selection.extentOffset, ops);
+    document.doc.version = version;
+    document.doc.setSavepoint(savepoint);
+    document.savedFileOptions = savedOptions;
+    document.diskState = DiskDocumentState.current;
+    document.conflictBaselineKnown = true;
+    document.replaceInputWindow(caret);
+    _refreshSiblingViews(document, ops);
+    _updateDirty(document);
+    _scheduleSyntaxRefresh(document.id);
+    if (!document.isDirty && document.lspAttached && _lspReady) {
+      try {
+        document.doc.core.lsp.didSave(document.id);
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _cleanupSearchReplacementScratch(Directory? scratch) async {
+    if (scratch == null) return;
+    for (final name in ['new', 'original', 'rollback']) {
+      final file = File(p.join(scratch.path, name));
+      try {
+        if (await file.exists()) await file.delete();
+      } on FileSystemException {
+        // The temporary file may still be held by the platform.
+      }
+    }
+    try {
+      await scratch.delete();
+    } on FileSystemException {
+      // The temporary directory is isolated from the workspace.
+    }
+  }
+
+  Future<void> _commitSearchReplacement(_SearchReplacementTransaction change) async {
+    final core = _core;
+    if (core == null || _searchReplacementWriting) return;
+    bool current() => mounted &&
+        !_disposing &&
+        change.workspace == _quickOpenWorkspaceGeneration;
+    if (!current()) return;
+    setState(() {
+      _lastSearchReplacement = change;
+      _searchReplacementWriting = true;
+    });
+    Directory? scratch;
+    var savedNow = 0;
+    try {
+      scratch = await Directory.systemTemp.createTemp('alula-search-replace-');
+      final stage = File(p.join(scratch.path, 'new'));
+      final rollback = File(p.join(scratch.path, 'rollback'));
+      for (final entry in change.pending.entries.toList(growable: false)) {
+        await Future<void>.delayed(Duration.zero);
+        if (!current()) return;
+        final item = entry.value;
+        final path = entry.key;
+        final disk = item.target.disk;
+        try {
+          await widget.beforeDocumentWrite?.call(path);
+          if (!current()) return;
+          disk.verifyPath();
+          final open = _searchReplacementDocuments()[_canonicalPath(path)];
+          if (open != null) {
+            _flushSearchReplacementDocument(open);
+            final sameModel = item.change.id >= 0
+                ? open.id == item.change.id && open.doc.version == item.change.baseVersion
+                : !open.isDirty;
+            if (!sameModel ||
+                open.fileOptions != item.target.options ||
+                open.savedFileOptions != disk.originalDocument.options ||
+                !open.doc.savepointMatches(disk.originalDocument.content) ||
+                open.doc.resync().content != item.change.before) {
+              throw const WorkspaceEditException('文件缓冲在预览后已变化，请重新搜索。');
+            }
+          } else if (item.change.id >= 0 &&
+              item.change.before != disk.originalDocument.content) {
+            throw const WorkspaceEditException('带未保存内容的文档已关闭，请重新搜索。');
+          }
+          final bytes = stageSearchReplacement(
+            core: core,
+            scratchDocumentId: _nextDocId++,
+            change: item.change,
+            options: item.target.options,
+            staged: stage,
+            maxBytes: LocalHistorySettings.maxSnapshotBytes - change.savedBytes,
+          );
+          final version = _publishSearchReplacement(
+            core: core,
+            disk: disk,
+            staged: stage,
+            expected: disk.originalBytes,
+            nextBytes: bytes,
+            document: open,
+            ops: item.change.ops,
+            rollback: rollback,
+          );
+          change.saved[path] = (item: item, bytes: bytes,
+              documentId: open?.id, documentVersion: version);
+          change.savedBytes += bytes.length;
+          change.pending.remove(path);
+          change.errors.remove(path);
+          savedNow++;
+          if (open != null) {
+            _adoptSearchReplacementVersion(
+              open, version: version!, ops: item.change.ops,
+              savepoint: item.change.after, savedOptions: item.target.options,
+            );
+          }
+          unawaited(_recordLocalHistory(path, name: '搜索替换'));
+        } catch (error) {
+          change.errors[path] = error.toString();
+        }
+      }
+    } catch (error) {
+      if (current()) setState(() => _searchNavigationStatus = '无法准备替换保存：$error');
+    } finally {
+      await _cleanupSearchReplacementScratch(scratch);
+      if (mounted && !_disposing) {
+        setState(() => _searchReplacementWriting = false);
+      }
+    }
+    if (current() && savedNow > 0) {
+      _scheduleStateSave();
+      _scheduleOutlineRefresh();
+      _syncCommandContext();
+      unawaited(_runSearch());
+    }
+  }
+
+  Future<void> _undoSearchReplacement(_SearchReplacementTransaction change) async {
+    final core = _core;
+    if (core == null || _searchReplacementWriting) return;
+    bool current() => mounted &&
+        !_disposing &&
+        identical(_activeSearchReplacement, change);
+    if (!current()) return;
+    setState(() {
+      _searchReplacementWriting = true;
+      // A retry must not reapply files after the user has started to undo.
+      change.pending.clear();
+    });
+    Directory? scratch;
+    var restoredNow = 0;
+    try {
+      scratch = await Directory.systemTemp.createTemp('alula-search-replace-undo-');
+      final stage = File(p.join(scratch.path, 'original'));
+      final rollback = File(p.join(scratch.path, 'rollback'));
+      for (final entry in change.saved.entries.toList(growable: false).reversed) {
+        await Future<void>.delayed(Duration.zero);
+        if (!current()) return;
+        final saved = entry.value;
+        final item = saved.item;
+        final disk = item.target.disk;
+        final path = entry.key;
+        try {
+          await widget.beforeDocumentWrite?.call(path);
+          if (!current()) return;
+          disk.verifyPath();
+          final open = _searchReplacementDocuments()[_canonicalPath(path)];
+          if (open != null) {
+            _flushSearchReplacementDocument(open);
+            if (open.isDirty ||
+                (open.id == saved.documentId && open.doc.version != saved.documentVersion) ||
+                open.doc.resync().content != item.change.after) {
+              throw const WorkspaceEditException('替换后的缓冲已变化，无法撤销该文件。');
+            }
+          }
+          final ops = open == null ? const <TextOp>[] : diffToOps(item.change.after, item.change.before);
+          stage.writeAsBytesSync(disk.originalBytes);
+          final version = _publishSearchReplacement(
+            core: core,
+            disk: disk,
+            staged: stage,
+            expected: saved.bytes,
+            nextBytes: disk.originalBytes,
+            document: open,
+            ops: ops,
+            rollback: rollback,
+          );
+          change.saved.remove(path);
+          change.savedBytes -= saved.bytes.length;
+          change.errors.remove(path);
+          change.reverted.add(path);
+          restoredNow++;
+          if (open != null) {
+            _adoptSearchReplacementVersion(
+              open, version: version!, ops: ops,
+              savepoint: disk.originalDocument.content,
+              savedOptions: disk.originalDocument.options,
+            );
+          }
+          unawaited(_recordLocalHistory(path, name: '撤销搜索替换'));
+        } catch (error) {
+          change.errors[path] = error.toString();
+        }
+      }
+    } catch (error) {
+      if (current()) setState(() => _searchNavigationStatus = '无法准备替换撤销：$error');
+    } finally {
+      await _cleanupSearchReplacementScratch(scratch);
+      if (mounted && !_disposing) {
+        setState(() => _searchReplacementWriting = false);
+      }
+    }
+    if (current() && restoredNow > 0) {
+      _scheduleStateSave();
+      _scheduleOutlineRefresh();
+      _syncCommandContext();
+      unawaited(_runSearch());
+    }
+  }
+
+  void _showSearchReplacementDetails(_SearchReplacementTransaction change) {
+    final lines = [
+      for (final path in change.saved.keys) '已保存  $path',
+      for (final path in change.reverted) '已撤销  $path',
+      for (final entry in change.errors.entries) '${entry.key}\n${entry.value}',
+    ];
+    unawaited(showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('搜索替换结果'),
+        content: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(child: SelectableText(lines.join('\n\n'))),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('关闭')),
+        ],
+      ),
+    ));
   }
 
   /// Opens a search result and reveals its verified UTF-16 selection.
@@ -36413,8 +36731,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildSearchPanel({required bool autofocus}) {
     final refreshing = _searchBufferResultsAreStale();
     final preparingReplacement = _searchReplaceCancellation != null;
+    final replacementBusy = preparingReplacement || _searchReplacementWriting;
+    final replacementHistory = _activeSearchReplacement;
     final replaceReady = _showSearchReplace &&
-        !preparingReplacement && !_searching && !refreshing &&
+        !replacementBusy && !_searching && !refreshing &&
         _searchBufferOverlay != null && _searchMatchCount > 0;
     final allReplaceReady =
         replaceReady && !_searchIsContinuation && _nextSearchPage == null;
@@ -36604,7 +36924,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           _searchResultViewKey.currentState?.visibleHits() ?? const [])
                       : null,
                 ),
-                if (preparingReplacement)
+                if (preparingReplacement && !_searchReplacementWriting)
                   IconButton(
                     tooltip: '取消替换预览准备',
                     onPressed: () {
@@ -36613,6 +36933,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     },
                     icon: const Icon(Icons.close, size: 16),
                     visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+          ),
+        if (_showSearchReplace && replacementHistory != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton(
+                  key: const ValueKey('search-replace-details'),
+                  onPressed: () => _showSearchReplacementDetails(replacementHistory),
+                  child: Text('已保存 ${replacementHistory.saved.length} · '
+                      '失败 ${replacementHistory.errors.length} · '
+                      '已撤销 ${replacementHistory.reverted.length}'),
+                ),
+                if (replacementHistory.pending.isNotEmpty)
+                  TextButton(
+                    key: const ValueKey('search-replace-retry'),
+                    onPressed: replacementBusy ? null : () => _commitSearchReplacement(replacementHistory),
+                    child: const Text('重试失败项'),
+                  ),
+                if (replacementHistory.saved.isNotEmpty)
+                  TextButton(
+                    key: const ValueKey('search-replace-undo'),
+                    onPressed: replacementBusy ? null : () => _undoSearchReplacement(replacementHistory),
+                    child: const Text('撤销上次替换'),
                   ),
               ],
             ),
@@ -48477,6 +48825,35 @@ typedef _ExplorerSettings = ({
 });
 
 typedef _ExplorerIgnoreScope = ({String directory, ExplorerIgnoreFile file});
+
+typedef _SearchReplacementTarget = ({
+  SearchReplaceDiskFile disk,
+  TextFileOptions options,
+});
+
+typedef _SearchReplacementItem = ({
+  _SearchReplacementTarget target,
+  PlannedWorkspaceDocumentEdit change,
+});
+
+typedef _SearchReplacementSaved = ({
+  _SearchReplacementItem item,
+  Uint8List bytes,
+  int? documentId,
+  int? documentVersion,
+});
+
+class _SearchReplacementTransaction {
+  _SearchReplacementTransaction(this.workspace, Iterable<_SearchReplacementItem> items)
+      : pending = {for (final item in items) item.target.disk.path: item};
+
+  final int workspace;
+  final Map<String, _SearchReplacementItem> pending;
+  final saved = <String, _SearchReplacementSaved>{};
+  final errors = <String, String>{};
+  final reverted = <String>[];
+  int savedBytes = 0;
+}
 
 typedef _WorkspaceSearchRequest = ({
   String query,
