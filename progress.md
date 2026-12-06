@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P06 SRC-07 / feat-604 搜索命中导航与复制（Issue #110）
+
+- 现有搜索结果回跳复用 Rust UTF-16 选区，补齐前后、侧开、复制与明确的过期、失效状态。固定版实跑与工作台共用中文、Emoji、CRLF 和跨行夹具。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-110-search-navigation.md)
+
 ### P06 SRC-06 / feat-603 搜索结果树、列表与统计（Issue #109）
 
 - 搜索按工作区根和文件分组，树视图再展示目录。排序和续批保留单项状态，移除时按结果类型衔接焦点。固定版实跑确认达到 500 条即显示上限提示。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-109-search-result-view.md)
