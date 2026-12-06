@@ -184,6 +184,18 @@ class TimelineController extends ChangeNotifier {
     if (enabled && !source.loaded) await ensureLoaded();
   }
 
+  Future<void> invalidateSource(String id, {required bool load}) async {
+    final previous = _sources[id];
+    if (previous == null) return;
+    final source =
+        TimelineSourceState._(previous.provider, enabled: previous.enabled);
+    _sources[id] = source;
+    notifyListeners();
+    if (load && source.enabled) {
+      await _fetch(source, _generation, cursor: null, replace: true);
+    }
+  }
+
   Future<void> loadMore(String id) async {
     final source = _sources[id];
     final cursor = source?.cursor;
@@ -221,7 +233,7 @@ class TimelineController extends ChangeNotifier {
         cursor: cursor,
         limit: pageSize,
       );
-      if (!_isCurrent(generation, resource)) return;
+      if (!_isCurrent(source, generation, resource)) return;
       if (replace) source.items.clear();
       final existing = source.items.map((item) => item.id).toSet();
       source.items.addAll(page.items.where((item) => existing.add(item.id)));
@@ -235,18 +247,27 @@ class TimelineController extends ChangeNotifier {
       source.cursor = source.reachedLimit ? null : page.cursor;
       source.loaded = true;
     } catch (error) {
-      if (!_isCurrent(generation, resource)) return;
+      if (!_isCurrent(source, generation, resource)) return;
       source.error = error;
     } finally {
-      if (_isCurrent(generation, resource)) {
+      if (_isCurrent(source, generation, resource)) {
         source.loading = false;
         notifyListeners();
       }
     }
   }
 
-  bool _isCurrent(int generation, String resource) =>
-      generation == _generation && resource == _resource;
+  bool _isCurrent(
+          TimelineSourceState source, int generation, String resource) =>
+      generation == _generation &&
+      resource == _resource &&
+      identical(_sources[source.id], source);
+
+  @override
+  void dispose() {
+    _generation++;
+    super.dispose();
+  }
 
   void _reset(TimelineSourceState source) {
     source.items.clear();
@@ -263,10 +284,12 @@ class TimelineView extends StatefulWidget {
     super.key,
     required this.resource,
     this.providers = const [],
+    this.changedProvider,
   });
 
   final String? resource;
   final List<TimelineProvider> providers;
+  final ({String id, int revision})? changedProvider;
 
   @override
   State<TimelineView> createState() => _TimelineViewState();
@@ -288,13 +311,23 @@ class _TimelineViewState extends State<TimelineView> {
   @override
   void didUpdateWidget(covariant TimelineView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.resource != widget.resource) {
-      unawaited(_controller.setResource(widget.resource, load: _expanded));
+    final providersChanged = !identical(oldWidget.providers, widget.providers);
+    final resourceChanged = oldWidget.resource != widget.resource;
+    if (resourceChanged) {
+      unawaited(_controller.setResource(widget.resource,
+          load: _expanded && !providersChanged));
     }
-    if (!identical(oldWidget.providers, widget.providers)) {
+    if (providersChanged) {
       unawaited(
         _controller.replaceProviders(widget.providers, load: _expanded),
       );
+    } else {
+      final change = widget.changedProvider;
+      if (!resourceChanged &&
+          change != null &&
+          oldWidget.changedProvider != change) {
+        unawaited(_controller.invalidateSource(change.id, load: _expanded));
+      }
     }
   }
 

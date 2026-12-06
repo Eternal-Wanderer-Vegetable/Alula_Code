@@ -4,6 +4,11 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
+Issue #99 对应 P06 FS-17 / DOC-17 / feat-593，隔离分支 codex/issue-99-local-history 基于 f20f392e。产品文件为 app/lib/workbench/local_history_store.dart、local_history_timeline.dart、timeline_view.dart 和 workbench_page.dart。[复验与未覆盖状态](docs/diagnostics/2026-12-06-p06/issue-99-local-history.md)
+
+- Blockers：历史条目管理、比较与恢复由 #100 验收，已删文件恢复由 FS-18 后续切片验收。
+- Next Session 首步：从 origin/main 核对 #99 的关联 PR 和 CI。待依赖合入后按 docs/03 推进下一切片。
+
 Issue #27 对应 P05.513 / feat-592（in-progress）。分支 `codex/issue-27-macos-device` 基于 `08fe752f`。已完成 Apple Silicon 实机窗口/辅助窗验收并修复辅助窗关闭退出整个应用的缺陷（`app/lib/workbench/auxiliary_window.dart`）。探针与证据见 [macOS 实机验收](docs/diagnostics/2026-12-06-p05/issue-27-macos-device/README.md)，入口为 `app/tool/macos_native_probe.dart` 与 `tools/vscode-parity/macos-device-probe.swift`。实机运行 `cargo test --workspace` 需要 mem-probe 平台门（本 PR 已补）。剩余菜单 AX、系统级键盘与拖放、像素对照需要 Accessibility/Screen Recording 授权，未验证。Next Session 首步：运行 PR CI 并核对干净 TMPDIR 的 Flutter 全量结果；有授权的机器上补跑 native menu/DnD 步骤。
 Issue #98 / P06 FS-17 / feat-591 已在分支 `codex/issue-98-timeline` 实现，基于 `origin/main` `9c827d309ff1aeeee5902dc41a7699160068cf6c`。Draft [PR #147](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/147) closes #98；exact-head `b6502b728665c67940ac9b879f1fa6606d4e6805` 的 CI run [47544891692](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47544891692) 全绿。Timeline host 和 provider paging 位于 `app/lib/workbench/timeline_view.dart`，从 `workbench_page.dart` 挂载，测试在 `app/test/timeline_view_test.dart`。验收记录：[Timeline](docs/diagnostics/2026-12-05-p06/issue-98-timeline.md)。完整 `bash init.sh` 通过（Flutter 2,390 passed / 4 skipped），专项 6/6、analyze 通过。P06 保持进行中，Git 与 Local History provider 留给各自切片。下一步从最新 `main` 选 P06 下一项。
 

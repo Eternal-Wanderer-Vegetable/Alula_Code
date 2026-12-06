@@ -377,7 +377,7 @@
         "feat-027"
       ],
       "status": "in-progress",
-      "evidence": "Issue #98 / P06 FS-17 / feat-591 delivered as an independent slice in PR #147 (exact-head CI run 47544891692 green); acceptance record: docs/diagnostics/2026-12-05-p06/issue-98-timeline.md. Timeline host, deterministic provider paging, stale-response rejection, filters, ordering, UI states and per-source retention cap implemented. Full bash init.sh passed (Flutter 2,390 passed, 4 skipped). Concrete Git and Local History providers remain separately tracked; parent P06 remains in progress.",
+      "evidence": "Issue #98 / P06 FS-17 / feat-591 delivered as an independent slice in PR #147 (exact-head CI run 47544891692 green); acceptance record: docs/diagnostics/2026-12-05-p06/issue-98-timeline.md. Timeline host, deterministic provider paging, stale-response rejection, filters, ordering, UI states and per-source retention cap implemented. Full bash init.sh passed (Flutter 2,390 passed, 4 skipped). Git provider remains separately tracked; Local History entry generation and display are recorded in feat-593; parent P06 remains in progress.",
       "track": "vscode-builtin-parity",
       "phase": "P06"
     },
@@ -7614,6 +7614,16 @@
       "evidence": "主窗移动/缩放/最小化/最大化/全屏与辅助窗创建/移动/双窗焦点/关闭均在实机通过（window-probe.json）。修复 app/lib/workbench/auxiliary_window.dart 的 macOS 关闭路径（window_manager.destroy 调用 NSApp.terminate）。AppKit 终止请求 15 秒内未退出、wrapper 存活记录于 release-quit.json。菜单/拖放/系统键盘因无 Accessibility 授权未验证。见 docs/diagnostics/2026-12-06-p05/issue-27-macos-device/README.md。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
+    },
+    {
+      "id": "feat-593",
+      "name": "P06 FS-17 / DOC-17 Local History 条目生成与展示",
+      "description": "Issue #99。复用 Issue #98 Timeline 宿主和 P02 保存路径，覆盖保存、手动条目、合并、保留上限、大小与排除规则和重启。",
+      "dependencies": ["feat-571"],
+      "status": "done",
+      "evidence": "共享夹具 tools/vscode-parity/fixtures/fs-17/local-history.json 在固定版 Code-OSS Windows 通过 7 步和 3 项重启检查；Alula 的真实保存、命令面板、Timeline 刷新、文件字节与分页专项见 docs/diagnostics/2026-12-06-p06/issue-99-local-history.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

@@ -20,6 +20,7 @@ import 'package:super_native_extensions/src/native/context.dart'
     show setContextOverride;
 
 import 'helpers/file_paths.dart';
+import 'helpers/local_history.dart';
 
 Future<(Directory, Directory)> _createWorkspace(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1100, 800);
@@ -29,6 +30,7 @@ Future<(Directory, Directory)> _createWorkspace(WidgetTester tester) async {
   final temp = Directory.systemTemp.createTempSync('alula-tab-preview');
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
+    await flushLocalHistory(tester, temp);
     if (temp.existsSync()) await temp.delete(recursive: true);
   });
   final workspace = Directory('${temp.path}/workspace')..createSync();

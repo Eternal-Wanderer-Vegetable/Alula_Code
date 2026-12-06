@@ -148,6 +148,8 @@ import 'layout_grid.dart';
 import 'keybindings.dart';
 import 'layout_model.dart';
 import 'layout_store.dart';
+import 'local_history_store.dart';
+import 'local_history_timeline.dart';
 import 'workspace_file.dart';
 import 'workspace_state.dart';
 import 'locked_scroll_hold_input.dart';
@@ -839,6 +841,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     path: widget.recentHistoryPath ?? '${widget.sessionStore.resolvePath()}.recent-history',
   );
   RecentHistorySnapshot _recentHistory = const RecentHistorySnapshot();
+  // New workbench processes have their own session journal and share the
+  // profile location used by Open Recent.
+  late final _localHistory = LocalHistoryStore(
+    p.join(
+      p.dirname(widget.recentHistoryPath ?? widget.sessionStore.resolvePath()),
+      'local-history',
+    ),
+  );
+  late final List<TimelineProvider> _localHistoryProviders = [
+    LocalHistoryTimelineProvider(
+      _localHistory,
+      entryLimit: (path) =>
+          _localHistorySettings(_closestExplorerRoot(path)).maxEntries,
+    ),
+  ];
+  int _localHistoryRevision = 0;
   bool _recentHistoryFailureNotified = false;
   bool _replacingWorkbenchFolder = false;
   bool _savingWorkspaceAs = false;
@@ -1655,6 +1673,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       shortcut: _keybindings.shortcutFor(saveFileCommandId),
       when: 'editorActive || openEditorsFocus',
       enablement: 'editorActive || openEditorsFocus',
+    );
+    reg(
+      'workbench.action.localHistory.create',
+      '本地历史记录',
+      '创建条目',
+      _createLocalHistoryEntry,
+      when: 'editorHasPath',
+      enablement: 'editorHasPath',
     );
     reg(
       saveAllEditorsCommandId,
@@ -19804,6 +19830,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final settings = _readExplorerSettings();
     setState(() {
       _explorerSettings = settings;
+      _localHistoryRevision++;
       _explorerNestCache = Expando<_ExplorerSiblingNests>();
       _explorerOrderCache = Expando<List<TreeNode>>();
       _pruneExplorerMultiSelection();
@@ -26849,7 +26876,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _flushInput(view, commitComposition: true);
         }
       }
+      final captureHistory = pathChanged ||
+          doc.doc.isDirty ||
+          targetOptions != doc.savedFileOptions;
       doc.doc.saveFile(targetPath, options: targetOptions);
+      if (captureHistory) unawaited(_recordLocalHistory(targetPath));
       doc.doc.markSaved();
       try {
         doc.mergeResultSession?.recordSavepoint();
@@ -26896,6 +26927,60 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       doc._shared.pendingSave = null;
       pending.complete();
       if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _createLocalHistoryEntry() async {
+    final path = _active?.path;
+    if (path == null ||
+        !_localHistorySettings(_closestExplorerRoot(path)).enabled ||
+        !File(path).existsSync()) {
+      return;
+    }
+    final name = await QuickInput.input(
+      context,
+      prompt: '为 ${_nameOf(path)} 输入本地历史条目的名称',
+      validateInput: (value) => value.length > 256 ? '条目名称最多 256 个字符' : null,
+    );
+    if (!mounted ||
+        _disposing ||
+        _closingWorkbenchWindow ||
+        name == null ||
+        name.isEmpty) {
+      return;
+    }
+    await _recordLocalHistory(path, name: name);
+  }
+
+  LocalHistorySettings _localHistorySettings(String? root) {
+    final configuration = _currentExplorerSettings;
+    return LocalHistorySettings([
+      configuration.user,
+      configuration.workspace,
+      if (configuration.folders[root] case final folder?) folder,
+    ]);
+  }
+
+  Future<void> _recordLocalHistory(String path, {String? name}) async {
+    try {
+      final root = _closestExplorerRoot(path);
+      final changed = await _localHistory.record(
+        path,
+        _localHistorySettings(root),
+        name: name,
+        workspaceRoot: root,
+      );
+      if (!changed || !mounted || _disposing) return;
+      final activePath = _active?.path;
+      if (activePath != null && _pathsEqual(activePath, path)) {
+        setState(() => _localHistoryRevision++);
+      }
+    } on Object catch (error) {
+      _notifyOperationFailure(
+        message: '无法记录 ${_nameOf(path)} 的本地历史：$error',
+        source: '本地历史记录',
+        sourceId: 'localHistory',
+      );
     }
   }
 
@@ -32904,6 +32989,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!mounted || _disposing) return;
       _stateSaveTimer?.cancel();
       _flushModalEditorInputs();
+      await _localHistory.flush();
+      if (!mounted || _disposing) return;
       if (_saveWindowState()) {
         await nativeClose();
         nativeCloseRequested = true;
@@ -35675,7 +35762,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ]),
                   ),
           ),
-          TimelineView(resource: _active?.path),
+          TimelineView(
+            resource: _active?.path,
+            providers: _currentExplorerSettings.user[
+                        'workbench.localHistory.enabled'] ==
+                    false
+                ? const []
+                : _localHistoryProviders,
+            changedProvider: (
+              id: LocalHistoryTimelineProvider.sourceId,
+              revision: _localHistoryRevision,
+            ),
+          ),
         ],
       ),
     );

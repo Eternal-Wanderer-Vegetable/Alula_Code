@@ -18,6 +18,7 @@ import 'package:super_native_extensions/src/native/context.dart'
     show setContextOverride;
 
 import 'helpers/file_paths.dart';
+import 'helpers/local_history.dart';
 
 Future<(Directory, Directory)> _createWorkspace(WidgetTester tester) async {
   debugDefaultTargetPlatformOverride = TargetPlatform.windows;
@@ -27,6 +28,7 @@ Future<(Directory, Directory)> _createWorkspace(WidgetTester tester) async {
   addTearDown(tester.view.resetDevicePixelRatio);
   final temp = Directory.systemTemp.createTempSync('alula-explorer-compare');
   addTearDown(() async {
+    await flushLocalHistory(tester, temp);
     if (temp.existsSync()) await temp.delete(recursive: true);
   });
   final workspace = Directory('${temp.path}/workspace')..createSync();

@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/local_history.dart';
+import 'helpers/native_drag_drop.dart';
 import 'helpers/save_chord.dart';
 
 Future<(Directory, File)> _openFixture(
@@ -18,9 +20,11 @@ Future<(Directory, File)> _openFixture(
   String text, {
   String extension = 'rs',
 }) async {
+  mockNativeDragDrop();
   debugDefaultTargetPlatformOverride = platform;
   final temp = Directory.systemTemp.createTempSync('alula-bracket-pair');
   addTearDown(() async {
+    await flushLocalHistory(tester, temp);
     if (temp.existsSync()) await temp.delete(recursive: true);
   });
   final workspace = Directory('${temp.path}/workspace')..createSync();
