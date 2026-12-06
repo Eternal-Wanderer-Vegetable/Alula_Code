@@ -138,6 +138,115 @@ void main() {
     expect(tester.widget<Text>(status).data, contains('0 个匹配'));
   });
 
+  testWidgets(
+      'SRC-05 streams a real child, isolates requery and reaps it on root close',
+      (tester) async {
+    final fixtureRoot =
+        Directory('../tools/vscode-parity/fixtures/src-05').absolute;
+    final fixture = jsonDecode(
+      File(p.join(fixtureRoot.path, 'search-lifecycle.json')).readAsStringSync(),
+    ) as Map<String, Object?>;
+    final worker = p.join(fixtureRoot.path, 'search-worker.mjs');
+    final slow = fixture['slowQuery'] as String;
+    final fresh = fixture['freshQuery'] as String;
+    final started = <Process>[];
+    final exited = <int, int>{};
+    final (tmp, first, center, commands) = await _mount(
+      tester,
+      searchStarter: (executable, args, {workingDirectory}) async {
+        if (args.first == '--version') {
+          return Process.start('node', ['--version']);
+        }
+        final query = args[args.indexOf('--regexp') + 1];
+        final gate = query == slow
+            ? p.join(p.dirname(workingDirectory!), 'gate-${started.length}')
+            : '';
+        final child = await Process.start(
+          'node',
+          [worker, query, gate],
+          workingDirectory: workingDirectory,
+        );
+        started.add(child);
+        unawaited(child.exitCode.then((code) => exited[child.pid] = code));
+        return child;
+      },
+    );
+    addTearDown(() async {
+      for (final child in started) {
+        if (!exited.containsKey(child.pid)) child.kill();
+      }
+      for (var i = 0; i < 100 && exited.length < started.length; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    });
+    final second = Directory(p.join(tmp.path, 'second'))..createSync();
+    for (final (id, dir) in [('first', first), ('second', second)]) {
+      final files = fixture[id] as Map<String, Object?>;
+      for (final MapEntry(key: name, :value) in files.entries) {
+        File(p.join(dir.path, name)).writeAsStringSync(value as String);
+      }
+    }
+
+    Future<void> waitFor(bool Function() ready) async {
+      for (var i = 0; i < 200 && !ready(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(ready(), isTrue);
+    }
+
+    Finder row(String file) => find.text('$file · 行 1');
+    final input = find.byKey(const ValueKey('search-input'));
+    Future<void> submit(String query) async {
+      await tester.enterText(input, query);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+    }
+
+    await commands.execute('view.search');
+    await tester.pump();
+    await submit(slow);
+    await waitFor(
+        () => started.isNotEmpty && row('early.txt').evaluate().isNotEmpty);
+    final firstPid = started.single.pid;
+    expect(exited.containsKey(firstPid), isFalse);
+    expect(row('tail.txt'), findsNothing);
+    final cancel = find.byKey(const ValueKey('search-cancel'));
+    await tester.tap(cancel);
+    await tester.pump();
+    await submit(fresh);
+    await waitFor(
+        () => exited.containsKey(firstPid) && row('fresh.txt').evaluate().isNotEmpty);
+    expect(row('early.txt'), findsNothing);
+    expect(row('middle.txt'), findsNothing);
+    expect(row('tail.txt'), findsNothing);
+
+    await submit(slow);
+    await waitFor(
+        () => started.length == 3 && row('early.txt').evaluate().isNotEmpty);
+    final replacedPid = started.last.pid;
+    expect(exited.containsKey(replacedPid), isFalse);
+    await _openFolder(tester, commands, second.path);
+    await waitFor(() => exited.containsKey(replacedPid));
+    await commands.execute('view.search');
+    await tester.pump();
+    expect(row('early.txt'), findsNothing);
+    expect(row('tail.txt'), findsNothing);
+    expect(center.items.where((notice) => notice.hasProgress), isEmpty);
+    await submit(fresh);
+    await waitFor(
+        () => exited.length == 4 && row('next-root.txt').evaluate().isNotEmpty);
+    expect(row('fresh.txt'), findsNothing);
+    expect(row('tail.txt'), findsNothing);
+    expect(exited[firstPid], isNot(0));
+    expect(exited[replacedPid], isNot(0));
+  });
+
   testWidgets('invalid workspace banner retries its target and respects cancel',
       (tester) async {
     final (root, workspace, center, commands) = await _mount(tester);

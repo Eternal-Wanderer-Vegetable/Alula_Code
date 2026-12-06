@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #108 对应 P06 SRC-05 / feat-602。生命周期回归在 `app/test/operation_notifications_test.dart`，固定版对照入口为 `tools/vscode-parity/parity-src-05.mjs`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-108-search-lifecycle.md)
+
+- 接续从最新 `main` 核对 #108 合并与关闭状态，再处理 #109 的结果树、列表和统计。
+
 Issue #107 对应 P06 SRC-04 / feat-601。缓冲版本归属与现有搜索任务在 `app/lib/workbench/workbench_page.dart`，命中和上下文投影在 `app/lib/search/search_buffer_results.dart`。[复测与范围](docs/diagnostics/2026-12-07-p06/issue-107-search-open-buffers.md)
 
 - 接续时核对 #107 的关联 PR 和关闭状态，然后从最新 `main` 推进 #108 的增量与取消验证。

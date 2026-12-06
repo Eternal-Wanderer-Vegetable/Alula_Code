@@ -1,0 +1,13 @@
+{
+  "slowQuery": "needle",
+  "freshQuery": "fresh",
+  "first": {
+    "early.txt": "needle first\n",
+    "middle.txt": "needle second early result\n",
+    "tail.txt": "needle late\n",
+    "fresh.txt": "fresh first root\n"
+  },
+  "second": {
+    "next-root.txt": "fresh second root\n"
+  }
+}
