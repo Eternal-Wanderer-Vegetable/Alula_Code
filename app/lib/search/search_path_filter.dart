@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:glob/glob.dart';
 import 'package:path/path.dart' as p;
 
+import '../bridge/alula_core.dart';
+
 /// Include and exclude patterns compiled for a single workspace root.
 class SearchPathFilter {
   const SearchPathFilter.all()
@@ -36,6 +38,8 @@ class SearchPathFilter {
 
   bool? get useIgnoreFiles => _settings?._useIgnoreFiles;
   bool? get useGlobalIgnoreFiles => _settings?._useGlobalIgnoreFiles;
+  bool get followSymlinks => _settings?._followSymlinks ?? false;
+  TextEncoding? get encoding => _settings?._encoding;
 
   bool allows(String path, {bool ripgrep = false}) =>
       (_includes.isEmpty || _includes.any((glob) => glob.matches(path))) &&
@@ -47,6 +51,10 @@ class SearchPathFilter {
     if (settings != null) {
       yield '--hidden';
       yield '--no-require-git';
+      if (encoding case final value? when value != TextEncoding.utf8) {
+        yield '--encoding';
+        yield value.id;
+      }
       if (!settings._useIgnoreFiles) {
         yield '--no-ignore';
       } else {
@@ -106,6 +114,21 @@ class SearchFolderSettings {
     Iterable<Map<String, Object?>> configurations, {
     bool useExcludesAndIgnoreFiles = true,
   }) {
+    String? encodingId;
+    for (final configuration in configurations) {
+      if (configuration['search.followSymlinks'] case final bool follow) {
+        _followSymlinks = follow;
+      }
+      if (configuration['files.encoding'] case final String value) {
+        encodingId = value.toLowerCase();
+      }
+    }
+    _encoding = encodingId == 'utf8bom'
+        ? TextEncoding.utf8
+        : TextEncodingInfo.fromId(encodingId);
+    if (_encoding == null && encodingId != null) {
+      throw UnsupportedError('搜索不支持编码 $encodingId。');
+    }
     if (!useExcludesAndIgnoreFiles) {
       _useIgnoreFiles = false;
       return;
@@ -166,6 +189,8 @@ class SearchFolderSettings {
   bool _useIgnoreFiles = true;
   bool _useParentIgnoreFiles = false;
   bool _useGlobalIgnoreFiles = false;
+  bool _followSymlinks = true;
+  late final TextEncoding? _encoding;
   final _plainExcludes = <String>[];
   final _excludes = <({List<Glob> globs, String? when})>[];
 

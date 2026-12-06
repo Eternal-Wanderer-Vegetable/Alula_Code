@@ -13,6 +13,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../bridge/alula_core.dart';
 import '../process/process_lifecycle.dart';
 import 'search_path_filter.dart';
 import 'search_pattern.dart';
@@ -24,6 +25,7 @@ sealed class SearchResultLine {
     required this.line,
     required this.lineText,
     this.root,
+    this.encoding,
   });
 
   /// Workspace-relative path.
@@ -31,6 +33,7 @@ sealed class SearchResultLine {
 
   /// The filesystem root that produced this result. Raw parser results omit it.
   final String? root;
+  final TextEncoding? encoding;
 
   /// 1-based starting line.
   final int line;
@@ -46,6 +49,7 @@ class SearchHit extends SearchResultLine {
     required super.line,
     required super.lineText,
     super.root,
+    super.encoding,
     this.matchRanges = const [],
   });
 
@@ -61,6 +65,7 @@ class SearchContextLine extends SearchResultLine {
     required super.line,
     required super.lineText,
     super.root,
+    super.encoding,
   });
 }
 
@@ -81,6 +86,7 @@ SearchResultLine? _parseRgResult(
   String line, {
   required int maxRanges,
   String? root,
+  TextEncoding? encoding,
 }) {
   Object? decoded;
   try {
@@ -96,9 +102,25 @@ SearchResultLine? _parseRgResult(
   final pathObj = data['path'];
   final linesObj = data['lines'];
   final lineNum = data['line_number'];
-  final rawText = linesObj is Map ? linesObj['text'] : null;
+  if (linesObj is! Map) return null;
+  final text = linesObj['text'];
+  final List<int>? rawBytes;
+  final String rawText;
+  if (text is String) {
+    rawText = text;
+    rawBytes = null;
+  } else if (linesObj['bytes'] case final String encoded) {
+    try {
+      rawBytes = base64Decode(encoded);
+      rawText = utf8.decode(rawBytes, allowMalformed: true);
+    } on FormatException {
+      return null;
+    }
+  } else {
+    return null;
+  }
   final rawPath = pathObj is Map ? pathObj['text'] : null;
-  if (rawPath is! String || lineNum is! int || rawText is! String) return null;
+  if (rawPath is! String || lineNum is! int) return null;
 
   final path = _searchRelativePath(rawPath);
   final endOfContent = rawText.endsWith('\r\n')
@@ -107,6 +129,7 @@ SearchResultLine? _parseRgResult(
   if (type == 'context') {
     return SearchContextLine(
       root: root,
+      encoding: encoding,
       path: path,
       line: lineNum,
       lineText: rawText.substring(0, endOfContent),
@@ -126,25 +149,44 @@ SearchResultLine? _parseRgResult(
       }
     }
   }
-  final offsets = _utf16OffsetsAtUtf8Bytes(rawText, {
+  final boundaries = {
     for (final (start, end) in byteRanges) ...[start, end],
-  });
+  };
+  final offsets = rawBytes == null
+      ? _utf16OffsetsAtUtf8Bytes(rawText, boundaries)
+      : _utf16OffsetsAtRawBytes(rawBytes, boundaries);
   final ranges = <SearchHitRange>[];
   var textEnd = endOfContent;
   for (final (startByte, endByte) in byteRanges) {
     final start = offsets[startByte];
     final end = offsets[endByte];
-    if (start == null || end == null) continue;
+    if (start == null || end == null || end > rawText.length) continue;
     ranges.add(SearchHitRange(startUtf16: start, endUtf16: end));
     if (end > textEnd) textEnd = end;
   }
   return SearchHit(
     root: root,
+    encoding: encoding,
     path: path,
     line: lineNum,
     lineText: rawText.substring(0, textEnd),
     matchRanges: List.unmodifiable(ranges),
   );
+}
+
+Map<int, int> _utf16OffsetsAtRawBytes(List<int> bytes, Set<int> boundaries) {
+  final ordered = boundaries.where((offset) => offset <= bytes.length).toList()
+    ..sort();
+  final offsets = <int, int>{};
+  const decoder = Utf8Decoder(allowMalformed: true);
+  var previous = 0;
+  var offset = 0;
+  for (final boundary in ordered) {
+    offset += decoder.convert(bytes, previous, boundary).length;
+    offsets[boundary] = offset;
+    previous = boundary;
+  }
+  return offsets;
 }
 
 /// Converts only requested UTF-8 boundaries into offsets, in one pass.
@@ -366,10 +408,17 @@ class SearchService {
       String directory,
       SearchPathFilter filter,
       SearchBackend resolved,
-      ({String pattern, bool isRegExp, bool multiline}) pattern,
-    ) async {
+      ({String pattern, bool isRegExp, bool multiline}) pattern, {
+      required bool followSymlinks,
+      Map<String, int>? skipResults,
+    }) async {
       final isRipgrep = resolved == SearchBackend.ripgrep;
       final executable = isRipgrep ? 'rg' : 'git';
+      if (!isRipgrep &&
+          filter.encoding != null &&
+          filter.encoding != TextEncoding.utf8) {
+        throw UnsupportedError('按指定编码搜索需要 ripgrep。');
+      }
       if (!isRipgrep && (pattern.multiline || wholeWord || contextLines > 0)) {
         throw UnsupportedError('全词、跨行和上下文搜索需要 ripgrep。');
       }
@@ -378,6 +427,7 @@ class SearchService {
               '--json',
               '--no-config',
               '--crlf',
+              if (followSymlinks) '--follow',
               ...filter.ripgrepArguments,
               caseSensitive ? '--case-sensitive' : '--ignore-case',
               if (pattern.isRegExp) ...[
@@ -417,8 +467,12 @@ class SearchService {
       );
       if (process == null) return;
 
-      final errorBytes = <int>[];
+      final errors = StringBuffer();
       const errorLimit = 2048;
+      const maxSymlinkLoops = 1000;
+      final reported = followSymlinks ? <String, int>{} : null;
+      var loopCount = 0;
+      var retryWithoutLinks = false;
       var hitLimit = false;
       String? lastPath;
       var allowed = false;
@@ -426,43 +480,73 @@ class SearchService {
           .transform(const Utf8Decoder(allowMalformed: true))
           .transform(const LineSplitter())
           .forEach((line) {
-            if (cancelled || hitLimit) return;
-            final result = isRipgrep
-                ? _parseRgResult(
-                    line,
-                    maxRanges: maxHits - count,
-                    root: directory,
-                  )
-                : parseGitGrepLine(line, root: directory);
-            if (result == null) return;
-            if (result.path != lastPath) {
-              lastPath = result.path;
-              allowed = filter.allows(result.path, ripgrep: isRipgrep);
-            }
-            if (!allowed) return;
-            if (result is SearchContextLine) {
-              if (onContext != null) controller.add(result);
-              return;
-            }
-            count += (result as SearchHit).matchCount;
-            controller.add(result);
-            if (count >= maxHits) {
-              hitLimit = true;
-              process.kill();
-            }
-          });
-      final stderr = process.stderr.forEach(
-        (chunk) =>
-            errorBytes.addAll(chunk.take(errorLimit - errorBytes.length)),
-      );
+        if (cancelled || hitLimit || retryWithoutLinks) return;
+        final encoding = filter.encoding;
+        final result = isRipgrep
+            ? _parseRgResult(
+                line,
+                maxRanges: maxHits - count,
+                root: directory,
+                encoding: encoding == TextEncoding.utf8 ? null : encoding,
+              )
+            : parseGitGrepLine(line, root: directory);
+        if (result == null) return;
+        if (result.path != lastPath) {
+          lastPath = result.path;
+          allowed = filter.allows(result.path, ripgrep: isRipgrep);
+        }
+        if (!allowed) return;
+        if (skipResults?[result.path] case final remaining?
+            when remaining > 0) {
+          skipResults![result.path] = remaining - 1;
+          return;
+        }
+        reported?.update(result.path, (count) => count + 1, ifAbsent: () => 1);
+        if (result is SearchContextLine) {
+          if (onContext != null) controller.add(result);
+          return;
+        }
+        count += (result as SearchHit).matchCount;
+        controller.add(result);
+        if (count >= maxHits) {
+          hitLimit = true;
+          process.kill();
+        }
+      });
+      final stderr = process.stderr
+          .transform(const Utf8Decoder(allowMalformed: true))
+          .transform(const LineSplitter())
+          .forEach((line) {
+        if (followSymlinks && line.contains('File system loop found')) {
+          loopCount++;
+          if (!cancelled &&
+              !hitLimit &&
+              !retryWithoutLinks &&
+              loopCount > maxSymlinkLoops) {
+            retryWithoutLinks = true;
+            process.kill();
+          }
+        } else if (errors.length < errorLimit) {
+          errors.writeln(line.substring(
+              0, line.length.clamp(0, errorLimit - errors.length)));
+        }
+      });
 
       await Future.wait<void>([stdout, stderr], eagerError: true);
       final exitCode = await process.exitCode;
       activeProcess = null;
+      if (cancelled || hitLimit) return;
+      if (retryWithoutLinks) {
+        await searchRoot(directory, filter, resolved, pattern,
+            followSymlinks: false, skipResults: reported);
+        return;
+      }
       // Both backends use exit code 1 for a successful search with no hits.
-      if (!cancelled && !hitLimit && exitCode != 0 && exitCode != 1) {
-        final detail = utf8.decode(errorBytes, allowMalformed: true).trim();
-        throw ProcessException(executable, const [], detail, exitCode);
+      if (exitCode != 0 &&
+          exitCode != 1 &&
+          !(loopCount > 0 && errors.isEmpty)) {
+        throw ProcessException(
+            executable, const [], errors.toString().trim(), exitCode);
       }
     }
 
@@ -492,7 +576,9 @@ class SearchService {
           if (cancelled) return;
           if (resolved == null) continue;
           if (backends.add(resolved)) onBackend?.call(resolved);
-          await searchRoot(directory, filter, resolved, pattern);
+          await searchRoot(directory, filter, resolved, pattern,
+              followSymlinks:
+                  resolved == SearchBackend.ripgrep && filter.followSymlinks);
         }
         if (!cancelled && backends.isEmpty) onBackend?.call(null);
       } catch (error, stack) {

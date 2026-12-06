@@ -20809,6 +20809,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String path, {
     String? expectedContent,
     String? providerUri,
+    TextEncoding? searchEncoding,
     bool asPreview = false,
     bool pinPreview = false,
     bool inBackground = false,
@@ -20832,6 +20833,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!_closingWorkbenchWindow &&
         !inBackground &&
         expectedContent == null &&
+        searchEncoding == null &&
         opensModal &&
         (_findOpenDocumentByPath(path) == null ||
             allowExistingDocumentInModal)) {
@@ -20865,6 +20867,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 await _openFileByPath(
                   path,
                   providerUri: providerUri,
+                  searchEncoding: searchEncoding,
                   asPreview: asPreview,
                   pinPreview: pinPreview,
                   openInModal: openInModal,
@@ -20954,12 +20957,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       file = prevalidatedFile;
     } else {
       try {
-        file = core.workspace.readFileDocument(path);
+        file = searchEncoding == null
+            ? core.workspace.readFileDocument(path)
+            : _readSearchDocument(core, path, searchEncoding);
       } on AlulaException catch (error) {
-        if (inBackground ||
+        if (searchEncoding != null ||
+            inBackground ||
             (error.code != 'BinaryFile' &&
                 error.code != 'UnsupportedEncoding')) {
-          reportOpenFailure(error);
+          reportOpenFailure(error, encoding: searchEncoding);
           return;
         }
         if (!mounted) return;
@@ -21042,6 +21048,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } on AlulaException catch (error) {
       reportOpenFailure(error);
     }
+  }
+
+  DecodedTextFile _readSearchDocument(
+    AlulaCore core,
+    String path,
+    TextEncoding encoding,
+  ) {
+    try {
+      final detected = core.workspace.readFileDocument(path);
+      if (detected.options.bom || detected.options.encoding == encoding) {
+        return detected;
+      }
+    } on AlulaException catch (error) {
+      if (error.code != 'BinaryFile' && error.code != 'UnsupportedEncoding') {
+        rethrow;
+      }
+    }
+    return core.workspace.readFileDocument(path, encoding: encoding);
   }
 
   String _languageIdOf(String path) {
@@ -32224,7 +32248,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final Map<String, SearchPathFilter> paths;
     try {
-      final config = useExcludesAndIgnoreFiles ? _readExplorerSettings() : null;
+      final config = _readExplorerSettings();
       paths = SearchPathFilter.forWorkspace(
         roots: {for (final root in roots.paths) root: roots.label(root)},
         multiRoot: roots.isUntitled,
@@ -32234,11 +32258,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           for (final root in roots.paths)
             root: SearchFolderSettings(
               [
-                if (config != null) ...[
-                  config.user,
-                  config.workspace,
-                  if (config.folders[root] case final folder?) folder,
-                ],
+                config.user,
+                config.workspace,
+                if (config.folders[root] case final folder?) folder,
               ],
               useExcludesAndIgnoreFiles: useExcludesAndIgnoreFiles,
             ),
@@ -32246,6 +32268,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       )..removeWhere((root, _) => _unavailableWorkspaceRoots.contains(root));
     } on FormatException catch (error) {
       finish(failure: '搜索路径无效：${error.message}');
+      return;
+    } on UnsupportedError catch (error) {
+      finish(failure: '搜索失败：${error.message}');
       return;
     }
     if (paths.isEmpty) {
@@ -32291,6 +32316,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             for (final range in hit.matchRanges) {
               _searchResults.add(SearchHit(
                 root: hit.root,
+                encoding: hit.encoding,
                 path: hit.path,
                 line: hit.line,
                 lineText: hit.lineText,
@@ -32363,7 +32389,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _selectedSearchDocVersion = -1;
     });
     final path = p.join(root, result.path);
-    await _openFileByPath(path);
+    await _openFileByPath(path, searchEncoding: result.encoding);
     if (!mounted || _disposing || _searchGen != generation) return;
     final active = _active;
     if (active == null ||

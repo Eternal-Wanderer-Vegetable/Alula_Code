@@ -1,8 +1,12 @@
 # Session Handoff
 
-Last Updated: 2026-12-06
+Last Updated: 2026-12-07
 
 ## Current Objective
+
+Issue #106 对应 P06 SRC-03 / feat-600。搜索配置和参数位于 `app/lib/search/`，结果回跳复用 `app/lib/workbench/workbench_page.dart` 的文件打开入口。固定版及本地验收见[复测记录](docs/diagnostics/2026-12-07-p06/issue-106-search-file-scope.md)。
+
+- 接续时从最新 `main` 核对 #106 合并和关闭关联，再处理 #107 的脏缓冲覆盖。
 
 Issue #105 对应 P06 SRC-02 / feat-599，分支 `codex/issue-105-search-ignore` 基于 `622e4734`。按根合并的忽略和排除配置位于 `app/lib/search/search_path_filter.dart`，子进程参数和流式过滤位于 `app/lib/search/search_service.dart`，临时开关和切根入口位于 `app/lib/workbench/workbench_page.dart`。
 
