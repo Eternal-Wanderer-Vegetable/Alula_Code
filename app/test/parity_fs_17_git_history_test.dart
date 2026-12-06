@@ -210,6 +210,8 @@ void main() {
 
     final newest = find.text(labels.first);
     final oldest = find.text(labels.last);
+    // Git and Local History complete independently on the real filesystem.
+    await until(find.text(localLabel));
     await until(newest);
     expect(find.text(localLabel), findsOneWidget);
     final filter = find.byKey(const ValueKey('timeline-source-$gitSource'));

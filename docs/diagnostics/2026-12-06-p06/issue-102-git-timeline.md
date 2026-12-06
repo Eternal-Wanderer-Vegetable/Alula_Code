@@ -24,6 +24,8 @@ Windows Flutter 专项 13 项通过。Git 夹具验证活动文件历史、无�
 
 固定版 Git History 夹具两次通过。原有 Local History 夹具复跑通过 7 步和 3 项重启检查。
 
+首轮 Linux CI 暴露了夹具的等待竞态，WSL2 复现了同一失败。Git 行先出现时，本地历史仍可处于加载中。夹具现在分别等到两种来源的条目出现再执行筛选，并在 WSL2 使用 Flutter 3.47.8 和 CI 构建的 Rust 动态库连续通过三轮。[首轮 Linux 日志](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47608556075/job/145952867094)
+
 ## 覆盖边界
 
 参考版复测使用原生 Windows 窗口。Alula 复测使用真实 Git 和 Rust 动态库的 Flutter 工作台夹具。Alula 原生桌面窗口、macOS 实机及像素对照尚未验证。此切片验收已提交的文件历史，暂存和未提交的 Timeline 条目、工作区历史视图以及 blame、graph 归后续 SCM 验收。
