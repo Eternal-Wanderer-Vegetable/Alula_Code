@@ -1,0 +1,23 @@
+{
+  "settings": {
+    "workbench.localHistory.maxFileEntries": 2,
+    "workbench.localHistory.maxFileSize": 1,
+    "workbench.localHistory.mergeWindow": 10,
+    "workbench.localHistory.exclude": {"excluded.txt": true}
+  },
+  "files": ["main.txt", "excluded.txt", "large.txt"],
+  "steps": [
+    {"file": "main.txt", "save": "first version", "history": ["first version"]},
+    {"file": "main.txt", "save": "second version", "seconds": 1, "history": ["second version"]},
+    {"file": "main.txt", "manual": "Checkpoint", "dirty": "unsaved buffer", "seconds": 2, "history": ["second version", "second version"]},
+    {"file": "main.txt", "manual": "Release", "seconds": 3, "history": ["second version", "second version"]},
+    {"file": "excluded.txt", "save": "excluded version", "history": []},
+    {"file": "excluded.txt", "manual": "Explicit", "history": ["excluded version"]},
+    {"file": "large.txt", "save": "x", "repeat": 1025, "history": []}
+  ],
+  "reopenedLabels": {
+    "main.txt": ["Release", "Checkpoint"],
+    "excluded.txt": ["Explicit"],
+    "large.txt": []
+  }
+}

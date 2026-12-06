@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### P06 FS-17 / DOC-17 / feat-593 本地历史条目（Issue #99）
+
+- 成功保存后以提交到磁盘的字节建立历史。支持命令面板手动命名、同源合并、按文件淘汰、大小与排除规则、重启回读和 Explorer Timeline 自动刷新。
+- Windows 固定版 Code-OSS 共享夹具通过 7 步和 3 项重启检查。 WSL2 Flutter 全量 2,394 项通过、4 项跳过。Alula 专项覆盖 P02 保存点、Unicode/BOM/CRLF 字节、历史条目来源、分页及工作台入口。[验收记录](docs/diagnostics/2026-12-06-p06/issue-99-local-history.md)
+
 ### P05.513 / feat-592 macOS 实机验收（Apple Silicon，2026-12-06）
 
 - Issue #27。在 MacBook Air（Mac15,13、M3、8 GB）/ macOS 27.0 上用官方 arm64 预览包宿主与当前源码 `App.framework` 运行真实窗口引擎：主窗移动/缩放/最小化/最大化/全屏、辅助窗创建/移动/双窗焦点/关闭全部通过。[证据](docs/diagnostics/2026-12-06-p05/issue-27-macos-device/README.md)
