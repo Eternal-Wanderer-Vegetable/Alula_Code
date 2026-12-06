@@ -355,6 +355,7 @@ class SearchService {
     int contextLines = 0,
     SearchBackend? backend,
     Map<String, SearchPathFilter>? paths,
+    bool Function(String root, String path)? omitPath,
     void Function(SearchBackend?)? onBackend,
     void Function(SearchContextLine)? onContext,
   }) {
@@ -493,7 +494,8 @@ class SearchService {
         if (result == null) return;
         if (result.path != lastPath) {
           lastPath = result.path;
-          allowed = filter.allows(result.path, ripgrep: isRipgrep);
+          allowed = !(omitPath?.call(directory, result.path) ?? false) &&
+              filter.allows(result.path, ripgrep: isRipgrep);
         }
         if (!allowed) return;
         if (skipResults?[result.path] case final remaining?

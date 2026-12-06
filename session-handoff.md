@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #107 对应 P06 SRC-04 / feat-601。缓冲版本归属与现有搜索任务在 `app/lib/workbench/workbench_page.dart`，命中和上下文投影在 `app/lib/search/search_buffer_results.dart`。[复测与范围](docs/diagnostics/2026-12-07-p06/issue-107-search-open-buffers.md)
+
+- 接续时核对 #107 的关联 PR 和关闭状态，然后从最新 `main` 推进 #108 的增量与取消验证。
+
 Issue #106 对应 P06 SRC-03 / feat-600。搜索配置和参数位于 `app/lib/search/`，结果回跳复用 `app/lib/workbench/workbench_page.dart` 的文件打开入口。固定版及本地验收见[复测记录](docs/diagnostics/2026-12-07-p06/issue-106-search-file-scope.md)。
 
 - 接续时从最新 `main` 核对 #106 合并和关闭关联，再处理 #107 的脏缓冲覆盖。

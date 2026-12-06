@@ -89,6 +89,7 @@ import '../git/git_changes_list.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
 import '../git/git_diff_patch_view.dart';
+import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
 import '../search/search_service.dart';
 import '../workspace/local_file_uri.dart';
@@ -909,6 +910,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   int _searchContextLines = 0;
   StreamSubscription<SearchHit>? _searchSub;
   Future<void> _searchCleanup = Future<void>.value();
+  Future<void>? _searchBufferWork;
+  Completer<void>? _searchBufferCancellation;
+  _WorkspaceSearchOverlay? _searchBufferOverlay;
+  Timer? _searchBufferRefreshTimer;
   Timer? _searchProgressDelay;
   WorkbenchNotification? _searchProgress;
   String? _searchOutcome;
@@ -9035,6 +9040,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc.path != null &&
             (doc.diskState == DiskDocumentState.missing ||
                 doc.diskState == DiskDocumentState.unavailable);
+    _notifySearchBufferChanged();
     if (publishToAuxiliary && _auxiliarySharedDocuments.containsKey(doc.id)) {
       _publishSharedDocumentChange(doc);
     }
@@ -32145,8 +32151,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 搜索视图 ----------
 
-  Future<void> _runSearch() => _searchWorkspace(
-        _searchQuery.text,
+  static const _workspaceSearchMaxHits = 500;
+
+  Future<void> _runSearch() => _searchWorkspace((
+        query: _searchQuery.text,
         caseSensitive: _searchCaseSensitive,
         wholeWord: _searchWholeWord,
         isRegExp: _searchIsRegExp,
@@ -32154,18 +32162,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         include: _searchInclude.text,
         exclude: _searchExclude.text,
         useExcludesAndIgnoreFiles: _searchUseExcludesAndIgnoreFiles,
-      );
+      ));
 
-  Future<void> _searchWorkspace(
-    String query, {
-    required bool caseSensitive,
-    required bool wholeWord,
-    required bool isRegExp,
-    required int contextLines,
-    required String include,
-    required String exclude,
-    required bool useExcludesAndIgnoreFiles,
-  }) async {
+  Future<void> _searchWorkspace(_WorkspaceSearchRequest request) async {
+    final (
+      :query,
+      :caseSensitive,
+      :wholeWord,
+      :isRegExp,
+      :contextLines,
+      :include,
+      :exclude,
+      :useExcludesAndIgnoreFiles,
+    ) = request;
     final roots = _workspaceRoots;
     final core = _core;
     final cleanup = _stopWorkspaceSearch();
@@ -32230,16 +32239,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             label: '重试搜索',
             run: () async {
               if (!current()) return;
-              await _searchWorkspace(
-                query,
-                caseSensitive: caseSensitive,
-                wholeWord: wholeWord,
-                isRegExp: isRegExp,
-                contextLines: contextLines,
-                include: include,
-                exclude: exclude,
-                useExcludesAndIgnoreFiles: useExcludesAndIgnoreFiles,
-              );
+              await _searchWorkspace(request);
             },
           ),
         ],
@@ -32278,12 +32278,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
+    final buffers = _workspaceSearchBuffers(paths);
+    _searchBufferOverlay = (
+      request: request,
+      paths: paths,
+      revisions: _searchBufferRevisions(buffers),
+    );
+    if (buffers.isNotEmpty) {
+      final cancellation = Completer<void>();
+      _searchBufferCancellation = cancellation;
+      final work = _publishSearchBufferResults(
+        buffers.values,
+        request,
+        cancellation.future,
+        current,
+      ).catchError((Object error) {
+        finish(failure: '搜索失败：$error');
+      });
+      _searchBufferWork = work;
+      await work;
+      if (identical(_searchBufferWork, work)) {
+        _searchBufferWork = null;
+        _searchBufferCancellation = null;
+      }
+      if (!current() || !_searching || _searchBufferResultsAreStale()) return;
+    }
+
+    if (_searchMatchCount >= _workspaceSearchMaxHits) {
+      finish();
+      return;
+    }
     final service = SearchService(
       root: paths.keys.first,
       starter: widget.searchProcessStarter,
+      maxHits: _workspaceSearchMaxHits - _searchMatchCount,
       registerProcess: core.runtime.registerProcess,
       unregisterProcess: core.runtime.unregisterProcess,
     );
+    final shadowedPaths = buffers.keys.toSet();
     _searchSub = service.search(
       query,
       caseSensitive: caseSensitive,
@@ -32291,6 +32323,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       isRegExp: isRegExp,
       contextLines: contextLines,
       paths: paths,
+      omitPath: shadowedPaths.isEmpty
+          ? null
+          : (root, path) => shadowedPaths.contains(_canonicalPath(p.join(root, path))),
       onContext: (line) {
         if (current()) setState(() => _searchResults.add(line));
       },
@@ -32327,8 +32362,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         });
       },
       onDone: () => finish(
-        failure:
-            backends.isEmpty ? '搜索不可用：需要 ripgrep 或 Git 工作树。' : null,
+        failure: backends.isEmpty && _searchMatchCount == 0
+            ? '搜索不可用：需要 ripgrep 或 Git 工作树。'
+            : null,
       ),
       onError: (Object error) => finish(
         failure: error is FormatException
@@ -32337,6 +32373,113 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
       cancelOnError: true,
     );
+  }
+
+  Map<String, _WorkspaceSearchBuffer> _workspaceSearchBuffers(
+      Map<String, SearchPathFilter> paths) {
+    final buffers = <String, _WorkspaceSearchBuffer>{};
+    final roots = paths.keys.toList()
+      ..sort((left, right) => right.length.compareTo(left.length));
+    for (final doc in [
+      ..._allDocs,
+      ..._auxiliarySharedDocuments.values,
+      ..._detachedModalDocuments.values,
+    ]) {
+      final path = doc.path;
+      if (path == null || !doc.isDirty || Uri.tryParse(doc.uri ?? '')?.scheme != 'file') {
+        continue;
+      }
+      final key = _canonicalPath(path);
+      if (buffers.containsKey(key)) continue;
+      for (final root in roots) {
+        if (!_isStrictWorkspaceChild(root, path)) continue;
+        final relative = p.split(p.relative(path, from: root)).join('/');
+        if (paths[root]!.allows(relative)) {
+          buffers[key] = (doc: doc, version: doc.doc.version, root: root, path: relative);
+          break;
+        }
+      }
+    }
+    return buffers;
+  }
+
+  Map<String, _WorkspaceSearchBufferRevision> _searchBufferRevisions(
+    Map<String, _WorkspaceSearchBuffer> buffers,
+  ) => {
+    for (final MapEntry(:key, :value) in buffers.entries)
+      key: (id: value.doc.id, version: value.version, root: value.root),
+  };
+
+  bool _searchBufferResultsAreStale() {
+    final overlay = _searchBufferOverlay;
+    if (overlay == null ||
+        mapEquals(
+          overlay.revisions,
+          _searchBufferRevisions(_workspaceSearchBuffers(overlay.paths)),
+        )) {
+      return false;
+    }
+    _searchBufferRefreshTimer ??= Timer(const Duration(milliseconds: 150), () {
+      _searchBufferRefreshTimer = null;
+      if (mounted && !_disposing && identical(_searchBufferOverlay, overlay)) {
+        unawaited(_searchWorkspace(overlay.request));
+      }
+    });
+    return true;
+  }
+
+  void _notifySearchBufferChanged() {
+    if (_disposing ||
+        !mounted ||
+        _searchViewFocus.context == null ||
+        _searchBufferRefreshTimer != null ||
+        !_searchBufferResultsAreStale()) {
+      return;
+    }
+    scheduleMicrotask(() {
+      if (mounted && !_disposing && _searchBufferRefreshTimer != null) {
+        setState(() {});
+      }
+    });
+  }
+
+  Future<void> _publishSearchBufferResults(
+    Iterable<_WorkspaceSearchBuffer> buffers,
+    _WorkspaceSearchRequest request,
+    Future<void> cancelSignal,
+    bool Function() current,
+  ) async {
+    final query = request.isRegExp ? request.query : RegExp.escape(request.query);
+    for (final buffer in buffers) {
+      final remaining = _workspaceSearchMaxHits - _searchMatchCount;
+      if (!current() || remaining <= 0 || _searchBufferResultsAreStale()) return;
+      final length = buffer.doc.doc.lineOffset(0).totalUtf16Length;
+      if (length > 16 * 1024 * 1024) {
+        throw UnsupportedError('搜索的未保存缓冲区超过 16 Mi UTF-16 单元：${buffer.path}');
+      }
+      final text = _readDocumentRange(buffer.doc, 0, length);
+      final found = await findRegexMatches(
+        text,
+        query,
+        caseSensitive: request.caseSensitive,
+        wholeWord: request.wholeWord,
+        cancelSignal: cancelSignal,
+      );
+      if (!current() || found.cancelled || _searchBufferResultsAreStale()) return;
+      if (found.error case final error?) throw StateError(error);
+      final lines = searchBufferResults(
+        document: buffer.doc.doc,
+        text: text,
+        root: buffer.root,
+        path: buffer.path,
+        matches: found.matches.take(remaining),
+        contextLines: request.contextLines,
+      );
+      setState(() {
+        _searchResults.addAll(lines);
+        _searchMatchCount += lines.whereType<SearchHit>().length;
+      });
+    }
   }
 
   void _clearSearchProgress() {
@@ -32353,9 +32496,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _stopWorkspaceSearch() {
     _searchGen++;
+    _searchBufferRefreshTimer?.cancel();
+    _searchBufferRefreshTimer = null;
+    _searchBufferOverlay = null;
+    _searchBufferCancellation?.complete();
+    _searchBufferCancellation = null;
+    final bufferWork = _searchBufferWork;
+    _searchBufferWork = null;
     final subscription = _searchSub;
     _searchSub = null;
     if (subscription != null) _searchCleanup = subscription.cancel();
+    if (bufferWork != null) {
+      _searchCleanup = Future.wait<void>([_searchCleanup, bufferWork]).then((_) {});
+    }
     _clearSearchProgress();
     return _searchCleanup;
   }
@@ -32380,6 +32533,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// Opens a search result and reveals its verified UTF-16 selection.
   Future<void> _openSearchHit(SearchResultLine result) async {
+    if (_searchBufferResultsAreStale()) return;
     final root = result.root;
     if (root == null || !_workspaceRoots.paths.contains(root)) return;
     final generation = _searchGen;
@@ -35806,6 +35960,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 侧栏：搜索 ----------
 
   Widget _buildSearchPanel({required bool autofocus}) {
+    final refreshing = _searchBufferResultsAreStale();
     void updateOption(VoidCallback update) {
       setState(update);
       _scheduleStateSave();
@@ -35962,7 +36117,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
           child: Text(
-            _searching
+            refreshing
+                ? '正在更新编辑缓冲区的搜索结果…'
+                : _searching
                 ? '搜索中…'
                 : _searchOutcome ?? '${_searchBackendLabel == null ? '' : '$_searchBackendLabel · '}$_searchMatchCount 个匹配（上限 500）',
             key: const ValueKey('search-status'),
@@ -35987,10 +36144,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               child: SingleChildScrollView(primary: false, child: controls),
             ),
             Expanded(
-              child: _searchResults.isEmpty
+              child: refreshing || _searchResults.isEmpty
                   ? Center(
                       child: Text(
-                        _searching || _searchOutcome != null ? '' : '输入关键词后回车搜索',
+                        refreshing || _searching || _searchOutcome != null
+                            ? ''
+                            : '输入关键词后回车搜索',
                         style:
                             TextStyle(color: Colors.grey.shade500, fontSize: 12),
                       ),
@@ -47812,6 +47971,32 @@ typedef _ExplorerSettings = ({
 });
 
 typedef _ExplorerIgnoreScope = ({String directory, ExplorerIgnoreFile file});
+
+typedef _WorkspaceSearchRequest = ({
+  String query,
+  bool caseSensitive,
+  bool wholeWord,
+  bool isRegExp,
+  int contextLines,
+  String include,
+  String exclude,
+  bool useExcludesAndIgnoreFiles,
+});
+
+typedef _WorkspaceSearchBuffer = ({
+  OpenDoc doc,
+  int version,
+  String root,
+  String path,
+});
+
+typedef _WorkspaceSearchBufferRevision = ({int id, int version, String root});
+
+typedef _WorkspaceSearchOverlay = ({
+  _WorkspaceSearchRequest request,
+  Map<String, SearchPathFilter> paths,
+  Map<String, _WorkspaceSearchBufferRevision> revisions,
+});
 
 class _ExplorerSiblingNests {
   const _ExplorerSiblingNests(
