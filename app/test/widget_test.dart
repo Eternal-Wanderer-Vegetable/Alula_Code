@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/explorer_preview.dart';
+import 'helpers/local_history.dart';
 import 'helpers/native_drag_drop.dart';
 
 Future<void> _waitForWidget(
@@ -78,6 +79,8 @@ Future<void> openP025Note(
   SessionStore session,
   KeybindingsStore keybindings,
 ) async {
+  mockNativeDragDrop();
+  addTearDown(() => flushLocalHistory(tester, File(session.resolvePath()).parent));
   await tester.pumpWidget(AlulaApp(
     autoFolder: workspace.path,
     layoutStore: layout,
