@@ -4,6 +4,8 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
+Platform Availability 的修复位于 `codex/fix-platform-availability`。Windows MSAA 固定夹具在 `.github/workflows/platform-availability.yml`。两个 Explorer 测试分别覆盖桌面测试平台键位，原生 watcher 测试校验工作区外的不失效边界。回看当前 PR 提交对应的 Platform Availability 三端状态。[复验记录](docs/diagnostics/2026-12-06-p06/platform-availability.md)
+
 Issue #104 对应 P06 SRC-02 / feat-598，分支 `codex/issue-104-search-path-filters` 已与 `59df8660` 对齐。路径条件编译位于 `app/lib/search/search_path_filter.dart`，各根流式搜索复用 `app/lib/search/search_service.dart`，筛选输入和结果回跳位于 `app/lib/workbench/workbench_page.dart`。[验收记录](docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md)
 
 - 对齐 #153 后，正则、跨行、上下文和多根路径筛选共用搜索。固定版 Windows 参考、Alula Windows 与 WSL2 专项复验见验收记录。系统级桌面输入、macOS 实机和配置化排除项仍待后续验收。
@@ -34,7 +36,7 @@ Issue #99 对应 P06 FS-17 / DOC-17 / feat-593，隔离分支 codex/issue-99-loc
 - Blockers：历史条目管理、比较与恢复由 #100 验收，已删文件恢复由 FS-18 后续切片验收。
 - Next Session 首步：从 origin/main 核对 #99 的关联 PR 和 CI。待依赖合入后按 docs/03 推进下一切片。
 
-Issue #27 对应 P05.513 / feat-592（in-progress）。分支 `codex/issue-27-macos-device` 基于 `08fe752f`。已完成 Apple Silicon 实机窗口/辅助窗验收并修复辅助窗关闭退出整个应用的缺陷（`app/lib/workbench/auxiliary_window.dart`）。探针与证据见 [macOS 实机验收](docs/diagnostics/2026-12-06-p05/issue-27-macos-device/README.md)，入口为 `app/tool/macos_native_probe.dart` 与 `tools/vscode-parity/macos-device-probe.swift`。实机运行 `cargo test --workspace` 需要 mem-probe 平台门（本 PR 已补）。剩余菜单 AX、系统级键盘与拖放、像素对照需要 Accessibility/Screen Recording 授权，未验证。Next Session 首步：运行 PR CI 并核对干净 TMPDIR 的 Flutter 全量结果；有授权的机器上补跑 native menu/DnD 步骤。
+Issue #27 已按 Reims-Go 虚拟机补测范围结案。P05.513 / feat-592 的剩余物理 Mac 验收由 #155 跟进。取得解锁的物理 Mac 后补跑系统菜单、键盘、跨应用拖放和 Quit，分别记录应用与 open -W 包装进程的退出状态。[Reims-Go 复验](docs/diagnostics/2026-12-06-p05/issue-27-macos-reims/README.md) · [实机跟进](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/155)
 Issue #98 / P06 FS-17 / feat-591 已在分支 `codex/issue-98-timeline` 实现，基于 `origin/main` `9c827d309ff1aeeee5902dc41a7699160068cf6c`。Draft [PR #147](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/147) closes #98；exact-head `b6502b728665c67940ac9b879f1fa6606d4e6805` 的 CI run [47544891692](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/47544891692) 全绿。Timeline host 和 provider paging 位于 `app/lib/workbench/timeline_view.dart`，从 `workbench_page.dart` 挂载，测试在 `app/test/timeline_view_test.dart`。验收记录：[Timeline](docs/diagnostics/2026-12-05-p06/issue-98-timeline.md)。完整 `bash init.sh` 通过（Flutter 2,390 passed / 4 skipped），专项 6/6、analyze 通过。P06 保持进行中，Git 与 Local History provider 留给各自切片。下一步从最新 `main` 选 P06 下一项。
 
 Issue #97 对应 P06 FS-08 / feat-590，分支 `codex/issue-97-explorer-compare` 基于 `origin/main` `982a9a57`。Explorer Compare 入口位于 `app/lib/workbench/workbench_page.dart`；无效重选会清除旧来源。固定 Code-OSS 对照和本地覆盖边界见 [复验记录](docs/diagnostics/2026-12-05-p06/issue-97-explorer-compare-identity.md)。全量 Flutter 为 2,371 passed / 6 skipped / 11 failed，包含缺少 LSP fixture 可执行文件的无关失败。下一步核对 #97 关联 PR 与 exact-head CI，再从最新 `main` 选择下一项。

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### Platform Availability macOS 与 Windows 复验
+
+- Windows MSAA 烟测加载固定文本文件。macOS 相关 Explorer 用例按 Flutter 测试平台发送修饰键。文件监视用例在真实文件系统上验证工作区边界，在注入事件下验证兄弟分支的精确刷新。[失败复现与复验](docs/diagnostics/2026-12-06-p06/platform-availability.md)
+
 ### P06 SRC-02 / feat-598 全文搜索路径筛选（Issue #104）
 
 - 展开全文搜索的路径条件可指定 include/exclude glob、按根名选择搜索范围并在清空后恢复两根。结果保留源根和相对路径，点击次根同名文件跳至其命中行。
@@ -47,6 +51,7 @@
 - 退出观察：`open -n -W` 启动后 AppKit 终止请求 15 秒内应用未退出、窗口仍存、wrapper 存活；强制 SIGTERM 后 wrapper 退出 0。菜单 Quit 的 AX 路径仍待 Accessibility 授权。[记录](docs/diagnostics/2026-12-06-p05/issue-27-macos-device/release-quit.json)
 - 门禁：cargo fmt/test/clippy、build_core、flutter analyze 通过。首次 macOS `cargo test --workspace` 暴露 mem-probe 的 Linux `/proc` 断言失败，本次为 3 个快照测试与 /proc 集成测试加平台门。Flutter 全量 2,272 通过、3 跳过、4 失败；4 个失败均由测试 `TMPDIR` 指向仓库内导致，改用系统临时目录后 48/48 通过，干净 TMPDIR 全量复跑见 PR CI。
 - 未覆盖：菜单交互、系统级键盘、拖放需要 Accessibility；像素对照需要 Screen Recording。本机均未授权，未以模拟结果替代。
+- 在 Reims-Go 的 macOS 26.7.0 x86_64 客体补测菜单、键盘保存、Finder 文件拖放、文本拖放及退出。#27 已结案，物理 Mac 上的剩余项目迁至 #155。[虚拟机复验](docs/diagnostics/2026-12-06-p05/issue-27-macos-reims/README.md) · [实机跟进](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/155)
 
 ### P06 FS-17 / feat-591 Explorer Timeline 与 provider 分页（Issue #98）
 
