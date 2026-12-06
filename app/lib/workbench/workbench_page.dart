@@ -16,7 +16,7 @@ import 'dart:math' as math;
 import 'dart:typed_data' show Uint8List, Uint16List;
 
 import 'package:flutter/foundation.dart'
-    show compute, TargetPlatform, defaultTargetPlatform, listEquals, mapEquals;
+    show compute, TargetPlatform, defaultTargetPlatform, listEquals, mapEquals, setEquals;
 import 'package:flutter/gestures.dart'
     show
         kDoubleTapSlop,
@@ -932,6 +932,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _searchInclude = TextEditingController();
   final _searchExclude = TextEditingController();
   bool _searchDetailsVisible = false;
+  bool _searchOnlyChangedFiles = false;
+  bool _searchChangedScopeDirty = true;
+  bool _readingSearchChanges = false;
+  int _searchChangesGeneration = 0;
+  var _searchChangedPaths = <String, Set<String>>{};
   bool _searchUseExcludesAndIgnoreFiles = true;
   final Map<String, WorkspaceWatcher> _watchers = {};
   Future<void> _watcherTransition = Future<void>.value();
@@ -17184,6 +17189,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _resetWorkspaceSearch() {
     unawaited(_stopWorkspaceSearch());
+    _searchOnlyChangedFiles = false;
+    _searchChangedScopeDirty = true;
+    _readingSearchChanges = false;
+    _searchChangesGeneration++;
+    _searchChangedPaths = {};
     _searchNavigationStatus = null;
     if (_searchFailureId case final id?) {
       _searchFailureId = null;
@@ -32202,7 +32212,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   static const _workspaceSearchMaxHits = 500;
 
-  Future<void> _runSearch() => _searchWorkspace((
+  Future<void> _runSearch({Map<String, Set<String>>? changedFiles}) =>
+      _searchWorkspace((
         query: _searchQuery.text,
         caseSensitive: _searchCaseSensitive,
         wholeWord: _searchWholeWord,
@@ -32211,7 +32222,73 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         include: _searchInclude.text,
         exclude: _searchExclude.text,
         useExcludesAndIgnoreFiles: _searchUseExcludesAndIgnoreFiles,
+        changedFiles: changedFiles ??
+            (_searchOnlyChangedFiles ? _searchChangedPaths : null),
       ));
+
+  void _invalidateSearchChanges() {
+    _searchChangedScopeDirty = true;
+    unawaited(_refreshSearchChanges());
+  }
+
+  Future<void> _refreshSearchChanges() async {
+    bool visible() =>
+        mounted &&
+        !_disposing &&
+        (_searchDetailsVisible || _searchOnlyChangedFiles) &&
+        _searchViewFocus.context?.mounted == true;
+    final core = _core;
+    if (core == null || _readingSearchChanges || !visible()) return;
+    final roots = _workspaceRoots;
+    final generation = _quickOpenWorkspaceGeneration;
+    final changesGeneration = _searchChangesGeneration;
+    bool current() => mounted &&
+        !_disposing &&
+        identical(roots, _workspaceRoots) &&
+        changesGeneration == _searchChangesGeneration &&
+        generation == _quickOpenWorkspaceGeneration;
+    _readingSearchChanges = true;
+    try {
+      do {
+        _searchChangedScopeDirty = false;
+        final changed = <String, Set<String>>{};
+        for (final root in roots.paths) {
+          if (_unavailableWorkspaceRoots.contains(root)) continue;
+          final git = GitCli(
+            root: root,
+            registerProcess: core.runtime.registerProcess,
+            unregisterProcess: core.runtime.unregisterProcess,
+          );
+          try {
+            final files = await git.changedSearchPaths();
+            if (!current()) return;
+            if (files.isNotEmpty) changed[root] = files;
+          } on GitError {
+            if (!current()) return;
+          } on ProcessException {
+            if (!current()) return;
+          } on FormatException {
+            if (!current()) return;
+          } on FileSystemException {
+            if (!current()) return;
+          }
+        }
+        if (!current()) return;
+        final previous = _searchChangedPaths;
+        if (changed.length != previous.length ||
+            changed.entries.any((e) => !setEquals(e.value, previous[e.key]))) {
+          final rerun = _searchOnlyChangedFiles;
+          setState(() {
+            _searchChangedPaths = changed;
+            if (changed.isEmpty) _searchOnlyChangedFiles = false;
+          });
+          if (rerun) unawaited(_runSearch(changedFiles: changed));
+        }
+      } while (_searchChangedScopeDirty && visible());
+    } finally {
+      if (current()) _readingSearchChanges = false;
+    }
+  }
 
   Future<void> _findInExplorerFolders([Object? target]) async {
     final node = target is TreeNode ? target : _treeKeyboardNode;
@@ -32260,6 +32337,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       :include,
       :exclude,
       :useExcludesAndIgnoreFiles,
+      :changedFiles,
     ) = request;
     final roots = _workspaceRoots;
     final core = _core;
@@ -32341,6 +32419,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         multiRoot: roots.isUntitled,
         include: include,
         exclude: exclude,
+        changedFiles: changedFiles,
         settings: {
           for (final root in roots.paths)
             root: SearchFolderSettings(
@@ -32822,7 +32901,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _reloadExplorerSettings();
     }
     _refreshTree(changes: changes);
-    if (_workspaceRoot == root) _refreshGit();
+    if (_workspaceRoot == root) {
+      _refreshGit();
+    } else {
+      _invalidateSearchChanges();
+    }
     await _checkExternalChanges(changes: changes);
   }
 
@@ -33085,6 +33168,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (wasReady || reportFailure) {
         _notifyGitOperationFailure(git, '刷新仓库状态', error);
       }
+    } finally {
+      if (current()) _invalidateSearchChanges();
     }
   }
 
@@ -36104,6 +36189,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildSearchPanel({required bool autofocus}) {
     final refreshing = _searchBufferResultsAreStale();
+    if ((_searchDetailsVisible || _searchOnlyChangedFiles) &&
+        _searchChangedScopeDirty &&
+        !_readingSearchChanges) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_searchChangedScopeDirty) unawaited(_refreshSearchChanges());
+      });
+    }
     void updateOption(VoidCallback update) {
       setState(update);
       _scheduleStateSave();
@@ -36172,9 +36264,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 key: const ValueKey('search-path-filters'),
                 tooltip: '切换搜索路径筛选',
                 isSelected: _searchDetailsVisible,
-                onPressed: () => setState(
-                  () => _searchDetailsVisible = !_searchDetailsVisible,
-                ),
+                onPressed: () => setState(() {
+                  _searchDetailsVisible = !_searchDetailsVisible;
+                  if (_searchDetailsVisible) _searchChangedScopeDirty = true;
+                }),
                 icon: const Icon(Icons.expand_more, size: 16),
                 selectedIcon: const Icon(Icons.expand_less, size: 16),
                 visualDensity: VisualDensity.compact,
@@ -36235,7 +36328,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
         ),
         if (_searchDetailsVisible) ...[
-          _buildSearchPathField('search-include', '要包含的文件', _searchInclude),
+          Row(
+            children: [
+              Expanded(child: _buildSearchPathField(
+                  'search-include', '要包含的文件', _searchInclude)),
+              IconButton(
+                key: const ValueKey('search-only-changed-files'),
+                tooltip: '仅在已更改的文件中搜索（源代码管理）',
+                isSelected: _searchOnlyChangedFiles,
+                onPressed: _searchChangedPaths.isEmpty ? null :
+                    () => updateOption(() {
+                      _searchOnlyChangedFiles = !_searchOnlyChangedFiles;
+                    }),
+                icon: const Icon(Icons.edit_note, size: 16),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
           Row(
             children: [
               Expanded(
@@ -48077,6 +48186,7 @@ typedef _WorkspaceSearchRequest = ({
   String include,
   String exclude,
   bool useExcludesAndIgnoreFiles,
+  Map<String, Set<String>>? changedFiles,
 });
 
 typedef _WorkspaceSearchBuffer = ({

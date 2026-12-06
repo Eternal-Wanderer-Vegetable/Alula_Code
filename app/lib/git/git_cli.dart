@@ -12,6 +12,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:path/path.dart' as p;
+
 import '../process/process_lifecycle.dart';
 
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。
@@ -165,8 +167,14 @@ class GitCli {
   }
 
   /// 工作区状态（含未跟踪）。
-  Future<List<GitStatusEntry>> status() async {
-    final r = await _git(['status', '--porcelain', '-z']);
+  Future<List<GitStatusEntry>> status({bool expandUntracked = false}) async {
+    final r = await _git([
+      if (expandUntracked) '--no-optional-locks',
+      'status',
+      '--porcelain',
+      '-z',
+      if (expandUntracked) '--untracked-files=all',
+    ]);
     final raw = r.stdout as String;
     final fields = raw.split('\u0000');
     final out = <GitStatusEntry>[];
@@ -191,6 +199,23 @@ class GitCli {
       out.add(GitStatusEntry(x: x, y: y, path: path, origPath: orig));
     }
     return out;
+  }
+
+  /// Returns changed files relative to this workspace folder.
+  Future<Set<String>> changedSearchPaths() async {
+    final location = await _git(['rev-parse', '--show-toplevel']);
+    final worktree = await Directory((location.stdout as String).trimRight())
+        .resolveSymbolicLinks();
+    final workspace = await Directory(root).resolveSymbolicLinks();
+    final entries = await status(expandUntracked: true);
+    final paths = <String>{};
+    for (final entry in entries) {
+      final file = p.normalize(p.join(worktree, entry.path));
+      if (p.isWithin(workspace, file)) {
+        paths.add(p.relative(file, from: workspace).replaceAll('\\', '/'));
+      }
+    }
+    return paths;
   }
 
   /// 暂存文件（paths 为相对仓库根路径）。

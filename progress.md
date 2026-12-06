@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P06 SRC-08 / feat-606 限定搜索到已更改文件（Issue #112）
+
+- 固定版 Search 详情的 SCM 开关经实际桌面验证。Alula 复用 Git 状态，按工作区根将暂存、未暂存和未跟踪路径与现有筛选相交。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-112-changed-file-search.md)
+
 ### P06 SRC-08 / feat-605 从 Explorer 发起单根或多目录限定搜索（Issue #111）
 
 - Explorer 目录和根菜单、Shift+Alt+F 将当前选择写入可编辑搜索范围。共享夹具复验同名根、字面目录、范围外负样本和清空恢复。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-111-explorer-folder-search.md)
