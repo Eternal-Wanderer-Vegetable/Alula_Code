@@ -7,6 +7,7 @@ library;
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
@@ -517,6 +518,16 @@ class AlulaFfi {
           Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>),
           Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>)>(
     'alula_ws_read_file_document',
+  );
+
+  late final Pointer<Utf8> Function(
+          Pointer<Utf8>, Pointer<Utf8>, Pointer<Uint8>, int)
+      _docRestoreSnapshot = lib.lookupFunction<
+          Pointer<Utf8> Function(
+              Pointer<Utf8>, Pointer<Utf8>, Pointer<Uint8>, Size),
+          Pointer<Utf8> Function(
+              Pointer<Utf8>, Pointer<Utf8>, Pointer<Uint8>, int)>(
+    'alula_doc_restore_snapshot',
   );
 
   late final Pointer<Utf8> Function(int, Pointer<Utf8>, int) _docSaveFile =
@@ -1130,6 +1141,22 @@ class AlulaFfi {
     } finally {
       malloc.free(p);
       if (encoding != null) malloc.free(encoding);
+    }
+  }
+
+  String docRestoreSnapshotJson(
+      String path, String snapshot, Uint8List expected) {
+    final target = path.toNativeUtf8();
+    final source = snapshot.toNativeUtf8();
+    final buffer = malloc<Uint8>(expected.isEmpty ? 1 : expected.length);
+    try {
+      buffer.asTypedList(expected.length).setAll(0, expected);
+      return _takeJson(
+          _docRestoreSnapshot(target, source, buffer, expected.length));
+    } finally {
+      malloc.free(buffer);
+      malloc.free(source);
+      malloc.free(target);
     }
   }
 

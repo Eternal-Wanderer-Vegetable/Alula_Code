@@ -13,7 +13,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data' show Uint16List;
+import 'dart:typed_data' show Uint8List, Uint16List;
 
 import 'package:flutter/foundation.dart'
     show compute, TargetPlatform, defaultTargetPlatform, listEquals, mapEquals;
@@ -857,6 +857,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ),
   ];
   int _localHistoryRevision = 0;
+  _LocalHistoryTarget? _historyCompareSource;
+  _LocalHistoryTarget? _historyRenameTarget;
   bool _recentHistoryFailureNotified = false;
   bool _replacingWorkbenchFolder = false;
   bool _savingWorkspaceAs = false;
@@ -26970,11 +26972,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         name: name,
         workspaceRoot: root,
       );
-      if (!changed || !mounted || _disposing) return;
-      final activePath = _active?.path;
-      if (activePath != null && _pathsEqual(activePath, path)) {
-        setState(() => _localHistoryRevision++);
-      }
+      if (changed) _refreshLocalHistory(path);
     } on Object catch (error) {
       _notifyOperationFailure(
         message: '无法记录 ${_nameOf(path)} 的本地历史：$error',
@@ -26983,6 +26981,352 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
   }
+
+  void _refreshLocalHistory(String resource) {
+    final path = _active?.path;
+    if (mounted && !_disposing && path != null && _pathsEqual(path, resource)) {
+      setState(() => _localHistoryRevision++);
+    }
+  }
+
+  _LocalHistoryTarget? _historyTarget(String? resource, TimelineEntry entry) {
+    final revision = entry.item.revision;
+    if (resource == null ||
+        entry.providerId != LocalHistoryTimelineProvider.sourceId ||
+        revision == null) {
+      return null;
+    }
+    return (
+      resource: resource,
+      id: entry.item.id,
+      revision: revision,
+      label: entry.item.label,
+    );
+  }
+
+  List<TimelineItemAction> _historyActions(
+    String? resource,
+    TimelineEntry entry,
+  ) {
+    final target = _historyTarget(resource, entry);
+    if (target == null) return const [];
+    final selected = _historyCompareSource;
+    return [
+      for (final action in _LocalHistoryAction.values)
+        if (action != _LocalHistoryAction.compareSelected ||
+            (selected != null &&
+                (selected.resource != target.resource || selected.id != target.id)))
+          (
+            label: action.label,
+            run: () => unawaited(_runHistoryAction(target, action)),
+          ),
+    ];
+  }
+
+  void _renameHistoryTarget(_LocalHistoryTarget target, String? value) {
+    setState(() => _historyRenameTarget = null);
+    final name = value?.trim();
+    if (name == null || name.isEmpty || name == target.label) return;
+    unawaited(_runHistoryAction(target, _LocalHistoryAction.rename, name: name));
+  }
+
+  Future<void> _runHistoryAction(
+    _LocalHistoryTarget target,
+    _LocalHistoryAction action, {
+    String? name,
+  }) async {
+    final doc = _active;
+    if (doc == null) return;
+    final generation = _quickOpenWorkspaceGeneration;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        _quickOpenWorkspaceGeneration == generation &&
+        identical(_active, doc) &&
+        doc.path == target.resource &&
+        !doc._shared.closed;
+    if (!isCurrent()) return;
+    try {
+      switch (action) {
+        case _LocalHistoryAction.compareFile:
+        case _LocalHistoryAction.comparePrevious:
+        case _LocalHistoryAction.compareSelected:
+          await _compareHistory(target, doc, action, isCurrent);
+        case _LocalHistoryAction.selectForCompare:
+          setState(() => _historyCompareSource = target);
+        case _LocalHistoryAction.show:
+          final version = await _readHistoryTarget(target, doc, isCurrent);
+          if (version != null && mounted && isCurrent()) {
+            if (version.content.length > _maxExplorerCompareUtf16) {
+              throw StateError('历史文本超过 2,000,000 UTF-16 单元');
+            }
+            final restore = await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                key: const ValueKey('local-history-contents'),
+                title: Text('${doc.name} · ${target.label}'),
+                content: SizedBox(
+                  width: 720,
+                  child: SingleChildScrollView(
+                    child: SelectableText(version.content),
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('关闭'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text('恢复内容…'),
+                  ),
+                ],
+              ),
+            );
+            if (restore == true && isCurrent()) {
+              await _restoreHistory(target, doc, isCurrent);
+            }
+          }
+        case _LocalHistoryAction.restore:
+          await _restoreHistory(target, doc, isCurrent);
+        case _LocalHistoryAction.rename:
+          if (name == null) {
+            setState(() => _historyRenameTarget = target);
+          } else {
+            await _localHistory.renameVersion(
+                target.resource, target.id, target.revision, name);
+            _refreshLocalHistory(target.resource);
+          }
+        case _LocalHistoryAction.delete:
+          if (await _confirmHistoryAction(
+                title: '删除本地历史条目？',
+                message: '删除“${doc.name}”的历史条目“${target.label}”。',
+                action: '删除',
+                key: 'local-history-delete',
+              ) &&
+              isCurrent()) {
+            await _localHistory.deleteVersion(
+                target.resource, target.id, target.revision);
+            if (_historyCompareSource == target) _historyCompareSource = null;
+            _refreshLocalHistory(target.resource);
+          }
+      }
+    } on Object catch (error) {
+      final message = '${action.label}失败：${doc.name} · $error';
+      if (mounted && !_disposing) setState(() => _statusDetail = message);
+      _notifyOperationFailure(
+        message: message,
+        source: '本地历史记录',
+        sourceId: 'localHistory',
+      );
+    }
+  }
+
+  DecodedTextFile _decodeHistorySnapshot(OpenDoc doc, String path) {
+    if (File(path).lengthSync() > LocalHistorySettings.maxSnapshotBytes) {
+      throw StateError('历史快照超过 16 MiB');
+    }
+    try {
+      // History can predate an encoding change. Auto-detection honors a BOM.
+      return doc.doc.core.workspace.readFileDocument(path);
+    } on AlulaException {
+      return _readDiskDocument(
+        doc.doc.core,
+        path,
+        preferredEncoding: doc.savedFileOptions.encoding,
+      );
+    }
+  }
+
+  Future<DecodedTextFile?> _readHistoryTarget(
+    _LocalHistoryTarget target,
+    OpenDoc doc,
+    bool Function() isCurrent,
+  ) =>
+      _localHistory.useVersion(
+        target.resource,
+        target.id,
+        target.revision,
+        (snapshot) => isCurrent() ? _decodeHistorySnapshot(doc, snapshot) : null,
+      );
+
+  Future<void> _compareHistory(
+    _LocalHistoryTarget target,
+    OpenDoc doc,
+    _LocalHistoryAction action,
+    bool Function() isCurrent,
+  ) async {
+    if (action == _LocalHistoryAction.compareFile) {
+      final historical = await _readHistoryTarget(target, doc, isCurrent);
+      if (historical == null || !isCurrent()) return;
+      _flushHistoryViews(doc);
+      final length = doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+      if (historical.content.length + length > _maxExplorerCompareUtf16) {
+        throw StateError('两侧文本合计超过 2,000,000 UTF-16 单元');
+      }
+      final diff = computeDiffViewModel(
+        historical.content,
+        _readDocumentRange(doc, 0, length),
+      );
+      if (diff.isApproximate) throw StateError('差异超过当前预览预算');
+      await _showEditableSnapshotCompare(
+        source: doc,
+        title: '本地历史比较 · ${doc.name}',
+        originalLabel: '历史版本 · ${target.label}',
+        modifiedLabel: doc.dirtyDisk ? '当前文件（未保存）' : '当前文件',
+        originalText: historical.content,
+        initialDiff: diff,
+        keyPrefix: 'local-history-compare',
+      );
+      return;
+    }
+
+    var source = _historyCompareSource;
+    if (action == _LocalHistoryAction.comparePrevious) {
+      final entries = await _localHistory.entries(target.resource);
+      final index = entries.indexWhere((entry) =>
+          entry.id == target.id && entry.revision == target.revision);
+      if (index < 0 || index + 1 >= entries.length) {
+        throw StateError('没有可比较的上一条历史');
+      }
+      final previous = entries[index + 1];
+      source = (
+        resource: target.resource,
+        id: previous.id,
+        revision: previous.revision,
+        label: previous.name ?? '文件已保存',
+      );
+    }
+    if (!isCurrent() || source == null) return;
+    final before = await _readHistoryTarget(source, doc, isCurrent);
+    if (before == null || !isCurrent()) return;
+    final after = await _readHistoryTarget(target, doc, isCurrent);
+    if (after == null || !mounted || !isCurrent()) return;
+    if (before.content.length + after.content.length > _maxExplorerCompareUtf16) {
+      throw StateError('两侧文本合计超过 2,000,000 UTF-16 单元');
+    }
+    final diff = computeDiffViewModel(before.content, after.content);
+    if (diff.isApproximate) throw StateError('差异超过当前预览预算');
+    final originalLabel = '历史版本 · ${_nameOf(source.resource)} · ${source.label}';
+    await showDialog<void>(
+      context: context,
+      builder: (context) => SnapshotComparePreview(
+        title: '本地历史比较 · ${doc.name}',
+        originalLabel: originalLabel,
+        modifiedLabel: '历史版本 · ${target.label}',
+        diff: diff,
+        keyPrefix: 'local-history-compare',
+        onClose: () => Navigator.pop(context),
+      ),
+    );
+  }
+
+  void _flushHistoryViews(OpenDoc doc) {
+    final views = _viewsOf(doc).toList(growable: false);
+    if (views.any((view) => view.inputWindow.hasComposition)) {
+      throw StateError('请先完成当前输入法组合输入');
+    }
+    for (final view in views) {
+      _flushInput(view);
+    }
+    _updateDirty(doc);
+  }
+
+  Future<void> _restoreHistory(
+    _LocalHistoryTarget target,
+    OpenDoc doc,
+    bool Function() isCurrent,
+  ) async {
+    _flushHistoryViews(doc);
+    final savedOptions = doc.savedFileOptions;
+    final currentOptions = doc.fileOptions;
+    final version = doc.doc.version;
+    final file = File(target.resource);
+    final resolvedPath = file.resolveSymbolicLinksSync();
+    final expected = _captureHistoryRestoreTarget(File(resolvedPath));
+    final disk = _readDiskDocument(doc.doc.core, resolvedPath,
+        preferredEncoding: savedOptions.encoding);
+    if (doc._shared.pendingSave != null ||
+        doc.diskState == DiskDocumentState.conflict ||
+        !doc.doc.savepointMatches(disk.content) ||
+        disk.options != savedOptions) {
+      throw StateError('磁盘版本已变化或保存正在进行，请先处理当前文件');
+    }
+    final confirmed = await _confirmHistoryAction(
+      title: '恢复历史版本？',
+      message: '将“${doc.name}”恢复到“${target.label}”。'
+          '${doc.dirtyDisk ? '未保存的修改将被放弃。' : ''}',
+      action: '恢复',
+      key: 'local-history-restore',
+    );
+    if (!confirmed || !isCurrent()) return;
+    if (widget.beforeDocumentWrite case final beforeWrite?) {
+      await beforeWrite(target.resource);
+    }
+    await _localHistory.useVersion(target.resource, target.id, target.revision,
+        (snapshot) {
+      if (!isCurrent()) return;
+      _flushHistoryViews(doc);
+      if (doc._shared.pendingSave != null ||
+          doc.doc.version != version ||
+          doc.fileOptions != currentOptions ||
+          doc.savedFileOptions != savedOptions ||
+          doc.diskState == DiskDocumentState.conflict ||
+          file.resolveSymbolicLinksSync() != resolvedPath) {
+        throw StateError('文件或文档在确认后已变化');
+      }
+      final historical = _decodeHistorySnapshot(doc, snapshot);
+      doc.doc.core.workspace.restoreFileSnapshot(resolvedPath, snapshot, expected);
+      _replaceDocumentFromDisk(doc, historical, '已恢复 ${doc.name} 的历史版本');
+      unawaited(_recordLocalHistory(target.resource, name: '文件已恢复'));
+    });
+  }
+
+  Uint8List _captureHistoryRestoreTarget(File file) {
+    if (file.statSync().type != FileSystemEntityType.file) {
+      throw StateError('恢复需要现有文件');
+    }
+    final handle = file.openSync();
+    try {
+      final length = handle.lengthSync();
+      if (length > LocalHistorySettings.maxSnapshotBytes) {
+        throw StateError('当前磁盘版本超过 16 MiB');
+      }
+      final bytes = handle.readSync(length + 1);
+      if (bytes.length != length) throw StateError('磁盘版本在读取期间已变化');
+      return bytes;
+    } finally {
+      handle.closeSync();
+    }
+  }
+
+  Future<bool> _confirmHistoryAction({
+    required String title,
+    required String message,
+    required String action,
+    required String key,
+  }) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              key: ValueKey('$key-cancel'),
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              key: ValueKey('$key-confirm'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(action),
+            ),
+          ],
+        ),
+      ) ==
+      true;
 
   void _notifyOperationFailure({
     required String message,
@@ -35625,6 +35969,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final rows = _visibleExplorerDisplayRows();
     final treeRoot = _workspaceRoot;
     final platform = defaultTargetPlatform;
+    final timelineResource = _active?.path;
     return Container(
       color: const Color(0xFF181818),
       child: Column(
@@ -35763,7 +36108,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ),
           ),
           TimelineView(
-            resource: _active?.path,
+            resource: timelineResource,
+            actionsFor: (entry) => _historyActions(timelineResource, entry),
+            onOpen: (entry) {
+              final target = _historyTarget(timelineResource, entry);
+              if (target != null) {
+                unawaited(_runHistoryAction(target, _LocalHistoryAction.compareFile));
+              }
+            },
+            inlineEdit: switch (_historyRenameTarget) {
+              final target? when target.resource == timelineResource => (
+                  identity: '${LocalHistoryTimelineProvider.sourceId}\u0000${target.id}',
+                  finish: (value) => _renameHistoryTarget(target, value),
+                ),
+              _ => null,
+            },
             providers: _currentExplorerSettings.user[
                         'workbench.localHistory.enabled'] ==
                     false
@@ -46547,6 +46906,28 @@ typedef _ExplorerOpenDocumentIdentity = ({
   String? uri,
   int version,
 });
+
+typedef _LocalHistoryTarget = ({
+  String resource,
+  String id,
+  String revision,
+  String label,
+});
+
+enum _LocalHistoryAction {
+  compareFile('与当前文件比较'),
+  comparePrevious('与上一版本比较'),
+  selectForCompare('选择以进行比较'),
+  compareSelected('与所选版本比较'),
+  show('查看内容'),
+  restore('恢复内容…'),
+  rename('重命名'),
+  delete('删除…');
+
+  const _LocalHistoryAction(this.label);
+
+  final String label;
+}
 
 class _ExplorerCompareTarget {
   const _ExplorerCompareTarget({

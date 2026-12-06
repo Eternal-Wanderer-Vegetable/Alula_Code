@@ -15,6 +15,7 @@ from playwright.sync_api import Error, expect, sync_playwright
 
 PINNED = "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e"
 FIXTURE = Path(__file__).parent / "fixtures/fs-17/local-history.json"
+MANAGEMENT_FIXTURE = FIXTURE.with_name("history-management.json")
 PRIMARY = "Meta" if sys.platform == "darwin" else "Control"
 
 
@@ -191,18 +192,122 @@ def run(reference, executable, fixture):
                 print(f"reopened: {name}: {expected}", flush=True)
 
 
+def run_management(reference, executable, fixture):
+    older = fixture["olderLabel"]
+    newer = fixture["newerLabel"]
+    renamed = fixture["renamedLabel"]
+    with tempfile.TemporaryDirectory(prefix="alula-fs18-") as temporary, sync_playwright() as playwright:
+        root = Path(temporary)
+        workspace = root / "workspace"
+        profile = root / "profile"
+        user = profile / "User"
+        user.mkdir(parents=True)
+        workspace.mkdir()
+        file = workspace / fixture["file"]
+        file.write_bytes(b"\xef\xbb\xbf" + fixture["olderText"].replace("\n", "\r\n").encode())
+        historical_bytes = file.read_bytes()
+        (user / "settings.json").write_text(json.dumps({
+            "chat.disableAIFeatures": True,
+            "security.workspace.trust.enabled": False,
+            "telemetry.telemetryLevel": "off",
+            "workbench.startupEditor": "none",
+            "window.confirmBeforeClose": "never",
+            "window.dialogStyle": "custom",
+            "workbench.localHistory.mergeWindow": 0,
+        }), encoding="utf-8")
+        key = "cmd" if sys.platform == "darwin" else "ctrl"
+        (user / "keybindings.json").write_text(json.dumps([
+            {"key": f"{key}+alt+q", "command": "workbench.action.quit"},
+            {"key": f"{key}+alt+t", "command": "timeline.focus"},
+        ]), encoding="utf-8")
+
+        with launch(playwright, reference, executable, workspace, profile) as page:
+            def text_field():
+                return page.locator(".quick-input-widget input:visible")
+
+            def command(label, value=None):
+                quick_pick(page, "F1", label)
+                if value is not None:
+                    text_field().fill(value)
+                    text_field().press("Enter")
+
+            def row_action(label, action):
+                row = page.locator(".timeline-tree-view .monaco-list-row").filter(has_text=label)
+                row.click(button="right")
+                page.get_by_role("menuitem", name=action, exact=True).click()
+
+            modal = page.locator(".monaco-dialog-box")
+            open_file(page, workspace, file.name)
+            command(">Local History: Create Entry", older)
+            check_timeline(page, [older])
+            edit(page, fixture["newerText"])
+            page.keyboard.press(PRIMARY + "+s")
+            check_timeline(page, ["File Saved", older])
+            command(">Local History: Create Entry", newer)
+            check_timeline(page, [newer, "File Saved", older])
+            edit(page, fixture["draftText"])
+
+            row_action(older, "Compare with File")
+            diff = page.locator(".monaco-diff-editor:visible .view-lines")
+            expect(diff.first).to_contain_text(fixture["olderText"].splitlines()[0])
+            expect(diff.last).to_contain_text(fixture["draftText"])
+            page.keyboard.press(PRIMARY + "+w")
+            print("compare: historical and dirty sides", flush=True)
+
+            row_action(older, "Show Contents")
+            expect(page.locator(".editor-instance .view-lines:visible")).to_contain_text(
+                fixture["olderText"].splitlines()[0])
+            page.keyboard.press(PRIMARY + "+w")
+            row_action(older, "Rename")
+            inline = page.locator(".timeline-tree-view input:visible")
+            inline.fill(renamed)
+            inline.press("Enter")
+            check_timeline(page, [newer, "File Saved", renamed])
+            print("show and rename: snapshot retained", flush=True)
+
+            before_restore = file.read_bytes()
+            row_action(renamed, "Restore Contents")
+            modal.get_by_role("button", name="Cancel", exact=True).click()
+            assert file.read_bytes() == before_restore
+            expect(page.locator(".editor-instance .view-lines:visible")).to_contain_text(
+                fixture["draftText"])
+            row_action(renamed, "Restore Contents")
+            modal.get_by_role("button", name="Restore", exact=True).click()
+            check_timeline(page, ["File Restored", newer, "File Saved", renamed])
+            assert file.read_bytes() == historical_bytes
+            expect(page.locator(".editor-instance .view-lines:visible")).to_contain_text(
+                fixture["olderText"].splitlines()[0])
+            print("restore: cancellation, exact bytes and reloaded editor", flush=True)
+
+            row_action(newer, "Delete")
+            modal.get_by_role("button", name="Cancel", exact=True).click()
+            check_timeline(page, ["File Restored", newer, "File Saved", renamed])
+            row_action(newer, "Delete")
+            modal.get_by_role("button", name="Delete", exact=True).click()
+            check_timeline(page, ["File Restored", "File Saved", renamed])
+            assert file.read_bytes() == historical_bytes
+            print("delete: cancellation and single-entry removal", flush=True)
+
+        with launch(playwright, reference, executable, workspace, profile) as page:
+            open_file(page, workspace, file.name)
+            check_timeline(page, ["File Restored", "File Saved", renamed])
+            print("restart: rename, delete and restore persisted", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("--electron", type=Path)
+    parser.add_argument("--management", action="store_true")
     args = parser.parse_args()
     reference = args.reference.resolve()
     actual = subprocess.check_output(["git", "-C", str(reference), "rev-parse", "HEAD"], text=True).strip()
     assert actual == PINNED, (actual, PINNED)
     executable = "Code - OSS.exe" if sys.platform == "win32" else "code-oss"
-    run(reference, args.electron or reference / ".build/electron" / executable,
-        json.loads(FIXTURE.read_text(encoding="utf-8-sig")))
-    print(f"{PINNED} {sys.platform}: FS-17/DOC-17 passed")
+    runner, fixture = (run_management, MANAGEMENT_FIXTURE) if args.management else (run, FIXTURE)
+    runner(reference, args.electron or reference / ".build/electron" / executable,
+           json.loads(fixture.read_text(encoding="utf-8-sig")))
+    print(f"{PINNED} {sys.platform}: {'FS-17/FS-18' if args.management else 'FS-17'}/DOC-17 passed")
 
 
 if __name__ == "__main__":
