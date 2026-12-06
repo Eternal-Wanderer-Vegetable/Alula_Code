@@ -1,7 +1,9 @@
 // watch 模式端到端测试：用 mem-probe 自己的 sleepy 子命令充当替身应用。
+#[cfg(any(target_os = "linux", windows))]
 use mem_probe::watch;
 
 #[test]
+#[cfg(any(target_os = "linux", windows))]
 fn watch_tracks_and_kills_child() {
     let bin = env!("CARGO_BIN_EXE_mem-probe");
     let r = watch(

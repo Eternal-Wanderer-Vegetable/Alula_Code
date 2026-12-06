@@ -1,0 +1,52 @@
+{
+  "note": "用 open -n -W 启动官方 v0.1.0-preview arm64 包，等待窗口出现后请求 AppKit 终止（NSRunningApplication.terminate，等同菜单 Quit 发出的终止请求），15 秒观察窗口内应用与 wrapper 均未退出；随后为清理强制 SIGTERM。",
+  "app": {
+    "asset": "alula-code-v0.1.0-preview-macos-arm64.zip",
+    "sha256": "2b1abcedc7990bba786ea75a1b3e376334e73bbe5edeb9e3482819513bdba81c"
+  },
+  "modes": {
+    "custom": {
+      "launch": "open -n -W -a alula_app.app",
+      "windowBefore": [
+        {
+          "height": 491,
+          "layer": 0,
+          "name": "",
+          "width": 720,
+          "x": 495,
+          "y": 355
+        }
+      ],
+      "terminateRequested": true,
+      "appTerminatedAfterQuit": false,
+      "observationWindowMs": 15000,
+      "windowCountAfterQuit": 1,
+      "appAliveAfterQuit": true,
+      "wrapperAliveAfterQuit": true,
+      "forcedTermination": "SIGTERM",
+      "wrapperExitAfterForcedTermination": 0
+    },
+    "native": {
+      "launch": "open -n -W -a alula_app.app --args --native-titlebar",
+      "windowBefore": [
+        {
+          "height": 491,
+          "layer": 0,
+          "name": "",
+          "width": 720,
+          "x": 495,
+          "y": 355
+        }
+      ],
+      "terminateRequested": true,
+      "appTerminatedAfterQuit": false,
+      "observationWindowMs": 15000,
+      "windowCountAfterQuit": 1,
+      "appAliveAfterQuit": true,
+      "wrapperAliveAfterQuit": true,
+      "forcedTermination": "SIGTERM",
+      "wrapperExitAfterForcedTermination": 0
+    }
+  },
+  "conclusion": "终止请求未退出应用；wrapper 因应用仍存活而保持存活。强制终止后 wrapper 退出 0，说明 wrapper 状态不能单独作为退出成功证据。菜单 Quit 的原生 AX 路径仍需在具备 Accessibility 授权的机器上验证。"
+}

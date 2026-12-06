@@ -3,7 +3,15 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-05 更新）
+## Current State（当前状态，2026-12-06 更新）
+
+### P05.513 / feat-592 macOS 实机验收（Apple Silicon，2026-12-06）
+
+- Issue #27。在 MacBook Air（Mac15,13、M3、8 GB）/ macOS 27.0 上用官方 arm64 预览包宿主与当前源码 `App.framework` 运行真实窗口引擎：主窗移动/缩放/最小化/最大化/全屏、辅助窗创建/移动/双窗焦点/关闭全部通过。[证据](docs/diagnostics/2026-12-06-p05/issue-27-macos-device/README.md)
+- 修复 macOS 辅助窗关闭退出整个应用：`window_manager.destroy()` 在 macOS 调用 `NSApp.terminate(nil)`；改为只关闭辅助窗自身的 `NSWindow`，并加 `_closingNativeWindow` 重入守卫。修复前探针在 `auxiliary.move` 后应用退出且无结果，修复后同一探针 10/10 步骤通过。
+- 退出观察：`open -n -W` 启动后 AppKit 终止请求 15 秒内应用未退出、窗口仍存、wrapper 存活；强制 SIGTERM 后 wrapper 退出 0。菜单 Quit 的 AX 路径仍待 Accessibility 授权。[记录](docs/diagnostics/2026-12-06-p05/issue-27-macos-device/release-quit.json)
+- 门禁：cargo fmt/test/clippy、build_core、flutter analyze 通过。首次 macOS `cargo test --workspace` 暴露 mem-probe 的 Linux `/proc` 断言失败，本次为 3 个快照测试与 /proc 集成测试加平台门。Flutter 全量 2,272 通过、3 跳过、4 失败；4 个失败均由测试 `TMPDIR` 指向仓库内导致，改用系统临时目录后 48/48 通过，干净 TMPDIR 全量复跑见 PR CI。
+- 未覆盖：菜单交互、系统级键盘、拖放需要 Accessibility；像素对照需要 Screen Recording。本机均未授权，未以模拟结果替代。
 
 ### P06 FS-17 / feat-591 Explorer Timeline 与 provider 分页（Issue #98）
 

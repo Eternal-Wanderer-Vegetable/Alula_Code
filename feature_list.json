@@ -7601,6 +7601,19 @@
       "evidence": "Issue #96：Windows 双根同名文件含空格/Unicode 的 Explorer、剪贴板、原生文件管理器复验；跨平台 reveal 参数和 P10 cwd 规则专项通过。Issue #97：固定版复验 Select for Compare/Compare Selected 的双根同名资源身份；只读原文件与无效重选清理由 Explorer 专项覆盖。证据见 docs/diagnostics/2026-12-05-p06/fs-08-path-actions.md 与 issue-97-explorer-compare-identity.md。终端运行时依 Issue #96 留待 P10。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-592",
+      "name": "P05.513 N.2 macOS 实机验收（Apple Silicon 窗口/辅助窗）",
+      "description": "Issue #27。在 MacBook Air M3 / macOS 27.0 的真实窗口引擎中核对窗口控件、辅助窗创建/移动/焦点/关闭与退出观察，修复 macOS 辅助窗关闭退出整个应用；菜单 AX、系统级键盘与拖放仍需 Accessibility 授权。",
+      "dependencies": [
+        "feat-549",
+        "feat-564"
+      ],
+      "status": "in-progress",
+      "evidence": "主窗移动/缩放/最小化/最大化/全屏与辅助窗创建/移动/双窗焦点/关闭均在实机通过（window-probe.json）。修复 app/lib/workbench/auxiliary_window.dart 的 macOS 关闭路径（window_manager.destroy 调用 NSApp.terminate）。AppKit 终止请求 15 秒内未退出、wrapper 存活记录于 release-quit.json。菜单/拖放/系统键盘因无 Accessibility 授权未验证。见 docs/diagnostics/2026-12-06-p05/issue-27-macos-device/README.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",
