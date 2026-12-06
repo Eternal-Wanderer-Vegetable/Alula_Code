@@ -7775,6 +7775,18 @@
       "evidence": "固定版桌面和 Alula 共用实际 Git 暂存、未暂存、未跟踪与无仓库夹具。验证双重状态去重和手填筛选交集。见 docs/diagnostics/2026-12-07-p06/issue-112-changed-file-search.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-607",
+      "name": "P06 SRC-14 续读超过 500 条的全文搜索结果",
+      "description": "Issue #113。继续读取有界搜索批次，核验同文件和跨根命中、过期与取消。",
+      "dependencies": [
+        "feat-603"
+      ],
+      "status": "done",
+      "evidence": "固定版和 Alula 使用 1055 条共享命中夹具。Alula 三批逐条校验 UTF-16 位置，复验续读失效和取消后退出。见 docs/diagnostics/2026-12-07-p06/issue-113-continue-text-search.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

@@ -358,6 +358,7 @@ class SearchService {
     bool Function(String root, String path)? omitPath,
     void Function(SearchBackend?)? onBackend,
     void Function(SearchContextLine)? onContext,
+    bool deterministicOrder = false,
   }) {
     late final StreamController<SearchResultLine> controller;
     Future<void>? running;
@@ -428,6 +429,7 @@ class SearchService {
               '--json',
               '--no-config',
               '--crlf',
+              if (deterministicOrder) ...['--sort', 'path'],
               if (followSymlinks) '--follow',
               ...filter.ripgrepArguments,
               caseSensitive ? '--case-sensitive' : '--ignore-case',

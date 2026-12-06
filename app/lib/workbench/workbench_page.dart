@@ -92,6 +92,7 @@ import '../git/git_diff_patch_view.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
 import '../search/search_service.dart';
+import '../search/search_result_page.dart';
 import 'workspace_search_results.dart';
 import '../workspace/local_file_uri.dart';
 import '../workspace/workspace_watcher.dart';
@@ -908,6 +909,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _searchNavigationStatus;
   List<SearchResultLine> _searchResults = [];
   int _searchMatchCount = 0;
+  SearchPageCursor? _nextSearchPage;
   SearchHit? _selectedSearchHit;
   int _selectedSearchDocId = -1;
   int _selectedSearchDocVersion = -1;
@@ -17202,6 +17204,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _searching = false;
     _searchResults = [];
     _searchMatchCount = 0;
+    _nextSearchPage = null;
     _searchBackendLabel = null;
     _searchOutcome = null;
     _selectedSearchHit = null;
@@ -32327,7 +32330,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     await _runSearch();
   }
 
-  Future<void> _searchWorkspace(_WorkspaceSearchRequest request) async {
+  Future<void> _continueWorkspaceSearch() async {
+    final cursor = _nextSearchPage;
+    final request = _searchBufferOverlay?.request;
+    if (cursor == null || request == null || _searching) return;
+    if (_searchQuery.text != request.query ||
+        _searchInclude.text != request.include ||
+        _searchExclude.text != request.exclude ||
+        _searchBufferResultsAreStale()) {
+      setState(() {
+        _nextSearchPage = null;
+        _searchOutcome = '搜索条件已变化，请重新搜索。';
+      });
+      return;
+    }
+    await _searchWorkspace(request, cursor: cursor);
+  }
+
+  Future<void> _searchWorkspace(
+    _WorkspaceSearchRequest request, {
+    SearchPageCursor? cursor,
+  }) async {
     final (
       :query,
       :caseSensitive,
@@ -32343,6 +32366,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final core = _core;
     final cleanup = _stopWorkspaceSearch();
     final generation = _searchGen;
+    final page = SearchResultPage(size: _workspaceSearchMaxHits, cursor: cursor);
     bool current() => mounted && !_disposing && generation == _searchGen;
 
     if (_searchFailureId case final id?) {
@@ -32354,6 +32378,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           core != null && roots.paths.isNotEmpty && query.trim().isNotEmpty;
       _searchResults = [];
       _searchMatchCount = 0;
+      _nextSearchPage = null;
       _searchBackendLabel = null;
       _searchOutcome = null;
       _searchNavigationStatus = null;
@@ -32391,7 +32416,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _searchResults = [];
           _searchMatchCount = 0;
         }
-        _searchOutcome = failure ?? outcome;
+        _nextSearchPage = failure == null ? page.next : null;
+        _searchOutcome = failure ??
+            (page.prefixVerified ? outcome : '搜索结果已变化，请重新搜索。');
       });
       if (failure == null) return;
       _searchFailureId = _notifications.notify(
@@ -32456,6 +32483,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final work = _publishSearchBufferResults(
         buffers.values,
         request,
+        page,
         cancellation.future,
         current,
       ).catchError((Object error) {
@@ -32470,14 +32498,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!current() || !_searching || _searchBufferResultsAreStale()) return;
     }
 
-    if (_searchMatchCount >= _workspaceSearchMaxHits) {
+    if (page.remainingReads == 0) {
       finish();
       return;
     }
     final service = SearchService(
       root: paths.keys.first,
       starter: widget.searchProcessStarter,
-      maxHits: _workspaceSearchMaxHits - _searchMatchCount,
+      maxHits: page.remainingReads,
       registerProcess: core.runtime.registerProcess,
       unregisterProcess: core.runtime.unregisterProcess,
     );
@@ -32488,12 +32516,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       wholeWord: wholeWord,
       isRegExp: isRegExp,
       contextLines: contextLines,
+      deterministicOrder: true,
       paths: paths,
       omitPath: shadowedPaths.isEmpty
           ? null
           : (root, path) => shadowedPaths.contains(_canonicalPath(p.join(root, path))),
       onContext: (line) {
-        if (current()) setState(() => _searchResults.add(line));
+        if (current() && page.acceptsContext) {
+          setState(() => _searchResults.add(line));
+        }
       },
       onBackend: (resolved) {
         if (!current() || resolved == null || !backends.add(resolved)) return;
@@ -32509,22 +32540,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ).listen(
       (hit) {
         if (!current()) return;
+        final visible = page.take(hit).toList();
+        if (visible.isEmpty) return;
         setState(() {
-          _searchMatchCount += hit.matchCount;
-          if (hit.matchRanges.length <= 1) {
-            _searchResults.add(hit);
-          } else {
-            for (final range in hit.matchRanges) {
-              _searchResults.add(SearchHit(
-                root: hit.root,
-                encoding: hit.encoding,
-                path: hit.path,
-                line: hit.line,
-                lineText: hit.lineText,
-                matchRanges: [range],
-              ));
-            }
-          }
+          _searchResults.addAll(visible);
+          _searchMatchCount += visible.length;
         });
       },
       onDone: () => finish(
@@ -32612,12 +32632,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _publishSearchBufferResults(
     Iterable<_WorkspaceSearchBuffer> buffers,
     _WorkspaceSearchRequest request,
+    SearchResultPage page,
     Future<void> cancelSignal,
     bool Function() current,
   ) async {
     final query = request.isRegExp ? request.query : RegExp.escape(request.query);
     for (final buffer in buffers) {
-      final remaining = _workspaceSearchMaxHits - _searchMatchCount;
+      final remaining = page.remainingReads;
       if (!current() || remaining <= 0 || _searchBufferResultsAreStale()) return;
       final length = buffer.doc.doc.lineOffset(0).totalUtf16Length;
       if (length > 16 * 1024 * 1024) {
@@ -32641,9 +32662,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         matches: found.matches.take(remaining),
         contextLines: request.contextLines,
       );
+      final visible = <SearchResultLine>[
+        for (final line in lines)
+          if (line is SearchHit)
+            ...page.take(line)
+          else if (page.acceptsContext)
+            line,
+      ];
       setState(() {
-        _searchResults.addAll(lines);
-        _searchMatchCount += lines.whereType<SearchHit>().length;
+        _searchResults.addAll(visible);
+        _searchMatchCount += visible.whereType<SearchHit>().length;
       });
     }
   }
@@ -36366,6 +36394,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ],
           ),
         ],
+        if (_nextSearchPage != null && !refreshing && !_searching)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              key: const ValueKey('search-continue-results'),
+              onPressed: _continueWorkspaceSearch,
+              child: const Text('继续读取搜索结果'),
+            ),
+          ),
       ],
     );
     return Container(
