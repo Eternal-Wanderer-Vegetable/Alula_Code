@@ -7654,6 +7654,18 @@
       "evidence": "Windows 固定版 Code-OSS 与 Alula Flutter/Rust 的真实 Git 夹具验证提交顺序、筛选、分页、内容预览与空态。重命名前版本的参考版差异、复测命令和覆盖边界见 docs/diagnostics/2026-12-06-p06/issue-102-git-timeline.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-598",
+      "name": "P06 SRC-02 全文搜索 include/exclude 路径匹配",
+      "description": "Issue #104。补齐搜索视图的 glob、多根路径与排除优先，按结果来源根回跳。",
+      "dependencies": [
+        "feat-571"
+      ],
+      "status": "done",
+      "evidence": "Windows 固定版 Code-OSS 12 个共享场景通过。Windows 与 WSL2 Ubuntu 专项各 26 项通过，含真实 ripgrep、Git 回退、次根回跳和跨根命中上限。复测命令与覆盖边界见 docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",

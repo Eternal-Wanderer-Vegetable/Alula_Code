@@ -4,6 +4,11 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
+Issue #104 对应 P06 SRC-02 / feat-598，分支 `codex/issue-104-search-path-filters` 基于 `1d250a07`。路径条件编译位于 `app/lib/search/search_path_filter.dart`，各根流式搜索复用 `app/lib/search/search_service.dart`，筛选输入和结果回跳位于 `app/lib/workbench/workbench_page.dart`。[验收记录](docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md)
+
+- 固定版 Windows 参考与 Alula Windows、WSL2 专项已复验。系统级桌面输入、macOS 实机和配置化排除项仍待后续验收。
+- Next Session 首步：从最新 `origin/main` 核对 #104 关联 PR 与 docs/03，再继续独立的搜索待办。
+
 Issue #102 对应 P06 FS-17 / feat-596，分支 `codex/issue-102-git-timeline` 基于 `99e80781`。历史查询位于 `app/lib/git/git_cli.dart`，提供程序在 `app/lib/workbench/git_timeline.dart`，筛选与预览复用工作台入口。[复测记录](docs/diagnostics/2026-12-06-p06/issue-102-git-timeline.md)
 
 - 已复验 Windows 固定版 Code-OSS 和 Alula 的真实 Git 工作台夹具。Alula 原生窗口、macOS 实机和像素对照留待复测。blame、graph 归 P09。

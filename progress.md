@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### P06 SRC-02 / feat-598 全文搜索路径筛选（Issue #104）
+
+- 展开全文搜索的路径条件可指定 include/exclude glob、按根名选择搜索范围并在清空后恢复两根。结果保留源根和相对路径，点击次根同名文件跳至其命中行。
+- Windows 固定版 Code-OSS 12 个共享场景通过，Windows 与 WSL2 Ubuntu 的 Alula 专项各 26 项通过。ignore 与配置开关由后续切片验收。[复测记录](docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md)
+
 ### P06 FS-17 / feat-596 Git 文件历史（Issue #102）
 
 - Explorer Timeline 按活动文件加载真实 Git 提交，来源可以独立筛选。翻页期间固定 HEAD，按提交时的文件路径打开历史版本。Git 不可用、仓库外文件及无提交状态有独立提示。
