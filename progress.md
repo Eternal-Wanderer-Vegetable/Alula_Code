@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P06 SRC-13 / feat-613 Search Editor 重搜与编辑交互（Issue #119）
+
+- 查询工具栏及重搜快捷键复用实际搜索服务。改词和取消回收进程，当前正文继续可编辑。有效结果写回所属文档，复用原标签或在指定侧边新建独立文档。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-119-search-editor-rerun.md)
+
 ### P06 SRC-12 / feat-612 Search Editor 文件保存与重开（Issue #118）
 
 - 从 Search 生成可保存结果文档。真实 `.code-search` 往返保持转义查询、参数和跨行正文，重开后仍可定位 Emoji 命中。取消保存保留编辑器，损坏头显示错误。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md)

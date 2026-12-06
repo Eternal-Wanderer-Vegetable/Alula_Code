@@ -4,9 +4,12 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
-Issue #118 对应 P06 SRC-12 / feat-612。`app/lib/search/search_editor_document.dart` 读取固定版 `.code-search` 文本格式，工作台复用现有真实文件保存、重开及结果位置检查。[复测记录](docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md)
+Issue #119 对应 P06 SRC-13 / feat-613。查询工具栏位于 `app/lib/search/search_editor_controls.dart`，工作台在提交重搜结果前核对文档和查询归属，并复用现有文档编辑事务。配置按工作区继承。[复测记录](docs/diagnostics/2026-12-07-p06/issue-119-search-editor-rerun.md)
 
-- 接续从最新 `main` 核对 #118 合并与关闭状态，再处理 #119 的重搜、配置复用、侧开和正文编辑。
+- 当前切片没有待解决的本地门禁。原生 macOS、独立 Linux 桌面和未采证的配置组合保留在复测范围中。
+- 从最新 `origin/main` 核对 #119 关联 PR 和关闭关联，按 docs/03 继续下一独立切片。
+
+Issue #118 对应 P06 SRC-12 / feat-612。`app/lib/search/search_editor_document.dart` 读取固定版 `.code-search` 文本格式，工作台复用现有真实文件保存、重开及结果位置检查。[复测记录](docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md)
 
 Issue #117 对应 P06 SRC-11 / feat-611。Quick Text Search 在 `app/lib/workbench/workbench_page.dart` 复用 Quick Input、搜索过程及已验证的 UTF-16 打开位置。[复测记录](docs/diagnostics/2026-12-07-p06/issue-117-quick-text-search.md)
 

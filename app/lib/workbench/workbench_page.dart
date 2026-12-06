@@ -92,6 +92,7 @@ import '../git/git_diff_patch_view.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
 import '../search/search_editor_document.dart';
+import '../search/search_editor_controls.dart';
 import '../search/search_replace_plan.dart';
 import '../search/search_replace_transaction.dart';
 import '../search/search_result_page.dart';
@@ -915,6 +916,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   SearchPageCursor? _nextSearchPage;
   final _searchEditorDocuments =
       <int, ({int version, SearchEditorDocument? document, String? error})>{};
+  final _searchEditorRequests = <int, _SearchEditorRequest>{};
+  ({String workspace, SearchEditorSettings settings})? _priorSearchEditorSettings;
   bool _searchIsContinuation = false;
   bool _showSearchReplace = false;
   bool _searchReplacePreserveCase = false;
@@ -2017,9 +2020,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       showInPalette: false,
     );
     reg('view.search', '查看', '全局搜索…', () async => _revealSearchView());
-    reg('search.action.openNewEditor', '搜索', '新建搜索编辑器', _openSearchEditor);
-    reg('search.action.openEditor', '搜索', '在编辑器中打开搜索结果',
+    reg('search.action.openNewEditor', '搜索', '新建搜索编辑器',
+        _startSearchEditor, runWithArguments: (args) => _startSearchEditor(arguments: args));
+    reg('search.action.openEditor', '搜索', '打开搜索编辑器',
+        () => _startSearchEditor(reuse: true),
+        runWithArguments: (args) => _startSearchEditor(arguments: args, reuse: true));
+    reg('search.action.openNewEditorToSide', '搜索', '在侧边新建搜索编辑器',
+        () => _startSearchEditor(side: true),
+        runWithArguments: (args) => _startSearchEditor(arguments: args, side: true));
+    reg('search.action.openNewEditorFromView', '搜索', '在编辑器中打开搜索结果',
         () => _openSearchEditor(currentResults: true));
+    reg('rerunSearchEditorSearch', '搜索', '再次运行搜索编辑器', () async {
+      if (_active case final doc? when _isSearchEditor(doc)) _searchEditorAgain(doc);
+    }, enablement: 'editorActive');
+    reg('search.action.focusQueryEditorWidget', '搜索', '聚焦搜索编辑器查询', () async {
+      if (_active case final doc? when _isSearchEditor(doc)) _focusSearchEditorQuery(doc, select: true);
+    }, enablement: 'editorActive');
     reg('workbench.action.quickTextSearch', '搜索', '快速搜索…', () async {
       unawaited(_showQuickTextSearch());
     });
@@ -8874,6 +8890,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           'searchViewContextLines': _searchContextLines,
         if (!_searchUseExcludesAndIgnoreFiles)
           'searchViewUseExcludesAndIgnoreFiles': false,
+        if (_priorSearchEditorSettings case final prior?
+            when prior.workspace == _searchEditorWorkspaceKey)
+          'searchEditorPriorSettings': {
+            'workspace': prior.workspace,
+            'configuration': prior.settings.serialize(''),
+          },
         'focused': _focusedRegion,
         'openEditorsCollapsed': _openEditorsCollapsed,
         'openEditorsSortOrder': _openEditorsSortOrder.name,
@@ -9047,6 +9069,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         null,
     };
     if (data == null) return;
+    if (data['searchEditorPriorSettings'] case final Map prior) {
+      if (prior['workspace'] case final String workspace) {
+        if (prior['configuration'] case final String configuration) {
+          try {
+            _priorSearchEditorSettings = (
+              workspace: workspace,
+              settings: SearchEditorDocument.parse(configuration).settings,
+            );
+          } on FormatException {
+            // Ignore a malformed saved search configuration.
+          }
+        }
+      }
+    }
     _showWelcomeOnStartup = data['workbench.startupEditor'] != 'none';
     _notificationPosition = WorkbenchNotificationPosition.parse(
       data['workbench.notifications.position'],
@@ -17422,7 +17458,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return group;
   }
 
-  Future<void> _newUntitledFile({String? name, String initialText = ''}) async {
+  Future<void> _newUntitledFile({
+    String? name,
+    String initialText = '',
+    EditorGroup? targetGroup,
+  }) async {
     final core = _core;
     if (core == null) return;
     final previous = _active;
@@ -17439,7 +17479,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         undoBudget: _undoHistoryBudget,
       );
       if (initialText.isNotEmpty) _updateDirty(untitled);
-      final target = _editorGroupForImplicitOpen();
+      final target = targetGroup ?? _editorGroupForImplicitOpen();
       if (target == null) {
         untitled.disposeView();
         return;
@@ -37189,6 +37229,285 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       name: '搜索结果-$_nextDocId.code-search',
       initialText: settings.serialize(body),
     );
+    if (_active case final doc? when mounted && _isSearchEditor(doc)) {
+      _rememberSearchEditorConfiguration(settings);
+      _focusSearchEditorQuery(doc, select: true);
+    }
+  }
+
+  SearchEditorControlsState? _searchEditorControl(OpenDoc doc) =>
+      GlobalObjectKey<SearchEditorControlsState>(doc).currentState;
+
+  void _focusSearchEditorQuery(OpenDoc doc, {bool select = false}) {
+    if (_searchEditorControl(doc) case final control?) {
+      control.focusQuery(select: select);
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && identical(_active, doc)) {
+        _searchEditorControl(doc)?.focusQuery(select: select);
+      }
+    });
+  }
+
+  String get _searchEditorWorkspaceKey => jsonEncode(_workspaceRoots.paths);
+
+  Map<String, Object?> _readSearchEditorPreferences() {
+    final configuration = _readExplorerSettings();
+    return {
+      ...configuration.user,
+      ...configuration.workspace,
+      if (!_workspaceRoots.isUntitled)
+        ...?configuration.folders[_workspaceRoots.primary],
+    };
+  }
+
+  Future<void> _startSearchEditor({
+    Object? arguments,
+    bool reuse = false,
+    bool side = false,
+  }) async {
+    final args = arguments is Map ? arguments : const {};
+    if (args['location'] case final String location) reuse = location == 'reuse';
+    final preferences = _readSearchEditorPreferences();
+    final existing = reuse ? _allDocViews
+        .where(_isSearchEditor)
+        .fold<OpenDoc?>(null, (latest, candidate) =>
+            latest == null || candidate._lastTabActivationOrder > latest._lastTabActivationOrder
+                ? candidate
+                : latest) : null;
+    final previous = _priorSearchEditorSettings;
+    final usePrior = preferences['search.searchEditor.reusePriorSearchConfiguration'] == true &&
+        previous?.workspace == _searchEditorWorkspaceKey;
+    final activeConfig = existing == null ? null : _searchEditorContents(existing).document;
+    final initial = activeConfig?.settings ??
+        (usePrior ? previous?.settings : null) ?? const SearchEditorSettings();
+    final rawDefaultContext = preferences['search.searchEditor.defaultNumberOfContextLines'];
+    final defaultContext = rawDefaultContext is int && rawDefaultContext >= 0
+        ? rawDefaultContext
+        : preferences.containsKey('search.searchEditor.defaultNumberOfContextLines')
+            ? initial.contextLines
+            : 1;
+    final configuration = initial.copyWith(
+      query: args['query'] is String ? args['query'] as String : existing == null ? '' : initial.query,
+      include: args['filesToInclude'] is String ? args['filesToInclude'] as String : null,
+      exclude: args['filesToExclude'] is String ? args['filesToExclude'] as String : null,
+      contextLines: args['contextLines'] is int && (args['contextLines'] as int) >= 0
+          ? args['contextLines'] as int
+          : existing == null ? defaultContext : initial.contextLines,
+      caseSensitive: args['isCaseSensitive'] is bool ? args['isCaseSensitive'] as bool : null,
+      wholeWord: args['matchWholeWord'] is bool ? args['matchWholeWord'] as bool : null,
+      isRegExp: args['isRegexp'] is bool ? args['isRegexp'] as bool : null,
+      useExcludes: args['useExcludeSettingsAndIgnoreFiles'] is bool
+          ? args['useExcludeSettingsAndIgnoreFiles'] as bool : null,
+      onlyOpenEditors: args['onlyOpenEditors'] is bool ? args['onlyOpenEditors'] as bool : null,
+    );
+    if (existing != null) {
+      final owner = _ownerOfView(existing);
+      if (owner == null) return;
+      setState(() {
+        _focusedRegion = owner.region;
+        owner.activeDocId = existing.id;
+        _noteActiveDocument(owner, existing.id);
+      });
+      _syncCommandContext();
+      if (activeConfig?.settings.serialize('') != configuration.serialize('')) {
+        _cancelSearchEditorRequest(existing);
+        final text = configuration.serialize(activeConfig?.body ?? '');
+        _applyProgrammaticEdit(existing, text, selection: const TextSelection.collapsed(offset: 0));
+      }
+    } else {
+      final target = side ? _quickAccessSideGroup(_focused, null) : null;
+      if (side && target == null) return;
+      final id = _nextDocId;
+      await _newUntitledFile(
+        name: '搜索结果-$id.code-search',
+        initialText: configuration.serialize(''),
+        targetGroup: target,
+      );
+      if (_active?.id != id) return;
+    }
+    final doc = _active;
+    if (!mounted || doc == null || !_isSearchEditor(doc)) return;
+    _rememberSearchEditorConfiguration(configuration);
+    final focusResults = args['focusResults'] is bool
+        ? args['focusResults'] as bool
+        : preferences['search.searchEditor.focusResultsOnSearch'] == true;
+    if (!focusResults) _focusSearchEditorQuery(doc, select: true);
+    final trigger = args['triggerSearch'] == true ||
+        (args['triggerSearch'] != false &&
+            preferences['search.searchOnType'] != false && configuration.query.isNotEmpty);
+    if (trigger) {
+      unawaited(_rerunSearchEditor(doc, configuration,
+          focusResults: focusResults, resetCursor: true));
+    }
+  }
+
+  void _rememberSearchEditorConfiguration(SearchEditorSettings configuration) {
+    _priorSearchEditorSettings = (workspace: _searchEditorWorkspaceKey, settings: configuration);
+    _scheduleStateSave();
+  }
+
+  void _cancelSearchEditorRequest(OpenDoc doc) {
+    _searchEditorRequests[doc.id]?.cancel();
+  }
+
+  void _searchEditorAgain(OpenDoc doc, {bool resetCursor = false}) {
+    final settings = _searchEditorControl(doc)?.draft ??
+        _searchEditorContents(doc).document?.settings;
+    if (settings != null) {
+      unawaited(_rerunSearchEditor(doc, settings, resetCursor: resetCursor));
+    }
+  }
+
+  Future<void> _rerunSearchEditor(
+    OpenDoc doc,
+    SearchEditorSettings configuration, {
+    bool resetCursor = true,
+    bool? focusResults,
+  }) async {
+    final core = _core;
+    if (core == null || configuration.query.trim().isEmpty || doc._shared.closed) return;
+    final before = _searchEditorRequests[doc.id];
+    before?.cancel();
+    final operation = _SearchEditorRequest();
+    final workspace = _quickOpenWorkspaceGeneration;
+    final roots = _workspaceRoots;
+    final originalSettings = _searchEditorContents(doc).document?.settings.serialize('');
+    bool current() => mounted && !_disposing && !operation.cancelled &&
+        !doc._shared.closed && workspace == _quickOpenWorkspaceGeneration &&
+        identical(_searchEditorRequests[doc.id], operation);
+    setState(() => _searchEditorRequests[doc.id] = operation);
+    _quickOpenCancellations.add(operation.cancel);
+    _rememberSearchEditorConfiguration(configuration);
+    try {
+      await before?.done.future;
+      if (!current()) return;
+      final config = _readExplorerSettings();
+      final preferences = _readSearchEditorPreferences();
+      final caseSensitive = configuration.caseSensitive ||
+          (preferences['search.smartCase'] == true &&
+              configuration.query.toLowerCase() != configuration.query);
+      final settings = SearchPathFilter.forWorkspace(
+        roots: {for (final root in roots.paths) root: roots.label(root)},
+        multiRoot: roots.isUntitled,
+        include: configuration.include,
+        exclude: configuration.exclude,
+        settings: {
+          for (final root in roots.paths)
+            root: SearchFolderSettings([
+              config.user, config.workspace,
+              if (config.folders[root] case final folder?) folder,
+            ], useExcludesAndIgnoreFiles: configuration.useExcludes),
+        },
+        changedFiles: configuration.onlyOpenEditors ? {
+          for (final root in roots.paths)
+            root: {
+              for (final open in _allDocs)
+                if (open.path case final path? when _isStrictWorkspaceChild(root, path))
+                  p.split(p.relative(path, from: root)).join('/'),
+            },
+        } : null,
+      )..removeWhere((root, _) => _unavailableWorkspaceRoots.contains(root));
+      final contextLines = configuration.contextLines.clamp(0, 100).toInt();
+      final results = <SearchResultLine>[];
+      final page = SearchResultPage(size: _workspaceSearchMaxHits);
+      var truncated = false;
+      final buffers = _workspaceSearchBuffers(settings);
+      for (final buffer in buffers.values) {
+        if (!current()) return;
+        if (page.remainingReads <= 0) break;
+        final length = buffer.doc.doc.lineOffset(0).totalUtf16Length;
+        if (length > 16 * 1024 * 1024) {
+          throw UnsupportedError('搜索编辑器的未保存缓冲区过大：${buffer.path}');
+        }
+        final text = _readDocumentRange(buffer.doc, 0, length);
+        final query = configuration.isRegExp
+            ? configuration.query
+            : RegExp.escape(configuration.query);
+        final matches = await findRegexMatches(
+          text, query, caseSensitive: caseSensitive,
+          wholeWord: configuration.wholeWord, cancelSignal: operation.signal.future,
+        );
+        if (!current() || matches.cancelled) return;
+        if (matches.error case final error?) throw StateError(error);
+        if (buffer.doc.doc.version != buffer.version) {
+          throw StateError('用于搜索的缓冲已变化，请重新搜索。');
+        }
+        truncated = truncated || matches.truncated;
+        for (final line in searchBufferResults(
+          document: buffer.doc.doc, text: text, root: buffer.root,
+          path: buffer.path, matches: matches.matches.take(page.remainingReads),
+          contextLines: contextLines,
+        )) {
+          if (line is SearchHit) {
+            results.addAll(page.take(line));
+          } else if (page.acceptsContext) {
+            results.add(line);
+          }
+        }
+      }
+      if (!current()) return;
+      if (settings.isNotEmpty && page.remainingReads > 0) {
+        final iterator = StreamIterator(SearchService(
+          root: settings.keys.first,
+          starter: widget.searchProcessStarter,
+          maxHits: page.remainingReads,
+          registerProcess: core.runtime.registerProcess,
+          unregisterProcess: core.runtime.unregisterProcess,
+        ).search(
+          configuration.query,
+          caseSensitive: caseSensitive,
+          wholeWord: configuration.wholeWord,
+          isRegExp: configuration.isRegExp,
+          contextLines: contextLines,
+          paths: settings,
+          omitPath: (root, relative) =>
+              buffers.containsKey(_canonicalPath(p.join(root, relative))),
+          onContext: (line) {
+            if (current() && page.acceptsContext) results.add(line);
+          },
+        ));
+        operation.iterator = iterator;
+        while (await iterator.moveNext()) {
+          if (!current()) return;
+          results.addAll(page.take(iterator.current));
+          if (page.remainingReads <= 0) break;
+        }
+      }
+      if (!current() ||
+          _searchEditorContents(doc).document?.settings.serialize('') != originalSettings) {
+        return;
+      }
+      final next = configuration.serialize(serializeSearchEditorBody(
+        results: results,
+        label: _searchEditorPathLabel,
+        truncated: truncated || page.next != null,
+      ));
+      var caret = resetCursor ? 0 : doc.selection.extentOffset.clamp(0, next.length).toInt();
+      if (splitsUtf16SurrogatePair(next, caret)) caret--;
+      _applyProgrammaticEdit(doc, next,
+        selection: TextSelection.collapsed(offset: caret), markSaved: doc.isUntitled);
+      if (focusResults ?? (preferences['search.searchEditor.focusResultsOnSearch'] == true)) {
+        if (identical(_active, doc)) _focusEditorAfterLayout(_focused, doc);
+      } else if (identical(_active, doc)) {
+        _focusSearchEditorQuery(doc);
+      }
+    } catch (error) {
+      if (current()) setState(() => _statusDetail = '搜索编辑器查询失败：$error');
+    } finally {
+      try {
+        await operation.finish();
+      } catch (error) {
+        if (current()) setState(() => _statusDetail = '搜索编辑器进程清理失败：$error');
+      } finally {
+        _quickOpenCancellations.remove(operation.cancel);
+        if (identical(_searchEditorRequests[doc.id], operation)) {
+          _searchEditorRequests.remove(doc.id);
+          if (mounted && !_disposing) setState(() {});
+        }
+      }
+    }
   }
 
   String? _resolveSearchEditorResource(String label, OpenDoc doc) {
@@ -37308,21 +37627,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             key: const ValueKey('search-editor-invalid')),
       );
     }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
-      child: Row(
-        children: [
-          Expanded(child: Text(document.settings.query,
-              key: const ValueKey('search-editor-query'),
-              maxLines: 2, overflow: TextOverflow.ellipsis)),
-          TextButton.icon(
-            key: const ValueKey('search-editor-locations'),
-            onPressed: () => _pickSearchEditorLocation(doc, document),
-            icon: const Icon(Icons.open_in_new, size: 14),
-            label: const Text('打开结果位置'),
-          ),
-        ],
-      ),
+    return SearchEditorControls(
+      key: GlobalObjectKey<SearchEditorControlsState>(doc),
+      settings: document.settings,
+      searching: _searchEditorRequests[doc.id]?.cancelled == false,
+      onChanged: () => _cancelSearchEditorRequest(doc),
+      onSearch: (settings) => unawaited(_rerunSearchEditor(doc, settings)),
+      onCancel: () {
+        _cancelSearchEditorRequest(doc);
+        _focusSearchEditorQuery(doc);
+      },
+      onClose: () => _cancelSearchEditorRequest(doc),
+      onLocations: () => _pickSearchEditorLocation(doc, document),
     );
   }
 
@@ -40361,6 +40677,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildEditorArea(EditorGroup g) {
     final activeDoc = g.active;
+    final searchEditor = activeDoc != null && _isSearchEditor(activeDoc);
+    final mac = Theme.of(context).platform == TargetPlatform.macOS;
     final mergeSession = activeDoc?.mergeResultSession;
     final activeMergeConflict = activeDoc == null
         ? null
@@ -40371,6 +40689,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             (_pasteSelectorOpen || _shouldShowPasteAsWidget(g)))
           const SingleActivator(LogicalKeyboardKey.escape): () =>
               unawaited(_hidePasteWidget()),
+        if (searchEditor && !_pasteSelectorOpen && !_breadcrumbs.isActive)
+          const SingleActivator(LogicalKeyboardKey.escape): () {
+            _cancelSearchEditorRequest(activeDoc);
+            _focusSearchEditorQuery(activeDoc, select: true);
+          },
+        if (searchEditor)
+          SingleActivator(LogicalKeyboardKey.keyR,
+              shift: true, control: !mac, meta: mac): () => _searchEditorAgain(activeDoc),
       },
       child: Builder(
         builder: (paneContext) => DragTarget<int>(
@@ -49433,6 +49759,29 @@ typedef _ExplorerSettings = ({
 });
 
 typedef _ExplorerIgnoreScope = ({String directory, ExplorerIgnoreFile file});
+
+class _SearchEditorRequest {
+  final signal = Completer<void>();
+  final done = Completer<void>();
+  StreamIterator<SearchHit>? iterator;
+  Future<void>? _cleanup;
+
+  bool get cancelled => signal.isCompleted;
+
+  void cancel() {
+    if (cancelled) return;
+    signal.complete();
+    _cleanup = iterator?.cancel();
+  }
+
+  Future<void> finish() async {
+    try {
+      await (_cleanup ?? iterator?.cancel());
+    } finally {
+      if (!done.isCompleted) done.complete();
+    }
+  }
+}
 
 typedef _SearchReplacementTarget = ({
   SearchReplaceDiskFile disk,

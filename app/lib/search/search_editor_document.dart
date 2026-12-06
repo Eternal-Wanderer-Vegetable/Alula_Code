@@ -23,6 +23,29 @@ class SearchEditorSettings {
   final bool useExcludes;
   final bool onlyOpenEditors;
 
+  SearchEditorSettings copyWith({
+    String? query,
+    String? include,
+    String? exclude,
+    int? contextLines,
+    bool? caseSensitive,
+    bool? wholeWord,
+    bool? isRegExp,
+    bool? useExcludes,
+    bool? onlyOpenEditors,
+  }) =>
+      SearchEditorSettings(
+        query: query ?? this.query,
+        include: include ?? this.include,
+        exclude: exclude ?? this.exclude,
+        contextLines: contextLines ?? this.contextLines,
+        caseSensitive: caseSensitive ?? this.caseSensitive,
+        wholeWord: wholeWord ?? this.wholeWord,
+        isRegExp: isRegExp ?? this.isRegExp,
+        useExcludes: useExcludes ?? this.useExcludes,
+        onlyOpenEditors: onlyOpenEditors ?? this.onlyOpenEditors,
+      );
+
   String serialize(String body) {
     final escaped = query.replaceAll(r'\', r'\\').replaceAll('\n', r'\n');
     final flags = [
