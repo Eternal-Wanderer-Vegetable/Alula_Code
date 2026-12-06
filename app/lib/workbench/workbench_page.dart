@@ -743,6 +743,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _hasActiveHierarchyProvider(HierarchyKind.type),
       'workspaceSearchHasResults': () => _searchMatchCount > 0 &&
           (_searchResultViewKey.currentState?.hasMatches ?? true),
+      'explorerFolderFocused': () =>
+          _treeFocusNode.hasFocus && (_treeKeyboardNode?.isDir ?? false),
     }),
   );
   final ValueNotifier<EditorTabMode> _editorTabMode =
@@ -901,6 +903,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 搜索视图（feat-search） ----------
   final _searchQuery = TextEditingController();
   final _searchResultViewKey = GlobalKey<WorkspaceSearchResultsState>();
+  int _explorerSearchGeneration = 0;
   int _searchNavigationGeneration = 0;
   String? _searchNavigationStatus;
   List<SearchResultLine> _searchResults = [];
@@ -1995,6 +1998,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       showInPalette: false,
     );
     reg('view.search', '查看', '全局搜索…', () async => _revealSearchView());
+    reg(
+      findInExplorerFolderCommandId,
+      '资源管理器',
+      '在文件夹中查找…',
+      _findInExplorerFolders,
+      shortcut: _keybindings.shortcutFor(findInExplorerFolderCommandId),
+      runWithArguments: _findInExplorerFolders,
+      showInPalette: false,
+    );
     for (final (id, title, forward) in const [
       (focusNextSearchResultCommandId, '转到下一条搜索结果', true),
       (focusPreviousSearchResultCommandId, '转到上一条搜索结果', false),
@@ -18948,6 +18960,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       position: menuPosition,
       items: [
         ..._explorerCreateMenuItems,
+        const PopupMenuItem(
+          value: findInExplorerFolderCommandId,
+          child: Text('在文件夹中查找…'),
+        ),
         PopupMenuItem(
           value: _explorerPaste, enabled: _hasExplorerClipboard,
           child: const Text('粘贴资源'),
@@ -18976,6 +18992,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       case _explorerNewFile:
       case _explorerNewFolder:
       case _explorerPaste:
+      case findInExplorerFolderCommandId:
         _runCommand(command!, arguments: node);
       case 'rename':
         await _renameWorkspaceRoot(node.path);
@@ -20373,6 +20390,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           enabled: !node.isDir,
           child: const Text('打开'),
         ),
+        if (node.isDir)
+          const PopupMenuItem(
+            value: findInExplorerFolderCommandId,
+            child: Text('在文件夹中查找…'),
+          ),
         if (!node.isDir)
           const PopupMenuItem(
             value: _explorerOpenToSide,
@@ -20430,6 +20452,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ],
     );
     if (!mounted || action == null) return;
+    if (action == findInExplorerFolderCommandId) {
+      if (identical(_workspaceRoots, rootsSnapshot) &&
+          generation == _quickOpenWorkspaceGeneration) {
+        await _findInExplorerFolders(node);
+      }
+      return;
+    }
     if (action == _explorerPathActions) {
       await _showExplorerPathActions(
         node, menuPosition, rootsSnapshot, generation,
@@ -32183,6 +32212,43 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         exclude: _searchExclude.text,
         useExcludesAndIgnoreFiles: _searchUseExcludesAndIgnoreFiles,
       ));
+
+  Future<void> _findInExplorerFolders([Object? target]) async {
+    final node = target is TreeNode ? target : _treeKeyboardNode;
+    if (node == null || !node.isDir) return;
+    final roots = _workspaceRoots;
+    final generation = _quickOpenWorkspaceGeneration;
+    final paths = _explorerCopySelection(node).toSet();
+    if (paths.isEmpty) return;
+    final request = ++_explorerSearchGeneration;
+    final directories = {
+      for (final row in _visibleExplorerRows())
+        if (paths.contains(row.node.path))
+          row.node.isDir ? row.node.path : p.dirname(row.node.path),
+    };
+    final existing = await Future.wait(directories.map((path) async =>
+        await Directory(path).exists() ? path : null));
+    if (!mounted ||
+        _disposing ||
+        !identical(roots, _workspaceRoots) ||
+        request != _explorerSearchGeneration ||
+        generation != _quickOpenWorkspaceGeneration) {
+      return;
+    }
+    final include = searchIncludeForFolders(
+      roots: {for (final root in roots.paths) root: roots.label(root)},
+      directories: existing.nonNulls,
+      multiRoot: roots.isUntitled,
+    );
+    if (include == null) return;
+    setState(() {
+      _searchInclude.text = include;
+      _searchDetailsVisible = true;
+    });
+    _scheduleStateSave();
+    _revealSearchView();
+    await _runSearch();
+  }
 
   Future<void> _searchWorkspace(_WorkspaceSearchRequest request) async {
     final (

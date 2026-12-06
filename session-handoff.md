@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #111 对应 P06 SRC-08 / feat-605。Explorer 入口在 `app/lib/workbench/workbench_page.dart`，条件生成和解析在 `app/lib/search/search_path_filter.dart`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-111-explorer-folder-search.md)
+
+- 接续从最新 `main` 核对 #111 合并与关闭状态，再处理 #112 已更改文件的搜索可达性。
+
 Issue #110 对应 P06 SRC-07 / feat-604。结果视图的导航与复制位于 `app/lib/workbench/workspace_search_results.dart`，工作台回跳及失效反馈位于 `app/lib/workbench/workbench_page.dart`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-110-search-navigation.md)
 
 - 接续从最新 `main` 核对 #110 合并与关闭状态，再处理 #111 Explorer 文件夹内搜索。

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P06 SRC-08 / feat-605 从 Explorer 发起单根或多目录限定搜索（Issue #111）
+
+- Explorer 目录和根菜单、Shift+Alt+F 将当前选择写入可编辑搜索范围。共享夹具复验同名根、字面目录、范围外负样本和清空恢复。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-111-explorer-folder-search.md)
+
 ### P06 SRC-07 / feat-604 搜索命中导航与复制（Issue #110）
 
 - 现有搜索结果回跳复用 Rust UTF-16 选区，补齐前后、侧开、复制与明确的过期、失效状态。固定版实跑与工作台共用中文、Emoji、CRLF 和跨行夹具。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-110-search-navigation.md)
