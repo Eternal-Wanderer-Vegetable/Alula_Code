@@ -7714,6 +7714,18 @@
       "evidence": "固定版 3 个共享场景通过。Alula 工作台使用真实 Rust 文档、双视图和 ripgrep 验证版本、取消与磁盘回退。复测命令与范围见 docs/diagnostics/2026-12-07-p06/issue-107-search-open-buffers.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-602",
+      "name": "P06 SRC-05 全文搜索增量与取消清理",
+      "description": "Issue #108。用真实可观察子进程复验增量、取消、立即重查与关根后清理。",
+      "dependencies": [
+        "feat-554"
+      ],
+      "status": "done",
+      "evidence": "固定版与 Alula 通过共享子进程夹具复验，并核对旧任务退出与新结果隔离。复测命令与平台见 docs/diagnostics/2026-12-07-p06/issue-108-search-lifecycle.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
