@@ -1,5 +1,7 @@
 # Issue #27 macOS 实机验收（Apple Silicon）
 
+Reims-Go Intel 虚拟机的补充交互与退出观察见[虚拟机复验](../issue-27-macos-reims/README.md)。本页记录 MacBook Air M3 的实机结果。
+
 2026-12-06 在 MacBook Air（Mac15,13、Apple M3、8 GB）上对 Alula Code 0.1.0 预览版执行窗口、辅助窗口、焦点与退出观察。设备运行 macOS 27.0（26A428，arm64），内建 2880x1864 面板以 1710x1107 逻辑点、DPR 2 显示；系统为浅色外观、`zh_CN`、系统字号 13。工具链为 Flutter 3.47.8 / Dart 3.13.7 / Xcode 27.2 / Rust 1.98.1（aarch64-apple-darwin），与 CI 固定的 Flutter 3.47.8 一致。完整设备与版本记录见 [environment.json](environment.json)。
 
 ## 取证方式

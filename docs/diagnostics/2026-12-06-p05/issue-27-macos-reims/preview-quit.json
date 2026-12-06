@@ -1,0 +1,40 @@
+{
+  "commit": "641dddbb059cdd06aa4251b338090c1985952ff1",
+  "platform": {
+    "guest": "macos-tahoe",
+    "version": "26.7.0",
+    "build": "25G342",
+    "arch": "x86_64",
+    "environment": "Reims-Go QEMU virtual machine"
+  },
+  "action": "Clicked Quit Alula Code in the guest macOS application menu",
+  "observationSeconds": 15,
+  "runs": [
+    {
+      "mode": "--native-titlebar",
+      "appPid": 92222,
+      "openWaitPid": 92208,
+      "startedAtUtc": "2026-12-06T07:50:37Z",
+      "deadlineUtc": "2026-12-06T07:50:52Z",
+      "appAliveAtDeadline": true,
+      "openWaitAliveAtDeadline": true,
+      "cleanupSignal": "SIGTERM",
+      "appAliveAfterCleanup": false,
+      "openWaitAliveAfterCleanup": false,
+      "openStatusAfterCleanup": 0
+    },
+    {
+      "mode": "--custom-titlebar",
+      "appPid": 93857,
+      "openWaitPid": 93849,
+      "startedAtUtc": "2026-12-06T07:52:03Z",
+      "deadlineUtc": "2026-12-06T07:52:18Z",
+      "appAliveAtDeadline": true,
+      "openWaitAliveAtDeadline": true,
+      "cleanupSignal": "SIGTERM",
+      "appAliveAfterCleanup": false,
+      "openWaitAliveAfterCleanup": false,
+      "openStatusAfterCleanup": 0
+    }
+  ]
+}

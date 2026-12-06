@@ -7605,13 +7605,13 @@
     {
       "id": "feat-592",
       "name": "P05.513 N.2 macOS 实机验收（Apple Silicon 窗口/辅助窗）",
-      "description": "Issue #27。在 MacBook Air M3 / macOS 27.0 的真实窗口引擎中核对窗口控件、辅助窗创建/移动/焦点/关闭与退出观察，修复 macOS 辅助窗关闭退出整个应用；菜单 AX、系统级键盘与拖放仍需 Accessibility 授权。",
+      "description": "Issue #155 承接已关闭的 #27 的剩余实机验收。在已解锁的物理 Mac 上核对系统菜单、键盘、跨应用拖放与退出，独立记录应用与 open -W 包装进程。",
       "dependencies": [
         "feat-549",
         "feat-564"
       ],
       "status": "in-progress",
-      "evidence": "主窗移动/缩放/最小化/最大化/全屏与辅助窗创建/移动/双窗焦点/关闭均在实机通过（window-probe.json）。修复 app/lib/workbench/auxiliary_window.dart 的 macOS 关闭路径（window_manager.destroy 调用 NSApp.terminate）。AppKit 终止请求 15 秒内未退出、wrapper 存活记录于 release-quit.json。菜单/拖放/系统键盘因无 Accessibility 授权未验证。见 docs/diagnostics/2026-12-06-p05/issue-27-macos-device/README.md。",
+      "evidence": "主窗移动/缩放/最小化/最大化/全屏与辅助窗创建/移动/双窗焦点/关闭均在实机通过。辅助窗关闭修复及 AppKit 终止请求后应用与 wrapper 存活的观察见 docs/diagnostics/2026-12-06-p05/issue-27-macos-device/README.md。Reims-Go Intel 客体的系统菜单、键盘保存、跨应用拖放及退出观察见 docs/diagnostics/2026-12-06-p05/issue-27-macos-reims/README.md。实机菜单、系统级键盘及拖放仍待验收。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     },

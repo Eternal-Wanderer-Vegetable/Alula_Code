@@ -7,6 +7,7 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +24,12 @@ void main() {
     // intl4x normally substitutes UTF-16 comparison inside a test zone.
     await runZoned(() => _checkFilterSort(tester),
         zoneValues: {#test.allowFormatting: true});
-  });
+  },
+      variant: TargetPlatformVariant({
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+      }));
 }
 
 Future<void> _checkFilterSort(WidgetTester tester) async {
@@ -125,7 +131,7 @@ Future<void> _checkFilterSort(WidgetTester tester) async {
       await tester.tap(row(folder));
     }
     if (step['select'] case final String selected) {
-      final modifier = Platform.isMacOS
+      final modifier = defaultTargetPlatform == TargetPlatform.macOS
           ? LogicalKeyboardKey.metaLeft
           : LogicalKeyboardKey.controlLeft;
       await tester.sendKeyDownEvent(modifier);

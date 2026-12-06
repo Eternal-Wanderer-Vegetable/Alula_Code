@@ -207,7 +207,18 @@ jobs:
           '@
 
           $exe = (Resolve-Path app/build/windows/x64/runner/Release/alula_app.exe).Path
-          $process = Start-Process -FilePath $exe -PassThru -WindowStyle Normal
+          # Load an actual document so the smoke test can exercise the editor's
+          # MSAA focus and value on a fresh profile with the Welcome page enabled.
+          $fixture = Join-Path $env:RUNNER_TEMP 'alula-msaa-editor.txt'
+          [IO.File]::WriteAllText($fixture, "Alula MSAA editor smoke.`n")
+          $launch = @{
+            path = $fixture
+            kind = 'file'
+            session = (Join-Path $env:RUNNER_TEMP 'alula-msaa-editor-session.json')
+            chrome = '--custom-titlebar'
+          } | ConvertTo-Json -Compress
+          $process = Start-Process -FilePath $exe -PassThru -WindowStyle Normal `
+            -Environment @{ ALULA_WORKBENCH_WINDOW_OPEN = $launch }
           try {
             $deadline = (Get-Date).AddSeconds(30)
             $window = [IntPtr]::Zero
@@ -690,7 +701,7 @@ jobs:
           $editorNode = $flutterRoot.children | Where-Object { $_.Role -eq '42' } | Select-Object -First 1
           if (!$editorNode) { throw "MSAA tree did not expose an editor text field" }
           if (([int]$editorNode.State -band 4) -eq 0) { throw "MSAA focus request did not focus the editor text field" }
-          if (!$editorNode.Value.Contains('打开一个文件夹开始工作')) { throw "Focused MSAA editor value is missing the visible welcome text" }
+          if (!$editorNode.Value.Contains('Alula MSAA editor smoke.')) { throw "Focused MSAA editor value is missing the fixture text" }
           $accessibleText = (@($flutterRoot.children | ForEach-Object { [string]$_.Name; [string]$_.Value }) -join "`n")
           foreach ($expected in @('打开文件夹', 'UTF-8. UTF-8', 'LF. 行尾格式')) {
             if (!$accessibleText.Contains($expected)) { throw "MSAA tree is missing expected semantic text: $expected" }

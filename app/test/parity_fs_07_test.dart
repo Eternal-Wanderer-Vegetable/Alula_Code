@@ -6,6 +6,7 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -168,17 +169,12 @@ void main() {
     expect(scm('untracked.txt'), findsOneWidget);
     expect(find.text('U'), findsOneWidget);
 
-    await tester.sendKeyDownEvent(
-      Platform.isMacOS
-          ? LogicalKeyboardKey.metaLeft
-          : LogicalKeyboardKey.controlLeft,
-    );
+    final modifier = defaultTargetPlatform == TargetPlatform.macOS
+        ? LogicalKeyboardKey.metaLeft
+        : LogicalKeyboardKey.controlLeft;
+    await tester.sendKeyDownEvent(modifier);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-    await tester.sendKeyUpEvent(
-      Platform.isMacOS
-          ? LogicalKeyboardKey.metaLeft
-          : LogicalKeyboardKey.controlLeft,
-    );
+    await tester.sendKeyUpEvent(modifier);
     await tester.pumpAndSettle();
     expect(dirty('tracked.txt'), findsNothing);
 
@@ -258,6 +254,10 @@ void main() {
     await tester.tap(find.byTooltip('刷新资源管理器'));
     await tester.pumpAndSettle();
     expect(readonly('readonly.txt'), findsNothing);
-
-  });
+  },
+      variant: TargetPlatformVariant({
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+      }));
 }
