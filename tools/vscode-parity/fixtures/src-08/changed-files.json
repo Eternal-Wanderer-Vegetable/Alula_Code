@@ -1,0 +1,11 @@
+{
+  "query": "needle-src08",
+  "tracked": ["staged.txt", "working.txt", "clean.txt", "both.txt"],
+  "staged": ["staged.txt", "both.txt"],
+  "working": ["working.txt", "both.txt"],
+  "untracked": ["nested/untracked.txt"],
+  "changed": ["both.txt", "nested/untracked.txt", "staged.txt", "working.txt"],
+  "filtered": ["both.txt", "staged.txt"],
+  "include": "*.txt",
+  "exclude": "working.txt, nested"
+}

@@ -52,6 +52,7 @@ class SearchPathFilter {
       : _includes = const [],
         _excludes = const [],
         _ripgrepIncludes = const [],
+        _changedFiles = null,
         _settings = null,
         _root = '';
 
@@ -61,20 +62,23 @@ class SearchPathFilter {
     required List<String> scopedIncludes,
     required Iterable<String> excludes,
     required SearchFolderSettings? settings,
+    required Set<String>? changedFiles,
   })  : _root = root,
         _settings = settings,
+        _changedFiles = changedFiles?.map(_searchFileKey).toSet(),
         _includes = _compile([...globalIncludes, ...scopedIncludes]),
-        _ripgrepIncludes = {
-          ...globalIncludes.where((pattern) => pattern.isNotEmpty),
-          for (final pattern in scopedIncludes)
-            ..._includeWithAncestors(pattern),
-        },
+        _ripgrepIncludes = _ripgrepScope(
+          changedFiles,
+          globalIncludes,
+          scopedIncludes,
+        ),
         _excludes = _compile(excludes);
 
   final String _root;
   final List<Glob> _includes;
   final List<Glob> _excludes;
   final Iterable<String> _ripgrepIncludes;
+  final Set<String>? _changedFiles;
   final SearchFolderSettings? _settings;
 
   bool? get useIgnoreFiles => _settings?._useIgnoreFiles;
@@ -83,6 +87,7 @@ class SearchPathFilter {
   TextEncoding? get encoding => _settings?._encoding;
 
   bool allows(String path, {bool ripgrep = false}) =>
+      (_changedFiles?.contains(_searchFileKey(path)) ?? true) &&
       (_includes.isEmpty || _includes.any((glob) => glob.matches(path))) &&
       !_excludes.any((glob) => glob.matches(path)) &&
       !(_settings?._excludesPath(_root, path, ripgrep: ripgrep) ?? false);
@@ -125,6 +130,7 @@ class SearchPathFilter {
     required String include,
     required String exclude,
     Map<String, SearchFolderSettings> settings = const {},
+    Map<String, Set<String>>? changedFiles,
   }) {
     final includes = _parse(include, roots, multiRoot, owningRootOnly: true);
     final excludes = _parse(exclude, roots, multiRoot);
@@ -135,7 +141,8 @@ class SearchPathFilter {
     return {
       for (final root in roots.keys)
         if ((includes.scoped.isEmpty || includes.scoped.containsKey(root)) &&
-            !(excludes.scoped[root]?.contains('') ?? false))
+            !(excludes.scoped[root]?.contains('') ?? false) &&
+            (changedFiles == null || (changedFiles[root]?.isNotEmpty ?? false)))
           root: SearchPathFilter._(
             root: root,
             globalIncludes:
@@ -145,6 +152,7 @@ class SearchPathFilter {
                 : includes.scoped[root] ?? const [],
             excludes: [...excludes.global, ...?excludes.scoped[root]],
             settings: settings[root],
+            changedFiles: changedFiles?[root],
           ),
     };
   }
@@ -275,6 +283,35 @@ class SearchFolderSettings {
 
 String _anchorGlob(String pattern) =>
     pattern.startsWith('**') || pattern.startsWith('/') ? pattern : '/$pattern';
+
+String _searchFileKey(String path) {
+  final normalized = p.posix.normalize(path.replaceAll('\\', '/'));
+  return Platform.isLinux ? normalized : normalized.toLowerCase();
+}
+
+Iterable<String> _ripgrepScope(
+  Set<String>? files,
+  List<String> global,
+  List<String> scoped,
+) {
+  if (files != null) {
+    final globs = <String>{};
+    var commandLength = 0;
+    for (final file in files) {
+      for (final pattern
+          in _includeWithAncestors(_escapeSearchFolderPath(file))) {
+        if (globs.add(pattern)) commandLength += pattern.length + 12;
+        if (commandLength > 8192) break;
+      }
+      if (commandLength > 8192) break;
+    }
+    if (commandLength <= 8192) return globs;
+  }
+  return {
+    ...global.where((pattern) => pattern.isNotEmpty),
+    for (final pattern in scoped) ..._includeWithAncestors(pattern),
+  };
+}
 
 // Ripgrep must be allowed to traverse an ignored ancestor of an explicitly
 // included path. Keep the exact file selection in [SearchPathFilter.allows].

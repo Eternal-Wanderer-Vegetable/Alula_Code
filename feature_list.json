@@ -7763,6 +7763,18 @@
       "evidence": "固定版 6 个共享目录范围场景通过，Alula 工作台覆盖多选同名根、目录外负样本、清空与整根快捷键。见 docs/diagnostics/2026-12-07-p06/issue-111-explorer-folder-search.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-606",
+      "name": "P06 SRC-08 限定搜索到已更改文件",
+      "description": "Issue #112。把当前工作区根的 Git 变更路径与原有搜索条件相交。",
+      "dependencies": [
+        "feat-605"
+      ],
+      "status": "done",
+      "evidence": "固定版桌面和 Alula 共用实际 Git 暂存、未暂存、未跟踪与无仓库夹具。验证双重状态去重和手填筛选交集。见 docs/diagnostics/2026-12-07-p06/issue-112-changed-file-search.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
