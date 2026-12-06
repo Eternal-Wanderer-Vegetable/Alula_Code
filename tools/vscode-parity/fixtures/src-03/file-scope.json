@@ -1,0 +1,39 @@
+{
+  "query": "中文",
+  "files": {
+    "plain.txt": { "text": "😀 中文\r\n" },
+    ".hidden.txt": { "text": "甲 中文\n" },
+    "utf16-le.txt": { "hex": "fffe3dd800de20002d4e87650d000a00" },
+    "utf16-be.txt": { "hex": "feffd83dde0000204e2d6587000d000a" },
+    "raw-le.txt": { "hex": "3dd800de20002d4e87650d000a00" },
+    "raw-be.txt": { "hex": "d83dde0000204e2d6587000d000a" },
+    "gbk.txt": { "hex": "b0a120d6d0cec40d0a" },
+    "binary.bin": { "hex": "0000ff20e4b8ade696870aff00" }
+  },
+  "cases": [
+    {
+      "id": "default UTF-8 with BOM sniffing and hidden file",
+      "expected": [".hidden.txt:1:2:4", "plain.txt:1:3:5", "utf16-be.txt:1:3:5", "utf16-le.txt:1:3:5"]
+    },
+    {
+      "id": "hidden files remain subject to configured excludes",
+      "exclude": { "**/.hidden.txt": true },
+      "expected": ["plain.txt:1:3:5", "utf16-be.txt:1:3:5", "utf16-le.txt:1:3:5"]
+    },
+    {
+      "id": "GBK setting coexists with BOM-sniffed UTF-16",
+      "encoding": "gbk",
+      "expected": ["gbk.txt:1:2:4", "utf16-be.txt:1:3:5", "utf16-le.txt:1:3:5"]
+    },
+    {
+      "id": "UTF-16 little endian without BOM",
+      "encoding": "utf16le",
+      "expected": ["raw-le.txt:1:3:5", "utf16-be.txt:1:3:5", "utf16-le.txt:1:3:5"]
+    },
+    {
+      "id": "UTF-16 big endian without BOM",
+      "encoding": "utf16be",
+      "expected": ["raw-be.txt:1:3:5", "utf16-be.txt:1:3:5", "utf16-le.txt:1:3:5"]
+    }
+  ]
+}

@@ -7688,6 +7688,19 @@
       "evidence": "固定版 Code-OSS 9 个共享规则场景通过。Alula 用真实 ripgrep、Git 回退及 Flutter/Rust 工作台验证切换与切根。复测命令、平台与边界见 docs/diagnostics/2026-12-06-p06/issue-105-search-ignore-rules.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-600",
+      "name": "P06 SRC-03 全文搜索的隐藏文件、链接与编码",
+      "description": "Issue #106。逐根应用链接跟随和文件编码，保留二进制过滤与有界链接环处理。",
+      "dependencies": [
+        "feat-597",
+        "feat-599"
+      ],
+      "status": "done",
+      "evidence": "固定版 Code-OSS 7 个场景通过。Alula 使用真实 ripgrep、链接夹具和 Rust 编辑器验证路径与 UTF-16 选区。命令和覆盖边界见 docs/diagnostics/2026-12-07-p06/issue-106-search-file-scope.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
