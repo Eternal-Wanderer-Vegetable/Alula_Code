@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### P06 SRC-02 / feat-599 全文搜索忽略规则与排除设置（Issue #105）
+
+- 搜索按根应用本地、父级与全局忽略及三层配置。搜索视图可临时绕过配置排除和忽略规则，手填筛选继续生效。
+- 固定版 Code-OSS 9 个共享规则场景通过。工作台夹具用真实 ripgrep 复验临时切换、重新启用及切根。[复测命令、平台和覆盖边界](docs/diagnostics/2026-12-06-p06/issue-105-search-ignore-rules.md)
+
 ### Platform Availability macOS 与 Windows 复验
 
 - Windows MSAA 烟测加载固定文本文件。macOS 相关 Explorer 用例按 Flutter 测试平台发送修饰键。文件监视用例在真实文件系统上验证工作区边界，在注入事件下验证兄弟分支的精确刷新。[失败复现与复验](docs/diagnostics/2026-12-06-p06/platform-availability.md)

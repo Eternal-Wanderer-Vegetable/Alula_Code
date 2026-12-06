@@ -7,18 +7,65 @@ import 'package:path/path.dart' as p;
 class SearchPathFilter {
   const SearchPathFilter.all()
       : _includes = const [],
-        _excludes = const [];
+        _excludes = const [],
+        _ripgrepIncludes = const [],
+        _settings = null,
+        _root = '';
 
-  SearchPathFilter._(Iterable<String> includes, Iterable<String> excludes)
-      : _includes = _compile(includes),
+  SearchPathFilter._({
+    required String root,
+    required List<String> globalIncludes,
+    required List<String> scopedIncludes,
+    required Iterable<String> excludes,
+    required SearchFolderSettings? settings,
+  })  : _root = root,
+        _settings = settings,
+        _includes = _compile([...globalIncludes, ...scopedIncludes]),
+        _ripgrepIncludes = {
+          ...globalIncludes.where((pattern) => pattern.isNotEmpty),
+          for (final pattern in scopedIncludes)
+            ..._includeWithAncestors(pattern),
+        },
         _excludes = _compile(excludes);
 
+  final String _root;
   final List<Glob> _includes;
   final List<Glob> _excludes;
+  final Iterable<String> _ripgrepIncludes;
+  final SearchFolderSettings? _settings;
 
-  bool allows(String path) =>
+  bool? get useIgnoreFiles => _settings?._useIgnoreFiles;
+  bool? get useGlobalIgnoreFiles => _settings?._useGlobalIgnoreFiles;
+
+  bool allows(String path, {bool ripgrep = false}) =>
       (_includes.isEmpty || _includes.any((glob) => glob.matches(path))) &&
-      !_excludes.any((glob) => glob.matches(path));
+      !_excludes.any((glob) => glob.matches(path)) &&
+      !(_settings?._excludesPath(_root, path, ripgrep: ripgrep) ?? false);
+
+  Iterable<String> get ripgrepArguments sync* {
+    final settings = _settings;
+    if (settings != null) {
+      yield '--hidden';
+      yield '--no-require-git';
+      if (!settings._useIgnoreFiles) {
+        yield '--no-ignore';
+      } else {
+        if (!settings._useParentIgnoreFiles) yield '--no-ignore-parent';
+        if (!settings._useGlobalIgnoreFiles) yield '--no-ignore-global';
+      }
+      if (!Platform.isLinux) yield '--ignore-file-case-insensitive';
+    }
+    for (final pattern in _ripgrepIncludes) {
+      yield Platform.isLinux ? '--glob' : '--iglob';
+      yield pattern;
+    }
+    if (settings != null) {
+      for (final pattern in settings._plainExcludes) {
+        yield Platform.isLinux ? '--glob' : '--iglob';
+        yield '!${_anchorGlob(pattern)}';
+      }
+    }
+  }
 
   /// [roots] maps filesystem paths to the labels displayed in the workbench.
   /// A qualified include restricts the roots first. Within a selected root,
@@ -28,6 +75,7 @@ class SearchPathFilter {
     required bool multiRoot,
     required String include,
     required String exclude,
+    Map<String, SearchFolderSettings> settings = const {},
   }) {
     final includes = _parse(include, roots, multiRoot);
     final excludes = _parse(exclude, roots, multiRoot);
@@ -36,8 +84,11 @@ class SearchPathFilter {
         if ((includes.scoped.isEmpty || includes.scoped.containsKey(root)) &&
             !(excludes.scoped[root]?.contains('') ?? false))
           root: SearchPathFilter._(
-            [...includes.global, ...?includes.scoped[root]],
-            [...excludes.global, ...?excludes.scoped[root]],
+            root: root,
+            globalIncludes: includes.global,
+            scopedIncludes: includes.scoped[root] ?? const [],
+            excludes: [...excludes.global, ...?excludes.scoped[root]],
+            settings: settings[root],
           ),
     };
   }
@@ -47,6 +98,114 @@ class SearchPathFilter {
           if (pattern.isNotEmpty)
             Glob(pattern, context: p.posix, caseSensitive: Platform.isLinux),
       ];
+}
+
+/// A snapshot of the search settings that apply to one workspace folder.
+class SearchFolderSettings {
+  SearchFolderSettings(
+    Iterable<Map<String, Object?>> configurations, {
+    bool useExcludesAndIgnoreFiles = true,
+  }) {
+    if (!useExcludesAndIgnoreFiles) {
+      _useIgnoreFiles = false;
+      return;
+    }
+    final fileExcludes = <String, Object?>{
+      '**/.git': true,
+      '**/.svn': true,
+      '**/.hg': true,
+      '**/.jj': true,
+      '**/.DS_Store': true,
+      '**/Thumbs.db': true,
+    };
+    final searchExcludes = <String, Object?>{
+      '**/node_modules': true,
+      '**/bower_components': true,
+      '**/*.code-search': true,
+    };
+    for (final configuration in configurations) {
+      if (configuration['search.useIgnoreFiles'] case final bool enabled) {
+        _useIgnoreFiles = enabled;
+      }
+      if (configuration['search.useParentIgnoreFiles']
+          case final bool enabled) {
+        _useParentIgnoreFiles = enabled;
+      }
+      if (configuration['search.useGlobalIgnoreFiles']
+          case final bool enabled) {
+        _useGlobalIgnoreFiles = enabled;
+      }
+      _mergeExcludes(fileExcludes, configuration['files.exclude']);
+      _mergeExcludes(searchExcludes, configuration['search.exclude']);
+    }
+    for (final MapEntry(key: pattern, :value) in {
+      ...fileExcludes,
+      ...searchExcludes,
+    }.entries) {
+      if (pattern.isEmpty) continue;
+      final when = value is Map ? value['when'] : null;
+      if (value != true &&
+          (when is! String || !when.contains(r'$(basename)'))) {
+        continue;
+      }
+      try {
+        final globs = SearchPathFilter._compile(
+          when == null ? _withDescendants(pattern) : [pattern],
+        );
+        for (final glob in globs) {
+          glob.matches('');
+        }
+        if (when == null) _plainExcludes.add(pattern);
+        _excludes.add((globs: globs, when: when as String?));
+      } on FormatException {
+        // Ignore malformed settings entries as the Explorer does.
+      }
+    }
+  }
+
+  bool _useIgnoreFiles = true;
+  bool _useParentIgnoreFiles = false;
+  bool _useGlobalIgnoreFiles = false;
+  final _plainExcludes = <String>[];
+  final _excludes = <({List<Glob> globs, String? when})>[];
+
+  bool _excludesPath(String root, String path, {required bool ripgrep}) =>
+      _excludes.any((rule) {
+        final when = rule.when;
+        if (when == null && ripgrep) return false;
+        if (!rule.globs.any((glob) => glob.matches(path))) return false;
+        if (when == null) return true;
+        final sibling = when.replaceFirst(
+          r'$(basename)',
+          p.posix.basenameWithoutExtension(path),
+        );
+        if (sibling != p.basename(sibling) || sibling == '..') return false;
+        final directory = p.join(root, p.posix.dirname(path));
+        return FileSystemEntity.typeSync(p.join(directory, sibling),
+                followLinks: false) !=
+            FileSystemEntityType.notFound;
+      });
+
+  static void _mergeExcludes(Map<String, Object?> target, Object? value) {
+    if (value is! Map) return;
+    for (final MapEntry(key: pattern, :value) in value.entries) {
+      if (pattern is String) target[pattern] = value;
+    }
+  }
+}
+
+String _anchorGlob(String pattern) =>
+    pattern.startsWith('**') || pattern.startsWith('/') ? pattern : '/$pattern';
+
+// Ripgrep must be allowed to traverse an ignored ancestor of an explicitly
+// included path. Keep the exact file selection in [SearchPathFilter.allows].
+Iterable<String> _includeWithAncestors(String pattern) sync* {
+  final components = _splitPatterns(pattern, separator: '/', trim: false);
+  var prefix = '';
+  for (final part in components) {
+    prefix = prefix.isEmpty ? part : '$prefix/$part';
+    yield _anchorGlob(prefix);
+  }
 }
 
 ({List<String> global, Map<String, List<String>> scoped}) _parse(
@@ -108,7 +267,11 @@ List<String> _withDescendants(String pattern) => [
       if (pattern.isNotEmpty && !pattern.endsWith('**')) '$pattern/**',
     ];
 
-Iterable<String> _splitPatterns(String input) sync* {
+Iterable<String> _splitPatterns(
+  String input, {
+  String separator = ',',
+  bool trim = true,
+}) sync* {
   var start = 0;
   var braces = 0;
   var inClass = false;
@@ -122,12 +285,15 @@ Iterable<String> _splitPatterns(String input) sync* {
         braces++;
       case '}' when !inClass && braces > 0:
         braces--;
-      case ',' when !inClass && braces == 0:
-        final pattern = input.substring(start, i).trim();
+      case final character
+          when character == separator && !inClass && braces == 0:
+        final segment = input.substring(start, i);
+        final pattern = trim ? segment.trim() : segment;
         if (pattern.isNotEmpty) yield pattern;
         start = i + 1;
     }
   }
-  final pattern = input.substring(start).trim();
+  final segment = input.substring(start);
+  final pattern = trim ? segment.trim() : segment;
   if (pattern.isNotEmpty) yield pattern;
 }

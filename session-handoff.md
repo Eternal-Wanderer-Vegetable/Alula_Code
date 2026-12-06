@@ -4,6 +4,11 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
+Issue #105 对应 P06 SRC-02 / feat-599，分支 `codex/issue-105-search-ignore` 基于 `622e4734`。按根合并的忽略和排除配置位于 `app/lib/search/search_path_filter.dart`，子进程参数和流式过滤位于 `app/lib/search/search_service.dart`，临时开关和切根入口位于 `app/lib/workbench/workbench_page.dart`。
+
+- 固定版 Code-OSS 与 Alula 复用规则夹具。Git 回退、原生桌面和 macOS 设备覆盖边界见[验收记录](docs/diagnostics/2026-12-06-p06/issue-105-search-ignore-rules.md)。
+- 下次从最新 `main` 核对 #105 关联 PR 和 CI，按 docs/03 接续下一个独立任务。
+
 Platform Availability 的修复位于 `codex/fix-platform-availability`。Windows MSAA 固定夹具在 `.github/workflows/platform-availability.yml`。两个 Explorer 测试分别覆盖桌面测试平台键位，原生 watcher 测试校验工作区外的不失效边界。回看当前 PR 提交对应的 Platform Availability 三端状态。[复验记录](docs/diagnostics/2026-12-06-p06/platform-availability.md)
 
 Issue #104 对应 P06 SRC-02 / feat-598，分支 `codex/issue-104-search-path-filters` 已与 `59df8660` 对齐。路径条件编译位于 `app/lib/search/search_path_filter.dart`，各根流式搜索复用 `app/lib/search/search_service.dart`，筛选输入和结果回跳位于 `app/lib/workbench/workbench_page.dart`。[验收记录](docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md)

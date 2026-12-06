@@ -7676,6 +7676,18 @@
       "evidence": "Windows 固定版 Code-OSS 12 个共享场景通过。Windows 与 WSL2 Ubuntu 专项各 26 项通过，含真实 ripgrep、Git 回退、次根回跳和跨根命中上限。复测命令与覆盖边界见 docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-599",
+      "name": "P06 SRC-02 全文搜索忽略规则与排除设置",
+      "description": "Issue #105。实现嵌套、父级和全局忽略规则、配置排除与搜索视图开关，按当前工作区根解析。",
+      "dependencies": [
+        "feat-598"
+      ],
+      "status": "done",
+      "evidence": "固定版 Code-OSS 9 个共享规则场景通过。Alula 用真实 ripgrep、Git 回退及 Flutter/Rust 工作台验证切换与切根。复测命令、平台与边界见 docs/diagnostics/2026-12-06-p06/issue-105-search-ignore-rules.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
     }
   ],
   "active_track": "vscode-builtin-parity",
