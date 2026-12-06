@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### P05.512 Linux X11 辅助窗复测（Issue #68）
+
+- WSL2 与 Hyper-V Ubuntu 来宾复现 Flutter 的 shader 清理告警。Flutter 3.50.2 在来宾的默认 GL 完成关闭和移交，但仍产生日志告警。两套 SDK 的来宾 GLES 各有一次在关闭后记录 glibc 堆错误，固定版复跑通过。默认 GL 和 GLES 的上游最小示例在 3.50.2 下共 12 次关闭均有告警。
+- #68 保持开放，候选宿主修复已在两处 GLES 验证中消除告警。Hyper-V 默认 GL 仍出现堆错误，尚未通过关闭验收。#67 仍需直接连接实体显示器的 Linux 桌面。[专项证据](docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md)
+
 ### Platform Availability macOS 与 Windows 复验
 
 - Windows MSAA 烟测加载固定文本文件。macOS 相关 Explorer 用例按 Flutter 测试平台发送修饰键。文件监视用例在真实文件系统上验证工作区边界，在注入事件下验证兄弟分支的精确刷新。[失败复现与复验](docs/diagnostics/2026-12-06-p06/platform-availability.md)

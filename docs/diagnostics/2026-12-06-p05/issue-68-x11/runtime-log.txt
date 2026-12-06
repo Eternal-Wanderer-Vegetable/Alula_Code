@@ -1,0 +1,58 @@
+[Alula 3.47.8 default]
+PASS Alt+F4 closes auxiliary and leaves main visible
+PASS auxiliary reopened with matching client pixels
+PASS title bar closes auxiliary and leaves main visible
+PASS main saves the unsaved auxiliary edit after handoff
+** (com.alula.alula_app:889051): WARNING **: 21:34:51.264: Failed to cleanup compositor shaders, unable to make OpenGL context current
+** (com.alula.alula_app:889051): WARNING **: 21:34:56.500: Failed to cleanup compositor shaders, unable to make OpenGL context current
+[Alula 3.50.2 default]
+** (com.alula.alula_app:898188): WARNING **: 21:39:33.972: Timed out waiting for OpenGL frame of size 1280x720 (have 0x0)
+** (com.alula.alula_app:898188): WARNING **: 21:39:34.154: Timed out waiting for OpenGL frame of size 1200x760 (have 0x0)
+TimeoutError: Alula native auxiliary window
+[Flutter 3.50.2 stock default run 1]
+sample: opening views=1
+sample: opened views=2
+sample: destroying
+** (com.example.window_close_sample:903240): WARNING **: 21:45:01.209: Failed to cleanup compositor shaders, unable to make OpenGL context current
+sample: closed views=1
+[Flutter 3.50.2 stock default run 2]
+sample: opening views=1
+sample: opened views=2
+sample: destroying
+** (com.example.window_close_sample:903352): WARNING **: 21:45:05.542: Failed to cleanup compositor shaders, unable to make OpenGL context current
+sample: closed views=1
+[Flutter 3.50.2 stock default run 3]
+sample: opening views=1
+sample: opened views=2
+sample: destroying
+** (com.example.window_close_sample:903564): WARNING **: 21:45:09.876: Failed to cleanup compositor shaders, unable to make OpenGL context current
+sample: closed views=1
+[Alula 3.47.8 gles]
+PASS Alt+F4 closes auxiliary and leaves main visible
+PASS auxiliary reopened with matching client pixels
+PASS title bar closes auxiliary and leaves main visible
+PASS main saves the unsaved auxiliary edit after handoff
+** (com.alula.alula_app:890103): WARNING **: 21:35:15.056: Failed to cleanup compositor shaders, unable to make OpenGL context current
+** (com.alula.alula_app:890103): WARNING **: 21:35:20.268: Failed to cleanup compositor shaders, unable to make OpenGL context current
+[Alula 3.50.2 gles]
+** (com.alula.alula_app:899442): WARNING **: 21:40:26.938: Timed out waiting for OpenGL frame of size 1280x720 (have 0x0)
+** (com.alula.alula_app:899442): WARNING **: 21:40:27.173: Timed out waiting for OpenGL frame of size 1200x760 (have 0x0)
+TimeoutError: Alula native auxiliary window
+[Flutter 3.50.2 stock gles run 1]
+sample: opening views=1
+sample: opened views=2
+sample: destroying
+** (com.example.window_close_sample:903672): WARNING **: 21:45:14.206: Failed to cleanup compositor shaders, unable to make OpenGL context current
+sample: closed views=1
+[Flutter 3.50.2 stock gles run 2]
+sample: opening views=1
+sample: opened views=2
+sample: destroying
+** (com.example.window_close_sample:903776): WARNING **: 21:45:18.538: Failed to cleanup compositor shaders, unable to make OpenGL context current
+sample: closed views=1
+[Flutter 3.50.2 stock gles run 3]
+sample: opening views=1
+sample: opened views=2
+sample: destroying
+** (com.example.window_close_sample:903999): WARNING **: 21:45:22.865: Failed to cleanup compositor shaders, unable to make OpenGL context current
+sample: closed views=1

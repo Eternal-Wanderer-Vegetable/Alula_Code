@@ -4,6 +4,11 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
+Issue #68 的 Linux X11 复测位于 codex/issue-68-linux-x11-lifecycle，基于 622e4734。Flutter 3.47.8 与 3.50.2 在 Hyper-V 来宾的默认 GL 均完成文档移交，仍出现 shader 清理告警。GLES 两次失败分别记录 glibc 堆错误，固定版正常启动复跑通过。Flutter 3.50.2 的上游最小示例两处环境均复现。[复测与探针](docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md)
+
+- 阻塞项：候选宿主修复已消除观测到的 shader 清理告警，来宾仍出现堆错误，尚无定位栈。#67 需要连接实体显示器的 Linux 桌面。
+- 下次首步：检查 Flutter #197516 是否有可用修复，使用记录的 Linux X11 夹具复测候选版本并收集来宾失败栈。
+
 Platform Availability 的修复位于 `codex/fix-platform-availability`。Windows MSAA 固定夹具在 `.github/workflows/platform-availability.yml`。两个 Explorer 测试分别覆盖桌面测试平台键位，原生 watcher 测试校验工作区外的不失效边界。回看当前 PR 提交对应的 Platform Availability 三端状态。[复验记录](docs/diagnostics/2026-12-06-p06/platform-availability.md)
 
 Issue #104 对应 P06 SRC-02 / feat-598，分支 `codex/issue-104-search-path-filters` 已与 `59df8660` 对齐。路径条件编译位于 `app/lib/search/search_path_filter.dart`，各根流式搜索复用 `app/lib/search/search_service.dart`，筛选输入和结果回跳位于 `app/lib/workbench/workbench_page.dart`。[验收记录](docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md)
