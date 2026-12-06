@@ -1,0 +1,23 @@
+{
+  "files": {
+    "unicode.txt": "before\r\n😀 Café café cafÉine\r\n猫foo foo foo猫 foo_bar subfoo\r\nAlpha. Alpha?\r\n😀 first\r\n第二 tail\r\nafter\r\ngap\r\n😀 first\r\n第二 last",
+    "lf.txt": "before\n😀 first\n第二 tail\nafter",
+    "bom.txt": "﻿😀 Café\r\n"
+  },
+  "cases": [
+    {"id":"case-insensitive-unicode","query":"café","expected":{"matches":{"bom.txt":[[1,3,1,7]],"unicode.txt":[[2,3,2,7],[2,8,2,12],[2,13,2,17]]},"context":{}}},
+    {"id":"case-sensitive-unicode","query":"Café","caseSensitive":true,"expected":{"matches":{"bom.txt":[[1,3,1,7]],"unicode.txt":[[2,3,2,7]]},"context":{}}},
+    {"id":"whole-word","query":"foo","wholeWord":true,"expected":{"matches":{"unicode.txt":[[3,5,3,8]]},"context":{}}},
+    {"id":"punctuated-whole-word","query":"Alpha.","wholeWord":true,"expected":{"matches":{"unicode.txt":[[4,0,4,6]]},"context":{}}},
+    {"id":"literal-metacharacter","query":"Alpha.","expected":{"matches":{"unicode.txt":[[4,0,4,6]]},"context":{}}},
+    {"id":"regex-with-anchor","query":"Alpha[?]$","isRegExp":true,"expected":{"matches":{"unicode.txt":[[4,7,4,13]]},"context":{}}},
+    {"id":"regex-word-boundaries","query":"f[o]+","isRegExp":true,"wholeWord":true,"expected":{"matches":{"unicode.txt":[[3,5,3,8],[3,9,3,12],[3,14,3,17]]},"context":{}}},
+    {"id":"literal-multiline","query":"first\n第二","expected":{"matches":{"lf.txt":[[2,3,3,2]],"unicode.txt":[[5,3,6,2],[9,3,10,2]]},"context":{}}},
+    {"id":"regex-multiline-context","query":"first\\n第.","isRegExp":true,"contextLines":1,"expected":{"matches":{"unicode.txt":[[5,3,6,2],[9,3,10,2]],"lf.txt":[[2,3,3,2]]},"context":{"unicode.txt":[[4,"Alpha. Alpha?"],[7,"after"],[8,"gap"]],"lf.txt":[[1,"before"],[4,"after"]]}}},
+    {"id":"regex-newline-class","query":"first[\\nX]第二","isRegExp":true,"expected":{"matches":{"lf.txt":[[2,3,3,2]],"unicode.txt":[[5,3,6,2],[9,3,10,2]]},"context":{}}},
+    {"id":"regex-lookbehind-newline","query":"(?<=first\\n)第.","isRegExp":true,"expected":{"matches":{"lf.txt":[[3,0,3,2]]},"context":{}}},
+    {"id":"regex-unicode-escape","query":"\\u{1F600} Café","isRegExp":true,"expected":{"matches":{"bom.txt":[[1,0,1,7]],"unicode.txt":[[2,0,2,7]]},"context":{}}},
+    {"id":"invalid-regex","query":"[","isRegExp":true,"expected":{"matches":{},"context":{},"error":true}},
+    {"id":"no-match","query":"nothing-matches","expected":{"matches":{},"context":{}}}
+  ]
+}

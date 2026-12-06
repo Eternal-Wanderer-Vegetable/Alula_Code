@@ -4,6 +4,30 @@ import '../bridge/alula_core.dart';
 import '../search/search_service.dart';
 import 'editor_rendering.dart';
 
+/// Maps disk offsets onto the LF-normalized editor buffer after checking text.
+SearchHit? projectWorkspaceSearchHit(SearchHit hit, String documentText) {
+  if (hit.lineText == documentText) return hit;
+  final crlf = RegExp(r'\r\n');
+  if (hit.lineText.replaceAll(crlf, '\n') != documentText) return null;
+  final carriageReturns =
+      crlf.allMatches(hit.lineText).map((match) => match.start);
+  int project(int offset) =>
+      offset -
+      carriageReturns.takeWhile((position) => position < offset).length;
+  return SearchHit(
+    path: hit.path,
+    line: hit.line,
+    lineText: documentText,
+    matchRanges: [
+      for (final range in hit.matchRanges)
+        SearchHitRange(
+          startUtf16: project(range.startUtf16),
+          endUtf16: project(range.endUtf16),
+        ),
+    ],
+  );
+}
+
 /// Builds decorations for one selected workspace-search result.
 ///
 /// Ripgrep submatches are exact UTF-16 ranges. The git-grep fallback only
@@ -33,7 +57,7 @@ List<EditorRangeDecoration> buildWorkspaceSearchDecorations({
   }
 
   final line = hit.line - 1;
-  if (line < firstVisibleLine ||
+  if ((line < firstVisibleLine && !hit.lineText.contains('\n')) ||
       line > lastVisibleLine ||
       line < 0 ||
       line >= documentLineCount ||

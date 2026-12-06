@@ -895,13 +895,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 搜索视图（feat-search） ----------
   final _searchQuery = TextEditingController();
-  List<SearchHit> _searchHits = [];
+  List<SearchResultLine> _searchResults = [];
+  int _searchMatchCount = 0;
   SearchHit? _selectedSearchHit;
   int _selectedSearchDocId = -1;
   int _selectedSearchDocVersion = -1;
   bool _searching = false;
   String? _searchBackendLabel;
   bool _searchCaseSensitive = false;
+  bool _searchWholeWord = false;
+  bool _searchIsRegExp = false;
+  int _searchContextLines = 0;
   StreamSubscription<SearchHit>? _searchSub;
   Future<void> _searchCleanup = Future<void>.value();
   Timer? _searchProgressDelay;
@@ -8373,6 +8377,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           'activeStandardPanelTab': PanelViewTab.values[_panelTab.index].name,
         if (_searchQuery.text.isNotEmpty) 'searchViewQuery': _searchQuery.text,
         if (_searchCaseSensitive) 'searchViewCaseSensitive': true,
+        if (_searchWholeWord) 'searchViewWholeWord': true,
+        if (_searchIsRegExp) 'searchViewRegex': true,
+        if (_searchContextLines != 0)
+          'searchViewContextLines': _searchContextLines,
         'focused': _focusedRegion,
         'openEditorsCollapsed': _openEditorsCollapsed,
         'openEditorsSortOrder': _openEditorsSortOrder.name,
@@ -8868,6 +8876,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final searchQuery = data['searchViewQuery'];
       if (searchQuery is String) _searchQuery.text = searchQuery;
       _searchCaseSensitive = data['searchViewCaseSensitive'] == true;
+      _searchWholeWord = data['searchViewWholeWord'] == true;
+      _searchIsRegExp = data['searchViewRegex'] == true;
+      final searchContextLines = data['searchViewContextLines'];
+      _searchContextLines =
+          searchContextLines is int ? searchContextLines.clamp(0, 10) : 0;
       final group = _focused;
       final editor = group.active;
       if (editor != null && !_layout.isCollapsed(group.region)) {
@@ -17123,7 +17136,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitEntries = [];
     _gitError = null;
     _searching = false;
-    _searchHits = [];
+    _searchResults = [];
+    _searchMatchCount = 0;
     _searchBackendLabel = null;
     _searchOutcome = null;
     _selectedSearchHit = null;
@@ -32098,13 +32112,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 搜索视图 ----------
 
-  Future<void> _runSearch() async {
-    final query = _searchQuery.text;
-    final caseSensitive = _searchCaseSensitive;
-    await _searchWorkspace(query, caseSensitive);
-  }
+  Future<void> _runSearch() => _searchWorkspace(
+        _searchQuery.text,
+        caseSensitive: _searchCaseSensitive,
+        wholeWord: _searchWholeWord,
+        isRegExp: _searchIsRegExp,
+        contextLines: _searchContextLines,
+      );
 
-  Future<void> _searchWorkspace(String query, bool caseSensitive) async {
+  Future<void> _searchWorkspace(
+    String query, {
+    required bool caseSensitive,
+    required bool wholeWord,
+    required bool isRegExp,
+    required int contextLines,
+  }) async {
     final service = _searchService;
     final cleanup = _stopWorkspaceSearch();
     final generation = _searchGen;
@@ -32116,7 +32138,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     setState(() {
       _searching = service != null && query.trim().isNotEmpty;
-      _searchHits = [];
+      _searchResults = [];
+      _searchMatchCount = 0;
       _searchBackendLabel = null;
       _searchOutcome = null;
       _selectedSearchHit = null;
@@ -32149,7 +32172,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _clearSearchProgress();
       setState(() {
         _searching = false;
-        if (failure != null) _searchHits = [];
+        if (failure != null) {
+          _searchResults = [];
+          _searchMatchCount = 0;
+        }
         _searchOutcome = failure;
       });
       if (failure == null) return;
@@ -32162,7 +32188,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           WorkbenchNotificationAction(
             label: '重试搜索',
             run: () async {
-              if (current()) await _searchWorkspace(query, caseSensitive);
+              if (!current()) return;
+              await _searchWorkspace(
+                query,
+                caseSensitive: caseSensitive,
+                wholeWord: wholeWord,
+                isRegExp: isRegExp,
+                contextLines: contextLines,
+              );
             },
           ),
         ],
@@ -32172,6 +32205,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _searchSub = service.search(
       query,
       caseSensitive: caseSensitive,
+      wholeWord: wholeWord,
+      isRegExp: isRegExp,
+      contextLines: contextLines,
+      onContext: (line) {
+        if (current()) setState(() => _searchResults.add(line));
+      },
       onBackend: (resolved) {
         if (!current()) return;
         backend = resolved;
@@ -32185,12 +32224,31 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       },
     ).listen(
       (hit) {
-        if (current()) setState(() => _searchHits.add(hit));
+        if (!current()) return;
+        setState(() {
+          _searchMatchCount += hit.matchCount;
+          if (hit.matchRanges.length <= 1) {
+            _searchResults.add(hit);
+          } else {
+            for (final range in hit.matchRanges) {
+              _searchResults.add(SearchHit(
+                path: hit.path,
+                line: hit.line,
+                lineText: hit.lineText,
+                matchRanges: [range],
+              ));
+            }
+          }
+        });
       },
       onDone: () => finish(
         failure: backend == null ? '搜索不可用：需要 ripgrep 或 Git 工作树。' : null,
       ),
-      onError: (Object error) => finish(failure: '搜索失败：$error'),
+      onError: (Object error) => finish(
+        failure: error is FormatException
+            ? '搜索失败：无效正则表达式（${error.message}）'
+            : '搜索失败：$error',
+      ),
       cancelOnError: true,
     );
   }
@@ -32234,35 +32292,65 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  /// 打开命中的文件并跳转到对应行。
-  Future<void> _openSearchHit(SearchHit hit) async {
+  /// Opens a search result and reveals its verified UTF-16 selection.
+  Future<void> _openSearchHit(SearchResultLine result) async {
     final root = _workspaceRoot;
     if (root == null) return;
+    final generation = _searchGen;
     setState(() {
       _selectedSearchHit = null;
       _selectedSearchDocId = -1;
       _selectedSearchDocVersion = -1;
     });
-    final sep = root.endsWith('/') || root.endsWith('\\') ? '' : '/';
-    await _openFileByPath('$root$sep${hit.path}');
-    if (!mounted) return;
+    final path = p.join(root, result.path);
+    await _openFileByPath(path);
+    if (!mounted || _disposing || _searchGen != generation) return;
     final active = _active;
-    if (active == null) return;
-    final lines = active.text.split('\n');
-    final requestedLine = hit.line - 1;
-    final line = requestedLine.clamp(0, lines.length - 1).toInt();
-    final lineOffset = active.doc.lineOffset(line);
+    if (active == null ||
+        active.path == null ||
+        _canonicalPath(active.path!) != _canonicalPath(path)) {
+      return;
+    }
+    final doc = active.doc;
+    final firstLine = doc.lineOffset(0);
+    final requestedLine = result.line - 1;
+    final line = requestedLine.clamp(0, firstLine.lineCount - 1);
+    final lineOffset = line == 0 ? firstLine : doc.lineOffset(line);
+    final start = lineOffset.offsetUtf16;
+    SearchHit? hit;
+    if (result is SearchHit && line == requestedLine) {
+      final includesLineEnding = result.lineText.endsWith('\n');
+      final nextLine = line +
+          '\n'.allMatches(result.lineText).length +
+          (includesLineEnding ? 0 : 1);
+      if (nextLine <= lineOffset.lineCount) {
+        final end = nextLine == lineOffset.lineCount
+            ? lineOffset.totalUtf16Length
+            : doc.lineOffset(nextLine).offsetUtf16;
+        // Read only the result's lines, bounded by the search preview length.
+        if (end - start <= result.lineText.length + 2) {
+          final text = _readDocumentRange(active, start, end);
+          hit = projectWorkspaceSearchHit(
+            result,
+            includesLineEnding ? text : text.replaceFirst(RegExp(r'\r?\n$'), ''),
+          );
+        }
+      }
+    }
+    final range =
+        hit == null || hit.matchRanges.isEmpty ? null : hit.matchRanges.first;
     _setDocSelection(
       active,
-      TextSelection.collapsed(offset: lineOffset.offsetUtf16),
+      TextSelection(
+        baseOffset: start + (range?.startUtf16 ?? 0),
+        extentOffset: start + (range?.endUtf16 ?? 0),
+      ),
     );
-    final hitStillMatchesDocument =
-        line == requestedLine && lines[line] == hit.lineText;
+    if (hit == null || doc.version != lineOffset.version) return;
     setState(() {
-      _selectedSearchHit = hitStillMatchesDocument ? hit : null;
-      _selectedSearchDocId = hitStillMatchesDocument ? active.id : -1;
-      _selectedSearchDocVersion =
-          hitStillMatchesDocument ? active.doc.version : -1;
+      _selectedSearchHit = hit;
+      _selectedSearchDocId = active.id;
+      _selectedSearchDocVersion = doc.version;
     });
   }
 
@@ -35630,21 +35718,50 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 侧栏：搜索 ----------
 
   Widget _buildSearchPanel({required bool autofocus}) {
-    return Container(
-      color: const Color(0xFF181B20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-            child: Row(
-              children: [
-                Expanded(
+    void updateOption(VoidCallback update) {
+      setState(update);
+      _scheduleStateSave();
+      unawaited(_runSearch());
+    }
+
+    void insertLineBreak() {
+      final value = _searchQuery.value;
+      final selection = value.selection;
+      final start = selection.isValid ? selection.start : value.text.length;
+      final end = selection.isValid ? selection.end : start;
+      _searchQuery.value = TextEditingValue(
+        text: value.text.replaceRange(start, end, '\n'),
+        selection: TextSelection.collapsed(offset: start + 1),
+      );
+      _scheduleStateSave();
+    }
+
+    final controls = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: CallbackShortcuts(
+                  bindings: {
+                    const SingleActivator(LogicalKeyboardKey.enter):
+                        _runSearch,
+                    const SingleActivator(LogicalKeyboardKey.numpadEnter):
+                        _runSearch,
+                    const SingleActivator(LogicalKeyboardKey.enter,
+                        shift: true): insertLineBreak,
+                  },
                   child: TextField(
                     key: const ValueKey('search-input'),
                     controller: _searchQuery,
                     focusNode: _searchViewFocus,
                     autofocus: autofocus,
+                    minLines: 1,
+                    maxLines: 4,
+                    textInputAction: TextInputAction.done,
                     style: const TextStyle(fontSize: 12),
                     decoration: const InputDecoration(
                       hintText: '搜索（Enter 执行）',
@@ -35658,87 +35775,174 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     onSubmitted: (_) => _runSearch(),
                   ),
                 ),
+              ),
+              IconButton(
+                tooltip: '搜索',
+                onPressed: _runSearch,
+                icon: const Icon(Icons.search, size: 16),
+                visualDensity: VisualDensity.compact,
+              ),
+              if (_searching)
                 IconButton(
-                  tooltip: '区分大小写',
-                  onPressed: () {
-                    setState(
-                        () => _searchCaseSensitive = !_searchCaseSensitive);
-                    _scheduleStateSave();
-                  },
-                  icon: Text('Aa',
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: _searchCaseSensitive
-                              ? Colors.lightBlueAccent
-                              : Colors.grey.shade400)),
+                  key: const ValueKey('search-cancel'),
+                  tooltip: '取消搜索',
+                  onPressed: _cancelWorkspaceSearch,
+                  icon: const Icon(Icons.close, size: 16),
                   visualDensity: VisualDensity.compact,
                 ),
-                IconButton(
-                  tooltip: '搜索',
-                  onPressed: _runSearch,
-                  icon: const Icon(Icons.search, size: 16),
-                  visualDensity: VisualDensity.compact,
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _searchOptionButton(
+                label: '区分大小写',
+                glyph: 'Aa',
+                selected: _searchCaseSensitive,
+                onPressed: () => updateOption(
+                    () => _searchCaseSensitive = !_searchCaseSensitive),
+              ),
+              _searchOptionButton(
+                label: '全词匹配',
+                glyph: 'Ab',
+                selected: _searchWholeWord,
+                onPressed: () =>
+                    updateOption(() => _searchWholeWord = !_searchWholeWord),
+              ),
+              _searchOptionButton(
+                label: '使用正则表达式',
+                glyph: '.*',
+                selected: _searchIsRegExp,
+                onPressed: () =>
+                    updateOption(() => _searchIsRegExp = !_searchIsRegExp),
+              ),
+              PopupMenuButton<int>(
+                tooltip: '上下文行数',
+                initialValue: _searchContextLines,
+                onSelected: (value) =>
+                    updateOption(() => _searchContextLines = value),
+                itemBuilder: (_) => [
+                  for (final lines in [0, 1, 2, 3, 5, 10])
+                    PopupMenuItem(value: lines, child: Text('$lines 行')),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text('上下文 $_searchContextLines',
+                      style: const TextStyle(fontSize: 11)),
                 ),
-                if (_searching)
-                  IconButton(
-                    key: const ValueKey('search-cancel'),
-                    tooltip: '取消搜索',
-                    onPressed: _cancelWorkspaceSearch,
-                    icon: const Icon(Icons.close, size: 16),
-                    visualDensity: VisualDensity.compact,
-                  ),
-              ],
-            ),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-            child: Text(
-              _searching
-                  ? '搜索中…'
-                  : _searchOutcome ?? '${_searchBackendLabel == null ? '' : '$_searchBackendLabel · '}${_searchHits.length} 个匹配（上限 500）',
-              key: const ValueKey('search-status'),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
-            ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+          child: Text(
+            _searching
+                ? '搜索中…'
+                : _searchOutcome ?? '${_searchBackendLabel == null ? '' : '$_searchBackendLabel · '}$_searchMatchCount 个匹配（上限 500）',
+            key: const ValueKey('search-status'),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
           ),
-          const Divider(height: 1),
-          Expanded(
-            child: _searchHits.isEmpty
-                ? Center(
-                    child: Text(
-                      _searching || _searchOutcome != null ? '' : '输入关键词后回车搜索',
-                      style:
-                          TextStyle(color: Colors.grey.shade500, fontSize: 12),
+        ),
+        const Divider(height: 1),
+      ],
+    );
+    return Container(
+      color: const Color(0xFF181B20),
+      child: LayoutBuilder(builder: (context, constraints) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: math.max(0, constraints.maxHeight - 24),
+              ),
+              child: SingleChildScrollView(primary: false, child: controls),
+            ),
+            Expanded(
+              child: _searchResults.isEmpty
+                  ? Center(
+                      child: Text(
+                        _searching || _searchOutcome != null ? '' : '输入关键词后回车搜索',
+                        style:
+                            TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: _searchResults.length,
+                      itemBuilder: (context, i) {
+                        final result = _searchResults[i];
+                        return Material(
+                          type: MaterialType.transparency,
+                          child: ListTile(
+                            key: ValueKey('search-hit-$i'),
+                            dense: true,
+                            title: _searchResultPreview(result),
+                            subtitle: Text('${_nameOf(result.path)} · 行 ${result.line}',
+                                style: TextStyle(
+                                    fontSize: 10, color: Colors.grey.shade500),
+                                overflow: TextOverflow.ellipsis),
+                            onTap: () => _openSearchHit(result),
+                          ),
+                        );
+                      },
                     ),
-                  )
-                : ListView.builder(
-                    itemCount: _searchHits.length,
-                    itemBuilder: (context, i) {
-                      final hit = _searchHits[i];
-                      return Material(
-                        type: MaterialType.transparency,
-                        child: ListTile(
-                          key: ValueKey('search-hit-$i'),
-                          dense: true,
-                          title: Text(hit.lineText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12)),
-                          subtitle: Text('${_nameOf(hit.path)} · 行 ${hit.line}',
-                              style: TextStyle(
-                                  fontSize: 10, color: Colors.grey.shade500),
-                              overflow: TextOverflow.ellipsis),
-                          onTap: () => _openSearchHit(hit),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
+            ),
+          ],
+        );
+      }),
     );
   }
+
+  Widget _searchResultPreview(SearchResultLine result) {
+    if (result is SearchContextLine) {
+      return Text(result.lineText,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 12, color: Colors.grey.shade400));
+    }
+    final hit = result as SearchHit;
+    const style = TextStyle(fontSize: 12);
+    if (hit.matchRanges.isEmpty) {
+      return Text(hit.lineText,
+          maxLines: 3, overflow: TextOverflow.ellipsis, style: style);
+    }
+    final range = hit.matchRanges.first;
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: hit.lineText.substring(0, range.startUtf16)),
+        TextSpan(
+          text: hit.lineText.substring(range.startUtf16, range.endUtf16),
+          style: const TextStyle(backgroundColor: Color(0x554E86CC)),
+        ),
+        TextSpan(text: hit.lineText.substring(range.endUtf16)),
+      ]),
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+  }
+
+  Widget _searchOptionButton({
+    required String label,
+    required String glyph,
+    required bool selected,
+    required VoidCallback onPressed,
+  }) =>
+      IconButton(
+        tooltip: label,
+        isSelected: selected,
+        onPressed: onPressed,
+        icon: Text(glyph, style: const TextStyle(fontSize: 11)),
+        selectedIcon: Text(glyph,
+            style: const TextStyle(fontSize: 11, color: Colors.lightBlueAccent)),
+        visualDensity: VisualDensity.compact,
+      );
 
   // ---------- 侧栏：源代码管理（Git） ----------
 

@@ -4,6 +4,11 @@ Last Updated: 2026-12-06
 
 ## Current Objective
 
+Issue #103 对应 P06 SRC-01 / feat-597，分支 codex/issue-103-search-options 基于 1d250a07。搜索参数和结果解析位于 app/lib/search/，选项入口与命中选择位于 app/lib/workbench/workbench_page.dart。[复测记录](docs/diagnostics/2026-12-06-p06/issue-103-workspace-search.md)
+
+- 共享夹具复验固定版与 Alula 的 Unicode、LF/CRLF、上下文及错误状态，并验证点击跨行结果后的 Rust 编辑选择。原生桌面窗口与 macOS 实机待复测。
+- Next Session 首步：核对 #103 的关联 PR 与 CI，从最新 main 按 docs/03 选择下一独立项。
+
 Issue #102 对应 P06 FS-17 / feat-596，分支 `codex/issue-102-git-timeline` 基于 `99e80781`。历史查询位于 `app/lib/git/git_cli.dart`，提供程序在 `app/lib/workbench/git_timeline.dart`，筛选与预览复用工作台入口。[复测记录](docs/diagnostics/2026-12-06-p06/issue-102-git-timeline.md)
 
 - 已复验 Windows 固定版 Code-OSS 和 Alula 的真实 Git 工作台夹具。Alula 原生窗口、macOS 实机和像素对照留待复测。blame、graph 归 P09。

@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-06 更新）
 
+### P06 SRC-01 / feat-597 全文搜索匹配选项与跨行结果（Issue #103）
+
+- 复用 ripgrep，支持大小写、全词、正则、跨行与上下文。匹配范围换算为 UTF-16，CRLF 结果在 LF 编辑缓冲区内精确定位。
+- 固定版 Code-OSS 运行 14 个共享用例。Windows 完整门禁通过，Flutter 2,419 项通过、6 项跳过。WSL2 搜索和宿主入口专项通过 42 项。复测命令、内存采样和平台边界见[验收记录](docs/diagnostics/2026-12-06-p06/issue-103-workspace-search.md)。
+
 ### P06 FS-17 / feat-596 Git 文件历史（Issue #102）
 
 - Explorer Timeline 按活动文件加载真实 Git 提交，来源可以独立筛选。翻页期间固定 HEAD，按提交时的文件路径打开历史版本。Git 不可用、仓库外文件及无提交状态有独立提示。
