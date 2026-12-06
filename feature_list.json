@@ -376,8 +376,8 @@
         "feat-024",
         "feat-027"
       ],
-      "status": "not-started",
-      "evidence": "",
+      "status": "in-progress",
+      "evidence": "Issue #98 / P06 FS-17 / feat-591 delivered as an independent slice in PR #147 (exact-head CI run 47544891692 green); acceptance record: docs/diagnostics/2026-12-05-p06/issue-98-timeline.md. Timeline host, deterministic provider paging, stale-response rejection, filters, ordering, UI states and per-source retention cap implemented. Full bash init.sh passed (Flutter 2,390 passed, 4 skipped). Concrete Git and Local History providers remain separately tracked; parent P06 remains in progress.",
       "track": "vscode-builtin-parity",
       "phase": "P06"
     },
@@ -7603,7 +7603,7 @@
       "phase": "P06"
     },
     {
-      "id": "feat-591",
+      "id": "feat-592",
       "name": "P05.513 N.2 macOS 实机验收（Apple Silicon 窗口/辅助窗）",
       "description": "Issue #27。在 MacBook Air M3 / macOS 27.0 的真实窗口引擎中核对窗口控件、辅助窗创建/移动/焦点/关闭与退出观察，修复 macOS 辅助窗关闭退出整个应用；菜单 AX、系统级键盘与拖放仍需 Accessibility 授权。",
       "dependencies": [
