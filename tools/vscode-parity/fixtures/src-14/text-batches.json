@@ -1,0 +1,15 @@
+{
+  "query": "针😀",
+  "pageSize": 500,
+  "files": {
+    "left": {
+      "a-dense.txt": {"count": 615, "oneLine": true},
+      "z-tail.txt": {"count": 20}
+    },
+    "right": {
+      "last.txt": {"count": 420}
+    }
+  },
+  "pageCounts": [500, 500, 55],
+  "total": 1055
+}

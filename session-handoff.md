@@ -4,6 +4,10 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #113 对应 P06 SRC-14 / feat-607。批次选择和验证位于 `app/lib/search/search_result_page.dart`，续读入口和请求取消位于 `app/lib/workbench/workbench_page.dart`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-113-continue-text-search.md)
+
+- 接续从最新 `main` 核对 #113 合并与关闭状态，再处理 #114 Quick Open 的候选边界。
+
 Issue #112 对应 P06 SRC-08 / feat-606。Search 入口位于 `app/lib/workbench/workbench_page.dart`，变更文件集合与限制在 `app/lib/git/git_cli.dart` 和 `app/lib/search/search_path_filter.dart`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-112-changed-file-search.md)
 
 - 接续从最新 `main` 核对 #112 合并与关闭状态，再处理 #113 的大结果集浏览。

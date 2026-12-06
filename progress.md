@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P06 SRC-14 / feat-607 续读超过 500 条的全文搜索结果（Issue #113）
+
+- 每批最多 500 条，继续前核对已读前缀。共享夹具的 1055 条命中按 500、500、55 逐条对齐，取消可以回收子进程。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-113-continue-text-search.md)
+
 ### P06 SRC-08 / feat-606 限定搜索到已更改文件（Issue #112）
 
 - 固定版 Search 详情的 SCM 开关经实际桌面验证。Alula 复用 Git 状态，按工作区根将暂存、未暂存和未跟踪路径与现有筛选相交。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-112-changed-file-search.md)
