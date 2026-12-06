@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P06 SRC-12 / feat-612 Search Editor 文件保存与重开（Issue #118）
+
+- 从 Search 生成可保存结果文档。真实 `.code-search` 往返保持转义查询、参数和跨行正文，重开后仍可定位 Emoji 命中。取消保存保留编辑器，损坏头显示错误。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md)
+
 ### P06 SRC-11 / feat-611 Quick Text Search 选择器（Issue #117）
 
 - Quick Access 的 `%` 搜索有界候选，按键切换会临时预览匹配位置，关闭恢复源编辑器。改词和取消回收真实进程，转完整搜索保留字面查询及大小写语义。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-117-quick-text-search.md)

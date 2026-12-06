@@ -91,6 +91,7 @@ import '../git/git_diff_navigation.dart';
 import '../git/git_diff_patch_view.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
+import '../search/search_editor_document.dart';
 import '../search/search_replace_plan.dart';
 import '../search/search_replace_transaction.dart';
 import '../search/search_result_page.dart';
@@ -912,6 +913,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<SearchResultLine> _searchResults = [];
   int _searchMatchCount = 0;
   SearchPageCursor? _nextSearchPage;
+  final _searchEditorDocuments =
+      <int, ({int version, SearchEditorDocument? document, String? error})>{};
   bool _searchIsContinuation = false;
   bool _showSearchReplace = false;
   bool _searchReplacePreserveCase = false;
@@ -2014,6 +2017,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       showInPalette: false,
     );
     reg('view.search', '查看', '全局搜索…', () async => _revealSearchView());
+    reg('search.action.openNewEditor', '搜索', '新建搜索编辑器', _openSearchEditor);
+    reg('search.action.openEditor', '搜索', '在编辑器中打开搜索结果',
+        () => _openSearchEditor(currentResults: true));
     reg('workbench.action.quickTextSearch', '搜索', '快速搜索…', () async {
       unawaited(_showQuickTextSearch());
     });
@@ -17416,7 +17422,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return group;
   }
 
-  Future<void> _newUntitledFile() async {
+  Future<void> _newUntitledFile({String? name, String initialText = ''}) async {
     final core = _core;
     if (core == null) return;
     final previous = _active;
@@ -17424,13 +17430,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final id = _nextDocId++;
     try {
-      final doc = core.openDoc(id, '');
+      final doc = core.openDoc(id, initialText);
+      if (initialText.isNotEmpty) doc.setSavepoint('');
       final untitled = OpenDoc(
         id: id,
-        name: '未命名-$id',
+        name: name ?? '未命名-$id',
         doc: doc,
         undoBudget: _undoHistoryBudget,
       );
+      if (initialText.isNotEmpty) _updateDirty(untitled);
       final target = _editorGroupForImplicitOpen();
       if (target == null) {
         untitled.disposeView();
@@ -28498,8 +28506,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<String?> _showSaveAsDialog(OpenDoc doc) {
     final root = _workspaceRoot ?? Directory.current.path;
-    final defaultPath = doc.path ??
-        '$root${Platform.pathSeparator}${doc.isUntitled ? 'untitled.txt' : doc.name}';
+    final name = doc.isUntitled && !_isSearchEditor(doc) ? 'untitled.txt' : doc.name;
+    final defaultPath = doc.path ?? p.join(root, name);
     return _showSavePathDialog(
       defaultPath,
       title: '另存为',
@@ -37126,6 +37134,198 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 侧栏：搜索 ----------
 
+  bool _isSearchEditor(OpenDoc doc) => doc.name.toLowerCase().endsWith('.code-search');
+
+  ({int version, SearchEditorDocument? document, String? error}) _searchEditorContents(
+      OpenDoc doc) {
+    final offset = doc.doc.lineOffset(0);
+    final cached = _searchEditorDocuments[doc.id];
+    if (cached != null && cached.version == offset.version) return cached;
+    SearchEditorDocument? document;
+    String? error;
+    try {
+      if (offset.totalUtf16Length > 2 * 1024 * 1024) {
+        throw const FormatException('搜索结果文档超过读取上限。');
+      }
+      final text = _readDocumentRange(doc, 0, offset.totalUtf16Length);
+      document = SearchEditorDocument.parse(text);
+    } on FormatException catch (failure) {
+      error = failure.message;
+    }
+    final contents = (version: offset.version, document: document, error: error);
+    _searchEditorDocuments.remove(doc.id);
+    if (_searchEditorDocuments.length == 4) {
+      _searchEditorDocuments.remove(_searchEditorDocuments.keys.first);
+    }
+    _searchEditorDocuments[doc.id] = contents;
+    return contents;
+  }
+
+  String _searchEditorPathLabel(String root, String relative) {
+    if (_workspaceRoots.paths.length < 2) return relative;
+    final label = _workspaceRoots.duplicateLabelDescription(root) ?? _workspaceRoots.label(root);
+    return p.join(label, relative);
+  }
+
+  Future<void> _openSearchEditor({bool currentResults = false}) async {
+    final current = currentResults ? _searchBufferOverlay?.request : null;
+    if (currentResults && (_searching || current == null)) return;
+    final settings = SearchEditorSettings(
+      query: current?.query ?? '',
+      include: current?.include ?? '',
+      exclude: current?.exclude ?? '',
+      contextLines: current?.contextLines ?? 0,
+      caseSensitive: current?.caseSensitive ?? false,
+      wholeWord: current?.wholeWord ?? false,
+      isRegExp: current?.isRegExp ?? false,
+      useExcludes: current?.useExcludesAndIgnoreFiles ?? true,
+    );
+    final body = current == null ? '' : serializeSearchEditorBody(
+      results: _searchResultViewKey.currentState?.visibleResultLines() ?? _searchResults,
+      label: _searchEditorPathLabel,
+      truncated: _nextSearchPage != null || _searchIsContinuation,
+    );
+    await _newUntitledFile(
+      name: '搜索结果-$_nextDocId.code-search',
+      initialText: settings.serialize(body),
+    );
+  }
+
+  String? _resolveSearchEditorResource(String label, OpenDoc doc) {
+    final native = label.replaceAll('\\', p.separator).replaceAll('/', p.separator);
+    final roots = _workspaceRoots.paths.isNotEmpty
+        ? _workspaceRoots.paths
+        : [doc.path == null ? Directory.current.path : p.dirname(doc.path!)];
+    final candidates = <String>{};
+    for (final root in roots) {
+      final prefix = _workspaceRoots.duplicateLabelDescription(root) ?? _workspaceRoots.label(root);
+      final normalizedPrefix = prefix.replaceAll('\\', p.separator).replaceAll('/', p.separator);
+      final relative = native.startsWith('$normalizedPrefix${p.separator}')
+          ? native.substring(normalizedPrefix.length + 1)
+          : native;
+      final path = p.normalize(p.isAbsolute(relative) ? relative : p.join(root, relative));
+      if (p.isWithin(root, path) && File(path).existsSync()) candidates.add(path);
+    }
+    return candidates.length == 1 ? candidates.single : null;
+  }
+
+  Future<void> _openSearchEditorLocation(
+      OpenDoc source, SearchEditorDocument document,
+      Map<int, SearchEditorResultLine> entries, int row) async {
+    final selected = entries[row]!;
+    final path = _resolveSearchEditorResource(selected.path, source);
+    final generation = _quickOpenWorkspaceGeneration;
+    final version = source.doc.version;
+    bool current() => mounted && !_disposing &&
+        generation == _quickOpenWorkspaceGeneration &&
+        !source._shared.closed && source.doc.version == version;
+    if (path == null) {
+      setState(() => _statusDetail = '无法定位搜索结果文件：${selected.path}');
+      return;
+    }
+    SearchResultLine result = SearchContextLine(
+      path: path, line: selected.line, lineText: selected.text);
+    if (selected.isMatch && document.settings.query.isNotEmpty) {
+      var start = row;
+      var end = row;
+      bool adjacent(int from, int to) {
+        final left = entries[from];
+        final right = entries[to];
+        return left != null && right != null &&
+            left.path == right.path && left.isMatch && right.isMatch &&
+            left.line + 1 == right.line;
+      }
+      while (adjacent(start - 1, start)) { start--; }
+      while (adjacent(end, end + 1)) { end++; }
+      final text = [
+        for (var index = start; index <= end; index++) entries[index]!.text,
+      ].join('\n');
+      var lineStart = 0;
+      for (var index = start; index < row; index++) {
+        lineStart += entries[index]!.text.length + 1;
+      }
+      final config = document.settings;
+      final matches = await findRegexMatches(
+        text, config.isRegExp ? config.query : RegExp.escape(config.query),
+        caseSensitive: config.caseSensitive, wholeWord: config.wholeWord,
+      );
+      if (!current()) return;
+      final match = matches.matches.where((match) =>
+          match.end > lineStart && match.start <= lineStart + selected.text.length).firstOrNull;
+      if (match != null) {
+        result = SearchHit(
+          path: path, line: entries[start]!.line, lineText: text,
+          matchRanges: [SearchHitRange(startUtf16: match.start, endUtf16: match.end)],
+        );
+      }
+    }
+    await _openFileByPath(path, openInModal: false);
+    if (!current()) return;
+    final target = _active;
+    if (target?.path == null || !_pathsEqual(target!.path!, path)) return;
+    final location = _verifiedSearchLocation(target, result);
+    if (location == null) {
+      setState(() => _statusDetail = '搜索文档的匹配已过期：${selected.path}');
+      return;
+    }
+    _setDocSelection(target, location.selection);
+    _focusEditorAfterLayout(_focused, target);
+  }
+
+  Future<void> _pickSearchEditorLocation(OpenDoc source, SearchEditorDocument document) async {
+    final entries = document.resultLines;
+    final version = source.doc.version;
+    await QuickInput.show(
+      context,
+      topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
+      hint: '选择结果位置',
+      restoreFocus: QuickInput.externalFocus(),
+      items: [
+        for (final entry in entries.entries)
+          if (entry.value.isMatch)
+            QuickItem(
+              label: entry.value.text,
+              description: '${entry.value.path} · 行 ${entry.value.line}',
+              onRun: () async {
+                if (!source._shared.closed && source.doc.version == version) {
+                  await _openSearchEditorLocation(source, document, entries, entry.key);
+                }
+              },
+            ),
+      ],
+    );
+  }
+
+  Widget _buildSearchEditorControls(OpenDoc doc) {
+    final current = _searchEditorContents(doc);
+    final document = current.document;
+    if (document == null) {
+      return ListTile(
+        dense: true,
+        leading: const Icon(Icons.error_outline, size: 16),
+        title: Text(current.error ?? '无法打开搜索结果文档',
+            key: const ValueKey('search-editor-invalid')),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(document.settings.query,
+              key: const ValueKey('search-editor-query'),
+              maxLines: 2, overflow: TextOverflow.ellipsis)),
+          TextButton.icon(
+            key: const ValueKey('search-editor-locations'),
+            onPressed: () => _pickSearchEditorLocation(doc, document),
+            icon: const Icon(Icons.open_in_new, size: 14),
+            label: const Text('打开结果位置'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSearchPanel({required bool autofocus}) {
     final refreshing = _searchBufferResultsAreStale();
     final preparingReplacement = _searchReplaceCancellation != null;
@@ -37279,6 +37479,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       style: const TextStyle(fontSize: 11)),
                 ),
               ),
+              if (!refreshing && !_searching && _searchBufferOverlay != null)
+                IconButton(
+                  key: const ValueKey('search-open-editor'),
+                  tooltip: '在编辑器中打开结果',
+                  onPressed: () => _openSearchEditor(currentResults: true),
+                  icon: const Icon(Icons.open_in_new, size: 16),
+                  visualDensity: VisualDensity.compact,
+                ),
             ],
           ),
         ),
@@ -40199,6 +40407,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           children: [
             _buildTabStrip(g),
             _buildBreadcrumb(g),
+            if (activeDoc != null && _isSearchEditor(activeDoc))
+              _buildSearchEditorControls(activeDoc),
             Expanded(
               child: Builder(
                 builder: (bodyContext) {
