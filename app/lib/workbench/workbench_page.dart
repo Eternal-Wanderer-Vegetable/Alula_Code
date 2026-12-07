@@ -21798,7 +21798,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         for (final root in roots.paths)
           QuickItem(
             label: roots.label(root),
-            description: root,
+            description: roots.duplicateLabelDescription(root) ?? root,
             onRun: () async => picked = root,
           ),
       ],

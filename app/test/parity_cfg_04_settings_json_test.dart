@@ -180,8 +180,8 @@ void main() {
     final cancelled = fixture.commands.execute(_folder);
     await tester.pumpAndSettle();
     expect(find.text('same'), findsWidgets);
-    expect(find.text(fixture.first.path), findsOneWidget);
-    expect(find.text(fixture.second.path), findsOneWidget);
+    expect(fixture.pickerRoot(fixture.first), findsOneWidget);
+    expect(fixture.pickerRoot(fixture.second), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     await cancelled;
@@ -265,6 +265,10 @@ class _Fixture {
         of: find.byKey(const ValueKey('quick-input')),
         matching: find.byType(TextField),
       );
+  Finder pickerRoot(Directory root) => find.descendant(
+        of: find.byKey(const ValueKey('quick-input')),
+        matching: find.text(p.relative(root.path, from: directory.path)),
+      );
 
   Future<void> mount({
     String? startup,
@@ -315,7 +319,7 @@ class _Fixture {
   Future<void> pickRoot(Directory root) async {
     final command = commands.execute(_folder);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(root.path));
+    await tester.tap(pickerRoot(root));
     await tester.pumpAndSettle();
     await command;
   }
