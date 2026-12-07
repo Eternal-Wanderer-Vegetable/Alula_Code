@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/release.yml'
+      - 'app/pubspec.yaml'
       - 'docs/releases/**'
   push:
     tags: ['v*']
@@ -75,7 +76,7 @@ jobs:
           echo "Release source: $source_sha ($tag)"
 
   package:
-    name: Package ${{ matrix.platform }} x64
+    name: Package ${{ matrix.platform }} ${{ matrix.arch }}
     if: github.event_name != 'workflow_dispatch'
     needs: prepare
     runs-on: ${{ matrix.os }}
@@ -84,10 +85,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { platform: windows, os: windows-latest, extension: zip }
-          - { platform: linux, os: ubuntu-24.04, extension: tar.gz }
+          - { platform: windows, arch: x64, os: windows-latest, extension: zip }
+          - { platform: linux, arch: x64, os: ubuntu-24.04, extension: tar.gz }
+          - { platform: linux, arch: arm64, os: ubuntu-24.04-arm, extension: tar.gz }
     env:
-      ARCHIVE: alula-code-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}-x64.${{ matrix.extension }}
+      ARCHIVE: alula-code-${{ needs.prepare.outputs.tag }}-${{ matrix.platform }}-${{ matrix.arch }}.${{ matrix.extension }}
+      TARGET_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -96,14 +99,22 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb xauth xdotool
+          sudo apt-get install -y binutils clang cmake ninja-build pkg-config libgtk-3-dev xvfb xauth xdotool
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
+        if: matrix.arch == 'x64'
         with:
           flutter-version: 3.47.8
           channel: stable
           cache: true
+      - name: Set up Flutter SDK for ARM64 host
+        if: matrix.arch == 'arm64'
+        shell: bash
+        run: |
+          git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          "$HOME/flutter/bin/flutter" --version
       - name: Build Rust core
         shell: bash
         run: bash scripts/build_core.sh
@@ -149,12 +160,22 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          release=app/build/linux/x64/release
+          release="app/build/linux/$TARGET_ARCH/release"
           cp app/native/libalula_core.so LICENSE "$release/bundle/"
           tar -czf "$ARCHIVE" -C "$release" bundle
           unpacked=$(mktemp -d "$RUNNER_TEMP/alula-archive-smoke.XXXXXX")
           tar -xzf "$ARCHIVE" -C "$unpacked"
           cd "$unpacked/bundle"
+          if [[ "$TARGET_ARCH" == arm64 ]]; then
+            [[ "$(uname -m)" == aarch64 ]]
+            for binary in ./alula_app ./libalula_core.so; do
+              machine=$(readelf -h "$binary" | sed -n 's/^ *Machine: *//p')
+              if [[ "$machine" != AArch64 ]]; then
+                echo "::error::$binary is not an AArch64 binary ($machine)"
+                exit 1
+              fi
+            done
+          fi
           dependencies=$(ldd ./alula_app ./libalula_core.so)
           if [[ "$dependencies" == *'not found'* ]]; then
             printf '%s\n' "$dependencies"
@@ -178,7 +199,7 @@ jobs:
           BASH
       - uses: actions/upload-artifact@v7
         with:
-          name: release-${{ matrix.platform }}-x64
+          name: release-${{ matrix.platform }}-${{ matrix.arch }}
           path: ${{ env.ARCHIVE }}
           if-no-files-found: error
           retention-days: 14
@@ -303,6 +324,7 @@ jobs:
           packages=(
             "alula-code-$TAG-windows-x64.zip"
             "alula-code-$TAG-linux-x64.tar.gz"
+            "alula-code-$TAG-linux-arm64.tar.gz"
             "alula-code-$TAG-macos-arm64.zip"
             "alula-code-$TAG-macos-x64.zip"
           )
@@ -314,7 +336,8 @@ jobs:
           done
           sha256sum "${packages[@]}" > SHA256SUMS.txt
           title="Alula Code ${TAG#v}"
-          flags=(--generate-notes)
+          arm64_notes="Linux ARM64: alula-code-$TAG-linux-arm64.tar.gz is a native AArch64 build for Ubuntu 24.04. Extract the archive and run bundle/alula_app; the host needs GTK 3 runtime libraries."
+          flags=(--generate-notes --notes "$arm64_notes")
           if [[ -f "../docs/releases/$TAG.md" ]]; then
             flags=(--notes-file "../docs/releases/$TAG.md")
           fi
