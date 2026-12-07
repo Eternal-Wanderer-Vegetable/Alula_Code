@@ -1,0 +1,290 @@
+{
+  "physicalPixelsPerLogicalPixel": 1,
+  "masks": [],
+  "referencePairs": [
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/empty.alula.png",
+      "aSha256": "301ded5a413eddf277d45e960f464c5f567bf55b07dfbaecf3f47be87c77cdaa",
+      "aPhysicalSize": [
+        1200,
+        760
+      ],
+      "b": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/empty.code-oss.png",
+      "bSha256": "1b6780c550291a318333faaf01221ca6dc673a0da0767a36fe9f6fb51b6183c3",
+      "bPhysicalSize": [
+        1200,
+        760
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "empty.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 165082,
+        "changedFraction": 0.1810109649122807,
+        "meanMaximumRgbChannelDelta": 5.281563596491228
+      },
+      "id": "empty",
+      "referenceSource": "hyperv-guest"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/project.alula.png",
+      "aSha256": "5355210677a0153d4ec33c201ef2f6375dbb68b2a0f7581b55babdeae7198b9b",
+      "aPhysicalSize": [
+        1200,
+        760
+      ],
+      "b": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/project.code-oss.png",
+      "bSha256": "308bbed35ae9aff1f973ad88e2ae2ff4dbc11bf1c9b44bea20337813be714ff1",
+      "bPhysicalSize": [
+        1200,
+        760
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "project.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 194293,
+        "changedFraction": 0.2130405701754386,
+        "meanMaximumRgbChannelDelta": 4.282771929824562
+      },
+      "id": "project",
+      "referenceSource": "hyperv-guest"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/narrow.alula.png",
+      "aSha256": "71745281d75df22e42d6d89e1a2bb0b722aa8873f7604fb7dab87ec30dd3e397",
+      "aPhysicalSize": [
+        680,
+        600
+      ],
+      "b": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/narrow.code-oss.png",
+      "bSha256": "1c03361226817ec6b9633d357b109622eb0080296f004f5d82fc32dad9aee8b6",
+      "bPhysicalSize": [
+        680,
+        600
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "narrow.diff.png",
+      "raw": {
+        "comparedPixels": 408000,
+        "changedPixels": 114328,
+        "changedFraction": 0.2802156862745098,
+        "meanMaximumRgbChannelDelta": 8.018906862745098
+      },
+      "id": "narrow",
+      "referenceSource": "hyperv-guest"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/layout.alula.png",
+      "aSha256": "25fdb981db3c7fce698bc2c528d77afb1621c5c15268dfe33319b939818e918d",
+      "aPhysicalSize": [
+        1200,
+        760
+      ],
+      "b": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/layout.code-oss.png",
+      "bSha256": "5062d8e6a092e6c16112d4f813bd11ca22d68314709df631cb1ebdce83cca8a3",
+      "bPhysicalSize": [
+        1200,
+        760
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "layout.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 201954,
+        "changedFraction": 0.2214407894736842,
+        "meanMaximumRgbChannelDelta": 4.463455043859649
+      },
+      "id": "layout",
+      "referenceSource": "hyperv-guest"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/picker.alula.png",
+      "aSha256": "d806cec09e9cf177fd357d24091f66ff2b9c0d87e1b5e312aa1ec808bf5c0d0e",
+      "aPhysicalSize": [
+        1200,
+        760
+      ],
+      "b": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/picker.code-oss.png",
+      "bSha256": "cefb851ef112a841f6bb52674fd427c4bf72e38b9e307e6d4d1014d02e42810b",
+      "bPhysicalSize": [
+        1200,
+        760
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "picker.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 195422,
+        "changedFraction": 0.21427850877192983,
+        "meanMaximumRgbChannelDelta": 4.319811403508772
+      },
+      "id": "picker",
+      "referenceSource": "hyperv-guest"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/auxiliary.alula.png",
+      "aSha256": "d14b01c96f19b1e749b0be15d41944b8b9af184893f3336cf53788d182839b0a",
+      "aPhysicalSize": [
+        780,
+        560
+      ],
+      "b": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/auxiliary.code-oss.png",
+      "bSha256": "14a2608a16f77fa8eb380e76e8974454e63fb7b91db5796a2d172d33837c870c",
+      "bPhysicalSize": [
+        780,
+        560
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "auxiliary.diff.png",
+      "raw": {
+        "comparedPixels": 436800,
+        "changedPixels": 69979,
+        "changedFraction": 0.16020833333333334,
+        "meanMaximumRgbChannelDelta": 3.13066163003663
+      },
+      "id": "auxiliary",
+      "referenceSource": "hyperv-guest"
+    }
+  ],
+  "crossEnvironmentAlula": [
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/empty.alula.png",
+      "aSha256": "301ded5a413eddf277d45e960f464c5f567bf55b07dfbaecf3f47be87c77cdaa",
+      "aPhysicalSize": [
+        1200,
+        760
+      ],
+      "b": "docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/linux/empty.alula.png",
+      "bSha256": "12ff0f9a906af06bc1997cf1826acabb518bd93de91e3512b8263b1b7da468a7",
+      "bPhysicalSize": [
+        1200,
+        760
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "empty.alula-wsl.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 16748,
+        "changedFraction": 0.018364035087719298,
+        "meanMaximumRgbChannelDelta": 1.202450657894737
+      },
+      "id": "empty"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/project.alula.png",
+      "aSha256": "5355210677a0153d4ec33c201ef2f6375dbb68b2a0f7581b55babdeae7198b9b",
+      "aPhysicalSize": [
+        1200,
+        760
+      ],
+      "b": "docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/linux/project.alula.png",
+      "bSha256": "dc9221947c00bd4ebf5ae0524c09236ff50c9634137bcfba35a543123b9acf9e",
+      "bPhysicalSize": [
+        1200,
+        760
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "project.alula-wsl.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 26382,
+        "changedFraction": 0.028927631578947368,
+        "meanMaximumRgbChannelDelta": 1.8092938596491228
+      },
+      "id": "project"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/narrow.alula.png",
+      "aSha256": "71745281d75df22e42d6d89e1a2bb0b722aa8873f7604fb7dab87ec30dd3e397",
+      "aPhysicalSize": [
+        680,
+        600
+      ],
+      "b": "docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/linux/narrow.alula.png",
+      "bSha256": "28d16ac3a3db33ab9e5b00fd1e2c7479626305f7f8548c026c6c511f6b20f9d8",
+      "bPhysicalSize": [
+        680,
+        600
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "narrow.alula-wsl.diff.png",
+      "raw": {
+        "comparedPixels": 408000,
+        "changedPixels": 25104,
+        "changedFraction": 0.06152941176470588,
+        "meanMaximumRgbChannelDelta": 3.757781862745098
+      },
+      "id": "narrow"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/layout.alula.png",
+      "aSha256": "25fdb981db3c7fce698bc2c528d77afb1621c5c15268dfe33319b939818e918d",
+      "aPhysicalSize": [
+        1200,
+        760
+      ],
+      "b": "docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/linux/layout.alula.png",
+      "bSha256": "fa64a5a211bf2f591839f3cc7035efa2809debd62aa0f8f8a68c55e206bcd82b",
+      "bPhysicalSize": [
+        1200,
+        760
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "layout.alula-wsl.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 26112,
+        "changedFraction": 0.02863157894736842,
+        "meanMaximumRgbChannelDelta": 1.7900285087719299
+      },
+      "id": "layout"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/picker.alula.png",
+      "aSha256": "d806cec09e9cf177fd357d24091f66ff2b9c0d87e1b5e312aa1ec808bf5c0d0e",
+      "aPhysicalSize": [
+        1200,
+        760
+      ],
+      "b": "docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/linux/picker.alula.png",
+      "bSha256": "ae03107e1af53dffb6f8ba86f4d64e6f119e0917dc275b43c5cdbcf296615f0a",
+      "bPhysicalSize": [
+        1200,
+        760
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "picker.alula-wsl.diff.png",
+      "raw": {
+        "comparedPixels": 912000,
+        "changedPixels": 25795,
+        "changedFraction": 0.028283991228070175,
+        "meanMaximumRgbChannelDelta": 1.7705493421052632
+      },
+      "id": "picker"
+    },
+    {
+      "a": "docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/auxiliary.alula.png",
+      "aSha256": "d14b01c96f19b1e749b0be15d41944b8b9af184893f3336cf53788d182839b0a",
+      "aPhysicalSize": [
+        780,
+        560
+      ],
+      "b": "docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/linux/auxiliary.alula.png",
+      "bSha256": "0138d6a4e4fe95556cb5302e30d0b37e811cc840556a703ba210297a1daee614",
+      "bPhysicalSize": [
+        780,
+        560
+      ],
+      "sameClientAreaSize": true,
+      "rawDiffPng": "auxiliary.alula-wsl.diff.png",
+      "raw": {
+        "comparedPixels": 436800,
+        "changedPixels": 2108,
+        "changedFraction": 0.004826007326007326,
+        "meanMaximumRgbChannelDelta": 0.40172619047619046
+      },
+      "id": "auxiliary"
+    }
+  ]
+}

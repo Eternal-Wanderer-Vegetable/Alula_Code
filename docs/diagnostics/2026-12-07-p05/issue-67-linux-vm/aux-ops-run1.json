@@ -1,0 +1,48 @@
+{
+  "alulaCommit": "e907c63308adf2a9dc06acef8318c4aea371dff2",
+  "display": ":432",
+  "steps": [
+    {
+      "step": "initial",
+      "geometry": {
+        "x": 60,
+        "y": 60,
+        "width": 780,
+        "height": 560
+      },
+      "pass": true
+    },
+    {
+      "step": "titlebar drag +160,+110",
+      "geometry": {
+        "x": 207,
+        "y": 161,
+        "width": 780,
+        "height": 560
+      },
+      "pass": true
+    },
+    {
+      "step": "bottom-right edge resize +90,+70",
+      "geometry": {
+        "x": 207,
+        "y": 161,
+        "width": 863,
+        "height": 625
+      },
+      "pass": true
+    },
+    {
+      "step": "right edge resize -120",
+      "geometry": {
+        "x": 207,
+        "y": 161,
+        "width": 753,
+        "height": 625
+      },
+      "pass": true
+    }
+  ],
+  "windowManager": "_NET_SUPPORTING_WM_CHECK(WINDOW): window id # 0x20011f",
+  "alive": true
+}

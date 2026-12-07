@@ -1,0 +1,25 @@
+default-1    pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+default-2    pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+default-3    pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+default-4    pass=1/4 kernel=general protection                       heapmsg=0 shader=0 x11=0
+default-5    pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+default-6    pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+default-7    pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+default-8    pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+default-9    pass=1/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+default-10   pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+default-11   pass=3/4 kernel=general protection                       heapmsg=0 shader=0 x11=0
+default-12   pass=1/4 kernel=general protection                       heapmsg=0 shader=0 x11=0
+gles-1       pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-2       pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-3       pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-4       pass=1/4 kernel=general protection                       heapmsg=0 shader=0 x11=0
+gles-5       pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-6       pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-7       pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-8       pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-9       pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-10      pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-11      pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-12      pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+TOTAL fix: 24 runs, 18 full pass, 4 kernel-recorded crashes, 1 glibc heap aborts, 0 shader warnings

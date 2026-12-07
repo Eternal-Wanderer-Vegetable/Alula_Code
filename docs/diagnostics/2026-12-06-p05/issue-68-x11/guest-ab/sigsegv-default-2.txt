@@ -1,0 +1,61 @@
+Thread 1 "alula_app" received signal SIGSEGV,
+# 0 libflutter_linux_gtk.so      +0x6a8937 
+# 1 libflutter_linux_gtk.so      +0xb438d7 
+# 2 libflutter_linux_gtk.so      +0xc35bda 
+# 3 libflutter_linux_gtk.so      +0xc303d9 
+# 4 libflutter_linux_gtk.so      +0xb481f9 
+# 5 libflutter_linux_gtk.so      +0xdf54a2 
+# 6 libapp.so                    +0x345ed5 _NativeParagraph.__dispose$Method$FfiNative+0xd9
+# 7 ??                           +0x0 
+# 8 libapp.so                    +0x345e78 _NativeParagraph.__dispose$Method$FfiNative+0x7c
+# 9 ??                           +0x0 
+#10 libapp.so                    +0x1eaab1 _kDartSnapshotData+0x1ea7f1
+#11 libapp.so                    +0x1c8681 _kDartSnapshotData+0x1c83c1
+#12 ??                           +0x0 
+#13 ??                           +0x0 
+#14 libapp.so                    +0x3c7748 TextPainter.dispose+0xec
+#15 ??                           +0x0 
+#16 ??                           +0x0 
+#17 ??                           +0x0 
+#18 ??                           +0x0 
+#19 ??                           +0x0 
+#20 libapp.so                    +0x3c7fa2 RenderParagraph.dispose+0x3a
+#21 ??                           +0x0 
+#22 ??                           +0x0 
+#23 libapp.so                    +0x31ca3f RenderObjectElement.unmount+0xcb
+#24 ??                           +0x0 
+#25 ??                           +0x0 
+#26 ??                           +0x0 
+#27 libapp.so                    +0x3b0f00 _InactiveElements._unmount+0x64
+#28 ??                           +0x0 
+#29 ??                           +0x0 
+#30 libapp.so                    +0x3b0f2f _InactiveElements._unmount.<anonymous closure>+0x17
+#31 ??                           +0x0 
+#32 libapp.so                    +0x41ab01 ComponentElement.visitChildren+0x39
+#33 ??                           +0x0 
+#34 ??                           +0x0 
+#35 ??                           +0x0 
+#36 libapp.so                    +0x3b0eeb _InactiveElements._unmount+0x4f
+#37 ??                           +0x0 
+#38 ??                           +0x0 
+#39 libapp.so                    +0x3b0f2f _InactiveElements._unmount.<anonymous closure>+0x17
+#40 ??                           +0x0 
+#41 libapp.so                    +0x41ab51 SingleChildRenderObjectElement.visitChildren+0x39
+#42 ??                           +0x0 
+#43 ??                           +0x0 
+#44 ??                           +0x0 
+#45 libapp.so                    +0x3b0eeb _InactiveElements._unmount+0x4f
+#46 ??                           +0x0 
+#47 ??                           +0x0 
+#48 libapp.so                    +0x3b0f2f _InactiveElements._unmount.<anonymous closure>+0x17
+#49 ??                           +0x0 
+#50 libapp.so                    +0x41ab51 SingleChildRenderObjectElement.visitChildren+0x39
+#51 ??                           +0x0 
+#52 ??                           +0x0 
+#53 ??                           +0x0 
+#54 libapp.so                    +0x3b0eeb _InactiveElements._unmount+0x4f
+#55 ??                           +0x0 
+#56 ??                           +0x0 
+#57 libapp.so                    +0x3b0f2f _InactiveElements._unmount.<anonymous closure>+0x17
+#58 ??                           +0x0 
+#59 libapp.so                    +0x41ab51 SingleChildRenderObjectElement.visitChildren+0x39

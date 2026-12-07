@@ -4,6 +4,11 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+Issue #68 / #67 的 Linux X11 辅助窗收尾位于 codex/issue-68-linux-x11-lifecycle。候选宿主修复已消除 shader 清理告警，Hyper-V 来宾按约定完成六态与辅助窗操作复验。首次关闭后的间歇性堆损坏已缩小范围并转入长期留档，待完整 Alula 代码完成后再查。[复测记录](docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md)
+
+- 当前切片没有待解决的本地门禁。来宾堆损坏、物理显示复验、来宾 F 键和两个插件缺陷由 [#173](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/173) 跟踪。来宾六态见[来宾复验](docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/README.md)。
+- 下次首步：从最新 `origin/main` 核对 #157 合并与 #67、#68 关闭状态。
+
 Issue #119 对应 P06 SRC-13 / feat-613。查询工具栏位于 `app/lib/search/search_editor_controls.dart`，工作台在提交重搜结果前核对文档和查询归属，并复用现有文档编辑事务。配置按工作区继承。[复测记录](docs/diagnostics/2026-12-07-p06/issue-119-search-editor-rerun.md)
 
 - 当前切片没有待解决的本地门禁。原生 macOS、独立 Linux 桌面和未采证的配置组合保留在复测范围中。

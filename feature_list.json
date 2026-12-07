@@ -7334,7 +7334,7 @@
         "feat-558"
       ],
       "status": "done",
-      "evidence": "PR #66 保存工作台修复和两端六态复测。补测 Linux 三组标签条上下缘均在 1 逻辑像素内，补齐标题区窗口控制和同文本排字。记录见 docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md 与 typography/README.md。物理 Linux 显示验收由 #67 跟踪，Flutter X11 关闭告警由 #68 跟踪。",
+      "evidence": "PR #66 保存工作台修复和两端六态复测。补测 Linux 三组标签条上下缘均在 1 逻辑像素内，补齐标题区窗口控制和同文本排字。记录见 docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md 与 typography/README.md。PR #157 的宿主修复消除 X11 辅助窗关闭告警，关闭复测与来宾 A/B 见 docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md。Hyper-V 来宾六态与辅助窗拖动、缩放复验见 docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/README.md，#67、#68 按来宾结果关闭。实体显示、首次关闭堆损坏与插件缺陷由 #173 长期留档。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     },

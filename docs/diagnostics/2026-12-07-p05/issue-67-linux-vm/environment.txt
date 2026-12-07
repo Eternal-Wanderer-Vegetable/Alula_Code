@@ -1,0 +1,13 @@
+session_type=wayland
+card1-Virtual-1 status=connected driver=hyperv_drm
+7.0.0-44-generic
+Ubuntu 26.04.1 LTS
+libglx-mesa0:amd64	26.0.8-1ubuntu0.3
+libgtk-3-0t64:amd64	3.24.52-0ubuntu1
+DejaVuSansMono.ttf: "DejaVu Sans Mono" "Book"
+NotoSansCJK-Regular.ttc: "Noto Sans CJK SC" "Regular"
+NotoSansCJK-Regular.ttc: "Noto Sans CJK SC" "Regular"
+378119900a17236b399fefbab16e9d4014a21bb2878bd4ecb90de7a608d218bb  ~/.cache/alula-issue68.6GBbwN/dbg/bundle/alula_app
+370153f62b772530bc5a67c7664a1b3913dfacd361e34fc3a4a8bb0bd1738d02  ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libapp.so
+360ff98cd21382014818e418a9b96dcddf93240751300627fe14816d5993a891  ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libflutter_linux_gtk.so
+be79f4206514ab4bcca03fc0752c1cceb8b69c0f8ded32cfcb78953777edbf5d  ~/.cache/alula-67/oss/electron/electron

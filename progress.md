@@ -68,6 +68,12 @@
 - 搜索按根应用本地、父级与全局忽略及三层配置。搜索视图可临时绕过配置排除和忽略规则，手填筛选继续生效。
 - 固定版 Code-OSS 9 个共享规则场景通过。工作台夹具用真实 ripgrep 复验临时切换、重新启用及切根。[复测命令、平台和覆盖边界](docs/diagnostics/2026-12-06-p06/issue-105-search-ignore-rules.md)
 
+### P05.512 Linux X11 辅助窗收尾（Issue #67、#68）
+
+- 宿主修复消除了 X11 辅助窗关闭时的 shader 清理告警。Hyper-V 来宾两种 GL 配置的完整关闭矩阵多数运行通过，首次关闭后的间歇性堆损坏经 A/B 排除两项假设。[关闭复测](docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md)
+- 来宾复拍 Alula 与固定版 Code-OSS 六态，配对差与 WSL2 收尾相差不超过 0.7 个百分点。辅助窗拖动与边缘缩放三次运行一致。[来宾复验](docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/README.md)
+- 按约定来宾通过即关闭 #67、#68。堆损坏、两个插件缺陷、来宾 F 键与实体显示复验由 [#173](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/173) 长期留档。
+
 ### Platform Availability macOS 与 Windows 复验
 
 - Windows MSAA 烟测加载固定文本文件。macOS 相关 Explorer 用例按 Flutter 测试平台发送修饰键。文件监视用例在真实文件系统上验证工作区边界，在注入事件下验证兄弟分支的精确刷新。[失败复现与复验](docs/diagnostics/2026-12-06-p06/platform-availability.md)

@@ -8,6 +8,7 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
+#include "auxiliary_close.h"
 #include "hold_input.h"
 
 struct _MyApplication {
@@ -169,6 +170,7 @@ static void my_application_activate(GApplication* application) {
       [](FlPluginRegistry* registry) {
         fl_register_plugins(registry);
         RegisterHoldInputChannel(FL_VIEW(registry));
+        RegisterX11AuxiliaryClose(FL_VIEW(registry));
       });
 
   gtk_widget_grab_focus(GTK_WIDGET(view));

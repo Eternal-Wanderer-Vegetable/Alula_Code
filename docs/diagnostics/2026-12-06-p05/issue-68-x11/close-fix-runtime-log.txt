@@ -1,0 +1,34 @@
+
+[Hyper-V Alula fixed-r2/default]
+PASS Alt+F4 closes auxiliary and leaves main visible
+TimeoutError: second auxiliary opened
+corrupted size vs. prev_size
+
+[Hyper-V Alula fixed-r2/gles]
+PASS Alt+F4 closes auxiliary and leaves main visible
+PASS auxiliary reopened with matching client pixels
+PASS title bar closes auxiliary and leaves main visible
+PASS main saves the unsaved auxiliary edit after handoff
+
+[Hyper-V Alula fixed-r2-keep/gles]
+PASS Alt+F4 closes auxiliary and leaves main visible
+PASS auxiliary reopened with matching client pixels
+PASS title bar closes auxiliary and leaves main visible
+PASS main saves the unsaved auxiliary edit after handoff
+alula-test: kept shared EGL display 0x64893697d590
+alula-test: kept shared EGL display 0x64893697d590
+[WSL2 Alula fixed-r2/default]
+TimeoutError: main saves the returned edit
+[WSL2 Alula fixed-r2/gles]
+{
+  "alulaCommit": "622e47343488d2d53cfd7b8603572441b49a4d7e",
+  "checkpoints": [
+    "altF4Close",
+    "reopenAndDraw",
+    "titleBarClose",
+    "returnUnsavedEditAndSave"
+  ],
+  "engineSha256": "360ff98cd21382014818e418a9b96dcddf93240751300627fe14816d5993a891",
+  "shaderCleanupWarnings": 0,
+  "fatalX11Log": false
+}
