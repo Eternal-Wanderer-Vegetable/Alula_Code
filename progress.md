@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P07 CFG-01 / feat-029 产品默认值读取（Issue #177）
+
+- 产品按平台查询固定版默认值，支持 28 个随附语言覆盖。Explorer 的排除和文件嵌套默认值已接入。[验收与复测](docs/diagnostics/2026-12-07-p07/parity-cfg-01-defaults.md)
+- Windows 与 Linux 快照逐键对账。Windows 固定版默认配置模型实测一致，macOS 记录源码推导和 Dart 测试，原生注册表待采集。
+
 ### P07 CFG-01 / feat-029 固定版设置清单（Issue #176）
 
 - 核定 2,367 行设置与覆盖。纳入 1,823 行、排除 539 行，5 行保留未决依据。Windows 与 Linux X11 快照、逐键 CI 对账和复采步骤已登记。[验收记录](docs/diagnostics/2026-12-07-p07/parity-cfg-01.md)

@@ -5,6 +5,7 @@ import 'package:glob/glob.dart';
 import 'package:intl4x/collation.dart';
 import 'package:path/path.dart' as p;
 
+import '../configuration/configuration_defaults.dart';
 import 'jsonc.dart';
 import 'open_editors_sort_order.dart';
 
@@ -52,8 +53,8 @@ enum ExplorerAutoReveal { scroll, focusNoScroll, off }
 class ExplorerRevealExcludes {
   ExplorerRevealExcludes(Iterable<Map<String, Object?>> configurations) {
     final entries = <String, Object?>{
-      '**/node_modules': true,
-      '**/bower_components': true,
+      ...ConfigurationDefaults.current.getValue('explorer.autoRevealExclude')
+          as Map<String, Object?>,
     };
     for (final configuration in configurations) {
       if (configuration['explorer.autoRevealExclude'] case final Map excludes) {
@@ -103,15 +104,8 @@ class ExplorerRevealExcludes {
 class ExplorerFolderRules {
   ExplorerFolderRules(Iterable<Map<String, Object?>> configurations) {
     final entries = <String, Object?>{
-      for (final name in [
-        '.git',
-        '.svn',
-        '.hg',
-        '.jj',
-        '.DS_Store',
-        'Thumbs.db'
-      ])
-        '**/$name': true,
+      ...ConfigurationDefaults.current.getValue('files.exclude')
+          as Map<String, Object?>,
     };
     for (final configuration in configurations) {
       if (configuration['files.exclude'] case final Map excludes) {

@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node tools/vscode-parity/cfg-01-inventory.mjs --check
+      - run: node tools/vscode-parity/cfg-01-defaults.mjs --check
 
   rust:
     name: Rust (${{ matrix.os }})
