@@ -2359,6 +2359,18 @@ class AlulaDoc {
     }
   }
 
+  /// Atomically write prepared UTF-8 text, including its exact BOM and EOLs.
+  void saveVerbatimUtf8File(String path) {
+    final result = jsonDecode(core._ffi.docSaveFileJson(id, path, version))
+        as Map<String, Object?>;
+    if (result['ok'] == true) return;
+    final error = result['error']! as Map<String, Object?>;
+    if (error['code'] == 'VersionMismatch') {
+      throw SyncMismatchException((error['detail'] as Map)['current'] as int);
+    }
+    throw AlulaException(error['code'] as String, jsonEncode(error['detail']));
+  }
+
   /// 全量重同步：拉取 Rust 侧权威版本与全文。
   ResyncResult resync() {
     final r = jsonDecode(core._ffi.docResyncJson(id)) as Map<String, Object?>;

@@ -1549,6 +1549,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
     );
     reg(
+      writeSettingsJsonCommandId,
+      '首选项',
+      '写入设置',
+      () => _updateSettingsJson(null),
+      runWithArguments: _updateSettingsJson,
+      showInPalette: false,
+    );
+    reg(
       'workbench.action.openSettingsJson',
       '首选项',
       '打开设置 (JSON)',
@@ -21723,6 +21731,162 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  Future<void> _updateSettingsJson(Object? arguments) async {
+    if (arguments is! SettingsJsonWrite) {
+      throw ArgumentError.value(
+        arguments,
+        'arguments',
+        'Expected SettingsJsonWrite',
+      );
+    }
+    final core = _core;
+    if (core == null || _disposing || _closingWorkbenchWindow) {
+      throw StateError('配置写入服务不可用');
+    }
+    final workspace = _workspaceFile;
+    final root = switch (arguments.scope) {
+      SettingsJsonScope.user => null,
+      SettingsJsonScope.workspace =>
+        _workspaceRoots.isUntitled ? null : _workspaceRoot,
+      SettingsJsonScope.folder => _workspaceRoots.paths.where((candidate) {
+        final folder = arguments.folder;
+        return folder != null && _pathsEqual(candidate, folder);
+      }).firstOrNull,
+    };
+    final workspaceFile =
+        arguments.scope == SettingsJsonScope.workspace && workspace != null;
+    final path = switch (arguments.scope) {
+      SettingsJsonScope.user => _userSettingsPath,
+      SettingsJsonScope.workspace when workspace != null => workspace.path,
+      _ when root != null => p.join(root, '.vscode', 'settings.json'),
+      _ => throw const FormatException('配置目标已不可用'),
+    };
+
+    try {
+      _writeSettingsFile(core, path, (source) {
+        return arguments.edit.apply(
+          source,
+          prefix: workspaceFile ? const ['settings'] : const [],
+        );
+      }, workspaceFile: workspaceFile);
+    } on FormatException catch (error) {
+      throw FormatException(
+        '$path：${error.message}',
+        error.source,
+        error.offset,
+      );
+    }
+  }
+
+  void _writeSettingsFile(
+    AlulaCore core,
+    String path,
+    String? Function(String) transform, {
+    required bool workspaceFile,
+  }) {
+    final file = File(path);
+    final original = _readSettingsBytes(file);
+    if (workspaceFile && original == null) {
+      throw const FormatException('工作区文件不存在');
+    }
+    final bom =
+        original != null &&
+        original.length >= 3 &&
+        original[0] == 0xef &&
+        original[1] == 0xbb &&
+        original[2] == 0xbf;
+    final text = original == null ? '' : utf8.decode(original);
+    final updated = transform(bom ? '\uFEFF$text' : text);
+    if (updated == null) return;
+    if (utf8.encode(updated).length > _maxSettingsBytes) {
+      throw const FormatException('配置文件超过 4 MiB');
+    }
+    if (workspaceFile) WorkspaceFile.parse(path, updated);
+
+    final existing =
+        _findOpenDocumentByPath(path) ??
+        _detachedModalDocuments[_canonicalPath(path)] ??
+        _auxiliarySharedDocuments.values
+            .where((doc) => doc.path != null && _pathsEqual(doc.path!, path))
+            .firstOrNull;
+    if (existing != null) {
+      for (final view in _viewsOf(existing)) {
+        _flushInput(view, commitComposition: true);
+      }
+      if (existing.isDirty || existing._shared.pendingSave != null) {
+        throw FormatException(
+          workspaceFile ? '请先保存工作区文件中的现有更改' : '请先保存配置文件中的现有更改',
+        );
+      }
+      final disk = original == null ? null : _readDiskDocument(core, path);
+      if (disk == null ||
+          existing.doc.resync().content != disk.content ||
+          existing.savedFileOptions != disk.options) {
+        throw const FormatException('配置文件已在磁盘上更改，请重新打开');
+      }
+      if (existing.doc.readOnly) throw const FormatException('配置文件为只读');
+    }
+
+    if (original == null) file.parent.createSync(recursive: true);
+    final draft = core.openDoc(_nextDocId++, updated);
+    try {
+      if (!listEquals(original, _readSettingsBytes(file))) {
+        throw const FormatException('配置文件已在磁盘上更改，请重试');
+      }
+      draft.saveVerbatimUtf8File(path);
+    } finally {
+      draft.close();
+    }
+
+    if (existing != null) {
+      final disk = _readDiskDocument(core, path);
+      final operations = diffToOps(existing.doc.resync().content, disk.content);
+      final selection = existing.selection;
+      existing.fileOptions = disk.options;
+      existing.savedFileOptions = disk.options;
+      existing.diskState = DiskDocumentState.current;
+      existing.conflictBaselineKnown = true;
+      _applyProgrammaticEdit(
+        existing,
+        disk.content,
+        selection: selection.copyWith(
+          baseOffset: mapWorkspaceEditOffset(selection.baseOffset, operations),
+          extentOffset: mapWorkspaceEditOffset(
+            selection.extentOffset,
+            operations,
+          ),
+        ),
+        operations: operations,
+        markSaved: true,
+      );
+    }
+    _reloadExplorerSettings();
+  }
+
+  static const _maxSettingsBytes = 4 * 1024 * 1024;
+
+  Uint8List? _readSettingsBytes(File file) {
+    final RandomAccessFile reader;
+    try {
+      reader = file.openSync();
+    } on PathNotFoundException {
+      if (FileSystemEntity.typeSync(file.path, followLinks: false) ==
+          FileSystemEntityType.notFound) {
+        return null;
+      }
+      rethrow;
+    }
+    try {
+      final bytes = reader.readSync(_maxSettingsBytes + 1);
+      if (bytes.length > _maxSettingsBytes) {
+        throw const FormatException('配置文件超过 4 MiB');
+      }
+      return bytes;
+    } finally {
+      reader.closeSync();
+    }
+  }
+
   Future<void> _openWorkspaceSettingsFile() async {
     final core = _core;
     if (core == null || _disposing || _closingWorkbenchWindow) return;
@@ -21730,9 +21894,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (workspace == null) {
       final root = _workspaceRoot;
       if (root == null || _workspaceRoots.isUntitled) {
-        _reportSettingsOpenFailure(_workspaceRoots.isUntitled
-            ? '请先将工作区保存为 .code-workspace 文件'
-            : '请先打开文件夹或工作区');
+        _reportSettingsOpenFailure(
+          _workspaceRoots.isUntitled
+              ? '请先将工作区保存为 .code-workspace 文件'
+              : '请先打开文件夹或工作区',
+        );
         return;
       }
       await _openEditableSettingsFile(p.join(root, '.vscode', 'settings.json'));
@@ -21741,37 +21907,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final path = workspace.path;
     try {
-      final disk = _readDiskDocument(core, path);
-      final updated = insertWorkspaceSettings(disk.content);
-      if (updated != null) {
-        final existing = _findOpenDocumentByPath(path) ??
-            _detachedModalDocuments[_canonicalPath(path)] ??
-            _auxiliarySharedDocuments.values
-                .where((doc) => doc.path != null && _pathsEqual(doc.path!, path))
-                .firstOrNull;
-        if (existing != null) {
-          for (final view in _viewsOf(existing)) {
-            _flushInput(view, commitComposition: true);
-          }
-          if (existing.isDirty ||
-              existing._shared.pendingSave != null ||
-              existing.doc.resync().content != disk.content) {
-            throw const FormatException('请先保存工作区文件中的现有更改');
-          }
-        }
-        final draft = core.openDoc(_nextDocId++, updated);
-        try {
-          draft.saveFile(path, options: disk.options);
-        } finally {
-          draft.close();
-        }
-        if (existing != null) {
-          _replaceDocumentFromDisk(
-            existing,
-            DecodedTextFile(content: updated, options: disk.options),
-          );
-        }
-      }
+      _writeSettingsFile(
+        core,
+        path,
+        insertWorkspaceSettings,
+        workspaceFile: true,
+      );
+    } on FileSystemException catch (error) {
+      _reportSettingsOpenFailure('$path：${error.message}');
+      return;
     } on FormatException catch (error) {
       _reportSettingsOpenFailure('$path：${error.message}');
       return;

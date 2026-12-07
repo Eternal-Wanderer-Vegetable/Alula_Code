@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../configuration/configuration_defaults.dart';
-import 'jsonc.dart';
+import 'jsonc_edit.dart';
 
 const defaultSettingsName = 'defaultSettings.jsonc';
 const defaultSettingsUri = 'vscode://defaultsettings/$defaultSettingsName';
@@ -14,29 +14,22 @@ String defaultSettingsJson() {
   return '${encoder.convert(values)}\n';
 }
 
-/// Insert the missing top-level section without reserializing the JSONC.
-String? insertWorkspaceSettings(String source) {
-  final parsed = decodeJsonc(source);
-  if (parsed is! Map<String, Object?>) {
-    throw const FormatException('工作区配置必须是对象');
-  }
-  if (parsed.containsKey('settings')) return null;
+/// Initialize the section when opening a saved workspace's settings editor.
+String? insertWorkspaceSettings(String source) =>
+    const JsoncPropertyEdit.set(['settings'], {})
+        .apply(source, onlyIfMissing: true);
 
-  final masked = maskJsonc(source, keepTrailingCommas: true);
-  final close = masked.lastIndexOf('}');
-  final last = masked.substring(0, close).trimRight().length;
-  final trailingComma = masked[last - 1] == ',';
-  final comma = trailingComma || masked[last - 1] == '{' ? '' : ',';
-  final eol = source.contains('\r\n') ? '\r\n' : '\n';
-  final firstProperty = RegExp(r'\r?\n([ \t]+)"').firstMatch(masked);
-  final indent = firstProperty?.group(1) ?? '\t';
-  final closingLine = source.lastIndexOf('\n', close - 1) + 1;
-  final separateClosingLine =
-      closingLine > 0 && source.substring(closingLine, close).trim().isEmpty;
-  final insertAt = separateClosingLine ? closingLine : close;
-  final lineBreak = separateClosingLine ? '' : eol;
-  return '${source.substring(0, last)}$comma'
-      '${source.substring(last, insertAt)}$lineBreak'
-      '$indent"settings": {}${trailingComma ? ',' : ''}'
-      '$eol${source.substring(insertAt)}';
+const writeSettingsJsonCommandId = 'alula.configuration.writeSetting';
+
+enum SettingsJsonScope { user, workspace, folder }
+
+/// Arguments for the workbench's programmatic settings write command.
+class SettingsJsonWrite {
+  const SettingsJsonWrite(this.scope, this.edit, {this.folder});
+
+  final SettingsJsonScope scope;
+  final JsoncPropertyEdit edit;
+
+  /// Required for folder scope and must identify a current workspace root.
+  final String? folder;
 }

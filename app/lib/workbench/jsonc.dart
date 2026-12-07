@@ -9,6 +9,10 @@ String maskJsonc(String source, {bool keepTrailingCommas = false}) {
   var previous = '';
   int? trailingComma;
   var index = 0;
+  if (source.startsWith('\uFEFF')) {
+    units[0] = 0x20;
+    index = 1;
+  }
   while (index < source.length) {
     final char = source[index];
     if (char == ' ' || char == '\t' || char == '\r' || char == '\n') {
