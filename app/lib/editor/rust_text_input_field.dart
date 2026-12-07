@@ -2905,6 +2905,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
       final input = TextField(
         key: const ValueKey<String>('rust-bounded-text-input'),
         controller: _controller,
+        readOnly: widget.inputWindow.document.readOnly,
         focusNode: _focusNode,
         mouseCursor: linkHovered ? SystemMouseCursors.click : null,
         scrollController: widget.scrollController,

@@ -150,6 +150,7 @@ import 'editor_tab_sizing.dart';
 import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
 import 'recent_history_store.dart';
+import 'settings_json.dart';
 import 'layout_controller.dart';
 import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
@@ -1552,6 +1553,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '首选项',
       '打开设置 (JSON)',
       () => _openPreferenceFile(keybindings: false),
+    );
+    reg(
+      'workbench.action.openRawDefaultSettings',
+      '首选项',
+      '打开默认设置 (JSON)',
+      _openDefaultSettings,
+    );
+    reg(
+      'workbench.action.openWorkspaceSettingsFile',
+      '首选项',
+      '打开工作区设置 (JSON)',
+      _openWorkspaceSettingsFile,
+      when: 'settingsWorkspaceOpen',
+    );
+    reg(
+      'workbench.action.openFolderSettingsFile',
+      '首选项',
+      '打开文件夹设置 (JSON)',
+      _pickFolderSettingsFile,
+      when: 'settingsFolderScope',
     );
     reg(
       'workbench.action.openGlobalKeybindingsFile',
@@ -5383,6 +5404,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'cursorCanUndo': active?.selectionHistory.canUndo ?? false,
       'cursorCanRedo': active?.selectionHistory.canRedo ?? false,
       'workspaceOpen': _workspaceRoot != null,
+      'settingsWorkspaceOpen':
+          _workspaceRoot != null || _workspaceRoots.isUntitled,
+      'settingsFolderScope': _workspaceRoots.isUntitled,
       'config.breadcrumbs.enabled': _breadcrumbsEnabled,
       'breadcrumbsPossible': active?.path != null,
       'breadcrumbsVisible': _breadcrumbsEnabled && active?.path != null,
@@ -8945,19 +8969,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 for (final d in g.region == _focusedRegion
                     ? g.docs.followedBy(_modalDraftsForRecovery)
                     : g.docs)
-                  {
-                    'id': d.id,
-                    if (d._splitEditor case final split?)
-                      'splitInGroup': {
-                        'firstActive': identical(d, split.first),
-                        'ratio': split.ratio,
-                      },
-                    if (d.path != null) 'path': d.path,
-                    'fileOptions': d.fileOptions.toJson(),
-                    'savedFileOptions': d.savedFileOptions.toJson(),
-                    if (d.isUntitled || d.isDirty)
-                      'text': d.doc.resync().content,
-                  }
+                  if (d.uri != defaultSettingsUri)
+                    {
+                      'id': d.id,
+                      if (d._splitEditor case final split?)
+                        'splitInGroup': {
+                          'firstActive': identical(d, split.first),
+                          'ratio': split.ratio,
+                        },
+                      if (d.path != null) 'path': d.path,
+                      'fileOptions': d.fileOptions.toJson(),
+                      'savedFileOptions': d.savedFileOptions.toJson(),
+                      if (d.isUntitled || d.isDirty)
+                        'text': d.doc.resync().content,
+                    }
               ],
             }
         ],
@@ -9494,6 +9519,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   bool _canStartEditorTextDragDrop(OpenDoc document) =>
       !_disposing &&
+      !document.doc.readOnly &&
       _viewsOf(document).every((view) =>
           view.inputWindow.version == view.doc.version &&
           view.inputWindow.pendingCount == 0 &&
@@ -14964,6 +14990,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     int? version,
     bool refreshWindowInPlace = false,
   }) {
+    if (doc.doc.readOnly) return;
     final selection = doc.crossWindowSelection;
     if (selection == null) return;
     final expectedVersion = version ?? doc.doc.version;
@@ -16630,6 +16657,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool clearHistory = false,
     bool markSaved = false,
   }) {
+    if (doc.doc.readOnly) return;
     _flushInput(doc, commitComposition: true);
     doc.additionalSelections = const [];
     doc.columnSelection = null;
@@ -21689,28 +21717,134 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       p.join(p.dirname(widget.keybindingsStore.resolvePath()), 'settings.json');
 
   Future<void> _openPreferenceFile({required bool keybindings}) async {
+    await _openEditableSettingsFile(
+      keybindings ? widget.keybindingsStore.resolvePath() : _userSettingsPath,
+      keybindings: keybindings,
+    );
+  }
+
+  Future<void> _openWorkspaceSettingsFile() async {
+    final core = _core;
+    if (core == null || _disposing || _closingWorkbenchWindow) return;
+    final workspace = _workspaceFile;
+    if (workspace == null) {
+      final root = _workspaceRoot;
+      if (root == null || _workspaceRoots.isUntitled) {
+        _reportSettingsOpenFailure(_workspaceRoots.isUntitled
+            ? '请先将工作区保存为 .code-workspace 文件'
+            : '请先打开文件夹或工作区');
+        return;
+      }
+      await _openEditableSettingsFile(p.join(root, '.vscode', 'settings.json'));
+      return;
+    }
+
+    final path = workspace.path;
+    try {
+      final disk = _readDiskDocument(core, path);
+      final updated = insertWorkspaceSettings(disk.content);
+      if (updated != null) {
+        final existing = _findOpenDocumentByPath(path) ??
+            _detachedModalDocuments[_canonicalPath(path)] ??
+            _auxiliarySharedDocuments.values
+                .where((doc) => doc.path != null && _pathsEqual(doc.path!, path))
+                .firstOrNull;
+        if (existing != null) {
+          for (final view in _viewsOf(existing)) {
+            _flushInput(view, commitComposition: true);
+          }
+          if (existing.isDirty ||
+              existing._shared.pendingSave != null ||
+              existing.doc.resync().content != disk.content) {
+            throw const FormatException('请先保存工作区文件中的现有更改');
+          }
+        }
+        final draft = core.openDoc(_nextDocId++, updated);
+        try {
+          draft.saveFile(path, options: disk.options);
+        } finally {
+          draft.close();
+        }
+        if (existing != null) {
+          _replaceDocumentFromDisk(
+            existing,
+            DecodedTextFile(content: updated, options: disk.options),
+          );
+        }
+      }
+    } on FormatException catch (error) {
+      _reportSettingsOpenFailure('$path：${error.message}');
+      return;
+    } on AlulaException catch (error) {
+      _reportSettingsOpenFailure('$path：${error.code} ${error.detail}');
+      return;
+    }
+
+    await _openSettingsEditor(path);
+  }
+
+  Future<void> _pickFolderSettingsFile() async {
+    final roots = _workspaceRoots;
+    if (!roots.isUntitled || roots.paths.isEmpty) return;
+    final restoreFocus = QuickInput.externalFocus();
+    String? picked;
+    await QuickInput.show(
+      context,
+      hint: '选择工作区文件夹',
+      topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
+      restoreFocus: restoreFocus,
+      items: [
+        for (final root in roots.paths)
+          QuickItem(
+            label: roots.label(root),
+            description: root,
+            onRun: () async => picked = root,
+          ),
+      ],
+    );
+    final root = picked;
+    if (root == null || !mounted || !identical(roots, _workspaceRoots)) return;
+    if (restoreFocus != null && restoreFocus.context != null) {
+      restoreFocus.requestFocus();
+    }
+    await _openEditableSettingsFile(p.join(root, '.vscode', 'settings.json'));
+  }
+
+  Future<void> _openEditableSettingsFile(
+    String path, {
+    bool keybindings = false,
+  }) async {
     if (_core == null || _closingWorkbenchWindow) return;
-    final path =
-        keybindings ? widget.keybindingsStore.resolvePath() : _userSettingsPath;
     final file = File(path);
     try {
       if (!file.existsSync()) {
+        final initial = keybindings
+            ? '[]\n'
+            : _pathsEqual(path, _userSettingsPath)
+                ? '{}\n'
+                : '{\n}';
         try {
           file.createSync(recursive: true, exclusive: true);
           file.writeAsStringSync(
-            keybindings ? '[]\n' : '{}\n',
+            initial,
             mode: FileMode.append,
           );
         } on PathExistsException {
-          // Another opener created the file first. Open its contents.
+          if (!file.existsSync()) rethrow;
         }
       }
     } on FileSystemException catch (error) {
-      setState(() => _statusDetail = '打开配置文件失败：${error.message}');
+      _reportSettingsOpenFailure('$path：${error.message}');
       return;
     }
-    // The keybindings command targets the active editor group. User settings
-    // request the modal editor when it is enabled.
+    await _openSettingsEditor(path, keybindings: keybindings);
+  }
+
+  Future<void> _openSettingsEditor(
+    String path, {
+    bool keybindings = false,
+  }) async {
     await _openFileByPath(
       path,
       openInModal: !keybindings && _modalEditorUseMode != ModalEditorUseMode.off,
@@ -21723,6 +21857,55 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _canonicalPath(activePath) == _canonicalPath(path)) {
       _focusEditorAfterLayout(_focused, active);
       WidgetsBinding.instance.ensureVisualUpdate();
+    }
+  }
+
+  void _reportSettingsOpenFailure(String detail) {
+    final message = '打开配置文件失败：$detail';
+    setState(() => _statusDetail = message);
+    _notifyOperationFailure(
+      message: message,
+      source: '首选项',
+      sourceId: 'alula.settings',
+    );
+  }
+
+  Future<void> _openDefaultSettings() async {
+    final core = _core;
+    if (core == null || _disposing || _closingWorkbenchWindow) return;
+    for (final group in {_focused, ..._groups.values}) {
+      final doc =
+          group.docs.where((doc) => doc.uri == defaultSettingsUri).firstOrNull;
+      if (doc == null) continue;
+      _activateOpenEditorsRow(group, doc);
+      _focusEditorAfterLayout(group, doc);
+      return;
+    }
+    final group = _editorGroupForImplicitOpen();
+    if (group == null) return;
+    final previous = _active;
+    if (previous != null) _flushInput(previous, commitComposition: true);
+    try {
+      final id = _nextDocId++;
+      final doc = OpenDoc(
+        id: id,
+        name: defaultSettingsName,
+        uri: defaultSettingsUri,
+        doc: core.openDoc(
+          id,
+          defaultSettingsJson(),
+          readOnly: true,
+        ),
+        diskState: DiskDocumentState.readOnly,
+        undoBudget: _undoHistoryBudget,
+      );
+      _replaceCleanPreviewBeforeOpen(group);
+      group.docs.add(doc);
+      group.previewDocId = id;
+      _activateOpenEditorsRow(group, doc);
+      _focusEditorAfterLayout(group, doc);
+    } on AlulaException catch (error) {
+      _reportSettingsOpenFailure(error.detail);
     }
   }
 
@@ -23850,7 +24033,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   bool _lockAuxiliaryTransferSource(EditorGroup group, OpenDoc doc) {
-    if (_auxiliaryTransferSourceLocks.containsKey(doc.id)) return false;
+    if (doc.doc.readOnly || _auxiliaryTransferSourceLocks.containsKey(doc.id)) {
+      return false;
+    }
     final focusNode = _focusNodeFor(group, doc);
     _auxiliaryTransferSourceLocks[doc.id] = (
       node: focusNode,
@@ -27350,6 +27535,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<bool> _saveAsDoc(OpenDoc doc, {bool Function()? isCurrent}) async {
+    if (doc.doc.readOnly) return false;
     final path = await _showSaveAsDialog(doc);
     if (path == null || isCurrent?.call() == false) return false;
     return _saveDocToPath(doc, path, isCurrent: isCurrent);
@@ -27382,6 +27568,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     TextFileOptions? options,
     bool Function()? isCurrent,
   }) async {
+    if (doc.doc.readOnly) return false;
     final generation = _quickOpenWorkspaceGeneration;
     final oldPath = doc.path;
     bool canSave() =>
@@ -28748,7 +28935,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _setLineEnding(OpenDoc doc, TextLineEnding lineEnding) {
-    if (doc.fileOptions.lineEnding == lineEnding) return;
+    if (doc.doc.readOnly || doc.fileOptions.lineEnding == lineEnding) {
+      return;
+    }
     _flushInput(doc, commitComposition: true);
     final selection = doc.selection;
     doc.undoStack.pushOperations(
@@ -29050,6 +29239,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
         if (plainEscape && _handleNotificationEscape(centerOnly: true)) {
           return KeyEventResult.handled;
+        }
+        if (doc.doc.readOnly) {
+          if (commandModifier && !alt && key == LogicalKeyboardKey.keyF) {
+            _runCommand('editor.find');
+            return KeyEventResult.handled;
+          }
+          return _handleCommandChord(event);
         }
         final snippetSession = _snippetSession;
         if (active != null && snippetSession != null && !activeHasComposition) {
@@ -30323,7 +30519,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _replaceCurrent() async {
     _scheduleFindHistoryUpdate();
     final active = _active;
-    if (active == null) return;
+    if (active == null || active.doc.readOnly) return;
     if (_regexFind) {
       _flushInput(active, commitComposition: true);
       _refreshMatches();
@@ -30478,7 +30674,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _replaceAll() async {
     _scheduleFindHistoryUpdate();
     final active = _active;
-    if (active == null) return;
+    if (active == null || active.doc.readOnly) return;
     if (_regexFind) {
       _flushInput(active, commitComposition: true);
       _refreshMatches();
@@ -39734,6 +39930,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _groupSaveAllArguments(group, includeSelection: closeEnabled).groups;
     final doc = input is OpenDoc ? input : null;
     final canSave = doc != null &&
+        !doc.doc.readOnly &&
         (doc.isUntitled || doc.diskState != DiskDocumentState.readOnly);
     final dirty = doc != null && doc.isDirty && doc._shared.pendingSave == null;
     final doubleSelection = _openEditorsSelection.hasExactlyTwo;
@@ -44084,7 +44281,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               message: _journalSaveError!,
               onDismiss: () => setState(() => _journalSaveError = null),
             ),
-          if (active.diskState != DiskDocumentState.current)
+          if (!active.doc.readOnly &&
+              active.diskState != DiskDocumentState.current)
             _buildDiskStateBanner(active),
           Expanded(
             child: Stack(
@@ -44827,7 +45025,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     builder: (context, constraints) =>
                         buildFindRow(constraints.maxWidth),
                   ),
-                  if (_replaceVisible)
+                  if (_replaceVisible && _active?.doc.readOnly != true)
                     LayoutBuilder(
                       builder: (context, constraints) =>
                           buildReplaceRow(constraints.maxWidth),

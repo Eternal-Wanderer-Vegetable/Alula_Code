@@ -1542,11 +1542,12 @@ void _check(String json) {
 class AlulaDoc {
   final AlulaCore core;
   final int id;
+  final bool readOnly;
 
   /// 本地视角的当前版本（与 Rust 侧确认过的最新版本一致）。
   int version;
 
-  AlulaDoc._(this.core, this.id, this.version);
+  AlulaDoc._(this.core, this.id, this.version, {this.readOnly = false});
 
   /// Resolve a zero-based line from Rust without scanning the document in Dart.
   DocumentLineOffset lineOffset(int line) {
@@ -2320,6 +2321,7 @@ class AlulaDoc {
 
   /// 以显式 baseVersion 提交（正常编辑走 [apply]；测试与恢复路径用本方法）。
   int applyWith(int baseVersion, List<TextOp> ops) {
+    if (readOnly) throw AlulaException('ReadOnlyDocument', '文档为只读');
     final json = core._ffi.docApplyJson(
         id, baseVersion, jsonEncode(ops.map((o) => o.toJson()).toList()));
     final r = jsonDecode(json) as Map<String, Object?>;
@@ -2572,12 +2574,12 @@ class AlulaCore {
   }
 
   /// 打开文档（初始全量传输仅此一次）。
-  AlulaDoc openDoc(int id, String content) {
+  AlulaDoc openDoc(int id, String content, {bool readOnly = false}) {
     final r = jsonDecode(_ffi.docOpenJson(id, content)) as Map<String, Object?>;
     if (r['ok'] != true) {
       final err = r['error']! as Map<String, Object?>;
       throw AlulaException(err['code'] as String, jsonEncode(err['detail']));
     }
-    return AlulaDoc._(this, id, r['version'] as int);
+    return AlulaDoc._(this, id, r['version'] as int, readOnly: readOnly);
   }
 }

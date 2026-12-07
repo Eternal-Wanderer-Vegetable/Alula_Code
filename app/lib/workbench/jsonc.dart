@@ -4,7 +4,7 @@ import 'dart:typed_data';
 Object? decodeJsonc(String source) => jsonDecode(maskJsonc(source));
 
 /// Mask comments and trailing commas to preserve the original UTF-16 offsets.
-String maskJsonc(String source) {
+String maskJsonc(String source, {bool keepTrailingCommas = false}) {
   final units = Uint16List.fromList(source.codeUnits);
   var previous = '';
   int? trailingComma;
@@ -41,7 +41,9 @@ String maskJsonc(String source) {
       }
     }
 
-    if ((char == ']' || char == '}') && trailingComma != null) {
+    if (!keepTrailingCommas &&
+        (char == ']' || char == '}') &&
+        trailingComma != null) {
       units[trailingComma] = 0x20;
     }
     trailingComma = char == ',' && !'[{,:'.contains(previous) ? index : null;
