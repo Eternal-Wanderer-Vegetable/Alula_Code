@@ -4,6 +4,12 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+- Issue #28 与 #71 的证据账本已回填。P05 的 32 行工作台矩阵见 [P05 验收账本](docs/diagnostics/2026-12-07-p05/p05-stage-exit.md)，P06 的 32 行和 48 个已关闭子 Issue 见 [P06 验收账本](docs/diagnostics/2026-12-07-p06/p06-stage-exit.md)。
+- 阶段出口仍有待验项。P05 平台验收跟踪 #155、#173。P06 需按账本复查 Linux watcher overflow、Quick Open 的忽略规则与链接、跨卷拖放、Search Editor 故障恢复及平台视觉和原生交互。docs/03 保持两个父项 in-progress。
+- 涉及文件为两份验收账本、docs/03、feature_list.json、progress.md 和本交接。下次先核对最新 main 与两条 Issue 的 GitHub 状态，再按 docs/03 选择一个剩余切片。
+
+## 最近交接记录
+
 Issue #68 / #67 的 Linux X11 辅助窗收尾位于 codex/issue-68-linux-x11-lifecycle。候选宿主修复已消除 shader 清理告警，Hyper-V 来宾按约定完成六态与辅助窗操作复验。首次关闭后的间歇性堆损坏已缩小范围并转入长期留档，待完整 Alula 代码完成后再查。[复测记录](docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md)
 
 - 当前切片没有待解决的本地门禁。来宾堆损坏、物理显示复验、来宾 F 键和两个插件缺陷由 [#173](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/173) 跟踪。来宾六态见[来宾复验](docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/README.md)。
