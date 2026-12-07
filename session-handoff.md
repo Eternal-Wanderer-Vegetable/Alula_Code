@@ -1,13 +1,73 @@
 # Session Handoff
 
-Last Updated: 2026-12-06
+Last Updated: 2026-12-07
 
 ## Current Objective
 
-Issue #68 的 Linux X11 复测位于 codex/issue-68-linux-x11-lifecycle，基于 622e4734。Flutter 3.47.8 与 3.50.2 在 Hyper-V 来宾的默认 GL 均完成文档移交，仍出现 shader 清理告警。GLES 两次失败分别记录 glibc 堆错误，固定版正常启动复跑通过。Flutter 3.50.2 的上游最小示例两处环境均复现。[复测与探针](docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md)
+Issue #68 / #67 的 Linux X11 辅助窗收尾位于 codex/issue-68-linux-x11-lifecycle。候选宿主修复已消除 shader 清理告警，Hyper-V 来宾按约定完成六态与辅助窗操作复验。首次关闭后的间歇性堆损坏已缩小范围并转入长期留档，待完整 Alula 代码完成后再查。[复测记录](docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md)
 
-- 阻塞项：候选宿主修复已消除观测到的 shader 清理告警，来宾仍出现堆错误，尚无定位栈。#67 需要连接实体显示器的 Linux 桌面。
-- 下次首步：检查 Flutter #197516 是否有可用修复，使用记录的 Linux X11 夹具复测候选版本并收集来宾失败栈。
+- 当前切片没有待解决的本地门禁。来宾堆损坏、物理显示复验、来宾 F 键和两个插件缺陷由 [#173](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/173) 跟踪。来宾六态见[来宾复验](docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/README.md)。
+- 下次首步：从最新 `origin/main` 核对 #157 合并与 #67、#68 关闭状态。
+
+Issue #119 对应 P06 SRC-13 / feat-613。查询工具栏位于 `app/lib/search/search_editor_controls.dart`，工作台在提交重搜结果前核对文档和查询归属，并复用现有文档编辑事务。配置按工作区继承。[复测记录](docs/diagnostics/2026-12-07-p06/issue-119-search-editor-rerun.md)
+
+- 当前切片没有待解决的本地门禁。原生 macOS、独立 Linux 桌面和未采证的配置组合保留在复测范围中。
+- 从最新 `origin/main` 核对 #119 关联 PR 和关闭关联，按 docs/03 继续下一独立切片。
+
+Issue #118 对应 P06 SRC-12 / feat-612。`app/lib/search/search_editor_document.dart` 读取固定版 `.code-search` 文本格式，工作台复用现有真实文件保存、重开及结果位置检查。[复测记录](docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md)
+
+Issue #117 对应 P06 SRC-11 / feat-611。Quick Text Search 在 `app/lib/workbench/workbench_page.dart` 复用 Quick Input、搜索过程及已验证的 UTF-16 打开位置。[复测记录](docs/diagnostics/2026-12-07-p06/issue-117-quick-text-search.md)
+
+- 接续从最新 `main` 核对 #117 合并与关闭状态，再处理 #118 Search Editor 文件保存和重开。
+
+Issue #116 对应 P06 SRC-10 / feat-610。实际写入位于 `app/lib/search/search_replace_transaction.dart`，工作台管理确认计划、逐文件提交、重试和最近一次搜索替换撤销。[复测记录](docs/diagnostics/2026-12-07-p06/issue-116-search-replace-commit.md)
+
+- 接续从最新 `main` 核对 #116 合并与关闭状态，再处理 #117 Quick Text Search。
+
+Issue #115 对应 P06 SRC-09 / feat-609。替换计划由 `app/lib/search/search_replace_plan.dart` 生成，搜索栏通过现有工作区编辑预览核对选中范围。确认输出同一份 WorkspaceEdit 内容。[复测记录](docs/diagnostics/2026-12-07-p06/issue-115-search-replace-preview.md)
+
+- 接续从最新 `main` 核对 #115 合并与关闭状态，再由 #116 将确认计划接入已有文档事务、磁盘版本校验、保存和撤销。
+
+Issue #114 对应 P06 SRC-14 / feat-608。工作台将当前工作区根交给 `app/lib/workbench/quick_open_query.dart`，复用原有有界分页。共享夹具也可用固定版检索服务运行。[复测记录](docs/diagnostics/2026-12-07-p06/issue-114-quick-open-multi-root.md)
+
+- 接续从最新 `main` 核对 #114 合并与关闭状态，再处理 #115 的替换预览。
+
+Issue #113 对应 P06 SRC-14 / feat-607。批次选择和验证位于 `app/lib/search/search_result_page.dart`，续读入口和请求取消位于 `app/lib/workbench/workbench_page.dart`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-113-continue-text-search.md)
+
+- 接续从最新 `main` 核对 #113 合并与关闭状态，再处理 #114 Quick Open 的候选边界。
+
+Issue #112 对应 P06 SRC-08 / feat-606。Search 入口位于 `app/lib/workbench/workbench_page.dart`，变更文件集合与限制在 `app/lib/git/git_cli.dart` 和 `app/lib/search/search_path_filter.dart`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-112-changed-file-search.md)
+
+- 接续从最新 `main` 核对 #112 合并与关闭状态，再处理 #113 的大结果集浏览。
+
+Issue #111 对应 P06 SRC-08 / feat-605。Explorer 入口在 `app/lib/workbench/workbench_page.dart`，条件生成和解析在 `app/lib/search/search_path_filter.dart`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-111-explorer-folder-search.md)
+
+- 接续从最新 `main` 核对 #111 合并与关闭状态，再处理 #112 已更改文件的搜索可达性。
+
+Issue #110 对应 P06 SRC-07 / feat-604。结果视图的导航与复制位于 `app/lib/workbench/workspace_search_results.dart`，工作台回跳及失效反馈位于 `app/lib/workbench/workbench_page.dart`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-110-search-navigation.md)
+
+- 接续从最新 `main` 核对 #110 合并与关闭状态，再处理 #111 Explorer 文件夹内搜索。
+
+Issue #109 对应 P06 SRC-06 / feat-603。结果分组、排序、折叠、移除和键盘焦点位于 `app/lib/workbench/workspace_search_results.dart`。固定版夹具入口为 `tools/vscode-parity/parity-src-06.mjs`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-109-search-result-view.md)
+
+- 接续从最新 `main` 核对 #109 合并与关闭状态，再处理 #110 的命中导航。500 条之后的结果浏览由 #113 跟踪。
+
+Issue #108 对应 P06 SRC-05 / feat-602。生命周期回归在 `app/test/operation_notifications_test.dart`，固定版对照入口为 `tools/vscode-parity/parity-src-05.mjs`。[复测记录](docs/diagnostics/2026-12-07-p06/issue-108-search-lifecycle.md)
+
+- 接续从最新 `main` 核对 #108 合并与关闭状态，再处理 #109 的结果树、列表和统计。
+
+Issue #107 对应 P06 SRC-04 / feat-601。缓冲版本归属与现有搜索任务在 `app/lib/workbench/workbench_page.dart`，命中和上下文投影在 `app/lib/search/search_buffer_results.dart`。[复测与范围](docs/diagnostics/2026-12-07-p06/issue-107-search-open-buffers.md)
+
+- 接续时核对 #107 的关联 PR 和关闭状态，然后从最新 `main` 推进 #108 的增量与取消验证。
+
+Issue #106 对应 P06 SRC-03 / feat-600。搜索配置和参数位于 `app/lib/search/`，结果回跳复用 `app/lib/workbench/workbench_page.dart` 的文件打开入口。固定版及本地验收见[复测记录](docs/diagnostics/2026-12-07-p06/issue-106-search-file-scope.md)。
+
+- 接续时从最新 `main` 核对 #106 合并和关闭关联，再处理 #107 的脏缓冲覆盖。
+
+Issue #105 对应 P06 SRC-02 / feat-599，分支 `codex/issue-105-search-ignore` 基于 `622e4734`。按根合并的忽略和排除配置位于 `app/lib/search/search_path_filter.dart`，子进程参数和流式过滤位于 `app/lib/search/search_service.dart`，临时开关和切根入口位于 `app/lib/workbench/workbench_page.dart`。
+
+- 固定版 Code-OSS 与 Alula 复用规则夹具。Git 回退、原生桌面和 macOS 设备覆盖边界见[验收记录](docs/diagnostics/2026-12-06-p06/issue-105-search-ignore-rules.md)。
+- 下次从最新 `main` 核对 #105 关联 PR 和 CI，按 docs/03 接续下一个独立任务。
 
 Platform Availability 的修复位于 `codex/fix-platform-availability`。Windows MSAA 固定夹具在 `.github/workflows/platform-availability.yml`。两个 Explorer 测试分别覆盖桌面测试平台键位，原生 watcher 测试校验工作区外的不失效边界。回看当前 PR 提交对应的 Platform Availability 三端状态。[复验记录](docs/diagnostics/2026-12-06-p06/platform-availability.md)
 

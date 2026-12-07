@@ -7334,7 +7334,7 @@
         "feat-558"
       ],
       "status": "done",
-      "evidence": "PR #66 保存工作台修复和两端六态复测。补测 Linux 三组标签条上下缘均在 1 逻辑像素内，补齐标题区窗口控制和同文本排字。记录见 docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md 与 typography/README.md。物理 Linux 显示验收由 #67 跟踪，Flutter X11 关闭告警由 #68 跟踪。 2026-12-06 的 WSL2 与 Hyper-V 来宾复现见 docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md，两项仍开放。",
+      "evidence": "PR #66 保存工作台修复和两端六态复测。补测 Linux 三组标签条上下缘均在 1 逻辑像素内，补齐标题区窗口控制和同文本排字。记录见 docs/diagnostics/2026-12-03-p05/issue-26-visual/closeout/README.md 与 typography/README.md。PR #157 的宿主修复消除 X11 辅助窗关闭告警，关闭复测与来宾 A/B 见 docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md。Hyper-V 来宾六态与辅助窗拖动、缩放复验见 docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/README.md，#67、#68 按来宾结果关闭。实体显示、首次关闭堆损坏与插件缺陷由 #173 长期留档。",
       "track": "vscode-builtin-parity",
       "phase": "P05"
     },
@@ -7674,6 +7674,177 @@
       ],
       "status": "done",
       "evidence": "Windows 固定版 Code-OSS 12 个共享场景通过。Windows 与 WSL2 Ubuntu 专项各 26 项通过，含真实 ripgrep、Git 回退、次根回跳和跨根命中上限。复测命令与覆盖边界见 docs/diagnostics/2026-12-06-p06/issue-104-search-path-filters.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-599",
+      "name": "P06 SRC-02 全文搜索忽略规则与排除设置",
+      "description": "Issue #105。实现嵌套、父级和全局忽略规则、配置排除与搜索视图开关，按当前工作区根解析。",
+      "dependencies": [
+        "feat-598"
+      ],
+      "status": "done",
+      "evidence": "固定版 Code-OSS 9 个共享规则场景通过。Alula 用真实 ripgrep、Git 回退及 Flutter/Rust 工作台验证切换与切根。复测命令、平台与边界见 docs/diagnostics/2026-12-06-p06/issue-105-search-ignore-rules.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-600",
+      "name": "P06 SRC-03 全文搜索的隐藏文件、链接与编码",
+      "description": "Issue #106。逐根应用链接跟随和文件编码，保留二进制过滤与有界链接环处理。",
+      "dependencies": [
+        "feat-597",
+        "feat-599"
+      ],
+      "status": "done",
+      "evidence": "固定版 Code-OSS 7 个场景通过。Alula 使用真实 ripgrep、链接夹具和 Rust 编辑器验证路径与 UTF-16 选区。命令和覆盖边界见 docs/diagnostics/2026-12-07-p06/issue-106-search-file-scope.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-601",
+      "name": "P06 SRC-04 未保存缓冲覆盖磁盘搜索结果",
+      "description": "Issue #107。按文档身份合并缓冲区与磁盘搜索，覆盖多视图、并发编辑和关闭。",
+      "dependencies": [
+        "feat-597",
+        "feat-566"
+      ],
+      "status": "done",
+      "evidence": "固定版 3 个共享场景通过。Alula 工作台使用真实 Rust 文档、双视图和 ripgrep 验证版本、取消与磁盘回退。复测命令与范围见 docs/diagnostics/2026-12-07-p06/issue-107-search-open-buffers.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-602",
+      "name": "P06 SRC-05 全文搜索增量与取消清理",
+      "description": "Issue #108。用真实可观察子进程复验增量、取消、立即重查与关根后清理。",
+      "dependencies": [
+        "feat-554"
+      ],
+      "status": "done",
+      "evidence": "固定版与 Alula 通过共享子进程夹具复验，并核对旧任务退出与新结果隔离。复测命令与平台见 docs/diagnostics/2026-12-07-p06/issue-108-search-lifecycle.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-603",
+      "name": "P06 SRC-06 搜索结果树、列表与统计",
+      "description": "Issue #109。文件与文件夹分组、排序、折叠、移除、焦点及搜索状态。",
+      "dependencies": [
+        "feat-602"
+      ],
+      "status": "done",
+      "evidence": "固定版与 Alula 通过同名文件和增量批次夹具，复验计数、移除、焦点和搜索上限边界。证据见 docs/diagnostics/2026-12-07-p06/issue-109-search-result-view.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-604",
+      "name": "P06 SRC-07 搜索命中导航与复制",
+      "description": "Issue #110。前后导航、侧开、复制和失效状态复用现有文件打开与 UTF-16 选区。",
+      "dependencies": [
+        "feat-597",
+        "feat-603"
+      ],
+      "status": "done",
+      "evidence": "固定版和 Alula 共用中文、Emoji、CRLF 与跨行夹具，验证导航、侧开和复制。Alula 另验证过期结果和失效文件。见 docs/diagnostics/2026-12-07-p06/issue-110-search-navigation.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-605",
+      "name": "P06 SRC-08 从 Explorer 限定搜索目录",
+      "description": "Issue #111。接通 Explorer 单根、同名根与多选目录，保留可编辑范围。",
+      "dependencies": [
+        "feat-598"
+      ],
+      "status": "done",
+      "evidence": "固定版 6 个共享目录范围场景通过，Alula 工作台覆盖多选同名根、目录外负样本、清空与整根快捷键。见 docs/diagnostics/2026-12-07-p06/issue-111-explorer-folder-search.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-606",
+      "name": "P06 SRC-08 限定搜索到已更改文件",
+      "description": "Issue #112。把当前工作区根的 Git 变更路径与原有搜索条件相交。",
+      "dependencies": [
+        "feat-605"
+      ],
+      "status": "done",
+      "evidence": "固定版桌面和 Alula 共用实际 Git 暂存、未暂存、未跟踪与无仓库夹具。验证双重状态去重和手填筛选交集。见 docs/diagnostics/2026-12-07-p06/issue-112-changed-file-search.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-607",
+      "name": "P06 SRC-14 续读超过 500 条的全文搜索结果",
+      "description": "Issue #113。继续读取有界搜索批次，核验同文件和跨根命中、过期与取消。",
+      "dependencies": [
+        "feat-603"
+      ],
+      "status": "done",
+      "evidence": "固定版和 Alula 使用 1055 条共享命中夹具。Alula 三批逐条校验 UTF-16 位置，复验续读失效和取消后退出。见 docs/diagnostics/2026-12-07-p06/issue-113-continue-text-search.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-608",
+      "name": "P06 SRC-14 Quick Open 跨根搜索及续取",
+      "description": "Issue #114。复用 Quick Open 候选分页和文件动作，定位双根第 2001 个之后的文件。",
+      "dependencies": ["feat-558", "feat-571", "feat-586"],
+      "status": "done",
+      "evidence": "双同名根夹具共 2020 个可见文件，11 批完整不重复。复验配置排除、重查、取消和文件焦点。见 docs/diagnostics/2026-12-07-p06/issue-114-quick-open-multi-root.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-609",
+      "name": "P06 SRC-09 全局搜索替换预览",
+      "description": "Issue #115。预览单条、文件和搜索全部命中的 UTF-16 替换计划，验证取消无副作用。",
+      "dependencies": ["feat-597", "feat-604"],
+      "status": "done",
+      "evidence": "固定版共享跨行、Emoji、捕获组和保留大小写夹具。工作台取消三种范围时原始磁盘及脏缓冲不变。见 docs/diagnostics/2026-12-07-p06/issue-115-search-replace-preview.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-610",
+      "name": "P06 SRC-10 全局替换提交与撤销",
+      "description": "Issue #116。确认后的替换使用 P02 文档事务、磁盘字节校验和原子保存，失败可重试，已写入项可撤销。",
+      "dependencies": ["feat-609", "feat-601"],
+      "status": "done",
+      "evidence": "真文件核对正常、脏缓冲、只读、并发磁盘改写、缓冲版本变化、重试和有冲突的撤销，见 docs/diagnostics/2026-12-07-p06/issue-116-search-replace-commit.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-611",
+      "name": "P06 SRC-11 Quick Text Search 选择器",
+      "description": "Issue #117。复用 Quick Access 和真实搜索后端，提供临时预览、键盘定位和转完整搜索。",
+      "dependencies": ["feat-602", "feat-604"],
+      "status": "done",
+      "evidence": "固定版原生 Windows 和 Alula 共用 Unicode 文件夹具。真实进程复验取消、改词、UTF-16 定位及转 Search，见 docs/diagnostics/2026-12-07-p06/issue-117-quick-text-search.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-612",
+      "name": "P06 SRC-12 创建、保存和重开 Search Editor",
+      "description": "Issue #118。生成和读取固定版 .code-search 头与正文，验证真实保存、取消和结果导航。",
+      "dependencies": ["feat-597", "feat-604"],
+      "status": "done",
+      "evidence": "共享固定版 .code-search 夹具验证查询转义、上下文、磁盘往返和 Emoji 跨行定位，见 docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md。",
+      "track": "vscode-builtin-parity",
+      "phase": "P06"
+    },
+    {
+      "id": "feat-613",
+      "name": "P06 SRC-13 Search Editor 重搜与编辑交互",
+      "description": "Issue #119。验证查询焦点、重搜结果归属、取消、手工正文、复用配置和侧开。",
+      "dependencies": ["feat-612", "feat-602"],
+      "status": "done",
+      "evidence": "固定版 Windows 桌面与 Alula 共用 Unicode 夹具。改词和取消复验真实子进程回收与当前正文，见 docs/diagnostics/2026-12-07-p06/issue-119-search-editor-rerun.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
     }

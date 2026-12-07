@@ -1,0 +1,15 @@
+default-1    pass=4/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+default-2    pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+default-3    pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+default-4    pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+default-5    pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+default-6    pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+default-7    pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+gles-1       pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+gles-2       pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+gles-3       pass=1/4 kernel=-                                        heapmsg=0 shader=0 x11=0
+gles-4       pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+gles-5       pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+gles-6       pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+gles-7       pass=1/4 kernel=-                                        heapmsg=1 shader=0 x11=0
+TOTAL no-snx: 14 runs, 1 full pass, 0 kernel-recorded crashes, 12 glibc heap aborts, 0 shader warnings

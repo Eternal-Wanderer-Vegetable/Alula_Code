@@ -1,0 +1,23 @@
+11:Thread 39 "DartWorker" received signal SIGABRT, Aborted.
+15:#0  __pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./nptl/pthread_kill.c:44
+16:#1  __pthread_kill_internal (threadid=<optimized out>, signo=6) at ./nptl/pthread_kill.c:89
+17:#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:100
+18:#3  0x00007e3ab7245b7e in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+19:#4  0x00007e3ab72288ec in __GI_abort () at ./stdlib/abort.c:77
+20:#5  0x00007e3ab7229979 in __libc_message_impl (vma_name=vma_name@entry=0x7e3ab73db569 "glibc: fatal", fmt=fmt@entry=0x7e3ab73debbe "%s\n") at ../sysdeps/posix/libc_fatal.c:138
+21:#6  0x00007e3ab72b086c in __libc_message_wrapper (vmaname=0x7e3ab73db569 "glibc: fatal", fmt=0x7e3ab73debbe "%s\n") at ../include/stdio.h:203
+22:#7  malloc_printerr (str=str@entry=0x7e3ab73dc94d "corrupted size vs. prev_size") at ./malloc/malloc.c:5341
+23:#8  0x00007e3ab72b0ff3 in unlink_chunk (p=p@entry=0x636756124990, av=0x7e3ab7412ac0 <main_arena>) at ./malloc/malloc.c:1595
+24:#9  0x00007e3ab72b2223 in _int_free_create_chunk (av=0x7e3ab7412ac0 <main_arena>, p=0x636756124930, size=<optimized out>, nextchunk=<optimized out>, nextsize=96) at ./malloc/malloc.c:4465
+25:#10 _int_free_merge_chunk (av=0x7e3ab7412ac0 <main_arena>, p=0x636756124930, size=<optimized out>) at ./malloc/malloc.c:4444
+26:#11 0x00007e3ab72b2374 in _int_free_chunk (av=0x7e3ab7412ac0 <main_arena>, p=<optimized out>, size=<optimized out>, have_lock=<optimized out>) at ./malloc/malloc.c:4368
+27:#12 0x00007e3ab99f3db1 in ?? () from ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libflutter_linux_gtk.so
+28:#13 0x00007e3ab98a832c in ?? () from ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libflutter_linux_gtk.so
+29:#14 0x00007e3ab993d8fa in ?? () from ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libflutter_linux_gtk.so
+30:#15 0x00007e3ab994226a in ?? () from ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libflutter_linux_gtk.so
+31:#16 0x00007e3ab993c28d in ?? () from ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libflutter_linux_gtk.so
+32:#17 0x00007e3ab9928ee7 in ?? () from ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libflutter_linux_gtk.so
+33:#18 0x00007e3ab9929155 in ?? () from ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libflutter_linux_gtk.so
+34:#19 0x00007e3ab9905fb6 in ?? () from ~/.cache/alula-issue68.6GBbwN/dbg/bundle/lib/libflutter_linux_gtk.so
+35:#20 0x00007e3ab72a3dba in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:454
+36:#21 0x00007e3ab733758c in __GI___clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78

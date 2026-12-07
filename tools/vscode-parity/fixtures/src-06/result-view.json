@@ -1,0 +1,23 @@
+{
+  "roots": ["Left", "Right"],
+  "batches": [
+    [
+      {"root":"Left","path":"pkg/same.txt","lines":[1,3]},
+      {"root":"Left","path":"beta/early.md","lines":[2]},
+      {"root":"Right","path":"pkg/same.txt","lines":[1]}
+    ],
+    [
+      {"root":"Left","path":"pkg/same.txt","lines":[5]},
+      {"root":"Right","path":"pkg/same.txt","lines":[4,8]},
+      {"root":"Left","path":"pkg/late.rs","lines":[2]}
+    ]
+  ],
+  "afterFirst": [4,3],
+  "afterSecond": [8,4],
+  "pathOrder": ["beta/early.md","pkg/late.rs","pkg/same.txt"],
+  "nameOrder": ["beta/early.md","pkg/late.rs","pkg/same.txt"],
+  "countOrder": ["pkg/same.txt","pkg/late.rs","beta/early.md"],
+  "typeOrder": ["beta/early.md","pkg/late.rs","pkg/same.txt"],
+  "dismiss": {"root":"Left","path":"pkg/same.txt","line":1,"nextLine":3},
+  "afterDismiss": [7,4]
+}

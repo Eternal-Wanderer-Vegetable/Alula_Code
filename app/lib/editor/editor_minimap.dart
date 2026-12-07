@@ -181,7 +181,13 @@ class _EditorMinimapState extends State<EditorMinimap> {
     _pendingVersion = version;
     _timer = Timer(delay, () {
       _timer = null;
-      if (!mounted) return;
+      if (!mounted ||
+          doc.id != widget.inputWindow.document.id ||
+          version != widget.inputWindow.version) {
+        _pendingDocId = -1;
+        _pendingVersion = -1;
+        return;
+      }
       try {
         final sample = doc.readMinimapSample();
         if (!mounted ||

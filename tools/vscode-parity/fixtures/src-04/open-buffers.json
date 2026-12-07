@@ -1,0 +1,19 @@
+{
+  "query": "needle",
+  "disk": {
+    "removed.txt": "needle\r\n",
+    "added.txt": "old disk contents\r\n",
+    "disk.txt": "needle\r\n"
+  },
+  "firstBuffers": {
+    "removed.txt": "removed in memory\n",
+    "added.txt": "😀 needle\n"
+  },
+  "editedBuffers": {
+    "removed.txt": "removed in memory\n",
+    "added.txt": "prefix\n中文 needle\n"
+  },
+  "firstExpected": ["added.txt:1:3:9", "disk.txt:1:0:6"],
+  "editedExpected": ["added.txt:2:3:9", "disk.txt:1:0:6"],
+  "closedExpected": ["disk.txt:1:0:6", "removed.txt:1:0:6"]
+}

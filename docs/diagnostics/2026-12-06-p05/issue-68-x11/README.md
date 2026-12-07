@@ -60,4 +60,28 @@ env GDK_GL=gles python3 -B "$probe" "$bundle" /tmp/alula-68-gles \
   --display-number 217 --alula-commit "$commit"
 ~~~
 
-#68 仍开放。候选宿主修复已消除观测到的 shader 清理告警，仍需定位并消除来宾堆错误，以及完成全矩阵复测。#67 的物理显示验收仍需要直接接入实体显示器的 Linux 桌面。[Issue #67](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/67)
+## Hyper-V 来宾 A/B 复测
+
+2026-12-07 在同一来宾上用候选构建 e907c63308adf2a9dc06acef8318c4aea371dff2 重复完整关闭矩阵。每轮依次运行默认 GL 与 GDK_GL=gles，每次执行 Alt+F4、标题栏关闭、重开绘制和未保存文本移交 4 项。一次运行 4 项全过，且内核日志无该进程故障、运行日志无 glibc 堆报错，才计为完整通过。构建为 Release，Dart 符号另存，用于解析崩溃栈。[逐次结果与脚本](guest-ab/)
+
+| 构建 | 运行 | 完整通过 | 内核记录崩溃 | glibc 堆中止 | shader 告警 |
+| --- | --- | --- | --- | --- | --- |
+| 候选 | 20 | 11 | 7 | 1 | 0 |
+| 候选 + 共享 EGL 显示引用计数 | 20 | 13 | 5 | 2 | 0 |
+| 候选（交替对照） | 24 | 17 | 4 | 3 | 0 |
+| 候选 + irondash 隔离区 ID 修补（交替） | 24 | 18 | 4 | 1 | 0 |
+| 候选，辅助窗不注册 super_native_extensions | 14 | 1 | 0 | 12 | 0 |
+
+候选构建在两种 GL 配置下均无 shader 清理告警或致命 GLX 错误，多数运行通过完整矩阵。失败都从首次关闭辅助窗开始，发生在约 25%–45% 的运行中，比例随来宾负载变化。
+
+- 内核记录的崩溃多数是 libflutter_linux_gtk.so 偏移 0x6a8937 的 general protection fault。GDB 符号化后，Dart 侧栈为 `RenderObjectElement.unmount` → `RenderParagraph.dispose` → `TextPainter.dispose` → `_NativeParagraph.__dispose`，故障点在引擎段落析构释放 shared_ptr。[默认 GL 栈](guest-ab/sigsegv-default-2.txt) · [GLES 栈](guest-ab/sigsegv-gles-2.txt) · [内核记录](guest-ab/kernel-faults.txt)
+- glibc 中止以 corrupted size vs. prev_size 为主，其中一例发生在 DartWorker 线程的引擎调用中。[中止栈](guest-ab/sigabrt-default-1.txt)
+- 两项假设经 A/B 排除。保留共享 EGL 显示引用计数为 13/20 对 11/20，修补 irondash 隔离区 ID 为 18/24 对 17/24，均在随机波动内。
+- 辅助窗不注册 super_native_extensions 时，14 次中 13 次在首次关闭后失败，其中 12 次为 glibc 中止，未见内核记录的段落析构崩溃。该插件的注册位于故障路径上，但移除它不能修复。
+- 排查中确认了两个插件缺陷，均未发现导致本次堆损坏的证据。irondash_message_channel 用 Dart_Handle 的栈地址作隔离区 ID，重开的辅助窗可能复用已销毁窗的 ID，日志出现 already exists for isolate 和 View was already released。desktop_multi_window 的 window_channel_plugin 多持有一次引用，ChannelRegistry 条目不会注销。messenger 经 GWeakRef 持有，内存安全，但可能造成挂起。
+
+诊断用的 EGL 拦截库、irondash 修补包和插件注册开关均不属于本 PR。
+
+## 结论
+
+候选宿主修复消除了 shader 清理告警，两种 GL 配置的关闭矩阵在 WSL2 与 Hyper-V 来宾中均有完整通过。#68 按此关闭。首次关闭后的间歇性堆损坏、上述两个插件缺陷和实体显示复验转入[长期留档](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/173)，待完整 Alula 代码完成后再查。#67 的来宾六态与辅助窗操作见[来宾复验](../../2026-12-07-p05/issue-67-linux-vm/README.md)。

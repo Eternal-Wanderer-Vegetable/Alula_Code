@@ -1,0 +1,11 @@
+{
+  "first": "alpha😀",
+  "second": "beta二",
+  "files": {
+    "a.txt": "alpha😀 line\n",
+    "z.txt": "beta二 new\n",
+    "skip.txt": "alpha😀 ignored\n"
+  },
+  "note": "manual result note",
+  "exclude": "skip.txt"
+}

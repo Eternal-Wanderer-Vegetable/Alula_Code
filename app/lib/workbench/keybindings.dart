@@ -255,6 +255,9 @@ const copyActiveFilePathCommandId =
     'workbench.action.files.copyPathOfActiveFile';
 const focusNextPartCommandId = 'workbench.action.focusNextPart';
 const focusPreviousPartCommandId = 'workbench.action.focusPreviousPart';
+const focusNextSearchResultCommandId = 'search.action.focusNextSearchResult';
+const focusPreviousSearchResultCommandId = 'search.action.focusPreviousSearchResult';
+const findInExplorerFolderCommandId = 'filesExplorer.findInFolder';
 
 /// 键位集合：默认表 + 用户覆盖 → 可直接喂给 CallbackShortcuts 的映射。
 class KeybindingSet {
@@ -277,6 +280,9 @@ class KeybindingSet {
     'workbench.action.gotoSymbol': 'ctrl+shift+o',
     'workbench.action.showAllSymbols': 'ctrl+t',
     'view.search': 'ctrl+shift+f',
+    focusNextSearchResultCommandId: 'f4',
+    focusPreviousSearchResultCommandId: 'shift+f4',
+    findInExplorerFolderCommandId: 'shift+alt+f',
     togglePrimarySideBarVisibilityCommandId: 'ctrl+b',
     focusPrimarySidebarCommandId: 'ctrl+0',
     focusOpenEditorsViewCommandId: 'ctrl+k e',
@@ -396,6 +402,11 @@ class KeybindingSet {
 
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
+    focusNextSearchResultCommandId:
+        'workspaceSearchHasResults && !referenceSearchVisible',
+    focusPreviousSearchResultCommandId:
+        'workspaceSearchHasResults && !referenceSearchVisible',
+    findInExplorerFolderCommandId: 'explorerFolderFocused',
     'editor.action.clipboardCutAction': 'activeEditorTextFocus',
     'editor.action.clipboardCopyAction': 'activeEditorTextFocus',
     'editor.action.clipboardPasteAction': 'activeEditorTextFocus',

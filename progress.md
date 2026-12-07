@@ -3,12 +3,76 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-06 更新）
+## Current State（当前状态，2026-12-07 更新）
 
-### P05.512 Linux X11 辅助窗复测（Issue #68）
+### P06 SRC-13 / feat-613 Search Editor 重搜与编辑交互（Issue #119）
 
-- WSL2 与 Hyper-V Ubuntu 来宾复现 Flutter 的 shader 清理告警。Flutter 3.50.2 在来宾的默认 GL 完成关闭和移交，但仍产生日志告警。两套 SDK 的来宾 GLES 各有一次在关闭后记录 glibc 堆错误，固定版复跑通过。默认 GL 和 GLES 的上游最小示例在 3.50.2 下共 12 次关闭均有告警。
-- #68 保持开放，候选宿主修复已在两处 GLES 验证中消除告警。Hyper-V 默认 GL 仍出现堆错误，尚未通过关闭验收。#67 仍需直接连接实体显示器的 Linux 桌面。[专项证据](docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md)
+- 查询工具栏及重搜快捷键复用实际搜索服务。改词和取消回收进程，当前正文继续可编辑。有效结果写回所属文档，复用原标签或在指定侧边新建独立文档。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-119-search-editor-rerun.md)
+
+### P06 SRC-12 / feat-612 Search Editor 文件保存与重开（Issue #118）
+
+- 从 Search 生成可保存结果文档。真实 `.code-search` 往返保持转义查询、参数和跨行正文，重开后仍可定位 Emoji 命中。取消保存保留编辑器，损坏头显示错误。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-118-search-editor-file.md)
+
+### P06 SRC-11 / feat-611 Quick Text Search 选择器（Issue #117）
+
+- Quick Access 的 `%` 搜索有界候选，按键切换会临时预览匹配位置，关闭恢复源编辑器。改词和取消回收真实进程，转完整搜索保留字面查询及大小写语义。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-117-quick-text-search.md)
+
+### P06 SRC-10 / feat-610 全局替换提交与撤销（Issue #116）
+
+- 已确认计划通过 P02 文档事务写入暂存文件，磁盘字节核对通过后原子发布。搜索栏显示成功、失败和已撤销文件。只读转可写可重试，冲突时保护外部版本，撤销能复原磁盘原字节及原先未保存的缓冲。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-116-search-replace-commit.md)
+
+### P06 SRC-09 / feat-609 全局搜索替换预览（Issue #115）
+
+- 单条、文件和完整结果使用相同的工作区编辑计划，核对 CRLF、Emoji、捕获组和保留大小写。取消后仍可查看原缓冲，磁盘字节一致。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-115-search-replace-preview.md)
+
+### P06 SRC-14 / feat-608 Quick Open 跨根搜索及续取（Issue #114）
+
+- 保留 #20 的父目录提示、剪贴板和在侧边打开等动作。双同名根夹具共 2020 个可见文件，11 批可达并验证筛选、重查、打开和取消焦点恢复。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-114-quick-open-multi-root.md)
+
+### P06 SRC-14 / feat-607 续读超过 500 条的全文搜索结果（Issue #113）
+
+- 每批最多 500 条，继续前核对已读前缀。共享夹具的 1055 条命中按 500、500、55 逐条对齐，取消可以回收子进程。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-113-continue-text-search.md)
+
+### P06 SRC-08 / feat-606 限定搜索到已更改文件（Issue #112）
+
+- 固定版 Search 详情的 SCM 开关经实际桌面验证。Alula 复用 Git 状态，按工作区根将暂存、未暂存和未跟踪路径与现有筛选相交。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-112-changed-file-search.md)
+
+### P06 SRC-08 / feat-605 从 Explorer 发起单根或多目录限定搜索（Issue #111）
+
+- Explorer 目录和根菜单、Shift+Alt+F 将当前选择写入可编辑搜索范围。共享夹具复验同名根、字面目录、范围外负样本和清空恢复。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-111-explorer-folder-search.md)
+
+### P06 SRC-07 / feat-604 搜索命中导航与复制（Issue #110）
+
+- 现有搜索结果回跳复用 Rust UTF-16 选区，补齐前后、侧开、复制与明确的过期、失效状态。固定版实跑与工作台共用中文、Emoji、CRLF 和跨行夹具。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-110-search-navigation.md)
+
+### P06 SRC-06 / feat-603 搜索结果树、列表与统计（Issue #109）
+
+- 搜索按工作区根和文件分组，树视图再展示目录。排序和续批保留单项状态，移除时按结果类型衔接焦点。固定版实跑确认达到 500 条即显示上限提示。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-109-search-result-view.md)
+
+### P06 SRC-05 / feat-602 全文搜索增量与取消清理（Issue #108）
+
+- 固定版与现有搜索路径经共享的受控真实子进程复验。首批结果在进程退出前显示，取消与工作区切换能回收进程，立即重查隔离旧结果。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-108-search-lifecycle.md)
+
+### P06 SRC-04 / feat-601 未保存缓冲覆盖磁盘搜索结果（Issue #107）
+
+- 全文搜索按文档身份合并缓冲和磁盘命中。用户编辑或关闭最后一个视图时按原查询刷新，缓冲与磁盘共用结果上限。
+- 固定版 3 个场景通过，工作台夹具验证真实多视图、旧请求和磁盘字节。[复测命令与平台边界](docs/diagnostics/2026-12-07-p06/issue-107-search-open-buffers.md)
+
+### P06 SRC-03 / feat-600 全文搜索文件范围与编码（Issue #106）
+
+- 搜索逐根配置文件编码和链接跟随。隐藏文件继续应用路径排除，ripgrep 对链接环实行有界重试，结果回跳复用 Rust 解码。
+- 固定版 7 个场景通过。[配置矩阵、复测命令与平台边界](docs/diagnostics/2026-12-07-p06/issue-106-search-file-scope.md)
+
+### P06 SRC-02 / feat-599 全文搜索忽略规则与排除设置（Issue #105）
+
+- 搜索按根应用本地、父级与全局忽略及三层配置。搜索视图可临时绕过配置排除和忽略规则，手填筛选继续生效。
+- 固定版 Code-OSS 9 个共享规则场景通过。工作台夹具用真实 ripgrep 复验临时切换、重新启用及切根。[复测命令、平台和覆盖边界](docs/diagnostics/2026-12-06-p06/issue-105-search-ignore-rules.md)
+
+### P05.512 Linux X11 辅助窗收尾（Issue #67、#68）
+
+- 宿主修复消除了 X11 辅助窗关闭时的 shader 清理告警。Hyper-V 来宾两种 GL 配置的完整关闭矩阵多数运行通过，首次关闭后的间歇性堆损坏经 A/B 排除两项假设。[关闭复测](docs/diagnostics/2026-12-06-p05/issue-68-x11/README.md)
+- 来宾复拍 Alula 与固定版 Code-OSS 六态，配对差与 WSL2 收尾相差不超过 0.7 个百分点。辅助窗拖动与边缘缩放三次运行一致。[来宾复验](docs/diagnostics/2026-12-07-p05/issue-67-linux-vm/README.md)
+- 按约定来宾通过即关闭 #67、#68。堆损坏、两个插件缺陷、来宾 F 键与实体显示复验由 [#173](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/173) 长期留档。
 
 ### Platform Availability macOS 与 Windows 复验
 
