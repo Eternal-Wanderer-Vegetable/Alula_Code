@@ -10,7 +10,7 @@
 - 接通只读且可查找的默认设置、用户设置、单根和多根工作区设置、所选根目录设置。用相同文档身份重开，用户设置可在模态与标签间切换。
 - 专项及相邻回归共 40 项通过，覆盖同名根、取消与创建失败。多根补入空 settings 段保留原配置注释、BOM 和 CRLF，已有未保存配置时提示先保存。[验收与复测](docs/diagnostics/2026-12-07-p07/parity-cfg-04-settings-json.md)
 
-- PR #271 保持草稿。Windows Release 中关闭默认预览的查找栏后按 F1，可复现 Flutter 无障碍树更新期间短暂无响应。已登记原生栈、普通文件对照和两次试验结果。
+- CFG-04 的设置 JSON 入口已提交 PR #271 评审。Windows Release 的命令面板卡顿转入 [#272](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/272) 单独跟踪，已在该 Issue 登记原生调用栈、对照结果和验收条件。
 
 ### P07 CFG-01 / feat-029 产品默认值读取（Issue #177）
 

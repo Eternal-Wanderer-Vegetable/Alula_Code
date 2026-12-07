@@ -30,13 +30,13 @@ Windows 基线 `bash init.sh --fast` 通过，Flutter 2,473 项通过、6 项跳
 
 Alula Windows Release 中打开了带锁标识的默认预览，实际查找 `clojure` 得到 1/1。选择第二个同名根并从文件菜单保存后，第二根回读字节为 `0A 7B 0A 7D`，第一根没有生成设置文件。窄窗初查两个绝对路径显示成相同前缀，回归改为验证选择器内可见的 `left/same` 和 `right/same` 路径后缀。
 
-### Windows 桌面稳定性待验
+### Windows 命令面板稳定性缺陷
 
 在隔离 Windows Release 进程打开 `defaultSettings.jsonc`，查找 `clojure`，点下一匹配确认 `1/1`，关闭查找栏，再按 F1。只用截图回放，在 20 次进程轮询中观察到 13 次未响应。窗口随后恢复并显示命令面板。在同一进程打开相同正文的普通可编辑 JSONC 文件，20 次轮询均正常。
 
 四份符号化原生栈均在 Flutter Windows 平台线程，重叠路径为 `AccessibilityBridge::CommitUpdates`、`AXTree::Unserialize`、`NotifySubtreeWillBeReparentedOrDeleted`、`TextRangeEndpoints::AdjustEndpointForSubtreeDeletion` 和 `AXNodePosition::MaxTextOffset`，热点在 `Utf8ToUtf16`。复测把默认预览输入窗口从 16,384 缩到 2,048 个 UTF-16 单元，以及单独移除外层重复的文本语义。两次隔离 Release 回放各有 20/20 次未响应，随后恢复。试验改动已撤回。
 
-PR #271 保持草稿。Windows 需用原生桌面验证上述步骤能持续响应，并核对查找、选区和辅助技术读取。Linux 与 macOS 原生桌面交互仍待补充。
+追加的 Windows Release 对照显示，保留后台语义节点时打开面板的两轮共 220 次探测均有响应，点击遮罩关闭时仍有约 11 秒未响应。试验改动均已撤回。Windows 原生复现、调用栈和后续验收由 [#272](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/272) 单独跟踪，CFG-04 的设置 JSON 入口进入评审。Linux 与 macOS 原生桌面交互仍待补充。
 
 GitNexus 已完成工作树差异分析。上游影响查询将共享编辑器输入与保存入口标记为 HIGH，将共享文档类型和命令上下文标记为 CRITICAL。共享调用路径另由工作台集成测试和完整门禁覆盖。
 
