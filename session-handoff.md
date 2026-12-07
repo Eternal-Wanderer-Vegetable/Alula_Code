@@ -4,6 +4,11 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+- Issue #178 接通 CFG-04 设置 JSON 入口。路由位于 app/lib/workbench/workbench_page.dart，文档内容位于 settings_json.dart，专项位于 app/test/parity_cfg_04_settings_json_test.dart。[验收记录](docs/diagnostics/2026-12-07-p07/parity-cfg-04-settings-json.md)
+- Blockers 记录见验收页的平台覆盖与剩余切片。下次先从最新 main 核对 #178 的合入状态，再按 docs/03 与 #175 确认后续切片前置。
+
+## CFG-01 默认值交接
+
 - Issue #177 接入固定版产品默认值读取。配置接口位于 `app/lib/configuration/configuration_defaults.dart`，生成器位于 `tools/vscode-parity/cfg-01-defaults.mjs`，回归位于 `app/test/parity_cfg_01_defaults_test.dart`。Explorer 排除和文件嵌套已使用读取接口。[验收记录](docs/diagnostics/2026-12-07-p07/parity-cfg-01-defaults.md)
 - macOS 原生注册表待采集。下次从最新 `main` 核对 #177 的合入状态，再按 docs/03 与 #175 核对后续切片的前置。
 
