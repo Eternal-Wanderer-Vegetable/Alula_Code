@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-07 更新）
 
+### P05 / feat-027 矩阵与阶段出口复核（Issue #28）
+
+- 逐行登记 LAY-01–20、CMD-01–12 的固定上游入口、可达条件、本地实现与交互证据，汇总各平台和资源生命周期。父项仍为 in-progress，平台未验收项链接至 #155、#173。[P05 验收账本](docs/diagnostics/2026-12-07-p05/p05-stage-exit.md)
+
+### P06 / feat-028 矩阵与阶段出口复核（Issue #71）
+
+- 核对 #72–#119 全部以 completed 关闭，回填 32 行及 48 个切片。固定版七条夹具复跑退出 0。父项仍为 in-progress，P05 前置及 P06 的 Linux overflow、Quick Open、Search Editor 与平台剩余验收见账本。[P06 验收账本](docs/diagnostics/2026-12-07-p06/p06-stage-exit.md)
+
 ### P06 SRC-13 / feat-613 Search Editor 重搜与编辑交互（Issue #119）
 
 - 查询工具栏及重搜快捷键复用实际搜索服务。改词和取消回收进程，当前正文继续可编辑。有效结果写回所属文档，复用原标签或在指定侧边新建独立文档。[复测命令及平台](docs/diagnostics/2026-12-07-p06/issue-119-search-editor-rerun.md)
