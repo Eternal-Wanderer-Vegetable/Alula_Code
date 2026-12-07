@@ -4,6 +4,11 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+- Issue #177 接入固定版产品默认值读取。配置接口位于 `app/lib/configuration/configuration_defaults.dart`，生成器位于 `tools/vscode-parity/cfg-01-defaults.mjs`，回归位于 `app/test/parity_cfg_01_defaults_test.dart`。Explorer 排除和文件嵌套已使用读取接口。[验收记录](docs/diagnostics/2026-12-07-p07/parity-cfg-01-defaults.md)
+- macOS 原生注册表待采集。下次从最新 `main` 核对 #177 的合入状态，再按 docs/03 与 #175 核对后续切片的前置。
+
+## CFG-01 清单交接
+
 - Issue #176 完成 CFG-01 的固定版设置清单。入口位于 tools/vscode-parity，附带 manifest 取证、桌面注册表采集及 CI 逐键比对。[验收记录](docs/diagnostics/2026-12-07-p07/parity-cfg-01.md)
 - macOS 快照未采集，5 行条件项的证据见验收记录。Windows 本地全量在基线 Git 键盘用例失败。下次先从最新 main 运行清单检查，再依 docs/03 与 #175 核对 #177 的实施前置。
 

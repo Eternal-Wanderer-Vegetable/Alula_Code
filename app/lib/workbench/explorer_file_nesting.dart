@@ -1,3 +1,5 @@
+import '../configuration/configuration_defaults.dart';
+
 /// File nesting is a presentation of files in one directory. The input order
 /// is the Explorer's existing sibling order.
 class ExplorerFileNesting {
@@ -8,7 +10,8 @@ class ExplorerFileNesting {
     if (!enabled) return;
     final custom = settings['explorer.fileNesting.patterns'];
     final patterns = <String, Object?>{
-      ..._defaults,
+      ...ConfigurationDefaults.current.getValue('explorer.fileNesting.patterns')
+          as Map<String, Object?>,
       if (custom is Map<String, dynamic>) ...custom,
     };
     for (final entry in patterns.entries) {
@@ -23,16 +26,6 @@ class ExplorerFileNesting {
       if (children.isNotEmpty) _rules[parent] = children;
     }
   }
-
-  static const _defaults = {
-    '*.ts': r'${capture}.js',
-    '*.js': r'${capture}.js.map, ${capture}.min.js, ${capture}.d.ts',
-    '*.jsx': r'${capture}.js',
-    '*.tsx': r'${capture}.ts',
-    'tsconfig.json': 'tsconfig.*.json',
-    'package.json':
-        'package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb, bun.lock',
-  };
 
   static final _token = RegExp(r'\$[({](capture|basename|dirname|extname)[)}]');
 

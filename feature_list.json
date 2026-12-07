@@ -390,7 +390,7 @@
         "feat-027"
       ],
       "status": "not-started",
-      "evidence": "CFG-01 的 #176 固定版设置清单、逐键对账及 Windows / Linux X11 取证见 docs/diagnostics/2026-12-07-p07/parity-cfg-01.md。",
+      "evidence": "CFG-01 的 #176 固定版清单见 docs/diagnostics/2026-12-07-p07/parity-cfg-01.md。#177 产品默认值、Windows/Linux 逐键对账和 macOS 源码推导见 docs/diagnostics/2026-12-07-p07/parity-cfg-01-defaults.md。",
       "track": "vscode-builtin-parity",
       "phase": "P07"
     },
