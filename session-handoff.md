@@ -5,7 +5,7 @@ Last Updated: 2026-12-07
 ## Current Objective
 
 - Issue #178 接通 CFG-04 设置 JSON 入口。路由位于 app/lib/workbench/workbench_page.dart，文档内容位于 settings_json.dart，专项位于 app/test/parity_cfg_04_settings_json_test.dart。[验收记录](docs/diagnostics/2026-12-07-p07/parity-cfg-04-settings-json.md)
-- Blocker 为 Windows Release 默认预览查找结束后按 F1 时短暂无响应。草稿 PR #271 已关联 #178。下次先按验收页在隔离 Release 进程复现，并用普通 JSONC 作对照。Flutter Windows 无障碍桥的原生采样路径和已试改法已登记。
+- CFG-04 实施已收尾，关联 PR #271 进入评审，合并时关闭 #178。Windows 默认预览查找后的命令面板卡顿由 [#272](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/272) 单独跟踪。下次先核对 #271 的合入状态，再按 docs/03 选择任务。
 
 ## CFG-01 默认值交接
 
