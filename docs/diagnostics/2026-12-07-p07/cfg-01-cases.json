@@ -1,0 +1,395 @@
+{
+  "snapshots": {
+    "cfg-01-win32.ndjson": "win32",
+    "cfg-01-linux.ndjson": "linux"
+  },
+  "aiPrefixes": [
+    "chat.",
+    "inlineChat.",
+    "interactiveEditor.",
+    "github.copilot.",
+    "agents.voice.",
+    "mcp."
+  ],
+  "excludedKeys": {
+    "imageCarousel.chat.enabled": "external-ai-ex01",
+    "search.searchView.semanticSearchBehavior": "external-ai-ex01",
+    "search.searchView.keywordSuggestions": "external-ai-ex01",
+    "[prompt]": "external-ai-ex01",
+    "[instructions]": "external-ai-ex01",
+    "[chatagent]": "external-ai-ex01",
+    "[skill]": "external-ai-ex01",
+    "issueReporter.experimental.webReporter": "browser-host-only"
+  },
+  "platformKeys": {
+    "window.nativeTabs": {
+      "source": "src/vs/workbench/electron-browser/desktop.contribution.ts#L298",
+      "platforms": [
+        "darwin"
+      ]
+    },
+    "window.nativeFullScreen": {
+      "source": "src/vs/workbench/electron-browser/desktop.contribution.ts#L305",
+      "platforms": [
+        "darwin"
+      ]
+    },
+    "window.clickThroughInactive": {
+      "source": "src/vs/workbench/electron-browser/desktop.contribution.ts#L311",
+      "platforms": [
+        "darwin"
+      ]
+    },
+    "application.shellEnvironmentResolutionTimeout": {
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "source": "src/vs/workbench/electron-browser/desktop.contribution.ts#L147"
+    },
+    "editor.find.globalFindClipboard": {
+      "platforms": [
+        "darwin"
+      ],
+      "source": "src/vs/editor/common/config/editorOptions.ts#L1842"
+    },
+    "editor.selectionClipboard": {
+      "platforms": [
+        "linux"
+      ],
+      "source": "src/vs/editor/common/config/editorOptions.ts#L6706"
+    },
+    "keyboard.dispatch": {
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "source": "src/vs/platform/keyboardLayout/common/keyboardConfig.ts#L36"
+    },
+    "keyboard.touchbar.enabled": {
+      "platforms": [
+        "darwin"
+      ],
+      "source": "src/vs/workbench/electron-browser/desktop.contribution.ts#L363"
+    },
+    "keyboard.touchbar.ignored": {
+      "platforms": [
+        "darwin"
+      ],
+      "source": "src/vs/workbench/electron-browser/desktop.contribution.ts#L369"
+    },
+    "search.globalFindClipboard": {
+      "platforms": [
+        "darwin"
+      ],
+      "source": "src/vs/workbench/contrib/search/browser/search.contribution.ts#L138"
+    },
+    "terminal.integrated.fontRendering": {
+      "platforms": [
+        "darwin"
+      ],
+      "source": "src/vs/workbench/contrib/terminal/common/terminalConfiguration.ts#L183"
+    },
+    "workbench.editor.swipeToNavigate": {
+      "platforms": [
+        "darwin"
+      ],
+      "source": "src/vs/workbench/browser/workbench.contribution.ts#L388"
+    },
+    "workbench.fontAliasing": {
+      "platforms": [
+        "darwin"
+      ],
+      "source": "src/vs/workbench/browser/workbench.contribution.ts#L727"
+    }
+  },
+  "notes": {
+    "setting:scm.diffDecorations:multiple-declarations": "SCM and Quick Diff both declare this ID. The desktop registry provides the effective row and both source declarations are retained.",
+    "setting:scm.diffDecorationsGutterWidth:multiple-declarations": "SCM and Quick Diff both declare this ID. The desktop registry provides the effective row and both source declarations are retained.",
+    "setting:scm.diffDecorationsGutterVisibility:multiple-declarations": "SCM and Quick Diff both declare this ID. The desktop registry provides the effective row and both source declarations are retained.",
+    "setting:scm.diffDecorationsGutterAction:multiple-declarations": "SCM and Quick Diff both declare this ID. The desktop registry provides the effective row and both source declarations are retained.",
+    "setting:scm.diffDecorationsGutterPattern:multiple-declarations": "SCM and Quick Diff both declare this ID. The desktop registry provides the effective row and both source declarations are retained.",
+    "setting:scm.diffDecorationsIgnoreTrimWhitespace:multiple-declarations": "SCM and Quick Diff both declare this ID. The desktop registry provides the effective row and both source declarations are retained.",
+    "setting:chat.agent.terminal.allowList:missing-type@win32": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:chat.agent.terminal.autoApprove:missing-type@win32": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:chat.agent.terminal.denyList:missing-type@win32": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:github.copilot.chat.agent.terminal.allowList:missing-type@win32": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:github.copilot.chat.agent.terminal.denyList:missing-type@win32": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:editor.gotoLocation.multiple:missing-type@win32": "Deprecated aggregate navigation option; the registry provides a null default and no type schema.",
+    "setting:git.githubAuthentication:missing-type@win32": "Deprecated manifest alias; the registry provides a null default and no type schema.",
+    "setting:testing.coverageBarThresholds:missing-type@win32": "The registry supplies the object default and nested property schemas without an explicit root type.",
+    "setting:chat.agent.terminal.allowList:missing-type@linux": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:chat.agent.terminal.autoApprove:missing-type@linux": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:chat.agent.terminal.denyList:missing-type@linux": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:github.copilot.chat.agent.terminal.allowList:missing-type@linux": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:github.copilot.chat.agent.terminal.denyList:missing-type@linux": "Deprecated compatibility alias; the registry declares a null default and no type schema.",
+    "setting:editor.gotoLocation.multiple:missing-type@linux": "Deprecated aggregate navigation option; the registry provides a null default and no type schema.",
+    "setting:git.githubAuthentication:missing-type@linux": "Deprecated manifest alias; the registry provides a null default and no type schema.",
+    "setting:testing.coverageBarThresholds:missing-type@linux": "The registry supplies the object default and nested property schemas without an explicit root type."
+  },
+  "assertions": [
+    [
+      "parity-cfg-01-duplicate",
+      "setting",
+      "scm.diffDecorations",
+      [
+        "declarations",
+        "length"
+      ],
+      2
+    ],
+    [
+      "parity-cfg-01-duplicate",
+      "setting",
+      "scm.diffDecorations",
+      [
+        "platform",
+        "host",
+        "win32",
+        "default"
+      ],
+      "all"
+    ],
+    [
+      "parity-cfg-01-language",
+      "override",
+      "[markdown]",
+      [
+        "platform",
+        "host",
+        "win32",
+        "value",
+        "editor.wordWrap"
+      ],
+      "on"
+    ],
+    [
+      "parity-cfg-01-language",
+      "override",
+      "[markdown]",
+      [
+        "platform",
+        "host",
+        "win32",
+        "source",
+        "editor.wordWrap"
+      ],
+      "vscode.markdown-language-features"
+    ],
+    [
+      "parity-cfg-01-language",
+      "setting",
+      "editor.wordWrap",
+      [
+        "platform",
+        "host",
+        "win32",
+        "default"
+      ],
+      "off"
+    ],
+    [
+      "parity-cfg-01-platform",
+      "setting",
+      "window.nativeTabs",
+      [
+        "platform",
+        "applicablePlatforms"
+      ],
+      [
+        "darwin"
+      ]
+    ],
+    [
+      "parity-cfg-01-platform",
+      "setting",
+      "window.nativeTabs",
+      [
+        "platform",
+        "host",
+        "win32",
+        "visible"
+      ],
+      false
+    ],
+    [
+      "parity-cfg-01-platform",
+      "setting",
+      "terminal.integrated.defaultProfile.linux",
+      [
+        "platform",
+        "applicablePlatforms"
+      ],
+      [
+        "linux"
+      ]
+    ],
+    [
+      "parity-cfg-01-platform",
+      "setting",
+      "editor.fontFamily",
+      [
+        "platform",
+        "host",
+        "win32",
+        "default"
+      ],
+      "Consolas, 'Courier New', monospace"
+    ],
+    [
+      "parity-cfg-01-restricted",
+      "setting",
+      "terminal.integrated.shellIntegration.enabled",
+      [
+        "platform",
+        "host",
+        "win32",
+        "restricted"
+      ],
+      true
+    ],
+    [
+      "parity-cfg-01-restricted",
+      "setting",
+      "security.workspace.trust.enabled",
+      [
+        "platform",
+        "host",
+        "win32",
+        "tags"
+      ],
+      [
+        "workspaceTrust"
+      ]
+    ],
+    [
+      "parity-cfg-01-metadata",
+      "setting",
+      "git.githubAuthentication",
+      [
+        "platform",
+        "host",
+        "win32",
+        "type"
+      ],
+      null
+    ],
+    [
+      "parity-cfg-01-metadata",
+      "setting",
+      "git.githubAuthentication",
+      [
+        "platform",
+        "host",
+        "win32",
+        "default"
+      ],
+      null
+    ],
+    [
+      "parity-cfg-01-metadata",
+      "setting",
+      "git.path",
+      [
+        "platform",
+        "host",
+        "win32",
+        "scope"
+      ],
+      "machine"
+    ],
+    [
+      "parity-cfg-01-source",
+      "setting",
+      "debug.javascript.autoAttachFilter",
+      [
+        "platform",
+        "host",
+        "win32",
+        "extensionAsset",
+        "version"
+      ],
+      "1.140.0"
+    ],
+    [
+      "parity-cfg-01-scope",
+      "setting",
+      "github.copilot.chat.backgroundAgent.enabled",
+      [
+        "decision"
+      ],
+      "excluded"
+    ],
+    [
+      "parity-cfg-01-scope",
+      "setting",
+      "search.smartCase",
+      [
+        "decision"
+      ],
+      "included"
+    ],
+    [
+      "parity-cfg-01-scope",
+      "override",
+      "[abcLang]",
+      [
+        "decision"
+      ],
+      "excluded"
+    ],
+    [
+      "parity-cfg-01-platform",
+      "setting",
+      "editor.fontFamily",
+      [
+        "platform",
+        "host",
+        "linux",
+        "default"
+      ],
+      "'Droid Sans Mono', monospace"
+    ],
+    [
+      "parity-cfg-01-platform",
+      "setting",
+      "editor.fontFamily",
+      [
+        "platform",
+        "differsBetweenSnapshots"
+      ],
+      true
+    ],
+    [
+      "parity-cfg-01-platform",
+      "setting",
+      "editor.selectionClipboard",
+      [
+        "platform",
+        "host",
+        "linux",
+        "visible"
+      ],
+      true
+    ],
+    [
+      "parity-cfg-01-platform",
+      "setting",
+      "editor.selectionClipboard",
+      [
+        "platform",
+        "host",
+        "win32",
+        "visible"
+      ],
+      false
+    ]
+  ],
+  "unresolvedKeys": {
+    "diffEditor.experimental.verifyDiffSampleRate": "hidden-experiment-on-reference",
+    "extensions.gallery.authProvider": "gallery-product-configuration",
+    "extensions.gallery.serviceUrl": "gallery-product-configuration",
+    "settingsSync.ignoredExtensions": "requires-configured-sync-store",
+    "settingsSync.ignoredSettings": "requires-configured-sync-store"
+  }
+}

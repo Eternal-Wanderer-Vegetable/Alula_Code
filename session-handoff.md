@@ -4,6 +4,11 @@ Last Updated: 2026-12-07
 
 ## Current Objective
 
+- Issue #176 完成 CFG-01 的固定版设置清单。入口位于 tools/vscode-parity，附带 manifest 取证、桌面注册表采集及 CI 逐键比对。[验收记录](docs/diagnostics/2026-12-07-p07/parity-cfg-01.md)
+- macOS 快照未采集，5 行条件项的证据见验收记录。Windows 本地全量在基线 Git 键盘用例失败。下次先从最新 main 运行清单检查，再依 docs/03 与 #175 核对 #177 的实施前置。
+
+## 上轮阶段交接
+
 - Issue #28 与 #71 的证据账本已回填。P05 的 32 行工作台矩阵见 [P05 验收账本](docs/diagnostics/2026-12-07-p05/p05-stage-exit.md)，P06 的 32 行和 48 个已关闭子 Issue 见 [P06 验收账本](docs/diagnostics/2026-12-07-p06/p06-stage-exit.md)。
 - 阶段出口仍有待验项。P05 平台验收跟踪 #155、#173。P06 需按账本复查 Linux watcher overflow、Quick Open 的忽略规则与链接、跨卷拖放、Search Editor 故障恢复及平台视觉和原生交互。docs/03 保持两个父项 in-progress。
 - 涉及文件为两份验收账本、docs/03、feature_list.json、progress.md 和本交接。下次先核对最新 main 与两条 Issue 的 GitHub 状态，再按 docs/03 选择一个剩余切片。
