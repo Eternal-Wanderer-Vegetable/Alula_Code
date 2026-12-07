@@ -5,7 +5,7 @@ Last Updated: 2026-12-07
 ## Current Objective
 
 - Issue #178 接通 CFG-04 设置 JSON 入口。路由位于 app/lib/workbench/workbench_page.dart，文档内容位于 settings_json.dart，专项位于 app/test/parity_cfg_04_settings_json_test.dart。[验收记录](docs/diagnostics/2026-12-07-p07/parity-cfg-04-settings-json.md)
-- Blockers 记录见验收页的平台覆盖与剩余切片。下次先从最新 main 核对 #178 的合入状态，再按 docs/03 与 #175 确认后续切片前置。
+- Blocker 为 Windows Release 默认预览查找结束后按 F1 时短暂无响应。草稿 PR #271 已关联 #178。下次先按验收页在隔离 Release 进程复现，并用普通 JSONC 作对照。Flutter Windows 无障碍桥的原生采样路径和已试改法已登记。
 
 ## CFG-01 默认值交接
 
