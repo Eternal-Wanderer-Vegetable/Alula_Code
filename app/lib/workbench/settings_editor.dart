@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,12 +10,22 @@ import '../configuration/settings_metadata.dart';
 import '../workspace/local_file_uri.dart';
 import 'jsonc_edit.dart';
 import 'settings_categories.dart';
+import 'settings_collection_control.dart';
 import 'settings_json.dart';
 import 'settings_scalar_control.dart';
 import 'workspace_configuration.dart';
 
 const settingsEditorUri = 'alula-settings:/settings';
 const settingsEditorName = '设置';
+
+typedef SettingsEditorPosition = ({
+  ConfigurationLayer target,
+  String? folder,
+  String category,
+  String setting,
+  Set<String> expanded,
+  double scrollOffset,
+});
 
 class SettingsEditor extends StatefulWidget {
   const SettingsEditor({
@@ -23,12 +34,17 @@ class SettingsEditor extends StatefulWidget {
     required this.focusNode,
     required this.workspaceWritable,
     required this.write,
+    required this.restorePosition,
+    required this.openJson,
   });
 
   final WorkspaceConfiguration configuration;
   final FocusNode focusNode;
   final bool workspaceWritable;
   final Future<String?> Function(SettingsJsonWrite request) write;
+  final SettingsEditorPosition? Function() restorePosition;
+  final Future<void> Function(
+      SettingsJsonScope scope, SettingsEditorPosition position) openJson;
 
   @override
   State<SettingsEditor> createState() => _SettingsEditorState();
@@ -39,13 +55,37 @@ class _SettingsEditorState extends State<SettingsEditor> {
   final _categoryFocus = <String, FocusNode>{};
   final _folderFocus = FocusNode(debugLabel: 'Settings folder target');
   final _listFocus = FocusNode(debugLabel: 'Settings list');
-  final _scroll = ScrollController();
+  late final ScrollController _scroll;
   final _expanded = <String>{};
   late final _categories = settingsCategoryKeys(_catalog);
   ConfigurationLayer _target = ConfigurationLayer.user;
   String? _folder;
   String _category = 'common';
   String? _setting;
+
+  @override
+  void initState() {
+    super.initState();
+    final position = widget.restorePosition();
+    final roots = widget.configuration.roots;
+    final valid = position != null &&
+        switch (position.target) {
+          ConfigurationLayer.folder =>
+            roots.isUntitled && roots.paths.contains(position.folder),
+          ConfigurationLayer.workspace =>
+            roots.isUntitled || roots.primary != null,
+          _ => true,
+        };
+    if (valid) {
+      _target = position.target;
+      _folder = position.folder;
+      _category = position.category;
+      _setting = position.setting;
+      _expanded.addAll(position.expanded);
+    }
+    _scroll = ScrollController(
+        initialScrollOffset: valid ? position.scrollOffset : 0);
+  }
 
   @override
   void didUpdateWidget(covariant SettingsEditor oldWidget) {
@@ -371,6 +411,17 @@ class _SettingsEditorState extends State<SettingsEditor> {
         : summaryHeight < controlHeight
             ? controlHeight
             : summaryHeight;
+    final presentations = [
+      for (final key in keys)
+        (
+          type: _catalog.lookup(key)?.type,
+          schema: settingSchema(key),
+          collection: SettingsCollectionKind.fromSchema(
+              key, _catalog.lookup(key)?.type, settingSchema(key)),
+        )
+    ];
+    double extent(int index) =>
+        presentations[index].collection == null ? rowHeight : rowHeight + 104;
     final target = _target;
     final folder = _folder;
     final roots = widget.configuration.roots;
@@ -408,8 +459,11 @@ class _SettingsEditorState extends State<SettingsEditor> {
         final next = index.clamp(0, keys.length - 1);
         setState(() => _setting = keys[next]);
         final position = _scroll.position;
-        final top = next * rowHeight;
-        final bottom = top + rowHeight;
+        var top = 0.0;
+        for (var index = 0; index < next; index++) {
+          top += extent(index);
+        }
+        final bottom = top + extent(next);
         if (top < position.pixels) {
           _scroll.jumpTo(top);
         } else if (bottom > position.pixels + position.viewportDimension) {
@@ -430,7 +484,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
           ),
           child: ListView.builder(
             controller: _scroll,
-            itemExtent: rowHeight,
+            itemExtentBuilder: (index, _) => extent(index),
             itemCount: keys.length,
             itemBuilder: (context, index) {
               final key = keys[index];
@@ -438,26 +492,41 @@ class _SettingsEditorState extends State<SettingsEditor> {
               final value = jsonEncode(inspection.value);
               final source = _layerLabel(inspection.source);
               final isSelected = index == selected;
-              final type = _catalog.lookup(key)?.type;
-              final schema = settingSchema(key);
+              final (:type, :schema, :collection) = presentations[index];
               final kind = SettingsScalarKind.fromSchema(type, schema);
               final readOnlyReason = inspection.lockReason ??
                   (scope == SettingsJsonScope.workspace &&
                           !widget.workspaceWritable
                       ? '请先将工作区保存为 .code-workspace 文件'
                       : null);
-              final control = kind == null
-                  ? null
-                  : ExcludeFocusTraversal(
-                      excluding: index != (selected < 0 ? 0 : selected),
-                      child: Focus(
-                        canRequestFocus: false,
-                        onFocusChange: (focused) {
-                          if (focused && _setting != key) {
-                            setState(() => _setting = key);
-                          }
-                        },
-                        child: SettingsScalarControl(
+              final defaults =
+                  inspection.layerValues[ConfigurationLayer.defaults];
+              Future<String?> save(Object? value) {
+                final isUserDefault = scope == SettingsJsonScope.user &&
+                    (value == defaults ||
+                        value is List &&
+                            defaults is List &&
+                            listEquals(value, defaults));
+                return write(SettingsJsonWrite(
+                  scope,
+                  isUserDefault || value is Map && value.isEmpty
+                      ? JsoncPropertyEdit.remove([key])
+                      : JsoncPropertyEdit.set([key], value),
+                  folder: folder,
+                ));
+              }
+
+              final control = ExcludeFocusTraversal(
+                excluding: index != (selected < 0 ? 0 : selected),
+                child: Focus(
+                  canRequestFocus: false,
+                  onFocusChange: (focused) {
+                    if (focused && _setting != key) {
+                      setState(() => _setting = key);
+                    }
+                  },
+                  child: kind != null
+                      ? SettingsScalarControl(
                           key: ValueKey((roots, target, folder, key)),
                           setting: key,
                           kind: kind,
@@ -465,23 +534,56 @@ class _SettingsEditorState extends State<SettingsEditor> {
                           schema: schema,
                           value: inspection.value,
                           readOnlyReason: readOnlyReason,
-                          write: (value) {
-                            final isUserDefault =
-                                scope == SettingsJsonScope.user &&
-                                    value ==
-                                        inspection.layerValues[
-                                            ConfigurationLayer.defaults];
-                            return write(SettingsJsonWrite(
-                              scope,
-                              isUserDefault
-                                  ? JsoncPropertyEdit.remove([key])
-                                  : JsoncPropertyEdit.set([key], value),
-                              folder: folder,
-                            ));
-                          },
-                        ),
-                      ),
-                    );
+                          write: save,
+                        )
+                      : collection != null
+                          ? SettingsCollectionControl(
+                              key: ValueKey((roots, target, folder, key)),
+                              setting: key,
+                              kind: collection,
+                              schema: schema,
+                              value: inspection.lockReason != null
+                                  ? inspection.value
+                                  : collection == SettingsCollectionKind.list &&
+                                          !inspection.layerValues
+                                              .containsKey(target)
+                                      ? defaults
+                                      : inspection.layerValues[target],
+                              defaults: inspection.lockReason == null
+                                  ? defaults
+                                  : null,
+                              readOnlyReason: readOnlyReason,
+                              write: save,
+                            )
+                          : Align(
+                              alignment: Alignment.centerLeft,
+                              child: Tooltip(
+                                message:
+                                    readOnlyReason ?? '在 settings.json 中编辑',
+                                child: OutlinedButton(
+                                  key: ValueKey('settings-json-$key'),
+                                  onPressed: readOnlyReason != null
+                                      ? null
+                                      : () async {
+                                          setState(() => _setting = key);
+                                          await widget.openJson(scope, (
+                                            target: target,
+                                            folder: folder,
+                                            category: category.id,
+                                            setting: key,
+                                            expanded: Set.of(_expanded),
+                                            scrollOffset: _scroll.offset,
+                                          ));
+                                          if (mounted && _setting == key) {
+                                            _listFocus.requestFocus();
+                                          }
+                                        },
+                                  child: const Text('在 settings.json 中编辑'),
+                                ),
+                              ),
+                            ),
+                ),
+              );
               final summary = Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -523,23 +625,25 @@ class _SettingsEditorState extends State<SettingsEditor> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
-                      child: control == null
-                          ? Align(
-                              alignment: Alignment.centerLeft, child: summary)
-                          : stacked
-                              ? Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [summary, control],
-                                )
-                              : Row(
-                                  children: [
-                                    Expanded(child: summary),
-                                    const SizedBox(width: 12),
-                                    Expanded(child: control),
-                                  ],
-                                ),
+                      child: stacked
+                          ? Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                summary,
+                                if (collection == null)
+                                  control
+                                else
+                                  Expanded(child: control),
+                              ],
+                            )
+                          : Row(
+                              children: [
+                                Expanded(child: summary),
+                                const SizedBox(width: 12),
+                                Expanded(child: control),
+                              ],
+                            ),
                     ),
                   ),
                 ),

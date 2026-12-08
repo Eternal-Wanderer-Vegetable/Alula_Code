@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-08 更新）
 
+### P07 CFG-02 / feat-029 Settings 列表、对象和复杂值（Issue #187）
+
+- 按注册表为集合项提供新增、修改和删除。复杂值打开当前作用域的 JSONC 属性，返回保留目录、作用域及选中行。覆盖两个同名根、工作区清单、无效输入和取消草稿。[固定参考与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-complex.md)
+
 ### P07 CFG-02 / feat-029 Settings 标量与枚举（Issue #186）
 
 - 四种控件复用局部 JSONC 写入和注册表校验，目标对应用户、工作区或所选根。新增 Windows 工作台回归覆盖有效值、输入焦点、磁盘字节和重开读回。[固定参考与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-controls.md)

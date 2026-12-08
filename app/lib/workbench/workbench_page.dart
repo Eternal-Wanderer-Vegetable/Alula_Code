@@ -155,6 +155,8 @@ import 'recent_history_store.dart';
 import 'settings_editor.dart';
 import 'settings_json.dart';
 import 'settings_json_schema.dart';
+import 'settings_jsonc_tree.dart';
+import 'jsonc_edit.dart';
 import 'layout_controller.dart';
 import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
@@ -431,6 +433,8 @@ const _problemsViewAsTreeCommandId =
     'workbench.actions.table.workbench.panel.markers.view.viewAsTree';
 const _problemsViewAsTableCommandId =
     'workbench.actions.table.workbench.panel.markers.view.viewAsTable';
+
+final _settingsJsonReturnPositions = Expando<SettingsEditorPosition>();
 
 class WorkbenchPage extends StatefulWidget {
   WorkbenchPage({
@@ -21785,6 +21789,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  ({String path, bool workspaceFile}) _settingsJsonTarget(
+    SettingsJsonScope scope, {
+    String? folder,
+  }) {
+    final workspace = _workspaceFile;
+    final root = switch (scope) {
+      SettingsJsonScope.user => null,
+      SettingsJsonScope.workspace =>
+        _workspaceRoots.isUntitled ? null : _workspaceRoot,
+      SettingsJsonScope.folder => _workspaceRoots.paths.where((candidate) {
+        return folder != null && _pathsEqual(candidate, folder);
+      }).firstOrNull,
+    };
+    final workspaceFile =
+        scope == SettingsJsonScope.workspace && workspace != null;
+    final path = switch (scope) {
+      SettingsJsonScope.user => _userSettingsPath,
+      SettingsJsonScope.workspace when workspace != null => workspace.path,
+      _ when root != null => p.join(root, '.vscode', 'settings.json'),
+      _ => throw const FormatException('配置目标已不可用'),
+    };
+    return (path: path, workspaceFile: workspaceFile);
+  }
+
   Future<void> _updateSettingsJson(Object? arguments) async {
     if (arguments is! SettingsJsonWrite) {
       throw ArgumentError.value(
@@ -21797,24 +21825,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (core == null || _disposing || _closingWorkbenchWindow) {
       throw StateError('配置写入服务不可用');
     }
-    final workspace = _workspaceFile;
-    final root = switch (arguments.scope) {
-      SettingsJsonScope.user => null,
-      SettingsJsonScope.workspace =>
-        _workspaceRoots.isUntitled ? null : _workspaceRoot,
-      SettingsJsonScope.folder => _workspaceRoots.paths.where((candidate) {
-        final folder = arguments.folder;
-        return folder != null && _pathsEqual(candidate, folder);
-      }).firstOrNull,
-    };
-    final workspaceFile =
-        arguments.scope == SettingsJsonScope.workspace && workspace != null;
-    final path = switch (arguments.scope) {
-      SettingsJsonScope.user => _userSettingsPath,
-      SettingsJsonScope.workspace when workspace != null => workspace.path,
-      _ when root != null => p.join(root, '.vscode', 'settings.json'),
-      _ => throw const FormatException('配置目标已不可用'),
-    };
+    final (:path, :workspaceFile) =
+        _settingsJsonTarget(arguments.scope, folder: arguments.folder);
 
     try {
       final keys = arguments.edit.path;
@@ -22023,6 +22035,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _openEditableSettingsFile(
     String path, {
     bool keybindings = false,
+    String? revealSetting,
   }) async {
     if (_core == null || _closingWorkbenchWindow) return;
     final file = File(path);
@@ -22047,26 +22060,121 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _reportSettingsOpenFailure('$path：${error.message}');
       return;
     }
-    await _openSettingsEditor(path, keybindings: keybindings);
+    await _openSettingsEditor(
+      path,
+      keybindings: keybindings,
+      revealSetting: revealSetting,
+    );
   }
 
   Future<void> _openSettingsEditor(
     String path, {
     bool keybindings = false,
+    String? revealSetting,
+    bool workspaceFile = false,
   }) async {
-    await _openFileByPath(
-      path,
-      openInModal: !keybindings && _modalEditorUseMode != ModalEditorUseMode.off,
-    );
+    final openInModal =
+        !keybindings && _modalEditorUseMode != ModalEditorUseMode.off;
+    if (revealSetting != null &&
+        openInModal &&
+        _findOpenDocumentByPath(path) == null) {
+      final core = _core;
+      if (core == null ||
+          _disposing ||
+          _closingWorkbenchWindow ||
+          _detachedModalDocuments.containsKey(_canonicalPath(path))) {
+        return;
+      }
+      await _openModalEditor(
+        core,
+        path,
+        reveal: (doc) => _revealSettingsProperty(doc, revealSetting, workspaceFile),
+      );
+      return;
+    }
+    await _openFileByPath(path, openInModal: openInModal);
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     final active = _active;
     final activePath = active?.path;
     if (active != null &&
         activePath != null &&
         _canonicalPath(activePath) == _canonicalPath(path)) {
+      if (revealSetting != null) {
+        _revealSettingsProperty(active, revealSetting, workspaceFile);
+      }
       _focusEditorAfterLayout(_focused, active);
       WidgetsBinding.instance.ensureVisualUpdate();
     }
+  }
+
+  Future<void> _openSettingsJsonFromRow(
+      SettingsJsonScope scope, SettingsEditorPosition position) async {
+    try {
+      final (:path, :workspaceFile) =
+          _settingsJsonTarget(scope, folder: position.folder);
+      if (workspaceFile) {
+        if (!File(path).existsSync()) {
+          throw const FormatException('工作区文件不存在');
+        }
+        await _openSettingsEditor(path,
+            revealSetting: position.setting, workspaceFile: true);
+      } else {
+        await _openEditableSettingsFile(path, revealSetting: position.setting);
+      }
+    } on FormatException catch (error) {
+      _reportSettingsOpenFailure(error.message);
+    } on FileSystemException catch (error) {
+      _reportSettingsOpenFailure(error.message);
+    } on AlulaException catch (error) {
+      _reportSettingsOpenFailure(error.detail);
+    }
+  }
+
+  void _revealSettingsProperty(OpenDoc doc, String key, bool workspaceFile) {
+    _flushInput(doc, commitComposition: true);
+    if (doc.inputWindow.totalUtf16Length > settingsJsonMaxLength) return;
+    final path = [if (workspaceFile) 'settings', key];
+    final source = doc.doc.resync().content;
+    SettingsJsonNode? locate(String text) {
+      var node = SettingsJsonTree(text).root;
+      for (final segment in path) {
+        node = node?.properties
+            .where((property) => property.key.scalar == segment)
+            .lastOrNull
+            ?.value;
+      }
+      return node;
+    }
+
+    var value = locate(source);
+    String? draft;
+    final entry = ConfigurationDefaults.current.lookup(key);
+    if (value == null && entry != null && !doc.doc.readOnly) {
+      try {
+        draft = JsoncPropertyEdit.set(path, entry.value)
+            .apply(source, onlyIfMissing: true);
+      } on FormatException {
+        // Keep the malformed document open for manual repair.
+        return;
+      }
+      if (draft != null && draft.length <= settingsJsonMaxLength) {
+        value = locate(draft);
+      }
+    }
+    if (value == null) return;
+    final offset =
+        value.kind == '{' || value.kind == '[' ? value.start + 1 : value.end;
+    final selection = TextSelection.collapsed(offset: offset);
+    if (draft != null) {
+      _applyProgrammaticEdit(doc, draft, selection: selection);
+    } else {
+      _setDocSelection(doc, selection);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && doc.selection == selection) {
+        doc.inputFieldKey.currentState?.revealSelection();
+      }
+    });
   }
 
   void _reportSettingsOpenFailure(String detail) {
@@ -22116,6 +22224,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       key: ValueKey('settings-editor-${input.id}'),
       focusNode: _focusNodeFor(group, input),
       workspaceWritable: !_workspaceRoots.isUntitled || _workspaceFile != null,
+      restorePosition: () {
+        final position = _settingsJsonReturnPositions[input];
+        _settingsJsonReturnPositions[input] = null;
+        return position;
+      },
+      openJson: (scope, position) async {
+        _settingsJsonReturnPositions[input] = position;
+        await _openSettingsJsonFromRow(scope, position);
+        if (mounted && identical(_active, input)) {
+          _settingsJsonReturnPositions[input] = null;
+        }
+      },
       write: (request) async {
         try {
           await _updateSettingsJson(request);
@@ -22202,7 +22322,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
 
   /// 以模态对话框打开文档，移回标签前保持视图独立。
-  Future<void> _openModalEditor(AlulaCore core, String path) async {
+  Future<void> _openModalEditor(
+    AlulaCore core,
+    String path, {
+    void Function(OpenDoc)? reveal,
+  }) async {
     final existing = _findOpenDocumentByPath(path);
     final doc = existing == null
         ? _createDetachedModalDoc(core, path)
@@ -22357,7 +22481,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ),
     );
-    final moveBack = await navigator.push(route);
+    final result = navigator.push(route);
+    reveal?.call(doc);
+    final moveBack = await result;
     await route.completed;
     if (identical(_detachedModalDocuments[modalPath], doc)) {
       _detachedModalDocuments.remove(modalPath);

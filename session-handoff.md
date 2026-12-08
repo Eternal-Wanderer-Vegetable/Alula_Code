@@ -4,6 +4,9 @@ Last Updated: 2026-12-08
 
 ## Current Objective
 
+- Issue #187 实现 Settings 列表、对象和复杂值。集合在 app/lib/workbench/settings_collection_control.dart，目标和返回状态在 settings_editor.dart，JSON 编辑器跳转位于 workbench_page.dart。用例位于 app/test/parity_cfg_02_settings_complex_test.dart。[固定参考与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-complex.md)
+- 下次先核对 #187 关联 PR 和最新 main，再按 docs/03 与 #175 选择后续切片。平台验收范围见本次复测记录。
+
 - Issue #186 实现 Settings 标量与枚举编辑。控件位于 `app/lib/workbench/settings_scalar_control.dart`，目标选择在 `settings_editor.dart`，工作台复用现有 JSONC 写入。回归位于 `app/test/parity_cfg_02_settings_controls_test.dart`。[验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-controls.md)
 - 平台验收边界见记录。下一会话先在 GitHub 核对 #186 关联 PR 和最新 main，再读取 docs/03。
 
@@ -1214,7 +1217,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-从最新 `main` 核对 #185 的关联 PR、合入状态与平台证据，再按 docs/03 及 #175 核对下一独立切片和前置。
+从最新 `main` 核对 #187 的关联 PR、合入状态与平台证据，再按 docs/03 及 #175 核对下一独立切片和前置。
 
 从最新 `main` 按 `docs/03` 选择下一个 P06 独立切片。文件剪切与移动沿 #85 的工作区复制边界另行验收。
 
