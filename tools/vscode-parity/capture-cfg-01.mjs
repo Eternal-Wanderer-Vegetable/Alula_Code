@@ -5,11 +5,11 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const { values: { source, port, output, 'settings-schema': settingsSchema } } = parseArgs({
-  options: { source: { type: 'string' }, port: { type: 'string' }, output: { type: 'string' }, 'settings-schema': { type: 'boolean' } },
+const { values: { source, port, output, 'settings-schema': settingsSchema, 'settings-search': settingsSearch } } = parseArgs({
+  options: { source: { type: 'string' }, port: { type: 'string' }, output: { type: 'string' }, 'settings-schema': { type: 'boolean' }, 'settings-search': { type: 'boolean' } },
 });
 if (!source || !/^\d+$/.test(port ?? '') || !output) {
-  throw new Error('Usage: node capture-cfg-01.mjs --source <pinned checkout> --port <local CDP port> --output <snapshot.ndjson> [--settings-schema]');
+  throw new Error('Usage: node capture-cfg-01.mjs --source <pinned checkout> --port <local CDP port> --output <snapshot.ndjson> [--settings-schema|--settings-search]');
 }
 const git = (...args) => execFileSync('git', ['-C', source, ...args], { encoding: 'utf8' }).trim();
 const commit = git('rev-parse', 'HEAD');
@@ -18,7 +18,7 @@ if (commit !== '4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e' || tree !== '1eda2e0b7
   throw new Error('The reference must use the fixed Code - OSS source tree.');
 }
 
-async function readRegistry(settingsSchema) {
+async function readRegistry(settingsSchema, settingsSearch) {
   const load = relative => import(new URL('../../../' + relative, location.href).href);
   const { Registry } = await load('platform/registry/common/platform.js');
   const { Extensions } = await load('platform/configuration/common/configurationRegistry.js');
@@ -43,6 +43,7 @@ async function readRegistry(settingsSchema) {
     metadataFields.push('enum', 'const', 'anyOf', 'oneOf', 'allOf', 'items',
       'properties', 'additionalProperties', 'patternProperties', 'required', 'included');
   }
+  if (settingsSearch) metadataFields.push('description', 'markdownDescription', 'keywords');
   function typeExpression(value) {
     if (value.type) return value.type;
     if (value.$ref) return { $ref: value.$ref };
@@ -94,7 +95,7 @@ async function evaluate(target) {
       socket.addEventListener('error', () => finish(reject, new Error('CDP connection failed')), { once: true });
       socket.addEventListener('open', () => socket.send(JSON.stringify({
         id: 1, method: 'Runtime.evaluate',
-        params: { expression: `(${readRegistry})(${Boolean(settingsSchema)})`, awaitPromise: true, returnByValue: true },
+        params: { expression: `(${readRegistry})(${Boolean(settingsSchema)},${Boolean(settingsSearch)})`, awaitPromise: true, returnByValue: true },
       })), { once: true });
       socket.addEventListener('message', event => {
         const message = JSON.parse(event.data);
@@ -130,12 +131,26 @@ for (let attempt = 0; attempt < 60; attempt += 1) {
   if (captured) {
     const { os, version, settings, overrides } = captured;
     if (os === 'unknown' || version !== '1.145.0') throw new Error(`Unexpected reference ${os}/${version}`);
-    const header = { kind: 'reference', commit, tree, version, os, lane: 'desktop-with-pinned-manifests', ...(settingsSchema ? { schemaMetadata: true } : {}) };
-    const serialized = [header, ...settings.sort(sortKeys), ...overrides.sort(sortKeys)]
+    const header = {
+      kind: 'reference', commit, tree, version, os, lane: 'desktop-with-pinned-manifests',
+      ...(settingsSchema ? { schemaMetadata: true } : {}),
+      ...(settingsSearch ? { searchMetadata: true } : {}),
+    };
+    const outputSettings = settingsSearch
+      ? settings.map(({ key, visible, description, markdownDescription, keywords }) => ({
+        kind: 'setting', key, visible,
+        ...(description !== undefined ? { description } : {}),
+        ...(markdownDescription !== undefined ? { markdownDescription } : {}),
+        ...(keywords !== undefined ? { keywords } : {}),
+      })).sort(sortKeys)
+      : settings.sort(sortKeys);
+    const serialized = [header, ...outputSettings, ...(settingsSearch ? [] : overrides.sort(sortKeys))]
       .map(line => JSON.stringify(line)).join('\n') + '\n';
     if (previous === serialized) {
       writeFileSync(output, serialized);
-      console.log(`${os}: ${settings.length} settings and ${overrides.length} effective overrides`);
+      console.log(settingsSearch
+        ? `${os}: ${outputSettings.length} settings with search metadata`
+        : `${os}: ${settings.length} settings and ${overrides.length} effective overrides`);
       process.exit(0);
     }
     previous = serialized;

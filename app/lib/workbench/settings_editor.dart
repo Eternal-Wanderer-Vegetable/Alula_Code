@@ -12,6 +12,7 @@ import 'jsonc_edit.dart';
 import 'settings_categories.dart';
 import 'settings_collection_control.dart';
 import 'settings_json.dart';
+import 'settings_search.dart';
 import 'settings_scalar_control.dart';
 import 'workspace_configuration.dart';
 
@@ -57,6 +58,8 @@ class _SettingsEditorState extends State<SettingsEditor> {
   final _categoryFocus = <String, FocusNode>{};
   final _folderFocus = FocusNode(debugLabel: 'Settings folder target');
   final _listFocus = FocusNode(debugLabel: 'Settings list');
+  final _searchController = TextEditingController();
+  final _searchFocus = FocusNode(debugLabel: 'Settings search');
   final _selectedMenuAnchor = GlobalKey();
   final _resetRevisions = <String, int>{};
   late final ScrollController _scroll;
@@ -66,6 +69,9 @@ class _SettingsEditorState extends State<SettingsEditor> {
   String? _folder;
   String _category = 'common';
   String? _setting;
+  String _query = '';
+  String? _categoryBeforeSearch;
+  String? _settingBeforeSearch;
 
   @override
   void initState() {
@@ -112,24 +118,126 @@ class _SettingsEditorState extends State<SettingsEditor> {
     }
     _folderFocus.dispose();
     _listFocus.dispose();
+    _searchController.dispose();
+    _searchFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
   void _chooseTarget(ConfigurationLayer target, {String? folder}) {
+    final matches = _query.isEmpty ? <String>{} : _matchingKeys(_query, target);
     setState(() {
       _target = target;
       _folder = folder;
+      if (matches.isNotEmpty &&
+          !_categoryContainsMatch(_category, matches, target)) {
+        _category = _firstMatchingCategory(matches, target) ?? _category;
+        _setting = null;
+      }
     });
   }
 
   void _chooseCategory(SettingsCategory category) {
     if (_category == category.id) return;
+    if (_query.isNotEmpty) {
+      _categoryBeforeSearch = category.id;
+      _settingBeforeSearch = null;
+    }
     setState(() {
       _category = category.id;
       _setting = null;
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  Set<String> _matchingKeys(String query, ConfigurationLayer target) => {
+        for (final match in searchSettings(
+          _catalog.keys.where((key) =>
+              !key.startsWith('[') &&
+              ConfigurationLayers.appliesTo(key, target)),
+          query,
+        ))
+          match.key,
+      };
+
+  bool _categoryContainsMatch(
+      String category, Set<String> matches, ConfigurationLayer target) {
+    return _categories[category]?.any((key) =>
+            matches.contains(key) &&
+            ConfigurationLayers.appliesTo(key, target)) ??
+        false;
+  }
+
+  String? _firstMatchingCategory(
+      Set<String> matches, ConfigurationLayer target) {
+    for (final category in settingsCategories) {
+      if (_categoryContainsMatch(category.id, matches, target)) {
+        return category.id;
+      }
+    }
+    return null;
+  }
+
+  String? _firstAvailableCategory(ConfigurationLayer target) {
+    for (final category in settingsCategories) {
+      if (_categories[category.id]
+              ?.any((key) => ConfigurationLayers.appliesTo(key, target)) ??
+          false) {
+        return category.id;
+      }
+    }
+    return null;
+  }
+
+  void _handleSearchChanged(String value) {
+    final query = normalizeSettingsSearchQuery(value);
+    final wasSearching = _query.isNotEmpty;
+    if (!wasSearching && query.isNotEmpty) {
+      _categoryBeforeSearch = _category;
+      _settingBeforeSearch = _setting;
+    }
+    final matches = query.isEmpty ? <String>{} : _matchingKeys(query, _target);
+    setState(() {
+      _query = query;
+      if (query.isEmpty) {
+        if (wasSearching) {
+          final restore = _categoryBeforeSearch;
+          _category = restore != null &&
+                  _categories[restore]?.any((key) =>
+                          ConfigurationLayers.appliesTo(key, _target)) ==
+                      true
+              ? restore
+              : _firstAvailableCategory(_target) ?? _category;
+          _setting = _settingBeforeSearch;
+        }
+        _categoryBeforeSearch = null;
+        _settingBeforeSearch = null;
+      } else if (!_categoryContainsMatch(_category, matches, _target)) {
+        _category = _firstMatchingCategory(matches, _target) ?? _category;
+        _setting = null;
+      } else {
+        _setting = null;
+      }
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _focusCategory(String category) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final node = _categoryFocus[category];
+      node?.requestFocus();
+      if (node?.context case final rowContext?) {
+        Scrollable.ensureVisible(rowContext);
+      }
+    });
+  }
+
+  void _clearSearch() {
+    if (_searchController.text.isEmpty) return;
+    _searchController.clear();
+    _handleSearchChanged('');
+    _focusCategory(_categoryBeforeSearch ?? _category);
   }
 
   @override
@@ -154,19 +262,36 @@ class _SettingsEditorState extends State<SettingsEditor> {
       for (final category in settingsCategories)
         if (scoped[category.id]!.isNotEmpty) category,
     ];
+    final matchingKeys =
+        _query.isEmpty ? <String>{} : _matchingKeys(_query, _target);
+    final searchCounts = {
+      for (final entry in scoped.entries)
+        entry.key: entry.value.where(matchingKeys.contains).toSet().length,
+    };
+    final directoryCategories = _query.isEmpty
+        ? categories
+        : categories
+            .where((category) => searchCounts[category.id]! > 0)
+            .toList();
     final category = [
       for (final group in categories) ...[group, ...group.children],
     ].firstWhere(
       (item) => item.id == _category && scoped[item.id]!.isNotEmpty,
       orElse: () => categories.first,
     );
-    final keys = scoped[category.id]!;
+    final keys = _query.isEmpty
+        ? scoped[category.id]!
+        : searchSettings(scoped[category.id]!, _query)
+            .map((match) => match.key)
+            .toList(growable: false);
     final visibleTree = [
-      for (final group in categories) ...[
+      for (final group in directoryCategories) ...[
         (category: group, parent: null as SettingsCategory?),
         if (_expanded.contains(group.id))
           for (final child in group.children)
-            if (scoped[child.id]!.isNotEmpty) (category: child, parent: group),
+            if (scoped[child.id]!.isNotEmpty &&
+                (_query.isEmpty || searchCounts[child.id]! > 0))
+              (category: child, parent: group),
       ],
     ];
 
@@ -182,12 +307,54 @@ class _SettingsEditorState extends State<SettingsEditor> {
             children: [
               _targets(),
               const SizedBox(height: 8),
+              ExcludeFocusTraversal(
+                excluding: true,
+                child: Focus(
+                  onKeyEvent: (_, event) {
+                    if (event is KeyDownEvent &&
+                        event.logicalKey == LogicalKeyboardKey.escape &&
+                        _searchController.text.isNotEmpty) {
+                      _clearSearch();
+                      return KeyEventResult.handled;
+                    }
+                    return KeyEventResult.ignored;
+                  },
+                  child: TextField(
+                    key: const ValueKey('settings-search'),
+                    controller: _searchController,
+                    focusNode: _searchFocus,
+                    onChanged: _handleSearchChanged,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: '搜索设置',
+                      isDense: true,
+                      border: const OutlineInputBorder(),
+                      suffixIcon: _searchController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              key: const ValueKey('settings-search-clear'),
+                              tooltip: '清除搜索',
+                              onPressed: _clearSearch,
+                              icon: const Icon(Icons.close),
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               const Divider(height: 1),
               const SizedBox(height: 6),
               Expanded(
                 child: LayoutBuilder(builder: (context, constraints) {
                   final narrow = constraints.maxWidth < 560;
-                  final directory = _directory(visibleTree, category, scoped);
+                  final directory = _directory(
+                    visibleTree,
+                    category,
+                    scoped,
+                    searchCounts,
+                    searchActive: _query.isNotEmpty,
+                  );
                   final settings =
                       _settingList(category, keys, layers, stacked: narrow);
                   if (narrow) {
@@ -296,7 +463,9 @@ class _SettingsEditorState extends State<SettingsEditor> {
     List<({SettingsCategory category, SettingsCategory? parent})> rows,
     SettingsCategory selected,
     Map<String, List<String>> scoped,
-  ) {
+    Map<String, int> searchCounts, {
+    required bool searchActive,
+  }) {
     FocusNode node(SettingsCategory category) => _categoryFocus.putIfAbsent(
           category.id,
           () => FocusNode(debugLabel: 'Settings category ${category.id}'),
@@ -316,16 +485,23 @@ class _SettingsEditorState extends State<SettingsEditor> {
     }
 
     void move(int delta) {
+      if (rows.isEmpty) return;
       final focused = rows.indexWhere((row) => node(row.category).hasFocus);
       focus(rows[(focused + delta).clamp(0, rows.length - 1)].category);
     }
+
+    bool hasChildren(SettingsCategory category) => category.children.any(
+          (child) => searchActive
+              ? searchCounts[child.id]! > 0
+              : scoped[child.id]!.isNotEmpty,
+        );
 
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.arrowUp): () => move(-1),
         const SingleActivator(LogicalKeyboardKey.arrowDown): () => move(1),
         const SingleActivator(LogicalKeyboardKey.arrowRight): () {
-          if (selected.children.any((child) => scoped[child.id]!.isNotEmpty)) {
+          if (hasChildren(selected)) {
             setState(() => _expanded.add(selected.id));
           }
         },
@@ -369,8 +545,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
                       ),
                       onPressed: () {
                         _chooseCategory(category);
-                        if (category.children
-                            .any((child) => scoped[child.id]!.isNotEmpty)) {
+                        if (hasChildren(category)) {
                           setState(() {
                             if (!_expanded.remove(category.id)) {
                               _expanded.add(category.id);
@@ -381,8 +556,17 @@ class _SettingsEditorState extends State<SettingsEditor> {
                       child: Row(
                         children: [
                           Expanded(child: Text(category.label)),
-                          if (category.children
-                              .any((child) => scoped[child.id]!.isNotEmpty))
+                          if (searchActive)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 4),
+                              child: Text(
+                                '${searchCounts[category.id] ?? 0}',
+                                key: ValueKey(
+                                    'settings-category-count-${category.id}'),
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                            ),
+                          if (hasChildren(category))
                             Icon(
                                 _expanded.contains(category.id)
                                     ? Icons.expand_more
@@ -544,7 +728,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
         if (event.logicalKey == LogicalKeyboardKey.contextMenu ||
             event.logicalKey == LogicalKeyboardKey.f9 &&
                 HardwareKeyboard.instance.isShiftPressed) {
-          if (event is KeyDownEvent) {
+          if (event is KeyDownEvent && keys.isNotEmpty) {
             final anchor = _selectedMenuAnchor.currentContext;
             if (anchor != null) {
               openRowMenu(keys[selected < 0 ? 0 : selected], anchor);
@@ -552,6 +736,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
           }
           return KeyEventResult.handled;
         }
+        if (keys.isEmpty) return KeyEventResult.ignored;
         final index = switch (event.logicalKey) {
           LogicalKeyboardKey.arrowDown => selected + 1,
           LogicalKeyboardKey.arrowUp => selected - 1,
@@ -580,7 +765,9 @@ class _SettingsEditorState extends State<SettingsEditor> {
         return KeyEventResult.handled;
       },
       child: Semantics(
-        label: '设置列表 · ${category.label}',
+        label: _query.isEmpty
+            ? '设置列表 · ${category.label}'
+            : '设置搜索结果 · ${category.label} · ${keys.length}',
         container: true,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -591,9 +778,30 @@ class _SettingsEditorState extends State<SettingsEditor> {
           ),
           child: ListView.builder(
             controller: _scroll,
-            itemExtentBuilder: (index, _) => extent(index),
-            itemCount: keys.length,
+            itemExtentBuilder: (index, dimensions) =>
+                _query.isNotEmpty && keys.isEmpty
+                    ? dimensions.viewportMainAxisExtent
+                    : extent(index),
+            itemCount: _query.isNotEmpty && keys.isEmpty ? 1 : keys.length,
             itemBuilder: (context, index) {
+              if (_query.isNotEmpty && keys.isEmpty) {
+                return Center(
+                  key: const ValueKey('settings-search-empty'),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.search_off_outlined),
+                      const SizedBox(height: 8),
+                      const Text('未找到匹配的设置'),
+                      const SizedBox(height: 4),
+                      Text(
+                        '尝试其他搜索词',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                );
+              }
               final key = keys[index];
               final inspection = layers.inspect(key);
               final value = jsonEncode(inspection.value);
@@ -699,114 +907,114 @@ class _SettingsEditorState extends State<SettingsEditor> {
                                         },
                                   child: const Text('在 settings.json 中编辑'),
                                 ),
-                              ),
-                            ),
-                ),
-              );
-              final summary = Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(key,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600)),
-                  Text('有效值 · $value',
-                      key: ValueKey('settings-value-$key'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14)),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Tooltip(
-                          message: inspection.lockReason ?? source,
-                          child: Text('来源 · $source',
-                              key: ValueKey('settings-source-$key'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  color: colors.onSurfaceVariant)),
-                        ),
+                                    ),
+                                  ),
                       ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(status,
-                            key: ValueKey('settings-status-$key'),
+                    );
+                    final summary = Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(key,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 14,
-                                color: status == '已修改'
-                                    ? colors.primary
-                                    : colors.onSurfaceVariant)),
-                      ),
-                    ],
-                  ),
-                ],
-              );
-              final menu = ExcludeFocusTraversal(
-                child: Builder(
-                  key: isTabStop ? _selectedMenuAnchor : null,
-                  builder: (anchorContext) => IconButton(
-                    key: ValueKey('settings-menu-$key'),
-                    tooltip: '设置操作 (Shift+F9)',
-                    constraints:
-                        const BoxConstraints.tightFor(width: 32, height: 32),
-                    padding: EdgeInsets.zero,
-                    onPressed: () => openRowMenu(key, anchorContext),
-                    icon: const Icon(Icons.more_horiz, size: 18),
-                  ),
-                ),
-              );
-              final summaryWithMenu = Row(
-                children: [Expanded(child: summary), menu],
-              );
-              return Semantics(
-                selected: isSelected,
-                child: InkWell(
-                  key: ValueKey('settings-row-$key'),
-                  canRequestFocus: false,
-                  onTap: () {
-                    setState(() => _setting = key);
-                    _listFocus.requestFocus();
-                  },
-                  onSecondaryTapUp: (event) =>
-                      openRowMenu(key, context, pointer: event.globalPosition),
-                  child: ColoredBox(
-                    color: isSelected
-                        ? colors.secondaryContainer
-                        : Colors.transparent,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      child: stacked
-                          ? Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                summaryWithMenu,
-                                if (collection == null)
-                                  control
-                                else
-                                  Expanded(child: control),
-                              ],
-                            )
-                          : Row(
-                              children: [
-                                Expanded(child: summaryWithMenu),
-                                const SizedBox(width: 12),
-                                Expanded(child: control),
-                              ],
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w600)),
+                        Text('有效值 · $value',
+                            key: ValueKey('settings-value-$key'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 14)),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Tooltip(
+                                message: inspection.lockReason ?? source,
+                                child: Text('来源 · $source',
+                                    key: ValueKey('settings-source-$key'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        color: colors.onSurfaceVariant)),
+                              ),
                             ),
-                    ),
-                  ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(status,
+                                  key: ValueKey('settings-status-$key'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      color: status == '已修改'
+                                          ? colors.primary
+                                          : colors.onSurfaceVariant)),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                    final menu = ExcludeFocusTraversal(
+                      child: Builder(
+                        key: isTabStop ? _selectedMenuAnchor : null,
+                        builder: (anchorContext) => IconButton(
+                          key: ValueKey('settings-menu-$key'),
+                          tooltip: '设置操作 (Shift+F9)',
+                          constraints:
+                              const BoxConstraints.tightFor(width: 32, height: 32),
+                          padding: EdgeInsets.zero,
+                          onPressed: () => openRowMenu(key, anchorContext),
+                          icon: const Icon(Icons.more_horiz, size: 18),
+                        ),
+                      ),
+                    );
+                    final summaryWithMenu = Row(
+                      children: [Expanded(child: summary), menu],
+                    );
+                    return Semantics(
+                      selected: isSelected,
+                      child: InkWell(
+                        key: ValueKey('settings-row-$key'),
+                        canRequestFocus: false,
+                        onTap: () {
+                          setState(() => _setting = key);
+                          _listFocus.requestFocus();
+                        },
+                        onSecondaryTapUp: (event) =>
+                            openRowMenu(key, context, pointer: event.globalPosition),
+                        child: ColoredBox(
+                          color: isSelected
+                              ? colors.secondaryContainer
+                              : Colors.transparent,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
+                            child: stacked
+                                ? Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      summaryWithMenu,
+                                      if (collection == null)
+                                        control
+                                      else
+                                        Expanded(child: control),
+                                    ],
+                                  )
+                                : Row(
+                                    children: [
+                                      Expanded(child: summaryWithMenu),
+                                      const SizedBox(width: 12),
+                                      Expanded(child: control),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
-          ),
         ),
       ),
     );
