@@ -5,7 +5,7 @@ Last Updated: 2026-12-08
 ## Current Objective
 
 - Issue #189 CFG-03 本地搜索已实现，代码、固定版离线元数据和测试见 [验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-03-settings-search.md)。完整 init 的 Flutter 首轮有 5 个跨模块失败，三组定向复跑通过；Rust 门禁、分析与 CFG-02/03 专项通过。
-- 当前分支 `codex/issue-189-settings-search` 基于最新 `origin/main`。下一步完成 GitNexus 变更分析，提交并创建 `Closes #189` 的 draft PR；随后核验 PR issue 关联与 exact-head CI。
+- PR #283 已作为 draft 创建，GitHub 已确认 `Closes #189` 关联；创建时 Rust 两平台与 Flutter 依赖检查仍在运行。本次 handoff 更新推送后，应核验 PR 最新 exact-head CI；保持 draft，不合并。
 
 - Issue #187 实现 Settings 列表、对象和复杂值。集合在 app/lib/workbench/settings_collection_control.dart，目标和返回状态在 settings_editor.dart，JSON 编辑器跳转位于 workbench_page.dart。用例位于 app/test/parity_cfg_02_settings_complex_test.dart。[固定参考与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-complex.md)
 

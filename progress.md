@@ -8,7 +8,7 @@
 ### P07 CFG-03 / feat-029 设置编辑器本地文本搜索（Issue #189）
 
 - 搜索本地匹配设置 ID、key label、固定版离线描述和 keywords；目录展示去重计数与无结果状态，Escape/清除恢复原分类。Windows Code OSS 1.145.0 的 2,130 条注册表元数据快照中，1,757 项投影为离线搜索文本。[固定参考、用例与验证](docs/diagnostics/2026-12-08-p07/parity-cfg-03-settings-search.md)
-- CFG-02/03 专项 7 项通过；`cargo fmt --check`、Rust workspace 测试、Clippy、core 构建和 `flutter analyze` 通过。完整 Flutter 首轮有 5 个既有跨模块失败，3 组定向复跑全部通过；详情见验收记录。PR 待创建。
+- CFG-02/03 专项 7 项通过；`cargo fmt --check`、Rust workspace 测试、Clippy、core 构建和 `flutter analyze` 通过。完整 Flutter 首轮有 5 个既有跨模块失败，3 组定向复跑全部通过；详情见验收记录。PR #283 已创建为 draft，GitHub 确认关闭 #189；CI 仍在运行。
 
 ### P07 CFG-02 / feat-029 Settings 行重置与复制（Issue #188）
 
