@@ -1,6 +1,7 @@
 import 'package:path/path.dart' as p;
 
 import '../configuration/configuration_layers.dart';
+import '../configuration/configuration_policy.dart';
 import '../workspace/local_file_uri.dart';
 import 'workspace_state.dart';
 
@@ -11,12 +12,14 @@ class WorkspaceConfiguration {
     this.user = const {},
     this.workspace = const {},
     this.folders = const {},
+    this.readPolicy = readDesktopConfigurationPolicy,
   });
 
   final WorkspaceRoots roots;
   final Map<String, Object?> user;
   final Map<String, Object?> workspace;
   final Map<String, Map<String, Object?>> folders;
+  final ConfigurationPolicyReader readPolicy;
 
   ConfigurationLayers forResource([String? resourceUri]) {
     if (!roots.isUntitled && roots.primary != null) {
@@ -24,6 +27,7 @@ class WorkspaceConfiguration {
       return ConfigurationLayers(
         user: user,
         workspace: folders[roots.primary] ?? const {},
+        readPolicy: readPolicy,
       );
     }
 
@@ -31,6 +35,7 @@ class WorkspaceConfiguration {
       user: user,
       workspace: workspace,
       folder: folders[rootForResource(resourceUri)] ?? const {},
+      readPolicy: readPolicy,
     );
   }
 
