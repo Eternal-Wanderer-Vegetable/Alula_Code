@@ -1,8 +1,13 @@
 # Session Handoff
 
-Last Updated: 2026-12-07
+Last Updated: 2026-12-08
 
 ## Current Objective
+
+- Issue #179 完成设置 JSONC 局部写入。属性定位在 app/lib/workbench/jsonc_edit.dart，工作台写入命令在 app/lib/workbench/workbench_page.dart，专项在 app/test/parity_cfg_04_jsonc_edit_test.dart 和 app/test/parity_cfg_04_settings_json_test.dart。[验收记录](docs/diagnostics/2026-12-08-p07/parity-cfg-04-jsonc-write.md)
+- 当前切片无已知实现阻塞。下次先核对 #179 关联 PR 与最新 main，再按 docs/03 和 #175 确认下一独立切片及前置。
+
+## CFG-04 设置 JSON 入口交接
 
 - Issue #178 接通 CFG-04 设置 JSON 入口。路由位于 app/lib/workbench/workbench_page.dart，文档内容位于 settings_json.dart，专项位于 app/test/parity_cfg_04_settings_json_test.dart。[验收记录](docs/diagnostics/2026-12-07-p07/parity-cfg-04-settings-json.md)
 - CFG-04 实施已收尾，关联 PR #271 进入评审，合并时关闭 #178。Windows 默认预览查找后的命令面板卡顿由 [#272](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/272) 单独跟踪。下次先核对 #271 的合入状态，再按 docs/03 选择任务。

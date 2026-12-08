@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/jsonc.dart';
+import 'package:alula_app/workbench/jsonc_edit.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/modal_editor.dart';
@@ -234,6 +235,159 @@ void main() {
     expect(fixture.editor.inputWindow.document, same(doc));
     expect(doc.resync().content, draft);
     expect(fixture.config.readAsStringSync(), source);
+  });
+  testWidgets('parity-cfg-04-write updates an open workspace editor and disk',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    const source = '\uFEFF{\r\n'
+        '  "folders": [{"path":"left/same"},{"path":"right/same"}],\r\n'
+        '  "settings": {"[dart]": {"editor.tabSize": 2,}},\r\n'
+        '  "tasks": {"settings": "😀"},\n'
+        '  "launch": {}, // retain\r\n'
+        '}\r\n';
+    fixture.config.writeAsBytesSync(utf8.encode(source));
+    await fixture.mount(
+        startup: fixture.config.path, initialFile: fixture.config.path);
+    await fixture.run('workbench.action.splitEditorRight');
+    await fixture.run(focusActiveEditorGroupCommandId);
+    final original = fixture.editor.inputWindow.document;
+    final before = original.resync().content;
+    final emoji = before.indexOf('😀');
+    tester.testTextInput.updateEditingValue(TextEditingValue(
+      text: before,
+      selection: TextSelection(baseOffset: emoji, extentOffset: emoji + 2),
+    ));
+    await tester.pumpAndSettle();
+
+    await fixture.commands.execute(writeSettingsJsonCommandId,
+        arguments: const SettingsJsonWrite(
+          SettingsJsonScope.workspace,
+          JsoncPropertyEdit.set(['[dart]', 'editor.tabSize'], 600),
+        ));
+    await tester.pumpAndSettle();
+    final updated = source.replaceFirst('Size": 2', 'Size": 600');
+    expect(fixture.config.readAsBytesSync(), utf8.encode(updated));
+    final views =
+        tester.widgetList<RustTextInputField>(find.byType(RustTextInputField));
+    expect(views, hasLength(2));
+    for (final view in views) {
+      expect(view.inputWindow.document, same(original));
+      expect(view.inputWindow.initialValue.text,
+          before.replaceFirst('Size": 2', 'Size": 600'));
+    }
+    final selection = fixture.editor.inputWindow.initialValue.selection;
+    expect(selection,
+        TextSelection(baseOffset: emoji + 2, extentOffset: emoji + 4));
+    expect(original.isDirty, isFalse);
+
+    await fixture.run(focusActiveEditorGroupCommandId);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(original.resync().content, before);
+    expect(original.isDirty, isTrue);
+    expect(fixture.config.readAsBytesSync(), utf8.encode(updated));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(original.isDirty, isFalse);
+
+    await fixture.commands.execute(writeSettingsJsonCommandId,
+        arguments: const SettingsJsonWrite(
+          SettingsJsonScope.workspace,
+          JsoncPropertyEdit.remove(['[dart]', 'editor.tabSize']),
+        ));
+    await tester.pumpAndSettle();
+    expect(fixture.config.readAsBytesSync(),
+        utf8.encode(updated.replaceFirst('"editor.tabSize": 600,', '')));
+    await fixture.run(_workspace);
+    expect(fixture.editor.inputWindow.document, same(original));
+    expect(original.resync().content,
+        before.replaceFirst('"editor.tabSize": 2,', ''));
+    expect(original.isDirty, isFalse);
+  });
+
+  testWidgets(
+      'parity-cfg-04-write targets user and folder settings independently',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    fixture.userSettings.createSync();
+    await fixture.mount(startup: fixture.first.path);
+    await fixture.run(_user);
+    final original = fixture.editor.inputWindow.document;
+
+    const edit = JsoncPropertyEdit.set(['editor.tabSize'], 7);
+    await fixture.commands.execute(writeSettingsJsonCommandId,
+        arguments: const SettingsJsonWrite(SettingsJsonScope.user, edit));
+    await tester.pumpAndSettle();
+    const expected = '{\n  "editor.tabSize": 7\n}\n';
+    expect(fixture.userSettings.readAsBytesSync(), utf8.encode(expected));
+    expect(fixture.editor.inputWindow.document, same(original));
+    expect(original.resync().content, expected);
+    expect(original.isDirty, isFalse);
+
+    await fixture.commands.execute(writeSettingsJsonCommandId,
+        arguments: SettingsJsonWrite(SettingsJsonScope.folder, edit,
+            folder: fixture.first.path));
+    await tester.pumpAndSettle();
+    expect(fixture.settings(fixture.first).readAsBytesSync(),
+        utf8.encode(expected));
+    expect(fixture.settings(fixture.second).existsSync(), isFalse);
+  });
+
+  testWidgets('parity-cfg-04-write preserves invalid bytes and dirty editors',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    const source = '\uFEFF{\r\n  "editor.tabSize": 4,\r\n  "😀": [1,,]\r\n}';
+    fixture.userSettings.writeAsBytesSync(utf8.encode(source));
+    await fixture.mount();
+    await fixture.run(_user);
+    final original = fixture.editor.inputWindow.document;
+    final opened = original.resync().content;
+    Future<void> write() async {
+      await fixture.commands.execute(writeSettingsJsonCommandId,
+          arguments: const SettingsJsonWrite(
+            SettingsJsonScope.user,
+            JsoncPropertyEdit.set(['editor.tabSize'], 3),
+          ));
+    }
+
+    await expectLater(
+        write(),
+        throwsA(isA<FormatException>().having(
+            (error) => error.message, 'position', contains('第 3 行，第 12 列'))));
+    expect(fixture.userSettings.readAsBytesSync(), utf8.encode(source));
+    expect(original.resync().content, opened);
+    expect(original.isDirty, isFalse);
+
+    const baseline = '{"editor.tabSize":4}\n';
+    await fixture.edit(baseline);
+    await fixture.run(saveFileCommandId);
+    final saved = fixture.userSettings.readAsBytesSync();
+    const draft = '{"editor.tabSize":9} // unsaved 😀';
+    await fixture.edit(draft);
+    await expectLater(
+        write(),
+        throwsA(isA<FormatException>()
+            .having((error) => error.message, 'dirty', contains('现有更改'))));
+    expect(fixture.userSettings.readAsBytesSync(), saved);
+    expect(fixture.editor.inputWindow.document, same(original));
+    expect(original.resync().content, draft);
+    expect(original.isDirty, isTrue);
+
+    const binaryComment =
+        '\uFEFF{\r\n  // 😀\u0000\r\n  "editor.tabSize": 4\r\n}';
+    fixture.userSettings.writeAsBytesSync(utf8.encode(binaryComment));
+    await expectLater(
+        write(),
+        throwsA(isA<FormatException>().having(
+            (error) => error.message, 'position', contains('第 2 行，第 8 列'))));
+    expect(fixture.userSettings.readAsBytesSync(), utf8.encode(binaryComment));
+    expect(original.resync().content, draft);
   });
 }
 
