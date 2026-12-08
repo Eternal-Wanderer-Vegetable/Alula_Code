@@ -5,8 +5,12 @@ import 'package:flutter/services.dart';
 
 import '../configuration/configuration_defaults.dart';
 import '../configuration/configuration_layers.dart';
+import '../configuration/settings_metadata.dart';
 import '../workspace/local_file_uri.dart';
+import 'jsonc_edit.dart';
 import 'settings_categories.dart';
+import 'settings_json.dart';
+import 'settings_scalar_control.dart';
 import 'workspace_configuration.dart';
 
 const settingsEditorUri = 'alula-settings:/settings';
@@ -17,10 +21,14 @@ class SettingsEditor extends StatefulWidget {
     super.key,
     required this.configuration,
     required this.focusNode,
+    required this.workspaceWritable,
+    required this.write,
   });
 
   final WorkspaceConfiguration configuration;
   final FocusNode focusNode;
+  final bool workspaceWritable;
+  final Future<String?> Function(SettingsJsonWrite request) write;
 
   @override
   State<SettingsEditor> createState() => _SettingsEditorState();
@@ -136,7 +144,8 @@ class _SettingsEditorState extends State<SettingsEditor> {
                 child: LayoutBuilder(builder: (context, constraints) {
                   final narrow = constraints.maxWidth < 560;
                   final directory = _directory(visibleTree, category, scoped);
-                  final settings = _settingList(category, keys, layers);
+                  final settings =
+                      _settingList(category, keys, layers, stacked: narrow);
                   if (narrow) {
                     return Column(
                       children: [
@@ -350,17 +359,34 @@ class _SettingsEditorState extends State<SettingsEditor> {
   Widget _settingList(
     SettingsCategory category,
     List<String> keys,
-    ConfigurationLayers layers,
-  ) {
+    ConfigurationLayers layers, {
+    required bool stacked,
+  }) {
     final selected = keys.indexOf(_setting ?? '');
     final textScale = MediaQuery.textScalerOf(context);
-    final rowHeight = textScale.scale(16) + textScale.scale(14) * 2 + 31;
+    final summaryHeight = textScale.scale(16) + textScale.scale(14) * 2 + 26;
+    final controlHeight = 64 + textScale.scale(14) * 2;
+    final rowHeight = stacked
+        ? summaryHeight + controlHeight
+        : summaryHeight < controlHeight
+            ? controlHeight
+            : summaryHeight;
+    final target = _target;
+    final folder = _folder;
+    final roots = widget.configuration.roots;
+    final scope = switch (target) {
+      ConfigurationLayer.workspace => SettingsJsonScope.workspace,
+      ConfigurationLayer.folder => SettingsJsonScope.folder,
+      _ => SettingsJsonScope.user,
+    };
+    final write = widget.write;
     final colors = Theme.of(context).colorScheme;
     return Focus(
       focusNode: _listFocus,
       onFocusChange: (_) => setState(() {}),
       onKeyEvent: (_, event) {
-        if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+        if (!_listFocus.hasPrimaryFocus ||
+            event is! KeyDownEvent && event is! KeyRepeatEvent) {
           return KeyEventResult.ignored;
         }
         if (event.logicalKey == LogicalKeyboardKey.tab &&
@@ -412,6 +438,75 @@ class _SettingsEditorState extends State<SettingsEditor> {
               final value = jsonEncode(inspection.value);
               final source = _layerLabel(inspection.source);
               final isSelected = index == selected;
+              final type = _catalog.lookup(key)?.type;
+              final schema = settingSchema(key);
+              final kind = SettingsScalarKind.fromSchema(type, schema);
+              final readOnlyReason = inspection.lockReason ??
+                  (scope == SettingsJsonScope.workspace &&
+                          !widget.workspaceWritable
+                      ? '请先将工作区保存为 .code-workspace 文件'
+                      : null);
+              final control = kind == null
+                  ? null
+                  : ExcludeFocusTraversal(
+                      excluding: index != (selected < 0 ? 0 : selected),
+                      child: Focus(
+                        canRequestFocus: false,
+                        onFocusChange: (focused) {
+                          if (focused && _setting != key) {
+                            setState(() => _setting = key);
+                          }
+                        },
+                        child: SettingsScalarControl(
+                          key: ValueKey((roots, target, folder, key)),
+                          setting: key,
+                          kind: kind,
+                          type: type,
+                          schema: schema,
+                          value: inspection.value,
+                          readOnlyReason: readOnlyReason,
+                          write: (value) {
+                            final isUserDefault =
+                                scope == SettingsJsonScope.user &&
+                                    value ==
+                                        inspection.layerValues[
+                                            ConfigurationLayer.defaults];
+                            return write(SettingsJsonWrite(
+                              scope,
+                              isUserDefault
+                                  ? JsoncPropertyEdit.remove([key])
+                                  : JsoncPropertyEdit.set([key], value),
+                              folder: folder,
+                            ));
+                          },
+                        ),
+                      ),
+                    );
+              final summary = Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(key,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w600)),
+                  Text('有效值 · $value',
+                      key: ValueKey('settings-value-$key'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 14)),
+                  Tooltip(
+                    message: inspection.lockReason ?? source,
+                    child: Text('来源 · $source',
+                        key: ValueKey('settings-source-$key'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 14, color: colors.onSurfaceVariant)),
+                  ),
+                ],
+              );
               return Semantics(
                 selected: isSelected,
                 child: InkWell(
@@ -428,32 +523,23 @@ class _SettingsEditorState extends State<SettingsEditor> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Text(key,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w600)),
-                          Text('有效值 · $value',
-                              key: ValueKey('settings-value-$key'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 14)),
-                          Tooltip(
-                            message: inspection.lockReason ?? source,
-                            child: Text('来源 · $source',
-                                key: ValueKey('settings-source-$key'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    color: colors.onSurfaceVariant)),
-                          ),
-                        ],
-                      ),
+                      child: control == null
+                          ? Align(
+                              alignment: Alignment.centerLeft, child: summary)
+                          : stacked
+                              ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [summary, control],
+                                )
+                              : Row(
+                                  children: [
+                                    Expanded(child: summary),
+                                    const SizedBox(width: 12),
+                                    Expanded(child: control),
+                                  ],
+                                ),
                     ),
                   ),
                 ),

@@ -4,6 +4,9 @@ Last Updated: 2026-12-08
 
 ## Current Objective
 
+- Issue #186 实现 Settings 标量与枚举编辑。控件位于 `app/lib/workbench/settings_scalar_control.dart`，目标选择在 `settings_editor.dart`，工作台复用现有 JSONC 写入。回归位于 `app/test/parity_cfg_02_settings_controls_test.dart`。[验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-controls.md)
+- 平台验收边界见记录。下一会话先在 GitHub 核对 #186 关联 PR 和最新 main，再读取 docs/03。
+
 - Issue #185 实现 Settings 标签的入口、目录、列表和作用域切换。窗口入口位于 `app/lib/workbench/workbench_page.dart`，页面与目录分别位于 `app/lib/workbench/settings_editor.dart` 和 `settings_categories.dart`。回归位于 `app/test/parity_cfg_02_settings_editor_test.dart`。[验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-editor.md)
 - Issue #184 接入原生策略输入、配置查询来源和结构化写入锁定。输入位于 `app/lib/configuration/configuration_policy.dart`，求值位于 `configuration_layers.dart`，写入检查位于 `app/lib/workbench/workbench_page.dart`。专项位于 `app/test/parity_cfg_05_policy_test.dart`。[验收与平台覆盖](docs/diagnostics/2026-12-08-p07/parity-cfg-05-policy.md)
 - Issue #183 完成单语言和组合语言配置求值，改动位于 app/lib/configuration/configuration_layers.dart，专项位于 app/test/parity_cfg_06_language_overrides_test.dart。 [验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-06-language-overrides.md)

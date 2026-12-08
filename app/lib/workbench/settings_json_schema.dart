@@ -398,6 +398,17 @@ Iterable<Object?> _enumValues(_Schema schema) sync* {
   }
 }
 
+/// Uses the same registry rules as diagnostics for a value entered in Settings.
+String? settingsValueError(
+  Object? type,
+  Map<String, Object?> schema,
+  Object? value,
+) {
+  final node = SettingsJsonTree(jsonEncode(value)).root!;
+  return _validationError({...schema, if (type != null) 'type': type}, node)
+      ?.$2;
+}
+
 (String, String)? _validationError(_Schema schema, SettingsJsonNode node) {
   final type = schema['type'];
   bool matches(Object? type) => switch (type) {

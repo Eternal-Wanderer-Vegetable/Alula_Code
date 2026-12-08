@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-08 更新）
 
+### P07 CFG-02 / feat-029 Settings 标量与枚举（Issue #186）
+
+- 四种控件复用局部 JSONC 写入和注册表校验，目标对应用户、工作区或所选根。新增 Windows 工作台回归覆盖有效值、输入焦点、磁盘字节和重开读回。[固定参考与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-controls.md)
+
 ### P07 CFG-02 / feat-029 Settings 编辑器与作用域（Issue #185）
 
 - 管理菜单、命令面板与 Ctrl/Cmd+, 打开设置标签。目录按目标筛选，列表显示有效值和来源。同名根在下拉菜单与当前目标中显示区别路径。

@@ -22115,6 +22115,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return SettingsEditor(
       key: ValueKey('settings-editor-${input.id}'),
       focusNode: _focusNodeFor(group, input),
+      workspaceWritable: !_workspaceRoots.isUntitled || _workspaceFile != null,
+      write: (request) async {
+        try {
+          await _updateSettingsJson(request);
+          return null;
+        } on FormatException catch (error) {
+          return error.message;
+        } on FileSystemException catch (error) {
+          return error.message;
+        } on AlulaException catch (error) {
+          return error.detail;
+        } on StateError catch (error) {
+          return error.message;
+        }
+      },
       configuration: WorkspaceConfiguration(
         roots: _workspaceRoots,
         user: snapshot.user,
