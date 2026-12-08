@@ -34,6 +34,19 @@ class ConfigurationLayers {
   final Map<String, Object?> folder;
   final ConfigurationPolicyReader? readPolicy;
 
+  /// Whether a setting from the pinned catalog can contribute at this layer.
+  static bool appliesTo(String key, ConfigurationLayer layer) {
+    if (layer != ConfigurationLayer.workspace &&
+        layer != ConfigurationLayer.folder) {
+      return true;
+    }
+    return switch (settingSchema(key)['scope']) {
+      'application' || 'application-machine' || 'machine' => false,
+      'window' => layer == ConfigurationLayer.workspace,
+      _ => true,
+    };
+  }
+
   Object? getValue(String key, {String? languageId}) =>
       inspect(key, languageId: languageId).value;
 
@@ -45,17 +58,13 @@ class ConfigurationLayers {
     final catalog = defaults ?? ConfigurationDefaults.current;
     final setting = catalog.lookup(key);
     final scope = settingSchema(key)['scope'];
-    final allowsWorkspace = switch (scope) {
-      'application' || 'application-machine' || 'machine' => false,
-      _ => true,
-    };
-    final allowsFolder = allowsWorkspace && scope != 'window';
     final layerValues = <ConfigurationLayer, Object?>{
       if (setting != null) ConfigurationLayer.defaults: setting.value,
       if (user.containsKey(key)) ConfigurationLayer.user: _freeze(user[key]),
-      if (allowsWorkspace && workspace.containsKey(key))
+      if (workspace.containsKey(key) &&
+          appliesTo(key, ConfigurationLayer.workspace))
         ConfigurationLayer.workspace: _freeze(workspace[key]),
-      if (allowsFolder && folder.containsKey(key))
+      if (folder.containsKey(key) && appliesTo(key, ConfigurationLayer.folder))
         ConfigurationLayer.folder: _freeze(folder[key]),
     };
     Object? value;
@@ -76,7 +85,8 @@ class ConfigurationLayers {
     var policy = readPolicy?.call(key);
     if (policy != null) {
       final managedValue = _freeze(policy.value)!;
-      policy = (name: policy.name, location: policy.location, value: managedValue);
+      policy =
+          (name: policy.name, location: policy.location, value: managedValue);
       layerValues[ConfigurationLayer.policy] = managedValue;
       value = managedValue;
       source = ConfigurationLayer.policy;

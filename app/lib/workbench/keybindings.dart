@@ -197,6 +197,8 @@ final Map<String, LogicalKeyboardKey> _keyNames = () {
   m[r'\'] = LogicalKeyboardKey.backslash;
   m['.'] = LogicalKeyboardKey.period;
   m['period'] = LogicalKeyboardKey.period;
+  m[','] = LogicalKeyboardKey.comma;
+  m['comma'] = LogicalKeyboardKey.comma;
   m[';'] = LogicalKeyboardKey.semicolon;
   m['semicolon'] = LogicalKeyboardKey.semicolon;
   m['-'] = LogicalKeyboardKey.minus;
@@ -273,6 +275,7 @@ class KeybindingSet {
   /// 默认键位表（命令 id → 键位串，逗号分隔可给一条命令多个键位）。
   static const Map<String, String> defaults = {
     showCommandsCommandId: 'ctrl+shift+p,f1',
+    openSettingsCommandId: 'ctrl+comma',
     quickOpenCommandId: 'ctrl+p,ctrl+e',
     quickOpenViewCommandId: 'ctrl+q',
     showAllEditorsCommandId: 'ctrl+k ctrl+p',
@@ -563,6 +566,7 @@ class KeybindingSet {
     switch (platform) {
       case TargetPlatform.macOS:
         result[showCommandsCommandId] = 'cmd+shift+p,f1';
+        result[openSettingsCommandId] = 'cmd+comma';
         result[quickOpenCommandId] = 'cmd+p';
         result[showAllEditorsCommandId] = 'cmd+alt+tab';
         result['workbench.action.gotoSymbol'] = 'cmd+shift+o';

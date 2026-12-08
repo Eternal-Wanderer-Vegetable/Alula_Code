@@ -1,0 +1,476 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../configuration/configuration_defaults.dart';
+import '../configuration/configuration_layers.dart';
+import '../workspace/local_file_uri.dart';
+import 'settings_categories.dart';
+import 'workspace_configuration.dart';
+
+const settingsEditorUri = 'alula-settings:/settings';
+const settingsEditorName = '设置';
+
+class SettingsEditor extends StatefulWidget {
+  const SettingsEditor({
+    super.key,
+    required this.configuration,
+    required this.focusNode,
+  });
+
+  final WorkspaceConfiguration configuration;
+  final FocusNode focusNode;
+
+  @override
+  State<SettingsEditor> createState() => _SettingsEditorState();
+}
+
+class _SettingsEditorState extends State<SettingsEditor> {
+  final _catalog = ConfigurationDefaults.current;
+  final _categoryFocus = <String, FocusNode>{};
+  final _folderFocus = FocusNode(debugLabel: 'Settings folder target');
+  final _listFocus = FocusNode(debugLabel: 'Settings list');
+  final _scroll = ScrollController();
+  final _expanded = <String>{};
+  late final _categories = settingsCategoryKeys(_catalog);
+  ConfigurationLayer _target = ConfigurationLayer.user;
+  String? _folder;
+  String _category = 'common';
+  String? _setting;
+
+  @override
+  void didUpdateWidget(covariant SettingsEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final roots = widget.configuration.roots;
+    if ((_target == ConfigurationLayer.folder &&
+            (!roots.isUntitled || !roots.paths.contains(_folder))) ||
+        (_target == ConfigurationLayer.workspace &&
+            !roots.isUntitled &&
+            roots.primary == null)) {
+      _target = ConfigurationLayer.user;
+      _folder = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final node in _categoryFocus.values) {
+      node.dispose();
+    }
+    _folderFocus.dispose();
+    _listFocus.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _chooseTarget(ConfigurationLayer target, {String? folder}) {
+    setState(() {
+      _target = target;
+      _folder = folder;
+    });
+  }
+
+  void _chooseCategory(SettingsCategory category) {
+    if (_category == category.id) return;
+    setState(() {
+      _category = category.id;
+      _setting = null;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final configuration = widget.configuration;
+    final layers = switch (_target) {
+      ConfigurationLayer.user => ConfigurationLayers(
+          user: configuration.user,
+          readPolicy: configuration.readPolicy,
+        ),
+      ConfigurationLayer.folder =>
+        configuration.forResource(localFileUri(_folder!)),
+      _ => configuration.forResource(),
+    };
+    final scoped = {
+      for (final entry in _categories.entries)
+        entry.key: entry.value
+            .where((key) => ConfigurationLayers.appliesTo(key, _target))
+            .toList(growable: false),
+    };
+    final categories = [
+      for (final category in settingsCategories)
+        if (scoped[category.id]!.isNotEmpty) category,
+    ];
+    final category = [
+      for (final group in categories) ...[group, ...group.children],
+    ].firstWhere(
+      (item) => item.id == _category && scoped[item.id]!.isNotEmpty,
+      orElse: () => categories.first,
+    );
+    final keys = scoped[category.id]!;
+    final visibleTree = [
+      for (final group in categories) ...[
+        (category: group, parent: null as SettingsCategory?),
+        if (_expanded.contains(group.id))
+          for (final child in group.children)
+            if (scoped[child.id]!.isNotEmpty) (category: child, parent: group),
+      ],
+    ];
+
+    return Focus(
+      focusNode: widget.focusNode,
+      skipTraversal: true,
+      child: FocusTraversalGroup(
+        policy: WidgetOrderTraversalPolicy(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _targets(),
+              const SizedBox(height: 8),
+              const Divider(height: 1),
+              const SizedBox(height: 6),
+              Expanded(
+                child: LayoutBuilder(builder: (context, constraints) {
+                  final narrow = constraints.maxWidth < 560;
+                  final directory = _directory(visibleTree, category, scoped);
+                  final settings = _settingList(category, keys, layers);
+                  if (narrow) {
+                    return Column(
+                      children: [
+                        Expanded(flex: 2, child: directory),
+                        const Divider(height: 1),
+                        Expanded(flex: 3, child: settings),
+                      ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(width: 186, child: directory),
+                      const VerticalDivider(width: 20),
+                      Expanded(child: settings),
+                    ],
+                  );
+                }),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _targets() {
+    final roots = widget.configuration.roots;
+
+    String rootLabel(String root) => [
+          roots.label(root),
+          if (roots.duplicateLabelDescription(root) case final path?) path,
+        ].join(' · ');
+
+    Widget scope(ConfigurationLayer target) => ChoiceChip(
+          key: ValueKey('settings-target-${target.name}'),
+          label: Text(_layerLabel(target)),
+          selected: _target == target,
+          onSelected: (_) => _chooseTarget(target),
+        );
+
+    return Semantics(
+      label: '设置作用域',
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          scope(ConfigurationLayer.user),
+          if (roots.isUntitled || roots.primary != null)
+            scope(ConfigurationLayer.workspace),
+          if (roots.isUntitled && roots.paths.isNotEmpty)
+            MenuAnchor(
+              childFocusNode: _folderFocus,
+              menuChildren: [
+                for (final root in roots.paths)
+                  MenuItemButton(
+                    key: ValueKey('settings-root-$root'),
+                    leadingIcon: Icon(
+                      root == _folder ? Icons.check : Icons.folder_outlined,
+                      size: 16,
+                    ),
+                    onPressed: () {
+                      _chooseTarget(ConfigurationLayer.folder, folder: root);
+                      _folderFocus.requestFocus();
+                    },
+                    child: Text(rootLabel(root)),
+                  ),
+              ],
+              builder: (context, controller, _) => OutlinedButton(
+                key: const ValueKey('settings-target-folder'),
+                focusNode: _folderFocus,
+                style: _target == ConfigurationLayer.folder
+                    ? OutlinedButton.styleFrom(
+                        backgroundColor:
+                            Theme.of(context).colorScheme.secondaryContainer)
+                    : null,
+                onPressed: () =>
+                    controller.isOpen ? controller.close() : controller.open(),
+                child: Semantics(
+                  selected: _target == ConfigurationLayer.folder,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                            _target == ConfigurationLayer.folder
+                                ? '文件夹 · ${rootLabel(_folder!)}'
+                                : '文件夹',
+                            overflow: TextOverflow.ellipsis),
+                      ),
+                      const Icon(Icons.arrow_drop_down, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _directory(
+    List<({SettingsCategory category, SettingsCategory? parent})> rows,
+    SettingsCategory selected,
+    Map<String, List<String>> scoped,
+  ) {
+    FocusNode node(SettingsCategory category) => _categoryFocus.putIfAbsent(
+          category.id,
+          () => FocusNode(debugLabel: 'Settings category ${category.id}'),
+        );
+    final selectedIndex = rows.indexWhere((row) => row.category == selected);
+
+    void focus(SettingsCategory category) {
+      _chooseCategory(category);
+      final target = node(category);
+      target.requestFocus();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (target.context case final rowContext?) {
+          Scrollable.ensureVisible(rowContext);
+        }
+      });
+    }
+
+    void move(int delta) {
+      final focused = rows.indexWhere((row) => node(row.category).hasFocus);
+      focus(rows[(focused + delta).clamp(0, rows.length - 1)].category);
+    }
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowUp): () => move(-1),
+        const SingleActivator(LogicalKeyboardKey.arrowDown): () => move(1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () {
+          if (selected.children.any((child) => scoped[child.id]!.isNotEmpty)) {
+            setState(() => _expanded.add(selected.id));
+          }
+        },
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
+          if (selectedIndex < 0) return;
+          if (rows[selectedIndex].parent case final parent?) {
+            focus(parent);
+          } else {
+            setState(() => _expanded.remove(selected.id));
+          }
+        },
+      },
+      child: Semantics(
+        label: '设置目录',
+        container: true,
+        child: SingleChildScrollView(
+          primary: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (category: category, :parent) in rows)
+                ExcludeFocusTraversal(
+                  excluding: category != selected,
+                  child: Semantics(
+                    selected: category == selected,
+                    child: TextButton(
+                      key: ValueKey('settings-category-${category.id}'),
+                      focusNode: node(category),
+                      style: TextButton.styleFrom(
+                        alignment: AlignmentDirectional.centerStart,
+                        padding: EdgeInsetsDirectional.only(
+                          start: parent == null ? 8 : 27,
+                          end: 8,
+                        ),
+                        backgroundColor: category == selected
+                            ? Theme.of(context).colorScheme.secondaryContainer
+                            : null,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      onPressed: () {
+                        _chooseCategory(category);
+                        if (category.children
+                            .any((child) => scoped[child.id]!.isNotEmpty)) {
+                          setState(() {
+                            if (!_expanded.remove(category.id)) {
+                              _expanded.add(category.id);
+                            }
+                          });
+                        }
+                      },
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(category.label)),
+                          if (category.children
+                              .any((child) => scoped[child.id]!.isNotEmpty))
+                            Icon(
+                                _expanded.contains(category.id)
+                                    ? Icons.expand_more
+                                    : Icons.chevron_right,
+                                size: 16),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _settingList(
+    SettingsCategory category,
+    List<String> keys,
+    ConfigurationLayers layers,
+  ) {
+    final selected = keys.indexOf(_setting ?? '');
+    final textScale = MediaQuery.textScalerOf(context);
+    final rowHeight = textScale.scale(16) + textScale.scale(14) * 2 + 31;
+    final colors = Theme.of(context).colorScheme;
+    return Focus(
+      focusNode: _listFocus,
+      onFocusChange: (_) => setState(() {}),
+      onKeyEvent: (_, event) {
+        if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+          return KeyEventResult.ignored;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.tab &&
+            HardwareKeyboard.instance.isShiftPressed) {
+          _categoryFocus[category.id]?.requestFocus();
+          return KeyEventResult.handled;
+        }
+        final index = switch (event.logicalKey) {
+          LogicalKeyboardKey.arrowDown => selected + 1,
+          LogicalKeyboardKey.arrowUp => selected - 1,
+          LogicalKeyboardKey.home => 0,
+          LogicalKeyboardKey.end => keys.length - 1,
+          LogicalKeyboardKey.enter ||
+          LogicalKeyboardKey.space =>
+            selected < 0 ? 0 : selected,
+          _ => null,
+        };
+        if (index == null) return KeyEventResult.ignored;
+        final next = index.clamp(0, keys.length - 1);
+        setState(() => _setting = keys[next]);
+        final position = _scroll.position;
+        final top = next * rowHeight;
+        final bottom = top + rowHeight;
+        if (top < position.pixels) {
+          _scroll.jumpTo(top);
+        } else if (bottom > position.pixels + position.viewportDimension) {
+          _scroll.jumpTo((bottom - position.viewportDimension)
+              .clamp(0.0, position.maxScrollExtent));
+        }
+        return KeyEventResult.handled;
+      },
+      child: Semantics(
+        label: '设置列表 · ${category.label}',
+        container: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: _listFocus.hasFocus ? colors.primary : Colors.transparent,
+            ),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: ListView.builder(
+            controller: _scroll,
+            itemExtent: rowHeight,
+            itemCount: keys.length,
+            itemBuilder: (context, index) {
+              final key = keys[index];
+              final inspection = layers.inspect(key);
+              final value = jsonEncode(inspection.value);
+              final source = _layerLabel(inspection.source);
+              final isSelected = index == selected;
+              return Semantics(
+                selected: isSelected,
+                child: InkWell(
+                  key: ValueKey('settings-row-$key'),
+                  canRequestFocus: false,
+                  onTap: () {
+                    setState(() => _setting = key);
+                    _listFocus.requestFocus();
+                  },
+                  child: ColoredBox(
+                    color: isSelected
+                        ? colors.secondaryContainer
+                        : Colors.transparent,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Text(key,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w600)),
+                          Text('有效值 · $value',
+                              key: ValueKey('settings-value-$key'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 14)),
+                          Tooltip(
+                            message: inspection.lockReason ?? source,
+                            child: Text('来源 · $source',
+                                key: ValueKey('settings-source-$key'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    color: colors.onSurfaceVariant)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _layerLabel(ConfigurationLayer? layer) => switch (layer) {
+      ConfigurationLayer.defaults => '默认',
+      ConfigurationLayer.user => '用户',
+      ConfigurationLayer.workspace => '工作区',
+      ConfigurationLayer.folder => '文件夹',
+      ConfigurationLayer.policy => '受管理策略',
+      null => '未配置',
+    };
