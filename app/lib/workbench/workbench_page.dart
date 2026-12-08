@@ -56,6 +56,7 @@ import '../editor/editor_minimap_markers.dart';
 import '../editor/editor_sticky_scroll.dart';
 import '../editor/editor_folding.dart';
 import '../configuration/configuration_defaults.dart';
+import '../configuration/configuration_layers.dart';
 import '../editor/editor_rendering.dart';
 import '../editor/editor_scroll_controller.dart';
 import '../editor/editor_highlight_tokens.dart';
@@ -20442,18 +20443,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       workspace,
       if (folderSettings != null) folderSettings,
     ];
-    final windowSettings = {
-      for (final configuration in windowConfigurations) ...configuration,
-    };
+    final workspaceSettings =
+        ConfigurationLayers(user: user, workspace: workspace);
+    final windowSettings = ConfigurationLayers(
+      user: user,
+      workspace: workspace,
+      folder: folderSettings ?? const {},
+    );
     return (
       roots: _workspaceRoots,
       user: user,
       workspace: workspace,
       folders: folders,
-      compact: {...user, ...workspace}['explorer.compactFolders'] != false,
+      compact: workspaceSettings.getValue('explorer.compactFolders') != false,
       nesting: ExplorerFileNesting(user, caseSensitive: Platform.isLinux),
-      sort: ExplorerSort(windowSettings),
-      autoReveal: switch (windowSettings['explorer.autoReveal']) {
+      sort: ExplorerSort({
+        for (final key in const [
+          'explorer.sortOrder',
+          'explorer.sortOrderLexicographicOptions',
+          'explorer.sortOrderReverse',
+        ])
+          key: windowSettings.getValue(key),
+      }),
+      autoReveal: switch (windowSettings.getValue('explorer.autoReveal')) {
         false => ExplorerAutoReveal.off,
         'focusNoScroll' => ExplorerAutoReveal.focusNoScroll,
         _ => ExplorerAutoReveal.scroll,

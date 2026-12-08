@@ -46,17 +46,18 @@ class ConfigurationDefaults {
     if (overrides is! Map<String, Object?> || !overrides.containsKey(key)) {
       return setting.value;
     }
-    return _mergeDefault(setting.value, overrides[key]);
+    return mergeConfigurationValues(setting.value, overrides[key]);
   }
+}
 
-  static Object? _mergeDefault(Object? base, Object? override) {
-    if (base is! Map<String, Object?> || override is! Map<String, Object?>) {
-      return override;
-    }
-    return Map<String, Object?>.unmodifiable({
-      ...base,
-      for (final MapEntry(:key, :value) in override.entries)
-        key: _mergeDefault(base[key], value),
-    });
+/// Merges immutable JSON objects recursively. Other values replace the base.
+Object? mergeConfigurationValues(Object? base, Object? override) {
+  if (base is! Map<String, Object?> || override is! Map<String, Object?>) {
+    return override;
   }
+  return Map<String, Object?>.unmodifiable({
+    ...base,
+    for (final MapEntry(:key, :value) in override.entries)
+      key: mergeConfigurationValues(base[key], value),
+  });
 }

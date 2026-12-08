@@ -1,0 +1,91 @@
+{
+  "user": {
+    "editor.tabSize": 2,
+    "editor.rulers": [72, 100],
+    "files.exclude": {
+      "**/.git": false,
+      "**/generated": { "when": "$(basename).src", "metadata": { "user": true, "rank": 1 } }
+    },
+    "workbench.editor.customLabels.patterns": { "**/*.txt": "user" },
+    "fixture.shape": { "discarded": true }
+  },
+  "workspace": {
+    "editor.tabSize": 6,
+    "editor.rulers": [120],
+    "files.exclude": {
+      "**/generated": { "metadata": { "workspace": true, "rank": 2 } },
+      "**/tmp": true
+    },
+    "workbench.editor.customLabels.patterns": null,
+    "fixture.shape": []
+  },
+  "folder": {
+    "editor.tabSize": 8,
+    "editor.rulers": [],
+    "files.exclude": {
+      "**/generated": { "metadata": { "folder": true, "rank": 3 } },
+      "**/tmp": false
+    },
+    "fixture.shape": { "current": true }
+  },
+  "cases": [
+    {
+      "name": "scalar",
+      "key": "editor.tabSize",
+      "defaults": 4,
+      "value": 8
+    },
+    {
+      "name": "array",
+      "key": "editor.rulers",
+      "defaults": [],
+      "value": []
+    },
+    {
+      "name": "recursive-object",
+      "key": "files.exclude",
+      "defaults": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true
+      },
+      "value": {
+        "**/.git": false,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true,
+        "**/generated": {
+          "when": "$(basename).src",
+          "metadata": { "user": true, "workspace": true, "folder": true, "rank": 3 }
+        },
+        "**/tmp": false
+      }
+    },
+    {
+      "name": "explicit-null",
+      "key": "workbench.editor.customLabels.patterns",
+      "defaults": {},
+      "value": null
+    },
+    {
+      "name": "null-default",
+      "key": "editor.defaultFormatter",
+      "defaults": null,
+      "value": null
+    },
+    {
+      "name": "shape-replacement",
+      "key": "fixture.shape",
+      "value": { "current": true }
+    },
+    {
+      "name": "missing",
+      "key": "fixture.missing"
+    }
+  ]
+}
