@@ -152,6 +152,7 @@ import 'editor_tab_sizing.dart';
 import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
 import 'recent_history_store.dart';
+import 'settings_editor.dart';
 import 'settings_json.dart';
 import 'settings_json_schema.dart';
 import 'layout_controller.dart';
@@ -1582,6 +1583,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () => _updateSettingsJson(null),
       runWithArguments: _updateSettingsJson,
       showInPalette: false,
+    );
+    reg(
+      openSettingsCommandId,
+      '首选项',
+      settingsEditorName,
+      _openSettingsGui,
+      shortcut: _keybindings.shortcutFor(openSettingsCommandId),
+      showInPalette: false,
+    );
+    reg(
+      'workbench.action.openSettings2',
+      '首选项',
+      '打开设置 (UI)',
+      _openSettingsGui,
+      shortcut: _keybindings.shortcutFor(openSettingsCommandId),
     );
     reg(
       'workbench.action.openSettingsJson',
@@ -9007,7 +9023,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 for (final d in g.region == _focusedRegion
                     ? g.docs.followedBy(_modalDraftsForRecovery)
                     : g.docs)
-                  if (d.uri != defaultSettingsUri)
+                  if (d.uri != defaultSettingsUri && d.uri != settingsEditorUri)
                     {
                       'id': d.id,
                       if (d._splitEditor case final split?)
@@ -22060,6 +22076,52 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       message: message,
       source: '首选项',
       sourceId: 'alula.settings',
+    );
+  }
+
+  Future<void> _openSettingsGui() async {
+    final core = _core;
+    if (core == null || _disposing || _closingWorkbenchWindow) return;
+    for (final group in {_focused, ..._groups.values}) {
+      final input = group.docs.where((doc) => doc.uri == settingsEditorUri).firstOrNull;
+      if (input == null) continue;
+      _activateOpenEditorsRow(group, input);
+      _focusEditorAfterLayout(group, input);
+      return;
+    }
+    final group = _editorGroupForImplicitOpen();
+    if (group == null) return;
+    try {
+      // Use the existing editor input lifecycle for this pathless, read-only tab.
+      final id = _nextDocId++;
+      final input = OpenDoc(
+        id: id,
+        name: settingsEditorName,
+        uri: settingsEditorUri,
+        doc: core.openDoc(id, '', readOnly: true),
+        diskState: DiskDocumentState.readOnly,
+        undoBudget: _undoHistoryBudget,
+      );
+      group.docs.add(input);
+      _activateOpenEditorsRow(group, input);
+      _focusEditorAfterLayout(group, input);
+    } on AlulaException catch (error) {
+      _reportSettingsOpenFailure(error.detail);
+    }
+  }
+
+  Widget _buildSettingsGui(EditorGroup group, OpenDoc input) {
+    final snapshot = _currentExplorerSettings;
+    return SettingsEditor(
+      key: ValueKey('settings-editor-${input.id}'),
+      focusNode: _focusNodeFor(group, input),
+      configuration: WorkspaceConfiguration(
+        roots: _workspaceRoots,
+        user: snapshot.user,
+        workspace: snapshot.workspace,
+        folders: snapshot.folders,
+        readPolicy: widget.readConfigurationPolicy,
+      ),
     );
   }
 
@@ -41384,6 +41446,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 children: [
                   if (g._activeWelcomeInput case final welcome?)
                     _buildWelcomeEditor(g, welcome)
+                  else if (activeDoc != null && activeDoc.uri == settingsEditorUri)
+                    _buildSettingsGui(g, activeDoc)
                   else if (mergeSession == null)
                     if (activeDoc?._splitEditor case final split?)
                       _buildSplitEditor(g, split)

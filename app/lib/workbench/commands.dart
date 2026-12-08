@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import 'context_keys.dart';
 
+const openSettingsCommandId = 'workbench.action.openSettings';
 const showCommandsCommandId = 'workbench.action.showCommands';
 const commandPaletteCommandAliases = <String, String>{
   'view.commandPalette': showCommandsCommandId,

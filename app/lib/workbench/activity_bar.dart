@@ -10,6 +10,7 @@ import 'package:flutter/gestures.dart'
 import 'package:flutter/services.dart';
 
 import 'activity_bar_badges.dart';
+import 'commands.dart';
 import 'layout_model.dart';
 
 /// A built-in view dragged from an Activity Bar item.
@@ -591,6 +592,14 @@ class _ActivityBarState extends State<ActivityBar> {
               ? null
               : () => widget.onManageCommand!('view.commandPalette'),
           child: const Text('命令面板'),
+        ),
+        MenuItemButton(
+          key: const ValueKey('activity-bar-manage-settings'),
+          style: _menuItemStyle,
+          onPressed: widget.onManageCommand == null
+              ? null
+              : () => widget.onManageCommand!(openSettingsCommandId),
+          child: const Text('设置'),
         ),
         const Divider(height: 8),
         MenuItemButton(

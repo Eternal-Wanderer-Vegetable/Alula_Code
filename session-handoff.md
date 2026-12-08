@@ -4,6 +4,7 @@ Last Updated: 2026-12-08
 
 ## Current Objective
 
+- Issue #185 实现 Settings 标签的入口、目录、列表和作用域切换。窗口入口位于 `app/lib/workbench/workbench_page.dart`，页面与目录分别位于 `app/lib/workbench/settings_editor.dart` 和 `settings_categories.dart`。回归位于 `app/test/parity_cfg_02_settings_editor_test.dart`。[验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-editor.md)
 - Issue #184 接入原生策略输入、配置查询来源和结构化写入锁定。输入位于 `app/lib/configuration/configuration_policy.dart`，求值位于 `configuration_layers.dart`，写入检查位于 `app/lib/workbench/workbench_page.dart`。专项位于 `app/test/parity_cfg_05_policy_test.dart`。[验收与平台覆盖](docs/diagnostics/2026-12-08-p07/parity-cfg-05-policy.md)
 - Issue #183 完成单语言和组合语言配置求值，改动位于 app/lib/configuration/configuration_layers.dart，专项位于 app/test/parity_cfg_06_language_overrides_test.dart。 [验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-06-language-overrides.md)
 - #183 已随 PR #277 合入 main。
@@ -1210,7 +1211,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-从最新 `main` 核对 #184 的关联 PR 和平台证据，再按 docs/03 及 #175 核对下一独立切片和前置。
+从最新 `main` 核对 #185 的关联 PR、合入状态与平台证据，再按 docs/03 及 #175 核对下一独立切片和前置。
 
 从最新 `main` 按 `docs/03` 选择下一个 P06 独立切片。文件剪切与移动沿 #85 的工作区复制边界另行验收。
 
