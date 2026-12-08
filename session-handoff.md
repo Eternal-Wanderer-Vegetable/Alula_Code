@@ -4,8 +4,9 @@ Last Updated: 2026-12-08
 
 ## Current Objective
 
+- Issue #184 接入原生策略输入、配置查询来源和结构化写入锁定。输入位于 `app/lib/configuration/configuration_policy.dart`，求值位于 `configuration_layers.dart`，写入检查位于 `app/lib/workbench/workbench_page.dart`。专项位于 `app/test/parity_cfg_05_policy_test.dart`。[验收与平台覆盖](docs/diagnostics/2026-12-08-p07/parity-cfg-05-policy.md)
 - Issue #183 完成单语言和组合语言配置求值，改动位于 app/lib/configuration/configuration_layers.dart，专项位于 app/test/parity_cfg_06_language_overrides_test.dart。 [验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-06-language-overrides.md)
-- 下次先核对 #183 的关联 PR 与最新 main，再按 docs/03 核对 #184 的策略设置输入前置。
+- #183 已随 PR #277 合入 main。
 
 ## CFG-06 资源归属与设置作用域交接
 
@@ -769,6 +770,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- CFG-05 的 macOS 正向验收需要可部署并撤销管理描述文件的测试端。Windows 本地验证覆盖隔离 HKCU 路径。[平台复测记录](docs/diagnostics/2026-12-08-p07/parity-cfg-05-policy.md)
+
 - FS-11 的 macOS 实机、原生窗口及网络卷覆盖仍待验收。[工作区另存验收记录](docs/diagnostics/2026-12-04-p06/fs-11-workspace-save-as.md)。
 
 - FS-15 的 macOS 实机与网络卷未验收。文件监听超限与原生事件溢出恢复由 P06 后续覆盖。
@@ -1206,6 +1209,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+从最新 `main` 核对 #184 的关联 PR 和平台证据，再按 docs/03 及 #175 核对下一独立切片和前置。
 
 从最新 `main` 按 `docs/03` 选择下一个 P06 独立切片。文件剪切与移动沿 #85 的工作区复制边界另行验收。
 

@@ -1,0 +1,10 @@
+{
+  "key": "dictation.model",
+  "policyName": "DictationModel",
+  "languageKey": "editor.tabSize",
+  "language": "markdown",
+  "user": {"dictation.model": "user", "[markdown]": {"dictation.model": "user-language", "editor.tabSize": 2}},
+  "workspace": {"dictation.model": "workspace", "[markdown]": {"dictation.model": "workspace-language", "editor.tabSize": 6}},
+  "folder": {"dictation.model": "folder", "[markdown]": {"editor.tabSize": 8}},
+  "snapshots": ["managed", "updated", null]
+}

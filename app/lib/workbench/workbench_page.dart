@@ -56,6 +56,7 @@ import '../editor/editor_minimap_markers.dart';
 import '../editor/editor_sticky_scroll.dart';
 import '../editor/editor_folding.dart';
 import '../configuration/configuration_defaults.dart';
+import '../configuration/configuration_policy.dart';
 import '../editor/editor_rendering.dart';
 import '../editor/editor_scroll_controller.dart';
 import '../editor/editor_highlight_tokens.dart';
@@ -462,6 +463,7 @@ class WorkbenchPage extends StatefulWidget {
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
     this.openIntegratedTerminal,
+    this.readConfigurationPolicy = readDesktopConfigurationPolicy,
   })  : layoutStore = layoutStore ?? _defaultStore,
         sessionStore = sessionStore ?? _defaultSessionStore,
         keybindingsStore = keybindingsStore ?? _defaultKeybindingsStore;
@@ -485,6 +487,9 @@ class WorkbenchPage extends StatefulWidget {
 
   /// 键位覆盖文件（测试注入临时路径）。
   final KeybindingsStore keybindingsStore;
+
+  @visibleForTesting
+  final ConfigurationPolicyReader readConfigurationPolicy;
 
   /// 自绘窗口控制按钮（真实窗口开启；测试关闭，避免触碰插件通道）。
   final bool windowControls;
@@ -21796,6 +21801,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     };
 
     try {
+      final keys = arguments.edit.path;
+      final setting = keys.firstOrNull;
+      final key = setting != null && setting.startsWith('[')
+          ? keys.skip(1).firstOrNull
+          : setting;
+      final policy = key == null ? null : widget.readConfigurationPolicy(key);
+      if (policy != null) {
+        throw FormatException(
+          '$key：${configurationPolicyLockReason(policy)}',
+        );
+      }
       _writeSettingsFile(core, path, (source) {
         return arguments.edit.apply(
           source,

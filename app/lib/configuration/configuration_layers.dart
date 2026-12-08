@@ -1,12 +1,15 @@
 import 'configuration_defaults.dart';
+import 'configuration_policy.dart';
 import 'settings_metadata.dart';
 
-enum ConfigurationLayer { defaults, user, workspace, folder }
+enum ConfigurationLayer { defaults, user, workspace, folder, policy }
 
 typedef ConfigurationInspection = ({
   Object? value,
   Map<ConfigurationLayer, Object?> layerValues,
   ConfigurationLayer? source,
+  ConfigurationPolicy? policy,
+  String? lockReason,
 });
 
 typedef _LanguageValue = ({Object? value, ConfigurationLayer source});
@@ -22,17 +25,19 @@ class ConfigurationLayers {
     this.user = const {},
     this.workspace = const {},
     this.folder = const {},
+    this.readPolicy,
   });
 
   final ConfigurationDefaults? defaults;
   final Map<String, Object?> user;
   final Map<String, Object?> workspace;
   final Map<String, Object?> folder;
+  final ConfigurationPolicyReader? readPolicy;
 
   Object? getValue(String key, {String? languageId}) =>
       inspect(key, languageId: languageId).value;
 
-  /// Returns immutable copies of the effective value and ordinary layer values.
+  /// Returns immutable copies of the effective value and layer values.
   /// Membership in layerValues distinguishes an explicit null from absence.
   /// Source is the layer that contributed the final value or object overlay.
   /// A language override can supply that source without an ordinary layer value.
@@ -68,10 +73,20 @@ class ConfigurationLayers {
         source = override.source;
       }
     }
+    var policy = readPolicy?.call(key);
+    if (policy != null) {
+      final managedValue = _freeze(policy.value)!;
+      policy = (name: policy.name, location: policy.location, value: managedValue);
+      layerValues[ConfigurationLayer.policy] = managedValue;
+      value = managedValue;
+      source = ConfigurationLayer.policy;
+    }
     return (
       value: value,
       layerValues: Map<ConfigurationLayer, Object?>.unmodifiable(layerValues),
       source: source,
+      policy: policy,
+      lockReason: policy == null ? null : configurationPolicyLockReason(policy),
     );
   }
 
