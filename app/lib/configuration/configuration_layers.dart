@@ -1,4 +1,5 @@
 import 'configuration_defaults.dart';
+import 'settings_metadata.dart';
 
 enum ConfigurationLayer { defaults, user, workspace, folder }
 
@@ -25,17 +26,23 @@ class ConfigurationLayers {
 
   Object? getValue(String key) => inspect(key).value;
 
-  /// Returns immutable copies of the effective value and each present layer.
+  /// Returns immutable copies of the effective value and each applicable layer.
   /// Membership in layerValues distinguishes an explicit null from absence.
   /// For merged objects, source is the highest layer that defines the key.
   ConfigurationInspection inspect(String key) {
     final setting = (defaults ?? ConfigurationDefaults.current).lookup(key);
+    final scope = settingSchema(key)['scope'];
+    final allowsWorkspace = switch (scope) {
+      'application' || 'application-machine' || 'machine' => false,
+      _ => true,
+    };
+    final allowsFolder = allowsWorkspace && scope != 'window';
     final layerValues = <ConfigurationLayer, Object?>{
       if (setting != null) ConfigurationLayer.defaults: setting.value,
       if (user.containsKey(key)) ConfigurationLayer.user: _freeze(user[key]),
-      if (workspace.containsKey(key))
+      if (allowsWorkspace && workspace.containsKey(key))
         ConfigurationLayer.workspace: _freeze(workspace[key]),
-      if (folder.containsKey(key))
+      if (allowsFolder && folder.containsKey(key))
         ConfigurationLayer.folder: _freeze(folder[key]),
     };
     Object? value;

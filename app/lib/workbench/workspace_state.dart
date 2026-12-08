@@ -132,6 +132,24 @@ class WorkspaceRoots {
   }
 }
 
+/// Finds the deepest current root containing the path, including the root itself.
+String? containingWorkspaceRoot(WorkspaceRoots roots, String path) {
+  if (roots.paths.contains(path)) return path;
+  final pathKey = _workspaceRootKey(path);
+  String? closest;
+  var closestLength = -1;
+  for (final root in roots.paths) {
+    final key = _workspaceRootKey(root);
+    if (key == pathKey) return root;
+    final prefix = key.endsWith('/') ? key : '$key/';
+    if (key.length > closestLength && pathKey.startsWith(prefix)) {
+      closest = root;
+      closestLength = key.length;
+    }
+  }
+  return closest;
+}
+
 String workspaceStateIdentity(String? workspaceRoot) {
   if (workspaceRoot == null || workspaceRoot.isEmpty) {
     return 'empty-workspace';

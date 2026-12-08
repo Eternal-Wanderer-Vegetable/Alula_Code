@@ -56,7 +56,6 @@ import '../editor/editor_minimap_markers.dart';
 import '../editor/editor_sticky_scroll.dart';
 import '../editor/editor_folding.dart';
 import '../configuration/configuration_defaults.dart';
-import '../configuration/configuration_layers.dart';
 import '../editor/editor_rendering.dart';
 import '../editor/editor_scroll_controller.dart';
 import '../editor/editor_highlight_tokens.dart';
@@ -164,6 +163,7 @@ import 'local_history_store.dart';
 import 'git_timeline.dart';
 import 'local_history_timeline.dart';
 import 'workspace_file.dart';
+import 'workspace_configuration.dart';
 import 'workspace_state.dart';
 import 'locked_scroll_hold_input.dart';
 import 'locked_scroll_motion.dart';
@@ -20227,17 +20227,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
   }
 
-  String? _closestExplorerRoot(String path) {
-    String? closest;
-    for (final root in _workspaceRoots.paths) {
-      if (_pathsEqual(root, path)) return root;
-      if (_isStrictWorkspaceChild(root, path) &&
-          (closest == null || root.length > closest.length)) {
-        closest = root;
-      }
-    }
-    return closest;
-  }
+  String? _closestExplorerRoot(String path) =>
+      containingWorkspaceRoot(_workspaceRoots, path);
 
   void _scheduleExplorerAutoReveal() {
     if (_layout.root.sidebarGroupCollapsedPanes.contains('explorer')) return;
@@ -20436,26 +20427,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         root: read(p.join(root, '.vscode', 'settings.json'),
             previous?.folders[root] ?? const {}),
     };
-    final folderSettings =
-        _workspaceRoots.isUntitled ? null : folders[_workspaceRoots.primary];
-    final windowConfigurations = [
-      user,
-      workspace,
-      if (folderSettings != null) folderSettings,
-    ];
-    final workspaceSettings =
-        ConfigurationLayers(user: user, workspace: workspace);
-    final windowSettings = ConfigurationLayers(
+    final configuration = WorkspaceConfiguration(
+      roots: _workspaceRoots,
       user: user,
       workspace: workspace,
-      folder: folderSettings ?? const {},
+      folders: folders,
     );
+    final windowSettings = configuration.forResource();
+    ExplorerFolderRules folderRules(String root) {
+      final settings = configuration.forResource(localFileUri(root));
+      return ExplorerFolderRules([
+        {
+          'files.exclude': settings.getValue('files.exclude'),
+          'explorer.excludeGitIgnore':
+              settings.getValue('explorer.excludeGitIgnore'),
+        },
+      ]);
+    }
+
     return (
       roots: _workspaceRoots,
       user: user,
       workspace: workspace,
       folders: folders,
-      compact: workspaceSettings.getValue('explorer.compactFolders') != false,
+      compact: windowSettings.getValue('explorer.compactFolders') != false,
       nesting: ExplorerFileNesting(user, caseSensitive: Platform.isLinux),
       sort: ExplorerSort({
         for (final key in const [
@@ -20470,11 +20465,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'focusNoScroll' => ExplorerAutoReveal.focusNoScroll,
         _ => ExplorerAutoReveal.scroll,
       },
-      revealExcludes: ExplorerRevealExcludes(windowConfigurations),
-      filters: {
-        for (final MapEntry(key: root, value: folder) in folders.entries)
-          root: ExplorerFolderRules([user, workspace, folder]),
-      },
+      revealExcludes: ExplorerRevealExcludes([
+        {
+          'explorer.autoRevealExclude':
+              windowSettings.getValue('explorer.autoRevealExclude'),
+        },
+      ]),
+      filters: {for (final root in folders.keys) root: folderRules(root)},
     );
   }
 
