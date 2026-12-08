@@ -9,6 +9,11 @@ typedef ConfigurationInspection = ({
   ConfigurationLayer? source,
 });
 
+typedef _LanguageValue = ({Object? value, ConfigurationLayer source});
+
+final _overrideKey = RegExp(r'^(?:\[[^\]]+\])+$');
+final _overrideIdentifier = RegExp(r'\[([^\]]+)\]');
+
 /// Resolves exact setting keys against the layers selected by the caller.
 /// Pass the folder settings only when that folder applies to the query.
 class ConfigurationLayers {
@@ -24,13 +29,16 @@ class ConfigurationLayers {
   final Map<String, Object?> workspace;
   final Map<String, Object?> folder;
 
-  Object? getValue(String key) => inspect(key).value;
+  Object? getValue(String key, {String? languageId}) =>
+      inspect(key, languageId: languageId).value;
 
-  /// Returns immutable copies of the effective value and each applicable layer.
+  /// Returns immutable copies of the effective value and ordinary layer values.
   /// Membership in layerValues distinguishes an explicit null from absence.
-  /// For merged objects, source is the highest layer that defines the key.
-  ConfigurationInspection inspect(String key) {
-    final setting = (defaults ?? ConfigurationDefaults.current).lookup(key);
+  /// Source is the layer that contributed the final value or object overlay.
+  /// A language override can supply that source without an ordinary layer value.
+  ConfigurationInspection inspect(String key, {String? languageId}) {
+    final catalog = defaults ?? ConfigurationDefaults.current;
+    final setting = catalog.lookup(key);
     final scope = settingSchema(key)['scope'];
     final allowsWorkspace = switch (scope) {
       'application' || 'application-machine' || 'machine' => false,
@@ -51,11 +59,72 @@ class ConfigurationLayers {
       value = mergeConfigurationValues(value, raw);
       source = layer;
     }
+    if (languageId != null &&
+        languageId.isNotEmpty &&
+        scope == 'language-overridable') {
+      final override = _languageValue(key, languageId, catalog);
+      if (override != null) {
+        value = mergeConfigurationValues(value, override.value);
+        source = override.source;
+      }
+    }
     return (
       value: value,
       layerValues: Map<ConfigurationLayer, Object?>.unmodifiable(layerValues),
       source: source,
     );
+  }
+
+  _LanguageValue? _languageValue(
+      String key, String languageId, ConfigurationDefaults catalog) {
+    final layers = {
+      ConfigurationLayer.defaults: {
+        for (final key in catalog.keys)
+          if (key.startsWith('[')) key: catalog.lookup(key)?.value,
+      },
+      ConfigurationLayer.user: user,
+      ConfigurationLayer.workspace: workspace,
+      ConfigurationLayer.folder: folder,
+    };
+    final groups = <String, _LanguageValue?>{};
+    for (final MapEntry(key: layer, value: settings) in layers.entries) {
+      for (final MapEntry(key: blockKey, value: block) in settings.entries) {
+        if (block is! Map<String, Object?> ||
+            !_overrideKey.hasMatch(blockKey)) {
+          continue;
+        }
+        final identifiers = _overrideIdentifier
+            .allMatches(blockKey)
+            .map((match) => match[1]!.trim())
+            .where((id) => id.isNotEmpty)
+            .toSet();
+        if (!identifiers.contains(languageId)) continue;
+
+        // Keep the first position of each ordered language group, even when
+        // that block first appears with settings other than the requested key.
+        final group = identifiers.map((id) => '[$id]').join();
+        if (block.containsKey(key)) {
+          groups[group] = (
+            value: mergeConfigurationValues(
+                groups[group]?.value, _freeze(block[key])),
+            source: layer,
+          );
+        } else {
+          groups.putIfAbsent(group, () => null);
+        }
+      }
+    }
+
+    // Code - OSS applies the single-language group after matching combinations.
+    final single = groups.remove('[$languageId]');
+    _LanguageValue? result;
+    for (final contribution in [...groups.values, single].nonNulls) {
+      result = (
+        value: mergeConfigurationValues(result?.value, contribution.value),
+        source: contribution.source,
+      );
+    }
+    return result;
   }
 }
 
