@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-08 更新）
 
+### P07 CFG-02 / feat-029 Settings 行重置与复制（Issue #188）
+
+- 通过设置行菜单重置当前目标的 JSONC 属性，界面随求值刷新继承和修改状态。Windows 桌面回读剪贴板、各层配置文件及 Escape 返回焦点。[验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-row-actions.md)
+
 ### P07 CFG-02 / feat-029 Settings 列表、对象和复杂值（Issue #187）
 
 - 按注册表为集合项提供新增、修改和删除。复杂值打开当前作用域的 JSONC 属性，返回保留目录、作用域及选中行。覆盖两个同名根、工作区清单、无效输入和取消草稿。[固定参考与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-complex.md)
