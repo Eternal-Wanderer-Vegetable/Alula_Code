@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-08 更新）
 
+### P07 CFG-03 / feat-029 设置编辑器本地文本搜索（Issue #189）
+
+- 搜索本地匹配设置 ID、key label、固定版离线描述和 keywords；目录展示去重计数与无结果状态，Escape/清除恢复原分类。Windows Code OSS 1.145.0 的 2,130 条注册表元数据快照中，1,757 项投影为离线搜索文本。[固定参考、用例与验证](docs/diagnostics/2026-12-08-p07/parity-cfg-03-settings-search.md)
+- CFG-02/03 专项 7 项通过；`cargo fmt --check`、Rust workspace 测试、Clippy、core 构建和 `flutter analyze` 通过。完整 Flutter 首轮有 5 个既有跨模块失败，3 组定向复跑全部通过；详情见验收记录。PR 待创建。
+
 ### P07 CFG-02 / feat-029 Settings 行重置与复制（Issue #188）
 
 - 通过设置行菜单重置当前目标的 JSONC 属性，界面随求值刷新继承和修改状态。Windows 桌面回读剪贴板、各层配置文件及 Escape 返回焦点。[验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-row-actions.md)

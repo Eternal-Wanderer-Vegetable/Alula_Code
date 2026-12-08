@@ -4,8 +4,8 @@ Last Updated: 2026-12-08
 
 ## Current Objective
 
-- Issue #188 接通设置行菜单、作用域状态、重置和复制。实现位于 app/lib/workbench/settings_editor.dart，回归位于 app/test/parity_cfg_02_settings_row_actions_test.dart，Windows 桌面用例位于 app/integration_test/settings_row_actions_desktop_test.dart。[验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-row-actions.md)
-- #187 已随 PR #281 合入 main。下次先核对 #188 的关联 PR、合入状态和平台证据，再按 docs/03 与 #175 核对后续切片。
+- Issue #189 CFG-03 本地搜索已实现，代码、固定版离线元数据和测试见 [验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-03-settings-search.md)。完整 init 的 Flutter 首轮有 5 个跨模块失败，三组定向复跑通过；Rust 门禁、分析与 CFG-02/03 专项通过。
+- 当前分支 `codex/issue-189-settings-search` 基于最新 `origin/main`。下一步完成 GitNexus 变更分析，提交并创建 `Closes #189` 的 draft PR；随后核验 PR issue 关联与 exact-head CI。
 
 - Issue #187 实现 Settings 列表、对象和复杂值。集合在 app/lib/workbench/settings_collection_control.dart，目标和返回状态在 settings_editor.dart，JSON 编辑器跳转位于 workbench_page.dart。用例位于 app/test/parity_cfg_02_settings_complex_test.dart。[固定参考与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-02-settings-complex.md)
 
