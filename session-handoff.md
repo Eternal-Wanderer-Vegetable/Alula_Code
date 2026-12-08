@@ -4,6 +4,11 @@ Last Updated: 2026-12-08
 
 ## Current Objective
 
+- Issue #180 完成设置 JSONC 键与值补全，诊断接入标签、Problems 和模态编辑器。投影在 app/lib/workbench/settings_json_schema.dart，位置解析在 settings_jsonc_tree.dart，交互入口在 workbench_page.dart。[验收记录](docs/diagnostics/2026-12-08-p07/parity-cfg-04-settings-schema.md)
+- 下一会话从最新 main 核对 #180 关联 PR，再按 docs/03 和 #175 确认下一独立切片及前置。平台验证范围见验收记录。
+
+## CFG-04 设置 JSONC 局部写入交接
+
 - Issue #179 完成设置 JSONC 局部写入。属性定位在 app/lib/workbench/jsonc_edit.dart，工作台写入命令在 app/lib/workbench/workbench_page.dart，专项在 app/test/parity_cfg_04_jsonc_edit_test.dart 和 app/test/parity_cfg_04_settings_json_test.dart。[验收记录](docs/diagnostics/2026-12-08-p07/parity-cfg-04-jsonc-write.md)
 - 当前切片无已知实现阻塞。下次先核对 #179 关联 PR 与最新 main，再按 docs/03 和 #175 确认下一独立切片及前置。
 

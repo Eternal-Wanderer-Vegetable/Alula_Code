@@ -390,7 +390,7 @@
         "feat-027"
       ],
       "status": "not-started",
-      "evidence": "CFG-01 的 #176 固定版清单见 docs/diagnostics/2026-12-07-p07/parity-cfg-01.md。#177 产品默认值、Windows/Linux 逐键对账和 macOS 源码推导见 docs/diagnostics/2026-12-07-p07/parity-cfg-01-defaults.md。CFG-04 的 #178 设置 JSON 入口、文档身份与失败回归见 docs/diagnostics/2026-12-07-p07/parity-cfg-04-settings-json.md。CFG-04 设置 JSON 入口由 PR #271 提交评审，Windows 命令面板卡顿由 #272 单独跟踪。CFG-04 的 #179 局部 JSONC 写入、磁盘字节和编辑器一致性证据见 docs/diagnostics/2026-12-08-p07/parity-cfg-04-jsonc-write.md。",
+      "evidence": "CFG-01 的 #176 固定版清单见 docs/diagnostics/2026-12-07-p07/parity-cfg-01.md。#177 产品默认值、Windows/Linux 逐键对账和 macOS 源码推导见 docs/diagnostics/2026-12-07-p07/parity-cfg-01-defaults.md。CFG-04 的 #178 设置 JSON 入口、文档身份与失败回归见 docs/diagnostics/2026-12-07-p07/parity-cfg-04-settings-json.md。CFG-04 设置 JSON 入口由 PR #271 提交评审，Windows 命令面板卡顿由 #272 单独跟踪。CFG-04 的 #179 局部 JSONC 写入、磁盘字节和编辑器一致性证据见 docs/diagnostics/2026-12-08-p07/parity-cfg-04-jsonc-write.md。CFG-04 的 #180 设置 JSONC 补全、诊断及文档作用域证据见 docs/diagnostics/2026-12-08-p07/parity-cfg-04-settings-schema.md。",
       "track": "vscode-builtin-parity",
       "phase": "P07"
     },

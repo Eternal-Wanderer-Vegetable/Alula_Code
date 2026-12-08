@@ -389,6 +389,108 @@ void main() {
     expect(fixture.userSettings.readAsBytesSync(), utf8.encode(binaryComment));
     expect(original.resync().content, draft);
   });
+  testWidgets(
+      'parity-cfg-04-workbench applies settings keys and enum values without LSP',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    await fixture.mount();
+    await fixture.run(_user);
+
+    Future<void> complete(String source, String label) async {
+      final caret = source.indexOf('¦');
+      tester.testTextInput.updateEditingValue(TextEditingValue(
+        text: source.replaceFirst('¦', ''),
+        selection: TextSelection.collapsed(offset: caret),
+      ));
+      await tester.pumpAndSettle();
+      final pending = fixture.commands.execute('editor.completion');
+      await tester.pumpAndSettle();
+      final choice = find.descendant(
+        of: find.byKey(const ValueKey('quick-input')),
+        matching: find.text(label),
+      );
+      expect(choice, findsOneWidget);
+      await tester.tap(choice);
+      await tester.pumpAndSettle();
+      await pending;
+    }
+
+    await complete(
+        '{\r\n  // 😀\r\n  "editor.wordW¦",\r\n}', 'editor.wordWrap');
+    final doc = fixture.editor.inputWindow.document;
+    expect(decodeJsonc(doc.resync().content), {'editor.wordWrap': 'off'});
+    await complete('{\r\n  // 😀\r\n  "editor.wordWrap": "o¦",\r\n}', '"on"');
+    expect(decodeJsonc(doc.resync().content), {'editor.wordWrap': 'on'});
+    await fixture.run(saveFileCommandId);
+    expect(decodeJsonc(fixture.userSettings.readAsStringSync()),
+        {'editor.wordWrap': 'on'});
+  });
+
+  testWidgets(
+      'parity-cfg-04-workbench updates settings diagnostics by version and range',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    fixture.config.writeAsStringSync('{"folders":[{"path":"left/same"}]}');
+    await fixture.mount(startup: fixture.config.path);
+    await fixture.run(_workspace);
+    const text = '{\r\n'
+        '  "folders": [{"path":"left/same"}],\r\n'
+        '  "tasks": {"editor.tabSize":"wide"},\r\n'
+        '  "settings": {/*😀*/"editor.tabSize":"wide",},\r\n'
+        '}';
+    await fixture.edit(text);
+    final snapshot = fixture.editor.inputWindow.document.resync();
+    final marker = fixture.editor.rangeDecorations
+        .singleWhere((marker) => marker.underlineColor != null);
+    expect(marker.documentVersion, snapshot.version);
+    expect(marker.startUtf16, snapshot.content.lastIndexOf('"wide"'));
+    expect(snapshot.content.substring(marker.startUtf16, marker.endUtf16),
+        '"wide"');
+    await fixture.run('workbench.actions.view.toggleProblems');
+    expect(find.textContaining('类型错误，应为 number'), findsOneWidget);
+    final corrected =
+        snapshot.content.replaceRange(marker.startUtf16, marker.endUtf16, '4');
+    await fixture.run(focusActiveEditorGroupCommandId);
+    await fixture.edit(corrected);
+    expect(
+        fixture.editor.rangeDecorations.where((m) => m.underlineColor != null),
+        isEmpty);
+    expect(find.textContaining('类型错误，应为 number'), findsNothing);
+  });
+
+  testWidgets(
+      'parity-cfg-04-modal folder settings support keyboard completion and diagnostics',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    fixture.config.writeAsStringSync(
+        '{"folders":[{"path":"left/same"},{"path":"right/same"}]}');
+    await fixture.mount(startup: fixture.config.path, mode: 'some');
+    final pending = fixture.commands.execute(_folder);
+    await tester.pumpAndSettle();
+    await tester.tap(fixture.pickerRoot(fixture.first));
+    await tester.pumpAndSettle();
+    expect(find.byType(ModalEditorDialog), findsOneWidget);
+    const text =
+        '{"workbench.colorTheme":"Dark 2026","[markdown]":{"editor.wordWrap":"o"}}';
+    tester.testTextInput.updateEditingValue(const TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length - 3),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('设置诊断 (2)'), findsOneWidget);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('"on"'));
+    await tester.pumpAndSettle();
+    expect(fixture.editor.inputWindow.document.resync().content,
+        text.replaceFirst('"o"', '"on"'));
+    expect(find.text('设置诊断 (1)'), findsOneWidget);
+    await tester.tap(find.byTooltip('移回编辑器标签'));
+    await tester.pumpAndSettle();
+    await pending;
+  });
 }
 
 class _Fixture {

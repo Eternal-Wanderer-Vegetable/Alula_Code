@@ -55,6 +55,7 @@ import '../editor/diff_revert_plan.dart';
 import '../editor/editor_minimap_markers.dart';
 import '../editor/editor_sticky_scroll.dart';
 import '../editor/editor_folding.dart';
+import '../configuration/configuration_defaults.dart';
 import '../editor/editor_rendering.dart';
 import '../editor/editor_scroll_controller.dart';
 import '../editor/editor_highlight_tokens.dart';
@@ -151,6 +152,7 @@ import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
 import 'recent_history_store.dart';
 import 'settings_json.dart';
+import 'settings_json_schema.dart';
 import 'layout_controller.dart';
 import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
@@ -1256,8 +1258,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _lspReady = false;
   AlulaDoc? _workspaceSymbolRequestDoc;
   String _lspStatus = 'LSP 未启动';
-  final List<Map<String, Object?>> _diagnostics = [];
-  var _problemsStatusCounts = const ProblemsStatusCounts();
+  final List<Map<String, Object?>> _lspDiagnostics = [];
+  var _lspProblemsStatusCounts = const ProblemsStatusCounts();
+  final _settingsDiagnosticsCache = Expando<({
+    int version,
+    SettingsDocumentScope scope,
+    List<Map<String, Object?>> markers,
+  })>();
+
+  List<Map<String, Object?>> get _diagnostics {
+    final local = _localSettingsDiagnostics.toList(growable: false);
+    return local.isEmpty ? _lspDiagnostics : [..._lspDiagnostics, ...local];
+  }
+
+  ProblemsStatusCounts get _problemsStatusCounts {
+    final local = ProblemsStatusCounts.fromDiagnostics(_localSettingsDiagnostics);
+    return ProblemsStatusCounts(
+      errors: _lspProblemsStatusCounts.errors + local.errors,
+      warnings: _lspProblemsStatusCounts.warnings + local.warnings,
+      infos: _lspProblemsStatusCounts.infos + local.infos,
+    );
+  }
   _UnopenedProblemsSummary? _unopenedProblemsSummary;
   ({Map<String, Object?> diagnostic, TextSelection selection})?
       _lastOpenedDiagnostic;
@@ -3086,7 +3107,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       enablement: 'editorTextFocus',
     );
     reg('editor.completion', '编辑器', '触发补全', _requestCompletion,
-        shortcut: 'Ctrl+Space', enablement: 'editorActive && lspReady');
+        shortcut: 'Ctrl+Space',
+        enablement: 'editorActive && (lspReady || settingsJsonEditor)');
     reg(
       'editor.action.marker.nextInFiles',
       '转到',
@@ -5384,6 +5406,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : _mergeConflictAtSelection(active);
     _commands.context.setValues({
       'editorActive': active != null,
+      'settingsJsonEditor': active != null && !active.doc.readOnly &&
+          _settingsDocumentScope(active) != null,
       'editorInputActive': _focused._activeInputId != null,
       'referenceSearchVisible': peekVisible,
       'markersNavigationVisible':
@@ -22163,21 +22187,70 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 meta: defaultTargetPlatform == TargetPlatform.macOS,
               ): () => unawaited(saveDraft()),
             },
-            child: RustTextInputField(
-              key: doc.inputFieldKey,
-              inputWindow: doc.inputWindow,
-              autofocus: true,
-              scrollController: doc.editorScrollController,
-              tabSize: doc.tabSize,
-              semanticsLabel: '${doc.name} 模态编辑器',
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-              onDelta: (_) => _updateDirty(doc),
-              onError: (error) {
-                if (mounted) {
-                  setState(() => _statusDetail = '模态编辑错误：$error');
-                }
-              },
-            ),
+            child: StatefulBuilder(builder: (editorContext, refresh) {
+              final scope = _settingsDocumentScope(doc);
+              final markers = scope == null
+                  ? const <Map<String, Object?>>[]
+                  : _settingsDiagnosticsFor(doc);
+              final input = RustTextInputField(
+                key: doc.inputFieldKey,
+                inputWindow: doc.inputWindow,
+                autofocus: true,
+                scrollController: doc.editorScrollController,
+                tabSize: doc.tabSize,
+                semanticsLabel: '${doc.name} 模态编辑器',
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                rangeDecorations: scope == null
+                    ? const []
+                    : _diagnosticDecorationsFor(doc, markers: markers),
+                onDelta: (_) {
+                  _updateDirty(doc);
+                  if (scope != null && isActive()) refresh(() {});
+                },
+                onError: (error) {
+                  if (mounted) {
+                    setState(() => _statusDetail = '模态编辑错误：$error');
+                  }
+                },
+              );
+              if (scope == null) return input;
+              Future<void> complete() async {
+                await _requestSettingsCompletion(
+                    doc, scope, editorContext, () => isActive() && route.isCurrent);
+                if (editorContext.mounted && isActive()) refresh(() {});
+              }
+              return CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(LogicalKeyboardKey.space, control: true):
+                      () => unawaited(complete()),
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: input),
+                    if (markers.isNotEmpty)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          onPressed: () => QuickInput.show(
+                            editorContext,
+                            hint: '设置 JSONC 诊断',
+                            items: [
+                              for (final marker in markers)
+                                QuickItem(
+                                  label: marker['message'] as String,
+                                  detail: '第 ${(marker['line'] as int) + 1} 行',
+                                  onRun: () async => doc.inputFieldKey.currentState?.requestFocus(),
+                                ),
+                            ],
+                          ),
+                          child: Text('设置诊断 (${markers.length})'),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }),
           ),
         ),
       ),
@@ -25999,7 +26072,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final counts = ProblemsStatusCounts.fromDiagnostics(diagnostics);
     final unopenedCounts = unopened?.counts ?? const ProblemsStatusCounts();
     final snapshotChanged = _unopenedProblemsSummary?.snapshot != unopened?.snapshot;
-    _diagnostics
+    _lspDiagnostics
       ..clear()
       ..addAll(diagnostics);
     _unopenedProblemsSummary = unopened;
@@ -26007,7 +26080,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _pendingProblemsOpen = null;
       _collapsedUnopenedProblemGroups.clear();
     }
-    _problemsStatusCounts = ProblemsStatusCounts(
+    _lspProblemsStatusCounts = ProblemsStatusCounts(
       errors: counts.errors + unopenedCounts.errors,
       warnings: counts.warnings + unopenedCounts.warnings,
       infos: counts.infos + unopenedCounts.infos,
@@ -26020,7 +26093,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
-    final snapshot = detail.snapshot.reconcile(diagnostics);
+    final snapshot = detail.snapshot.reconcile(_diagnostics);
     if (identical(snapshot, detail.snapshot) && !snapshotChanged) return;
     final position = snapshot.isStale
         ? null
@@ -26170,10 +26243,161 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  SettingsDocumentScope? _settingsDocumentScope(OpenDoc doc) {
+    final path = doc.path;
+    if (path == null) return null;
+    if (p.extension(path).toLowerCase() == '.code-workspace') {
+      return SettingsDocumentScope.workspaceFile;
+    }
+    if (p.basename(path).toLowerCase() != 'settings.json') return null;
+    if (_pathsEqual(path, _userSettingsPath)) return SettingsDocumentScope.user;
+    for (final root in _workspaceRoots.paths) {
+      if (_pathsEqual(path, p.join(root, '.vscode', 'settings.json'))) {
+        return _workspaceRoots.isUntitled
+            ? SettingsDocumentScope.folder
+            : SettingsDocumentScope.workspace;
+      }
+    }
+    return null;
+  }
+
+  Iterable<Map<String, Object?>> get _localSettingsDiagnostics sync* {
+    final seen = <int>{};
+    for (final doc in _allDocs) {
+      if (seen.add(doc.id)) yield* _settingsDiagnosticsFor(doc);
+    }
+  }
+
+  List<Map<String, Object?>> _settingsDiagnosticsFor(OpenDoc doc) {
+    final scope = _settingsDocumentScope(doc);
+    final window = doc.inputWindow;
+    if (scope == null || window.version != doc.doc.version ||
+        window.totalUtf16Length > settingsJsonMaxLength) {
+      return const [];
+    }
+    final cached = _settingsDiagnosticsCache[doc.doc];
+    if (cached != null && cached.version == window.version &&
+        cached.scope == scope) {
+      return cached.markers;
+    }
+    if (window.pendingText != null) return const [];
+    final snapshot = doc.doc.resync();
+    final schema = SettingsJsonSchema(scope, ConfigurationDefaults.current);
+    final markers = schema.diagnostics(snapshot.content).map((marker) {
+      final start = doc.doc.positionAt(marker.start);
+      final end = doc.doc.positionAt(marker.end);
+      return <String, Object?>{
+        'source': 'alula.settings',
+        'code': marker.code,
+        'message': marker.message,
+        // Problems displays hints from settings as informational rows.
+        'severity': marker.severity == 4 ? 3 : marker.severity,
+        'documentVersion': snapshot.version,
+        'line': start.line,
+        'character': start.character,
+        'endLine': end.line,
+        'endCharacter': end.character,
+        'file': doc.name,
+        '_documentId': doc.id,
+        '_resourceUri': doc.uri,
+        '_resourcePath': doc.path,
+      };
+    }).toList(growable: false);
+    _settingsDiagnosticsCache[doc.doc] =
+        (version: snapshot.version, scope: scope, markers: markers);
+    return markers;
+  }
+
+  Future<void> _requestSettingsCompletion(
+    OpenDoc doc,
+    SettingsDocumentScope scope,
+    BuildContext pickerContext,
+    bool Function() isCurrent,
+  ) async {
+    if (doc.doc.readOnly) return;
+    _flushInput(doc, commitComposition: true);
+    if (doc.inputWindow.totalUtf16Length > settingsJsonMaxLength) return;
+    final snapshot = doc.doc.resync();
+    final selection = doc.selection;
+    if (!selection.isValid || !selection.isCollapsed) return;
+    final completions = SettingsJsonSchema(scope, ConfigurationDefaults.current)
+        .complete(snapshot.content, selection.extentOffset);
+    SettingsCompletion? picked;
+    await QuickInput.show(
+      pickerContext,
+      hint: '设置 JSONC 补全',
+      topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
+      items: [
+        for (final item in completions)
+          QuickItem(label: item.label, onRun: () async => picked = item),
+      ],
+      emptyMessage: '当前位置没有设置补全',
+    );
+    final item = picked;
+    if (item == null || !mounted || !isCurrent() ||
+        doc.doc.version != snapshot.version || doc.selection != selection ||
+        _settingsDocumentScope(doc) != scope ||
+        doc.inputWindow.pendingText != null) {
+      return;
+    }
+
+    final field = doc.inputFieldKey.currentState;
+    if (field == null) return;
+    final window = doc.inputWindow;
+    if (item.start >= window.startUtf16 && item.end <= window.endUtf16) {
+      final start = item.start - window.startUtf16;
+      final end = item.end - window.startUtf16;
+      field.setEditingValue(TextEditingValue(
+        text: doc.editingValue.text.replaceRange(start, end, item.text),
+        selection: TextSelection.collapsed(offset: item.caret - window.startUtf16),
+      ));
+      _flushInput(doc);
+    } else {
+      // A replacement can cover a token longer than the current input window.
+      final removed = snapshot.content.substring(item.start, item.end);
+      final forward = [
+        if (removed.isNotEmpty) TextOp.delete(item.start, removed.length),
+        TextOp.insert(item.start, item.text),
+      ];
+      try {
+        doc.doc.applyWith(snapshot.version, forward);
+      } on AlulaException catch (error) {
+        setState(() => _statusDetail = '设置补全未应用：${error.detail}');
+        return;
+      }
+      _recordDocumentOperations(
+        doc,
+        forward: forward,
+        inverse: [
+          TextOp.delete(item.start, item.text.length),
+          if (removed.isNotEmpty) TextOp.insert(item.start, removed),
+        ],
+        beforeCaret: selection.extentOffset,
+        afterCaret: item.caret,
+        coalesce: false,
+      );
+      doc.replaceInputWindow(
+        item.caret,
+        selection: TextSelection.collapsed(offset: item.caret),
+      );
+      _refreshSiblingViews(doc, forward);
+      _updateDirty(doc);
+      setState(() {});
+    }
+    field.requestFocus();
+  }
+
   // ---------- 补全 / 保存 ----------
 
   Future<void> _requestCompletion() async {
     final active = _active;
+    final settingsScope = active == null ? null : _settingsDocumentScope(active);
+    if (active != null && settingsScope != null) {
+      await _requestSettingsCompletion(active, settingsScope, context,
+          () => identical(_active, active) && ModalRoute.of(context)?.isCurrent == true);
+      return;
+    }
     if (active == null || !_lspReady) {
       setState(() => _statusDetail = '补全需要先打开文件夹并启动 LSP');
       return;
@@ -30467,17 +30691,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return decorations;
   }
 
-  List<EditorRangeDecoration> _diagnosticDecorationsFor(OpenDoc doc) {
+  List<EditorRangeDecoration> _diagnosticDecorationsFor(
+    OpenDoc doc, {
+    List<Map<String, Object?>>? markers,
+  }) {
     final window = doc.inputWindow;
     if (window.pendingText != null ||
-        doc.doc.version != window.version ||
-        _diagnostics.isEmpty) {
+        doc.doc.version != window.version) {
       return const [];
     }
 
-    final diagnostics = _diagnostics
-        .where((diagnostic) => diagnostic['_documentId'] == doc.id)
-        .toList(growable: false);
+    final diagnostics = markers ?? [
+      ..._settingsDiagnosticsFor(doc),
+      ..._lspDiagnostics.where((diagnostic) => diagnostic['_documentId'] == doc.id),
+    ];
     if (diagnostics.isEmpty) return const [];
 
     final firstVisible =
@@ -45860,7 +46087,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (id is! int || version is! int) return null;
 
     bool matches(OpenDoc view) =>
-        view.id == id && view.lspAttached && view.doc.version == version;
+        view.id == id && view.doc.version == version &&
+        (diagnostic['source'] == 'alula.settings'
+            ? _settingsDiagnosticsFor(view).contains(diagnostic)
+            : view.lspAttached);
 
     final current = _active;
     if (current != null && matches(current)) return current;
