@@ -4,6 +4,11 @@ Last Updated: 2026-12-08
 
 ## Current Objective
 
+- Issue #181 完成四层设置求值与值来源查询。实现位于 app/lib/configuration/configuration_layers.dart，Explorer 读取入口位于 workbench_page.dart，专项位于 app/test/parity_cfg_05_configuration_layers_test.dart。[验收记录](docs/diagnostics/2026-12-08-p07/parity-cfg-05-layers.md)
+- 下次先核对 #181 关联 PR 和最新 main，再按 docs/03 核对 #182 的资源归属和作用域前置。CFG-05 本切片的验证范围与 Windows 基线情况见验收记录。
+
+## CFG-04 设置 JSONC 补全与诊断交接
+
 - Issue #180 完成设置 JSONC 键与值补全，诊断接入标签、Problems 和模态编辑器。投影在 app/lib/workbench/settings_json_schema.dart，位置解析在 settings_jsonc_tree.dart，交互入口在 workbench_page.dart。[验收记录](docs/diagnostics/2026-12-08-p07/parity-cfg-04-settings-schema.md)
 - 下一会话从最新 main 核对 #180 关联 PR，再按 docs/03 和 #175 确认下一独立切片及前置。平台验证范围见验收记录。
 
