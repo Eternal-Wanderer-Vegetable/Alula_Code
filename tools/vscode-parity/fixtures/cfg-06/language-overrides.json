@@ -1,0 +1,84 @@
+{
+  "defaults": {
+    "editor.tabSize": 4,
+    "editor.wordWrap": "off",
+    "editor.insertSpaces": true,
+    "editor.rulers": [],
+    "editor.defaultFormatter": null,
+    "editor.quickSuggestions": {
+      "other": "offWhenInlineCompletions", "comments": "off", "strings": "off"
+    },
+    "explorer.compactFolders": true,
+    "[markdown]": { "editor.wordWrap": "on" },
+    "[yaml]": { "editor.tabSize": 2, "editor.insertSpaces": true, "editor.quickSuggestions": { "strings": "on" } }
+  },
+  "user": {
+    "editor.tabSize": 3,
+    "editor.defaultFormatter": "vscode.json-language-features",
+    "[markdown][yaml][toml]": { "editor.rulers": [70] },
+    "[ yaml ][markdown][yaml]": {
+      "editor.tabSize": 6,
+      "editor.quickSuggestions": { "comments": "on" }
+    },
+    "[markdown][yaml]": { "editor.rulers": [76] },
+    "[markdown]": { "editor.tabSize": 5 },
+    "[yaml]": { "editor.tabSize": 7, "editor.defaultFormatter": null }
+  },
+  "workspace": {
+    "editor.tabSize": 8,
+    "editor.quickSuggestions": { "other": "on" },
+    "[yaml][markdown]": { "editor.tabSize": 9, "editor.rulers": [90] },
+    "[markdown][yaml]": { "editor.tabSize": 16 },
+    "[yaml]": { "editor.insertSpaces": false, "editor.rulers": [80] }
+  },
+  "folders": {
+    "left/same": {
+      "editor.tabSize": 10,
+      "editor.wordWrap": "bounded",
+      "explorer.compactFolders": false,
+      "[markdown]": { "editor.tabSize": 12, "explorer.compactFolders": false },
+      "[markdown][yaml][toml]": { "editor.tabSize": 30 },
+      "[yaml][markdown]": {
+        "editor.tabSize": 11,
+        "editor.rulers": [100, 120],
+        "editor.quickSuggestions": { "strings": "off" }
+      },
+      "[yaml]suffix": { "editor.tabSize": 500 },
+      "[yaml][markdown][rust]": ["invalid override body"]
+    },
+    "right/same": {
+      "editor.tabSize": 20,
+      "editor.wordWrap": "bounded",
+      "[yaml][markdown]": {
+        "editor.tabSize": 21,
+        "editor.quickSuggestions": { "comments": "off" }
+      },
+      "[markdown][yaml]": { "editor.tabSize": 23 },
+      "[markdown]": { "editor.tabSize": 24, "editor.wordWrap": "wordWrapColumn" },
+      "[yaml]": { "editor.tabSize": 22, "editor.rulers": [] }
+    }
+  },
+  "cases": [
+    { "name": "left-markdown-single", "resource": "left/same/doc #😀.txt", "language": "markdown", "key": "editor.tabSize", "value": 12, "source": "folder" },
+    { "name": "left-same-resource-yaml", "resource": "left/same/doc #😀.txt", "language": "yaml", "key": "editor.tabSize", "value": 7, "source": "user" },
+    { "name": "right-yaml-single", "resource": "right/same/doc.txt", "language": "yaml", "key": "editor.tabSize", "value": 22, "source": "folder" },
+    { "name": "right-markdown-single", "resource": "right/same/doc.txt", "language": "markdown", "key": "editor.tabSize", "value": 24, "source": "folder" },
+    { "name": "language-not-set", "resource": "left/same/doc #😀.txt", "key": "editor.tabSize", "value": 10, "source": "folder" },
+    { "name": "unknown-language", "resource": "right/same/doc.txt", "language": "rust", "key": "editor.tabSize", "value": 20, "source": "folder" },
+    { "name": "rootless-with-language", "language": "yaml", "key": "editor.tabSize", "value": 7, "source": "user" },
+    { "name": "rootless-without-language", "key": "editor.tabSize", "value": 8, "source": "workspace" },
+    { "name": "outside-roots", "resource": "outside/doc.txt", "language": "markdown", "key": "editor.tabSize", "value": 5, "source": "user" },
+    { "name": "default-language-beats-plain-folder", "resource": "left/same/doc #😀.txt", "language": "markdown", "key": "editor.wordWrap", "value": "on", "source": "defaults" },
+    { "name": "folder-language-beats-default-language", "resource": "right/same/doc.txt", "language": "markdown", "key": "editor.wordWrap", "value": "wordWrapColumn", "source": "folder" },
+    { "name": "false-override", "resource": "left/same/doc #😀.txt", "language": "yaml", "key": "editor.insertSpaces", "value": false, "source": "workspace" },
+    { "name": "null-override", "resource": "left/same/doc #😀.txt", "language": "yaml", "key": "editor.defaultFormatter", "value": null, "source": "user" },
+    { "name": "single-array-beats-combination", "resource": "left/same/doc #😀.txt", "language": "yaml", "key": "editor.rulers", "value": [80], "source": "workspace" },
+    { "name": "empty-array-replaces", "resource": "right/same/doc.txt", "language": "yaml", "key": "editor.rulers", "value": [], "source": "folder" },
+    { "name": "later-combination-retains-position", "resource": "left/same/doc #😀.txt", "language": "markdown", "remove": [["folder", "[markdown]"], ["user", "[markdown]"]], "key": "editor.tabSize", "value": 16, "source": "workspace" },
+    { "name": "later-combination-merged-by-root", "resource": "right/same/doc.txt", "language": "markdown", "remove": [["folder", "[markdown]"], ["user", "[markdown]"]], "key": "editor.tabSize", "value": 23, "source": "folder" },
+    { "name": "deleted-folder-block-falls-back", "resource": "left/same/doc #😀.txt", "language": "markdown", "remove": [["folder", "[markdown]"]], "key": "editor.tabSize", "value": 5, "source": "user" },
+    { "name": "deleted-reversed-block-falls-back", "resource": "left/same/doc #😀.txt", "language": "markdown", "remove": [["folder", "[markdown]"], ["user", "[markdown]"], ["workspace", "[markdown][yaml]"]], "key": "editor.tabSize", "value": 11, "source": "folder" },
+    { "name": "merged-objects", "resource": "left/same/doc #😀.txt", "language": "yaml", "key": "editor.quickSuggestions", "value": { "other": "on", "comments": "on", "strings": "on" }, "source": "defaults" },
+    { "name": "non-language-window-setting", "resource": "left/same/doc #😀.txt", "language": "markdown", "key": "explorer.compactFolders", "value": true, "source": "defaults" }
+  ]
+}

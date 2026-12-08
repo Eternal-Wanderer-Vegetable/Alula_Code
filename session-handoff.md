@@ -4,8 +4,13 @@ Last Updated: 2026-12-08
 
 ## Current Objective
 
+- Issue #183 完成单语言和组合语言配置求值，改动位于 app/lib/configuration/configuration_layers.dart，专项位于 app/test/parity_cfg_06_language_overrides_test.dart。 [验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-06-language-overrides.md)
+- 下次先核对 #183 的关联 PR 与最新 main，再按 docs/03 核对 #184 的策略设置输入前置。
+
+## CFG-06 资源归属与设置作用域交接
+
 - Issue #182 的资源归属与设置作用域切片已实现。资源选择位于 app/lib/workbench/workspace_configuration.dart，作用域过滤位于 app/lib/configuration/configuration_layers.dart。 [验收记录](docs/diagnostics/2026-12-08-p07/parity-cfg-06-resource-scopes.md)
-- 下次先核对 #182 的关联 PR 与最新 main，再从 docs/03 核对 #183 的语言覆盖前置。平台验证范围见验收记录。
+- #182 已随 PR #276 合入 main。平台验证范围见验收记录。
 
 ## CFG-05 四层设置求值交接
 
