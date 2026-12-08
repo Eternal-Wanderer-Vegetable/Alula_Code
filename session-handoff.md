@@ -4,6 +4,11 @@ Last Updated: 2026-12-08
 
 ## Current Objective
 
+- Issue #182 的资源归属与设置作用域切片已实现。资源选择位于 app/lib/workbench/workspace_configuration.dart，作用域过滤位于 app/lib/configuration/configuration_layers.dart。 [验收记录](docs/diagnostics/2026-12-08-p07/parity-cfg-06-resource-scopes.md)
+- 下次先核对 #182 的关联 PR 与最新 main，再从 docs/03 核对 #183 的语言覆盖前置。平台验证范围见验收记录。
+
+## CFG-05 四层设置求值交接
+
 - Issue #181 完成四层设置求值与值来源查询。实现位于 app/lib/configuration/configuration_layers.dart，Explorer 读取入口位于 workbench_page.dart，专项位于 app/test/parity_cfg_05_configuration_layers_test.dart。[验收记录](docs/diagnostics/2026-12-08-p07/parity-cfg-05-layers.md)
 - 下次先核对 #181 关联 PR 和最新 main，再按 docs/03 核对 #182 的资源归属和作用域前置。CFG-05 本切片的验证范围与 Windows 基线情况见验收记录。
 

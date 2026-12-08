@@ -1,0 +1,184 @@
+{
+  "scopes": {
+    "editor.tabSize": "LANGUAGE_OVERRIDABLE",
+    "explorer.compactFolders": "WINDOW",
+    "update.mode": "APPLICATION",
+    "git.path": "MACHINE",
+    "security.allowedUNCHosts": "APPLICATION_MACHINE",
+    "emmet.extensionsPath": "MACHINE_OVERRIDABLE",
+    "files.exclude": "RESOURCE"
+  },
+  "defaults": {
+    "editor.tabSize": 4,
+    "explorer.compactFolders": true,
+    "update.mode": "default"
+  },
+  "user": {
+    "editor.tabSize": 2,
+    "explorer.compactFolders": true,
+    "update.mode": "manual",
+    "git.path": "user-git",
+    "security.allowedUNCHosts": [
+      "user"
+    ],
+    "emmet.extensionsPath": [
+      "user"
+    ]
+  },
+  "workspace": {
+    "editor.tabSize": 6,
+    "explorer.compactFolders": false,
+    "update.mode": "start",
+    "git.path": "workspace-git",
+    "security.allowedUNCHosts": [
+      "workspace"
+    ],
+    "emmet.extensionsPath": [
+      "workspace"
+    ]
+  },
+  "folders": {
+    "left/same": {
+      "editor.tabSize": 8,
+      "explorer.compactFolders": true,
+      "update.mode": "none",
+      "git.path": "folder-git",
+      "security.allowedUNCHosts": [
+        "folder"
+      ],
+      "emmet.extensionsPath": [
+        "left"
+      ],
+      "files.exclude": {
+        "**/left-hidden.txt": true
+      }
+    },
+    "right/same": {
+      "editor.tabSize": 10,
+      "explorer.compactFolders": true,
+      "update.mode": "none",
+      "emmet.extensionsPath": [
+        "right"
+      ],
+      "files.exclude": {
+        "**/right-hidden.txt": true
+      }
+    },
+    "left/same/deep": {
+      "editor.tabSize": 12,
+      "explorer.compactFolders": true,
+      "update.mode": "none",
+      "emmet.extensionsPath": [
+        "deep"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "same-name-left",
+      "mode": "multi",
+      "resource": "left/same/file # % 🐙.txt",
+      "owner": "left/same",
+      "tabSize": 8,
+      "source": "folder"
+    },
+    {
+      "name": "same-name-right",
+      "mode": "multi",
+      "resource": "right/same/file # % 🐙.txt",
+      "owner": "right/same",
+      "tabSize": 10,
+      "source": "folder"
+    },
+    {
+      "name": "nested",
+      "mode": "multi",
+      "resource": "left/same/deep/file.txt",
+      "owner": "left/same/deep",
+      "tabSize": 12,
+      "source": "folder"
+    },
+    {
+      "name": "root-uri",
+      "mode": "multi",
+      "resource": "left/same/deep",
+      "owner": "left/same/deep",
+      "tabSize": 12,
+      "source": "folder"
+    },
+    {
+      "name": "prefix-boundary",
+      "mode": "multi",
+      "resource": "left/same/deeper/file.txt",
+      "owner": "left/same",
+      "tabSize": 8,
+      "source": "folder"
+    },
+    {
+      "name": "outside",
+      "mode": "multi",
+      "resource": "left/same-other/file.txt",
+      "owner": null,
+      "tabSize": 6,
+      "source": "workspace"
+    },
+    {
+      "name": "no-resource",
+      "mode": "multi",
+      "resource": null,
+      "owner": null,
+      "tabSize": 6,
+      "source": "workspace"
+    },
+    {
+      "name": "removed-nested",
+      "mode": "multi",
+      "remove": "left/same/deep",
+      "resource": "left/same/deep/file.txt",
+      "owner": "left/same",
+      "tabSize": 8,
+      "source": "folder"
+    },
+    {
+      "name": "removed-peer",
+      "mode": "multi",
+      "remove": "right/same",
+      "resource": "right/same/file.txt",
+      "owner": null,
+      "tabSize": 6,
+      "source": "workspace"
+    },
+    {
+      "name": "single-folder",
+      "mode": "single",
+      "resource": "left/same/file.txt",
+      "owner": "left/same",
+      "tabSize": 8,
+      "source": "workspace"
+    },
+    {
+      "name": "single-folder-outside",
+      "mode": "single",
+      "resource": "right/same/file.txt",
+      "owner": null,
+      "tabSize": 8,
+      "source": "workspace"
+    },
+    {
+      "name": "single-folder-no-resource",
+      "mode": "single",
+      "resource": null,
+      "owner": null,
+      "tabSize": 8,
+      "source": "workspace"
+    },
+    {
+      "name": "empty",
+      "mode": "empty",
+      "resource": "left/same/file.txt",
+      "owner": null,
+      "tabSize": 2,
+      "source": "user"
+    }
+  ]
+}

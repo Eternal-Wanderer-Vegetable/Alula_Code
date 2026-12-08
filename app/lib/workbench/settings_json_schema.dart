@@ -1,10 +1,9 @@
 import 'dart:convert';
 
 import '../configuration/configuration_defaults.dart';
+import '../configuration/settings_metadata.dart';
 import 'jsonc.dart';
 import 'settings_jsonc_tree.dart';
-
-part 'settings_json_schema.g.dart';
 
 enum SettingsDocumentScope { user, workspace, folder, workspaceFile }
 
@@ -55,7 +54,7 @@ class SettingsJsonSchema {
   final ConfigurationDefaults defaults;
 
   String? _scopeError(String key, {required bool override}) {
-    final scopeName = _settingsMetadata[key]?['scope'];
+    final scopeName = settingSchema(key)['scope'];
     if (override && scopeName != 'language-overridable') {
       return '此设置未注册为语言覆盖设置。';
     }
@@ -69,7 +68,7 @@ class SettingsJsonSchema {
     };
   }
 
-  _Schema _schemaFor(String key) => _settingsMetadata[key] ?? const {};
+  _Schema _schemaFor(String key) => settingSchema(key);
 
   List<SettingsDiagnostic> diagnostics(String source) {
     if (source.length > settingsJsonMaxLength) return const [];
