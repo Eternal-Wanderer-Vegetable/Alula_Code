@@ -18,6 +18,8 @@ import 'workspace_configuration.dart';
 const settingsEditorUri = 'alula-settings:/settings';
 const settingsEditorName = '设置';
 
+enum _SettingsRowAction { reset, copyId, copyJson }
+
 typedef SettingsEditorPosition = ({
   ConfigurationLayer target,
   String? folder,
@@ -55,6 +57,8 @@ class _SettingsEditorState extends State<SettingsEditor> {
   final _categoryFocus = <String, FocusNode>{};
   final _folderFocus = FocusNode(debugLabel: 'Settings folder target');
   final _listFocus = FocusNode(debugLabel: 'Settings list');
+  final _selectedMenuAnchor = GlobalKey();
+  final _resetRevisions = <String, int>{};
   late final ScrollController _scroll;
   final _expanded = <String>{};
   late final _categories = settingsCategoryKeys(_catalog);
@@ -432,6 +436,98 @@ class _SettingsEditorState extends State<SettingsEditor> {
     };
     final write = widget.write;
     final colors = Theme.of(context).colorScheme;
+
+    Future<void> openRowMenu(String key, BuildContext anchorContext,
+        {Offset? pointer}) async {
+      final overlay = Navigator.of(anchorContext)
+          .overlay!
+          .context
+          .findRenderObject()! as RenderBox;
+      final Offset point;
+      if (pointer != null) {
+        point = pointer;
+      } else {
+        final anchor = anchorContext.findRenderObject()! as RenderBox;
+        point = anchor.localToGlobal(Offset(0, anchor.size.height));
+      }
+      final inspection = layers.inspect(key);
+      final values = inspection.layerValues;
+      final copyValue = inspection.lockReason != null
+          ? inspection.value
+          : values.containsKey(target)
+              ? values[target]
+              : values[ConfigurationLayer.defaults];
+
+      setState(() => _setting = key);
+      _listFocus.requestFocus();
+      final action = await showMenu<_SettingsRowAction>(
+        context: anchorContext,
+        requestFocus: true,
+        position: RelativeRect.fromSize(
+          overlay.globalToLocal(point) & Size.zero,
+          overlay.size,
+        ),
+        items: [
+          PopupMenuItem(
+            key: const ValueKey('settings-action-reset'),
+            value: _SettingsRowAction.reset,
+            enabled: scope != SettingsJsonScope.workspace ||
+                widget.workspaceWritable,
+            child: const Text('重置设置'),
+          ),
+          const PopupMenuDivider(),
+          const PopupMenuItem(
+            key: ValueKey('settings-action-copy-id'),
+            value: _SettingsRowAction.copyId,
+            child: Text('复制设置 ID'),
+          ),
+          const PopupMenuItem(
+            key: ValueKey('settings-action-copy-json'),
+            value: _SettingsRowAction.copyJson,
+            child: Text('将设置复制为 JSON'),
+          ),
+        ],
+      );
+      if (!mounted || _setting != key) return;
+      _listFocus.requestFocus();
+      if (action == null) return;
+
+      if (action == _SettingsRowAction.reset) {
+        if (_target != target ||
+            _folder != folder ||
+            widget.configuration.roots != roots) {
+          return;
+        }
+        // Invalidate queued text edits even when the effective value is
+        // unchanged, such as when removing a value equal to its default.
+        setState(() => _resetRevisions.update(key, (value) => value + 1,
+            ifAbsent: () => 1));
+        final error = await write(SettingsJsonWrite(
+          scope,
+          JsoncPropertyEdit.remove([key]),
+          folder: folder,
+        ));
+        if (error != null && mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(error)));
+        }
+        return;
+      }
+
+      final text = action == _SettingsRowAction.copyId
+          ? key
+          : '${jsonEncode(key)}: ${const JsonEncoder.withIndent('  ').convert(copyValue)}';
+      try {
+        await Clipboard.setData(ClipboardData(text: text));
+      } on PlatformException catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('无法复制设置：${error.message ?? error.code}')),
+          );
+        }
+      }
+    }
+
     return Focus(
       focusNode: _listFocus,
       onFocusChange: (_) => setState(() {}),
@@ -443,6 +539,17 @@ class _SettingsEditorState extends State<SettingsEditor> {
         if (event.logicalKey == LogicalKeyboardKey.tab &&
             HardwareKeyboard.instance.isShiftPressed) {
           _categoryFocus[category.id]?.requestFocus();
+          return KeyEventResult.handled;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.contextMenu ||
+            event.logicalKey == LogicalKeyboardKey.f9 &&
+                HardwareKeyboard.instance.isShiftPressed) {
+          if (event is KeyDownEvent) {
+            final anchor = _selectedMenuAnchor.currentContext;
+            if (anchor != null) {
+              openRowMenu(keys[selected < 0 ? 0 : selected], anchor);
+            }
+          }
           return KeyEventResult.handled;
         }
         final index = switch (event.logicalKey) {
@@ -492,6 +599,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
               final value = jsonEncode(inspection.value);
               final source = _layerLabel(inspection.source);
               final isSelected = index == selected;
+              final isTabStop = index == (selected < 0 ? 0 : selected);
               final (:type, :schema, :collection) = presentations[index];
               final kind = SettingsScalarKind.fromSchema(type, schema);
               final readOnlyReason = inspection.lockReason ??
@@ -501,7 +609,17 @@ class _SettingsEditorState extends State<SettingsEditor> {
                       : null);
               final defaults =
                   inspection.layerValues[ConfigurationLayer.defaults];
+              final status = switch (inspection.source) {
+                ConfigurationLayer.policy => '已锁定',
+                _ when inspection.layerValues.containsKey(target) => '已修改',
+                ConfigurationLayer.defaults || null => '默认值',
+                _ => '继承',
+              };
+              final resetRevision = _resetRevisions[key];
               Future<String?> save(Object? value) {
+                if (resetRevision != _resetRevisions[key]) {
+                  return Future<String?>.value();
+                }
                 final isUserDefault = scope == SettingsJsonScope.user &&
                     (value == defaults ||
                         value is List &&
@@ -517,7 +635,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
               }
 
               final control = ExcludeFocusTraversal(
-                excluding: index != (selected < 0 ? 0 : selected),
+                excluding: !isTabStop,
                 child: Focus(
                   canRequestFocus: false,
                   onFocusChange: (focused) {
@@ -527,7 +645,8 @@ class _SettingsEditorState extends State<SettingsEditor> {
                   },
                   child: kind != null
                       ? SettingsScalarControl(
-                          key: ValueKey((roots, target, folder, key)),
+                          key: ValueKey(
+                              (roots, target, folder, key, resetRevision)),
                           setting: key,
                           kind: kind,
                           type: type,
@@ -598,16 +717,52 @@ class _SettingsEditorState extends State<SettingsEditor> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 14)),
-                  Tooltip(
-                    message: inspection.lockReason ?? source,
-                    child: Text('来源 · $source',
-                        key: ValueKey('settings-source-$key'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 14, color: colors.onSurfaceVariant)),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Tooltip(
+                          message: inspection.lockReason ?? source,
+                          child: Text('来源 · $source',
+                              key: ValueKey('settings-source-$key'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  color: colors.onSurfaceVariant)),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(status,
+                            key: ValueKey('settings-status-$key'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 14,
+                                color: status == '已修改'
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant)),
+                      ),
+                    ],
                   ),
                 ],
+              );
+              final menu = ExcludeFocusTraversal(
+                child: Builder(
+                  key: isTabStop ? _selectedMenuAnchor : null,
+                  builder: (anchorContext) => IconButton(
+                    key: ValueKey('settings-menu-$key'),
+                    tooltip: '设置操作 (Shift+F9)',
+                    constraints:
+                        const BoxConstraints.tightFor(width: 32, height: 32),
+                    padding: EdgeInsets.zero,
+                    onPressed: () => openRowMenu(key, anchorContext),
+                    icon: const Icon(Icons.more_horiz, size: 18),
+                  ),
+                ),
+              );
+              final summaryWithMenu = Row(
+                children: [Expanded(child: summary), menu],
               );
               return Semantics(
                 selected: isSelected,
@@ -618,6 +773,8 @@ class _SettingsEditorState extends State<SettingsEditor> {
                     setState(() => _setting = key);
                     _listFocus.requestFocus();
                   },
+                  onSecondaryTapUp: (event) =>
+                      openRowMenu(key, context, pointer: event.globalPosition),
                   child: ColoredBox(
                     color: isSelected
                         ? colors.secondaryContainer
@@ -630,7 +787,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                summary,
+                                summaryWithMenu,
                                 if (collection == null)
                                   control
                                 else
@@ -639,7 +796,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
                             )
                           : Row(
                               children: [
-                                Expanded(child: summary),
+                                Expanded(child: summaryWithMenu),
                                 const SizedBox(width: 12),
                                 Expanded(child: control),
                               ],
