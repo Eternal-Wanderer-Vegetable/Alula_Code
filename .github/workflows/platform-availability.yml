@@ -29,7 +29,7 @@ jobs:
       - name: Install Linux desktop build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb xdotool
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb xdotool x11-xkb-utils
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.8
@@ -66,6 +66,13 @@ jobs:
       - name: Verify native Linux clipboard formats
         id: linux_clipboard
         run: xvfb-run -a flutter test --no-pub -d linux --reporter expanded integration_test/editor_clipboard_desktop_test.dart
+        working-directory: app
+      - name: Verify keyboard recording after native XKB layout switches
+        run: |
+          xvfb-run -a -s '-screen 0 1440x900x24 -noreset' env GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 bash -euo pipefail <<'BASH'
+          setxkbmap -layout us,de
+          flutter test --no-pub -d linux --reporter expanded integration_test/keybinding_recording_linux_test.dart
+          BASH
         working-directory: app
       - name: Verify native Linux move, copy, and external text drag/drop
         run: xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 python3 tools/vscode-parity/linux-native-dnd-input.py "$RUNNER_TEMP/alula-linux-native-dnd"
