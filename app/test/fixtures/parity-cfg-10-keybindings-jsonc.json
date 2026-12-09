@@ -1,0 +1,73 @@
+[
+  {
+    "label": "BOM, line comment, block comment, CRLF and trailing commas",
+    "source": "﻿// unicode 🧪\r\n[/*keys*/ {\"key\":\"f10\",\"command\":\"fixture.action\", \"args\":{\"uri\":\"https://example.test/a//b\",},},]",
+    "expectedArgs": {"uri": "https://example.test/a//b"},
+    "matches": [
+      "f10"
+    ]
+  },
+  {
+    "label": "valid rows around invalid records",
+    "source": "[42,null,{},{\"key\":3,\"command\":\"bad\"},{\"key\":\"f9\",\"command\":\"fixture.action\"}]",
+    "matches": [
+      "f9"
+    ]
+  },
+  {
+    "label": "missing outer bracket preserves the first rule",
+    "source": "[{\"key\":\"f9\",\"command\":\"fixture.action\"}",
+    "matches": [
+      "f9"
+    ]
+  },
+  {
+    "label": "damaged second entry preserves the first",
+    "source": "[{\"key\":\"f9\",\"command\":\"fixture.action\"},{\"key\":\"f10\",\"command\":",
+    "matches": [
+      "f9"
+    ]
+  },
+  {
+    "label": "invalid identifier inside record preserves later rule",
+    "source": "[{bad},{\"key\":\"f12\",\"command\":\"fixture.action\"}]",
+    "matches": [
+      "f12"
+    ]
+  },
+  {
+    "label": "missing comma allows recovery of valid properties",
+    "source": "[{\"key\":\"f9\" \"command\":\"fixture.action\"}]",
+    "matches": [
+      "f9"
+    ]
+  },
+  {
+    "label": "invalid nested argument members are omitted",
+    "source": "[{\"key\":\"f9\",\"command\":\"fixture.action\",\"args\":{\"when\":garbage,\"keep\":null,\"items\":[garbage,1]}}]",
+    "expectedArgs": {"keep": null, "items": [1]},
+    "matches": ["f9"]
+  },
+  {
+    "label": "broken root falls back by dropping all overrides",
+    "source": "this is not a keybinding file",
+    "matches": []
+  },
+  {
+    "label": "non-array root falls back",
+    "source": "{\"key\":\"f9\",\"command\":\"fixture.action\"}",
+    "matches": []
+  },
+  {
+    "label": "deleted file falls back",
+    "source": null,
+    "matches": []
+  },
+  {
+    "label": "recreated file replaces old overrides",
+    "source": "[{\"key\":\"f10\",\"command\":\"fixture.action\"}]",
+    "matches": [
+      "f10"
+    ]
+  }
+]

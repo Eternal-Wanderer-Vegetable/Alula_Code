@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'auxiliary_window_test.dart' show dispatchPlatformMethod;
+import 'helpers/file_paths.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +23,7 @@ void main() {
       'the auxiliary $strokes-stroke shortcut ends on key-up or native blur',
       (tester) async {
         final temp = Directory.systemTemp.createTempSync('alula-aux-hold-');
-        addTearDown(() => temp.deleteSync(recursive: true));
+        addTearDown(() => tester.runAsync(() => deleteWatchedFixture(temp)));
         final bindings = File('${temp.path}/hold-keybindings.json');
         bindings.writeAsStringSync(jsonEncode([
           {
@@ -126,10 +127,10 @@ void main() {
     );
   }
 
-  testWidgets('auxiliary refocus chooses the contextual rule once',
+  testWidgets('auxiliary refocus chooses one rule and reloads changed JSONC',
       (tester) async {
     final temp = Directory.systemTemp.createTempSync('alula-aux-when-');
-    addTearDown(() => temp.deleteSync(recursive: true));
+    addTearDown(() => tester.runAsync(() => deleteWatchedFixture(temp)));
     final bindings = File.fromUri(temp.uri.resolve('keybindings.json'))
       ..writeAsStringSync(jsonEncode([
         {
@@ -201,26 +202,44 @@ void main() {
     editor.focusNode!.requestFocus();
     await tester.pumpAndSettle();
 
-    Future<void> pressCtrlS() async {
+    Future<void> pressControl(LogicalKeyboardKey key) async {
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyEvent(key);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
     }
 
-    await pressCtrlS();
+    await pressControl(LogicalKeyboardKey.keyS);
     expect(ordinals, [1]);
     await dispatchPlatformMethod(tester, focusChannel.name,
         const MethodCall('onEvent', {'eventName': 'blur'}));
     await tester.pumpAndSettle();
-    await pressCtrlS();
+    await pressControl(LogicalKeyboardKey.keyS);
     expect(ordinals, [1]);
     await dispatchPlatformMethod(tester, focusChannel.name,
         const MethodCall('onEvent', {'eventName': 'focus'}));
     editor.focusNode!.requestFocus();
     await tester.pumpAndSettle();
-    await pressCtrlS();
+    await pressControl(LogicalKeyboardKey.keyS);
     expect(ordinals, [1, 1]);
+    // Leave Ctrl+S on its default save action and move group focus to Ctrl+F9.
+    await tester.runAsync(() async {
+      bindings.writeAsStringSync(
+        '// Reload in the detached editor\n'
+        '[{"key":"ctrl+f9","command":"$focusSecondEditorGroupCommandId",},]',
+        flush: true,
+      );
+    });
+    for (var tick = 0; tick < 120 && ordinals.length == 2; tick++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 15)),
+      );
+      await tester.pump(const Duration(milliseconds: 60));
+      await pressControl(LogicalKeyboardKey.f9);
+    }
+    expect(ordinals, [1, 1, 2]);
+    await pressControl(LogicalKeyboardKey.keyS);
+    expect(ordinals, [1, 1, 2]);
     expect(editor.inputWindow.text, 'aux fixture 😀');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

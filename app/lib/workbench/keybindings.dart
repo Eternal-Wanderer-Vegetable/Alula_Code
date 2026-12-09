@@ -16,6 +16,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, listEquals;
@@ -27,6 +28,8 @@ import 'package:super_native_extensions/raw_keyboard_layout.dart';
 import 'commands.dart';
 import 'context_keys.dart';
 import 'default_keybindings.g.dart';
+import 'jsonc.dart';
+import 'settings_jsonc_tree.dart';
 
 const exitZenModeCommandId = 'workbench.action.exitZenMode';
 const defaultKeybindingsName = 'defaultKeybindings.json';
@@ -957,13 +960,7 @@ class KeybindingSet {
     List<KeybindingConditionIssue> conditionIssues,
   ) {
     if (userJson == null) return;
-    Object? decoded;
-    try {
-      decoded = jsonDecode(userJson);
-    } catch (_) {
-      return; // 损坏文件：只用默认键位
-    }
-    if (decoded is! List) return;
+    final decoded = _readUserRules(userJson);
     for (final (index, entry) in decoded.indexed) {
       if (entry is! Map) continue;
       final keySpec = entry['key'];
@@ -1017,6 +1014,49 @@ class KeybindingSet {
         }
       }
     }
+  }
+
+  static List<Object?> _readUserRules(String source) {
+    try {
+      final value = decodeJsonc(source);
+      return value is List ? value.cast<Object?>() : const [];
+    } on FormatException {
+      // The fixed reference recovers individual entries even when the closing
+      // array bracket or properties in a later entry are missing.
+      final root = SettingsJsonTree(source).root;
+      if (root == null || root.kind != '[') return const [];
+      return [
+        for (final item in root.items) _recoverJsoncValue(item, isRule: true),
+      ];
+    }
+  }
+
+  static const _incompleteJsoncValue = Object();
+
+  static Object? _recoverJsoncValue(SettingsJsonNode node,
+      {bool isRule = false}) {
+    if (node.kind == '{') {
+      final object = <String, Object?>{};
+      for (final property in node.properties) {
+        final key = property.key.scalar;
+        if (key is! String) continue;
+        final node = property.value;
+        final value =
+            node == null ? _incompleteJsoncValue : _recoverJsoncValue(node);
+        if (!identical(value, _incompleteJsoncValue) ||
+            (isRule && key == 'when')) {
+          object[key] = value;
+        }
+      }
+      return object;
+    }
+    if (node.kind == '[') {
+      return [
+        for (final item in node.items.map(_recoverJsoncValue))
+          if (!identical(item, _incompleteJsoncValue)) item,
+      ];
+    }
+    return node.text == 'null' ? null : node.scalar ?? _incompleteJsoncValue;
   }
 
   final Map<KeyChord, List<KeybindingBinding>> _chordToCommands;
@@ -1288,8 +1328,7 @@ class KeybindingSet {
   }
 }
 
-/// keybindings.json 存取（原始文本；注入路径供测试隔离）。
-/// V1 只读：键位编辑直接改文件，UI 不提供编辑器。
+/// 读取活动用户键位文件的原始文本，支持注入独立路径。
 class KeybindingsStore {
   KeybindingsStore({String? path}) : _overridePath = path;
 
@@ -1305,6 +1344,10 @@ class KeybindingsStore {
         Directory.current.path;
     return '$home/.alula/keybindings.json';
   }
+
+  // Open, read, and close off the UI isolate so an in-flight reload does not
+  // hold the file open while the window is shutting down.
+  Future<String?> readText() => Isolate.run(tryLoadText);
 
   String? tryLoadText() {
     try {

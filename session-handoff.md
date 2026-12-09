@@ -4,8 +4,11 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #205 接通用户键位 JSONC 与重载。实现位于 keybindings.dart、workbench_page.dart 和 auxiliary_window.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-10-keybindings-jsonc-reload.md)
+- 下一会话先核对 #205 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #206。
+
 - Issue #204 交付多段键位等待、错误处理和退出。实现位于 `keybindings.dart`、`chord_sequence_progress.dart`、`workbench_page.dart`、`auxiliary_window.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-09-chord-lifecycle.md)
-- 当前切片无已知实现阻塞。下一会话核对 #204 关联 PR 的最终提交检查和合并状态，合入 main 后再读 #205。
+- #204 已由 [PR #298](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/298) 合入 main。
 
 - Issue #203 处理同键候选和焦点选择。运行时位于 `keybindings.dart`、`workbench_page.dart`、`title_bar.dart` 和 `auxiliary_window.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-09-keybinding-precedence.md)
 - #203 已由 [PR #297](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/297) 合入 main。

@@ -834,7 +834,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       GitDiffPatchNavigationController();
 
   /// 键位集合（默认表 + 用户 keybindings.json 覆盖，docs/09 W3-2）。
-  late final KeybindingSet _keybindings;
+  late KeybindingSet _keybindings;
   DesktopKeyboardLayout? _desktopKeyboardLayout;
   final Set<VoidCallback> _quickOpenCancellations = {};
   int _quickOpenWorkspaceGeneration = 0;
@@ -1434,8 +1434,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _layout.addListener(_syncPanelMaximizationCommandContext);
     _problemsWorkspaceVisible = _problemsViewActive;
     _layout.addListener(_onProblemsWorkspaceVisibilityChanged);
-    _keybindings =
-        KeybindingSet.load(userJson: widget.keybindingsStore.tryLoadText());
+    _appliedKeybindingsText = widget.keybindingsStore.tryLoadText();
+    _keybindings = KeybindingSet.load(userJson: _appliedKeybindingsText);
     if (widget.windowControls || widget.keyboardLayoutManager != null) {
       _desktopKeyboardLayout = DesktopKeyboardLayout((layout) {
         _clearPendingCommandChord();
@@ -1472,19 +1472,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     FocusManager.instance.addListener(_onWorkbenchFocusChanged);
     _sourceFilterSnapshot = _notifications.sourceFilters;
     _notifications.allowOptionalToast = _optionalToastAdmission;
-    if (_keybindings.conditionIssues.isNotEmpty) {
-      final details = _keybindings.conditionIssues.map((issue) {
-        final column = issue.column == null ? '' : '，when 第 ${issue.column} 列';
-        return '第 ${issue.entryNumber} 项（${issue.command}$column） ${issue.message}';
-      }).join('\n');
-      _notifications.notify(
-        severity: WorkbenchNotificationSeverity.warning,
-        source: '键盘快捷方式',
-        sourceId: 'alula.keybindings',
-        message: '已跳过 when 无效的键位规则\n'
-            '${widget.keybindingsStore.resolvePath()}\n$details',
-      );
-    }
+    _reportKeybindingConditionIssues();
     _notifications.addListener(_onNotificationsChanged);
     _onWorkbenchFocusChanged();
     unawaited(_refreshNativeFullscreen());
@@ -1502,6 +1490,46 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           (chrome.targetPlatform == TargetPlatform.windows ||
               chrome.targetPlatform == TargetPlatform.linux),
     );
+  }
+
+  String? _appliedKeybindingsText;
+  int _keybindingsReloadGeneration = 0;
+
+  String get _userKeybindingsPath => widget.keybindingsStore.resolvePath();
+
+  Future<void> _reloadUserKeybindings() async {
+    final generation = _keybindingsReloadGeneration;
+    final text = await widget.keybindingsStore.readText();
+    if (!mounted ||
+        _disposing ||
+        generation != _keybindingsReloadGeneration ||
+        text == _appliedKeybindingsText) {
+      return;
+    }
+    final next = KeybindingSet.load(userJson: text)
+      ..keyboardLayout = _keybindings.keyboardLayout;
+    _clearPendingCommandChord();
+    setState(() {
+      _appliedKeybindingsText = text;
+      _keybindings = next;
+    });
+    _reportKeybindingConditionIssues();
+  }
+
+  void _reportKeybindingConditionIssues() {
+    if (_keybindings.conditionIssues.isNotEmpty) {
+      final details = _keybindings.conditionIssues.map((issue) {
+        final column = issue.column == null ? '' : '，when 第 ${issue.column} 列';
+        return '第 ${issue.entryNumber} 项（${issue.command}$column） ${issue.message}';
+      }).join('\n');
+      _notifications.notify(
+        severity: WorkbenchNotificationSeverity.warning,
+        source: '键盘快捷方式',
+        sourceId: 'alula.keybindings',
+        message: '已跳过 when 无效的键位规则\n'
+            '${widget.keybindingsStore.resolvePath()}\n$details',
+      );
+    }
   }
 
   /// 命令注册（W3-1）：菜单/键位/命令面板统一入口。
@@ -35145,8 +35173,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     yield* _workspaceRoots.paths.map(_folderSettingsPath);
   }
 
+  Iterable<String> get _reloadableConfigurationPaths sync* {
+    yield* _configurationPaths;
+    yield _userKeybindingsPath;
+  }
+
   Iterable<String> get _externalConfigurationPaths => [
         _userSettingsPath,
+        _userKeybindingsPath,
         if (_workspaceFile case final file?) file.path,
       ].where((path) => containingWorkspaceRoot(_workspaceRoots, path) == null);
 
@@ -35164,8 +35198,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool Function(String path) affects, {
     bool external = false,
   }) {
-    final paths = _configurationPaths.where(affects).toList();
+    final paths = _reloadableConfigurationPaths.where(affects).toList();
     if (paths.isEmpty) return;
+    if (paths.contains(_userKeybindingsPath)) _keybindingsReloadGeneration++;
     _pendingConfigurationPaths.addAll(paths);
     if (external) _pendingExternalConfigurationPaths.addAll(paths);
     _configurationReloadTimer?.cancel();
@@ -35175,14 +35210,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _flushConfigurationReload() {
     _configurationReloadTimer = null;
-    final current = _configurationPaths.toSet();
+    final current = _reloadableConfigurationPaths.toSet();
     final paths = current.intersection(_pendingConfigurationPaths);
     final external = current.intersection(_pendingExternalConfigurationPaths);
     _pendingConfigurationPaths.clear();
     _pendingExternalConfigurationPaths.clear();
     if (!mounted || _disposing || paths.isEmpty) return;
 
-    _reloadExplorerSettings(paths: paths);
+    if (paths.remove(_userKeybindingsPath)) {
+      unawaited(_reloadUserKeybindings());
+    }
+    if (paths.isNotEmpty) _reloadExplorerSettings(paths: paths);
     if (paths.contains(_userSettingsPath)) _offerTitleBarRestart();
     bool hasExternalChange(String path) =>
         external.any((changed) => _pathsEqual(changed, path));
@@ -35270,7 +35308,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _attachConfigurationWatchers() {
     if (_core == null) return;
-    final current = _configurationPaths.toSet();
+    final current = _reloadableConfigurationPaths.toSet();
     _pendingConfigurationPaths.retainAll(current);
     _pendingExternalConfigurationPaths.retainAll(current);
 

@@ -8,6 +8,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' show SemanticsRole;
 
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -20,6 +21,7 @@ import 'package:window_manager/window_manager.dart' hide WindowCaptionButton;
 import '../bridge/alula_core.dart';
 import '../editor/rust_text_input_field.dart';
 import '../editor/rust_text_input_window.dart';
+import '../workspace/workspace_watcher.dart';
 import 'auxiliary_focus_context.dart';
 import 'auxiliary_tab_drop_target.dart';
 import 'auxiliary_window_transfer.dart';
@@ -335,6 +337,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   final _emptyEditorFocus = FocusNode(debugLabel: 'empty auxiliary editor');
   FocusNode get _editorFocus => _activeTab?.focus ?? _emptyEditorFocus;
   KeybindingSet? _holdKeybindings;
+  WorkspaceWatcher? _keybindingsWatcher;
+  Timer? _keybindingsReloadTimer;
+  int _keybindingsReloadGeneration = 0;
+  String? _appliedKeybindingsText;
   DesktopKeyboardLayout? _desktopKeyboardLayout;
   late final _defaultGroupFocusBindings = KeybindingSet.load();
   final _auxiliaryChord = ChordSequenceProgress();
@@ -489,6 +495,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
 
   @override
   void dispose() {
+    _keybindingsReloadGeneration++;
+    _keybindingsReloadTimer?.cancel();
+    unawaited(_keybindingsWatcher?.stop());
+    _keybindingsWatcher = null;
     _desktopKeyboardLayout?.dispose();
     windowManager.removeListener(this);
     _tabDrag?.deadline?.cancel();
@@ -669,16 +679,60 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         {'windowId': windowId, 'keybindings': true},
       );
       if (!mounted || _closing || path == null) return;
-      _holdKeybindings = KeybindingSet.load(
-        userJson: KeybindingsStore(path: path).tryLoadText(),
-      )..keyboardLayout = _desktopKeyboardLayout?.currentLayout;
+      final store = KeybindingsStore(path: path);
+      _appliedKeybindingsText = store.tryLoadText();
+      _holdKeybindings = KeybindingSet.load(userJson: _appliedKeybindingsText)
+        ..keyboardLayout = _desktopKeyboardLayout?.currentLayout;
       _desktopKeyboardLayout ??= DesktopKeyboardLayout((layout) {
         _clearAuxiliaryHoldChord();
         setState(() => _holdKeybindings?.keyboardLayout = layout);
       });
+      _watchAuxiliaryKeybindings(store);
     } on Object {
       // Editing stays available if the main engine is already closing.
     }
+  }
+
+  void _watchAuxiliaryKeybindings(KeybindingsStore store) {
+    final path = store.resolvePath();
+    unawaited(_keybindingsWatcher?.stop());
+    late final WorkspaceWatcher watcher;
+    bool current() =>
+        mounted && !_closing && identical(_keybindingsWatcher, watcher);
+    void schedule() {
+      final generation = ++_keybindingsReloadGeneration;
+      _keybindingsReloadTimer?.cancel();
+      _keybindingsReloadTimer =
+          Timer(const Duration(milliseconds: 50), () async {
+        _keybindingsReloadTimer = null;
+        final text = await store.readText();
+        if (!current() ||
+            generation != _keybindingsReloadGeneration ||
+            text == _appliedKeybindingsText) {
+          return;
+        }
+        final next = KeybindingSet.load(userJson: text)
+          ..keyboardLayout = _desktopKeyboardLayout?.currentLayout;
+        _clearAuxiliaryHoldChord();
+        setState(() {
+          _appliedKeybindingsText = text;
+          _holdKeybindings = next;
+        });
+      });
+    }
+
+    watcher = WorkspaceWatcher(
+      root: File(path).absolute.parent.path,
+      recursive: false,
+      debounce: Duration.zero,
+      onChanged: (changes) {
+        if (current() && changes.affects(path)) schedule();
+      },
+    );
+    _keybindingsWatcher = watcher;
+    unawaited(watcher.start().then((_) {
+      if (current() && watcher.isWatching) schedule();
+    }));
   }
 
   KeyEventResult _handleAuxiliaryEditorKey(FocusNode node, KeyEvent event) {

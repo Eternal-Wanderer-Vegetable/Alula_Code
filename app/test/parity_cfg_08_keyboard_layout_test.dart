@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:super_native_extensions/raw_keyboard_layout.dart';
 
+import 'helpers/file_paths.dart';
+
 class _Layout extends Fake implements KeyboardLayout {
   _Layout(this.first, this.second);
 
@@ -105,7 +107,7 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
         manager.dispose();
-        directory.deleteSync(recursive: true);
+        await tester.runAsync(() => deleteWatchedFixture(directory));
       });
       await tester.pumpAndSettle();
 
