@@ -4,6 +4,8 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #196 接通 `workbench.trust.manage`。界面位于 `app/lib/workbench/workspace_trust_editor.dart`，多根一次性更新位于 `workspace_trust.dart`，入口绑定在 `workbench_page.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-manage-workspace-trust.md)
+
 - Issue #195 完成应用级可信目录持久化、父目录继承和多根工作区判定。在工作区的根集合及保存位置变化时，用最新资源集合求值。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-workspace-trust.md)
 
 - Issue #194 完成 Explorer 设置的有效值接入。工作台按窗口和根求值，过滤、排序、嵌套与定位分别消费其作用域的结果。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-explorer-settings.md)
@@ -794,7 +796,7 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
-- #195 的平台证据见验收记录。管理界面与配置过滤分别由 #196、#197 接入。
+- #196 的平台证据见验收记录。受限配置与外部文件规则分别由 #197、#198 跟踪。
 
 - CFG-05 的 macOS 正向验收需要可部署并撤销管理描述文件的测试端。Windows 本地验证覆盖隔离 HKCU 路径。[平台复测记录](docs/diagnostics/2026-12-08-p07/parity-cfg-05-policy.md)
 
@@ -1238,7 +1240,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #195 的关联 PR、最终提交 CI 和最新 main，再按 docs/03 与 issue 前置选择下一切片。#196 的工作台消费边界是 `WorkspaceTrustStore` 的读写 API 和当前 `WorkspaceRoots`。
+- 核对 #196 的关联 PR、最终提交 CI 和最新 `main`，再按 docs/03 与 issue 前置选择下一切片。
 
 - 从最新 main 核对 #191 的关联 PR 与最终 CI，再按 docs/03 核对下一项独立交付。
 
