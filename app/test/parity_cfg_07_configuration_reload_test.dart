@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:alula_app/bridge/alula_core.dart';
+import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
+import 'package:alula_app/workbench/notification_widgets.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/settings_editor.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
@@ -48,7 +52,7 @@ void main() {
 
     await fixture.external(_userSettings, 'write', [
       jsonEncode({_fontSize: 24}),
-      jsonEncode({_fontSize: 26}),
+      jsonEncode({_fontSize: 26, _tabSize: 6}),
     ]);
     await fixture.until(
       () => fixture.value(_fontSize) == 26,
@@ -56,9 +60,47 @@ void main() {
     );
     expect(tester.widget<TextField>(control).controller!.text, '26');
 
-    await fixture.external(_userSettings, 'write', ['{"editor.fontSize":']);
-    await fixture.drain();
-    expect(fixture.value(_fontSize), 26);
+    await fixture.external(_userSettings, 'write', [
+      '\uFEFF{\r\n  // 😀\r\n  "editor.fontSize": 28,\r\n  "editor.tabSize": }'
+    ]);
+    await fixture.until(() => fixture.value(_fontSize) == 28);
+    final problem = find.byKey(const ValueKey('settings-file-problem'));
+    expect(
+        find.descendant(
+            of: problem, matching: find.textContaining('JSONC 语法错误')),
+        findsOneWidget);
+    expect(fixture.configuration.user, {_fontSize: 28});
+    await tester.tap(find.widgetWithText(TextButton, '打开设置 JSON'));
+    await tester.pumpAndSettle();
+    final editor = find.byType(RustTextInputField);
+    expect(editor, findsOneWidget);
+    expect(
+        tester
+            .widget<RustTextInputField>(editor)
+            .rangeDecorations
+            .where((decoration) => decoration.underlineColor != null),
+        hasLength(1));
+
+    await fixture.external(_userSettings, 'write', [
+      jsonEncode({_fontSize: 'large', _tabSize: 5})
+    ]);
+    final document =
+        tester.widget<RustTextInputField>(editor).inputWindow.document;
+    await fixture.until(() => document.resync().content.contains('"large"'));
+    await fixture.command('workbench.actions.view.toggleProblems');
+    expect(find.textContaining('类型错误，应为 number'), findsOneWidget);
+    await fixture.command(_settingsUi);
+    await fixture.until(() => fixture.value(_tabSize) == 5);
+    expect(fixture.value(_fontSize), 'large');
+    expect(problem, findsNothing);
+
+    await fixture.external(_userSettings, 'write', [
+      jsonEncode({_fontSize: 31, _tabSize: 5})
+    ]);
+    await fixture.until(() =>
+        fixture.value(_fontSize) == 31 &&
+        document.resync().content.contains('31'));
+    expect(find.textContaining('类型错误，应为 number'), findsNothing);
 
     await fixture.external(_userSettings, 'delete');
     await fixture.until(() => fixture.configuration.user.isEmpty);
@@ -66,6 +108,139 @@ void main() {
       jsonEncode({_fontSize: 32})
     ]);
     await fixture.until(() => fixture.value(_fontSize) == 32);
+    expect(problem, findsNothing);
+  });
+
+  testWidgets(
+      'parity-cfg-07 dirty settings compare, read-only recovery and atomic retry',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    final file = fixture.file(_userSettings);
+    const original =
+        '\uFEFF{\r\n  // 基线 😀\r\n  "editor.fontSize": 15\r\n}\r\n';
+    const draft = '{\n  // 本地 😀\n  "editor.fontSize": 19\n}\n';
+    const external =
+        '\uFEFF{\r\n  // 外部 😀\r\n  "editor.fontSize": 25\r\n}\r\n';
+    final expected = utf8.encode('\uFEFF${draft.replaceAll('\n', '\r\n')}');
+    file
+      ..createSync(recursive: true)
+      ..writeAsStringSync(original);
+
+    var failWrite = false;
+    await fixture.mount(beforeDocumentWrite: (path) async {
+      if (localFilePathKey(path) == localFilePathKey(file.path) && failWrite) {
+        failWrite = false;
+        throw AlulaException('SaveFailed', 'fixture atomic write failure');
+      }
+    });
+    await fixture.command('workbench.action.openSettingsJson');
+    tester.testTextInput.enterText(draft);
+    await tester.pumpAndSettle();
+    expect(file.readAsBytesSync(), utf8.encode(original));
+
+    await fixture.external(_userSettings, 'write', [external]);
+    final compare = find.byKey(const ValueKey('external-compare'));
+    await fixture.until(() => compare.evaluate().isNotEmpty);
+    await tester.tap(compare);
+    final preview = find.byKey(const ValueKey('saved-compare-preview'));
+    await fixture.until(() => preview.evaluate().isNotEmpty);
+    expect(file.readAsBytesSync(), utf8.encode(external));
+    await tester.tap(find.byKey(const ValueKey('saved-compare-close')));
+    await tester.pumpAndSettle();
+    expect(fixture.editorText, draft);
+
+    void expectBoth() {
+      expect(file.readAsBytesSync(), utf8.encode(external));
+      expect(fixture.editorText, draft);
+    }
+
+    Future<void> permissions(bool readOnly) async {
+      final result = await tester.runAsync(() => Platform.isWindows
+          ? Process.run('attrib', [readOnly ? '+R' : '-R', file.path])
+          : Process.run('chmod', [readOnly ? 'a-w' : 'u+w', file.path]));
+      expect(result?.exitCode, 0, reason: '${result?.stderr}');
+    }
+
+    final overwrite =
+        find.byKey(const ValueKey('external-conflict-confirm-overwrite'));
+    Future<void> confirmOverwrite() async {
+      await tester.tap(overwrite);
+      await tester.pumpAndSettle();
+    }
+
+    await permissions(true);
+    try {
+      unawaited(fixture.commands.execute(saveFileCommandId));
+      await tester.pumpAndSettle();
+      await confirmOverwrite();
+      expect(find.byKey(const ValueKey('external-retry-save')), findsOneWidget);
+      expectBoth();
+    } finally {
+      await permissions(false);
+    }
+
+    // The read-only retry must require a new confirmation for the disk version.
+    await tester.tap(find.byKey(const ValueKey('external-retry-save')));
+    await tester.pumpAndSettle();
+    failWrite = true;
+    await confirmOverwrite();
+    expect(find.textContaining('SaveFailed'), findsWidgets);
+    expectBoth();
+
+    final toasts = tester.widget<WorkbenchNotificationToasts>(
+        find.byType(WorkbenchNotificationToasts));
+    final failure = toasts.center.items.firstWhere(
+        (item) => item.message.contains('fixture atomic write failure'));
+    final retry =
+        find.byKey(ValueKey('notification-toast-action-${failure.id}-0'));
+    expect(tester.widget<FilledButton>(retry).child, isA<Text>());
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    await confirmOverwrite();
+    expect(file.readAsBytesSync(), expected);
+    expect(fixture.editorText, draft);
+    expect(compare, findsNothing);
+    await fixture.command(_settingsUi);
+    expect(fixture.value(_fontSize), 19);
+  });
+
+  testWidgets('parity-cfg-07 newer bytes invalidate overwrite confirmation',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    final file = fixture.file(_userSettings);
+    const draft = '{"editor.fontSize":18}';
+    const latest = '\uFEFF{\r\n  // 最新 😀\r\n  "editor.fontSize": 29\r\n}';
+    fixture.write(_userSettings, {_fontSize: 12});
+    var replaceBeforeWrite = false;
+    await fixture.mount(beforeDocumentWrite: (path) async {
+      if (localFilePathKey(path) == localFilePathKey(file.path) &&
+          replaceBeforeWrite) {
+        replaceBeforeWrite = false;
+        file.writeAsStringSync(latest);
+      }
+    });
+    await fixture.command('workbench.action.openSettingsJson');
+    tester.testTextInput.enterText(draft);
+    await tester.pump();
+    file.writeAsStringSync('{"editor.fontSize":23}');
+    unawaited(fixture.commands.execute(saveFileCommandId));
+    await tester.pumpAndSettle();
+    final overwrite =
+        find.byKey(const ValueKey('external-conflict-confirm-overwrite'));
+    expect(overwrite, findsOneWidget);
+    replaceBeforeWrite = true;
+    await tester.tap(overwrite);
+    await tester.pumpAndSettle();
+    expect(file.readAsBytesSync(), utf8.encode(latest));
+    expect(fixture.editorText, draft);
+    expect(find.byKey(const ValueKey('external-compare')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('external-reload')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '还原'));
+    await tester.pumpAndSettle();
+    expect(file.readAsBytesSync(), utf8.encode(latest));
+    expect(fixture.editorText, latest.substring(1).replaceAll('\r\n', '\n'));
   });
 
   testWidgets(
@@ -239,7 +414,10 @@ void main(List<String> args) {
     return contents;
   }
 
-  Future<void> mount({String? workspace}) async {
+  Future<void> mount({
+    String? workspace,
+    Future<void> Function(String)? beforeDocumentWrite,
+  }) async {
     final session = SessionStore(path: file('session.json').path);
     session.save({'v': 1, 'workbench.editor.useModal': 'off', 'groups': []});
     await tester.pumpWidget(MaterialApp(
@@ -252,6 +430,7 @@ void main(List<String> args) {
             KeybindingsStore(path: file('profile/nested/keys.json').path),
         recentHistoryPath: file('recent.json').path,
         onCommandServiceReady: (service) => commands = service,
+        beforeDocumentWrite: beforeDocumentWrite,
       ),
     ));
     await tester.pumpAndSettle();
@@ -282,13 +461,13 @@ void main(List<String> args) {
     expect(result?.exitCode, 0, reason: '${result?.stderr}');
   }
 
-  Future<void> drain() async {
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  String get editorText => tester
+      .widgetList<RustTextInputField>(find.byType(RustTextInputField))
+      .last
+      .inputWindow
+      .document
+      .resync()
+      .content;
 
   Future<void> until(bool Function() done, {void Function()? check}) async {
     for (var i = 0; i < 150; i++) {

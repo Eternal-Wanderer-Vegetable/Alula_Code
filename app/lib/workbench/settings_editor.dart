@@ -43,6 +43,7 @@ class SettingsEditor extends StatefulWidget {
     required this.write,
     required this.restorePosition,
     required this.openJson,
+    this.fileProblem,
   });
 
   final WorkspaceConfiguration configuration;
@@ -50,6 +51,8 @@ class SettingsEditor extends StatefulWidget {
   final bool workspaceWritable;
   final Future<String?> Function(SettingsJsonWrite request) write;
   final SettingsEditorPosition? Function() restorePosition;
+  final ({String message, VoidCallback? open})? Function(
+      ConfigurationLayer target, String? folder)? fileProblem;
   final Future<void> Function(
       SettingsJsonScope scope, SettingsEditorPosition position) openJson;
 
@@ -283,6 +286,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
       ],
     ];
 
+    final problem = widget.fileProblem?.call(_target, _folder);
     return Focus(
       focusNode: widget.focusNode,
       skipTraversal: true,
@@ -294,6 +298,22 @@ class _SettingsEditorState extends State<SettingsEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _targets(),
+              if (problem != null)
+                Row(
+                  key: const ValueKey('settings-file-problem'),
+                  children: [
+                    Expanded(
+                      child: Text(problem.message,
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.error)),
+                    ),
+                    if (problem.open != null)
+                      TextButton(
+                        onPressed: problem.open,
+                        child: const Text('打开设置 JSON'),
+                      ),
+                  ],
+                ),
               const SizedBox(height: 8),
               SettingsSearchField(
                 controller: _searchController,
