@@ -39,6 +39,7 @@ import 'locked_scroll_hold_input.dart';
 import 'locked_scroll_motion.dart';
 import 'quick_input.dart';
 import 'status_bar.dart';
+import 'system_wide_keybindings.dart';
 import 'window_caption_button.dart';
 import 'window_chrome_configuration.dart';
 
@@ -337,6 +338,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   final _emptyEditorFocus = FocusNode(debugLabel: 'empty auxiliary editor');
   FocusNode get _editorFocus => _activeTab?.focus ?? _emptyEditorFocus;
   KeybindingSet? _holdKeybindings;
+  Map<int, ({String label, KeybindingBinding binding})> _systemWideBindings =
+      {};
+  final _warnedSystemWideConditions = <int>{};
   WorkspaceWatcher? _keybindingsWatcher;
   Timer? _keybindingsReloadTimer;
   int _keybindingsReloadGeneration = 0;
@@ -571,6 +575,24 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           _acceptOwnerScrollMotion(call.arguments);
           return null;
         }
+        if (call.method == auxiliarySystemWideTriggerMethod) {
+          final binding = _systemWideBindings[call.arguments]?.binding;
+          if (mounted && !_closing && binding != null) {
+            _syncAuxiliaryShortcutContext();
+            await _compactCommands.execute(
+              binding.commandId,
+              arguments: binding.arguments,
+            );
+          }
+          return null;
+        }
+        if (call.method == auxiliarySystemWideWarningMethod) {
+          final warning = call.arguments;
+          if (mounted && !_closing && warning is String) {
+            setState(() => _statusMessage = warning);
+          }
+          return null;
+        }
         return _handleDocumentTransferMethod(call.method, call.arguments);
       });
 
@@ -686,7 +708,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       _desktopKeyboardLayout ??= DesktopKeyboardLayout((layout) {
         _clearAuxiliaryHoldChord();
         setState(() => _holdKeybindings?.keyboardLayout = layout);
+        unawaited(_publishSystemWideBindings());
       });
+      unawaited(_publishSystemWideBindings());
       _watchAuxiliaryKeybindings(store);
     } on Object {
       // Editing stays available if the main engine is already closing.
@@ -718,6 +742,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           _appliedKeybindingsText = text;
           _holdKeybindings = next;
         });
+        unawaited(_publishSystemWideBindings());
       });
     }
 
@@ -733,6 +758,47 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     unawaited(watcher.start().then((_) {
       if (current() && watcher.isWatching) schedule();
     }));
+  }
+
+  Future<void> _publishSystemWideBindings() async {
+    final id = _windowController?.windowId;
+    final owner = _mainWindowController;
+    final keybindings = _holdKeybindings;
+    final acceleratorFor = systemWideAcceleratorFor(defaultTargetPlatform);
+    if (!mounted ||
+        _closing ||
+        id == null ||
+        owner == null ||
+        keybindings == null ||
+        acceleratorFor == null) {
+      return;
+    }
+    final selected = selectSystemWideKeybindings(
+      keybindings,
+      (chord) => acceleratorFor(chord, keybindings),
+      accepts: (binding) => _compactCommands.byId(binding.commandId) != null,
+    );
+    _systemWideBindings = selected;
+    _warnedSystemWideConditions.retainAll(selected.keys);
+    final ignored = [
+      for (final entry in selected.entries)
+        if (entry.value.binding.when != null &&
+            _warnedSystemWideConditions.add(entry.key))
+          entry.value.label,
+    ];
+    if (ignored.isNotEmpty) {
+      setState(() => _statusMessage = '系统级快捷键忽略 When 条件（${ignored.join('、')}）');
+    }
+    try {
+      await owner.invokeMethod<void>(auxiliarySystemWideSyncMethod, {
+        'windowId': id,
+        'registrations': {
+          for (final entry in selected.entries) entry.key: entry.value.label,
+        },
+      });
+    } on Exception {
+      // The window owner may already be closing.
+    }
   }
 
   KeyEventResult _handleAuxiliaryEditorKey(FocusNode node, KeyEvent event) {
