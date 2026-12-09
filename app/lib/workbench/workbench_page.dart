@@ -167,6 +167,7 @@ import 'chord_sequence_progress.dart';
 import 'composition_shortcut_guard.dart';
 import 'desktop_keyboard_layout.dart';
 import 'keybindings.dart';
+import 'keybindings_table.dart';
 import 'layout_model.dart';
 import 'layout_store.dart';
 import 'local_history_store.dart';
@@ -444,6 +445,9 @@ const _problemsViewAsTableCommandId =
     'workbench.actions.table.workbench.panel.markers.view.viewAsTable';
 
 final _settingsJsonReturnPositions = Expando<SettingsEditorPosition>();
+final _keybindingsTablePositions = Expando<KeybindingsTablePosition>();
+
+enum _KeybindingsTableAction { moveToTab, openJson }
 
 class WorkbenchPage extends StatefulWidget {
   WorkbenchPage({
@@ -1441,6 +1445,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _desktopKeyboardLayout = DesktopKeyboardLayout((layout) {
         _clearPendingCommandChord();
         setState(() => _keybindings.keyboardLayout = layout);
+        _keybindingsTableRevision.value++;
       }, manager: widget.keyboardLayoutManager);
     }
     final savedCommandIds = _commandHistoryStore.load().commandIds;
@@ -1495,6 +1500,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   String? _appliedKeybindingsText;
   int _keybindingsReloadGeneration = 0;
+  final _keybindingsTableRevision = ValueNotifier(0);
 
   String get _userKeybindingsPath => widget.keybindingsStore.resolvePath();
 
@@ -1514,6 +1520,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _appliedKeybindingsText = text;
       _keybindings = next;
     });
+    _keybindingsTableRevision.value++;
     _reportKeybindingConditionIssues();
   }
 
@@ -1742,6 +1749,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '打开文件夹设置 (JSON)',
       _pickFolderSettingsFile,
       when: 'settingsFolderScope',
+    );
+    reg(
+      keybindingsTableCommandId,
+      '首选项',
+      '打开键盘快捷方式',
+      _openKeybindingsTable,
     );
     reg(
       'workbench.action.openGlobalKeybindingsFile',
@@ -6003,6 +6016,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           action('将工作区另存为…', 'workbench.action.saveWorkspaceAs'),
           action(manageWorkspaceTrustTitle, manageWorkspaceTrustCommandId,
               restoreFocus: false),
+          TitleMenuItem.submenu('首选项', children: [
+            action('设置', openSettingsCommandId, restoreFocus: false),
+            action(keybindingsTableName, keybindingsTableCommandId,
+                restoreFocus: false),
+          ]),
           TitleMenuItem.submenu('打开最近(&&T)', children: _recentMenuItems()),
           separator,
           action('保存(&&S)', saveFileCommandId, showWhenDisabled: true),
@@ -9168,6 +9186,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     : g.docs)
                   if (d.uri != defaultSettingsUri &&
                       d.uri != defaultKeybindingsUri &&
+                      d.uri != keybindingsTableUri &&
                       d.uri != settingsEditorUri)
                     {
                       'id': d.id,
@@ -22631,6 +22650,100 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       sourceId: 'alula.settings',
     );
   }
+
+  Future<void> _openKeybindingsTable() async {
+    if (!mounted ||
+        _core == null ||
+        _disposing ||
+        _closingWorkbenchWindow ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    for (final group in {_focused, ..._groups.values}) {
+      final input =
+          group.docs.where((doc) => doc.uri == keybindingsTableUri).firstOrNull;
+      if (input == null) continue;
+      _activateOpenEditorsRow(group, input);
+      _focusEditorAfterLayout(group, input);
+      return;
+    }
+    final position = KeybindingsTablePosition();
+    if (_modalEditorUseMode == ModalEditorUseMode.off) {
+      _openKeybindingsTableTab(position);
+      return;
+    }
+
+    final navigator = Navigator.of(context, rootNavigator: true);
+    late final RawDialogRoute<_KeybindingsTableAction> route;
+    void close([_KeybindingsTableAction? action]) {
+      if (route.isCurrent) navigator.pop(action);
+    }
+
+    route = RawDialogRoute<_KeybindingsTableAction>(
+      barrierDismissible: true,
+      barrierLabel: '模态编辑器屏障',
+      barrierColor: Colors.black54,
+      traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+      pageBuilder: (_, __, ___) => ModalEditorDialog(
+        title: keybindingsTableName,
+        onClose: close,
+        onMoveBackToTab: () => close(_KeybindingsTableAction.moveToTab),
+        child: _buildKeybindingsTable(
+          position,
+          onOpenJson: () => close(_KeybindingsTableAction.openJson),
+        ),
+      ),
+    );
+    final result = await navigator.push(route);
+    await route.completed;
+    if (!mounted || _disposing || _closingWorkbenchWindow || result == null) {
+      return;
+    }
+    _openKeybindingsTableTab(position);
+    if (result == _KeybindingsTableAction.openJson) {
+      await _openPreferenceFile(keybindings: true);
+    }
+  }
+
+  void _openKeybindingsTableTab(KeybindingsTablePosition position) {
+    final core = _core;
+    final group = _editorGroupForImplicitOpen();
+    if (core == null || group == null) return;
+    try {
+      final id = _nextDocId++;
+      final input = OpenDoc(
+        id: id,
+        name: keybindingsTableName,
+        uri: keybindingsTableUri,
+        doc: core.openDoc(id, '', readOnly: true),
+        diskState: DiskDocumentState.readOnly,
+        undoBudget: _undoHistoryBudget,
+      );
+      _keybindingsTablePositions[input] = position;
+      group.docs.add(input);
+      _activateOpenEditorsRow(group, input);
+      _focusEditorAfterLayout(group, input);
+    } on AlulaException catch (error) {
+      _reportSettingsOpenFailure(error.detail);
+    }
+  }
+
+  Widget _buildKeybindingsTable(
+    KeybindingsTablePosition position, {
+    FocusNode? focusNode,
+    required VoidCallback onOpenJson,
+  }) =>
+      ValueListenableBuilder(
+        valueListenable: _keybindingsTableRevision,
+        builder: (_, revision, __) => KeybindingsTable(
+          keybindings: _keybindings,
+          commands: _commands.registry,
+          revision: revision,
+          position: position,
+          focusNode: focusNode,
+          onOpenJson: onOpenJson,
+        ),
+      );
 
   Future<void> _openSettingsGui() async {
     final core = _core;
@@ -36723,6 +36836,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void dispose() {
     _disposing = true;
     _desktopKeyboardLayout?.dispose();
+    _keybindingsTableRevision.dispose();
     _syncDocumentSymbolPicker?.call();
     _localLockedScrollHold.cancel(notify: false);
     _clearLockedScrollAnchors();
@@ -42405,6 +42519,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     _buildWelcomeEditor(g, welcome)
                   else if (activeDoc != null && activeDoc.uri == settingsEditorUri)
                     _buildSettingsGui(g, activeDoc)
+                  else if (activeDoc != null && activeDoc.uri == keybindingsTableUri)
+                    _buildKeybindingsTable(
+                      _keybindingsTablePositions[activeDoc] ??=
+                          KeybindingsTablePosition(),
+                      focusNode: _focusNodeFor(g, activeDoc),
+                      onOpenJson: () =>
+                          unawaited(_openPreferenceFile(keybindings: true)),
+                    )
                   else if (mergeSession == null)
                     if (activeDoc?._splitEditor case final split?)
                       _buildSplitEditor(g, split)

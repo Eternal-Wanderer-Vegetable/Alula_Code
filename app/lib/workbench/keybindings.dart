@@ -392,6 +392,7 @@ class KeybindingSet {
   KeybindingSet._(
     this._chordToCommands,
     this._sequenceToCommand,
+    this._platform,
     List<KeybindingConditionIssue> conditionIssues,
   ) : conditionIssues = List.unmodifiable(conditionIssues);
 
@@ -399,6 +400,25 @@ class KeybindingSet {
   final List<KeybindingConditionIssue> conditionIssues;
 
   KeyboardLayout? keyboardLayout;
+  final TargetPlatform _platform;
+
+  Set<String> get defaultBoundCommands =>
+      _defaultBindings(_platform).map((entry) => entry.$2.commandId).toSet();
+
+  Iterable<({KeybindingBinding binding, String label})> get bindings sync* {
+    for (final entry in _chordToCommands.entries) {
+      final label = labelForChord(entry.key);
+      for (final binding in entry.value) {
+        if (!binding.isUnbound) yield (binding: binding, label: label);
+      }
+    }
+    for (final entry in _sequenceToCommand.entries) {
+      final label = entry.key.chords.map(labelForChord).join(' ');
+      for (final binding in entry.value) {
+        if (!binding.isUnbound) yield (binding: binding, label: label);
+      }
+    }
+  }
 
   static const int _maxChordBindings = 64;
 
@@ -815,7 +835,7 @@ class KeybindingSet {
     }
     final conditionIssues = <KeybindingConditionIssue>[];
     _applyUserJson(map, sequences, userJson, conditionIssues, targetPlatform);
-    return KeybindingSet._(map, sequences, conditionIssues);
+    return KeybindingSet._(map, sequences, targetPlatform, conditionIssues);
   }
 
   static String _referencePlatform(TargetPlatform platform) =>
