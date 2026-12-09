@@ -444,6 +444,7 @@ class WorkbenchPage extends StatefulWidget {
     this.startupFile,
     this.recentHistoryPath,
     this.workspaceWindowLauncher,
+    this.restartWorkbenchWindow,
     this.useDesktopStartupEditor = false,
     LayoutStore? layoutStore,
     SessionStore? sessionStore,
@@ -481,6 +482,7 @@ class WorkbenchPage extends StatefulWidget {
   final String? startupFile;
   final String? recentHistoryPath;
   final WorkbenchWindowLauncher? workspaceWindowLauncher;
+  final Future<void> Function()? restartWorkbenchWindow;
 
   final bool useDesktopStartupEditor;
 
@@ -974,6 +976,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _pendingConfigurationPaths = <String>{};
   final _pendingExternalConfigurationPaths = <String>{};
   Timer? _configurationReloadTimer;
+  WorkbenchTitleBarMode? _lastRequestedTitleBarMode;
+  DialogRoute<bool>? _titleBarRestartPrompt;
   Future<void> _watcherTransition = Future<void>.value();
 
   // ---------- 大纲视图（feat-outline） ----------
@@ -21831,8 +21835,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- Modal 编辑器（LAY-13） ----------
 
-  String get _userSettingsPath =>
-      p.join(p.dirname(widget.keybindingsStore.resolvePath()), 'settings.json');
+  String get _userSettingsPath => widget.keybindingsStore.userSettingsPath;
 
   Future<void> _openPreferenceFile({required bool keybindings}) async {
     await _openEditableSettingsFile(
@@ -34699,11 +34702,88 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || _disposing || paths.isEmpty) return;
 
     _reloadExplorerSettings(paths: paths);
+    if (paths.contains(_userSettingsPath)) _offerTitleBarRestart();
     bool hasExternalChange(String path) =>
         external.any((changed) => _pathsEqual(changed, path));
     if (external.isNotEmpty &&
         _allDocs.any((doc) => doc.path != null && hasExternalChange(doc.path!))) {
       unawaited(_checkExternalChanges(affects: hasExternalChange));
+    }
+  }
+
+  void _offerTitleBarRestart() {
+    final restart = widget.restartWorkbenchWindow;
+    final chrome = WindowChromeConfigurationScope.maybeOf(context);
+    if (restart == null || chrome == null || chrome.argumentOverride != null) {
+      return;
+    }
+    final requested =
+        WindowChromeConfiguration.configuredMode(_currentExplorerSettings.user);
+    if (requested == null || requested == _lastRequestedTitleBarMode) return;
+    _lastRequestedTitleBarMode = requested;
+    if (requested == chrome.mode) {
+      final prompt = _titleBarRestartPrompt;
+      if (prompt != null && prompt.isActive) {
+        prompt.navigator?.removeRoute(prompt);
+      }
+      return;
+    }
+    if (_titleBarRestartPrompt == null &&
+        !_closingWorkbenchWindow &&
+        _mainWindowFocused != false) {
+      unawaited(_confirmTitleBarRestart(chrome.mode, requested, restart));
+    }
+  }
+
+  Future<void> _confirmTitleBarRestart(
+    WorkbenchTitleBarMode applied,
+    WorkbenchTitleBarMode requested,
+    Future<void> Function() restart,
+  ) async {
+    final route = DialogRoute<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('需要重启 Alula Code'),
+        content: Text(
+          '标题栏样式已保存为 ${requested.name}。当前窗口使用 ${applied.name}，'
+          '重启后生效。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('重启'),
+          ),
+        ],
+      ),
+    );
+    _titleBarRestartPrompt = route;
+    final confirmed =
+        await Navigator.of(context, rootNavigator: true).push(route);
+    _titleBarRestartPrompt = null;
+    if (confirmed != true ||
+        !mounted ||
+        _disposing ||
+        WindowChromeConfiguration.readMode(_userSettingsPath) != requested) {
+      return;
+    }
+
+    try {
+      await _closeWorkbenchWindow(() async {
+        await restart();
+        _shutdownLspWorkspace();
+        if (widget.windowControls) await windowManager.destroy();
+      });
+    } on Object catch (error) {
+      if (!mounted || _disposing) return;
+      _notifyOperationFailure(
+        message: '无法重启 Alula Code：$error',
+        source: '首选项',
+        sourceId: 'alula.settings',
+      );
     }
   }
 

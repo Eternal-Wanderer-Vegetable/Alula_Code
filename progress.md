@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-07 / feat-029 设置生效时机（Issue #192）
+
+- 即时设置继续刷新现有窗口。用户标题栏样式保存后提示重启，取消保留窗口与草稿，确认先写会话 journal 再启动替代进程。固定版同时验证桌面重启与 Web 重载反馈。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-setting-activation.md)
+- Windows 完整门禁通过，Flutter 2,615 项通过、8 项跳过。Release 验证取消、正常重开、确认重启、进程替换及草稿恢复。
+
 ### P07 CFG-07 / feat-029 配置文件实时生效（Issue #191）
 
 - 用户设置、工作区清单及根设置的保存与外部事件合并重读。Windows 专项覆盖独立进程写盘、首次创建、改名替换、删除和切换，双根配置按资源求值。[固定参考和复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-configuration-reload.md)
