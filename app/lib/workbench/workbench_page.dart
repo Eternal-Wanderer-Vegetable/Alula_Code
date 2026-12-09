@@ -22112,14 +22112,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       final (:path, :workspaceFile) =
           _settingsJsonTarget(scope, folder: position.folder);
+      final revealSetting = position.languageId == null ? position.setting : null;
       if (workspaceFile) {
         if (!File(path).existsSync()) {
           throw const FormatException('工作区文件不存在');
         }
         await _openSettingsEditor(path,
-            revealSetting: position.setting, workspaceFile: true);
+            revealSetting: revealSetting, workspaceFile: true);
       } else {
-        await _openEditableSettingsFile(path, revealSetting: position.setting);
+        await _openEditableSettingsFile(path, revealSetting: revealSetting);
       }
     } on FormatException catch (error) {
       _reportSettingsOpenFailure(error.message);

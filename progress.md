@@ -3,7 +3,12 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-08 更新）
+## Current State（当前状态，2026-12-09 更新）
+
+### P07 CFG-03 / feat-029 Settings 注册筛选（Issue #190）
+
+- Settings 可组合 `@modified`、`@lang`、`@id`、`@tag`、`@feature`、`@ext`、`@hasPolicy`、`@stable` 和普通文本。复验了键盘提示、单条件删除、用户/工作区/根切换与组合语言覆盖。[固定版对照和验证](docs/diagnostics/2026-12-09-p07/parity-cfg-03-settings-filters.md)
+- Windows 完整门禁通过，Flutter 2,608 项通过、8 项跳过。CFG-02/03/05/06 专项 86 项通过、2 项跳过，Flutter 静态分析无问题，harness 100/100。
 
 ### P07 CFG-03 / feat-029 设置编辑器本地文本搜索（Issue #189）
 

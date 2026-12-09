@@ -13,6 +13,8 @@ import 'settings_categories.dart';
 import 'settings_collection_control.dart';
 import 'settings_json.dart';
 import 'settings_search.dart';
+import 'settings_filters.dart';
+import 'settings_search_field.dart';
 import 'settings_scalar_control.dart';
 import 'workspace_configuration.dart';
 
@@ -28,6 +30,8 @@ typedef SettingsEditorPosition = ({
   String setting,
   Set<String> expanded,
   double scrollOffset,
+  String query,
+  String? languageId,
 });
 
 class SettingsEditor extends StatefulWidget {
@@ -69,7 +73,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
   String? _folder;
   String _category = 'common';
   String? _setting;
-  String _query = '';
+  var _query = SettingsFilterQuery('');
   String? _categoryBeforeSearch;
   String? _settingBeforeSearch;
 
@@ -92,6 +96,9 @@ class _SettingsEditorState extends State<SettingsEditor> {
       _category = position.category;
       _setting = position.setting;
       _expanded.addAll(position.expanded);
+      _searchController.text = position.query;
+      _query = SettingsFilterQuery(position.query);
+      if (_query.isActive) _categoryBeforeSearch = _category;
     }
     _scroll = ScrollController(
         initialScrollOffset: valid ? position.scrollOffset : 0);
@@ -125,21 +132,17 @@ class _SettingsEditorState extends State<SettingsEditor> {
   }
 
   void _chooseTarget(ConfigurationLayer target, {String? folder}) {
-    final matches = _query.isEmpty ? <String>{} : _matchingKeys(_query, target);
+    if (_target == target && _folder == folder) return;
     setState(() {
       _target = target;
       _folder = folder;
-      if (matches.isNotEmpty &&
-          !_categoryContainsMatch(_category, matches, target)) {
-        _category = _firstMatchingCategory(matches, target) ?? _category;
-        _setting = null;
-      }
+      _setting = null;
     });
   }
 
   void _chooseCategory(SettingsCategory category) {
     if (_category == category.id) return;
-    if (_query.isNotEmpty) {
+    if (_query.isActive) {
       _categoryBeforeSearch = category.id;
       _settingBeforeSearch = null;
     }
@@ -148,34 +151,6 @@ class _SettingsEditorState extends State<SettingsEditor> {
       _setting = null;
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
-  }
-
-  Set<String> _matchingKeys(String query, ConfigurationLayer target) => {
-        for (final match in searchSettings(
-          _catalog.keys.where((key) =>
-              !key.startsWith('[') &&
-              ConfigurationLayers.appliesTo(key, target)),
-          query,
-        ))
-          match.key,
-      };
-
-  bool _categoryContainsMatch(
-      String category, Set<String> matches, ConfigurationLayer target) {
-    return _categories[category]?.any((key) =>
-            matches.contains(key) &&
-            ConfigurationLayers.appliesTo(key, target)) ??
-        false;
-  }
-
-  String? _firstMatchingCategory(
-      Set<String> matches, ConfigurationLayer target) {
-    for (final category in settingsCategories) {
-      if (_categoryContainsMatch(category.id, matches, target)) {
-        return category.id;
-      }
-    }
-    return null;
   }
 
   String? _firstAvailableCategory(ConfigurationLayer target) {
@@ -190,16 +165,15 @@ class _SettingsEditorState extends State<SettingsEditor> {
   }
 
   void _handleSearchChanged(String value) {
-    final query = normalizeSettingsSearchQuery(value);
-    final wasSearching = _query.isNotEmpty;
-    if (!wasSearching && query.isNotEmpty) {
+    final query = SettingsFilterQuery(value);
+    final wasSearching = _query.isActive;
+    if (!wasSearching && query.isActive) {
       _categoryBeforeSearch = _category;
       _settingBeforeSearch = _setting;
     }
-    final matches = query.isEmpty ? <String>{} : _matchingKeys(query, _target);
     setState(() {
       _query = query;
-      if (query.isEmpty) {
+      if (!query.isActive) {
         if (wasSearching) {
           final restore = _categoryBeforeSearch;
           _category = restore != null &&
@@ -212,9 +186,6 @@ class _SettingsEditorState extends State<SettingsEditor> {
         }
         _categoryBeforeSearch = null;
         _settingBeforeSearch = null;
-      } else if (!_categoryContainsMatch(_category, matches, _target)) {
-        _category = _firstMatchingCategory(matches, _target) ?? _category;
-        _setting = null;
       } else {
         _setting = null;
       }
@@ -262,35 +233,52 @@ class _SettingsEditorState extends State<SettingsEditor> {
       for (final category in settingsCategories)
         if (scoped[category.id]!.isNotEmpty) category,
     ];
-    final matchingKeys =
-        _query.isEmpty ? <String>{} : _matchingKeys(_query, _target);
+    final matchingKeys = _query.isActive
+        ? {
+            for (final match in searchSettings(
+              _query.matchingKeys(
+                _catalog.keys.where((key) =>
+                    !key.startsWith('[') &&
+                    ConfigurationLayers.appliesTo(key, _target)),
+                layers,
+                _target,
+              ),
+              _query.text,
+            ))
+              match.key,
+          }
+        : const <String>{};
     final searchCounts = {
       for (final entry in scoped.entries)
         entry.key: entry.value.where(matchingKeys.contains).toSet().length,
     };
-    final directoryCategories = _query.isEmpty
+    final directoryCategories = _query.isActive
         ? categories
-        : categories
             .where((category) => searchCounts[category.id]! > 0)
-            .toList();
+            .toList()
+        : categories;
     final category = [
       for (final group in categories) ...[group, ...group.children],
     ].firstWhere(
-      (item) => item.id == _category && scoped[item.id]!.isNotEmpty,
-      orElse: () => categories.first,
+      (item) =>
+          item.id == _category &&
+          scoped[item.id]!.isNotEmpty &&
+          (!_query.isActive || searchCounts[item.id]! > 0),
+      orElse: () => directoryCategories.firstOrNull ?? categories.first,
     );
-    final keys = _query.isEmpty
-        ? scoped[category.id]!
-        : searchSettings(scoped[category.id]!, _query)
+    final categoryKeys = scoped[category.id]!;
+    final keys = _query.isActive
+        ? searchSettings(categoryKeys.where(matchingKeys.contains), _query.text)
             .map((match) => match.key)
-            .toList(growable: false);
+            .toList(growable: false)
+        : categoryKeys;
     final visibleTree = [
       for (final group in directoryCategories) ...[
         (category: group, parent: null as SettingsCategory?),
         if (_expanded.contains(group.id))
           for (final child in group.children)
             if (scoped[child.id]!.isNotEmpty &&
-                (_query.isEmpty || searchCounts[child.id]! > 0))
+                (!_query.isActive || searchCounts[child.id]! > 0))
               (category: child, parent: group),
       ],
     ];
@@ -307,40 +295,12 @@ class _SettingsEditorState extends State<SettingsEditor> {
             children: [
               _targets(),
               const SizedBox(height: 8),
-              ExcludeFocusTraversal(
-                excluding: true,
-                child: Focus(
-                  onKeyEvent: (_, event) {
-                    if (event is KeyDownEvent &&
-                        event.logicalKey == LogicalKeyboardKey.escape &&
-                        _searchController.text.isNotEmpty) {
-                      _clearSearch();
-                      return KeyEventResult.handled;
-                    }
-                    return KeyEventResult.ignored;
-                  },
-                  child: TextField(
-                    key: const ValueKey('settings-search'),
-                    controller: _searchController,
-                    focusNode: _searchFocus,
-                    onChanged: _handleSearchChanged,
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: '搜索设置',
-                      isDense: true,
-                      border: const OutlineInputBorder(),
-                      suffixIcon: _searchController.text.isEmpty
-                          ? null
-                          : IconButton(
-                              key: const ValueKey('settings-search-clear'),
-                              tooltip: '清除搜索',
-                              onPressed: _clearSearch,
-                              icon: const Icon(Icons.close),
-                            ),
-                    ),
-                  ),
-                ),
+              SettingsSearchField(
+                controller: _searchController,
+                focusNode: _searchFocus,
+                query: _query,
+                onChanged: _handleSearchChanged,
+                onClear: _clearSearch,
               ),
               const SizedBox(height: 8),
               const Divider(height: 1),
@@ -353,7 +313,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
                     category,
                     scoped,
                     searchCounts,
-                    searchActive: _query.isNotEmpty,
+                    searchActive: _query.isActive,
                   );
                   final settings =
                       _settingList(category, keys, layers, stacked: narrow);
@@ -608,10 +568,16 @@ class _SettingsEditorState extends State<SettingsEditor> {
               key, _catalog.lookup(key)?.type, settingSchema(key)),
         )
     ];
+    final language = _query.language;
     double extent(int index) =>
-        presentations[index].collection == null ? rowHeight : rowHeight + 104;
+        language == null && presentations[index].collection != null
+            ? rowHeight + 104
+            : rowHeight;
     final target = _target;
     final folder = _folder;
+    final configured = language == null
+        ? null
+        : layers.configuredKeys(target, languageId: language);
     final roots = widget.configuration.roots;
     final scope = switch (target) {
       ConfigurationLayer.workspace => SettingsJsonScope.workspace,
@@ -634,9 +600,9 @@ class _SettingsEditorState extends State<SettingsEditor> {
         final anchor = anchorContext.findRenderObject()! as RenderBox;
         point = anchor.localToGlobal(Offset(0, anchor.size.height));
       }
-      final inspection = layers.inspect(key);
+      final inspection = layers.inspect(key, languageId: language);
       final values = inspection.layerValues;
-      final copyValue = inspection.lockReason != null
+      final copyValue = language != null || inspection.lockReason != null
           ? inspection.value
           : values.containsKey(target)
               ? values[target]
@@ -655,8 +621,9 @@ class _SettingsEditorState extends State<SettingsEditor> {
           PopupMenuItem(
             key: const ValueKey('settings-action-reset'),
             value: _SettingsRowAction.reset,
-            enabled: scope != SettingsJsonScope.workspace ||
-                widget.workspaceWritable,
+            enabled: language == null &&
+                (scope != SettingsJsonScope.workspace ||
+                    widget.workspaceWritable),
             child: const Text('重置设置'),
           ),
           const PopupMenuDivider(),
@@ -679,6 +646,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
       if (action == _SettingsRowAction.reset) {
         if (_target != target ||
             _folder != folder ||
+            _query.language != null ||
             widget.configuration.roots != roots) {
           return;
         }
@@ -765,7 +733,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
         return KeyEventResult.handled;
       },
       child: Semantics(
-        label: _query.isEmpty
+        label: !_query.isActive
             ? '设置列表 · ${category.label}'
             : '设置搜索结果 · ${category.label} · ${keys.length}',
         container: true,
@@ -779,12 +747,12 @@ class _SettingsEditorState extends State<SettingsEditor> {
           child: ListView.builder(
             controller: _scroll,
             itemExtentBuilder: (index, dimensions) =>
-                _query.isNotEmpty && keys.isEmpty
+                _query.isActive && keys.isEmpty
                     ? dimensions.viewportMainAxisExtent
                     : extent(index),
-            itemCount: _query.isNotEmpty && keys.isEmpty ? 1 : keys.length,
+            itemCount: _query.isActive && keys.isEmpty ? 1 : keys.length,
             itemBuilder: (context, index) {
-              if (_query.isNotEmpty && keys.isEmpty) {
+              if (_query.isActive && keys.isEmpty) {
                 return Center(
                   key: const ValueKey('settings-search-empty'),
                   child: Column(
@@ -803,7 +771,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
                 );
               }
               final key = keys[index];
-              final inspection = layers.inspect(key);
+              final inspection = layers.inspect(key, languageId: language);
               final value = jsonEncode(inspection.value);
               final source = _layerLabel(inspection.source);
               final isSelected = index == selected;
@@ -817,9 +785,11 @@ class _SettingsEditorState extends State<SettingsEditor> {
                       : null);
               final defaults =
                   inspection.layerValues[ConfigurationLayer.defaults];
+              final isConfigured = configured?.contains(key) ??
+                  inspection.layerValues.containsKey(target);
               final status = switch (inspection.source) {
                 ConfigurationLayer.policy => '已锁定',
-                _ when inspection.layerValues.containsKey(target) => '已修改',
+                _ when isConfigured => '已修改',
                 ConfigurationLayer.defaults || null => '默认值',
                 _ => '继承',
               };
@@ -851,7 +821,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
                       setState(() => _setting = key);
                     }
                   },
-                  child: kind != null
+                  child: language == null && kind != null
                       ? SettingsScalarControl(
                           key: ValueKey(
                               (roots, target, folder, key, resetRevision)),
@@ -863,7 +833,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
                           readOnlyReason: readOnlyReason,
                           write: save,
                         )
-                      : collection != null
+                      : language == null && collection != null
                           ? SettingsCollectionControl(
                               key: ValueKey((roots, target, folder, key)),
                               setting: key,
@@ -900,6 +870,8 @@ class _SettingsEditorState extends State<SettingsEditor> {
                                             setting: key,
                                             expanded: Set.of(_expanded),
                                             scrollOffset: _scroll.offset,
+                                            query: _searchController.text,
+                                            languageId: language,
                                           ));
                                           if (mounted && _setting == key) {
                                             _listFocus.requestFocus();
@@ -907,10 +879,10 @@ class _SettingsEditorState extends State<SettingsEditor> {
                                         },
                                   child: const Text('在 settings.json 中编辑'),
                                 ),
-                                    ),
-                                  ),
-                      ),
-                    );
+                              ),
+                            ),
+                ),
+              );
                     final summary = Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
