@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-10 / feat-029 用户键位 JSONC 和运行时重载（Issue #205）
+
+- 活动用户文件支持注释、尾逗号及损坏数组的有效条目恢复。主辅窗随保存和外部替换重载，菜单和分发使用同一有效表。固定版 JSONC 对拍 11/11。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-10-keybindings-jsonc-reload.md)
+
 ### P07 CFG-09 / feat-029 多段键位等待与取消（Issue #204）
 
 - 主辅窗支持条件序列与共享前缀，等待提示和取消共享生命周期。固定版候选 8/8，另复测固定版及工作台等待、出错、失焦与超时场景。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-09-chord-lifecycle.md)
