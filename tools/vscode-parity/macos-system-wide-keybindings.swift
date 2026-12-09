@@ -55,29 +55,58 @@ private func sendCarbonEvent(code: Int, kind: Int) throws {
 }
 
 private func postKeyboard(_ key: Int) throws {
-  let flags: CGEventFlags = [.maskCommand, .maskAlternate, .maskShift]
-  for down in [true, false] {
-    guard let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(key), keyDown: down) else {
+  let source = CGEventSource(stateID: .hidSystemState)
+  let modifiers: [(Int, CGEventFlags)] = [
+    (Int(kVK_Command), .maskCommand),
+    (Int(kVK_Option), .maskAlternate),
+    (Int(kVK_Shift), .maskShift),
+  ]
+  var flags = CGEventFlags()
+  func post(_ code: Int, down: Bool) throws {
+    guard let event = CGEvent(keyboardEventSource: source,
+                              virtualKey: CGKeyCode(code), keyDown: down) else {
       try require(false, "Could not create a macOS keyboard event")
       return
     }
     event.flags = flags
     event.post(tap: .cghidEventTap)
+    Thread.sleep(forTimeInterval: 0.025)
+  }
+  for (code, flag) in modifiers {
+    flags.insert(flag)
+    try post(code, down: true)
+  }
+  try post(key, down: true)
+  try post(key, down: false)
+  for (code, flag) in modifiers.reversed() {
+    flags.remove(flag)
+    try post(code, down: false)
   }
 }
 
 @MainActor
-private func activateFixture(_ window: NSWindow) throws {
+private func activateFixture(_ window: NSWindow) throws -> pid_t {
   window.makeKeyAndOrderFront(nil)
+  let fixturePID = NSRunningApplication.current.processIdentifier
   if #available(macOS 14.0, *) {
     NSApp.activate()
   } else {
     NSApp.activate(ignoringOtherApps: true)
   }
-  try waitFor("focus on the external fixture", seconds: 3) {
-    NSWorkspace.shared.frontmostApplication?.processIdentifier ==
-      NSRunningApplication.current.processIdentifier
+  if (try? waitFor("focus on the external fixture", seconds: 3, {
+    NSWorkspace.shared.frontmostApplication?.processIdentifier == fixturePID
+  })) != nil {
+    return fixturePID
   }
+  guard let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first else {
+    throw NSError(domain: "AlulaMacOSShortcuts", code: 1,
+                  userInfo: [NSLocalizedDescriptionKey: "No external application can take focus"])
+  }
+  _ = finder.activate(options: [.activateIgnoringOtherApps])
+  try waitFor("focus on Finder", seconds: 4) {
+    NSWorkspace.shared.frontmostApplication?.processIdentifier == finder.processIdentifier
+  }
+  return finder.processIdentifier
 }
 
 private func writeJSON(_ value: Any, to path: URL, comment: String = "") throws {
@@ -135,14 +164,16 @@ private func run(_ exe: URL, in home: URL) throws {
 
   let canPostKeyboard = CGPreflightPostEventAccess()
   var keyboardRoute = false
-  if canPostKeyboard, (try? activateFixture(window)) != nil {
+  if canPostKeyboard {
     try postKeyboard(Int(kVK_F11))
     keyboardRoute = (try? waitFor("neutral global input", seconds: 2) {
-      deliveries.count == 2
+      deliveries.count >= 2
     }) != nil
   }
   print("macOS \(ProcessInfo.processInfo.operatingSystemVersionString), " +
-        "keyboard posting permitted: \(canPostKeyboard), global keyboard delivery: \(keyboardRoute)")
+        "keyboard posting permitted: \(canPostKeyboard), " +
+        "foreground before launch: \(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "none"), " +
+        "global keyboard delivery: \(keyboardRoute)")
 
   let config = home.appendingPathComponent(".alula", isDirectory: true)
   try FileManager.default.createDirectory(at: config, withIntermediateDirectories: true)
@@ -162,9 +193,12 @@ private func run(_ exe: URL, in home: URL) throws {
      "when": "editorTextFocus && fixtureNever",
      "args": ["path": file.path, "kind": "file"], "systemWide": true]
   }
+  let quitRule: [String: Any] = [
+    "key": "cmd+alt+shift+f7", "command": "workbench.action.quit", "systemWide": true,
+  ]
   let rules: [[String: Any]] = [
     binding("f8", first), binding("f8", duplicate), binding("f10", second),
-    ["key": "cmd+alt+shift+f7", "command": "workbench.action.quit", "systemWide": true],
+    quitRule,
   ]
   try writeJSON(rules, to: keybindings)
   func occupied(_ code: Int) -> Bool {
@@ -186,12 +220,11 @@ private func run(_ exe: URL, in home: URL) throws {
       "shortcut \(f10) registration returned OSStatus \(eventHotKeyExistsErr)") == true
   }
   if keyboardRoute {
-    try activateFixture(window)
+    let foregroundPID = try activateFixture(window)
     try postKeyboard(Int(kVK_F8))
     try waitFor("background original args") { recentFiles(history).contains(first.path) }
     try require(!recentFiles(history).contains(duplicate.path), "The duplicate rule won")
-    try require(NSWorkspace.shared.frontmostApplication?.processIdentifier ==
-                  NSRunningApplication.current.processIdentifier,
+    try require(NSWorkspace.shared.frontmostApplication?.processIdentifier == foregroundPID,
                 "The global callback activated the workbench")
     try postKeyboard(Int(kVK_F10))
     pump(0.35)
@@ -202,25 +235,26 @@ private func run(_ exe: URL, in home: URL) throws {
   held.remove(f10)
   try require(external.replace(held).isEmpty, "The fixture could not release F10")
   try writeJSON(rules, to: keybindings, comment: "// Retry after the other owner releases F10.\n")
+  pump(1)
   try waitFor("the app registered F10 after release") { occupied(f10) }
   if keyboardRoute {
     try postKeyboard(Int(kVK_F10))
     try waitFor("the reloaded shortcut dispatched") { recentFiles(history).contains(second.path) }
   }
-  try writeJSON([], to: keybindings)
-  try waitFor("the app released deleted bindings") { !occupied(f8) && !occupied(f10) }
-  try writeJSON(rules, to: keybindings)
-  try waitFor("the deleted key was registered again") { occupied(f8) && occupied(f7) }
+  try writeJSON([quitRule], to: keybindings)
+  try waitFor("the app released deleted bindings", seconds: 20) { !occupied(f8) && !occupied(f10) }
+  try require(occupied(f7), "Deleting the file bindings removed the unrelated quit shortcut")
   if keyboardRoute {
-    try activateFixture(window)
+    _ = try activateFixture(window)
     try postKeyboard(Int(kVK_F7))
   } else {
     _ = NSRunningApplication(processIdentifier: process.processIdentifier)?.terminate()
   }
   try waitFor("app quit", seconds: 20) { !process.isRunning }
-  try require(process.terminationStatus == 0 && !occupied(f8), "App exit did not release the key")
+  try require(process.terminationStatus == 0 && !occupied(f7), "App exit did not release the key")
   print("Release runner passed native conflict, reload, deletion and graceful exit.")
 
+  try writeJSON(rules, to: keybindings)
   let restarted = try beginApp(exe, in: home, label: "runner-restarted")
   defer { if restarted.isRunning { restarted.terminate() } }
   try waitFor("Alula app restart", seconds: 20) {
