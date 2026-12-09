@@ -15,6 +15,7 @@ class ChordSequenceProgress extends ValueNotifier<String?> {
   Timer? _deadline;
 
   bool get isPending => _pressed.isNotEmpty;
+  List<KeyChord> get pressedChords => List.unmodifiable(_pressed);
   KeyChord? get singlePressedChord =>
       _pressed.length == 1 ? _pressed.first : null;
 

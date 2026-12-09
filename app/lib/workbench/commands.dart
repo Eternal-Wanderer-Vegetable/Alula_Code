@@ -240,6 +240,9 @@ class CommandService extends ChangeNotifier {
   final CommandRegistry registry;
   final ContextKeyService context;
 
+  /// Observes commands that pass dispatch checks, before user code runs.
+  void Function(String id)? onWillExecute;
+
   void register(Command command) {
     registry.register(command);
     notifyListeners();
@@ -296,12 +299,17 @@ class CommandService extends ChangeNotifier {
     if (!context.matches(command.enablement)) {
       return CommandExecutionStatus.disabled;
     }
-    if (command.runWithPositionalArguments case final run?) {
+    final run = command.runWithPositionalArguments;
+    if (run == null &&
+        strict &&
+        arguments.isNotEmpty &&
+        command.runWithArguments == null) {
+      return CommandExecutionStatus.unsupportedArguments;
+    }
+    onWillExecute?.call(command.id);
+    if (run != null) {
       await run(arguments);
     } else {
-      if (strict && arguments.isNotEmpty && command.runWithArguments == null) {
-        return CommandExecutionStatus.unsupportedArguments;
-      }
       await command.invoke(arguments.firstOrNull);
     }
     return CommandExecutionStatus.executed;

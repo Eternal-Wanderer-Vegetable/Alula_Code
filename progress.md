@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-12 / feat-029 键盘快捷方式故障排查（Issue #212）
+
+- 工作台诊断记录物理键、布局与上下文候选，记录共享前缀等待和实际命令。日志限额 128 条，测试覆盖停用后冻结与窗口释放。固定解析器 6/6。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-12-keybinding-troubleshooting.md)
+
 ### P07 CFG-11 / feat-029 图形键位编辑与复位（Issue #211）
 
 - 键位表支持增改删、When 条件与复位。同命令多键定位到选中规则，保留 JSONC、参数和选区。固定版对拍 9 项，工作台复验保存分派和失败后重试。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybinding-row-edits.md)

@@ -394,6 +394,12 @@ typedef RecordedKeybindingStroke = ({
   String? physical,
 });
 
+typedef KeybindingCandidates = ({
+  int count,
+  bool anyWhenMatches,
+  List<({KeybindingBinding binding, bool whenMatches})> rules,
+});
+
 /// 键位集合：默认表 + 用户覆盖 → 可直接喂给 CallbackShortcuts 的映射。
 class KeybindingSet {
   KeybindingSet._(
@@ -429,6 +435,38 @@ class KeybindingSet {
       }
     }
   }
+
+  /// Snapshot matching prefixes for troubleshooting. Dispatch keeps using its
+  /// normal resolution path, including the focused control's command policy.
+  KeybindingCandidates diagnosticCandidates(
+      List<KeyChord> pressed, bool Function(String?) matchesWhen) {
+    final rules = <({KeybindingBinding binding, bool whenMatches})>[];
+    var count = 0;
+    var anyWhenMatches = false;
+    for (final (chords, bindings) in _bindingGroups) {
+      if (pressed.length > chords.length ||
+          !pressed.indexed
+              .every((event) => chords[event.$1]._matches(event.$2))) {
+        continue;
+      }
+      for (final binding in bindings) {
+        final matches = matchesWhen(binding.when);
+        anyWhenMatches = anyWhenMatches || matches;
+        count++;
+        if (rules.length < 12) {
+          rules.add((binding: binding, whenMatches: matches));
+        }
+      }
+    }
+    return (count: count, anyWhenMatches: anyWhenMatches, rules: rules);
+  }
+
+  String layoutLabelForEvent(KeyChord chord) =>
+      labelForChord(chord._physicalChord ?? chord);
+
+  String physicalLabelForEvent(KeyEvent event) =>
+      _scanCodeLabels[event.physicalKey] ??
+      '0x${event.physicalKey.usbHidUsage.toRadixString(16)}';
 
   /// Locate the effective rule behind a displayed row, including its original
   /// JSON array position for user bindings. This keeps physical codes distinct

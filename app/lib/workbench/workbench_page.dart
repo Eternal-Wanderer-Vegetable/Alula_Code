@@ -167,6 +167,7 @@ import 'chord_sequence_progress.dart';
 import 'composition_shortcut_guard.dart';
 import 'desktop_keyboard_layout.dart';
 import 'keybinding_editing.dart';
+import 'keybinding_troubleshooting.dart';
 import 'keybindings.dart';
 import 'keybindings_table.dart';
 import 'layout_model.dart';
@@ -841,6 +842,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 键位集合（默认表 + 用户 keybindings.json 覆盖，docs/09 W3-2）。
   late KeybindingSet _keybindings;
+  final _keybindingLog = KeybindingTroubleshooting();
+  bool _showKeybindingLog = false;
   DesktopKeyboardLayout? _desktopKeyboardLayout;
   final Set<VoidCallback> _quickOpenCancellations = {};
   int _quickOpenWorkspaceGeneration = 0;
@@ -1563,6 +1566,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ));
     }
 
+    reg(
+      toggleKeybindingsLogCommandId,
+      '开发人员',
+      '切换键盘快捷方式故障排查',
+      () async => _toggleKeybindingTroubleshooting(),
+    );
     _commands.register(createRunCommands(
       _commands,
       notify: (message, {required warning}) {
@@ -4206,6 +4215,80 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return sc == null ? '' : '    $sc';
   }
 
+  void _toggleKeybindingTroubleshooting() {
+    if (_keybindingLog.enabled) {
+      _stopKeybindingTroubleshooting();
+      return;
+    }
+    _keybindingLog.setEnabled(true);
+    _commands.onWillExecute = _keybindingLog.commandInvoked;
+    FocusManager.instance
+      ..addEarlyKeyEventHandler(_observeKeybindingEvent)
+      ..addLateKeyEventHandler(_observeUnhandledKeybindingEvent);
+    const tab = PanelViewTab.diagnostics;
+    setState(() {
+      _showKeybindingLog = true;
+      _layout.showRegion('panel');
+      _panelTab.index = tab.index;
+      _layout.setPanelGroupPaneCollapsed(tab, panelGroupOriginalPane, false);
+    });
+    _onProblemsWorkspaceVisibilityChanged();
+  }
+
+  void _stopKeybindingTroubleshooting() {
+    if (!_keybindingLog.enabled) return;
+    FocusManager.instance
+      ..removeEarlyKeyEventHandler(_observeKeybindingEvent)
+      ..removeLateKeyEventHandler(_observeUnhandledKeybindingEvent);
+    _commands.onWillExecute = null;
+    _keybindingLog.setEnabled(false);
+  }
+
+  KeyEventResult _observeKeybindingEvent(KeyEvent event) {
+    if (_disposing ||
+        _closingWorkbenchWindow ||
+        _mainWindowFocused == false ||
+        (event is! KeyDownEvent && event is! KeyRepeatEvent)) {
+      return KeyEventResult.ignored;
+    }
+    final chord = _commandChordForEvent(event);
+    final pressed = [..._commandChord.pressedChords, chord];
+    final context = _commands.context;
+    final focus = switch (context) {
+      _ when context['filesExplorerFocus'] == true => '文件资源管理器',
+      _ when context['activeEditorTextFocus'] == true => '编辑器',
+      _ when context['inputFocus'] == true => '输入框',
+      _ => '工作台',
+    };
+    final modifiers = [
+      if (chord.control) 'Ctrl',
+      if (chord.shift) 'Shift',
+      if (chord.alt) 'Alt',
+      if (chord.meta) 'Meta',
+    ];
+    _keybindingLog.begin(
+      physical: _keybindings.physicalLabelForEvent(event),
+      logical: event.logicalKey.keyLabel,
+      modifiers: modifiers.isEmpty ? '无修饰键' : modifiers.join('+'),
+      dispatch: chord.display,
+      layout: _keybindings.layoutLabelForEvent(chord),
+      focus: focus,
+      sequence: pressed.map(_keybindings.labelForChord).join(' '),
+      candidates: _keybindings.diagnosticCandidates(
+        pressed,
+        _matchesKeybindingContext,
+      ),
+    );
+    return KeyEventResult.ignored;
+  }
+
+  KeyEventResult _observeUnhandledKeybindingEvent(KeyEvent event) {
+    if (event is KeyDownEvent || event is KeyRepeatEvent) {
+      _keybindingLog.unhandled();
+    }
+    return KeyEventResult.ignored;
+  }
+
   KeyEventResult _dispatchUserShortcut(KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final chord = _commandChordForEvent(event);
@@ -4218,9 +4301,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       matchesWhen: _matchesKeybindingContext,
     );
     if (binding == null || !binding.isUserDefined) return KeyEventResult.ignored;
-    if (binding.isUnbound) return KeyEventResult.skipRemainingHandlers;
+    if (binding.isUnbound) {
+      _keybindingLog.setOutcome('空命令抑制');
+      return KeyEventResult.skipRemainingHandlers;
+    }
     if (_commands.isEnabled(binding.commandId)) {
       _runShortcutCommand(binding, event: event);
+    } else {
+      _keybindingLog.setOutcome('命令不可用');
     }
     return KeyEventResult.handled;
   }
@@ -30402,11 +30490,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _commands.byId(binding.commandId) != null,
       primaryFocus: FocusManager.instance.primaryFocus,
     );
-    if (result.binding case final binding?
-        when _commands.isEnabled(binding.commandId)) {
-      _runShortcutCommand(
-        binding,
-        event: event is KeyDownEvent ? event : null,
+    if (result.binding case final binding?) {
+      if (_commands.isEnabled(binding.commandId)) {
+        _runShortcutCommand(
+          binding,
+          event: event is KeyDownEvent ? event : null,
+        );
+      } else {
+        _keybindingLog.setOutcome('命令不可用');
+      }
+    } else if (result.handled) {
+      _keybindingLog.setOutcome(
+        _commandChord.isPending ? '共享前缀，等待下一段' : '多段键位未分派',
       );
     }
     return result.handled;
@@ -30419,6 +30514,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   KeyEventResult? _deferPlatformTextKey(KeyEvent event) {
     if (!isPlatformTextInputKey(event)) return null;
+    _keybindingLog.setOutcome('交由平台文本输入');
     _clearPendingCommandChord();
     return KeyEventResult.skipRemainingHandlers;
   }
@@ -30457,6 +30553,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       matchesWhen: _matchesKeybindingContext,
     );
     if (currentBinding?.isUnbound == true) {
+      _keybindingLog.setOutcome('空命令抑制');
       return KeyEventResult.skipRemainingHandlers;
     }
     if (_handleNotificationPrimaryShortcut(currentChord) ||
@@ -36871,6 +36968,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _stopKeybindingTroubleshooting();
+    _keybindingLog.dispose();
     _desktopKeyboardLayout?.dispose();
     _keybindingsTableRevision.dispose();
     _syncDocumentSymbolPicker?.call();
@@ -46722,7 +46821,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   String _standardPanelTitle(PanelViewTab tab) => switch (tab) {
-        PanelViewTab.diagnostics => '诊断',
+        PanelViewTab.diagnostics => _showKeybindingLog ? '键盘快捷方式日志' : '诊断',
         PanelViewTab.completions => '补全',
         PanelViewTab.syntax => '语法 (Tree-sitter)',
         PanelViewTab.gitDiff => 'Git Diff',
@@ -46730,6 +46829,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildStandardPanelBody(PanelViewTab tab) {
     final original = switch (tab) {
+      PanelViewTab.diagnostics when _showKeybindingLog =>
+        KeybindingTroubleshootingPanel(
+          log: _keybindingLog,
+          onToggle: _toggleKeybindingTroubleshooting,
+          onShowProblems: _openProblems,
+        ),
       PanelViewTab.diagnostics => Focus(
           key: const ValueKey('problems-panel-focus'),
           focusNode: _problemsPanelFocus,
@@ -48002,10 +48107,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     const tab = PanelViewTab.diagnostics;
     setState(() {
+      _showKeybindingLog = false;
       _layout.showRegion('panel');
       _panelTab.index = tab.index;
       _layout.setPanelGroupPaneCollapsed(tab, panelGroupOriginalPane, false);
     });
+    _onProblemsWorkspaceVisibilityChanged();
     if (preserveFocus) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -48091,6 +48198,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   bool get _problemsViewActive =>
+      !_showKeybindingLog &&
       !_layout.isCollapsed('panel') &&
       _panelTab.index == PanelViewTab.diagnostics.index &&
       !(_layout.root.panelGroupCollapsedPanes[PanelViewTab.diagnostics]

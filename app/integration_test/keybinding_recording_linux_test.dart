@@ -1,8 +1,10 @@
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/jsonc.dart';
+import 'package:alula_app/workbench/keybinding_troubleshooting.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/keybindings_table.dart';
 import 'package:alula_app/workbench/layout_store.dart';
@@ -46,11 +48,15 @@ void main() {
     final manager = await KeyboardLayoutManager.instance();
     expect(manager.supported, isTrue);
     final directory = Directory.systemTemp.createTempSync('alula-xkb-record-');
+    final workspace = Directory(p.join(directory.path, 'workspace'))
+      ..createSync();
+    File(p.join(workspace.path, 'fixture.txt')).writeAsStringSync('Start');
     final userKeys = File(p.join(directory.path, 'keybindings.json'))
       ..writeAsStringSync('[]\n');
     late CommandService commands;
     await tester.pumpWidget(MaterialApp(
       home: WorkbenchPage(
+        autoFolder: workspace.path,
         sessionStore:
             SessionStore(path: p.join(directory.path, 'session.json')),
         layoutStore: LayoutStore(path: p.join(directory.path, 'layout.json')),
@@ -192,5 +198,76 @@ void main() {
         'parity-cfg-11 XKB row edits add replace when remove reset passed');
     await press(LogicalKeyboardKey.escape);
     await opened;
+
+    final invoked = <String>[];
+    for (final id in ['fixture.hit', 'fixture.guard', 'fixture.chord']) {
+      commands.register(Command(
+        id: id,
+        title: id,
+        category: '',
+        run: () async => invoked.add(id),
+      ));
+    }
+    userKeys.writeAsStringSync('''
+[
+  {"key":"ctrl+shift+z","command":"fixture.hit","when":"editorTextFocus"},
+  {"key":"f10","command":"fixture.guard","when":"fixtureFlag"},
+  {"key":"ctrl+k f9","command":"fixture.chord","when":"editorTextFocus"}
+]
+''');
+    await waitForReload();
+    await tester.tap(find.text('fixture.txt').first);
+    await tester.pumpAndSettle();
+    final editor = tester
+        .widget<RustTextInputField>(find.byType(RustTextInputField))
+        .focusNode!;
+    editor.requestFocus();
+    await tester.pumpAndSettle();
+    await commands.execute(toggleKeybindingsLogCommandId);
+    await tester.pumpAndSettle();
+    final log = tester
+        .widget<KeybindingTroubleshootingPanel>(
+            find.byType(KeybindingTroubleshootingPanel))
+        .log;
+    expect(editor.hasPrimaryFocus, isTrue);
+
+    await sendPhysical([37, 50, 29]); // Ctrl+Shift+KeyY on German XKB.
+    expect(log.entries.last, contains('原始按键 KeyY · 逻辑键 Z'));
+    expect(log.entries.last, contains('布局 Ctrl+Shift+Z'));
+    expect(log.entries.last, contains('匹配命令 fixture.hit'));
+    await sendPhysical([24]); // KeyQ.
+    expect(log.entries.last, contains('没有键位候选'));
+    await sendPhysical([76]); // F10.
+    expect(log.entries.last, contains('When fixtureFlag · 不成立'));
+    expect(log.entries.last, contains('候选的 When 条件均不成立'));
+    await sendPhysical([37, 45]); // Ctrl+K.
+    expect(log.entries.last, contains('共享前缀，等待下一段'));
+    await sendPhysical([75]); // F9.
+    expect(log.entries.last, contains('匹配命令 fixture.chord'));
+    expect(invoked, ['fixture.hit', 'fixture.chord']);
+
+    await commands.execute('workbench.view.explorer');
+    await tester.pumpAndSettle();
+    await sendPhysical([37, 50, 29]);
+    expect(invoked, ['fixture.hit', 'fixture.chord']);
+    expect(log.entries.last, contains('焦点 文件资源管理器'));
+    expect(log.entries.last, contains('When editorTextFocus · 不成立'));
+    final frozen = log.entries;
+    await commands.execute(toggleKeybindingsLogCommandId);
+    editor.requestFocus();
+    await tester.pumpAndSettle();
+    await sendPhysical([37, 50, 29]);
+    expect(log.entries, frozen);
+    expect(invoked, ['fixture.hit', 'fixture.chord', 'fixture.hit']);
+    await commands.execute(toggleKeybindingsLogCommandId);
+    await tester.pumpAndSettle();
+    await sendPhysical([24]);
+    expect(log.entries, hasLength(frozen.length + 1));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    expect(log.entries, isEmpty);
+    expect(commands.onWillExecute, isNull);
+    debugPrint(
+        'parity-cfg-12 XKB KeyY/Z dispatch, miss, when, shared prefix, focus, toggle and disposal passed');
   }, skip: !Platform.isLinux);
 }
