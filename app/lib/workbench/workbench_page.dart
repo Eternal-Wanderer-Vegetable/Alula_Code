@@ -56,6 +56,7 @@ import '../editor/editor_minimap_markers.dart';
 import '../editor/editor_sticky_scroll.dart';
 import '../editor/editor_folding.dart';
 import '../configuration/configuration_defaults.dart';
+import '../configuration/configuration_layers.dart';
 import '../configuration/configuration_policy.dart';
 import '../editor/editor_rendering.dart';
 import '../editor/editor_scroll_controller.dart';
@@ -153,6 +154,7 @@ import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
 import 'recent_history_store.dart';
 import 'settings_editor.dart';
+import 'settings_file_snapshot.dart';
 import 'settings_json.dart';
 import 'settings_json_schema.dart';
 import 'settings_jsonc_tree.dart';
@@ -20457,36 +20459,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return settings;
     }
 
-    Map<String, Object?> read(String path, Map<String, Object?> fallback) {
-      if (!shouldRead(path)) return fallback;
-      try {
-        return reuseUnchanged(readExplorerConfiguration(path), fallback);
-      } on FileSystemException {
+    final fileProblems = <String, ({String message, bool canOpen})>{};
+    Map<String, Object?> read(String path, Map<String, Object?> fallback,
+        {bool workspaceFile = false}) {
+      if (!shouldRead(path)) {
+        if (cached?.fileProblems[path] case final problem?) {
+          fileProblems[path] = problem;
+        }
         return fallback;
-      } on FormatException {
+      }
+      try {
+        final bytes = _readSettingsBytes(File(path));
+        if (bytes == null) return fallback.isEmpty ? fallback : const {};
+        final snapshot = parseSettingsFile(utf8.decode(bytes),
+            workspaceFile: workspaceFile);
+        if (snapshot.error case final error?) {
+          fileProblems[path] = (message: error, canOpen: true);
+        }
+        return reuseUnchanged(snapshot.values, fallback);
+      } on FileSystemException catch (error) {
+        fileProblems[path] = (message: error.message, canOpen: false);
+        return fallback;
+      } on FormatException catch (error) {
+        fileProblems[path] = (message: error.message, canOpen: true);
         return fallback;
       }
     }
 
     final user = read(_userSettingsPath, previous?.user ?? const {});
-    Map<String, Object?> workspace = const {};
-    if (_workspaceFile case final file?) {
-      final fallback = cached?.workspace ?? file.settings;
-      workspace = fallback;
-      if (shouldRead(file.path)) {
-        try {
-          workspace =
-              reuseUnchanged(WorkspaceFile.read(file.path).settings, fallback);
-        } on PathNotFoundException {
-          // Keep the open workspace and its roots, but remove its settings layer.
-          workspace = fallback.isEmpty ? fallback : const {};
-        } on FileSystemException {
-          // Keep the last readable settings when the source is unavailable.
-        } on FormatException {
-          // Keep the last valid settings while an external write is incomplete.
-        }
-      }
-    }
+    // The active workspace keeps its roots when its manifest is changed or deleted.
+    final workspace = switch (_workspaceFile) {
+      final file? =>
+        read(file.path, cached?.workspace ?? file.settings, workspaceFile: true),
+      null => const <String, Object?>{},
+    };
     final folders = {
       for (final root in _workspaceRoots.paths)
         root: read(
@@ -20497,7 +20503,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final sameWindowLayers = cached != null &&
         identical(user, cached.user) &&
         identical(workspace, cached.workspace);
-    if (sameWindowLayers && mapEquals(folders, cached.folders)) {
+    if (sameWindowLayers &&
+        mapEquals(folders, cached.folders) &&
+        mapEquals(fileProblems, cached.fileProblems)) {
       return cached;
     }
 
@@ -20535,6 +20543,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ])
           key: windowSettings.getValue(key),
       }),
+      fileProblems: fileProblems,
       autoReveal: switch (windowSettings.getValue('explorer.autoReveal')) {
         false => ExplorerAutoReveal.off,
         'focusNoScroll' => ExplorerAutoReveal.focusNoScroll,
@@ -21883,18 +21892,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final (:path, :workspaceFile) =
         _settingsJsonTarget(arguments.scope, folder: arguments.folder);
 
+    final keys = arguments.edit.path;
+    final setting = keys.firstOrNull;
+    final key = setting != null && setting.startsWith('[')
+        ? keys.skip(1).firstOrNull
+        : setting;
+    final policy = key == null ? null : widget.readConfigurationPolicy(key);
+    if (policy != null) {
+      throw FormatException(
+        '$path：$key：${configurationPolicyLockReason(policy)}',
+      );
+    }
     try {
-      final keys = arguments.edit.path;
-      final setting = keys.firstOrNull;
-      final key = setting != null && setting.startsWith('[')
-          ? keys.skip(1).firstOrNull
-          : setting;
-      final policy = key == null ? null : widget.readConfigurationPolicy(key);
-      if (policy != null) {
-        throw FormatException(
-          '$key：${configurationPolicyLockReason(policy)}',
-        );
-      }
       _writeSettingsFile(core, path, (source) {
         return arguments.edit.apply(
           source,
@@ -21902,6 +21911,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         );
       }, workspaceFile: workspaceFile);
     } on FormatException catch (error) {
+      _notifyOperationFailure(
+        message: '无法修改 $path：${error.message}',
+        source: '首选项',
+        sourceId: 'alula.settings',
+        retryLabel: '打开设置 JSON',
+        retry: () async {
+          if (_configurationPaths.any((candidate) => _pathsEqual(candidate, path)) &&
+              File(path).existsSync()) {
+            await _openSettingsEditor(path);
+          }
+        },
+      );
       throw FormatException(
         '$path：${error.message}',
         error.source,
@@ -21998,6 +22019,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _maxSettingsBytes = 4 * 1024 * 1024;
 
   Uint8List? _readSettingsBytes(File file) {
+    final type = file.statSync().type;
+    if (type != FileSystemEntityType.file &&
+        type != FileSystemEntityType.notFound) {
+      throw FileSystemException('配置路径必须是普通文件', file.path);
+    }
     final RandomAccessFile reader;
     try {
       reader = file.openSync();
@@ -22050,7 +22076,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     } on FormatException catch (error) {
       _reportSettingsOpenFailure('$path：${error.message}');
-      return;
+      // The manifest is still editable when inserting the settings section fails.
+      if (!File(path).existsSync()) return;
     } on AlulaException catch (error) {
       _reportSettingsOpenFailure('$path：${error.code} ${error.detail}');
       return;
@@ -22280,6 +22307,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       key: ValueKey('settings-editor-${input.id}'),
       focusNode: _focusNodeFor(group, input),
       workspaceWritable: !_workspaceRoots.isUntitled || _workspaceFile != null,
+      fileProblem: (target, folder) {
+        if (snapshot.fileProblems.isEmpty) return null;
+        final root = _workspaceRoot;
+        final path = switch (target) {
+          ConfigurationLayer.user => _userSettingsPath,
+          ConfigurationLayer.workspace => _workspaceFile?.path ??
+              (root == null ? null : _folderSettingsPath(root)),
+          ConfigurationLayer.folder =>
+            folder == null ? null : _folderSettingsPath(folder),
+          _ => null,
+        };
+        final problem = snapshot.fileProblems[path];
+        if (path == null || problem == null) return null;
+        return (
+          message: '${p.basename(path)}：${problem.message}',
+          open: problem.canOpen
+              ? () => unawaited(_openSettingsEditor(path))
+              : null,
+        );
+      },
       restorePosition: () {
         final position = _settingsJsonReturnPositions[input];
         _settingsJsonReturnPositions[input] = null;
@@ -22301,7 +22348,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         } on FileSystemException catch (error) {
           return error.message;
         } on AlulaException catch (error) {
-          return error.detail;
+          return error.code == 'ReadOnlyFile'
+              ? '设置文件为只读。恢复写权限后可重试。'
+              : '设置保存失败（${error.code}）：${error.detail}';
         } on StateError catch (error) {
           return error.message;
         }
@@ -28239,6 +28288,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final pathChanged = oldPath == null ||
         _canonicalPath(oldPath) != _canonicalPath(targetPath);
 
+    final protectSettings = !pathChanged &&
+        _configurationPaths.any((path) => _pathsEqual(path, targetPath));
+    Uint8List? expectedSettings;
+    if (protectSettings) {
+      final read = _readSettingsSaveVersion(doc, targetPath);
+      if (!read.ok || !canSave()) return false;
+      expectedSettings = read.bytes;
+    }
+
     if (!pathChanged && doc.diskState == DiskDocumentState.missing) {
       setState(() => _statusDetail = '${doc.name} 已不在原路径；缓冲区仍保留，请使用“另存为”保存');
       return false;
@@ -28334,6 +28392,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final captureHistory = pathChanged ||
           doc.doc.isDirty ||
           targetOptions != doc.savedFileOptions;
+      if (protectSettings) {
+        final read = _readSettingsSaveVersion(doc, targetPath);
+        if (!read.ok) return false;
+        if (!listEquals(expectedSettings, read.bytes)) {
+          setState(() {
+            if (read.bytes != null) doc.diskState = DiskDocumentState.conflict;
+            _statusDetail = '${doc.name} 在保存期间发生变化，本地编辑已保留';
+          });
+          return false;
+        }
+      }
       doc.doc.saveFile(targetPath, options: targetOptions);
       if (captureHistory) unawaited(_recordLocalHistory(targetPath));
       doc.doc.markSaved();
@@ -28376,13 +28445,52 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           doc.diskState = DiskDocumentState.readOnly;
         }
       });
-      _notifySaveFailure(doc, e);
+      _notifySaveFailure(doc, e, retrySettings: protectSettings);
       return false;
     } finally {
       doc._shared.pendingSave = null;
       pending.complete();
       if (mounted) setState(() {});
     }
+  }
+
+  /// Recheck the known savepoint even before filesystem watchers deliver
+  /// an event, and keep the exact bytes that the user agreed to overwrite.
+  ({bool ok, Uint8List? bytes}) _readSettingsSaveVersion(
+      OpenDoc doc, String path) {
+    try {
+      final bytes = _readSettingsBytes(File(path));
+      final previous = doc.diskState;
+      if (bytes == null) {
+        doc.diskState = DiskDocumentState.missing;
+      } else {
+        final disk = _readDiskDocument(doc.doc.core, path,
+            preferredEncoding: doc.savedFileOptions.encoding);
+        if (!doc.doc.savepointMatches(disk.content) ||
+            disk.options != doc.savedFileOptions) {
+          doc.diskState = DiskDocumentState.conflict;
+        } else if (previous == DiskDocumentState.missing ||
+            previous == DiskDocumentState.unavailable) {
+          doc.diskState = DiskDocumentState.current;
+        }
+      }
+      if (doc.diskState != previous) setState(() {});
+      return (ok: true, bytes: bytes);
+    } on AlulaException catch (error) {
+      _settingsSaveReadFailed(doc, error.code);
+    } on FileSystemException catch (error) {
+      _settingsSaveReadFailed(doc, error.message);
+    } on FormatException catch (error) {
+      _settingsSaveReadFailed(doc, error.message);
+    }
+    return (ok: false, bytes: null);
+  }
+
+  void _settingsSaveReadFailed(OpenDoc doc, String detail) {
+    setState(() {
+      doc.diskState = DiskDocumentState.unavailable;
+      _statusDetail = '无法核对 ${doc.name} 的磁盘版本：$detail';
+    });
   }
 
   Future<void> _findLocalHistoryEntry() async {
@@ -29245,7 +29353,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// LAY-18c：保存失败按（文档 id + 错误码）跃迁通知一次；成功保存后清除记录，
   /// 同一文档再次失败仍会重新提示。既有状态栏/另存为横幅保持原样。
-  void _notifySaveFailure(OpenDoc doc, AlulaException error) {
+  void _notifySaveFailure(OpenDoc doc, AlulaException error,
+      {required bool retrySettings}) {
+    final failedPath = doc.path;
     final key = '${doc.id}:${error.code}';
     if (!_saveFailureNotified.add(key)) return;
     _notifications.notify(
@@ -29254,6 +29364,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       source: '文件',
       sourceId: 'alula.files',
       actions: [
+        if (retrySettings && failedPath != null)
+          WorkbenchNotificationAction(
+            label: '重试保存',
+            key: 'retry-settings-save',
+            run: () async {
+              if (!mounted ||
+                  _disposing ||
+                  doc._shared.closed ||
+                  doc.path != failedPath ||
+                  !_configurationPaths.any((path) => _pathsEqual(path, failedPath))) {
+                return;
+              }
+              _saveFailureNotified.remove(key);
+              await _saveDocToPath(doc, failedPath);
+            },
+          ),
         WorkbenchNotificationAction(
           label: '另存为…',
           key: 'save-as',
@@ -44757,6 +44883,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final actions = switch (doc.diskState) {
       DiskDocumentState.current => const <Widget>[],
       DiskDocumentState.conflict => <Widget>[
+          if (_configurationPaths.any((path) => _pathsEqual(path, doc.path!)))
+            TextButton(
+              key: const ValueKey('external-compare'),
+              onPressed: () => _compareDocumentWithSaved(
+                  doc, () => _active?.sameDocumentAs(doc) == true),
+              child: const Text('比较'),
+            ),
           TextButton(
             key: const ValueKey('external-reload'),
             onPressed: _revertActive,
@@ -50798,6 +50931,7 @@ typedef _ExplorerSettings = ({
   Map<String, Object?> user,
   Map<String, Object?> workspace,
   Map<String, Map<String, Object?>> folders,
+  Map<String, ({String message, bool canOpen})> fileProblems,
   bool compact,
   ExplorerFileNesting nesting,
   ExplorerSort sort,

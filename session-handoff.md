@@ -4,6 +4,9 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #193 实现设置损坏、文件写失败和外部冲突恢复。读盘恢复位于 `app/lib/workbench/settings_file_snapshot.dart`，工作台的 Settings 提示与保存检查位于 `app/lib/workbench/workbench_page.dart`。专项和定版参考见[验收记录](docs/diagnostics/2026-12-09-p07/parity-cfg-07-settings-recovery.md)。
+- 本切片无已知实现阻塞。下一会话先核对 #193 关联 PR、其提交的 CI 与最新 main，再按 docs/03 选取下一独立切片。
+
 - Issue #192 完成设置生效时机。实时事件与重启提示位于 `app/lib/workbench/workbench_page.dart`，启动取值及进程重启位于 `app/lib/workbench/window_chrome_configuration.dart` 和 `app/lib/main.dart`。下次先核对关联 PR 与最新 main，再按 docs/03 接续。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-setting-activation.md)
 
 - Issue #191 完成设置文件热更新切片。工作台中的读盘队列、作用域与生命周期位于 `app/lib/workbench/workbench_page.dart`，非递归目录监听复用 `app/lib/workspace/workspace_watcher.dart`。[验收和复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-configuration-reload.md)

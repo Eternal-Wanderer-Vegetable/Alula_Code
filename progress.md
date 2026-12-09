@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-07 / feat-029 设置损坏与保存恢复（Issue #193）
+
+- 损坏 JSONC 保留当前文件中完整的设置，Settings 提供到原文件的入口。配置编辑器比较磁盘和草稿，确认覆盖后检查磁盘字节，遇到只读或写失败可重试。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-settings-recovery.md)
+
 ### P07 CFG-07 / feat-029 设置生效时机（Issue #192）
 
 - 即时设置继续刷新现有窗口。用户标题栏样式保存后提示重启，取消保留窗口与草稿，确认先写会话 journal 再启动替代进程。固定版同时验证桌面重启与 Web 重载反馈。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-setting-activation.md)
