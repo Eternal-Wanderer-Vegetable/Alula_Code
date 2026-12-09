@@ -162,6 +162,7 @@ import 'jsonc_edit.dart';
 import 'layout_controller.dart';
 import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
+import 'desktop_keyboard_layout.dart';
 import 'keybindings.dart';
 import 'layout_model.dart';
 import 'layout_store.dart';
@@ -455,6 +456,7 @@ class WorkbenchPage extends StatefulWidget {
     LayoutStore? layoutStore,
     SessionStore? sessionStore,
     KeybindingsStore? keybindingsStore,
+    this.keyboardLayoutManager,
     this.windowControls = false,
     this.definitionRequest,
     this.referencesRequest,
@@ -502,6 +504,9 @@ class WorkbenchPage extends StatefulWidget {
 
   /// 键位覆盖文件（测试注入临时路径）。
   final KeybindingsStore keybindingsStore;
+
+  @visibleForTesting
+  final KeyboardLayoutManager? keyboardLayoutManager;
 
   @visibleForTesting
   final ConfigurationPolicyReader readConfigurationPolicy;
@@ -828,6 +833,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 键位集合（默认表 + 用户 keybindings.json 覆盖，docs/09 W3-2）。
   late final KeybindingSet _keybindings;
+  DesktopKeyboardLayout? _desktopKeyboardLayout;
   final Set<VoidCallback> _quickOpenCancellations = {};
   int _quickOpenWorkspaceGeneration = 0;
   Timer? _stateSaveTimer;
@@ -1428,6 +1434,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _layout.addListener(_onProblemsWorkspaceVisibilityChanged);
     _keybindings =
         KeybindingSet.load(userJson: widget.keybindingsStore.tryLoadText());
+    if (widget.windowControls || widget.keyboardLayoutManager != null) {
+      _desktopKeyboardLayout = DesktopKeyboardLayout((layout) {
+        _clearPendingCommandChord();
+        setState(() => _keybindings.keyboardLayout = layout);
+      }, manager: widget.keyboardLayoutManager);
+    }
     final savedCommandIds = _commandHistoryStore.load().commandIds;
     _commandHistory = CommandHistory(commandIds: [
       for (final id in savedCommandIds) _workbenchCommandAliases[id] ?? id,
@@ -4119,24 +4131,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     _runCommand(binding.commandId, arguments: binding.arguments);
-  }
-
-  KeyEventResult _handleLockedScrollHoldShortcut(
-    KeyEvent event,
-    Iterable<MapEntry<SingleActivator, KeybindingBinding>> bindings,
-  ) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    for (final entry in bindings) {
-      if (entry.key.accepts(event, HardwareKeyboard.instance)) {
-        if (event is KeyDownEvent) {
-          _runShortcutCommand(entry.value, event: event);
-        }
-        return KeyEventResult.handled;
-      }
-    }
-    return KeyEventResult.ignored;
   }
 
   /// 执行命令（键位/菜单/面板统一出口）；未知 id（用户键位指向不存在的命令）
@@ -30169,13 +30163,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             event.physicalKey == PhysicalKeyboardKey.backslash
         ? LogicalKeyboardKey.backslash
         : key;
-    final currentChord = KeyChord(
-      key: chordKey,
-      control: ctrl,
-      shift: shift,
-      alt: alt,
-      meta: meta,
-    );
+    final currentChord = KeyChord.fromEvent(event, logicalKey: chordKey);
     if (_awaitingMoveSelectionChord) {
       if (key == LogicalKeyboardKey.controlLeft ||
           key == LogicalKeyboardKey.controlRight ||
@@ -32922,15 +32910,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final chord = _handleCommandChord(event, permittedCommands: allowed);
     if (chord != KeyEventResult.ignored) return chord;
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final keyboard = HardwareKeyboard.instance;
     final binding = _keybindings.bindingForChord(
-      KeyChord(
-        key: event.logicalKey,
-        control: keyboard.isControlPressed,
-        shift: keyboard.isShiftPressed,
-        alt: keyboard.isAltPressed,
-        meta: keyboard.isMetaPressed,
-      ),
+      KeyChord.fromEvent(event),
       matchesWhen: _commands.context.matches,
     );
     if (binding == null ||
@@ -33378,15 +33359,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     if (chord != KeyEventResult.ignored) return chord;
 
-    final keyboard = HardwareKeyboard.instance;
     final binding = _keybindings.bindingForChord(
-      KeyChord(
-        key: event.logicalKey,
-        control: keyboard.isControlPressed,
-        shift: keyboard.isShiftPressed,
-        alt: keyboard.isAltPressed,
-        meta: keyboard.isMetaPressed,
-      ),
+      KeyChord.fromEvent(event),
       matchesWhen: _commands.context.matches,
     );
     if (binding == null ||
@@ -36461,15 +36435,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   VoidCallback? _quickInputFocusTransfer(KeyEvent event) {
-    final keyboard = HardwareKeyboard.instance;
     final binding = _keybindings.bindingForChord(
-      KeyChord(
-        key: event.logicalKey,
-        control: keyboard.isControlPressed,
-        shift: keyboard.isShiftPressed,
-        alt: keyboard.isAltPressed,
-        meta: keyboard.isMetaPressed,
-      ),
+      KeyChord.fromEvent(event),
       matchesWhen: _commands.context.matches,
     );
     final id = binding?.commandId;
@@ -36640,6 +36607,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _desktopKeyboardLayout?.dispose();
     _syncDocumentSymbolPicker?.call();
     _localLockedScrollHold.cancel(notify: false);
     _clearLockedScrollAnchors();
@@ -36963,27 +36931,39 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         )
         .entries
         .where((entry) => _commands.isEnabled(entry.value.commandId));
-    final holdBindings =
-        shortcutBindings.where((entry) => _isLockedScrollHoldBinding(entry.value));
-
+    final pageShortcuts = <SingleActivator, VoidCallback>{
+      if (_commands.isEnabled('editor.cursorPageUp'))
+        const SingleActivator(LogicalKeyboardKey.pageUp): () =>
+            _runCommand('editor.cursorPageUp'),
+      if (_commands.isEnabled('editor.cursorPageUpSelect'))
+        const SingleActivator(LogicalKeyboardKey.pageUp, shift: true): () =>
+            _runCommand('editor.cursorPageUpSelect'),
+      if (_commands.isEnabled('editor.cursorPageDown'))
+        const SingleActivator(LogicalKeyboardKey.pageDown): () =>
+            _runCommand('editor.cursorPageDown'),
+      if (_commands.isEnabled('editor.cursorPageDownSelect'))
+        const SingleActivator(LogicalKeyboardKey.pageDown, shift: true):
+            () => _runCommand('editor.cursorPageDownSelect'),
+    };
     return Scaffold(
-      body: CallbackShortcuts(
-        bindings: {
-          if (_commands.isEnabled('editor.cursorPageUp'))
-            const SingleActivator(LogicalKeyboardKey.pageUp): () =>
-                _runCommand('editor.cursorPageUp'),
-          if (_commands.isEnabled('editor.cursorPageUpSelect'))
-            const SingleActivator(LogicalKeyboardKey.pageUp, shift: true): () =>
-                _runCommand('editor.cursorPageUpSelect'),
-          if (_commands.isEnabled('editor.cursorPageDown'))
-            const SingleActivator(LogicalKeyboardKey.pageDown): () =>
-                _runCommand('editor.cursorPageDown'),
-          if (_commands.isEnabled('editor.cursorPageDownSelect'))
-            const SingleActivator(LogicalKeyboardKey.pageDown, shift: true):
-                () => _runCommand('editor.cursorPageDownSelect'),
-          for (final entry in shortcutBindings)
-            if (!_isLockedScrollHoldBinding(entry.value))
-              entry.key: () => _runShortcutCommand(entry.value),
+      body: Focus(
+        canRequestFocus: false,
+        onKeyEvent: (_, event) {
+          final keyboard = HardwareKeyboard.instance;
+          for (final entry in shortcutBindings) {
+            if (entry.key.accepts(event, keyboard)) {
+              _runShortcutCommand(entry.value,
+                  event: event is KeyDownEvent ? event : null);
+              return KeyEventResult.handled;
+            }
+          }
+          for (final entry in pageShortcuts.entries) {
+            if (entry.key.accepts(event, keyboard)) {
+              entry.value();
+              return KeyEventResult.handled;
+            }
+          }
+          return KeyEventResult.ignored;
         },
         child: Focus(
           focusNode: _workbenchKeyboardFocus,
@@ -36995,7 +36975,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               _closeLayoutCustomization();
               return KeyEventResult.handled;
             }
-            final chord = _handleCommandChord(
+            return _handleCommandChord(
               event,
               permittedCommands: const {
                 exitZenModeCommandId,
@@ -37015,9 +36995,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ..._hierarchyOpenCommands,
               },
             );
-            return chord == KeyEventResult.ignored
-                ? _handleLockedScrollHoldShortcut(event, holdBindings)
-                : chord;
           },
           child: Stack(
             fit: StackFit.expand,
@@ -37030,6 +37007,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 maintainState: widget.windowControls,
                 child: AlulaTitleBar(
                   commands: _commands,
+                  keybindings: _keybindings,
                   windowTitle: windowTitle,
                   notificationButton:
                       notificationInTitleBar ? notificationButton : null,
@@ -37443,15 +37421,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    final keyboard = HardwareKeyboard.instance;
     final binding = _keybindings.bindingForChord(
-      KeyChord(
-        key: event.logicalKey,
-        control: keyboard.isControlPressed,
-        shift: keyboard.isShiftPressed,
-        alt: keyboard.isAltPressed,
-        meta: keyboard.isMetaPressed,
-      ),
+      KeyChord.fromEvent(event),
       matchesWhen: _commands.context.matches,
     );
     if (binding == null ||
@@ -42627,14 +42598,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           key == LogicalKeyboardKey.metaRight) {
         return KeyEventResult.ignored;
       }
-      final keyboard = HardwareKeyboard.instance;
-      final chord = KeyChord(
-        key: event.logicalKey,
-        control: keyboard.isControlPressed,
-        shift: keyboard.isShiftPressed,
-        alt: keyboard.isAltPressed,
-        meta: keyboard.isMetaPressed,
-      );
+      final chord = KeyChord.fromEvent(event);
       final binding = _keybindings.bindingForChord(
         chord,
         matchesWhen: _commands.context.matches,
@@ -43209,7 +43173,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         .entries
         .where((entry) =>
             entry.value.commandId == commandId &&
-            held.contains(entry.key.trigger))
+            entry.key.pressedLogicalKey(keyboard) != null)
         .firstOrNull
         ?.key;
     final releaseKeys = <LogicalKeyboardKey>{
@@ -43232,7 +43196,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     return QuickInputNavigation(
       startAtLast: reverse,
-      cycleKey: trigger?.trigger ?? LogicalKeyboardKey.tab,
+      cycleKey: trigger?.pressedLogicalKey(keyboard) ?? LogicalKeyboardKey.tab,
       acceptOnRelease: releaseKeys.intersection(held),
     );
   }
@@ -48019,14 +47983,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   KeyEventResult _onProblemsPaneKey(FocusNode _, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final keyboard = HardwareKeyboard.instance;
-    final chord = KeyChord(
-      key: event.logicalKey,
-      control: keyboard.isControlPressed,
-      shift: keyboard.isShiftPressed,
-      alt: keyboard.isAltPressed,
-      meta: keyboard.isMetaPressed,
-    );
+    final chord = KeyChord.fromEvent(event);
     bool matchesWhen(String? condition) => switch (condition) {
       'problemsViewFocus' => _problemsPanelFocus.hasFocus,
       'problemsFilterFocus' => _problemsFilterFocus.hasFocus,

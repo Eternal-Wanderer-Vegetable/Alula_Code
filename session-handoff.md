@@ -4,6 +4,9 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #200 交付物理键位解析和桌面布局变化。分发与菜单实现见 `app/lib/workbench/keybindings.dart`、`desktop_keyboard_layout.dart`、`workbench_page.dart`、`auxiliary_window.dart` 和 `title_bar.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-keyboard-layout.md)
+- 下一会话先核对 #200 的关联 PR、最终提交的检查状态及合并状态。合入 main 后再读取 #201。原生设备的剩余复验范围见验收记录。
+
 - Issue #199 实现 CFG-08 三平台默认键位和只读 JSONC 文件。固定版目录在 `app/assets/default_keybindings/`，运行时入口在 `app/lib/workbench/keybindings.dart` 和 `app/lib/workbench/workbench_page.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-default-keybindings.md)
 - 下一会话先核对 #199 关联 PR 的检查状态，再按 docs/03 选择下一独立切片。实时键盘布局与物理键由 #200 跟踪，物理 Linux 和 macOS 键盘复验保留。
 

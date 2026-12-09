@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-08 / feat-029 键盘布局与物理键（Issue #200）
+
+- 物理代码和逻辑字符支持同键冲突处理、组合键和实时布局标签。记录 US 与瑞士德语对拍、工作台回归及 Windows 原生键位。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-keyboard-layout.md)
+
 ### P07 CFG-08 / feat-029 三平台默认键位（Issue #199）
 
 - 对账固定版核心及 Git、Markdown、References View 随附贡献共 3,681 行。默认键位接入工作台分发、提示和只读 JSONC，平台覆盖与无绑定命令可查询。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-default-keybindings.md)

@@ -107,6 +107,7 @@ class AlulaTitleBar extends StatefulWidget {
     super.key,
     required this.menus,
     required this.commands,
+    this.keybindings,
     this.layoutControlsBuilder,
     this.workbenchLayout,
     this.notificationButton,
@@ -125,6 +126,7 @@ class AlulaTitleBar extends StatefulWidget {
   final List<(String, List<TitleMenuItem>)> menus;
 
   final CommandService commands;
+  final KeybindingSet? keybindings;
 
   /// Current layout toggle items, read when the custom title-bar menu opens.
   final List<TitleMenuItem> Function()? layoutControlsBuilder;
@@ -618,7 +620,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                   final enabled =
                       widget.commands.isEnabled(_commandCenterActionId);
                   final shortcut =
-                      widget.commands.byId(quickOpenCommandId)?.shortcut;
+                      _shortcutFor(quickOpenCommandId);
                   final hint = shortcut == null
                       ? '打开快速访问'
                       : '打开快速访问，$shortcut';
@@ -942,7 +944,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     final enabled = item.enabled && widget.commands.isEnabled(id);
     final active = item.currentChecked == true;
     final onTap = enabled ? () => unawaited(_executeLayoutControl(item)) : null;
-    final shortcut = widget.commands.byId(id)?.shortcut;
+    final shortcut = _shortcutFor(id);
     final label = '切换${_plainTitleMenuLabel(item.label)}';
     final color =
         enabled ? const Color(0xFFE0E0E0) : Theme.of(context).disabledColor;
@@ -1144,15 +1146,22 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       }
 
       final commandId = item.commandId!;
-      final command = widget.commands.byId(commandId);
+      final shortcut = _shortcutFor(commandId);
+      final bindings = widget.keybindings;
+      final nativeShortcut = _macPlatformMenuShortcut(bindings == null
+          ? shortcut
+          : bindings.shortcutFor(commandId, forNativeMenu: true));
+      final label = _macPlatformMenuLabel(
+        item.label,
+        shortcut,
+        checked: item.currentChecked == true,
+      );
       group.add(
         PlatformMenuItem(
-          label: _macPlatformMenuLabel(
-            item.label,
-            command?.shortcut,
-            checked: item.currentChecked == true,
-          ),
-          shortcut: _macPlatformMenuShortcut(command?.shortcut),
+          label: nativeShortcut == null && shortcut != null && bindings != null
+              ? '$label    $shortcut'
+              : label,
+          shortcut: nativeShortcut,
           onSelected: item.enabled && widget.commands.isEnabled(commandId)
               ? () => unawaited(
                     _executeMacCommand(
@@ -1168,6 +1177,9 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     flushGroup();
     return result;
   }
+
+  String? _shortcutFor(String id) =>
+      widget.keybindings?.shortcutFor(id) ?? widget.commands.byId(id)?.shortcut;
 
   Future<void> _executeMacCommand(
     String commandId, {
@@ -1254,7 +1266,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   }) {
     final enabled = widget.commands.isEnabled(command.id) &&
         widget.commands.context[availability] == true;
-    final shortcut = command.shortcut;
+    final shortcut = _shortcutFor(command.id);
     final tooltip =
         shortcut == null ? command.title : '${command.title} ($shortcut)';
     return Tooltip(
