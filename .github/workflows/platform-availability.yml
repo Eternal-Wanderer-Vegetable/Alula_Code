@@ -812,6 +812,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      - name: Compile macOS system-wide shortcut probe
+        run: |
+          swiftc -O -framework AppKit -framework Carbon -framework ApplicationServices \
+            app/macos/Runner/SystemWideMacOSShortcuts.swift \
+            tools/vscode-parity/macos-system-wide-keybindings.swift \
+            -o "$RUNNER_TEMP/alula-macos-system-wide"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
@@ -822,14 +828,8 @@ jobs:
       - name: Build Rust core
         id: build_rust_core
         run: bash scripts/build_core.sh
-      - name: Build fake LSP fixture for real-FFI tests
-        run: cargo build -p editor-core --bin async_completion_fake_lsp
-      - name: Flutter analyze and tests
-        id: flutter_tests
-        run: |
-          flutter pub get
-          flutter analyze
-          flutter test
+      - name: Resolve macOS Flutter dependencies
+        run: flutter pub get
         working-directory: app
       - name: Build macOS Release bundle
         id: macos_release
@@ -839,10 +839,6 @@ jobs:
         run: |
           bundle=$(find app/build/macos/Build/Products/Release -maxdepth 1 -type d -name '*.app' -print -quit)
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
-          swiftc -O -framework AppKit -framework Carbon -framework ApplicationServices \
-            app/macos/Runner/SystemWideMacOSShortcuts.swift \
-            tools/vscode-parity/macos-system-wide-keybindings.swift \
-            -o "$RUNNER_TEMP/alula-macos-system-wide"
           "$RUNNER_TEMP/alula-macos-system-wide" "$bundle/Contents/MacOS/$executable" \
             "$RUNNER_TEMP/alula-macos-system-wide-logs"
       - name: Upload macOS system-wide shortcut diagnostics
@@ -853,6 +849,14 @@ jobs:
           path: ${{ runner.temp }}/alula-macos-system-wide-logs
           if-no-files-found: warn
           retention-days: 7
+      - name: Build fake LSP fixture for real-FFI tests
+        run: cargo build -p editor-core --bin async_completion_fake_lsp
+      - name: Flutter analyze and tests
+        id: flutter_tests
+        run: |
+          flutter analyze --no-pub
+          flutter test --no-pub
+        working-directory: app
       - name: Verify native macOS clipboard formats
         id: macos_clipboard
         run: flutter test --no-pub -d macos --reporter expanded integration_test/editor_clipboard_desktop_test.dart
