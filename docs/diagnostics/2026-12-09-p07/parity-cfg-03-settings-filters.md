@@ -24,7 +24,7 @@ Windows Code - OSS 1.145.0，commit `4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e`�
 - 固定版用户配置置入 `{"editor.fontSize":19,"[rust]":{"editor.tabSize":7}}`。打开 Ctrl+,，执行 `@modified @id:editor.fontSize`、`@modified @lang:rust @id:editor.tabSize`，各应返回一项。将 rust 改为 markdown 后应为零项。输入 `@lang:unknown-language @id:editor.tabSize` 应为零项。
 - Alula 的 Settings 搜索框输入 `@`，用方向键选择 `@modified` 或 `@lang:`，用 Enter 或 Tab 接受。输入 `font @modified @lang:rust` 后移除 `@lang:rust`，查询应保留 `font @modified`。Escape 先关闭提示，再清空查询并还原目录焦点。
 - 工作区夹具包含 `[rust][markdown]`，两个根分别设置 `[rust]` 与 `[markdown]`。切换目标后，目录计数、结果、有效值和来源随目标重新计算。语言筛选结果通过当前目标的 Settings JSON 修改语言块，返回后恢复查询。
-- 元数据是固定大小的离线投影。筛选同步处理当前查询和当前配置快照，提示列表按需创建。参考查询和键盘用例采用 Windows Code - OSS 桌面与 Flutter 组件验证。Alula 原生桌面键鼠路径及像素对照留待复验。
+- 元数据是固定大小的离线投影。筛选同步处理当前查询和当前配置快照，提示列表按需创建。参考查询和键盘用例采用 Windows Code - OSS 桌面与 Flutter 组件验证。系统键鼠注入与像素对照留待复验。
 
 ```powershell
 node tools/vscode-parity/cfg-03-settings-filters.mjs --check
@@ -38,3 +38,9 @@ flutter test --no-pub test/parity_cfg_03_settings_filters_test.dart test/parity_
 - `flutter analyze --no-pub` 无问题。`cargo fmt --check`、Clippy 和两项 CFG-03 元数据复验通过。
 - Windows 完整 `bash init.sh` 通过。Rust workspace、Clippy、core 构建通过，Flutter 2,608 项通过、8 项跳过。基线期间外部 Cargo 目录缺少测试预期路径下的 LSP 程序，补齐程序后 14 项基线复跑全部通过。
 - `node scripts/validate_harness.mjs` 为 100/100。GitNexus 结构化 `detect_changes --scope all` 报告 14 个文件、74 个符号、4 条流程，风险为 medium，`partial` 与 `truncated` 均为 false。图谱索引自身存在流程遍历预算，影响分析辅以对回调引用和专项回归的核对。
+
+## Windows 桌面提示复验
+
+点击筛选按钮会插入 `@` 并聚焦搜索框。Flutter 桌面默认聚焦时全选文本，导致插入后的选区无法用于提示。搜索框保留程序插入后的光标位置。Windows 目标组件测试在修复前可复现，在修复后通过方向键、Enter、Tab、单条件删除和 Escape。
+
+Windows runner 复测将同一测试复制到临时 `integration_test` 入口，使用 `IntegrationTestWidgetsFlutterBinding`、`onlyPumps` 和测试文本输入，移除组件测试的固定视口覆盖，再以 `flutter test --no-pub -d windows` 运行。Windows Debug 应用成功构建，42 项全部通过。测试框架注入提示导航、焦点和点击事件。

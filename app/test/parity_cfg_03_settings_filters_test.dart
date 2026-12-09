@@ -279,5 +279,5 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(field.controller!.text, isEmpty);
-  });
+  }, variant: TargetPlatformVariant({TargetPlatform.windows}));
 }

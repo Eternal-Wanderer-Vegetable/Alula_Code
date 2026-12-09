@@ -8,7 +8,7 @@
 ### P07 CFG-03 / feat-029 Settings 注册筛选（Issue #190）
 
 - Settings 可组合 `@modified`、`@lang`、`@id`、`@tag`、`@feature`、`@ext`、`@hasPolicy`、`@stable` 和普通文本。复验了键盘提示、单条件删除、用户/工作区/根切换与组合语言覆盖。[固定版对照和验证](docs/diagnostics/2026-12-09-p07/parity-cfg-03-settings-filters.md)
-- Windows 完整门禁通过，Flutter 2,608 项通过、8 项跳过。CFG-02/03/05/06 专项 86 项通过、2 项跳过，Flutter 静态分析无问题，harness 100/100。
+- Windows 完整门禁通过，Flutter 2,608 项通过、8 项跳过。CFG-02/03/05/06 专项 86 项通过、2 项跳过，Flutter 静态分析无问题，harness 100/100。 Windows runner 补验 42 项通过，覆盖桌面聚焦时的筛选提示。
 
 ### P07 CFG-03 / feat-029 设置编辑器本地文本搜索（Issue #189）
 

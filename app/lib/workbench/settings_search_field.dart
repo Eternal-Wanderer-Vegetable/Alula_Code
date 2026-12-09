@@ -164,6 +164,8 @@ class _SettingsSearchFieldState extends State<SettingsSearchField> {
               key: const ValueKey('settings-search'),
               controller: widget.controller,
               focusNode: widget.focusNode,
+              // Keep the caret on filter tokens inserted before desktop focus.
+              selectAllOnFocus: false,
               onChanged: widget.onChanged,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(

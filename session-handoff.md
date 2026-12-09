@@ -5,7 +5,7 @@ Last Updated: 2026-12-09
 ## Current Objective
 
 - Issue #190 完成 CFG-03 注册筛选。查询和提示位于 `settings_filters.dart`、`settings_search_field.dart`，结果与当前目标求值位于 `settings_editor.dart`。专项位于 `app/test/parity_cfg_03_settings_filters_test.dart`。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-03-settings-filters.md)
-- 下次先回读 #190 的关联 PR 和最新 main。平台复验边界见验收记录。
+- Draft PR #284 的关闭关系已回读。Windows runner 补验发现并修复搜索框聚焦全选导致提示关闭的问题。下次先核对 PR 最终提交的 CI 和最新 main。平台复验边界见验收记录。
 
 - Issue #189 CFG-03 本地搜索已实现，代码、固定版离线元数据和测试见 [验收与复测](docs/diagnostics/2026-12-08-p07/parity-cfg-03-settings-search.md)。完整 init 的 Flutter 首轮有 5 个跨模块失败，三组定向复跑通过；Rust 门禁、分析与 CFG-02/03 专项通过。
 - PR #283 已作为 draft 创建，GitHub 已确认 `Closes #189` 关联；创建时 Rust 两平台与 Flutter 依赖检查仍在运行。本次 handoff 更新推送后，应核验 PR 最新 exact-head CI；保持 draft，不合并。
