@@ -44,7 +44,8 @@ final class SystemWideMacOSShortcuts {
       let id = EventHotKeyID(signature: Self.signature, id: UInt32(code))
       var hotKey: EventHotKeyRef?
       let status = RegisterEventHotKey(
-        UInt32(code & 0xff), modifiers, id, GetApplicationEventTarget(), 0, &hotKey)
+        UInt32(code & 0xff), modifiers, id, GetApplicationEventTarget(),
+        OptionBits(kEventHotKeyExclusive), &hotKey)
       if status == noErr, let hotKey {
         registered[code] = hotKey
       } else {

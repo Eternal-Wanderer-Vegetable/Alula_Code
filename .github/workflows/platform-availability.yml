@@ -835,12 +835,26 @@ jobs:
         id: macos_release
         run: flutter build macos --release --no-pub
         working-directory: app
+      - name: Bundle and sign Rust core
+        id: bundle_core
+        run: |
+          app_bundle="app/build/macos/Build/Products/Release/alula_app.app"
+          install -m 755 app/native/libalula_core.dylib "$app_bundle/Contents/MacOS/libalula_core.dylib"
+          codesign --force --deep --sign - "$app_bundle"
+          codesign --verify --deep --strict "$app_bundle"
+      - name: Grant accessibility permission to the macOS shortcut probe
+        uses: xa11y/setup-a11y@e2064beb86f6d1f8ae93eaf599962083de872f0d
+        with:
+          macos-tcc-client: ${{ runner.temp }}/alula-macos-system-wide
       - name: Verify macOS system-wide shortcuts
         run: |
           bundle=$(find app/build/macos/Build/Products/Release -maxdepth 1 -type d -name '*.app' -print -quit)
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
+          mkdir -p "$RUNNER_TEMP/alula-macos-system-wide-logs"
           "$RUNNER_TEMP/alula-macos-system-wide" "$bundle/Contents/MacOS/$executable" \
-            "$RUNNER_TEMP/alula-macos-system-wide-logs"
+            "$RUNNER_TEMP/alula-macos-system-wide-logs" 2>&1 \
+            | tee "$RUNNER_TEMP/alula-macos-system-wide-logs/probe.log"
+        shell: bash
       - name: Upload macOS system-wide shortcut diagnostics
         if: always()
         uses: actions/upload-artifact@v7
@@ -965,16 +979,8 @@ jobs:
           path: ${{ runner.temp }}/alula-macos-native-dnd
           if-no-files-found: warn
           retention-days: 7
-      - name: Bundle and sign Rust core
-        id: bundle_core
-        if: ${{ always() && !cancelled() && steps.build_rust_core.outcome == 'success' && steps.flutter_tests.outcome == 'success' && steps.macos_release.outcome == 'success' && steps.macos_clipboard.outcome == 'success' }}
-        run: |
-          app_bundle="app/build/macos/Build/Products/Release/alula_app.app"
-          install -m 755 app/native/libalula_core.dylib "$app_bundle/Contents/MacOS/libalula_core.dylib"
-          codesign --force --deep --sign - "$app_bundle"
-          codesign --verify --deep --strict "$app_bundle"
       - name: Launch macOS app
-        if: ${{ always() && !cancelled() && steps.bundle_core.outcome == 'success' }}
+        if: ${{ always() && !cancelled() && steps.bundle_core.outcome == 'success' && steps.flutter_tests.outcome == 'success' && steps.macos_clipboard.outcome == 'success' }}
         run: |
           executable="app/build/macos/Build/Products/Release/alula_app.app/Contents/MacOS/alula_app"
           "$executable" > "$RUNNER_TEMP/alula-macos-smoke.log" 2>&1 &
@@ -1046,7 +1052,7 @@ jobs:
           wait "$app_pid" || true
       - name: Launch macOS native-titlebar mode and verify native Quit menu
         timeout-minutes: 5
-        if: ${{ always() && !cancelled() && steps.bundle_core.outcome == 'success' }}
+        if: ${{ always() && !cancelled() && steps.bundle_core.outcome == 'success' && steps.flutter_tests.outcome == 'success' && steps.macos_clipboard.outcome == 'success' }}
         run: |
           app_bundle="$(pwd)/app/build/macos/Build/Products/Release/alula_app.app"
           bundle_identifier=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' \
@@ -1295,7 +1301,7 @@ jobs:
           retention-days: 7
       - name: Package macOS app
         id: macos_package
-        if: ${{ always() && !cancelled() && steps.bundle_core.outcome == 'success' }}
+        if: ${{ always() && !cancelled() && steps.bundle_core.outcome == 'success' && steps.flutter_tests.outcome == 'success' && steps.macos_clipboard.outcome == 'success' }}
         run: |
           app_bundle="app/build/macos/Build/Products/Release/alula_app.app"
           package="$RUNNER_TEMP/alula-code-macos-${RUNNER_ARCH}-${GITHUB_SHA}.zip"

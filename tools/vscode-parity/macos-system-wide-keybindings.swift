@@ -133,14 +133,16 @@ private func run(_ exe: URL, in home: URL) throws {
   try require(deliveries == [f11], "Carbon event handler duplicated the press")
   print("Production Carbon handler received one press and cleared its release.")
 
+  let canPostKeyboard = CGPreflightPostEventAccess()
   var keyboardRoute = false
-  if CGPreflightPostEventAccess(), (try? activateFixture(window)) != nil {
+  if canPostKeyboard, (try? activateFixture(window)) != nil {
     try postKeyboard(Int(kVK_F11))
     keyboardRoute = (try? waitFor("neutral global input", seconds: 2) {
       deliveries.count == 2
     }) != nil
   }
-  print("macOS \(ProcessInfo.processInfo.operatingSystemVersionString), global keyboard injection: \(keyboardRoute)")
+  print("macOS \(ProcessInfo.processInfo.operatingSystemVersionString), " +
+        "keyboard posting permitted: \(canPostKeyboard), global keyboard delivery: \(keyboardRoute)")
 
   let config = home.appendingPathComponent(".alula", isDirectory: true)
   try FileManager.default.createDirectory(at: config, withIntermediateDirectories: true)
@@ -178,6 +180,11 @@ private func run(_ exe: URL, in home: URL) throws {
   }
   pump(0.8)
   try waitFor("app-owned Cmd+Option+Shift+F8") { occupied(f8) }
+  let runnerLog = home.appendingPathComponent("runner.log")
+  try waitFor("the app reported the fixture's F10 conflict") {
+    (try? String(contentsOf: runnerLog, encoding: .utf8))?.contains(
+      "shortcut \(f10) registration returned OSStatus \(eventHotKeyExistsErr)") == true
+  }
   if keyboardRoute {
     try activateFixture(window)
     try postKeyboard(Int(kVK_F8))
@@ -230,12 +237,17 @@ private func run(_ exe: URL, in home: URL) throws {
 @main
 enum Main {
   @MainActor
-  static func main() throws {
-    let args = CommandLine.arguments
-    try require(args.count == 3, "Pass the Release executable and evidence directory")
-    let home = URL(fileURLWithPath: args[2], isDirectory: true)
-      .appendingPathComponent(UUID().uuidString, isDirectory: true)
-    try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
-    try run(URL(fileURLWithPath: args[1]).standardizedFileURL, in: home)
+  static func main() {
+    do {
+      let args = CommandLine.arguments
+      try require(args.count == 3, "Pass the Release executable and evidence directory")
+      let home = URL(fileURLWithPath: args[2], isDirectory: true)
+        .appendingPathComponent(UUID().uuidString, isDirectory: true)
+      try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+      try run(URL(fileURLWithPath: args[1]).standardizedFileURL, in: home)
+    } catch {
+      FileHandle.standardError.write(Data("macOS shortcut probe: \(error.localizedDescription)\n".utf8))
+      exit(1)
+    }
   }
 }
