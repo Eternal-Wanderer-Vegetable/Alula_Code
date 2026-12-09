@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-12 / feat-029 macOS 系统级快捷键（Issue #215）
+
+- macOS 主窗口接入 Carbon 注册、事件分派、冲突、热重载和关闭释放。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-macos-system-wide-keybindings.md)
+
 ### P07 CFG-12 / feat-029 Linux 系统级快捷键（Issue #214）
 
 - Linux 主窗口接通 X11 被动抓取及 Wayland 门户，复用首条优先、原参数和退出释放契约。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-linux-system-wide-keybindings.md)

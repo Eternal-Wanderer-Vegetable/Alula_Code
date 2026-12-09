@@ -1490,11 +1490,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _notifications.allowOptionalToast = _optionalToastAdmission;
     _reportKeybindingConditionIssues();
     _notifications.addListener(_onNotificationsChanged);
-    if (widget.windowControls && (Platform.isWindows || Platform.isLinux)) {
+    if (widget.windowControls &&
+        (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
       final systemWide = DesktopSystemWideKeybindings(
         acceleratorFor: Platform.isWindows
             ? windowsSystemWideAccelerator
-            : linuxSystemWideAccelerator,
+            : Platform.isLinux
+                ? linuxSystemWideAccelerator
+                : macOSSystemWideAccelerator,
         onInvoke: (binding) {
           if (!_disposing && !_closingWorkbenchWindow) {
             _runCommand(binding.commandId, arguments: binding.arguments);

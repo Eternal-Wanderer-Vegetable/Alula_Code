@@ -33,6 +33,26 @@ final _linuxKeysyms = {
   for (final entry in kGtkToLogicalKey.entries.toList().reversed)
     if (entry.key >= 0xff00 && entry.key <= 0xffff) entry.value: entry.key,
 };
+final _macLogicalKeyCodes = {
+  for (final entry in kMacOsToLogicalKey.entries) entry.value: entry.key,
+};
+final _macPhysicalKeyCodes = {
+  for (final entry in kMacOsToPhysicalKey.entries) entry.value: entry.key,
+};
+final _macAnsiPunctuationCodes = {
+  LogicalKeyboardKey.equal: 0x18,
+  LogicalKeyboardKey.minus: 0x1b,
+  LogicalKeyboardKey.bracketRight: 0x1e,
+  LogicalKeyboardKey.bracketLeft: 0x21,
+  LogicalKeyboardKey.quote: 0x27,
+  LogicalKeyboardKey.semicolon: 0x29,
+  LogicalKeyboardKey.backslash: 0x2a,
+  LogicalKeyboardKey.comma: 0x2b,
+  LogicalKeyboardKey.slash: 0x2c,
+  LogicalKeyboardKey.period: 0x2f,
+  LogicalKeyboardKey.space: 0x31,
+  LogicalKeyboardKey.backquote: 0x32,
+};
 final _webCodes = {
   for (final entry in kWebToPhysicalKey.entries) entry.value: entry.key,
 };
@@ -83,6 +103,49 @@ int? linuxSystemWideAccelerator(KeyChord chord, KeybindingSet keybindings) {
     _ => _linuxKeysyms[key],
   };
   return keysym == null ? null : (keysym << 4) | _modifierBits(chord);
+}
+
+int? macOSSystemWideAccelerator(KeyChord chord, KeybindingSet keybindings) {
+  final key = chord.key;
+  final int? code;
+  if (key is PhysicalKeyboardKey) {
+    code = _macPhysicalKeyCodes[key];
+    final logical = kMacOsToLogicalKey[code];
+    if (_modifierKeys.contains(logical) ||
+        logical == LogicalKeyboardKey.fn ||
+        logical == LogicalKeyboardKey.capsLock) {
+      return null;
+    }
+  } else if (key is LogicalKeyboardKey) {
+    if (_modifierKeys.contains(key) ||
+        key == LogicalKeyboardKey.fn ||
+        key == LogicalKeyboardKey.capsLock) {
+      return null;
+    }
+    code = _macLogicalKeyCodes[key] ?? _macPrintableCode(key, keybindings);
+  } else {
+    return null;
+  }
+  return code == null ? null : (_modifierBits(chord) << 8) | code;
+}
+
+int? _macPrintableCode(LogicalKeyboardKey key, KeybindingSet keybindings) {
+  final layout = keybindings.keyboardLayout;
+  if (layout != null) {
+    for (final entry in kMacOsToPhysicalKey.entries) {
+      if (layout.getLogicalKeyForPhysicalKey(entry.value) == key) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+  final code = switch (key.keyId) {
+    >= 0x61 && <= 0x7a => 'Key${key.keyLabel.toUpperCase()}',
+    >= 0x30 && <= 0x39 => 'Digit${key.keyLabel}',
+    _ => null,
+  };
+  return _macPhysicalKeyCodes[kWebToPhysicalKey[code]] ??
+      _macAnsiPunctuationCodes[key];
 }
 
 /// The desktop runner owns the registrations. This client retains the current

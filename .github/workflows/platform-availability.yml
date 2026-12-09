@@ -8,6 +8,7 @@ on:
       - 'app/**'
       - 'crates/**'
       - 'tools/vscode-parity/macos-native-dnd-input.swift'
+      - 'tools/vscode-parity/macos-system-wide-keybindings.swift'
       - 'tools/vscode-parity/linux-native-dnd-input.py'
       - 'tools/vscode-parity/linux-system-wide-keybindings.py'
       - 'tools/vscode-parity/linux-wayland-shortcuts-portal.py'
@@ -834,6 +835,24 @@ jobs:
         id: macos_release
         run: flutter build macos --release --no-pub
         working-directory: app
+      - name: Verify macOS system-wide shortcuts
+        run: |
+          bundle=$(find app/build/macos/Build/Products/Release -maxdepth 1 -type d -name '*.app' -print -quit)
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
+          swiftc -O -framework AppKit -framework Carbon -framework ApplicationServices \
+            app/macos/Runner/SystemWideMacOSShortcuts.swift \
+            tools/vscode-parity/macos-system-wide-keybindings.swift \
+            -o "$RUNNER_TEMP/alula-macos-system-wide"
+          "$RUNNER_TEMP/alula-macos-system-wide" "$bundle/Contents/MacOS/$executable" \
+            "$RUNNER_TEMP/alula-macos-system-wide-logs"
+      - name: Upload macOS system-wide shortcut diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: alula-macos-system-wide-shortcuts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/alula-macos-system-wide-logs
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify native macOS clipboard formats
         id: macos_clipboard
         run: flutter test --no-pub -d macos --reporter expanded integration_test/editor_clipboard_desktop_test.dart

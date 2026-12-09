@@ -72,6 +72,25 @@ void main() {
         linuxSystemWideAccelerator(parseChord('[ShiftLeft]')!, keys), isNull);
   });
 
+  test('parity-cfg-12: macOS uses Carbon virtual codes and the active layout',
+      () {
+    final keys = KeybindingSet.load(
+        userJson: jsonEncode(fixture['user']), platform: TargetPlatform.macOS);
+    final selected = selectSystemWideKeybindings(
+        keys, (chord) => macOSSystemWideAccelerator(chord, keys));
+    expect(selected.keys, [0x764, 0x76d]);
+    expect(selected.values.first.binding.arguments,
+        (fixture['expected'] as List).first['args']);
+    expect(macOSSystemWideAccelerator(parseChord('cmd+alt+a')!, keys), 0x900);
+    expect(macOSSystemWideAccelerator(parseChord('cmd+alt+z')!, keys), 0x906);
+    keys.keyboardLayout = _GermanLayout();
+    expect(macOSSystemWideAccelerator(parseChord('cmd+alt+z')!, keys), 0x910);
+    expect(
+        macOSSystemWideAccelerator(parseChord('cmd+alt+[KeyY]')!, keys), 0x910);
+    expect(
+        macOSSystemWideAccelerator(parseChord('[ShiftLeft]')!, keys), isNull);
+  });
+
   test('parity-cfg-12: fresh dispatch, deduplicated warnings and release',
       () async {
     final writes = <List<Object?>>[];
