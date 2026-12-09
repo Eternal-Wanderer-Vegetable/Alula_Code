@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-12 / feat-029 Linux 系统级快捷键（Issue #214）
+
+- Linux 主窗口接通 X11 被动抓取及 Wayland 门户，复用首条优先、原参数和退出释放契约。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-linux-system-wide-keybindings.md)
+
 ### P07 CFG-12 / feat-029 Windows 系统级快捷键（Issue #213）
 
 - Windows 主窗口注册显式用户规则，后台触发保留原参数，首条胜出。原生复验确认不抢前台、辅助编辑器由命令切到前台、冲突重试、删除与关闭释放。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-system-wide-keybindings.md)

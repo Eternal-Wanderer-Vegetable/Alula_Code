@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Alula Code
+Exec=alula_app
+Terminal=false
+Categories=Development;TextEditor;

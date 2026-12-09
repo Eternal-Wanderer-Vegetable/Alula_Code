@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #214 交付 Linux 共享系统级键位客户端、X11 抓取及 Wayland 门户。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-linux-system-wide-keybindings.md)
+- 下一会话先核对 #214 关联 PR 的最终提交与原生会话检查，合入 main 后再推进 #215。
+
 - Issue #213 交付 Windows 系统级快捷键。实现见 system_wide_keybindings.dart、Windows runner 注册器及工作台热重载入口。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-system-wide-keybindings.md)
-- 下一会话先核对 #213 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #214。
+- #213 已由 [PR #307](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/307) 合入 main，Windows Release 后台分派、前台归属、抢占重试与注销均已复验。
 
 - Issue #212 交付命令面板开关、诊断日志展示、按键及真实分派观测。实现见 keybinding_troubleshooting.dart、keybindings.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-12-keybinding-troubleshooting.md)
 - #212 已由 [PR #306](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/306) 合入 main。[原生 Linux XKB 诊断](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48341674758/job/148437558876) 通过。

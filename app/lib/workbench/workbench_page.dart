@@ -843,7 +843,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 键位集合（默认表 + 用户 keybindings.json 覆盖，docs/09 W3-2）。
   late KeybindingSet _keybindings;
-  WindowsSystemWideKeybindings? _systemWideKeybindings;
+  DesktopSystemWideKeybindings? _systemWideKeybindings;
   final _keybindingLog = KeybindingTroubleshooting();
   bool _showKeybindingLog = false;
   DesktopKeyboardLayout? _desktopKeyboardLayout;
@@ -1452,7 +1452,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _clearPendingCommandChord();
         setState(() => _keybindings.keyboardLayout = layout);
         _keybindingsTableRevision.value++;
-        _systemWideKeybindings?.update(_keybindings);
+        _systemWideKeybindings?.update(
+          _keybindings,
+          layoutChanged: Platform.isLinux,
+        );
       }, manager: widget.keyboardLayoutManager);
     }
     final savedCommandIds = _commandHistoryStore.load().commandIds;
@@ -1487,8 +1490,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _notifications.allowOptionalToast = _optionalToastAdmission;
     _reportKeybindingConditionIssues();
     _notifications.addListener(_onNotificationsChanged);
-    if (widget.windowControls && Platform.isWindows) {
-      final systemWide = WindowsSystemWideKeybindings(
+    if (widget.windowControls && (Platform.isWindows || Platform.isLinux)) {
+      final systemWide = DesktopSystemWideKeybindings(
+        acceleratorFor: Platform.isWindows
+            ? windowsSystemWideAccelerator
+            : linuxSystemWideAccelerator,
         onInvoke: (binding) {
           if (!_disposing && !_closingWorkbenchWindow) {
             _runCommand(binding.commandId, arguments: binding.arguments);

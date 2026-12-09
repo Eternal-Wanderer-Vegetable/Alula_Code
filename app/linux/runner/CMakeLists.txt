@@ -11,6 +11,9 @@ add_executable(${BINARY_NAME}
   "hold_input.cc"
   "main.cc"
   "my_application.cc"
+  "system_wide_keybindings.cc"
+  "system_wide_portal.cc"
+  "system_wide_x11.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 
