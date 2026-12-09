@@ -1,0 +1,92 @@
+[
+  {
+    "label": "ordinary object stays one argument",
+    "command": "fixture.record",
+    "args": {"value": [1, {"deep": ["same"]}]},
+    "calls": [["fixture.record", [{"value": [1, {"deep": ["same"]}]}]]]
+  },
+  {
+    "label": "ordinary array stays one argument",
+    "command": "fixture.record",
+    "args": [1, {"deep": ["same"]}, [2, 3]],
+    "calls": [["fixture.record", [[1, {"deep": ["same"]}, [2, 3]]]]]
+  },
+  {
+    "label": "sequence spreads positions and keeps wrapped arrays and null",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "fixture.noArgs",
+        {"command": "fixture.record", "args": {"value": [1, 2]}},
+        {"command": "fixture.record", "args": ["first", {"value": "second"}]},
+        {"command": "fixture.record", "args": [["one", ["nested"]]]},
+        {"command": "fixture.record", "args": null},
+        {"command": "fixture.record", "args": []},
+        {"command": "fixture.record"}
+      ]
+    },
+    "calls": [
+      ["fixture.noArgs", []],
+      ["fixture.record", [{"value": [1, 2]}]],
+      ["fixture.record", ["first", {"value": "second"}]],
+      ["fixture.record", [["one", ["nested"]]]],
+      ["fixture.record", [null]],
+      ["fixture.record", []],
+      ["fixture.record", []]
+    ]
+  },
+  {
+    "label": "unknown command stops remaining steps",
+    "command": "runCommands",
+    "args": {"commands": ["fixture.noArgs", "fixture.unknown", "fixture.noArgs"]},
+    "calls": [["fixture.noArgs", []]],
+    "notification": "error"
+  },
+  {
+    "label": "thrown failure stops remaining steps",
+    "command": "runCommands",
+    "args": {"commands": ["fixture.noArgs", "fixture.fail", "fixture.noArgs"]},
+    "calls": [["fixture.noArgs", []], ["fixture.fail", []]],
+    "notification": "error"
+  },
+  {
+    "label": "a nested sequence handles its own failure and returns to its caller",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        {
+          "command": "runCommands",
+          "args": [{"commands": ["fixture.noArgs", "fixture.fail", "fixture.noArgs"]}]
+        },
+        {"command": "fixture.record", "args": "after nested sequence"}
+      ]
+    },
+    "calls": [
+      ["fixture.noArgs", []],
+      ["fixture.fail", []],
+      ["fixture.record", ["after nested sequence"]]
+    ],
+    "notification": "error"
+  },
+  {
+    "label": "malformed ending rejects the sequence before earlier calls",
+    "command": "runCommands",
+    "args": {"commands": ["fixture.noArgs", {"id": "fixture.noArgs"}]},
+    "calls": [],
+    "notification": "error"
+  },
+  {
+    "label": "top-level argument must be a command list object",
+    "command": "runCommands",
+    "args": ["fixture.noArgs"],
+    "calls": [],
+    "notification": "error"
+  },
+  {
+    "label": "empty command list reports a warning",
+    "command": "runCommands",
+    "args": {"commands": []},
+    "calls": [],
+    "notification": "warning"
+  }
+]

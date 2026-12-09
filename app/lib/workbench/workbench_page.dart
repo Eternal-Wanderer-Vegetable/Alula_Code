@@ -153,6 +153,7 @@ import 'editor_tab_sizing.dart';
 import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
 import 'recent_history_store.dart';
+import 'run_commands.dart';
 import 'settings_editor.dart';
 import 'settings_file_snapshot.dart';
 import 'settings_json.dart';
@@ -1553,6 +1554,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         showInPalette: showInPalette,
       ));
     }
+
+    _commands.register(createRunCommands(
+      _commands,
+      notify: (message, {required warning}) {
+        if (!mounted || _disposing) return;
+        _notifications.notify(
+          severity: warning
+              ? WorkbenchNotificationSeverity.warning
+              : WorkbenchNotificationSeverity.error,
+          message: message,
+          source: '运行多条命令',
+          sourceId: 'alula.runCommands',
+        );
+      },
+    ));
 
     reg(
       _explorerNewFile,

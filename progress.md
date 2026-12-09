@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-10 / feat-029 用户键位参数和 runCommands（Issue #207）
+
+- 工作台键位可调用带参命令和按序等待的 runCommands。普通参数保持原结构，子命令列表按位置传参。固定版对拍 9/9。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-10-run-commands.md)
+
 ### P07 CFG-10 / feat-029 条件移除、空命令与多条绑定（Issue #206）
 
 - 同一命令保留多组键位，定向移除只覆盖匹配的默认规则。显式空命令按上下文占据匹配键位，删除用户条目后可恢复默认键。固定版规则和分发对拍 25/25。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-10-keybinding-removals.md)
