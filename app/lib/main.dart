@@ -120,6 +120,12 @@ Future<void> main(List<String> args) async {
       null,
       profileId: profileId,
     ),
+    temporaryProfileWindowLauncher: () => _WindowLaunch.start(
+      null,
+      windowChrome.argumentOverride,
+      null,
+      temporaryProfile: true,
+    ),
     restartWorkbenchWindow: () => _WindowLaunch.restart(args, launch),
   ));
 }
@@ -172,7 +178,8 @@ class _WindowLaunch {
     RecentHistoryEntry? entry,
     String? chromeArgument,
     List<String>? additionalFiles, {
-    required String profileId,
+    String profileId = UserDataProfile.defaultId,
+    bool temporaryProfile = false,
   }) async {
     final data = File(SessionStore().resolvePath()).parent;
     final windows = Directory('${data.path}/windows')
@@ -180,9 +187,17 @@ class _WindowLaunch {
     final directory = windows.createTempSync('workbench-');
     final sessionPath = '${directory.path}/session.json';
     final selection = WindowUserDataProfiles.selectionFile(sessionPath);
+    final profiles =
+        UserDataProfileStore(UserDataProfile.defaultProfile(data.path));
     try {
-      if (profileId != UserDataProfile.defaultId) {
-        await selection.writeAsString(profileId, flush: true);
+      final initialProfileId = temporaryProfile
+          ? (await profiles.createTemporary(sessionPath)).id
+          : profileId;
+      if (!temporaryProfile) {
+        await profiles.reserveTemporaryWindow(initialProfileId, sessionPath);
+      }
+      if (initialProfileId != UserDataProfile.defaultId) {
+        await selection.writeAsString(initialProfileId, flush: true);
       }
       await Process.start(
         Platform.resolvedExecutable,
@@ -200,8 +215,13 @@ class _WindowLaunch {
         mode: ProcessStartMode.detached,
       );
     } on Exception {
-      if (await selection.exists()) await selection.delete();
-      await directory.delete();
+      try {
+        await profiles.releaseTemporaryWindows(sessionPath);
+        if (await selection.exists()) await selection.delete();
+        await directory.delete();
+      } on Exception catch (error) {
+        stderr.writeln('无法清理未启动的窗口：$error');
+      }
       rethrow;
     }
   }
@@ -237,6 +257,7 @@ class AlulaApp extends StatelessWidget {
     this.recentHistoryPath,
     this.workspaceWindowLauncher,
     this.profileWindowLauncher,
+    this.temporaryProfileWindowLauncher,
     this.restartWorkbenchWindow,
     this.useDesktopStartupEditor = false,
     this.layoutStore,
@@ -266,6 +287,7 @@ class AlulaApp extends StatelessWidget {
   final String? recentHistoryPath;
   final WorkbenchWindowLauncher? workspaceWindowLauncher;
   final Future<void> Function(String profileId)? profileWindowLauncher;
+  final Future<void> Function()? temporaryProfileWindowLauncher;
   final Future<void> Function()? restartWorkbenchWindow;
 
   /// Apply the desktop startup preference when there are no restored editors.
@@ -335,6 +357,7 @@ class AlulaApp extends StatelessWidget {
           recentHistoryPath: recentHistoryPath,
           workspaceWindowLauncher: workspaceWindowLauncher,
           profileWindowLauncher: profileWindowLauncher,
+          temporaryProfileWindowLauncher: temporaryProfileWindowLauncher,
           restartWorkbenchWindow: restartWorkbenchWindow,
           useDesktopStartupEditor: useDesktopStartupEditor,
           layoutStore: layoutStore,

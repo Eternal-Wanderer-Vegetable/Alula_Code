@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #221 交付临时档案新窗、配置隔离、改名、保留和最后一窗清理。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-temporary-profiles.md)
+- 下一会话先核对 #221 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #222。
+
 - Issue #220 交付工作区档案关联、另存、默认回退和新窗口档案选择。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-workspace-profiles.md)
-- 下一会话先核对 #220 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #221。
+- #220 已由 [PR #314](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/314) 合入 main。Windows Release 已复验两个工作区、默认回退、同窗重载和独立空窗。
 
 - Issue #219 交付单窗档案切换、活动标记、原生重载路径、用户资源选择和会话选区恢复。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-switch-active-profile.md)
 - #219 已由 [PR #313](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/313) 合入 main。Windows Release 已复验双向切换、干净退出和脏文档选区恢复。

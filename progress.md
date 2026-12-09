@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-14 / feat-029 临时配置档案（Issue #221）
+
+- 临时新窗从空白配置启动，临时档案可重命名或原地保留。同一档案的窗口各持有独立记录，最后一个正常关闭时清理临时资源。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-temporary-profiles.md)
+
 ### P07 CFG-14 / feat-029 工作区关联及新窗口档案（Issue #220）
 
 - 文件夹和 `.code-workspace` 分别保存档案关联，另存后的工作区沿用当前命名档案，解除或删除关联时回到默认。新空窗使用独立会话入口记录所选档案。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-workspace-profiles.md)
