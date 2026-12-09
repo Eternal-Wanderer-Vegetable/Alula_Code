@@ -4,6 +4,9 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #194 完成 Explorer 设置的有效值接入。工作台按窗口和根求值，过滤、排序、嵌套与定位分别消费其作用域的结果。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-explorer-settings.md)
+- 此切片无已知实现阻塞。下一会话先核对 #194 关联 PR、其提交的 CI 和最新 main，再按 docs/03 选择独立切片。
+
 - Issue #193 实现设置损坏、文件写失败和外部冲突恢复。读盘恢复位于 `app/lib/workbench/settings_file_snapshot.dart`，工作台的 Settings 提示与保存检查位于 `app/lib/workbench/workbench_page.dart`。专项和定版参考见[验收记录](docs/diagnostics/2026-12-09-p07/parity-cfg-07-settings-recovery.md)。
 - 本切片无已知实现阻塞。下一会话先核对 #193 关联 PR、其提交的 CI 与最新 main，再按 docs/03 选取下一独立切片。
 

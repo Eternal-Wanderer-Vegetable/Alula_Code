@@ -269,6 +269,210 @@ void main() {
   });
 
   testWidgets(
+      'parity-cfg-07 Explorer reloads window and folder settings with two roots',
+      (tester) async {
+    final fixture = _Fixture(tester);
+    const manifest = 'first/project.code-workspace';
+    const leftSettings = 'left/.vscode/settings.json';
+    const rightSettings = 'right/.vscode/settings.json';
+    const enabled = 'explorer.fileNesting.enabled';
+    const expand = 'explorer.fileNesting.expand';
+    const patterns = 'explorer.fileNesting.patterns';
+    const sort = 'explorer.sortOrder';
+    const compact = 'explorer.compactFolders';
+    const reveal = 'explorer.autoReveal';
+    const exclude = 'files.exclude';
+    const ignored = 'explorer.excludeGitIgnore';
+    final user = <String, Object?>{
+      sort: 'default',
+      compact: true,
+      reveal: false,
+      enabled: false,
+      expand: true,
+      exclude: {'shared.hide': true, 'workspace.hide': true},
+    };
+    final workspace = <String, Object?>{
+      sort: 'filesFirst',
+      compact: false,
+      reveal: true,
+      enabled: true,
+      expand: false,
+      patterns: {'*.ts': 'shared.js'},
+      exclude: {'shared.hide': false},
+    };
+    final left = <String, Object?>{
+      sort: 'default',
+      compact: true,
+      reveal: false,
+      expand: true,
+      patterns: {'*.ts': 'left.out'},
+      exclude: {'shared.hide': true},
+      ignored: true,
+    };
+    final right = <String, Object?>{enabled: false, expand: true};
+    fixture.write(_userSettings, user);
+    fixture.write(leftSettings, left);
+    fixture.write(rightSettings, right);
+    final contents = fixture.manifest(manifest, ['left', 'right'], 4);
+    fixture.write(manifest, {...contents, 'settings': workspace});
+    for (final root in ['left', 'right']) {
+      for (final name in [
+        'shared.ts',
+        'shared.js',
+        'left.out',
+        'shared.hide',
+        'workspace.hide',
+        'ignored.txt',
+        'alpha/beta/note.txt',
+      ]) {
+        fixture.file('$root/$name')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('$root/$name');
+      }
+      Directory(fixture.file('$root/sort-dir').path).createSync();
+      fixture.file('$root/.gitignore').writeAsStringSync('ignored.txt\n');
+    }
+    await fixture.mount(workspace: manifest);
+
+    String path(String name) => p.normalize(fixture.file(name).path);
+    Finder node(String root, String name) =>
+        find.byKey(ValueKey((path(root), path('$root/$name'))));
+    Finder nest(String root) =>
+        find.byKey(ValueKey('explorer-file-nest:${path('$root/shared.ts')}'));
+    Finder segment(String root) =>
+        find.byKey(ValueKey('explorer-compact-segment:${path('$root/alpha')}'));
+    bool selected(String root, String name) => find
+        .descendant(of: node(root, name), matching: find.byType(Semantics))
+        .evaluate()
+        .any((element) =>
+            (element.widget as Semantics).properties.selected == true);
+    Future<void> open(String root, String name) async {
+      final pending =
+          fixture.commands.execute('workbench.action.files.openFile');
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+            of: find.byType(AlertDialog), matching: find.byType(TextField)),
+        path('$root/$name'),
+      );
+      await tester.tap(find.widgetWithText(FilledButton, '打开'));
+      await tester.pumpAndSettle();
+      expect(await pending, CommandExecutionStatus.executed);
+    }
+
+    Future<void> replace(String path, Object data) =>
+        fixture.external(path, 'replace', [jsonEncode(data)]);
+    bool filesFirst(String root) =>
+        tester.getTopLeft(node(root, 'shared.ts')).dy <
+        tester.getTopLeft(node(root, 'sort-dir')).dy;
+    double indent(String root, String name) {
+      final contents =
+          tester.widget<InkWell>(node(root, name)).child! as Container;
+      return (contents.padding! as EdgeInsets).left;
+    }
+
+    TextSelection editorSelection() => tester
+        .state<RustTextInputFieldState>(find.byType(RustTextInputField))
+        .editingValue
+        .selection;
+
+    expect(filesFirst('left'), isTrue);
+    expect(filesFirst('right'), isTrue);
+    expect(segment('left'), findsNothing);
+    expect(node('left', 'shared.hide'), findsNothing);
+    expect(node('right', 'shared.hide'), findsOneWidget);
+    expect(node('left', 'workspace.hide'), findsNothing);
+    expect(node('right', 'workspace.hide'), findsNothing);
+    expect(node('left', 'ignored.txt'), findsNothing);
+    expect(node('right', 'ignored.txt'), findsOneWidget);
+    expect(nest('left'), findsOneWidget);
+    expect(nest('right'), findsNothing);
+    expect(node('left', 'left.out'), findsNothing);
+    expect(node('left', 'shared.js'), findsOneWidget);
+    expect(node('right', 'left.out'), findsOneWidget);
+
+    await tester.tap(node('left', 'alpha'));
+    await tester.pumpAndSettle();
+    await open('left', 'left.out');
+    expect(selected('left', 'left.out'), isTrue);
+    expect(indent('left', 'left.out'), indent('left', 'shared.ts') + 14);
+    const draft = '未保存的左根内容 😀';
+    const selection = TextSelection(baseOffset: 2, extentOffset: draft.length);
+    tester.testTextInput.updateEditingValue(
+        const TextEditingValue(text: draft, selection: selection));
+    await tester.pumpAndSettle();
+
+    await replace(rightSettings, {...right, enabled: true});
+    await fixture.until(() => nest('right').evaluate().isNotEmpty);
+    expect(node('right', 'shared.js'), findsNothing);
+    expect(selected('left', 'left.out'), isTrue);
+    expect(fixture.editorText, draft);
+    expect(editorSelection(), selection);
+
+    await replace(manifest, {
+      ...contents,
+      'settings': {
+        ...workspace,
+        sort: 'default',
+        compact: true,
+        reveal: false,
+        expand: true,
+      },
+    });
+    await fixture.until(() => !filesFirst('right'));
+    expect(filesFirst('left'), isFalse);
+    expect(segment('left'), findsOneWidget);
+    expect(node('right', 'shared.js'), findsNothing);
+    expect(selected('left', 'left.out'), isTrue);
+    expect(fixture.editorText, draft);
+    expect(editorSelection(), selection);
+
+    await open('right', 'left.out');
+    expect(selected('right', 'left.out'), isFalse);
+    expect(selected('left', 'left.out'), isTrue);
+    expect(fixture.editorText, 'right/left.out');
+
+    await replace(leftSettings, {
+      ...left,
+      patterns: <String, Object?>{},
+      exclude: {'shared.hide': false},
+      ignored: false
+    });
+    await fixture
+        .until(() => node('left', 'shared.hide').evaluate().isNotEmpty);
+    expect(node('left', 'ignored.txt'), findsOneWidget);
+    expect(nest('left'), findsOneWidget);
+    expect(indent('left', 'left.out'), indent('left', 'shared.ts'));
+    expect(indent('left', 'shared.js'), indent('left', 'shared.ts') + 14);
+    expect(selected('left', 'left.out'), isTrue);
+    expect(selected('right', 'left.out'), isFalse);
+
+    await fixture.external(manifest, 'delete');
+    await fixture.until(() =>
+        nest('right').evaluate().isNotEmpty &&
+        node('right', 'shared.hide').evaluate().isEmpty);
+    expect(nest('left'), findsNothing);
+    expect(filesFirst('right'), isFalse);
+    expect(segment('left'), findsOneWidget);
+    await open('left', 'left.out');
+    expect(fixture.editorText, draft);
+    expect(fixture.file('left/left.out').readAsStringSync(), 'left/left.out');
+
+    await replace(_userSettings, {
+      ...user,
+      sort: 'filesFirst',
+      reveal: true,
+      'explorer.autoRevealExclude': {'left.out': true},
+    });
+    await fixture.until(() => filesFirst('left') && filesFirst('right'));
+    await open('right', 'left.out');
+    expect(selected('right', 'left.out'), isFalse);
+    expect(selected('left', 'left.out'), isTrue);
+    await open('right', 'ignored.txt');
+    expect(selected('right', 'ignored.txt'), isTrue);
+  });
+
+  testWidgets(
       'parity-cfg-07 external root changes stay scoped across workspace replacement',
       (tester) async {
     final fixture = _Fixture(tester);

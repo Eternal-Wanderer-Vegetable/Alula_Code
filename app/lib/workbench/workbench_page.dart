@@ -20376,8 +20376,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final node in collapsed) {
       node.expanded = true;
     }
-    final nesting = _currentExplorerSettings.nesting;
-    final nest = !target.isDir && nesting.enabled
+    final nesting = _currentExplorerSettings.folderRules[root]?.nesting;
+    final nest = !target.isDir && nesting != null && nesting.enabled
         ? _explorerSiblingNests(siblings, p.dirname(target.path), nesting)
             .childrenOf
             .entries
@@ -20430,6 +20430,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return current;
     }
     _explorerOrderCache = Expando<List<TreeNode>>();
+    _explorerNestCache = Expando<_ExplorerSiblingNests>();
     return _explorerSettings = _readExplorerSettings();
   }
 
@@ -20514,17 +20515,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       user: user,
       workspace: workspace,
       folders: folders,
+      readPolicy: widget.readConfigurationPolicy,
     );
     final windowSettings = configuration.forResource();
-    ExplorerFolderRules folderRules(String root) {
+    ({ExplorerFolderRules filter, ExplorerFileNesting nesting}) rulesForRoot(
+        String root) {
       final settings = configuration.forResource(localFileUri(root));
-      return ExplorerFolderRules([
-        {
-          'files.exclude': settings.getValue('files.exclude'),
-          'explorer.excludeGitIgnore':
-              settings.getValue('explorer.excludeGitIgnore'),
-        },
-      ]);
+      return (
+        filter: ExplorerFolderRules(settings),
+        nesting: ExplorerFileNesting(settings, caseSensitive: Platform.isLinux),
+      );
     }
 
     return (
@@ -20534,32 +20534,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       workspace: workspace,
       folders: folders,
       compact: windowSettings.getValue('explorer.compactFolders') != false,
-      nesting: ExplorerFileNesting(user, caseSensitive: Platform.isLinux),
-      sort: ExplorerSort({
-        for (final key in const [
-          'explorer.sortOrder',
-          'explorer.sortOrderLexicographicOptions',
-          'explorer.sortOrderReverse',
-        ])
-          key: windowSettings.getValue(key),
-      }),
+      sort: ExplorerSort(windowSettings),
       fileProblems: fileProblems,
       autoReveal: switch (windowSettings.getValue('explorer.autoReveal')) {
         false => ExplorerAutoReveal.off,
         'focusNoScroll' => ExplorerAutoReveal.focusNoScroll,
         _ => ExplorerAutoReveal.scroll,
       },
-      revealExcludes: ExplorerRevealExcludes([
-        {
-          'explorer.autoRevealExclude':
-              windowSettings.getValue('explorer.autoRevealExclude'),
-        },
-      ]),
-      filters: {
+      revealExcludes: ExplorerRevealExcludes(windowSettings),
+      folderRules: {
         for (final root in folders.keys)
           root: sameWindowLayers && identical(folders[root], cached.folders[root])
-              ? cached.filters[root]!
-              : folderRules(root),
+              ? cached.folderRules[root]!
+              : rulesForRoot(root),
       },
     );
   }
@@ -20649,7 +20636,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final settings = _currentExplorerSettings;
     final regularTree = identical(roots, _treeRoots);
     final compact = settings.compact && regularTree;
-    final nesting = settings.nesting;
     final rows = <_ExplorerDisplayRow>[];
     final editorPaths = _visibleEditorExplorerPaths();
     final settingsRoot = _workspaceRoot;
@@ -20664,7 +20650,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }) {
       final rootPath = root?.path ?? settingsRoot;
       final directory = parent?.path ?? rootPath;
-      final filter = settings.filters[rootPath];
+      final folder = settings.folderRules[rootPath];
+      final filter = folder?.filter;
+      final nesting = folder?.nesting;
       List<_ExplorerIgnoreScope> rulesFor(
         List<TreeNode> siblings,
         String? location,
@@ -20725,7 +20713,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final scopes = nodes.firstOrNull?.isWorkspaceRoot == true
           ? inherited
           : rulesFor(nodes, directory, inherited);
-      final nests = regularTree && nesting.enabled && directory != null
+      final nests = regularTree &&
+              nesting != null &&
+              nesting.enabled &&
+              directory != null
           ? _explorerSiblingNests(nodes, directory, nesting)
           : null;
       final ordered = _orderedExplorerSiblings(nodes, settings.sort, nests: nests);
@@ -20757,7 +20748,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               child,
         ];
         if (!node.isDir && regularTree) {
-          node.fileNestExpanded ??= nestedFiles.isNotEmpty && nesting.expand;
+          node.fileNestExpanded ??=
+              nestedFiles.isNotEmpty && nesting?.expand == true;
         }
         final row = _ExplorerDisplayRow(
           segments, parent, owner, depth, nestedFiles: nestedFiles,
@@ -50933,11 +50925,11 @@ typedef _ExplorerSettings = ({
   Map<String, Map<String, Object?>> folders,
   Map<String, ({String message, bool canOpen})> fileProblems,
   bool compact,
-  ExplorerFileNesting nesting,
   ExplorerSort sort,
   ExplorerAutoReveal autoReveal,
   ExplorerRevealExcludes revealExcludes,
-  Map<String, ExplorerFolderRules> filters,
+  Map<String, ({ExplorerFolderRules filter, ExplorerFileNesting nesting})>
+      folderRules,
 });
 
 typedef _ExplorerIgnoreScope = ({String directory, ExplorerIgnoreFile file});

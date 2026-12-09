@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:alula_app/configuration/configuration_layers.dart';
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/explorer_view_rules.dart';
@@ -22,17 +23,17 @@ void main() {
   test('reveal exclusions match absolute paths and conditional siblings', () {
     final root = p.absolute('workspace');
     final absolute = p.join(root, 'generated', 'locked.txt');
-    final rules = ExplorerRevealExcludes([
-      {
+    final rules = ExplorerRevealExcludes(ConfigurationLayers(
+      user: {
         'explorer.autoRevealExclude': {
           absolute: true,
           '**/*.js': {'when': r'$(basename).ts'},
         },
       },
-      {
+      workspace: const {
         'explorer.autoRevealExclude': {'**/node_modules': false},
       },
-    ]);
+    ));
     final generated = p.join(root, 'lib', 'example.js');
     expect(rules.matches(absolute, root), isTrue);
     expect(rules.matches(generated, root), isFalse);

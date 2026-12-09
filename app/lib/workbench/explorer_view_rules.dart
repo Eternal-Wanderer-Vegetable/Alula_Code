@@ -5,7 +5,7 @@ import 'package:glob/glob.dart';
 import 'package:intl4x/collation.dart';
 import 'package:path/path.dart' as p;
 
-import '../configuration/configuration_defaults.dart';
+import '../configuration/configuration_layers.dart';
 import 'jsonc.dart';
 import 'open_editors_sort_order.dart';
 
@@ -51,18 +51,9 @@ Glob? _compileGlob(String pattern, {required bool caseSensitive}) {
 enum ExplorerAutoReveal { scroll, focusNoScroll, off }
 
 class ExplorerRevealExcludes {
-  ExplorerRevealExcludes(Iterable<Map<String, Object?>> configurations) {
-    final entries = <String, Object?>{
-      ...ConfigurationDefaults.current.getValue('explorer.autoRevealExclude')
-          as Map<String, Object?>,
-    };
-    for (final configuration in configurations) {
-      if (configuration['explorer.autoRevealExclude'] case final Map excludes) {
-        for (final MapEntry(:key, :value) in excludes.entries) {
-          if (key is String) entries[key] = value;
-        }
-      }
-    }
+  ExplorerRevealExcludes(ConfigurationLayers settings) {
+    final entries = settings.getValue('explorer.autoRevealExclude');
+    if (entries is! Map<String, Object?>) return;
     for (final MapEntry(key: pattern, :value) in entries.entries) {
       final when = value is Map ? value['when'] : null;
       if (value != true && when is! String) continue;
@@ -102,21 +93,11 @@ class ExplorerRevealExcludes {
 }
 
 class ExplorerFolderRules {
-  ExplorerFolderRules(Iterable<Map<String, Object?>> configurations) {
-    final entries = <String, Object?>{
-      ...ConfigurationDefaults.current.getValue('files.exclude')
-          as Map<String, Object?>,
-    };
-    for (final configuration in configurations) {
-      if (configuration['files.exclude'] case final Map excludes) {
-        for (final MapEntry(:key, :value) in excludes.entries) {
-          if (key is String) entries[key] = value;
-        }
-      }
-      if (configuration['explorer.excludeGitIgnore'] case final bool enabled) {
-        excludeGitIgnore = enabled;
-      }
-    }
+  ExplorerFolderRules(ConfigurationLayers settings)
+      : excludeGitIgnore =
+            settings.getValue('explorer.excludeGitIgnore') == true {
+    final entries = settings.getValue('files.exclude');
+    if (entries is! Map<String, Object?>) return;
     for (final MapEntry(key: pattern, :value) in entries.entries) {
       final when = value is Map ? value['when'] : null;
       if (value != true && when is! String) continue;
@@ -125,7 +106,7 @@ class ExplorerFolderRules {
     }
   }
 
-  bool excludeGitIgnore = false;
+  final bool excludeGitIgnore;
   final _excludes = <({Glob glob, String? when})>[];
 
   bool excludes(
@@ -220,16 +201,20 @@ enum _SortOrder {
 enum _NameOrder { defaultOrder, upper, lower, unicode }
 
 class ExplorerSort {
-  ExplorerSort(Map<String, Object?> settings)
+  ExplorerSort(ConfigurationLayers settings)
+      : this._(
+          settings.getValue('explorer.sortOrder'),
+          settings.getValue('explorer.sortOrderLexicographicOptions'),
+          settings.getValue('explorer.sortOrderReverse') == true,
+        );
+
+  ExplorerSort._(Object? order, Object? nameOrder, this._reverse)
       : _order = _SortOrder.values.firstWhere(
-            (order) => order.name == settings['explorer.sortOrder'],
+            (candidate) => candidate.name == order,
             orElse: () => _SortOrder.defaultOrder),
         _nameOrder = _NameOrder.values.firstWhere(
-            (order) =>
-                order.name ==
-                settings['explorer.sortOrderLexicographicOptions'],
-            orElse: () => _NameOrder.defaultOrder),
-        _reverse = settings['explorer.sortOrderReverse'] == true;
+            (candidate) => candidate.name == nameOrder,
+            orElse: () => _NameOrder.defaultOrder);
 
   final _SortOrder _order;
   final _NameOrder _nameOrder;

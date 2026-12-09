@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-07 / feat-029 Explorer 有效设置（Issue #194）
+
+- Explorer 统一求值排序、紧凑目录、过滤、文件嵌套和自动定位设置。双根回归覆盖外部改写、同名文件、选区与未保存文本。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-explorer-settings.md)
+- Windows 完整门禁通过，Flutter 2,618 项通过、8 项跳过。固定版 Code OSS 的四组 Explorer 桌面夹具共通过 84 个检查点。
+
 ### P07 CFG-07 / feat-029 设置损坏与保存恢复（Issue #193）
 
 - 损坏 JSONC 保留当前文件中完整的设置，Settings 提供到原文件的入口。配置编辑器比较磁盘和草稿，确认覆盖后检查磁盘字节，遇到只读或写失败可重试。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-settings-recovery.md)

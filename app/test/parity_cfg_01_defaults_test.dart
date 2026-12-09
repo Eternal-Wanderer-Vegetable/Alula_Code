@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:alula_app/configuration/configuration_defaults.dart';
+import 'package:alula_app/configuration/configuration_layers.dart';
 import 'package:alula_app/workbench/explorer_file_nesting.dart';
 import 'package:alula_app/workbench/explorer_view_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,17 +127,19 @@ void main() {
       'explorer.fileNesting.enabled': true,
     };
     bool hasSibling(String _) => false;
-    final defaultRules = ExplorerFolderRules([]);
-    final customRules = ExplorerFolderRules([overrides]);
+    const defaults = ConfigurationLayers();
+    const settings = ConfigurationLayers(user: overrides);
+    final defaultRules = ExplorerFolderRules(defaults);
+    final customRules = ExplorerFolderRules(settings);
     expect(defaultRules.excludes('.git', '.git', hasSibling), isTrue);
     expect(customRules.excludes('.git', '.git', hasSibling), isFalse);
     expect(customRules.excludes('.svn', '.svn', hasSibling), isTrue);
     final root = Directory.systemTemp.path;
     final nodeModules = '$root${Platform.pathSeparator}node_modules';
-    expect(ExplorerRevealExcludes([]).matches(nodeModules, root), isTrue);
-    expect(ExplorerRevealExcludes([overrides]).matches(nodeModules, root),
-        isFalse);
-    final nesting = ExplorerFileNesting(overrides, caseSensitive: true);
+    expect(ExplorerRevealExcludes(defaults).matches(nodeModules, root), isTrue);
+    expect(
+        ExplorerRevealExcludes(settings).matches(nodeModules, root), isFalse);
+    final nesting = ExplorerFileNesting(settings, caseSensitive: true);
     expect(nesting.group(['example.ts', 'example.js'], root), {
       'example.ts': ['example.js'],
     });

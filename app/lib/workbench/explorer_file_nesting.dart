@@ -1,19 +1,15 @@
-import '../configuration/configuration_defaults.dart';
+import '../configuration/configuration_layers.dart';
 
 /// File nesting is a presentation of files in one directory. The input order
 /// is the Explorer's existing sibling order.
 class ExplorerFileNesting {
-  ExplorerFileNesting(Map<String, dynamic> settings,
+  ExplorerFileNesting(ConfigurationLayers settings,
       {required this.caseSensitive})
-      : enabled = settings['explorer.fileNesting.enabled'] == true,
-        expand = settings['explorer.fileNesting.expand'] != false {
+      : enabled = settings.getValue('explorer.fileNesting.enabled') == true,
+        expand = settings.getValue('explorer.fileNesting.expand') != false {
     if (!enabled) return;
-    final custom = settings['explorer.fileNesting.patterns'];
-    final patterns = <String, Object?>{
-      ...ConfigurationDefaults.current.getValue('explorer.fileNesting.patterns')
-          as Map<String, Object?>,
-      if (custom is Map<String, dynamic>) ...custom,
-    };
+    final patterns = settings.getValue('explorer.fileNesting.patterns');
+    if (patterns is! Map<String, Object?>) return;
     for (final entry in patterns.entries) {
       final parent = _FileNamePattern.parse(_key(entry.key.trim()));
       if (parent == null || entry.value is! String) continue;
