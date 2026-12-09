@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-14 / feat-029 空白命名档案（Issue #218）
+
+- Profiles 编辑器接通命名档案创建、名称和图标修改、删除确认与同目录原子写入。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-named-profiles.md)
+
 ### P07 CFG-14 / feat-029 默认配置档案（Issue #217）
 
 - 默认档案复用原用户目录。首选项和命令面板打开档案中的设置与键位，Windows Release 两次实测旧快捷键、脏正文恢复与原文件字节，空目录启动及会话写入中断恢复通过。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-default-profile.md)

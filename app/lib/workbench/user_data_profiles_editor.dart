@@ -1,0 +1,360 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+
+import 'user_data_profile.dart';
+import 'user_data_profile_store.dart';
+
+const profilesEditorName = '配置档案';
+const profilesEditorUri = 'alula://profiles';
+
+const _profileIcons = {
+  UserDataProfile.defaultIcon: (Icons.settings_outlined, '默认'),
+  'code': (Icons.code, '代码'),
+  'terminal': (Icons.terminal, '终端'),
+  'book': (Icons.menu_book_outlined, '书本'),
+  'beaker': (Icons.science_outlined, '实验'),
+  'cloud': (Icons.cloud_outlined, '云'),
+  'database': (Icons.storage, '数据库'),
+  'star-empty': (Icons.star_border, '星标'),
+};
+
+IconData _iconFor(String icon) =>
+    (_profileIcons[icon] ?? _profileIcons[UserDataProfile.defaultIcon]!).$1;
+
+String _profileError(Exception error) => switch (error) {
+      FormatException(:final message) => message,
+      FileSystemException(:final message) => '无法写入或读取配置档案：$message',
+      _ => error.toString(),
+    };
+
+class UserDataProfilesEditor extends StatefulWidget {
+  const UserDataProfilesEditor({
+    super.key,
+    required this.store,
+    required this.settingsPath,
+    required this.keybindingsPath,
+    required this.onOpenResource,
+    required this.onSelect,
+    required this.selectedId,
+    this.focusNode,
+  });
+
+  final UserDataProfileStore store;
+  final String settingsPath;
+  final String keybindingsPath;
+  final ValueChanged<bool> onOpenResource;
+  final ValueChanged<String> onSelect;
+  final String selectedId;
+  final FocusNode? focusNode;
+
+  @override
+  State<UserDataProfilesEditor> createState() => _UserDataProfilesEditorState();
+}
+
+class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
+  final _selectionFocus = FocusNode(debugLabel: 'Selected profile');
+  late List<UserDataProfile> _profiles;
+  String _selectedId = UserDataProfile.defaultId;
+  String? _readError;
+  String? _actionError;
+  bool _busy = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _profiles = [widget.store.defaultProfile];
+    _reload(select: widget.selectedId);
+  }
+
+  @override
+  void dispose() {
+    _selectionFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reload({String? select}) async {
+    try {
+      final loaded = await widget.store.load();
+      if (!mounted) return;
+      final requested = select ?? _selectedId;
+      setState(() {
+        _profiles = loaded;
+        _selectedId = loaded.any((profile) => profile.id == requested)
+            ? requested
+            : UserDataProfile.defaultId;
+        _readError = null;
+        _busy = false;
+      });
+      if (select != null) {
+        widget.onSelect(_selectedId);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _selectionFocus.requestFocus();
+        });
+      }
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _readError = _profileError(error);
+        _busy = false;
+      });
+    }
+  }
+
+  Future<void> _edit(UserDataProfile? profile) async {
+    final route = DialogRoute<UserDataProfile>(
+      context: context,
+      builder: (context) => _ProfileDetailsDialog(
+        store: widget.store,
+        profile: profile,
+      ),
+    );
+    final saved = await Navigator.of(context).push(route);
+    await route.completed;
+    if (!mounted || saved == null) return;
+    setState(() {
+      _actionError = null;
+      _busy = true;
+    });
+    await _reload(select: saved.id);
+  }
+
+  Future<void> _remove(UserDataProfile profile) async {
+    final route = DialogRoute<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('删除配置档案'),
+        content: Text('删除「${profile.name}」？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('删除'),
+          ),
+        ],
+      ),
+    );
+    final confirmed = await Navigator.of(context).push(route);
+    await route.completed;
+    if (!mounted || confirmed != true) return;
+    setState(() {
+      _actionError = null;
+      _busy = true;
+    });
+    try {
+      await widget.store.remove(profile.id);
+      if (mounted) await _reload(select: UserDataProfile.defaultId);
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _actionError = _profileError(error);
+        _busy = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = _profiles.firstWhere((item) => item.id == _selectedId);
+    return Focus(
+      focusNode: widget.focusNode,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (_readError != null)
+                    TextButton(onPressed: _reload, child: const Text('重试')),
+                  FilledButton(
+                    onPressed:
+                        _busy || _readError != null ? null : () => _edit(null),
+                    child: const Text('新建空白档案'),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+                child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: ListView(
+                    children: [
+                      for (final profile in _profiles)
+                        ListTile(
+                          key: ValueKey(profile.id),
+                          focusNode: selected.id == profile.id
+                              ? _selectionFocus
+                              : null,
+                          enabled: !_busy,
+                          selected: selected.id == profile.id,
+                          leading: Icon(_iconFor(profile.icon)),
+                          title: Text(profile.name),
+                          onTap: () => setState(() {
+                            _selectedId = profile.id;
+                            _actionError = null;
+                            widget.onSelect(profile.id);
+                          }),
+                        ),
+                    ],
+                  ),
+                ),
+                const VerticalDivider(),
+                Expanded(
+                  flex: 3,
+                  child: ListView(
+                    children: [
+                      if (selected.isDefault) ...[
+                        ListTile(
+                          title: const Text('用户设置'),
+                          subtitle: Text(widget.settingsPath),
+                          onTap: () => widget.onOpenResource(false),
+                        ),
+                        ListTile(
+                          title: const Text('用户键盘快捷方式'),
+                          subtitle: Text(widget.keybindingsPath),
+                          onTap: () => widget.onOpenResource(true),
+                        ),
+                      ] else ...[
+                        ListTile(
+                          title: const Text('编辑名称和图标'),
+                          leading: const Icon(Icons.edit_outlined),
+                          enabled: !_busy,
+                          onTap: () => _edit(selected),
+                        ),
+                        ListTile(
+                          title: const Text('删除配置档案'),
+                          leading: const Icon(Icons.delete_outline),
+                          enabled: !_busy,
+                          onTap: () => _remove(selected),
+                        ),
+                      ],
+                      if ((_readError ?? _actionError) case final error?)
+                        Text(error,
+                            style: TextStyle(
+                                color: Theme.of(context).colorScheme.error)),
+                    ],
+                  ),
+                ),
+              ],
+            )),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileDetailsDialog extends StatefulWidget {
+  const _ProfileDetailsDialog({required this.store, required this.profile});
+
+  final UserDataProfileStore store;
+  final UserDataProfile? profile;
+
+  @override
+  State<_ProfileDetailsDialog> createState() => _ProfileDetailsDialogState();
+}
+
+class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
+  late final _name = TextEditingController(text: widget.profile?.name);
+  late String _icon = widget.profile?.icon ?? UserDataProfile.defaultIcon;
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      final saved = await widget.store.save(
+        id: widget.profile?.id,
+        name: _name.text,
+        icon: _icon,
+      );
+      if (mounted) Navigator.of(context).pop(saved);
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = _profileError(error);
+        _saving = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_saving,
+      child: AlertDialog(
+        title: Text(widget.profile == null ? '新建空白档案' : '编辑配置档案'),
+        content: SizedBox(
+          width: 380,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                key: const ValueKey('profile-name'),
+                controller: _name,
+                autofocus: true,
+                enabled: !_saving,
+                onSubmitted: (_) => _save(),
+                decoration: InputDecoration(labelText: '名称', errorText: _error),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('profile-icon'),
+                initialValue: _icon,
+                decoration: const InputDecoration(labelText: '图标'),
+                items: [
+                  for (final MapEntry(key: id, value: (icon, label))
+                      in _profileIcons.entries)
+                    DropdownMenuItem(
+                      value: id,
+                      child: Row(
+                        children: [
+                          Icon(icon),
+                          const SizedBox(width: 8),
+                          Text(label)
+                        ],
+                      ),
+                    ),
+                  if (!_profileIcons.containsKey(_icon))
+                    DropdownMenuItem(value: _icon, child: Text(_icon)),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (value) {
+                        if (value != null) setState(() => _icon = value);
+                      },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : _save,
+            child: const Text('保存'),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -19,6 +19,7 @@ void main() {
       '\r\n]\r\n';
   const draft = '未保存的正文 🔧\r\n第二行\r\n';
   final profileRow = find.byKey(const ValueKey(UserDataProfile.defaultId));
+  final modal = find.byKey(const ValueKey('modal-editor-dialog'));
   late Directory temp;
   late UserDataProfile profile;
 
@@ -128,6 +129,7 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();
     expect(profileRow, findsOneWidget);
+    expect(modal, findsNothing);
     expect(find.text(profile.settingsPath), findsOneWidget);
     expect(find.text(profile.keybindingsPath), findsOneWidget);
     await tester.tap(find.text('用户设置'));
@@ -135,6 +137,11 @@ void main() {
     expect(activeDocument(tester), settings.replaceAll('\r\n', '\n'));
     expectOriginalBytes();
 
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyW);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(profileRow, findsOneWidget);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyW);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
@@ -168,7 +175,8 @@ void main() {
     await openFromMenu(tester);
     expect(File(profile.settingsPath).existsSync(), isFalse);
     expect(File(profile.keybindingsPath).existsSync(), isFalse);
-    await tester.tap(find.text('关闭'));
+    expect(modal, findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('modal-editor-close')));
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
