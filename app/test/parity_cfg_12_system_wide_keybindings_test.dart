@@ -52,6 +52,26 @@ void main() {
     expect(local?.commandId, 'fixture.duplicate');
   });
 
+  test('parity-cfg-12: Linux consumes the shared eligibility fixture', () {
+    final keys = KeybindingSet.load(
+        userJson: jsonEncode(fixture['user']), platform: TargetPlatform.linux);
+    final selected = selectSystemWideKeybindings(
+        keys, (chord) => linuxSystemWideAccelerator(chord, keys));
+    expect(selected.keys, [0xffc57, 0xffc77]);
+    expect([
+      for (final rule in selected.values)
+        {
+          'command': rule.binding.commandId,
+          'args': rule.binding.arguments,
+          'hasWhen': rule.binding.when != null,
+        },
+    ], fixture['expected']);
+    keys.keyboardLayout = _GermanLayout();
+    expect(linuxSystemWideAccelerator(parseChord('ctrl+[KeyY]')!, keys), 0x7a2);
+    expect(
+        linuxSystemWideAccelerator(parseChord('[ShiftLeft]')!, keys), isNull);
+  });
+
   test('parity-cfg-12: fresh dispatch, deduplicated warnings and release',
       () async {
     final writes = <List<Object?>>[];
@@ -65,8 +85,11 @@ void main() {
       return [if (occupied && keys.contains(0x779)) 0x779];
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    final service = WindowsSystemWideKeybindings(
-        onInvoke: invoked.add, onWarning: warnings.add);
+    final service = DesktopSystemWideKeybindings(
+      acceleratorFor: windowsSystemWideAccelerator,
+      onInvoke: invoked.add,
+      onWarning: warnings.add,
+    );
     Future<void> settle() => Future<void>.delayed(Duration.zero);
     Future<void> trigger(int accelerator) => messenger.handlePlatformMessage(
         channel.name,
@@ -126,8 +149,11 @@ void main() {
       return (call.arguments as List).isEmpty ? <int>[] : oldResult.future;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    final service = WindowsSystemWideKeybindings(
-        onInvoke: invoked.add, onWarning: warnings.add);
+    final service = DesktopSystemWideKeybindings(
+      acceleratorFor: windowsSystemWideAccelerator,
+      onInvoke: invoked.add,
+      onWarning: warnings.add,
+    );
     addTearDown(service.dispose);
     service.update(load([
       {'key': 'ctrl+f8', 'command': 'fixture.one', 'systemWide': true},

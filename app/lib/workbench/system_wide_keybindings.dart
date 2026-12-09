@@ -26,6 +26,13 @@ final _windowsVirtualKeys = {
   for (final entry in kWindowsToLogicalKey.entries.toList().reversed)
     entry.value: entry.key,
 };
+final _linuxKeysyms = {
+  for (final entry in kGtkToLogicalKey.entries.toList().reversed)
+    entry.value: entry.key,
+  // Prefer the ordinary X11 symbol to ISO and vendor aliases.
+  for (final entry in kGtkToLogicalKey.entries.toList().reversed)
+    if (entry.key >= 0xff00 && entry.key <= 0xffff) entry.value: entry.key,
+};
 final _webCodes = {
   for (final entry in kWebToPhysicalKey.entries) entry.value: entry.key,
 };
@@ -33,6 +40,7 @@ final _modifierKeys = {
   LogicalKeyboardKey.alt,
   LogicalKeyboardKey.altLeft,
   LogicalKeyboardKey.altRight,
+  LogicalKeyboardKey.altGraph,
   LogicalKeyboardKey.control,
   LogicalKeyboardKey.controlLeft,
   LogicalKeyboardKey.controlRight,
@@ -44,7 +52,7 @@ final _modifierKeys = {
   LogicalKeyboardKey.shiftRight,
 };
 
-int? windowsSystemWideAccelerator(KeyChord chord, KeybindingSet keybindings) {
+LogicalKeyboardKey? _shortcutKey(KeyChord chord, KeybindingSet keybindings) {
   final key = switch (chord.key) {
     final LogicalKeyboardKey logical => logical,
     final PhysicalKeyboardKey physical =>
@@ -52,38 +60,58 @@ int? windowsSystemWideAccelerator(KeyChord chord, KeybindingSet keybindings) {
           kWebToLogicalKey[_webCodes[physical]],
     _ => null,
   };
-  if (key == null || _modifierKeys.contains(key)) return null;
-  final virtualKey = _windowsVirtualKeys[key];
-  if (virtualKey == null) return null;
-  final modifiers = (chord.alt ? 1 : 0) |
-      (chord.control ? 2 : 0) |
-      (chord.shift ? 4 : 0) |
-      (chord.meta ? 8 : 0);
-  return (modifiers << 8) | virtualKey;
+  return _modifierKeys.contains(key) ? null : key;
 }
 
-/// The Windows runner owns the registrations. This client retains the current
+int _modifierBits(KeyChord chord) =>
+    (chord.alt ? 1 : 0) |
+    (chord.control ? 2 : 0) |
+    (chord.shift ? 4 : 0) |
+    (chord.meta ? 8 : 0);
+
+int? windowsSystemWideAccelerator(KeyChord chord, KeybindingSet keybindings) {
+  final virtualKey = _windowsVirtualKeys[_shortcutKey(chord, keybindings)];
+  return virtualKey == null ? null : (_modifierBits(chord) << 8) | virtualKey;
+}
+
+int? linuxSystemWideAccelerator(KeyChord chord, KeybindingSet keybindings) {
+  final key = _shortcutKey(chord, keybindings);
+  if (key == null) return null;
+  final keysym = switch (key.keyId) {
+    >= 0x20 && <= 0xff => key.keyId,
+    > 0xff && <= 0x10ffff => 0x01000000 | key.keyId,
+    _ => _linuxKeysyms[key],
+  };
+  return keysym == null ? null : (keysym << 4) | _modifierBits(chord);
+}
+
+/// The desktop runner owns the registrations. This client retains the current
 /// command mapping and never requests focus when a native shortcut fires.
-class WindowsSystemWideKeybindings {
-  WindowsSystemWideKeybindings(
-      {required this.onInvoke, required this.onWarning}) {
+class DesktopSystemWideKeybindings {
+  DesktopSystemWideKeybindings({
+    required this.acceleratorFor,
+    required this.onInvoke,
+    required this.onWarning,
+  }) {
     _channel.setMethodCallHandler(_handleMethodCall);
   }
 
   static const _channel = MethodChannel('alula/system_wide_keybindings');
+  final int? Function(KeyChord, KeybindingSet) acceleratorFor;
   final void Function(KeybindingBinding) onInvoke;
   final void Function(String) onWarning;
   Map<int, ({String label, KeybindingBinding binding})> _selected = {};
   final _warnedConditions = <int>{};
   Set<int> _failed = {};
   Set<int>? _applied;
+  Set<int>? _pending;
   int _revision = 0;
   bool _disposed = false;
   bool _channelFailed = false;
 
-  void update(KeybindingSet keybindings) {
-    final next = selectSystemWideKeybindings(keybindings,
-        (chord) => windowsSystemWideAccelerator(chord, keybindings));
+  void update(KeybindingSet keybindings, {bool layoutChanged = false}) {
+    final next = selectSystemWideKeybindings(
+        keybindings, (chord) => acceleratorFor(chord, keybindings));
     _selected = next;
     final ignored = [
       for (final entry in next.entries)
@@ -95,16 +123,20 @@ class WindowsSystemWideKeybindings {
       onWarning('系统级快捷键忽略 When 条件（${ignored.join('、')}）');
     }
     final desired = next.keys.toSet();
-    if (!setEquals(_applied, desired)) unawaited(_sync(desired));
+    if (!setEquals(_pending, desired) &&
+        (layoutChanged || !setEquals(_applied, desired))) {
+      unawaited(_sync(desired, layoutChanged: layoutChanged));
+    }
   }
 
-  Future<void> _sync(Set<int> desired) async {
+  Future<void> _sync(Set<int> desired, {bool layoutChanged = false}) async {
     final revision = ++_revision;
     // A newer update must be sent even when it returns to an earlier set.
     _applied = null;
+    _pending = desired;
     try {
       final failures = await _channel.invokeListMethod<int>(
-        'sync',
+        layoutChanged ? 'refreshLayout' : 'sync',
         desired.toList(),
       );
       if (_disposed || revision != _revision) return;
@@ -133,14 +165,20 @@ class WindowsSystemWideKeybindings {
         return;
       }
       _channelFailed = true;
-      onWarning('当前窗口无法注册 Windows 系统级快捷键');
+      onWarning('当前窗口无法注册系统级快捷键');
+    } finally {
+      if (revision == _revision) _pending = null;
     }
   }
 
   Future<void> _handleMethodCall(MethodCall call) async {
-    if (!_disposed && call.method == 'trigger') {
+    if (_disposed) return;
+    if (call.method == 'trigger') {
       final binding = _selected[call.arguments]?.binding;
       if (binding != null) onInvoke(binding);
+    } else if (call.method == 'invalidated' && call.arguments is String) {
+      _applied = null;
+      onWarning(call.arguments as String);
     }
   }
 

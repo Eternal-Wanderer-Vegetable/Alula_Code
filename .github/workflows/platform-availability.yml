@@ -9,6 +9,8 @@ on:
       - 'crates/**'
       - 'tools/vscode-parity/macos-native-dnd-input.swift'
       - 'tools/vscode-parity/linux-native-dnd-input.py'
+      - 'tools/vscode-parity/linux-system-wide-keybindings.py'
+      - 'tools/vscode-parity/linux-wayland-shortcuts-portal.py'
       - 'tools/vscode-parity/windows-native-dnd-input.py'
       - 'tools/vscode-parity/auxiliary-focus-native-smoke.py'
       - 'scripts/build_core.*'
@@ -29,7 +31,7 @@ jobs:
       - name: Install Linux desktop build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb xdotool x11-xkb-utils
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb xdotool x11-xkb-utils weston dbus python3-gi
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.8
@@ -42,6 +44,55 @@ jobs:
         id: linux_release
         run: flutter build linux --release
         working-directory: app
+      - name: Verify system-wide shortcuts in native X11
+        run: |
+          cargo build --release -p mem-probe
+          xvfb-run -a -s '-screen 0 1440x900x24 -noreset' env LIBGL_ALWAYS_SOFTWARE=1 \
+            python3 tools/vscode-parity/linux-system-wide-keybindings.py \
+            app/build/linux/x64/release/bundle/alula_app "$RUNNER_TEMP/alula-x11-shortcuts" \
+            --mem-probe target/release/mem-probe
+      - name: Verify Wayland runner with a controlled shortcuts portal
+        if: steps.linux_release.outcome == 'success' && !cancelled()
+        run: |
+          dbus-run-session -- bash -euo pipefail <<'BASH'
+          unset DISPLAY
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/alula-wayland-runtime"
+          export WAYLAND_DISPLAY=alula-test-wayland
+          export XDG_SESSION_TYPE=wayland
+          export LIBGL_ALWAYS_SOFTWARE=1
+          install -d -m 700 "$XDG_RUNTIME_DIR"
+          weston --backend=headless-backend.so --use-pixman --idle-time=0 \
+            --socket="$WAYLAND_DISPLAY" --log="$RUNNER_TEMP/alula-weston.log" &
+          weston_pid=$!
+          trap 'kill "$weston_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..40}; do
+            [ ! -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] || break
+            sleep 0.25
+          done
+          [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]
+          if timeout 8s dbus-run-session -- gdbus introspect --session \
+            --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop \
+            >"$RUNNER_TEMP/alula-wayland-portal.txt" 2>&1 &&
+            grep -q 'interface org.freedesktop.portal.GlobalShortcuts' "$RUNNER_TEMP/alula-wayland-portal.txt"; then
+            echo 'The hosted Wayland session exposes a GlobalShortcuts portal.'
+          else
+            echo 'The hosted Wayland session has no usable GlobalShortcuts portal.'
+          fi
+          /usr/bin/python3 tools/vscode-parity/linux-wayland-shortcuts-portal.py \
+            app/build/linux/x64/release/bundle/alula_app "$RUNNER_TEMP/alula-wayland-shortcuts"
+          BASH
+      - name: Upload Linux system-wide shortcut diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: alula-linux-system-wide-shortcuts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/alula-x11-shortcuts
+            ${{ runner.temp }}/alula-wayland-shortcuts
+            ${{ runner.temp }}/alula-weston.log
+            ${{ runner.temp }}/alula-wayland-portal.txt
+          if-no-files-found: warn
+          retention-days: 7
       - name: Build Linux auxiliary focus smoke app
         run: flutter build linux --debug --target tool/auxiliary_focus_native_smoke.dart
         working-directory: app
