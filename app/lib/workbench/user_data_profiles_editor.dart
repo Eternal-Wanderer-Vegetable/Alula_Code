@@ -37,6 +37,8 @@ class UserDataProfilesEditor extends StatefulWidget {
     required this.onOpenResource,
     required this.onSelect,
     required this.selectedId,
+    required this.activeId,
+    this.onSwitch,
     this.focusNode,
   });
 
@@ -46,6 +48,8 @@ class UserDataProfilesEditor extends StatefulWidget {
   final ValueChanged<bool> onOpenResource;
   final ValueChanged<String> onSelect;
   final String selectedId;
+  final String activeId;
+  final Future<void> Function(UserDataProfile profile)? onSwitch;
   final FocusNode? focusNode;
 
   @override
@@ -156,6 +160,18 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
     }
   }
 
+  Future<void> _switch(UserDataProfile profile) async {
+    setState(() => _busy = true);
+    try {
+      await widget.onSwitch?.call(profile);
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        _selectionFocus.requestFocus();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final selected = _profiles.firstWhere((item) => item.id == _selectedId);
@@ -198,6 +214,12 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                           selected: selected.id == profile.id,
                           leading: Icon(_iconFor(profile.icon)),
                           title: Text(profile.name),
+                          trailing: profile.id == widget.activeId
+                              ? const Tooltip(
+                                  message: '当前配置档案',
+                                  child: Icon(Icons.check),
+                                )
+                              : null,
                           onTap: () => setState(() {
                             _selectedId = profile.id;
                             _actionError = null;
@@ -212,7 +234,15 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                   flex: 3,
                   child: ListView(
                     children: [
-                      if (selected.isDefault) ...[
+                      if (widget.onSwitch != null &&
+                          selected.id != widget.activeId)
+                        ListTile(
+                          title: const Text('在此窗口使用'),
+                          leading: const Icon(Icons.swap_horiz),
+                          enabled: !_busy && _readError == null,
+                          onTap: () => _switch(selected),
+                        ),
+                      if (selected.id == widget.activeId) ...[
                         ListTile(
                           title: const Text('用户设置'),
                           subtitle: Text(widget.settingsPath),
@@ -223,7 +253,8 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                           subtitle: Text(widget.keybindingsPath),
                           onTap: () => widget.onOpenResource(true),
                         ),
-                      ] else ...[
+                      ],
+                      if (!selected.isDefault) ...[
                         ListTile(
                           title: const Text('编辑名称和图标'),
                           leading: const Icon(Icons.edit_outlined),
@@ -233,7 +264,10 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                         ListTile(
                           title: const Text('删除配置档案'),
                           leading: const Icon(Icons.delete_outline),
-                          enabled: !_busy,
+                          subtitle: selected.id == widget.activeId
+                              ? const Text('切换到其他配置档案后可删除')
+                              : null,
+                          enabled: !_busy && selected.id != widget.activeId,
                           onTap: () => _remove(selected),
                         ),
                       ],

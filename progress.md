@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-14 / feat-029 切换活动配置档案（Issue #219）
+
+- 命令面板和 Profiles 支持切换当前窗口档案。重载后按窗口会话路径恢复档案、普通正文和配置 JSON，保留 UTF-16 选区。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-switch-active-profile.md)
+
 ### P07 CFG-14 / feat-029 空白命名档案（Issue #218）
 
 - Profiles 编辑器接通命名档案创建、名称和图标修改、删除确认与同目录原子写入。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-named-profiles.md)

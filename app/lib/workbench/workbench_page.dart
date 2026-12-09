@@ -183,6 +183,7 @@ import 'untrusted_file_open.dart';
 import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
 import 'user_data_profiles_editor.dart';
+import 'window_user_data_profiles.dart';
 import 'workspace_trust.dart';
 import 'workspace_trust_editor.dart';
 import 'locked_scroll_hold_input.dart';
@@ -470,6 +471,7 @@ class WorkbenchPage extends StatefulWidget {
     LayoutStore? layoutStore,
     SessionStore? sessionStore,
     KeybindingsStore? keybindingsStore,
+    this.windowProfiles,
     this.keyboardLayoutManager,
     this.windowControls = false,
     this.definitionRequest,
@@ -518,6 +520,7 @@ class WorkbenchPage extends StatefulWidget {
 
   /// 键位覆盖文件（测试注入临时路径）。
   final KeybindingsStore keybindingsStore;
+  final WindowUserDataProfiles? windowProfiles;
 
   @visibleForTesting
   final KeyboardLayoutManager? keyboardLayoutManager;
@@ -1191,7 +1194,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String get _activeWalkthroughStepId =>
       _focused._activeWelcomeInput?.stepId ?? _lastWalkthroughStepId;
   ModalEditorUseMode _modalEditorUseMode = ModalEditorUseMode.some;
-  String _selectedProfileId = UserDataProfile.defaultId;
+  late final _profileStore = widget.windowProfiles?.store ??
+      UserDataProfileStore(
+        UserDataProfile.defaultProfile(p.dirname(_userKeybindingsPath)),
+      );
+  String get _activeProfileId =>
+      widget.windowProfiles?.current.id ?? UserDataProfile.defaultId;
+  late String _selectedProfileId = _activeProfileId;
+  bool _profileSwitchPending = false;
   GitCli? _git;
   bool _gitReady = false;
   int _gitRefreshGeneration = 0;
@@ -1819,6 +1829,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '配置档案 (Profiles)',
       _openProfiles,
     );
+    if (widget.windowProfiles != null && widget.restartWorkbenchWindow != null) {
+      reg(
+        'workbench.profiles.actions.switchProfile',
+        '配置档案',
+        '切换配置档案 (Switch Profile...)',
+        _pickProfile,
+      );
+    }
     reg(
       'alula.workbench.chooseModalEditorMode',
       '首选项',
@@ -9336,6 +9354,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           'ratio': split.ratio,
                         },
                       if (d.path != null) 'path': d.path,
+                      'selection': switch (d.selection) {
+                        TextSelection(:final baseOffset, :final extentOffset) =>
+                          [baseOffset, extentOffset],
+                      },
                       'fileOptions': d.fileOptions.toJson(),
                       'savedFileOptions': d.savedFileOptions.toJson(),
                       if (d.isUntitled || d.isDirty)
@@ -9625,7 +9647,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               continue;
             }
             target.docs.add(
-              _restoreSplitEditor(OpenDoc.viewOf(existing), dr['splitInGroup']),
+              _restoreJournalEditor(OpenDoc.viewOf(existing), dr),
             );
             if (id > maxId) maxId = id;
             continue;
@@ -9719,7 +9741,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             conflictBaselineKnown: conflictBaselineKnown,
             undoBudget: _undoHistoryBudget,
           );
-          target.docs.add(_restoreSplitEditor(open, dr['splitInGroup']));
+          target.docs.add(_restoreJournalEditor(open, dr));
           restoredDocuments[id] = open;
           if (id > maxId) maxId = id;
         }
@@ -9879,6 +9901,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         yield* doc._tabViews;
       }
     }
+  }
+
+  OpenDoc _restoreJournalEditor(OpenDoc doc, Map<dynamic, dynamic> record) {
+    final view = _restoreSplitEditor(doc, record['splitInGroup']);
+    if (record['selection'] case [final int base, final int extent]) {
+      final total = view.inputWindow.totalUtf16Length;
+      final selection = TextSelection(
+        baseOffset: base.clamp(0, total),
+        extentOffset: extent.clamp(0, total),
+      );
+      if (selection == view.selection) return view;
+      view.replaceInputWindow(selection.extentOffset, selection: selection);
+      final window = view.inputWindow;
+      if (selection.start < window.startUtf16 ||
+          selection.end > window.endUtf16) {
+        view.crossWindowSelection = selection;
+      }
+    }
+    return view;
   }
 
   OpenDoc _restoreSplitEditor(OpenDoc view, Object? raw) {
@@ -22455,17 +22496,126 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     FocusNode? focusNode,
     required ValueChanged<bool> onOpenResource,
   }) {
-    final keybindingsPath = widget.keybindingsStore.resolvePath();
     return UserDataProfilesEditor(
-      store: UserDataProfileStore(
-        UserDataProfile.defaultProfile(p.dirname(keybindingsPath)),
-      ),
+      store: _profileStore,
       settingsPath: _userSettingsPath,
-      keybindingsPath: keybindingsPath,
+      keybindingsPath: _userKeybindingsPath,
+      activeId: _activeProfileId,
+      onSwitch: widget.windowProfiles != null &&
+              widget.restartWorkbenchWindow != null
+          ? _switchProfile
+          : null,
       onOpenResource: onOpenResource,
       selectedId: _selectedProfileId,
       onSelect: (id) => _selectedProfileId = id,
       focusNode: focusNode,
+    );
+  }
+
+  Future<void> _pickProfile() async {
+    try {
+      final profiles = await _profileStore.load();
+      if (!mounted ||
+          _disposing ||
+          _closingWorkbenchWindow ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      final restoreFocus = QuickInput.externalFocus();
+      await QuickInput.show(
+        context,
+        hint: '选择配置档案',
+        restoreFocus: restoreFocus,
+        items: [
+          for (final profile in profiles)
+            QuickItem(
+              label: profile.name,
+              description: profile.id == _activeProfileId ? '当前配置档案' : null,
+              onRun: () async {
+                await _switchProfile(profile);
+                if (restoreFocus?.context != null && mounted && !_disposing) {
+                  restoreFocus!.requestFocus();
+                }
+              },
+            ),
+        ],
+      );
+    } on Exception catch (error) {
+      if (mounted && !_disposing) _reportProfileSwitchFailure(error);
+    }
+  }
+
+  Future<void> _switchProfile(UserDataProfile profile) async {
+    final profiles = widget.windowProfiles;
+    final restart = widget.restartWorkbenchWindow;
+    if (profiles == null ||
+        restart == null ||
+        profile.id == _activeProfileId ||
+        _profileSwitchPending ||
+        _closingWorkbenchWindow ||
+        _disposing ||
+        !mounted) {
+      return;
+    }
+    _profileSwitchPending = true;
+    try {
+      final route = DialogRoute<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('切换到「${profile.name}」？'),
+          content: const Text('当前窗口将重新加载。未保存的文档和选区会在重载后恢复。'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              autofocus: true,
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('重新加载'),
+            ),
+          ],
+        ),
+      );
+      final confirmed =
+          await Navigator.of(context, rootNavigator: true).push(route);
+      await route.completed;
+      if (confirmed != true ||
+          !mounted ||
+          _disposing ||
+          _closingWorkbenchWindow) {
+        return;
+      }
+
+      for (final view in _allDocViews) {
+        _flushInput(view, commitComposition: true);
+      }
+      await _closeWorkbenchWindow(() async {
+        await profiles.activate(profile.id, restart);
+        _shutdownLspWorkspace();
+        if (widget.windowControls) {
+          await windowManager.setPreventClose(false);
+          try {
+            await windowManager.close();
+          } catch (_) {
+            await windowManager.setPreventClose(true);
+            rethrow;
+          }
+        }
+      });
+    } on Object catch (error) {
+      if (mounted && !_disposing) _reportProfileSwitchFailure(error);
+    } finally {
+      _profileSwitchPending = false;
+    }
+  }
+
+  void _reportProfileSwitchFailure(Object error) {
+    final detail = error is FormatException ? error.message : error.toString();
+    _notifyOperationFailure(
+      message: '无法切换配置档案：$detail',
+      source: '配置档案',
+      sourceId: 'alula.profiles',
     );
   }
 
