@@ -8,6 +8,7 @@ import 'package:alula_app/workbench/keybindings_table.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,6 +105,27 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    List<Map<String, dynamic>> rules() =>
+        (decodeJsonc(userKeys.readAsStringSync()) as List)
+            .cast<Map<String, dynamic>>();
+    Future<void> waitForReload() async {
+      await tester.pump(const Duration(milliseconds: 320));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> rowAction(String key, String action) async {
+      final row = find.byWidgetPredicate((widget) {
+        final id = widget.key;
+        return id is ValueKey<KeybindingTableRow> &&
+            id.value.command == 'fixture.nativeRecord' &&
+            id.value.keybinding == key;
+      });
+      await tester.tap(row, buttons: kSecondaryMouseButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+    }
+
     // Xvfb runs the standard evdev XKB map. Keycodes 37, 50, and 29 are
     // left Control, left Shift, and the physical KeyY position.
     for (final (group, expected, letter) in [
@@ -143,10 +165,31 @@ void main() {
       await sendPhysical([37, 50, 29]);
       expect(recorded(), expectedPreview);
       await press(LogicalKeyboardKey.enter);
-      expect((decodeJsonc(userKeys.readAsStringSync()) as List).last,
-          {'key': key, 'command': 'fixture.nativeRecord'});
+      await waitForReload();
+      expect(rules().single, {'key': key, 'command': 'fixture.nativeRecord'});
       debugPrint('parity-cfg-11 XKB group $group KeyY $displayName $key');
     }
+    await rowAction('Ctrl+Shift+Z', '添加快捷键');
+    await sendPhysical([37, 50, 53]); // Physical KeyX on the evdev map.
+    await press(LogicalKeyboardKey.enter);
+    await waitForReload();
+    expect(
+        rules().map((rule) => rule['key']), ['ctrl+shift+z', 'ctrl+shift+x']);
+    await rowAction('Ctrl+Shift+Z', '编辑 When 条件');
+    await tester.enterText(
+        find.byKey(const ValueKey('keybinding-when-input')), 'editorTextFocus');
+    await tester.tap(find.text('保存条件'));
+    await waitForReload();
+    expect(rules().first['when'], 'editorTextFocus');
+    expect(rules().last['when'], isNull);
+    await rowAction('Ctrl+Shift+Z', '移除快捷键');
+    await waitForReload();
+    expect(rules().single['key'], 'ctrl+shift+x');
+    await rowAction('Ctrl+Shift+X', '重置快捷键');
+    await waitForReload();
+    expect(rules(), isEmpty);
+    debugPrint(
+        'parity-cfg-11 XKB row edits add replace when remove reset passed');
     await press(LogicalKeyboardKey.escape);
     await opened;
   }, skip: !Platform.isLinux);

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-11 / feat-029 图形键位编辑与复位（Issue #211）
+
+- 键位表支持增改删、When 条件与复位。同命令多键定位到选中规则，保留 JSONC、参数和选区。固定版对拍 9 项，工作台复验保存分派和失败后重试。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybinding-row-edits.md)
+
 ### P07 CFG-11 / feat-029 键位录制与系统布局（Issue #210）
 
 - 图形键位表可录制搜索及定义新规则。捕获显示当前布局、物理位置和 JSON 文本，保存后使用现有热更新路径。固定版映射器 8 项对拍。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybinding-recording.md)
