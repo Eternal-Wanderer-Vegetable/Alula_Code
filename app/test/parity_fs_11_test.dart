@@ -342,8 +342,8 @@ void main() {
     File(p.join(directory.path, 'settings.json'))
         .writeAsStringSync('{"window.openFoldersInNewWindow": "on",}');
     final launched = <RecentHistoryEntry>[];
-    final commands =
-        await mount(tester, startup: first.path, launcher: (entry) async {
+    final commands = await mount(tester, startup: first.path,
+        launcher: (entry, {additionalFiles}) async {
       launched.add(entry);
     });
     await tester.tap(find.byKey(ValueKey('explorer-node:${source.path}')));

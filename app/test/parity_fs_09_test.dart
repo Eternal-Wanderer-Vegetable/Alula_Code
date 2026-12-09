@@ -70,6 +70,7 @@ void main() {
         // A URL in another setting must survive JSONC parsing.
         "example": "https://example.com/a?b=c",
         "window.openFilesInNewWindow": "default",
+        "security.workspace.trust.untrustedFiles": "open",
       }
     ''');
     await fixture.pick(
@@ -77,7 +78,8 @@ void main() {
     expect(fixture.activeText, 'first 🐙\n');
     expect(fixture.recent.load().files.single.path, fixture.firstFile.path);
 
-    fixture.settings.writeAsStringSync('{"window.openFilesInNewWindow":"on"}');
+    fixture.settings.writeAsStringSync(
+        '{"window.openFilesInNewWindow":"on","security.workspace.trust.untrustedFiles":"open"}');
     await fixture.pick(
         'workbench.action.files.openFile', fixture.secondFile.path);
     expect(fixture.launched.single.path, fixture.secondFile.path);
@@ -167,7 +169,8 @@ void main() {
     expect(fixture.launched.single.path, fixture.firstFile.path);
     expect(fixture.activeText, isNull);
 
-    fixture.settings.writeAsStringSync('{"window.openFilesInNewWindow":"on"}');
+    fixture.settings.writeAsStringSync(
+        '{"window.openFilesInNewWindow":"on","security.workspace.trust.untrustedFiles":"open"}');
     await fixture.openRecent(fixture.firstFile.path,
         modifier: LogicalKeyboardKey.altLeft);
     expect(fixture.launched, hasLength(1));
@@ -188,7 +191,8 @@ class _Fixture {
       ..writeAsStringSync('\uFEFFfirst 🐙\r\n');
     secondFile = File(p.join(second.path, 'second.txt'))
       ..writeAsStringSync('second');
-    settings = File('${root.path}/settings.json');
+    settings = File('${root.path}/settings.json')
+      ..writeAsStringSync('{"security.workspace.trust.untrustedFiles":"open"}');
     recent = RecentHistoryStore(path: '${root.path}/recent.json');
     session = SessionStore(path: '${root.path}/session.json');
     addTearDown(() => root.deleteSync(recursive: true));
@@ -228,7 +232,8 @@ class _Fixture {
         useDesktopStartupEditor: true,
         autoFolder: autoFolder,
         startupFile: startupFile,
-        workspaceWindowLauncher: (entry) async => launched.add(entry),
+        workspaceWindowLauncher: (entry, {additionalFiles}) async =>
+            launched.add(entry),
         recentHistoryPath: recent.path,
         keybindingsStore:
             KeybindingsStore(path: '${root.path}/keybindings.json'),

@@ -119,6 +119,7 @@ class WorkspaceTrustStore {
   /// trust. Old or temporary bytes are never used to recover a revoked grant.
   Future<WorkspaceTrustSnapshot> load() async {
     try {
+      if (!_file.existsSync()) return WorkspaceTrustSnapshot._(const {});
       return WorkspaceTrustSnapshot._(await _readGrants());
     } on FileSystemException {
       return WorkspaceTrustSnapshot._(const {});

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
+import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
 
 class _Session extends DropSession {
@@ -82,6 +83,8 @@ void main() {
 
     final data = Directory.systemTemp.createTempSync('alula-resource-drop-');
     addTearDown(() => data.deleteSync(recursive: true));
+    File.fromUri(data.uri.resolve('settings.json')).writeAsStringSync(
+        '{"security.workspace.trust.untrustedFiles":"open"}');
     final text = File.fromUri(data.uri.resolve('文件%20%231.txt'))
       ..writeAsStringSync('\uFEFFa😀\r\nb\r\n');
     final other = File.fromUri(data.uri.resolve('second.txt'))
@@ -265,6 +268,77 @@ void main() {
     expect(document.resync().content, original);
     expect(text.readAsBytesSync(), bytes);
 
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('parity-cfg-17 routes a native file batch to one new window',
+      (tester) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    const dragInput = MethodChannel('alula/drag_input');
+    messenger.setMockMethodCallHandler(dragInput, (_) async => false);
+    addTearDown(() => messenger.setMockMethodCallHandler(dragInput, null));
+    final scratch = Directory.systemTemp.createTempSync('alula-loose-drop');
+    addTearDown(() => deleteWatchedFixture(scratch));
+    final one = File.fromUri(scratch.uri.resolve('first.txt'))..createSync();
+    final two = File.fromUri(scratch.uri.resolve('second.txt'))..createSync();
+    final launched = <List<String>>[];
+    await tester.pumpWidget(MaterialApp(
+      home: WorkbenchPage(
+        useDesktopStartupEditor: true,
+        sessionStore: SessionStore(
+            path: scratch.uri.resolve('session.json').toFilePath()),
+        layoutStore:
+            LayoutStore(path: scratch.uri.resolve('layout.json').toFilePath()),
+        keybindingsStore: KeybindingsStore(
+            path: scratch.uri.resolve('keys.json').toFilePath()),
+        workspaceWindowLauncher: (entry, {additionalFiles}) async {
+          launched.add([entry.path, ...?additionalFiles]);
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final body = find.byKey(const ValueKey('editor-body-drop-editor'));
+    final target = find.byWidgetPredicate((widget) =>
+        widget is AuxiliaryTabDropTarget &&
+        widget.keyPrefix == 'auxiliary-return-body-editor');
+    final drop = tester.widget<DropRegion>(
+        find.descendant(of: target, matching: find.byType(DropRegion)).first);
+    final rect = tester.getRect(body);
+    final local = Offset(3, rect.height / 2);
+    final position = DropPosition(local: local, global: rect.topLeft + local);
+    final session = _Session([_Item(one.uri), _Item(two.uri), _Item(one.uri)]);
+    expect(
+        await drop
+            .onDropOver(DropOverEvent(session: session, position: position)),
+        DropOperation.copy);
+    await tester.runAsync(() => drop.onPerformDrop(PerformDropEvent(
+          session: session,
+          position: position,
+          acceptedOperation: DropOperation.copy,
+        )));
+    final restricted = find.byKey(const ValueKey('untrusted-files-new-window'));
+    for (var i = 0; i < 100 && restricted.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(restricted, findsOneWidget);
+    await tester.tap(restricted);
+    for (var i = 0; i < 100 && launched.isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(launched, [
+      [one.path, two.path]
+    ]);
+    expect(find.byType(RustTextInputField), findsNothing);
+    expect(
+        find.byKey(const ValueKey('editor-body-drop-editor-2')), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });

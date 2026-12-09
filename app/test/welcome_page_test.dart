@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/main.dart';
 import 'package:alula_app/workbench/editor_tab_close_action.dart';
+import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/recent_history_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
@@ -22,10 +23,12 @@ void main() {
     final root = temp.path.replaceAll(r'\', '/');
     layoutStore = LayoutStore(path: '$root/layout.json');
     sessionStore = SessionStore(path: '$root/session.json');
+    await File('$root/settings.json')
+        .writeAsString('{"security.workspace.trust.untrustedFiles":"open"}');
   });
 
   tearDown(() async {
-    if (temp.existsSync()) await temp.delete(recursive: true);
+    await deleteWatchedFixture(temp);
   });
 
   testWidgets(
@@ -411,6 +414,7 @@ Future<void> _runPaletteCommand(
 
 Future<void> _mountApp(WidgetTester tester) async {
   await tester.pumpWidget(AlulaApp(
+    keybindingsStore: KeybindingsStore(path: '${temp.path}/keybindings.json'),
     layoutStore: layoutStore,
     sessionStore: sessionStore,
   ));

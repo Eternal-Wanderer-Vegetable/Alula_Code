@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-17 / feat-029 工作区外文件打开（Issue #198）
+
+- 接通文件对话框、最近项目和编辑区文件拖放的信任判断。已确认的决定覆盖原窗、受限新窗和取消。用户 JSONC 记忆选择在切换和重启后继续生效，保留其他配置及原窗口脏编辑。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-untrusted-file-open.md)
+
+- 固定版 18 项对照通过，Windows Release 启动与恢复 3 项通过。Windows 完整门禁 Flutter 2,652 项通过、8 项跳过，Rust 和 Flutter 静态检查通过。
+
 ### P07 CFG-17 / feat-029 受限工作区的设置求值（Issue #197）
 
 - 按固定版 restricted 与 scope 元数据过滤工作区和目录设置，涵盖语言覆盖。信任页提交授权后重算已打开 Settings。其他窗口撤销授权后，重新聚焦的工作台恢复用户层或默认来源。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-restricted-settings.md)

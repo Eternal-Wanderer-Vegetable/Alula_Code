@@ -83,6 +83,8 @@ void main() {
 
   testWidgets('restored file wins over Welcome and receives keyboard focus',
       (tester) async {
+    File('${profile.path}/settings.json').writeAsStringSync(
+        '{"security.workspace.trust.untrustedFiles":"open"}');
     final file = File('${profile.path}/sample.txt')
       ..writeAsStringSync('\uFEFFsource 🐙\r\n');
     final original = file.readAsBytesSync();
