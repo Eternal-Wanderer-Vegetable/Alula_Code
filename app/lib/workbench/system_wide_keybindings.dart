@@ -5,12 +5,17 @@ import 'package:flutter/services.dart';
 
 import 'keybindings.dart';
 
+const auxiliarySystemWideSyncMethod = 'alula_system_wide_sync_v1';
+const auxiliarySystemWideTriggerMethod = 'alula_system_wide_trigger_v1';
+const auxiliarySystemWideWarningMethod = 'alula_system_wide_warning_v1';
+
 /// Select first-in-file winners before handing them to a desktop backend.
 Map<T, ({String label, KeybindingBinding binding})>
     selectSystemWideKeybindings<T>(
   KeybindingSet keybindings,
-  T? Function(KeyChord) acceleratorFor,
-) {
+  T? Function(KeyChord) acceleratorFor, {
+  bool Function(KeybindingBinding)? accepts,
+}) {
   final selected = <T, ({String label, KeybindingBinding binding})>{};
   for (final (:chord, :binding) in keybindings.systemWideBindings) {
     final accelerator = acceleratorFor(chord);
@@ -18,6 +23,9 @@ Map<T, ({String label, KeybindingBinding binding})>
       selected.putIfAbsent(accelerator,
           () => (label: keybindings.labelForChord(chord), binding: binding));
     }
+  }
+  if (accepts != null) {
+    selected.removeWhere((_, rule) => !accepts(rule.binding));
   }
   return selected;
 }
@@ -148,13 +156,25 @@ int? _macPrintableCode(LogicalKeyboardKey key, KeybindingSet keybindings) {
       _macAnsiPunctuationCodes[key];
 }
 
+int? Function(KeyChord, KeybindingSet)? systemWideAcceleratorFor(
+        TargetPlatform platform) =>
+    switch (platform) {
+      TargetPlatform.windows => windowsSystemWideAccelerator,
+      TargetPlatform.linux => linuxSystemWideAccelerator,
+      TargetPlatform.macOS => macOSSystemWideAccelerator,
+      _ => null,
+    };
+
 /// The desktop runner owns the registrations. This client retains the current
-/// command mapping and never requests focus when a native shortcut fires.
+/// registrations requested by each workbench and dispatches without changing focus.
 class DesktopSystemWideKeybindings {
   DesktopSystemWideKeybindings({
     required this.acceleratorFor,
     required this.onInvoke,
     required this.onWarning,
+    this.accepts,
+    this.onAuxiliaryInvoke,
+    this.onAuxiliaryWarning,
   }) {
     _channel.setMethodCallHandler(_handleMethodCall);
   }
@@ -163,7 +183,15 @@ class DesktopSystemWideKeybindings {
   final int? Function(KeyChord, KeybindingSet) acceleratorFor;
   final void Function(KeybindingBinding) onInvoke;
   final void Function(String) onWarning;
+  final bool Function(KeybindingBinding)? accepts;
+  final void Function(String, int)? onAuxiliaryInvoke;
+  final void Function(String, String)? onAuxiliaryWarning;
   Map<int, ({String label, KeybindingBinding binding})> _selected = {};
+  // The desktop plugin uses opaque UUIDs. Keep their order of registration as
+  // the native window ordinal, with the main window first.
+  final _auxiliaryBindings = <String, Map<int, String>>{};
+  final _auxiliaryFailures = <String, Set<int>>{};
+  String? _focusedWindow;
   final _warnedConditions = <int>{};
   Set<int> _failed = {};
   Set<int>? _applied;
@@ -174,7 +202,10 @@ class DesktopSystemWideKeybindings {
 
   void update(KeybindingSet keybindings, {bool layoutChanged = false}) {
     final next = selectSystemWideKeybindings(
-        keybindings, (chord) => acceleratorFor(chord, keybindings));
+      keybindings,
+      (chord) => acceleratorFor(chord, keybindings),
+      accepts: accepts,
+    );
     _selected = next;
     final ignored = [
       for (final entry in next.entries)
@@ -185,7 +216,41 @@ class DesktopSystemWideKeybindings {
     if (ignored.isNotEmpty) {
       onWarning('系统级快捷键忽略 When 条件（${ignored.join('、')}）');
     }
-    final desired = next.keys.toSet();
+    _reconcile(layoutChanged: layoutChanged);
+  }
+
+  void addAuxiliaryWindow(String windowId) {
+    if (_disposed) return;
+    _auxiliaryBindings.putIfAbsent(windowId, () => {});
+  }
+
+  void updateAuxiliaryWindow(String windowId, Map<int, String> bindings) {
+    if (!_auxiliaryBindings.containsKey(windowId)) return;
+    _auxiliaryBindings[windowId] = Map.of(bindings);
+    _reconcile();
+  }
+
+  void removeAuxiliaryWindow(String windowId) {
+    if (_auxiliaryBindings.remove(windowId) == null) return;
+    _auxiliaryFailures.remove(windowId);
+    setWindowFocused(windowId, false);
+    _reconcile();
+  }
+
+  void setWindowFocused(String? windowId, bool focused) {
+    final id = windowId ?? '';
+    if (focused) {
+      _focusedWindow = id;
+    } else if (_focusedWindow == id) {
+      _focusedWindow = null;
+    }
+  }
+
+  void _reconcile({bool layoutChanged = false}) {
+    final desired = {
+      ..._selected.keys,
+      for (final bindings in _auxiliaryBindings.values) ...bindings.keys,
+    };
     if (!setEquals(_pending, desired) &&
         (layoutChanged || !setEquals(_applied, desired))) {
       unawaited(_sync(desired, layoutChanged: layoutChanged));
@@ -204,12 +269,8 @@ class DesktopSystemWideKeybindings {
       );
       if (_disposed || revision != _revision) return;
       _channelFailed = false;
-      final failed = failures?.where(desired.contains).toSet() ?? <int>{};
-      if (!setEquals(_failed, failed) && failed.isNotEmpty) {
-        final labels = failed.map((key) => _selected[key]!.label).join('、');
-        onWarning('无法注册系统级快捷键（$labels），按键可能已被系统或其他应用占用');
-      }
-      _failed = failed;
+      final failed = failures?.toSet() ?? <int>{};
+      _publishConflicts(failed);
       if (failed.isEmpty) _applied = desired;
     } on PlatformException catch (error) {
       if (_disposed ||
@@ -219,7 +280,7 @@ class DesktopSystemWideKeybindings {
         return;
       }
       _channelFailed = true;
-      onWarning('无法同步系统级快捷键（${error.message ?? error.code}）');
+      _warnOwners('无法同步系统级快捷键（${error.message ?? error.code}）');
     } on MissingPluginException {
       if (_disposed ||
           revision != _revision ||
@@ -228,26 +289,70 @@ class DesktopSystemWideKeybindings {
         return;
       }
       _channelFailed = true;
-      onWarning('当前窗口无法注册系统级快捷键');
+      _warnOwners('当前窗口无法注册系统级快捷键');
     } finally {
       if (revision == _revision) _pending = null;
     }
   }
 
+  void _publishConflicts(Set<int> failures) {
+    final mainFailures = _selected.keys.where(failures.contains).toSet();
+    if (!setEquals(_failed, mainFailures) && mainFailures.isNotEmpty) {
+      onWarning(
+          _conflictMessage(mainFailures.map((key) => _selected[key]!.label)));
+    }
+    _failed = mainFailures;
+    for (final MapEntry(key: id, value: bindings)
+        in _auxiliaryBindings.entries) {
+      final failed = bindings.keys.where(failures.contains).toSet();
+      if (!setEquals(_auxiliaryFailures[id], failed) && failed.isNotEmpty) {
+        onAuxiliaryWarning?.call(
+            id, _conflictMessage(failed.map((key) => bindings[key]!)));
+      }
+      _auxiliaryFailures[id] = failed;
+    }
+  }
+
+  String _conflictMessage(Iterable<String> labels) =>
+      '无法注册系统级快捷键（${labels.join('、')}），按键可能已被系统或其他应用占用';
+
+  void _warnOwners(String message) {
+    if (_selected.isNotEmpty) onWarning(message);
+    for (final MapEntry(key: id, value: bindings)
+        in _auxiliaryBindings.entries) {
+      if (bindings.isNotEmpty) onAuxiliaryWarning?.call(id, message);
+    }
+  }
+
   Future<void> _handleMethodCall(MethodCall call) async {
     if (_disposed) return;
-    if (call.method == 'trigger') {
-      final binding = _selected[call.arguments]?.binding;
-      if (binding != null) onInvoke(binding);
+    if (call.method == 'trigger' && call.arguments is int) {
+      final accelerator = call.arguments as int;
+      final focused = _focusedWindow;
+      if (focused != null &&
+          _auxiliaryBindings[focused]?.containsKey(accelerator) == true) {
+        onAuxiliaryInvoke?.call(focused, accelerator);
+      } else if (_selected[accelerator] case final rule?) {
+        onInvoke(rule.binding);
+      } else {
+        for (final MapEntry(key: id, value: bindings)
+            in _auxiliaryBindings.entries) {
+          if (!bindings.containsKey(accelerator)) continue;
+          onAuxiliaryInvoke?.call(id, accelerator);
+          break;
+        }
+      }
     } else if (call.method == 'invalidated' && call.arguments is String) {
       _applied = null;
-      onWarning(call.arguments as String);
+      _warnOwners(call.arguments as String);
     }
   }
 
   void dispose() {
     _disposed = true;
     _selected = {};
+    _auxiliaryBindings.clear();
+    _auxiliaryFailures.clear();
     _channel.setMethodCallHandler(null);
     unawaited(_sync({}));
   }

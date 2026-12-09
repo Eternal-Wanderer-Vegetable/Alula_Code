@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-12 / feat-029 多窗口系统级快捷键（Issue #216）
+
+- 主辅窗独立发布有效规则，原生注册取并集，焦点拥有者优先，后台按登记顺序降级。Windows Release 复验共享键单次触发、参数回退、热重载和关闭释放。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-multi-window-system-wide-keybindings.md)
+
 ### P07 CFG-12 / feat-029 macOS 系统级快捷键（Issue #215）
 
 - macOS 主窗口接入 Carbon 注册、事件分派、冲突、热重载和关闭释放。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-macos-system-wide-keybindings.md)

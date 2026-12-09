@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #216 交付主辅窗规则发布、并集注册、单次路由和销毁回收。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-multi-window-system-wide-keybindings.md)
+- 下一会话先核对 #216 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #217。
+
 - Issue #215 交付 macOS 系统级键位客户端、Carbon 注册器与托管原生复测。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-macos-system-wide-keybindings.md)
-- 下一会话先核对 #215 关联 PR 的最终提交与 macOS 原生检查，合入 main 后再推进 #216。
+- #215 已由 [PR #309](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/309) 合入 main。[托管 macOS 原生专项](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48377185243/job/148565023910) 通过注册冲突、重载、删除、退出与重启释放。实体 macOS 的后台按键投递与命令效果保留未验证。
 
 - Issue #214 交付 Linux 共享系统级键位客户端、X11 抓取及 Wayland 门户。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-linux-system-wide-keybindings.md)
 - #214 已由 [PR #308](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/308) 合入 main。[Linux 原生 X11 与受控 Wayland 门户复测](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48356949239/job/148492694057) 通过。

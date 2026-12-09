@@ -1490,14 +1490,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _notifications.allowOptionalToast = _optionalToastAdmission;
     _reportKeybindingConditionIssues();
     _notifications.addListener(_onNotificationsChanged);
-    if (widget.windowControls &&
-        (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+    final systemWideAccelerator =
+        systemWideAcceleratorFor(defaultTargetPlatform);
+    if (widget.windowControls && systemWideAccelerator != null) {
       final systemWide = DesktopSystemWideKeybindings(
-        acceleratorFor: Platform.isWindows
-            ? windowsSystemWideAccelerator
-            : Platform.isLinux
-                ? linuxSystemWideAccelerator
-                : macOSSystemWideAccelerator,
+        acceleratorFor: systemWideAccelerator,
+        accepts: (binding) => _commands.byId(binding.commandId) != null,
         onInvoke: (binding) {
           if (!_disposing && !_closingWorkbenchWindow) {
             _runCommand(binding.commandId, arguments: binding.arguments);
@@ -1509,8 +1507,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           sourceId: 'alula.keybindings',
           message: message,
         ),
+        onAuxiliaryInvoke: (id, code) => unawaited(
+          _sendAuxiliarySystemWide(id, auxiliarySystemWideTriggerMethod, code),
+        ),
+        onAuxiliaryWarning: (id, message) => unawaited(
+          _sendAuxiliarySystemWide(
+              id, auxiliarySystemWideWarningMethod, message),
+        ),
       );
       _systemWideKeybindings = systemWide;
+      systemWide.setWindowFocused(null, _mainWindowFocused == true);
       systemWide.update(_keybindings);
     }
     _onWorkbenchFocusChanged();
@@ -5803,6 +5809,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_disposing) return;
     _mainNativeFocusGeneration++;
     _mainWindowFocused = focused;
+    _systemWideKeybindings?.setWindowFocused(null, focused);
     if (focused) unawaited(_refreshWorkspaceTrust());
     if (mounted) {
       setState(() {
@@ -24302,6 +24309,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         groupId: _mainGroupIdentity(self.windowId) ?? '${self.windowId}:editor',
       );
       await self.setWindowMethodHandler((call) async {
+        if (call.method == auxiliarySystemWideSyncMethod) {
+          _syncAuxiliarySystemWide(call.arguments);
+          return null;
+        }
         if (call.method == auxiliaryLockedScrollHoldMethod) {
           return _handleAuxiliaryLockedScrollHold(call.arguments);
         }
@@ -24394,6 +24405,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (event.kind == AuxiliaryFocusEventKind.register &&
               result.accepted) {
             _auxiliaryWindowIds.add(event.windowId);
+            _systemWideKeybindings?.addAuxiliaryWindow(event.windowId);
+          }
+          if (result.accepted) {
+            _systemWideKeybindings?.setWindowFocused(
+              event.windowId,
+              event.focused,
+            );
           }
           if (result.snapshotChanged) {
             _notifyAuxiliaryFocusContextChanged();
@@ -24416,9 +24434,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       try {
         final focused = await windowManager.isFocused();
         if (mounted && focusGeneration == _mainNativeFocusGeneration) {
-            _mainWindowFocused = focused;
-            setState(() {});
-            _publishMainFocusContext(force: true);
+          _mainWindowFocused = focused;
+          _systemWideKeybindings?.setWindowFocused(null, focused);
+          setState(() {});
+          _publishMainFocusContext(force: true);
         }
       } on Object {
         // Focus state is optional in widget/platform environments.
@@ -24429,6 +24448,41 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!_auxiliaryWindowHandlersReady.isCompleted) {
         _auxiliaryWindowHandlersReady.complete();
       }
+    }
+  }
+
+  void _syncAuxiliarySystemWide(Object? value) {
+    if (value is! Map || _closingWorkbenchWindow || _disposing) return;
+    final id = value['windowId'];
+    final rules = value['registrations'];
+    if (id is! String ||
+        !_auxiliaryWindowIds.contains(id) ||
+        _auxiliaryCloseReceipts.containsKey(id) ||
+        rules is! Map) {
+      return;
+    }
+    _systemWideKeybindings?.updateAuxiliaryWindow(id, {
+      for (final entry in rules.entries)
+        if (entry case MapEntry(key: final int code, value: final String label)
+            when code >= 0 && code <= 0x7fffffff)
+          code: label,
+    });
+  }
+
+  Future<void> _sendAuxiliarySystemWide(
+    String id,
+    String method,
+    Object argument,
+  ) async {
+    if (_disposing ||
+        _closingWorkbenchWindow ||
+        _auxiliaryCloseReceipts.containsKey(id)) {
+      return;
+    }
+    try {
+      await WindowController.fromWindowId(id).invokeMethod(method, argument);
+    } on Exception {
+      // The target can close after dispatch chose it.
     }
   }
 
@@ -24448,15 +24502,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _removeClosedAuxiliaryWindows() async {
     if (_auxiliaryWindowIds.isEmpty) return;
+    final candidates = _auxiliaryWindowIds.toList(growable: false);
     try {
       final liveIds = (await WindowController.getAll())
           .map((controller) => controller.windowId)
           .toSet();
       var snapshotChanged = false;
       var removedWindow = false;
-      for (final windowId in _auxiliaryWindowIds.toList(growable: false)) {
+      for (final windowId in candidates) {
         if (liveIds.contains(windowId)) continue;
-        _auxiliaryWindowIds.remove(windowId);
+        if (!_auxiliaryWindowIds.remove(windowId)) continue;
+        _systemWideKeybindings?.removeAuxiliaryWindow(windowId);
         removedWindow = true;
         _auxiliaryScrollHoldSequences.remove(windowId);
         if (_lockedScrollHoldWindowId == windowId) {
