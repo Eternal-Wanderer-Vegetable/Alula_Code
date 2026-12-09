@@ -180,6 +180,7 @@ import 'workspace_file.dart';
 import 'workspace_configuration.dart';
 import 'workspace_state.dart';
 import 'untrusted_file_open.dart';
+import 'user_data_profile.dart';
 import 'workspace_trust.dart';
 import 'workspace_trust_editor.dart';
 import 'locked_scroll_hold_input.dart';
@@ -1807,6 +1808,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '首选项',
       '打开键盘快捷方式 (JSON)',
       () => _openPreferenceFile(keybindings: true),
+    );
+    reg(
+      'workbench.profiles.actions.manageProfiles',
+      '首选项',
+      '配置档案 (Profiles)',
+      _openProfiles,
     );
     reg(
       'alula.workbench.chooseModalEditorMode',
@@ -6145,6 +6152,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           TitleMenuItem.submenu('首选项', children: [
             action('设置', openSettingsCommandId, restoreFocus: false),
             action(keybindingsTableName, keybindingsTableCommandId,
+                restoreFocus: false),
+            action('配置档案', 'workbench.profiles.actions.manageProfiles',
                 restoreFocus: false),
           ]),
           TitleMenuItem.submenu('打开最近(&&T)', children: _recentMenuItems()),
@@ -22352,6 +22361,46 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- Modal 编辑器（LAY-13） ----------
 
   String get _userSettingsPath => widget.keybindingsStore.userSettingsPath;
+
+  Future<void> _openProfiles() async {
+    final keybindings = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('配置档案'),
+        content: SizedBox(
+          width: 440,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '默认',
+                key: ValueKey(UserDataProfile.defaultId),
+              ),
+              ListTile(
+                title: const Text('用户设置'),
+                subtitle: Text(_userSettingsPath),
+                onTap: () => Navigator.of(dialogContext).pop(false),
+              ),
+              ListTile(
+                title: const Text('用户键盘快捷方式'),
+                subtitle: Text(widget.keybindingsStore.resolvePath()),
+                onTap: () => Navigator.of(dialogContext).pop(true),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('关闭'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || keybindings == null) return;
+    await _openPreferenceFile(keybindings: keybindings);
+  }
 
   Future<void> _openPreferenceFile({required bool keybindings}) async {
     await _openEditableSettingsFile(

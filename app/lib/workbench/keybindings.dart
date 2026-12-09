@@ -30,6 +30,7 @@ import 'context_keys.dart';
 import 'default_keybindings.g.dart';
 import 'jsonc.dart';
 import 'settings_jsonc_tree.dart';
+import 'user_data_profile.dart';
 
 const exitZenModeCommandId = 'workbench.action.exitZenMode';
 const defaultKeybindingsName = 'defaultKeybindings.json';
@@ -1536,20 +1537,21 @@ class KeybindingSet {
 
 /// 读取活动用户键位文件的原始文本，支持注入独立路径。
 class KeybindingsStore {
-  KeybindingsStore({String? path}) : _overridePath = path;
+  KeybindingsStore({String? path, UserDataProfile? profile})
+      : _overridePath = path,
+        _profile = profile;
 
   final String? _overridePath;
+  final UserDataProfile? _profile;
 
-  String get userSettingsPath =>
-      p.join(p.dirname(resolvePath()), 'settings.json');
+  UserDataProfile get _defaultProfile =>
+      _profile ?? UserDataProfile.currentDefault();
 
-  String resolvePath() {
-    if (_overridePath != null) return _overridePath;
-    final home = Platform.environment['HOME'] ??
-        Platform.environment['USERPROFILE'] ??
-        Directory.current.path;
-    return '$home/.alula/keybindings.json';
-  }
+  String get userSettingsPath => _overridePath == null
+      ? _defaultProfile.settingsPath
+      : p.join(p.dirname(resolvePath()), 'settings.json');
+
+  String resolvePath() => _overridePath ?? _defaultProfile.keybindingsPath;
 
   // Open, read, and close off the UI isolate so an in-flight reload does not
   // hold the file open while the window is shutting down.

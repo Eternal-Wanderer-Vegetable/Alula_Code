@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #217 交付默认档案、原地数据解析和 Profiles 首选项入口。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-default-profile.md)
+- 下一会话先核对 #217 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #218。
+
 - Issue #216 交付主辅窗规则发布、并集注册、单次路由和销毁回收。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-multi-window-system-wide-keybindings.md)
-- 下一会话先核对 #216 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #217。
+- #216 已由 [PR #310](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/310) 合入 main。Windows 双窗原生按键、[Linux X11 和受控 Wayland 回归](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48384553084/job/148591369685) 通过。
 
 - Issue #215 交付 macOS 系统级键位客户端、Carbon 注册器与托管原生复测。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-macos-system-wide-keybindings.md)
 - #215 已由 [PR #309](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/309) 合入 main。[托管 macOS 原生专项](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48377185243/job/148565023910) 通过注册冲突、重载、删除、退出与重启释放。实体 macOS 的后台按键投递与命令效果保留未验证。

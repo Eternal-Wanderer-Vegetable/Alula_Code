@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-14 / feat-029 默认配置档案（Issue #217）
+
+- 默认档案复用原用户目录。首选项和命令面板打开档案中的设置与键位，Windows Release 两次实测旧快捷键、脏正文恢复与原文件字节，空目录启动及会话写入中断恢复通过。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-default-profile.md)
+
 ### P07 CFG-12 / feat-029 多窗口系统级快捷键（Issue #216）
 
 - 主辅窗独立发布有效规则，原生注册取并集，焦点拥有者优先，后台按登记顺序降级。Windows Release 复验共享键单次触发、参数回退、热重载和关闭释放。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-multi-window-system-wide-keybindings.md)
