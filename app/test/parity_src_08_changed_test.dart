@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
 
 void main() {
@@ -67,7 +68,7 @@ void main() {
     put(files('working'), 'working');
     put(files('untracked'), 'untracked');
   });
-  tearDownAll(() => temp.deleteSync(recursive: true));
+  tearDownAll(() => deleteWatchedFixture(temp));
 
   test('SRC-08 assembles Git states once and intersects manual path criteria',
       () async {

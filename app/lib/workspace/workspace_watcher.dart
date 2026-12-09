@@ -57,6 +57,7 @@ class WorkspaceWatcher {
     required this.root,
     required this.onChanged,
     this.onStatusChanged,
+    this.recursive = true,
     this.debounce = const Duration(milliseconds: 600),
   }) : _rootKey = _pathKey(root);
 
@@ -65,6 +66,7 @@ class WorkspaceWatcher {
   final void Function(WorkspaceWatchState state, Object? cause)?
       onStatusChanged;
   final Duration debounce;
+  final bool recursive;
   final String _rootKey;
 
   static const _maxBatchPaths = 1024;
@@ -90,7 +92,8 @@ class WorkspaceWatcher {
   bool get isWatching =>
       _subscriptions.containsKey(_rootKey) && !_failed.containsKey(_rootKey);
 
-  bool get _usesDirectoryWatches => Platform.isLinux || _recursiveUnsupported;
+  bool get _usesDirectoryWatches =>
+      recursive && (Platform.isLinux || _recursiveUnsupported);
 
   Future<void> start() async {
     if (_started) return;
@@ -116,7 +119,8 @@ class WorkspaceWatcher {
           if (generation != _generation || event is FileSystemModifyEvent) {
             return;
           }
-          final target = event is FileSystemMoveEvent ? event.destination : null;
+          final target =
+              event is FileSystemMoveEvent ? event.destination : null;
           if (_pathKey(event.path) == _rootKey ||
               (target != null && _pathKey(target) == _rootKey)) {
             _invalidateRoot(directory);
@@ -156,7 +160,7 @@ class WorkspaceWatcher {
     if (_usesDirectoryWatches) {
       await _watchDirectoryTree(directory, generation);
     } else {
-      _listen(directory, generation, recursive: true);
+      _listen(directory, generation, recursive: recursive);
     }
   }
 

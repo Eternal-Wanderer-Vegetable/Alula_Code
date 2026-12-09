@@ -4,6 +4,8 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #191 完成设置文件热更新切片。工作台中的读盘队列、作用域与生命周期位于 `app/lib/workbench/workbench_page.dart`，非递归目录监听复用 `app/lib/workspace/workspace_watcher.dart`。[验收和复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-configuration-reload.md)
+
 - Issue #190 完成 CFG-03 注册筛选。查询和提示位于 `settings_filters.dart`、`settings_search_field.dart`，结果与当前目标求值位于 `settings_editor.dart`。专项位于 `app/test/parity_cfg_03_settings_filters_test.dart`。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-03-settings-filters.md)
 - Draft PR #284 的关闭关系已回读。Windows runner 补验发现并修复搜索框聚焦全选导致提示关闭的问题。下次先核对 PR 最终提交的 CI 和最新 main。平台复验边界见验收记录。
 
@@ -1221,6 +1223,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 从最新 main 核对 #191 的关联 PR 与最终 CI，再按 docs/03 核对下一项独立交付。
 
 从最新 `main` 核对 #188 的关联 PR、合入状态与平台证据，再按 docs/03 及 #175 核对下一独立切片和前置。
 

@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-07 / feat-029 配置文件实时生效（Issue #191）
+
+- 用户设置、工作区清单及根设置的保存与外部事件合并重读。Windows 专项覆盖独立进程写盘、首次创建、改名替换、删除和切换，双根配置按资源求值。[固定参考和复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-configuration-reload.md)
+- Windows 完整门禁重跑通过，Flutter 2,611 项通过、8 项跳过。46 项定向回归、固定版参考探针、静态检查和 Windows Release 构建通过。
+
 ### P07 CFG-03 / feat-029 Settings 注册筛选（Issue #190）
 
 - Settings 可组合 `@modified`、`@lang`、`@id`、`@tag`、`@feature`、`@ext`、`@hasPolicy`、`@stable` 和普通文本。复验了键盘提示、单条件删除、用户/工作区/根切换与组合语言覆盖。[固定版对照和验证](docs/diagnostics/2026-12-09-p07/parity-cfg-03-settings-filters.md)
