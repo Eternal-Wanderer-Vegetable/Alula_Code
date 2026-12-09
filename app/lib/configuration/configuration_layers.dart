@@ -1,5 +1,6 @@
 import 'configuration_defaults.dart';
 import 'configuration_policy.dart';
+import 'restricted_settings.g.dart';
 import 'settings_metadata.dart';
 
 enum ConfigurationLayer { defaults, user, workspace, folder, policy }
@@ -25,6 +26,7 @@ class ConfigurationLayers {
     this.user = const {},
     this.workspace = const {},
     this.folder = const {},
+    this.workspaceTrusted = true,
     this.readPolicy,
   });
 
@@ -32,6 +34,7 @@ class ConfigurationLayers {
   final Map<String, Object?> user;
   final Map<String, Object?> workspace;
   final Map<String, Object?> folder;
+  final bool workspaceTrusted;
   final ConfigurationPolicyReader? readPolicy;
 
   /// Whether a setting from the pinned catalog can contribute at this layer.
@@ -40,14 +43,24 @@ class ConfigurationLayers {
         layer != ConfigurationLayer.folder) {
       return true;
     }
-    return switch (settingSchema(key)['scope']) {
+    return switch (_scope(key)) {
       'application' || 'application-machine' || 'machine' => false,
       'window' => layer == ConfigurationLayer.workspace,
       _ => true,
     };
   }
 
-  /// Explicit keys in the selected target, including combined language blocks.
+  static Object? _scope(String key) =>
+      settingSchema(key)['scope'] ?? restrictedSettingScopes[key];
+
+  bool _acceptsValue(String key, ConfigurationLayer layer) =>
+      appliesTo(key, layer) &&
+      (workspaceTrusted ||
+          (layer != ConfigurationLayer.workspace &&
+              layer != ConfigurationLayer.folder) ||
+          !restrictedSettingScopes.containsKey(key));
+
+  /// Effective keys in the selected target, including combined language blocks.
   Set<String> configuredKeys(ConfigurationLayer target, {String? languageId}) {
     final settings = switch (target) {
       ConfigurationLayer.user => user,
@@ -55,7 +68,9 @@ class ConfigurationLayers {
       ConfigurationLayer.folder => folder,
       _ => const <String, Object?>{},
     };
-    if (languageId == null) return settings.keys.toSet();
+    if (languageId == null) {
+      return settings.keys.where((key) => _acceptsValue(key, target)).toSet();
+    }
     return {
       for (final MapEntry(key: blockKey, value: block) in settings.entries)
         if (block is Map<String, Object?> &&
@@ -63,7 +78,7 @@ class ConfigurationLayers {
             _overrideIdentifier
                 .allMatches(blockKey)
                 .any((match) => match[1]!.trim() == languageId))
-          ...block.keys,
+          ...block.keys.where((key) => _acceptsValue(key, target)),
     };
   }
 
@@ -77,14 +92,15 @@ class ConfigurationLayers {
   ConfigurationInspection inspect(String key, {String? languageId}) {
     final catalog = defaults ?? ConfigurationDefaults.current;
     final setting = catalog.lookup(key);
-    final scope = settingSchema(key)['scope'];
+    final scope = _scope(key);
     final layerValues = <ConfigurationLayer, Object?>{
       if (setting != null) ConfigurationLayer.defaults: setting.value,
       if (user.containsKey(key)) ConfigurationLayer.user: _freeze(user[key]),
       if (workspace.containsKey(key) &&
-          appliesTo(key, ConfigurationLayer.workspace))
+          _acceptsValue(key, ConfigurationLayer.workspace))
         ConfigurationLayer.workspace: _freeze(workspace[key]),
-      if (folder.containsKey(key) && appliesTo(key, ConfigurationLayer.folder))
+      if (folder.containsKey(key) &&
+          _acceptsValue(key, ConfigurationLayer.folder))
         ConfigurationLayer.folder: _freeze(folder[key]),
     };
     Object? value;
@@ -148,7 +164,7 @@ class ConfigurationLayers {
         // Keep the first position of each ordered language group, even when
         // that block first appears with settings other than the requested key.
         final group = identifiers.map((id) => '[$id]').join();
-        if (block.containsKey(key)) {
+        if (block.containsKey(key) && _acceptsValue(key, layer)) {
           groups[group] = (
             value: mergeConfigurationValues(
                 groups[group]?.value, _freeze(block[key])),

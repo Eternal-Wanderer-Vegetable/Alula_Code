@@ -1,0 +1,54 @@
+{
+  "user": {
+    "markdown.styles": ["user.css"],
+    "editor.tabSize": 2,
+    "[markdown]": {
+      "editor.unicodeHighlight.allowedCharacters": { "u": true }
+    }
+  },
+  "workspace": {
+    "markdown.styles": ["workspace.css"],
+    "editor.tabSize": 6,
+    "security.workspace.trust.enabled": false,
+    "terminal.integrated.allowInUntrustedWorkspace": true,
+    "[markdown][plaintext]": {
+      "editor.unicodeHighlight.allowedCharacters": { "w": true },
+      "editor.tabSize": 7,
+      "security.workspace.trust.enabled": false
+    }
+  },
+  "folders": {
+    "left": {
+      "markdown.styles": ["left.css"],
+      "editor.tabSize": 8,
+      "security.workspace.trust.enabled": false,
+      "terminal.integrated.allowInUntrustedWorkspace": false,
+      "[markdown]": {
+        "editor.unicodeHighlight.allowedCharacters": { "f": true },
+        "editor.tabSize": 9,
+        "security.workspace.trust.enabled": false
+      }
+    },
+    "right": {
+      "editor.tabSize": 10
+    }
+  },
+  "cases": [
+    {"name":"restricted-root-falls-back-to-user","key":"markdown.styles","resource":"left/readme.md","value":["user.css"],"source":"user","layers":{"user":["user.css"]}},
+    {"name":"trusted-root-takes-priority","trusted":true,"key":"markdown.styles","resource":"left/readme.md","value":["left.css"],"source":"folder","layers":{"user":["user.css"],"workspace":["workspace.css"],"folder":["left.css"]}},
+    {"name":"trusted-other-root-inherits-manifest","trusted":true,"key":"markdown.styles","resource":"right/readme.md","value":["workspace.css"],"source":"workspace","layers":{"user":["user.css"],"workspace":["workspace.css"]}},
+    {"name":"restricted-window-falls-back-to-user","key":"markdown.styles","value":["user.css"],"source":"user","layers":{"user":["user.css"]}},
+    {"name":"trusted-window-uses-manifest","trusted":true,"key":"markdown.styles","value":["workspace.css"],"source":"workspace","layers":{"user":["user.css"],"workspace":["workspace.css"]}},
+    {"name":"restricted-single-folder","single":true,"key":"markdown.styles","value":["user.css"],"source":"user","layers":{"user":["user.css"]}},
+    {"name":"trusted-single-folder-is-workspace","trusted":true,"single":true,"key":"markdown.styles","value":["left.css"],"source":"workspace","layers":{"user":["user.css"],"workspace":["left.css"]}},
+    {"name":"ordinary-language-override-still-applies","key":"editor.tabSize","resource":"left/readme.md","language":"markdown","value":9,"source":"folder","layers":{"user":2,"workspace":6,"folder":8}},
+    {"name":"restricted-language-overrides-fall-back-to-user","key":"editor.unicodeHighlight.allowedCharacters","resource":"left/readme.md","language":"markdown","value":{"u":true},"source":"user","layers":{}},
+    {"name":"trusted-language-overrides-merge","trusted":true,"key":"editor.unicodeHighlight.allowedCharacters","resource":"left/readme.md","language":"markdown","value":{"w":true,"u":true,"f":true},"source":"folder","layers":{}},
+    {"name":"trusted-combined-language-override","trusted":true,"key":"editor.unicodeHighlight.allowedCharacters","resource":"left/readme.txt","language":"plaintext","value":{"w":true},"source":"workspace","layers":{}},
+    {"name":"restricted-combined-language-override","key":"editor.unicodeHighlight.allowedCharacters","resource":"left/readme.txt","language":"plaintext","value":{},"source":"defaults","layers":{}},
+    {"name":"restricted-window-setting-falls-back-to-default","key":"terminal.integrated.allowInUntrustedWorkspace","resource":"left/readme.md","value":false,"source":"defaults","layers":{}},
+    {"name":"trusted-window-setting-excludes-folder","trusted":true,"key":"terminal.integrated.allowInUntrustedWorkspace","resource":"left/readme.md","value":true,"source":"workspace","layers":{"workspace":true}},
+    {"name":"trust-controls-stay-application-scoped","key":"security.workspace.trust.enabled","resource":"left/readme.md","language":"markdown","value":true,"source":"defaults","layers":{}},
+    {"name":"trusted-workspace-still-cannot-set-trust-controls","trusted":true,"key":"security.workspace.trust.enabled","resource":"left/readme.md","language":"markdown","value":true,"source":"defaults","layers":{}}
+  ]
+}

@@ -12,6 +12,7 @@ class WorkspaceConfiguration {
     this.user = const {},
     this.workspace = const {},
     this.folders = const {},
+    this.workspaceTrusted = true,
     this.readPolicy = readDesktopConfigurationPolicy,
   });
 
@@ -19,6 +20,7 @@ class WorkspaceConfiguration {
   final Map<String, Object?> user;
   final Map<String, Object?> workspace;
   final Map<String, Map<String, Object?>> folders;
+  final bool workspaceTrusted;
   final ConfigurationPolicyReader readPolicy;
 
   ConfigurationLayers forResource([String? resourceUri]) {
@@ -27,6 +29,7 @@ class WorkspaceConfiguration {
       return ConfigurationLayers(
         user: user,
         workspace: folders[roots.primary] ?? const {},
+        workspaceTrusted: workspaceTrusted,
         readPolicy: readPolicy,
       );
     }
@@ -35,6 +38,7 @@ class WorkspaceConfiguration {
       user: user,
       workspace: workspace,
       folder: folders[rootForResource(resourceUri)] ?? const {},
+      workspaceTrusted: workspaceTrusted,
       readPolicy: readPolicy,
     );
   }

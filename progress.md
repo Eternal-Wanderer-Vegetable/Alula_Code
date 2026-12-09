@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-17 / feat-029 受限工作区的设置求值（Issue #197）
+
+- 按固定版 restricted 与 scope 元数据过滤工作区和目录设置，涵盖语言覆盖。信任页提交授权后重算已打开 Settings。其他窗口撤销授权后，重新聚焦的工作台恢复用户层或默认来源。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-restricted-settings.md)
+- 固定版 16 个共享场景通过。Windows 增量及相邻回归 164 项通过、2 项跳过。Windows 完整门禁 Flutter 2,646 项通过、8 项跳过。Rust 工作区测试、Clippy、核心库构建及 Flutter 分析通过。
+
 ### P07 CFG-17 / feat-029 管理工作区信任（Issue #196）
 
 - 文件菜单和命令面板打开同一信任页。按当前根与清单显示状态和来源，支持添加、撤销、移除及取消。多根授权一次原子提交，切换或重开后重新读取生效状态。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-manage-workspace-trust.md)
