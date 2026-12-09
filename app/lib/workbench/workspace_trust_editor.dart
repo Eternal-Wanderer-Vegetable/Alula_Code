@@ -20,6 +20,7 @@ class WorkspaceTrustEditor extends StatefulWidget {
     required this.store,
     required this.pickFolder,
     required this.isCurrentWorkspace,
+    this.reloadTrust,
   });
 
   final WorkspaceRoots roots;
@@ -27,6 +28,7 @@ class WorkspaceTrustEditor extends StatefulWidget {
   final WorkspaceTrustStore store;
   final Future<String?> Function() pickFolder;
   final bool Function() isCurrentWorkspace;
+  final Future<WorkspaceTrustSnapshot> Function()? reloadTrust;
 
   @override
   State<WorkspaceTrustEditor> createState() => _WorkspaceTrustEditorState();
@@ -52,6 +54,13 @@ class _WorkspaceTrustEditorState extends State<WorkspaceTrustEditor> {
 
   Future<void> _load() async {
     final snapshot = await widget.store.load();
+    if (mounted) setState(() => _snapshot = snapshot);
+  }
+
+  Future<void> _applyTrustChange(Future<void> change) async {
+    final reloadTrust = widget.reloadTrust ?? widget.store.load;
+    await change;
+    final snapshot = await reloadTrust();
     if (mounted) setState(() => _snapshot = snapshot);
   }
 
@@ -107,8 +116,7 @@ class _WorkspaceTrustEditorState extends State<WorkspaceTrustEditor> {
           return;
         }
         if (!mounted) return;
-        await widget.store.setTrust(path, trusted: true);
-        await _load();
+        await _applyTrustChange(widget.store.setTrust(path, trusted: true));
       });
 
   Future<void> _removeGrant(String path) => _runChange(() async {
@@ -119,8 +127,7 @@ class _WorkspaceTrustEditorState extends State<WorkspaceTrustEditor> {
         )) {
           return;
         }
-        await widget.store.setTrust(path, trusted: false);
-        await _load();
+        await _applyTrustChange(widget.store.setTrust(path, trusted: false));
         if (mounted) _addFolderFocus.requestFocus();
       });
 
@@ -140,8 +147,9 @@ class _WorkspaceTrustEditorState extends State<WorkspaceTrustEditor> {
           _error = '当前工作区已变化。请重新打开信任管理。';
           return;
         }
-        await widget.store.setTrustForPaths(paths, trusted: trusted);
-        await _load();
+        await _applyTrustChange(
+          widget.store.setTrustForPaths(paths, trusted: trusted),
+        );
         if (mounted) _addFolderFocus.requestFocus();
       });
 

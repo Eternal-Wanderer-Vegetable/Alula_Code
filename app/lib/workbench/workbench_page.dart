@@ -1107,6 +1107,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String _treeFindPathsKey = '';
   TreeNode? _treeKeyboardNode;
   _ExplorerSettings? _explorerSettings;
+  late final _workspaceTrustStore =
+      widget.workspaceTrustStore ?? WorkspaceTrustStore();
+  WorkspaceTrustSnapshot? _workspaceTrust;
+  int _workspaceTrustGeneration = 0;
   ({WorkspaceRoots roots, String? path})? _explorerActiveResource;
   Object? _manualExplorerReveal;
   var _explorerOrderCache = Expando<List<TreeNode>>();
@@ -1427,6 +1431,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _initCore();
     _attachConfigurationWatchers();
+    unawaited(_refreshWorkspaceTrust());
     if (_zenMode && _loadError.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_syncZenFullscreen());
@@ -5558,6 +5563,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_disposing) return;
     _mainNativeFocusGeneration++;
     _mainWindowFocused = focused;
+    if (focused) unawaited(_refreshWorkspaceTrust());
     if (mounted) {
       setState(() {
         if (focused && widget.recentHistoryPath != null) {
@@ -18126,6 +18132,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool get _isWorkspaceTrusted =>
+      _workspaceTrust?.isWorkspaceTrusted(
+        _workspaceRoots,
+        workspaceFilePath: _workspaceFile?.path,
+      ) ??
+      (_workspaceRoots.paths.isEmpty && _workspaceFile == null);
+
+  Future<WorkspaceTrustSnapshot> _refreshWorkspaceTrust() async {
+    final generation = ++_workspaceTrustGeneration;
+    final snapshot = await _workspaceTrustStore.load();
+    if (generation != _workspaceTrustGeneration ||
+        !mounted ||
+        _disposing ||
+        _closingWorkbenchWindow) {
+      return snapshot;
+    }
+    final wasTrusted = _isWorkspaceTrusted;
+    _workspaceTrust = snapshot;
+    if (wasTrusted != _isWorkspaceTrusted) {
+      _reloadExplorerSettings(paths: const {});
+    }
+    return snapshot;
+  }
+
   Future<void> _openWorkspaceTrustEditor() async {
     if (!mounted || _disposing || _closingWorkbenchWindow ||
         ModalRoute.of(context)?.isCurrent != true) {
@@ -18138,7 +18168,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       builder: (context) => WorkspaceTrustEditor(
         roots: roots,
         workspaceFilePath: workspacePath,
-        store: widget.workspaceTrustStore ?? WorkspaceTrustStore(),
+        store: _workspaceTrustStore,
+        reloadTrust: _refreshWorkspaceTrust,
         pickFolder: () => _pickWorkspaceFolderPath(
           title: '选择要信任的文件夹',
           confirm: '信任文件夹',
@@ -20474,6 +20505,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   _ExplorerSettings _readExplorerSettings({Set<String>? paths}) {
     final previous = _explorerSettings;
+    final workspaceTrusted = _isWorkspaceTrusted;
     final workspaceFilePath = _workspaceFile?.path;
     final cached = identical(previous?.roots, _workspaceRoots) &&
             previous?.workspaceFilePath == workspaceFilePath
@@ -20540,6 +20572,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
     };
     final sameWindowLayers = cached != null &&
+        workspaceTrusted == cached.workspaceTrusted &&
         identical(user, cached.user) &&
         identical(workspace, cached.workspace);
     if (sameWindowLayers &&
@@ -20553,6 +20586,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       user: user,
       workspace: workspace,
       folders: folders,
+      workspaceTrusted: workspaceTrusted,
       readPolicy: widget.readConfigurationPolicy,
     );
     final windowSettings = configuration.forResource();
@@ -20568,6 +20602,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return (
       roots: _workspaceRoots,
       workspaceFilePath: workspaceFilePath,
+      workspaceTrusted: workspaceTrusted,
       user: user,
       workspace: workspace,
       folders: folders,
@@ -22390,6 +22425,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         user: snapshot.user,
         workspace: snapshot.workspace,
         folders: snapshot.folders,
+        workspaceTrusted: snapshot.workspaceTrusted,
         readPolicy: widget.readConfigurationPolicy,
       ),
     );
@@ -50958,6 +50994,7 @@ typedef _ExplorerMove = ({String source, String destination});
 typedef _ExplorerSettings = ({
   WorkspaceRoots roots,
   String? workspaceFilePath,
+  bool workspaceTrusted,
   Map<String, Object?> user,
   Map<String, Object?> workspace,
   Map<String, Map<String, Object?>> folders,

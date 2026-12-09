@@ -4,6 +4,9 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #197 已实现 CFG-17 受限配置求值。配置过滤位于 app/lib/configuration/configuration_layers.dart，信任刷新由 app/lib/workbench/workbench_page.dart 和 workspace_trust_editor.dart 接入。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-restricted-settings.md)
+- 本切片无已知实现阻塞。下一会话先核对 #197 关联 PR 的最新提交和 CI，再从最新 main 按 docs/03 选取下一独立切片。macOS 实机复验保留。
+
 - Issue #196 接通 `workbench.trust.manage`。界面位于 `app/lib/workbench/workspace_trust_editor.dart`，多根一次性更新位于 `workspace_trust.dart`，入口绑定在 `workbench_page.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-manage-workspace-trust.md)
 
 - Issue #195 完成应用级可信目录持久化、父目录继承和多根工作区判定。在工作区的根集合及保存位置变化时，用最新资源集合求值。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-workspace-trust.md)
