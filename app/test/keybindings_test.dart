@@ -477,7 +477,7 @@ void main() {
 
     test('非法输入返回 null', () {
       expect(parseChord('ctrl+'), isNull);
-      expect(parseChord('meta+k'), isNull, reason: '未知修饰键整条作废');
+      expect(parseChord('hyper+k'), isNull, reason: '未知修饰键整条作废');
       expect(parseChord(''), isNull);
     });
   });
@@ -1304,7 +1304,7 @@ void main() {
 
     test('非法条目逐条忽略，合法条目仍生效', () {
       final ks = KeybindingSet.load(
-          userJson: '[{"nope": 1}, {"key": "meta+x", "command": "file.save"}, '
+          userJson: '[{"nope": 1}, {"key": "hyper+x", "command": "file.save"}, '
               '{"key": "ctrl+y", "command": "view.togglePanel"}]');
       expect(ks.commandForChord(parseChord('ctrl+y')!), togglePanelCommandId,
           reason: '合法条目生效');

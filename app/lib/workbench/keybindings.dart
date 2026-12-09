@@ -316,7 +316,8 @@ final _scanCodeLabels = {
 };
 final _scanCodeModifier =
     RegExp(r'^(ctrl|control|shift|alt|cmd|meta|win)\s*[+-]\s*');
-final _logicalModifier = RegExp(r'^(ctrl|control|shift|alt|cmd)\s*\+\s*');
+final _logicalModifier =
+    RegExp(r'^(ctrl|control|shift|alt|cmd|meta|win)\s*\+\s*');
 
 /// Parses logical keys and bracketed physical codes such as 'ctrl+[KeyX]'.
 KeyChord? parseChord(String spec) {
@@ -386,6 +387,12 @@ typedef KeybindingConditionIssue = ({
 });
 
 typedef _KeybindingRemoval = ({List<KeyChord> prefix, String? when});
+
+typedef RecordedKeybindingStroke = ({
+  String display,
+  String settings,
+  String? physical,
+});
 
 /// 键位集合：默认表 + 用户覆盖 → 可直接喂给 CallbackShortcuts 的映射。
 class KeybindingSet {
@@ -1267,6 +1274,52 @@ class KeybindingSet {
   }
 
   String labelForChord(KeyChord chord) => chord._displayFor(keyboardLayout);
+
+  /// Records the base key in the current layout. Keep the scan code available
+  /// for inspection and as a fallback for keys without a settings name.
+  RecordedKeybindingStroke? recordStroke(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        const [
+          LogicalKeyboardKey.controlLeft,
+          LogicalKeyboardKey.controlRight,
+          LogicalKeyboardKey.shiftLeft,
+          LogicalKeyboardKey.shiftRight,
+          LogicalKeyboardKey.altLeft,
+          LogicalKeyboardKey.altRight,
+          LogicalKeyboardKey.metaLeft,
+          LogicalKeyboardKey.metaRight,
+          LogicalKeyboardKey.altGraph,
+          LogicalKeyboardKey.process,
+        ].contains(event.logicalKey)) {
+      return null;
+    }
+    final physical = _scanCodeLabels[event.physicalKey];
+    final logical =
+        keyboardLayout?.getLogicalKeyForPhysicalKey(event.physicalKey) ??
+            event.logicalKey;
+    final name = _keyNames.entries
+        .where((entry) => entry.value == logical)
+        .firstOrNull
+        ?.key;
+    final chord = KeyChord.fromEvent(event, logicalKey: logical);
+    if (name == null && physical == null) return null;
+    final meta = switch (_platform) {
+      TargetPlatform.windows => 'win',
+      TargetPlatform.macOS => 'cmd',
+      _ => 'meta',
+    };
+    return (
+      display: labelForChord(name == null ? chord._physicalChord! : chord),
+      settings: [
+        if (chord.control) 'ctrl',
+        if (chord.shift) 'shift',
+        if (chord.alt) 'alt',
+        if (chord.meta) meta,
+        name ?? '[$physical]',
+      ].join('+'),
+      physical: physical,
+    );
+  }
 
   /// Returns the highest-priority display binding for a command. With a
   /// context, omit keys owned by rules for other commands in that context.

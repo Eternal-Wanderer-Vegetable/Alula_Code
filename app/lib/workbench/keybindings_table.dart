@@ -4,7 +4,9 @@ import 'package:intl4x/collation.dart';
 
 import 'commands.dart';
 import 'context_keys.dart';
+import 'keybinding_recording.dart';
 import 'keybindings.dart';
+import 'keyboard_layout_settings.dart';
 
 const keybindingsTableCommandId = 'workbench.action.openGlobalKeybindings';
 const keybindingsTableName = '键盘快捷方式';
@@ -209,6 +211,8 @@ class KeybindingsTablePosition {
   bool sortByPrecedence = false;
 }
 
+enum _KeybindingRowAction { similar, define }
+
 class KeybindingsTable extends StatefulWidget {
   const KeybindingsTable({
     super.key,
@@ -217,6 +221,7 @@ class KeybindingsTable extends StatefulWidget {
     required this.revision,
     required this.position,
     required this.onOpenJson,
+    required this.onDefine,
     this.focusNode,
   });
 
@@ -225,6 +230,7 @@ class KeybindingsTable extends StatefulWidget {
   final int revision;
   final KeybindingsTablePosition position;
   final VoidCallback onOpenJson;
+  final void Function(KeybindingTableRow row, String key) onDefine;
   final FocusNode? focusNode;
 
   @override
@@ -236,11 +242,14 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
   final _ownedFocus = FocusNode(debugLabel: 'keyboard shortcuts table');
   final _searchFocus = FocusNode(debugLabel: 'keyboard shortcuts search');
   final _selectedRow = GlobalKey();
+  final _searchRecording = KeybindingRecording();
+  final _layoutSettings = keyboardSettingsCommands();
   late final TextEditingController _query;
   late final ScrollController _scroll;
   late List<KeybindingTableRow> _allRows;
   late List<KeybindingTableRow> _rows;
   int _selected = 0;
+  bool _recordingSearch = false;
   FocusNode get _focus => widget.focusNode ?? _ownedFocus;
 
   @override
@@ -300,6 +309,14 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
     _revealSelection();
   }
 
+  void _toggleRecording() {
+    setState(() {
+      _recordingSearch = !_recordingSearch;
+      _searchRecording.clear();
+    });
+    _searchFocus.requestFocus();
+  }
+
   void _rememberScroll() {
     widget.position.scrollOffset = _scroll.offset;
   }
@@ -338,9 +355,7 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
     }
     if (event.logicalKey == LogicalKeyboardKey.contextMenu ||
         event.logicalKey == LogicalKeyboardKey.f10 && keyboard.isShiftPressed) {
-      if (event is KeyDownEvent &&
-          _rows.isNotEmpty &&
-          _rows[_selected].keybinding != null) {
+      if (event is KeyDownEvent && _rows.isNotEmpty) {
         final box =
             _selectedRow.currentContext?.findRenderObject() as RenderBox?;
         if (box != null) {
@@ -348,6 +363,10 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
               _selected, box.localToGlobal(box.size.center(Offset.zero)));
         }
       }
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.f2 && _rows.isNotEmpty) {
+      if (event is KeyDownEvent) _define(_rows[_selected]);
       return KeyEventResult.handled;
     }
     final page = _scroll.hasClients
@@ -370,24 +389,65 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
   }
 
   Future<void> _showRowMenu(int index, Offset origin) async {
-    final key = _rows[index].keybinding;
-    if (key == null) return;
+    final row = _rows[index];
+    final key = row.keybinding;
     _focus.requestFocus();
     _select(index);
     final overlay =
         Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
     final point = overlay.globalToLocal(origin);
-    final selected = await showMenu<bool>(
+    final selected = await showMenu<_KeybindingRowAction>(
       context: context,
       position: RelativeRect.fromSize(point & Size.zero, overlay.size),
-      items: const [
-        PopupMenuItem(value: true, child: Text('显示相同键位')),
+      items: [
+        if (key != null)
+          const PopupMenuItem(
+            value: _KeybindingRowAction.similar,
+            child: Text('显示相同键位'),
+          ),
+        PopupMenuItem(
+          value: _KeybindingRowAction.define,
+          child: Text(key == null ? '定义快捷键' : '添加快捷键'),
+        ),
       ],
     );
-    if (mounted && selected == true) _applyQuery('"$key"');
+    if (!mounted) return;
+    switch (selected) {
+      case _KeybindingRowAction.similar:
+        _applyQuery('"$key"');
+      case _KeybindingRowAction.define:
+        await _define(row);
+      case null:
+        break;
+    }
+  }
+
+  Future<void> _define(KeybindingTableRow row) async {
+    final result = await recordKeybindingDefinition(
+      context,
+      command: row.label.isEmpty ? row.command : row.label,
+      keybindings: () => widget.keybindings,
+    );
+    if (!mounted) return;
+    _focus.requestFocus();
+    if (result != null) widget.onDefine(row, result);
   }
 
   KeyEventResult _navigateSearch(FocusNode _, KeyEvent event) {
+    if (_recordingSearch) {
+      if (event is KeyDownEvent) {
+        if (event.logicalKey == LogicalKeyboardKey.escape &&
+            !HardwareKeyboard.instance.isControlPressed &&
+            !HardwareKeyboard.instance.isShiftPressed &&
+            !HardwareKeyboard.instance.isAltPressed &&
+            !HardwareKeyboard.instance.isMetaPressed) {
+          _toggleRecording();
+        } else if (_searchRecording.record(widget.keybindings, event)) {
+          _applyQuery('"${_searchRecording.display}"');
+        }
+      }
+      return KeyEventResult.handled;
+    }
     if (event is! KeyDownEvent ||
         _rows.isEmpty ||
         event.logicalKey != LogicalKeyboardKey.arrowDown) {
@@ -396,6 +456,33 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
     _focus.requestFocus();
     _revealSelection();
     return KeyEventResult.handled;
+  }
+
+  void _onSearchFocusChange(bool focused) {
+    if (focused || !_recordingSearch) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _searchFocus.hasFocus || !_recordingSearch) return;
+      setState(() {
+        _recordingSearch = false;
+        _searchRecording.clear();
+      });
+    });
+  }
+
+  Future<void> _showLayoutSettings() async {
+    if (await openKeyboardSettings(_layoutSettings) || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: const Text('无法打开系统键盘设置。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('关闭'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -417,19 +504,30 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
                   child: Focus(
                     canRequestFocus: false,
                     onKeyEvent: _navigateSearch,
+                    onFocusChange: _onSearchFocusChange,
                     child: TextField(
                       key: const ValueKey('keybindings-table-search'),
                       focusNode: _searchFocus,
                       controller: _query,
+                      readOnly: _recordingSearch,
                       onChanged: _applyQuery,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         isDense: true,
-                        prefixIcon: Icon(Icons.search, size: 18),
-                        hintText: '搜索快捷方式',
-                        border: OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.search, size: 18),
+                        hintText: _recordingSearch ? '按下要搜索的快捷键' : '搜索快捷方式',
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ),
+                ),
+                IconButton(
+                  key: const ValueKey('keybindings-table-record-search'),
+                  tooltip: _recordingSearch ? '停止录制' : '录制按键',
+                  isSelected: _recordingSearch,
+                  onPressed: _toggleRecording,
+                  icon: const Icon(Icons.keyboard_alt_outlined, size: 18),
+                  selectedIcon:
+                      Icon(Icons.keyboard_alt, size: 18, color: colors.primary),
                 ),
                 IconButton(
                   key: const ValueKey('keybindings-table-clear-search'),
@@ -457,9 +555,21 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
                   icon: const Icon(Icons.data_object, size: 16),
                   label: const Text('打开键位 JSON'),
                 ),
+                if (_layoutSettings.isNotEmpty)
+                  IconButton(
+                    key: const ValueKey('keybindings-table-layout-settings'),
+                    tooltip: '打开系统键盘设置',
+                    onPressed: _showLayoutSettings,
+                    icon: const Icon(Icons.language, size: 18),
+                  ),
               ],
             ),
           ),
+          if (_recordingSearch && !_searchRecording.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: RecordedKeybindingPreview(recording: _searchRecording),
+            ),
           ColoredBox(
             color: colors.surfaceContainer,
             child: SizedBox(
@@ -502,10 +612,8 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
                             child: InkWell(
                               key: selected ? _selectedRow : null,
                               canRequestFocus: false,
-                              onSecondaryTapUp: row.keybinding == null
-                                  ? null
-                                  : (event) =>
-                                      _showRowMenu(index, event.globalPosition),
+                              onSecondaryTapUp: (event) =>
+                                  _showRowMenu(index, event.globalPosition),
                               onTap: () {
                                 _focus.requestFocus();
                                 _select(index);

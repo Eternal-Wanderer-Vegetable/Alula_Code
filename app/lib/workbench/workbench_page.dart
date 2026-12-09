@@ -166,6 +166,7 @@ import 'layout_grid.dart';
 import 'chord_sequence_progress.dart';
 import 'composition_shortcut_guard.dart';
 import 'desktop_keyboard_layout.dart';
+import 'keybinding_recording.dart';
 import 'keybindings.dart';
 import 'keybindings_table.dart';
 import 'layout_model.dart';
@@ -22742,8 +22743,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           position: position,
           focusNode: focusNode,
           onOpenJson: onOpenJson,
+          onDefine: _saveRecordedKeybinding,
         ),
       );
+
+  void _saveRecordedKeybinding(KeybindingTableRow row, String key) {
+    final core = _core;
+    if (core == null || _disposing || _closingWorkbenchWindow) return;
+    final path = widget.keybindingsStore.resolvePath();
+    try {
+      _writeSettingsFile(
+        core,
+        path,
+        (source) => appendRecordedKeybinding(source, row.command, key, row.when),
+        workspaceFile: false,
+      );
+      unawaited(_reloadUserKeybindings());
+    } on FormatException catch (error) {
+      _reportSettingsOpenFailure('$path：${error.message}');
+    } on FileSystemException catch (error) {
+      _reportSettingsOpenFailure('$path：${error.message}');
+    } on AlulaException catch (error) {
+      _reportSettingsOpenFailure('$path：${error.detail}');
+    }
+  }
 
   Future<void> _openSettingsGui() async {
     final core = _core;

@@ -4,8 +4,11 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #210 交付键位录制、定义保存和系统布局入口。实现位于 keybinding_recording.dart、keyboard_layout_settings.dart、keybindings_table.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybinding-recording.md)
+- 下一会话先核对 #210 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #211。
+
 - Issue #209 交付键位表查询、同键候选和优先级排序。实现位于 keybindings_table.dart 和 keybindings.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybindings-search.md)
-- 下一会话先核对 #209 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #210。
+- #209 已由 [PR #303](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/303) 合入 main。
 
 - Issue #208 交付图形键位表、首选项路由及保存后刷新。实现位于 keybindings_table.dart、keybindings.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybindings-table.md)
 - #208 已由 [PR #302](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/302) 合入 main。
