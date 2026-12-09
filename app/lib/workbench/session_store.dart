@@ -39,6 +39,7 @@ class SessionStore {
 
   int? _lastGeneration;
   bool _mainIsValid = false;
+  ({Map<String, Object?>? payload})? _startupSnapshot;
 
   SessionLoadStatus lastLoadStatus = SessionLoadStatus.notFound;
   String? lastSaveError;
@@ -46,7 +47,20 @@ class SessionStore {
   String resolvePath() =>
       _overridePath ?? (_profile ?? UserDataProfile.currentDefault()).sessionPath;
 
+  /// Reads the window identity before opening the native workbench. The
+  /// workbench consumes the same validated payload so dirty text is read once.
+  Map<String, Object?>? prepareStartup() {
+    if (_startupSnapshot case final snapshot?) return snapshot.payload;
+    final payload = tryLoad();
+    _startupSnapshot = (payload: payload);
+    return payload;
+  }
+
   Map<String, Object?>? tryLoad() {
+    if (_startupSnapshot case final snapshot?) {
+      _startupSnapshot = null;
+      return snapshot.payload;
+    }
     final paths = _journalPaths();
     final present = paths.where((file) => file.existsSync()).toList();
     if (present.isEmpty) {
