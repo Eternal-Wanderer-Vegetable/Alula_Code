@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show SingleActivator;
+import 'package:path/path.dart' as p;
 
 import 'commands.dart';
 
@@ -932,6 +933,8 @@ class KeybindingsStore {
   KeybindingsStore({String? path}) : _overridePath = path;
 
   final String? _overridePath;
+
+  String get userSettingsPath => p.join(p.dirname(resolvePath()), 'settings.json');
 
   String resolvePath() {
     if (_overridePath != null) return _overridePath;

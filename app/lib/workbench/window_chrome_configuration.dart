@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
+
+import 'explorer_view_rules.dart';
 
 /// Whether the workbench draws its own title bar or keeps the OS title bar.
 enum WorkbenchTitleBarMode { custom, native }
@@ -13,14 +17,17 @@ class WindowChromeConfiguration {
   const WindowChromeConfiguration({
     required this.mode,
     required this.targetPlatform,
+    this.argumentOverride,
   });
 
+  static const String titleBarStyleSetting = 'window.titleBarStyle';
   static const String nativeTitleBarArgument = '--native-titlebar';
   static const String customTitleBarArgument = '--custom-titlebar';
   static const double customTitleBarHeight = 35;
 
   final WorkbenchTitleBarMode mode;
   final TargetPlatform targetPlatform;
+  final String? argumentOverride;
 
   factory WindowChromeConfiguration.forPlatform(TargetPlatform platform) =>
       WindowChromeConfiguration(
@@ -31,14 +38,43 @@ class WindowChromeConfiguration {
   factory WindowChromeConfiguration.fromArguments(
     List<String> arguments, {
     required TargetPlatform targetPlatform,
+    String? userSettingsPath,
   }) {
-    final native = arguments.contains(nativeTitleBarArgument) &&
-        !arguments.contains(customTitleBarArgument);
+    final override = arguments.contains(customTitleBarArgument)
+        ? customTitleBarArgument
+        : arguments.contains(nativeTitleBarArgument)
+            ? nativeTitleBarArgument
+            : null;
     return WindowChromeConfiguration(
-      mode:
-          native ? WorkbenchTitleBarMode.native : WorkbenchTitleBarMode.custom,
+      mode: switch (override) {
+        customTitleBarArgument => WorkbenchTitleBarMode.custom,
+        nativeTitleBarArgument => WorkbenchTitleBarMode.native,
+        _ => (userSettingsPath == null ? null : readMode(userSettingsPath)) ??
+            WorkbenchTitleBarMode.custom,
+      },
       targetPlatform: targetPlatform,
+      argumentOverride: override,
     );
+  }
+
+  /// Invalid settings do not request a change to a running window.
+  static WorkbenchTitleBarMode? configuredMode(Map<String, Object?> settings) =>
+      switch (settings[titleBarStyleSetting]) {
+        'native' => WorkbenchTitleBarMode.native,
+        'custom' => WorkbenchTitleBarMode.custom,
+        null when !settings.containsKey(titleBarStyleSetting) =>
+          WorkbenchTitleBarMode.custom,
+        _ => null,
+      };
+
+  static WorkbenchTitleBarMode? readMode(String path) {
+    try {
+      return configuredMode(readExplorerConfiguration(path));
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
   }
 
   bool get isCustom => mode == WorkbenchTitleBarMode.custom;

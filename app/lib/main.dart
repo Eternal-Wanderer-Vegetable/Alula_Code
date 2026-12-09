@@ -49,9 +49,11 @@ Future<void> main(List<String> args) async {
   // widget 测试直接 pump AlulaApp，不触碰窗口插件通道。
   await windowManager.ensureInitialized();
   final launch = _WindowLaunch.fromEnvironment();
+  final keybindingsStore = KeybindingsStore();
   final windowChrome = WindowChromeConfiguration.fromArguments(
-    [...args, if (launch != null) launch.chromeArgument],
+    [...args, if (launch?.chromeArgument case final argument?) argument],
     targetPlatform: defaultTargetPlatform,
+    userSettingsPath: keybindingsStore.userSettingsPath,
   );
   // 拦截系统关闭请求，让工作台先完成 LSP shutdown/exit，再销毁窗口。
   await windowManager.setPreventClose(true);
@@ -72,6 +74,7 @@ Future<void> main(List<String> args) async {
         launch?.folder ?? (args.contains('--lsp-auto') ? _demoFolder() : null),
     startupFile: launch?.file,
     useDesktopStartupEditor: !args.contains('--lsp-auto'),
+    keybindingsStore: keybindingsStore,
     windowChromeConfiguration: windowChrome,
     windowControls: true,
     sessionStore:
@@ -81,42 +84,43 @@ Future<void> main(List<String> args) async {
         : LayoutStore(path: '${launch.sessionPath}.layout'),
     recentHistoryPath: '${SessionStore().resolvePath()}.recent-history',
     workspaceWindowLauncher: (entry) =>
-        _WindowLaunch.start(entry, windowChrome),
+        _WindowLaunch.start(entry, windowChrome.argumentOverride),
+    restartWorkbenchWindow: () => _WindowLaunch.restart(args, launch),
   ));
 }
 
 /// A normal workbench process, with its own editor and layout journals.
 class _WindowLaunch {
-  const _WindowLaunch(
-      this.path, this.kind, this.sessionPath, this.chromeArgument);
+  const _WindowLaunch(this.sessionPath,
+      {this.folder, this.file, this.chromeArgument});
 
   static const _environmentKey = 'ALULA_WORKBENCH_WINDOW_OPEN';
-  final String path;
-  final RecentHistoryKind kind;
+  final String? folder;
+  final String? file;
   final String sessionPath;
-  final String chromeArgument;
-
-  String? get folder => kind == RecentHistoryKind.workspace ? path : null;
-  String? get file => kind == RecentHistoryKind.file ? path : null;
+  final String? chromeArgument;
 
   static _WindowLaunch? fromEnvironment() {
     final raw = Platform.environment[_environmentKey];
     if (raw == null) return null;
     try {
       final decoded = jsonDecode(raw);
-      if (decoded
-          case {
-            'path': final String path,
-            'kind': final String kind,
-            'session': final String session,
-            'chrome': final String chrome,
-          }) {
+      if (decoded case {'session': final String session}) {
+        final path = decoded['path'];
+        final chrome = decoded['chrome'];
         return _WindowLaunch(
-            path, RecentHistoryKind.values.byName(kind), session, chrome);
+          session,
+          folder: decoded['kind'] == RecentHistoryKind.workspace.name &&
+                  path is String
+              ? path
+              : null,
+          file: decoded['kind'] == RecentHistoryKind.file.name && path is String
+              ? path
+              : null,
+          chromeArgument: chrome is String ? chrome : null,
+        );
       }
     } on FormatException {
-      return null;
-    } on ArgumentError {
       return null;
     }
     return null;
@@ -124,7 +128,7 @@ class _WindowLaunch {
 
   static Future<void> start(
     RecentHistoryEntry entry,
-    WindowChromeConfiguration chrome,
+    String? chromeArgument,
   ) async {
     final data = File(SessionStore().resolvePath()).parent;
     final windows = Directory('${data.path}/windows')
@@ -133,15 +137,12 @@ class _WindowLaunch {
     try {
       await Process.start(
         Platform.resolvedExecutable,
-        const [],
+        [if (chromeArgument != null) chromeArgument],
         environment: {
           _environmentKey: jsonEncode({
             'path': entry.path,
             'kind': entry.kind.name,
             'session': '${directory.path}/session.json',
-            'chrome': chrome.isCustom
-                ? WindowChromeConfiguration.customTitleBarArgument
-                : WindowChromeConfiguration.nativeTitleBarArgument,
           }),
         },
         mode: ProcessStartMode.detached,
@@ -150,6 +151,19 @@ class _WindowLaunch {
       directory.deleteSync();
       rethrow;
     }
+  }
+
+  static Future<void> restart(List<String> args, _WindowLaunch? launch) async {
+    await Process.start(
+      Platform.resolvedExecutable,
+      args,
+      environment: launch == null
+          ? null
+          : {
+              _environmentKey: jsonEncode({'session': launch.sessionPath})
+            },
+      mode: ProcessStartMode.detached,
+    );
   }
 }
 
@@ -168,6 +182,7 @@ class AlulaApp extends StatelessWidget {
     this.startupFile,
     this.recentHistoryPath,
     this.workspaceWindowLauncher,
+    this.restartWorkbenchWindow,
     this.useDesktopStartupEditor = false,
     this.layoutStore,
     this.sessionStore,
@@ -193,6 +208,7 @@ class AlulaApp extends StatelessWidget {
   final String? startupFile;
   final String? recentHistoryPath;
   final WorkbenchWindowLauncher? workspaceWindowLauncher;
+  final Future<void> Function()? restartWorkbenchWindow;
 
   /// Apply the desktop startup preference when there are no restored editors.
   final bool useDesktopStartupEditor;
@@ -258,6 +274,7 @@ class AlulaApp extends StatelessWidget {
           startupFile: startupFile,
           recentHistoryPath: recentHistoryPath,
           workspaceWindowLauncher: workspaceWindowLauncher,
+          restartWorkbenchWindow: restartWorkbenchWindow,
           useDesktopStartupEditor: useDesktopStartupEditor,
           layoutStore: layoutStore,
           sessionStore: sessionStore,

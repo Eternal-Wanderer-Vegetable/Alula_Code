@@ -4,6 +4,8 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #192 完成设置生效时机。实时事件与重启提示位于 `app/lib/workbench/workbench_page.dart`，启动取值及进程重启位于 `app/lib/workbench/window_chrome_configuration.dart` 和 `app/lib/main.dart`。下次先核对关联 PR 与最新 main，再按 docs/03 接续。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-setting-activation.md)
+
 - Issue #191 完成设置文件热更新切片。工作台中的读盘队列、作用域与生命周期位于 `app/lib/workbench/workbench_page.dart`，非递归目录监听复用 `app/lib/workspace/workspace_watcher.dart`。[验收和复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-configuration-reload.md)
 
 - Issue #190 完成 CFG-03 注册筛选。查询和提示位于 `settings_filters.dart`、`settings_search_field.dart`，结果与当前目标求值位于 `settings_editor.dart`。专项位于 `app/test/parity_cfg_03_settings_filters_test.dart`。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-03-settings-filters.md)
