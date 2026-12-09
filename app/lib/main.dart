@@ -33,6 +33,7 @@ import 'workbench/window_user_data_profiles.dart';
 import 'workbench/window_chrome_configuration.dart';
 import 'workbench/window_open_routing.dart';
 import 'workbench/workbench_page.dart';
+import 'workbench/workspace_file.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,9 +54,25 @@ Future<void> main(List<String> args) async {
   await windowManager.ensureInitialized();
   final launch = _WindowLaunch.fromEnvironment();
   final session = SessionStore(path: launch?.sessionPath);
+  final autoLsp = args.contains('--lsp-auto');
+  final autoFolder = launch?.folder ?? (autoLsp ? _demoFolder() : null);
+  final workspace = switch (session.prepareStartup()) {
+    {'workspaceFile': final String path} =>
+      workspaceProfileKey(path, workspaceFile: true),
+    {'workspaceFolders': List _} => null,
+    {'workspace': final String path} =>
+      workspaceProfileKey(path, workspaceFile: false),
+    _ when autoFolder != null => workspaceProfileKey(
+        autoFolder,
+        workspaceFile: isWorkspaceFilePath(autoFolder) &&
+            !Directory(autoFolder).existsSync(),
+      ),
+    _ => null,
+  };
   final windowProfiles = await WindowUserDataProfiles.load(
     UserDataProfileStore(UserDataProfile.currentDefault()),
     session.resolvePath(),
+    workspace: workspace,
   );
   final keybindingsStore = KeybindingsStore(profile: windowProfiles.current);
   final windowChrome = WindowChromeConfiguration.fromArguments(
@@ -77,12 +94,11 @@ Future<void> main(List<String> args) async {
     await windowManager.focus();
   });
   runApp(AlulaApp(
-    autoLsp: args.contains('--lsp-auto'),
-    autoFolder:
-        launch?.folder ?? (args.contains('--lsp-auto') ? _demoFolder() : null),
+    autoLsp: autoLsp,
+    autoFolder: autoFolder,
     startupFile: launch?.file,
     additionalStartupFiles: launch?.additionalFiles ?? const [],
-    useDesktopStartupEditor: !args.contains('--lsp-auto'),
+    useDesktopStartupEditor: !autoLsp,
     keybindingsStore: keybindingsStore,
     windowChromeConfiguration: windowChrome,
     windowControls: true,
@@ -93,7 +109,17 @@ Future<void> main(List<String> args) async {
         : LayoutStore(path: '${launch.sessionPath}.layout'),
     recentHistoryPath: '${SessionStore().resolvePath()}.recent-history',
     workspaceWindowLauncher: (entry, {additionalFiles}) => _WindowLaunch.start(
-        entry, windowChrome.argumentOverride, additionalFiles),
+      entry,
+      windowChrome.argumentOverride,
+      additionalFiles,
+      profileId: windowProfiles.current.id,
+    ),
+    profileWindowLauncher: (profileId) => _WindowLaunch.start(
+      null,
+      windowChrome.argumentOverride,
+      null,
+      profileId: profileId,
+    ),
     restartWorkbenchWindow: () => _WindowLaunch.restart(args, launch),
   ));
 }
@@ -143,30 +169,39 @@ class _WindowLaunch {
   }
 
   static Future<void> start(
-    RecentHistoryEntry entry,
+    RecentHistoryEntry? entry,
     String? chromeArgument,
-    List<String>? additionalFiles,
-  ) async {
+    List<String>? additionalFiles, {
+    required String profileId,
+  }) async {
     final data = File(SessionStore().resolvePath()).parent;
     final windows = Directory('${data.path}/windows')
       ..createSync(recursive: true);
     final directory = windows.createTempSync('workbench-');
+    final sessionPath = '${directory.path}/session.json';
+    final selection = WindowUserDataProfiles.selectionFile(sessionPath);
     try {
+      if (profileId != UserDataProfile.defaultId) {
+        await selection.writeAsString(profileId, flush: true);
+      }
       await Process.start(
         Platform.resolvedExecutable,
         [if (chromeArgument != null) chromeArgument],
         environment: {
           _environmentKey: jsonEncode({
-            'path': entry.path,
-            'kind': entry.kind.name,
+            if (entry != null) ...{
+              'path': entry.path,
+              'kind': entry.kind.name,
+            },
             if (additionalFiles != null) 'additionalFiles': additionalFiles,
-            'session': '${directory.path}/session.json',
+            'session': sessionPath,
           }),
         },
         mode: ProcessStartMode.detached,
       );
-    } on ProcessException {
-      directory.deleteSync();
+    } on Exception {
+      if (await selection.exists()) await selection.delete();
+      await directory.delete();
       rethrow;
     }
   }
@@ -201,6 +236,7 @@ class AlulaApp extends StatelessWidget {
     this.additionalStartupFiles = const [],
     this.recentHistoryPath,
     this.workspaceWindowLauncher,
+    this.profileWindowLauncher,
     this.restartWorkbenchWindow,
     this.useDesktopStartupEditor = false,
     this.layoutStore,
@@ -229,6 +265,7 @@ class AlulaApp extends StatelessWidget {
   final List<String> additionalStartupFiles;
   final String? recentHistoryPath;
   final WorkbenchWindowLauncher? workspaceWindowLauncher;
+  final Future<void> Function(String profileId)? profileWindowLauncher;
   final Future<void> Function()? restartWorkbenchWindow;
 
   /// Apply the desktop startup preference when there are no restored editors.
@@ -297,6 +334,7 @@ class AlulaApp extends StatelessWidget {
           additionalStartupFiles: additionalStartupFiles,
           recentHistoryPath: recentHistoryPath,
           workspaceWindowLauncher: workspaceWindowLauncher,
+          profileWindowLauncher: profileWindowLauncher,
           restartWorkbenchWindow: restartWorkbenchWindow,
           useDesktopStartupEditor: useDesktopStartupEditor,
           layoutStore: layoutStore,

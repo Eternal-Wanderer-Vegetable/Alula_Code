@@ -466,6 +466,7 @@ class WorkbenchPage extends StatefulWidget {
     this.additionalStartupFiles = const [],
     this.recentHistoryPath,
     this.workspaceWindowLauncher,
+    this.profileWindowLauncher,
     this.restartWorkbenchWindow,
     this.useDesktopStartupEditor = false,
     LayoutStore? layoutStore,
@@ -508,6 +509,7 @@ class WorkbenchPage extends StatefulWidget {
   final List<String> additionalStartupFiles;
   final String? recentHistoryPath;
   final WorkbenchWindowLauncher? workspaceWindowLauncher;
+  final Future<void> Function(String profileId)? profileWindowLauncher;
   final Future<void> Function()? restartWorkbenchWindow;
 
   final bool useDesktopStartupEditor;
@@ -1200,6 +1202,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
   String get _activeProfileId =>
       widget.windowProfiles?.current.id ?? UserDataProfile.defaultId;
+  String? get _profileWorkspace {
+    if (_workspaceFile case final workspace?) {
+      return workspaceProfileKey(workspace.path, workspaceFile: true);
+    }
+    if (_workspaceRoot case final folder? when !_workspaceRoots.isUntitled) {
+      return workspaceProfileKey(folder, workspaceFile: false);
+    }
+    return null;
+  }
   late String _selectedProfileId = _activeProfileId;
   bool _profileSwitchPending = false;
   GitCli? _git;
@@ -1835,6 +1846,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         '配置档案',
         '切换配置档案 (Switch Profile...)',
         _pickProfile,
+      );
+      reg(
+        'alula.profiles.clearWorkspaceAssociation',
+        '配置档案',
+        '解除当前工作区与配置档案的关联',
+        () => _profileWorkspace == null
+            ? Future<void>.value()
+            : _switchProfile(_profileStore.defaultProfile),
+        enablement: 'workspaceOpen',
+      );
+    }
+    if (widget.profileWindowLauncher != null) {
+      reg(
+        'workbench.profiles.actions.newWindowWithProfile',
+        '配置档案',
+        '使用配置档案打开新窗口 (New Window with Profile...)',
+        () => _pickProfile(openInNewWindow: true),
       );
     }
     reg(
@@ -18448,6 +18476,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _attachConfigurationWatchers();
       _recordRecentWorkspace(saved.path);
       _scheduleStateSave();
+      if (widget.windowProfiles != null &&
+          _activeProfileId != UserDataProfile.defaultId) {
+        try {
+          await _profileStore.setWorkspaceProfile(
+            workspaceProfileKey(saved.path, workspaceFile: true),
+            _activeProfileId,
+          );
+        } on Exception catch (error) {
+          if (mounted && !_disposing) _reportProfileSwitchFailure(error);
+        }
+      }
     } on FormatException catch (error) {
       _showWorkspaceSaveFailure(error.message);
     } on FileSystemException catch (error) {
@@ -20325,7 +20364,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       } else {
         opened = _openFolder(path, listedEntries: entries);
       }
-      if (opened && _workspaceRoot != null && widget.autoLsp) {
+      if (opened &&
+          !await _reloadAssociatedProfile() &&
+          _workspaceRoot != null &&
+          widget.autoLsp) {
         unawaited(_startLsp());
       }
     } on AlulaException catch (error) {
@@ -22512,7 +22554,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  Future<void> _pickProfile() async {
+  Future<void> _pickProfile({bool openInNewWindow = false}) async {
     try {
       final profiles = await _profileStore.load();
       if (!mounted ||
@@ -22524,7 +22566,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final restoreFocus = QuickInput.externalFocus();
       await QuickInput.show(
         context,
-        hint: '选择配置档案',
+        hint: openInNewWindow ? '选择用于新窗口的配置档案' : '选择配置档案',
         restoreFocus: restoreFocus,
         items: [
           for (final profile in profiles)
@@ -22532,7 +22574,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               label: profile.name,
               description: profile.id == _activeProfileId ? '当前配置档案' : null,
               onRun: () async {
-                await _switchProfile(profile);
+                if (openInNewWindow) {
+                  await _openWithProfile(profile);
+                } else {
+                  await _switchProfile(profile);
+                }
                 if (restoreFocus?.context != null && mounted && !_disposing) {
                   restoreFocus!.requestFocus();
                 }
@@ -22545,7 +22591,51 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _openWithProfile(UserDataProfile profile) async {
+    if (_disposing || _closingWorkbenchWindow) return;
+    try {
+      await widget.profileWindowLauncher?.call(profile.id);
+    } on Exception catch (error) {
+      if (!mounted || _disposing) return;
+      _notifyOperationFailure(
+        message: '无法使用「${profile.name}」打开新窗口：$error',
+        source: '配置档案',
+        sourceId: 'alula.profiles',
+      );
+    }
+  }
+
+  Future<bool> _reloadAssociatedProfile() async {
+    final workspace = _profileWorkspace;
+    final restart = widget.restartWorkbenchWindow;
+    if (workspace == null || widget.windowProfiles == null || restart == null) {
+      return false;
+    }
+    var replaced = false;
+    try {
+      final profile = await _profileStore.resolveWorkspace(
+        workspace,
+        inheritedId: _activeProfileId,
+      );
+      if (!mounted ||
+          _disposing ||
+          _closingWorkbenchWindow ||
+          _profileWorkspace != workspace ||
+          profile.id == _activeProfileId) {
+        return false;
+      }
+      await _reloadWorkbenchProfile(() async {
+        await restart();
+        replaced = true;
+      });
+    } on Exception catch (error) {
+      if (mounted && !_disposing) _reportProfileSwitchFailure(error);
+    }
+    return replaced;
+  }
+
   Future<void> _switchProfile(UserDataProfile profile) async {
+    final workspace = _profileWorkspace;
     final profiles = widget.windowProfiles;
     final restart = widget.restartWorkbenchWindow;
     if (profiles == null ||
@@ -22583,31 +22673,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (confirmed != true ||
           !mounted ||
           _disposing ||
-          _closingWorkbenchWindow) {
+          _closingWorkbenchWindow ||
+          _profileWorkspace != workspace) {
         return;
       }
-
-      for (final view in _allDocViews) {
-        _flushInput(view, commitComposition: true);
-      }
-      await _closeWorkbenchWindow(() async {
-        await profiles.activate(profile.id, restart);
-        _shutdownLspWorkspace();
-        if (widget.windowControls) {
-          await windowManager.setPreventClose(false);
-          try {
-            await windowManager.close();
-          } catch (_) {
-            await windowManager.setPreventClose(true);
-            rethrow;
-          }
-        }
-      });
+      await _reloadWorkbenchProfile(
+        () => profiles.activate(profile.id, restart, workspace: workspace),
+      );
     } on Object catch (error) {
       if (mounted && !_disposing) _reportProfileSwitchFailure(error);
     } finally {
       _profileSwitchPending = false;
     }
+  }
+
+  Future<void> _reloadWorkbenchProfile(Future<void> Function() launch) async {
+    for (final view in _allDocViews) {
+      _flushInput(view, commitComposition: true);
+    }
+    await _closeWorkbenchWindow(() async {
+      await launch();
+      _shutdownLspWorkspace();
+      if (widget.windowControls) {
+        await windowManager.setPreventClose(false);
+        try {
+          await windowManager.close();
+        } catch (_) {
+          await windowManager.setPreventClose(true);
+          rethrow;
+        }
+      }
+    });
   }
 
   void _reportProfileSwitchFailure(Object error) {

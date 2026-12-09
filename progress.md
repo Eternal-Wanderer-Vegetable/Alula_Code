@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-14 / feat-029 工作区关联及新窗口档案（Issue #220）
+
+- 文件夹和 `.code-workspace` 分别保存档案关联，另存后的工作区沿用当前命名档案，解除或删除关联时回到默认。新空窗使用独立会话入口记录所选档案。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-workspace-profiles.md)
+
 ### P07 CFG-14 / feat-029 切换活动配置档案（Issue #219）
 
 - 命令面板和 Profiles 支持切换当前窗口档案。重载后按窗口会话路径恢复档案、普通正文和配置 JSON，保留 UTF-16 选区。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-switch-active-profile.md)

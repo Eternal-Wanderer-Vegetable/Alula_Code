@@ -14,13 +14,16 @@ class WindowUserDataProfiles {
 
   static Future<WindowUserDataProfiles> load(
     UserDataProfileStore store,
-    String sessionPath,
-  ) async {
-    final selection = File('$sessionPath.profile');
+    String sessionPath, {
+    String? workspace,
+  }) async {
+    final selection = selectionFile(sessionPath);
     var profile = store.defaultProfile;
     try {
       final id = await _readSelection(selection);
-      if (id != null && id != UserDataProfile.defaultId) {
+      if (workspace != null) {
+        profile = await store.resolveWorkspace(workspace, inheritedId: id);
+      } else if (id != null && id != UserDataProfile.defaultId) {
         profile =
             (await store.load()).where((row) => row.id == id).firstOrNull ??
                 profile;
@@ -34,8 +37,22 @@ class WindowUserDataProfiles {
 
   /// Called after the workbench saves its recovery journal. If a replacement
   /// process fails to launch, put the previous selection back for the next boot.
-  Future<void> activate(String id, Future<void> Function() restart) async {
+  Future<void> activate(
+    String id,
+    Future<void> Function() restart, {
+    String? workspace,
+  }) async {
     if (id == current.id) return;
+    if (workspace != null) {
+      final previous = await store.setWorkspaceProfile(workspace, id);
+      try {
+        await restart();
+      } catch (_) {
+        await store.setWorkspaceProfile(workspace, previous, ifCurrent: id);
+        rethrow;
+      }
+      return;
+    }
     if (id != UserDataProfile.defaultId &&
         !(await store.load()).any((profile) => profile.id == id)) {
       throw const FormatException('配置档案已移除。');
@@ -55,6 +72,8 @@ class WindowUserDataProfiles {
       rethrow;
     }
   }
+
+  static File selectionFile(String sessionPath) => File('$sessionPath.profile');
 
   static Future<String?> _readSelection(File file) async {
     try {
