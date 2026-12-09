@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #218 交付命名档案编辑和原子登记，覆盖模态及标签路由。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-named-profiles.md)
+- 下一会话先核对 #218 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #219。
+
 - Issue #217 交付默认档案、原地数据解析和 Profiles 首选项入口。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-default-profile.md)
-- 下一会话先核对 #217 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #218。
+- #217 已由 [PR #311](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/311) 合入 main。Windows Release 两次实测旧快捷键与脏正文恢复，空目录启动通过。
 
 - Issue #216 交付主辅窗规则发布、并集注册、单次路由和销毁回收。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-multi-window-system-wide-keybindings.md)
 - #216 已由 [PR #310](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/310) 合入 main。Windows 双窗原生按键、[Linux X11 和受控 Wayland 回归](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48384553084/job/148591369685) 通过。

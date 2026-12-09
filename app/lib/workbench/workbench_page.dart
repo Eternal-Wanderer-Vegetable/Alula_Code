@@ -181,6 +181,8 @@ import 'workspace_configuration.dart';
 import 'workspace_state.dart';
 import 'untrusted_file_open.dart';
 import 'user_data_profile.dart';
+import 'user_data_profile_store.dart';
+import 'user_data_profiles_editor.dart';
 import 'workspace_trust.dart';
 import 'workspace_trust_editor.dart';
 import 'locked_scroll_hold_input.dart';
@@ -452,6 +454,7 @@ final _settingsJsonReturnPositions = Expando<SettingsEditorPosition>();
 final _keybindingsTablePositions = Expando<KeybindingsTablePosition>();
 
 enum _KeybindingsTableAction { moveToTab, openJson }
+enum _ProfilesEditorAction { moveToTab, openSettings, openKeybindings }
 
 class WorkbenchPage extends StatefulWidget {
   WorkbenchPage({
@@ -1188,6 +1191,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String get _activeWalkthroughStepId =>
       _focused._activeWelcomeInput?.stepId ?? _lastWalkthroughStepId;
   ModalEditorUseMode _modalEditorUseMode = ModalEditorUseMode.some;
+  String _selectedProfileId = UserDataProfile.defaultId;
   GitCli? _git;
   bool _gitReady = false;
   int _gitRefreshGeneration = 0;
@@ -9322,7 +9326,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   if (d.uri != defaultSettingsUri &&
                       d.uri != defaultKeybindingsUri &&
                       d.uri != keybindingsTableUri &&
-                      d.uri != settingsEditorUri)
+                      d.uri != settingsEditorUri &&
+                      d.uri != profilesEditorUri)
                     {
                       'id': d.id,
                       if (d._splitEditor case final split?)
@@ -22363,43 +22368,105 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String get _userSettingsPath => widget.keybindingsStore.userSettingsPath;
 
   Future<void> _openProfiles() async {
-    final keybindings = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('配置档案'),
-        content: SizedBox(
-          width: 440,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '默认',
-                key: ValueKey(UserDataProfile.defaultId),
-              ),
-              ListTile(
-                title: const Text('用户设置'),
-                subtitle: Text(_userSettingsPath),
-                onTap: () => Navigator.of(dialogContext).pop(false),
-              ),
-              ListTile(
-                title: const Text('用户键盘快捷方式'),
-                subtitle: Text(widget.keybindingsStore.resolvePath()),
-                onTap: () => Navigator.of(dialogContext).pop(true),
-              ),
-            ],
+    if (!mounted ||
+        _core == null ||
+        _disposing ||
+        _closingWorkbenchWindow ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    for (final group in {_focused, ..._groups.values}) {
+      final input =
+          group.docs.where((doc) => doc.uri == profilesEditorUri).firstOrNull;
+      if (input == null) continue;
+      _activateOpenEditorsRow(group, input);
+      _focusEditorAfterLayout(group, input);
+      return;
+    }
+    if (_modalEditorUseMode == ModalEditorUseMode.off) {
+      _openProfilesTab();
+      return;
+    }
+
+    final restoreFocus = QuickInput.externalFocus();
+    final navigator = Navigator.of(context, rootNavigator: true);
+    late final RawDialogRoute<_ProfilesEditorAction> route;
+    void close([_ProfilesEditorAction? action]) {
+      if (route.isCurrent) navigator.pop(action);
+    }
+
+    route = RawDialogRoute<_ProfilesEditorAction>(
+      barrierDismissible: true,
+      barrierLabel: '模态编辑器屏障',
+      barrierColor: Colors.black54,
+      traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+      pageBuilder: (_, __, ___) => ModalEditorDialog(
+        title: profilesEditorName,
+        onClose: close,
+        onMoveBackToTab: () => close(_ProfilesEditorAction.moveToTab),
+        child: _buildProfilesEditor(
+          onOpenResource: (keybindings) => close(
+            keybindings
+                ? _ProfilesEditorAction.openKeybindings
+                : _ProfilesEditorAction.openSettings,
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('关闭'),
-          ),
-        ],
       ),
     );
-    if (!mounted || keybindings == null) return;
-    await _openPreferenceFile(keybindings: keybindings);
+    final result = await navigator.push(route);
+    await route.completed;
+    if (!mounted || _disposing || _closingWorkbenchWindow) return;
+    if (result == null) {
+      if (restoreFocus?.context != null) restoreFocus!.requestFocus();
+      return;
+    }
+    if (result == _ProfilesEditorAction.moveToTab) {
+      _openProfilesTab();
+    } else {
+      await _openPreferenceFile(
+        keybindings: result == _ProfilesEditorAction.openKeybindings,
+      );
+    }
+  }
+
+  void _openProfilesTab() {
+    final core = _core;
+    final group = _editorGroupForImplicitOpen();
+    if (core == null || group == null) return;
+    try {
+      final id = _nextDocId++;
+      final input = OpenDoc(
+        id: id,
+        name: profilesEditorName,
+        uri: profilesEditorUri,
+        doc: core.openDoc(id, '', readOnly: true),
+        diskState: DiskDocumentState.readOnly,
+        undoBudget: _undoHistoryBudget,
+      );
+      group.docs.add(input);
+      _activateOpenEditorsRow(group, input);
+      _focusEditorAfterLayout(group, input);
+    } on AlulaException catch (error) {
+      _reportSettingsOpenFailure(error.detail);
+    }
+  }
+
+  Widget _buildProfilesEditor({
+    FocusNode? focusNode,
+    required ValueChanged<bool> onOpenResource,
+  }) {
+    final keybindingsPath = widget.keybindingsStore.resolvePath();
+    return UserDataProfilesEditor(
+      store: UserDataProfileStore(
+        UserDataProfile.defaultProfile(p.dirname(keybindingsPath)),
+      ),
+      settingsPath: _userSettingsPath,
+      keybindingsPath: keybindingsPath,
+      onOpenResource: onOpenResource,
+      selectedId: _selectedProfileId,
+      onSelect: (id) => _selectedProfileId = id,
+      focusNode: focusNode,
+    );
   }
 
   Future<void> _openPreferenceFile({required bool keybindings}) async {
@@ -42790,6 +42857,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     _buildWelcomeEditor(g, welcome)
                   else if (activeDoc != null && activeDoc.uri == settingsEditorUri)
                     _buildSettingsGui(g, activeDoc)
+                  else if (activeDoc != null && activeDoc.uri == profilesEditorUri)
+                    _buildProfilesEditor(
+                      focusNode: _focusNodeFor(g, activeDoc),
+                      onOpenResource: (keybindings) =>
+                          unawaited(_openPreferenceFile(keybindings: keybindings)),
+                    )
                   else if (activeDoc != null && activeDoc.uri == keybindingsTableUri)
                     _buildKeybindingsTable(
                       _keybindingsTablePositions[activeDoc] ??=
