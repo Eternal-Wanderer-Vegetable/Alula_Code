@@ -8,6 +8,8 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'user_data_profile.dart';
+
 enum SessionLoadStatus {
   notFound,
   loaded,
@@ -19,8 +21,12 @@ enum SessionLoadStatus {
 }
 
 class SessionStore {
-  SessionStore({String? path, void Function()? afterTemporaryJournalFlushed})
-      : _overridePath = path,
+  SessionStore({
+    String? path,
+    UserDataProfile? profile,
+    void Function()? afterTemporaryJournalFlushed,
+  })  : _overridePath = path,
+        _profile = profile,
         _afterTemporaryJournalFlushed = afterTemporaryJournalFlushed;
 
   static const _formatKey = '_alulaJournal';
@@ -28,6 +34,7 @@ class SessionStore {
   static const _formatVersion = 1;
 
   final String? _overridePath;
+  final UserDataProfile? _profile;
   final void Function()? _afterTemporaryJournalFlushed;
 
   int? _lastGeneration;
@@ -36,13 +43,8 @@ class SessionStore {
   SessionLoadStatus lastLoadStatus = SessionLoadStatus.notFound;
   String? lastSaveError;
 
-  String resolvePath() {
-    if (_overridePath != null) return _overridePath;
-    final home = Platform.environment['HOME'] ??
-        Platform.environment['USERPROFILE'] ??
-        Directory.current.path;
-    return '$home/.alula/session.json';
-  }
+  String resolvePath() =>
+      _overridePath ?? (_profile ?? UserDataProfile.currentDefault()).sessionPath;
 
   Map<String, Object?>? tryLoad() {
     final paths = _journalPaths();
