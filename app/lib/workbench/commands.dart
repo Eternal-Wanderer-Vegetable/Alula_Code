@@ -146,6 +146,7 @@ class Command {
     this.when,
     this.enablement,
     this.runWithArguments,
+    this.runWithPositionalArguments,
     this.showInPalette = true,
   });
 
@@ -173,6 +174,8 @@ class Command {
 
   final Future<void> Function() run;
   final Future<void> Function(Object? arguments)? runWithArguments;
+  final Future<void> Function(List<Object?> arguments)?
+      runWithPositionalArguments;
 
   Future<void> invoke(Object? arguments) =>
       runWithArguments?.call(arguments) ?? run();
@@ -271,6 +274,21 @@ class CommandService extends ChangeNotifier {
   Future<CommandExecutionStatus> execute(
     String id, {
     Object? arguments,
+  }) =>
+      _execute(id, arguments == null ? const [] : [arguments], strict: true);
+
+  /// Calls a command with the positional arguments of a runCommands entry.
+  /// Existing zero- and one-argument handlers use only the parameters they declare.
+  Future<CommandExecutionStatus> executePositional(
+    String id,
+    List<Object?> arguments,
+  ) =>
+      _execute(id, arguments, strict: false);
+
+  Future<CommandExecutionStatus> _execute(
+    String id,
+    List<Object?> arguments, {
+    required bool strict,
   }) async {
     final command = registry.byId(id);
     if (command == null) return CommandExecutionStatus.unknown;
@@ -278,10 +296,14 @@ class CommandService extends ChangeNotifier {
     if (!context.matches(command.enablement)) {
       return CommandExecutionStatus.disabled;
     }
-    if (arguments != null && command.runWithArguments == null) {
-      return CommandExecutionStatus.unsupportedArguments;
+    if (command.runWithPositionalArguments case final run?) {
+      await run(arguments);
+    } else {
+      if (strict && arguments.isNotEmpty && command.runWithArguments == null) {
+        return CommandExecutionStatus.unsupportedArguments;
+      }
+      await command.invoke(arguments.firstOrNull);
     }
-    await command.invoke(arguments);
     return CommandExecutionStatus.executed;
   }
 
