@@ -1653,6 +1653,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _openDefaultSettings,
     );
     reg(
+      'workbench.action.openDefaultKeybindingsFile',
+      '首选项',
+      '打开默认键盘快捷方式 (JSON)',
+      _openDefaultKeybindings,
+    );
+    reg(
       'workbench.action.openWorkspaceSettingsFile',
       '首选项',
       '打开工作区设置 (JSON)',
@@ -9073,7 +9079,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 for (final d in g.region == _focusedRegion
                     ? g.docs.followedBy(_modalDraftsForRecovery)
                     : g.docs)
-                  if (d.uri != defaultSettingsUri && d.uri != settingsEditorUri)
+                  if (d.uri != defaultSettingsUri &&
+                      d.uri != defaultKeybindingsUri &&
+                      d.uri != settingsEditorUri)
                     {
                       'id': d.id,
                       if (d._splitEditor case final split?)
@@ -22629,32 +22637,61 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  Future<void> _openDefaultSettings() async {
+  Future<void> _openDefaultSettings() => _openReadOnlyPreference(
+        defaultSettingsName,
+        defaultSettingsUri,
+        defaultSettingsJson,
+      );
+
+  Future<void> _openDefaultKeybindings() => _openReadOnlyPreference(
+        defaultKeybindingsName,
+        defaultKeybindingsUri,
+        () => KeybindingSet.defaultJson(
+          hasCommand: (id) => _commands.byId(id) != null,
+        ),
+      );
+
+  Future<void> _openReadOnlyPreference(
+    String name,
+    String uri,
+    FutureOr<String> Function() readContent,
+  ) async {
     final core = _core;
     if (core == null || _disposing || _closingWorkbenchWindow) return;
-    for (final group in {_focused, ..._groups.values}) {
-      final doc =
-          group.docs.where((doc) => doc.uri == defaultSettingsUri).firstOrNull;
-      if (doc == null) continue;
-      _activateOpenEditorsRow(group, doc);
-      _focusEditorAfterLayout(group, doc);
-      return;
+    bool revealExisting() {
+      for (final group in {_focused, ..._groups.values}) {
+        final doc = group.docs.where((doc) => doc.uri == uri).firstOrNull;
+        if (doc == null) continue;
+        _activateOpenEditorsRow(group, doc);
+        _focusEditorAfterLayout(group, doc);
+        return true;
+      }
+      return false;
     }
-    final group = _editorGroupForImplicitOpen();
-    if (group == null) return;
-    final previous = _active;
-    if (previous != null) _flushInput(previous, commitComposition: true);
+
+    if (revealExisting()) return;
     try {
+      final content = readContent();
+      final String text;
+      if (content is Future<String>) {
+        text = await content;
+        if (!mounted || _disposing || _closingWorkbenchWindow ||
+            !identical(_core, core) || revealExisting()) {
+          return;
+        }
+      } else {
+        text = content;
+      }
+      final group = _editorGroupForImplicitOpen();
+      if (group == null) return;
+      final previous = _active;
+      if (previous != null) _flushInput(previous, commitComposition: true);
       final id = _nextDocId++;
       final doc = OpenDoc(
         id: id,
-        name: defaultSettingsName,
-        uri: defaultSettingsUri,
-        doc: core.openDoc(
-          id,
-          defaultSettingsJson(),
-          readOnly: true,
-        ),
+        name: name,
+        uri: uri,
+        doc: core.openDoc(id, text, readOnly: true),
         diskState: DiskDocumentState.readOnly,
         undoBudget: _undoHistoryBudget,
       );
@@ -22665,6 +22702,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _focusEditorAfterLayout(group, doc);
     } on AlulaException catch (error) {
       _reportSettingsOpenFailure(error.detail);
+    } on FlutterError catch (error) {
+      if (mounted && !_disposing) _reportSettingsOpenFailure(error.toString());
+    } on FormatException catch (error) {
+      if (mounted && !_disposing) _reportSettingsOpenFailure(error.message);
     }
   }
 
@@ -36958,6 +36999,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               event,
               permittedCommands: const {
                 exitZenModeCommandId,
+                'workbench.action.toggleZenMode',
+                'workbench.action.navigateToLastEditLocation',
                 focusOpenEditorsViewCommandId,
                 copyFilePathCommandId,
                 copyRelativeFilePathCommandId,

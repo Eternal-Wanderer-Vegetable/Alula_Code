@@ -4,6 +4,9 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #199 实现 CFG-08 三平台默认键位和只读 JSONC 文件。固定版目录在 `app/assets/default_keybindings/`，运行时入口在 `app/lib/workbench/keybindings.dart` 和 `app/lib/workbench/workbench_page.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-default-keybindings.md)
+- 下一会话先核对 #199 关联 PR 的检查状态，再按 docs/03 选择下一独立切片。实时键盘布局与物理键由 #200 跟踪，物理 Linux 和 macOS 键盘复验保留。
+
 - Issue #198 接通外部文件的询问、原窗与受限新窗。入口和会话状态在 app/lib/workbench/workbench_page.dart，确认框在 untrusted_file_open.dart，新窗启动与文件批次在 app/lib/main.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-untrusted-file-open.md)
 - 下一会话先核对 #198 的关联 PR 和最新提交检查，再按 docs/03 从最新 main 选择下一切片。原生平台与视觉证据以验收记录为准。
 
@@ -802,6 +805,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #199 三平台 US 默认键位目录和工作台变体已验证。Linux 与 macOS 物理键盘复验保留，布局变化和物理键映射见 #200。
+
 - #196 的平台证据见验收记录。受限配置与外部文件规则分别由 #197、#198 跟踪。
 
 - CFG-05 的 macOS 正向验收需要可部署并撤销管理描述文件的测试端。Windows 本地验证覆盖隔离 HKCU 路径。[平台复测记录](docs/diagnostics/2026-12-08-p07/parity-cfg-05-policy.md)
@@ -1245,6 +1250,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 
 - 核对 #196 的关联 PR、最终提交 CI 和最新 `main`，再按 docs/03 与 issue 前置选择下一切片。
 

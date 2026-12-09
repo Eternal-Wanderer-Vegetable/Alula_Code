@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-08 / feat-029 三平台默认键位（Issue #199）
+
+- 对账固定版核心及 Git、Markdown、References View 随附贡献共 3,681 行。默认键位接入工作台分发、提示和只读 JSONC，平台覆盖与无绑定命令可查询。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-default-keybindings.md)
+- Windows 专项与相邻回归 119 项通过，完整门禁 Flutter 2,658 项通过、8 项跳过。Rust 格式、Flutter 静态检查及 harness 通过。
+- #200 接续键盘布局与物理键解析。三种平台的映射和 Flutter 工作台变体作为本切片验证，实机验证范围见验收记录。
+
 ### P07 CFG-17 / feat-029 工作区外文件打开（Issue #198）
 
 - 接通文件对话框、最近项目和编辑区文件拖放的信任判断。已确认的决定覆盖原窗、受限新窗和取消。用户 JSONC 记忆选择在切换和重启后继续生效，保留其他配置及原窗口脏编辑。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-untrusted-file-open.md)
