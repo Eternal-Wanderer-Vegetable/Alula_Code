@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderEditable, RenderObject;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/file_paths.dart';
+
 void main() {
   const cases = <({
     String name,
@@ -85,9 +87,7 @@ Future<void> _runTripleClickSelection(
   required String selectedText,
 }) async {
   final temp = Directory.systemTemp.createTempSync('alula-mouse-triple-click');
-  addTearDown(() async {
-    if (temp.existsSync()) temp.deleteSync(recursive: true);
-  });
+  addTearDown(() => deleteWatchedFixture(temp));
   final workspace = Directory('${temp.path}/workspace')..createSync();
   final file = File('${workspace.path}/sample.txt')..writeAsStringSync(source);
   final base = temp.path.replaceAll(r'\', '/');

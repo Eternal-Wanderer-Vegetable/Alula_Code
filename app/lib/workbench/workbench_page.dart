@@ -970,6 +970,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   var _searchChangedPaths = <String, Set<String>>{};
   bool _searchUseExcludesAndIgnoreFiles = true;
   final Map<String, WorkspaceWatcher> _watchers = {};
+  final _configurationWatchers = <String, WorkspaceWatcher>{};
+  final _pendingConfigurationPaths = <String>{};
+  final _pendingExternalConfigurationPaths = <String>{};
+  Timer? _configurationReloadTimer;
   Future<void> _watcherTransition = Future<void>.value();
 
   // ---------- 大纲视图（feat-outline） ----------
@@ -1410,6 +1414,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _groups['editor'] = EditorGroup('editor');
     }
     _initCore();
+    _attachConfigurationWatchers();
     if (_zenMode && _loadError.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_syncZenFullscreen());
@@ -18071,6 +18076,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
         _statusDetail = '已保存工作区：${saved.path}';
       });
+      _attachConfigurationWatchers();
       _recordRecentWorkspace(saved.path);
       _scheduleStateSave();
     } on FormatException catch (error) {
@@ -20413,18 +20419,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   _ExplorerSettings get _currentExplorerSettings {
     if (_explorerSettings case final current?
-        when identical(current.roots, _workspaceRoots)) {
+        when identical(current.roots, _workspaceRoots) &&
+            current.workspaceFilePath == _workspaceFile?.path) {
       return current;
     }
     _explorerOrderCache = Expando<List<TreeNode>>();
     return _explorerSettings = _readExplorerSettings();
   }
 
-  _ExplorerSettings _readExplorerSettings() {
+  _ExplorerSettings _readExplorerSettings({Set<String>? paths}) {
     final previous = _explorerSettings;
-    Map<String, Object?> read(String path, Map<String, Object?> fallback) {
+    final workspaceFilePath = _workspaceFile?.path;
+    final cached = identical(previous?.roots, _workspaceRoots) &&
+            previous?.workspaceFilePath == workspaceFilePath
+        ? previous
+        : null;
+
+    // A change to one file should neither read nor replace another layer.
+    bool shouldRead(String path) =>
+        cached == null || paths?.contains(path) != false;
+
+    Map<String, Object?> reuseUnchanged(
+      Map<String, Object?> settings,
+      Map<String, Object?> previous,
+    ) {
+      // Preserve insertion order, which matters for overlapping overrides.
+      if (identical(settings, previous)) return previous;
       try {
-        return readExplorerConfiguration(path);
+        if (jsonEncode(settings) == jsonEncode(previous)) return previous;
+      } on JsonUnsupportedObjectError {
+        // A decoded JSON number can exceed the range of a Dart double.
+      }
+      return settings;
+    }
+
+    Map<String, Object?> read(String path, Map<String, Object?> fallback) {
+      if (!shouldRead(path)) return fallback;
+      try {
+        return reuseUnchanged(readExplorerConfiguration(path), fallback);
       } on FileSystemException {
         return fallback;
       } on FormatException {
@@ -20435,23 +20467,36 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final user = read(_userSettingsPath, previous?.user ?? const {});
     Map<String, Object?> workspace = const {};
     if (_workspaceFile case final file?) {
-      try {
-        workspace = WorkspaceFile.read(file.path).settings;
-      } on FileSystemException {
-        workspace = identical(previous?.roots, _workspaceRoots)
-            ? previous?.workspace ?? file.settings
-            : file.settings;
-      } on FormatException {
-        workspace = identical(previous?.roots, _workspaceRoots)
-            ? previous?.workspace ?? file.settings
-            : file.settings;
+      final fallback = cached?.workspace ?? file.settings;
+      workspace = fallback;
+      if (shouldRead(file.path)) {
+        try {
+          workspace =
+              reuseUnchanged(WorkspaceFile.read(file.path).settings, fallback);
+        } on PathNotFoundException {
+          // Keep the open workspace and its roots, but remove its settings layer.
+          workspace = fallback.isEmpty ? fallback : const {};
+        } on FileSystemException {
+          // Keep the last readable settings when the source is unavailable.
+        } on FormatException {
+          // Keep the last valid settings while an external write is incomplete.
+        }
       }
     }
     final folders = {
       for (final root in _workspaceRoots.paths)
-        root: read(p.join(root, '.vscode', 'settings.json'),
-            previous?.folders[root] ?? const {}),
+        root: read(
+          _folderSettingsPath(root),
+          previous?.folders[root] ?? const {},
+        ),
     };
+    final sameWindowLayers = cached != null &&
+        identical(user, cached.user) &&
+        identical(workspace, cached.workspace);
+    if (sameWindowLayers && mapEquals(folders, cached.folders)) {
+      return cached;
+    }
+
     final configuration = WorkspaceConfiguration(
       roots: _workspaceRoots,
       user: user,
@@ -20472,6 +20517,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     return (
       roots: _workspaceRoots,
+      workspaceFilePath: workspaceFilePath,
       user: user,
       workspace: workspace,
       folders: folders,
@@ -20496,12 +20542,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               windowSettings.getValue('explorer.autoRevealExclude'),
         },
       ]),
-      filters: {for (final root in folders.keys) root: folderRules(root)},
+      filters: {
+        for (final root in folders.keys)
+          root: sameWindowLayers && identical(folders[root], cached.folders[root])
+              ? cached.filters[root]!
+              : folderRules(root),
+      },
     );
   }
 
-  void _reloadExplorerSettings() {
-    final settings = _readExplorerSettings();
+  void _reloadExplorerSettings({Set<String>? paths}) {
+    final settings = _readExplorerSettings(paths: paths);
+    if (identical(settings, _explorerSettings)) return;
     setState(() {
       _explorerSettings = settings;
       _localHistoryRevision++;
@@ -21937,7 +21989,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         markSaved: true,
       );
     }
-    _reloadExplorerSettings();
+    _queueConfigurationReload((candidate) => _pathsEqual(path, candidate));
   }
 
   static const _maxSettingsBytes = 4 * 1024 * 1024;
@@ -28288,9 +28340,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         mergeSessionOutOfSync = true;
       }
       final lspWarning = pathChanged && !_rebindOpenDocumentPath(doc, targetPath);
-      if (_pathsEqual(targetPath, _userSettingsPath)) {
-        _reloadExplorerSettings();
-      }
+      _queueConfigurationReload(
+        (candidate) => _pathsEqual(targetPath, candidate),
+      );
       if (pathChanged && _workspaceRoot != null) _refreshTree();
       doc.fileOptions = targetOptions;
       doc.savedFileOptions = targetOptions;
@@ -34600,7 +34652,112 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 工作区文件监视（feat-filewatch） ----------
 
+  String _folderSettingsPath(String root) =>
+      p.join(root, '.vscode', 'settings.json');
+
+  Iterable<String> get _configurationPaths sync* {
+    yield _userSettingsPath;
+    if (_workspaceFile case final file?) yield file.path;
+    yield* _workspaceRoots.paths.map(_folderSettingsPath);
+  }
+
+  Iterable<String> get _externalConfigurationPaths => [
+        _userSettingsPath,
+        if (_workspaceFile case final file?) file.path,
+      ].where((path) => containingWorkspaceRoot(_workspaceRoots, path) == null);
+
+  String _configurationWatchDirectory(String path) {
+    var directory = File(path).absolute.parent;
+    // An absent profile directory can be created by the first external write.
+    // Watch the nearest existing parent until the directory becomes available.
+    while (!directory.existsSync() && directory.parent.path != directory.path) {
+      directory = directory.parent;
+    }
+    return directory.path;
+  }
+
+  void _queueConfigurationReload(
+    bool Function(String path) affects, {
+    bool external = false,
+  }) {
+    final paths = _configurationPaths.where(affects).toList();
+    if (paths.isEmpty) return;
+    _pendingConfigurationPaths.addAll(paths);
+    if (external) _pendingExternalConfigurationPaths.addAll(paths);
+    _configurationReloadTimer?.cancel();
+    _configurationReloadTimer =
+        Timer(const Duration(milliseconds: 50), _flushConfigurationReload);
+  }
+
+  void _flushConfigurationReload() {
+    _configurationReloadTimer = null;
+    final current = _configurationPaths.toSet();
+    final paths = current.intersection(_pendingConfigurationPaths);
+    final external = current.intersection(_pendingExternalConfigurationPaths);
+    _pendingConfigurationPaths.clear();
+    _pendingExternalConfigurationPaths.clear();
+    if (!mounted || _disposing || paths.isEmpty) return;
+
+    _reloadExplorerSettings(paths: paths);
+    bool hasExternalChange(String path) =>
+        external.any((changed) => _pathsEqual(changed, path));
+    if (external.isNotEmpty &&
+        _allDocs.any((doc) => doc.path != null && hasExternalChange(doc.path!))) {
+      unawaited(_checkExternalChanges(affects: hasExternalChange));
+    }
+  }
+
+  void _attachConfigurationWatchers() {
+    if (_core == null) return;
+    final current = _configurationPaths.toSet();
+    _pendingConfigurationPaths.retainAll(current);
+    _pendingExternalConfigurationPaths.retainAll(current);
+
+    final directories =
+        _externalConfigurationPaths.map(_configurationWatchDirectory).toSet();
+    for (final directory in _configurationWatchers.keys.toList()) {
+      if (!directories.contains(directory)) {
+        unawaited(_configurationWatchers.remove(directory)!.stop());
+      }
+    }
+    for (final directory
+        in directories.difference(_configurationWatchers.keys.toSet())) {
+      late final WorkspaceWatcher watcher;
+      bool isCurrent() =>
+          mounted &&
+          !_disposing &&
+          identical(_configurationWatchers[directory], watcher);
+      watcher = WorkspaceWatcher(
+        root: directory,
+        recursive: false,
+        debounce: Duration.zero,
+        onChanged: (changes) {
+          if (!isCurrent()) return;
+          final paths =
+              _externalConfigurationPaths.where(changes.affects).toSet();
+          _queueConfigurationReload(paths.contains, external: true);
+          if (paths
+              .any((path) => changes.affects(File(path).absolute.parent.path))) {
+            _attachConfigurationWatchers();
+          }
+        },
+      );
+      _configurationWatchers[directory] = watcher;
+      unawaited(watcher.start().then((_) {
+        if (!isCurrent() || !watcher.isWatching || _explorerSettings == null) {
+          return;
+        }
+        final paths = _externalConfigurationPaths
+            .where((path) =>
+                _pathsEqual(_configurationWatchDirectory(path), directory))
+            .toSet();
+        _queueConfigurationReload(paths.contains);
+      }));
+    }
+  }
+
   void _attachWorkspaceWatcher() {
+    _attachConfigurationWatchers();
     final roots = _workspaceRoots.paths;
     final stopping = [
       for (final path in _watchers.keys.toList())
@@ -34659,11 +34816,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     _watchers[root] = watcher;
     await watcher.start();
+    if (isCurrent() && watcher.isWatching && _explorerSettings != null) {
+      _queueConfigurationReload(
+        (path) => containingWorkspaceRoot(_workspaceRoots, path) == root,
+      );
+    }
   }
 
   void _stopWorkspaceWatcher() {
-    final watchers = _watchers.values.toList();
+    _configurationReloadTimer?.cancel();
+    _pendingConfigurationPaths.clear();
+    _pendingExternalConfigurationPaths.clear();
+    final watchers = [..._watchers.values, ..._configurationWatchers.values];
     _watchers.clear();
+    _configurationWatchers.clear();
     // Cancel native watches before the next queued reconciliation.
     for (final watcher in watchers) {
       unawaited(watcher.stop().catchError((Object error, StackTrace stack) {
@@ -34679,16 +34845,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     WorkspaceChanges changes,
   ) async {
     if (!mounted || !_workspaceRoots.paths.contains(root)) return;
-    if (changes.affects(p.join(root, '.vscode', 'settings.json'))) {
-      _reloadExplorerSettings();
-    }
+    _queueConfigurationReload(changes.affects);
     _refreshTree(changes: changes);
     if (_workspaceRoot == root) {
       _refreshGit();
     } else {
       _invalidateSearchChanges();
     }
-    await _checkExternalChanges(changes: changes);
+    await _checkExternalChanges(affects: changes.affects);
   }
 
   /// Reload affected listings and keep cached nodes and their expanded state.
@@ -34788,13 +34952,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (mounted) setState(() {});
   }
 
-  Future<void> _checkExternalChanges({WorkspaceChanges? changes}) async {
+  Future<void> _checkExternalChanges({bool Function(String)? affects}) async {
     final core = _core;
     if (core == null) return;
     for (final g in _groups.values) {
       for (final d in g.docs) {
         final path = d.path;
-        if (path == null || !(changes?.affects(path) ?? true)) continue;
+        if (path == null || affects?.call(path) == false) continue;
         _flushInput(d, commitComposition: true);
         DecodedTextFile disk;
         try {
@@ -50550,6 +50714,7 @@ typedef _ExplorerMove = ({String source, String destination});
 
 typedef _ExplorerSettings = ({
   WorkspaceRoots roots,
+  String? workspaceFilePath,
   Map<String, Object?> user,
   Map<String, Object?> workspace,
   Map<String, Map<String, Object?>> folders,
