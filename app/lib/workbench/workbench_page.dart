@@ -162,6 +162,7 @@ import 'jsonc_edit.dart';
 import 'layout_controller.dart';
 import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
+import 'composition_shortcut_guard.dart';
 import 'desktop_keyboard_layout.dart';
 import 'keybindings.dart';
 import 'layout_model.dart';
@@ -30137,10 +30138,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     'editor.showTypeHierarchy',
   };
 
+  KeyEventResult? _deferPlatformTextKey(KeyEvent event) {
+    if (!isPlatformTextInputKey(event)) return null;
+    _clearPendingCommandChord();
+    return KeyEventResult.skipRemainingHandlers;
+  }
+
   KeyEventResult _handleCommandChord(
     KeyEvent event, {
     Set<String>? permittedCommands,
   }) {
+    if (_deferPlatformTextKey(event) case final result?) return result;
     final pendingZenExit = _hasPendingZenExitChord;
     final repeatedZenEscape = pendingZenExit &&
         event is KeyRepeatEvent &&
@@ -30298,6 +30306,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   FocusNode _focusNodeFor(EditorGroup g, OpenDoc doc) {
     return _editorFocusNodes.putIfAbsent(_focusKeyFor(g, doc), () {
       return FocusNode(onKeyEvent: (node, event) {
+        if (_deferPlatformTextKey(event) case final result?) return result;
         if (event is! KeyDownEvent) return KeyEventResult.ignored;
         final meta = HardwareKeyboard.instance.isMetaPressed;
         final ctrl = HardwareKeyboard.instance.isControlPressed;
@@ -39152,14 +39161,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           child: Row(
             children: [
               Expanded(
-                child: CallbackShortcuts(
-                  bindings: {
-                    const SingleActivator(LogicalKeyboardKey.enter):
-                        _runSearch,
-                    const SingleActivator(LogicalKeyboardKey.numpadEnter):
-                        _runSearch,
-                    const SingleActivator(LogicalKeyboardKey.enter,
-                        shift: true): insertLineBreak,
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  onKeyEvent: (_, event) {
+                    if (_deferPlatformTextKey(event) case final result?) {
+                      return result;
+                    }
+                    final keyboard = HardwareKeyboard.instance;
+                    if (const SingleActivator(LogicalKeyboardKey.enter, shift: true)
+                        .accepts(event, keyboard)) {
+                      insertLineBreak();
+                      return KeyEventResult.handled;
+                    }
+                    if (const SingleActivator(LogicalKeyboardKey.enter)
+                            .accepts(event, keyboard) ||
+                        const SingleActivator(LogicalKeyboardKey.numpadEnter)
+                            .accepts(event, keyboard)) {
+                      unawaited(_runSearch());
+                      return KeyEventResult.handled;
+                    }
+                    return KeyEventResult.ignored;
                   },
                   child: TextField(
                     key: const ValueKey('search-input'),
