@@ -54,8 +54,12 @@ Future<void> _insertSnippetFromPalette(
   await tester.enterText(find.byType(TextField).last, '插入片段');
   await tester.pump(const Duration(milliseconds: 100));
   await tester.tap(find.text('编辑器: 插入片段…').last);
-  await tester.pump(const Duration(milliseconds: 100));
   final input = find.byKey(const ValueKey('snippet-template-input'));
+  for (var attempt = 0; attempt < 50 && input.evaluate().isEmpty; attempt++) {
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   await tester.enterText(input, template);
   await tester.tap(find.byKey(const ValueKey('snippet-template-confirm')));
   await tester.pump(const Duration(milliseconds: 100));

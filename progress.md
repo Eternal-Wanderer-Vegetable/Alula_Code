@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-13 / feat-029 全局和工作区片段（Issue #223）
+
+- 插入片段按当前资源 URI 汇总语言、全局和各根的项目片段，应用 scope、include/exclude 及档案内的最近使用顺序。双根原生插入、外部更新、移除与重开已复验。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-workspace-snippets.md)
+
 ### P07 CFG-13 / feat-029 用户语言片段（Issue #222）
 
 - 首选项路由打开当前档案的语言片段文件。插入选择器按当前语言读取 JSONC，通过名称、前缀选择片段并复用现有占位符和撤销。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-language-snippets.md)
