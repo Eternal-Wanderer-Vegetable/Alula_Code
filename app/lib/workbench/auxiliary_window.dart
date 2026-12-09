@@ -28,6 +28,7 @@ import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
 import 'editor_tab_close_action.dart';
 import 'editor_tab_file_icon.dart';
+import 'composition_shortcut_guard.dart';
 import 'desktop_keyboard_layout.dart';
 import 'keybindings.dart';
 import 'locked_scroll_hold_input.dart';
@@ -677,6 +678,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   }
 
   KeyEventResult _handleAuxiliaryEditorKey(FocusNode node, KeyEvent event) {
+    if (isPlatformTextInputKey(event)) {
+      _clearAuxiliaryHoldChord();
+      return KeyEventResult.skipRemainingHandlers;
+    }
     if (event is KeyDownEvent && _acceptingView && node.hasPrimaryFocus) {
       final keyboard = HardwareKeyboard.instance;
       final isMac = defaultTargetPlatform == TargetPlatform.macOS;

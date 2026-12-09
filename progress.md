@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-08 / feat-029 组合输入与快捷键分发（Issue #201）
+
+- 保留编辑器、搜索和快速选择器中的 IME 与 AltGr 输入。Windows 原生与固定版比较了德语 AltGr、美式国际死键、微软拼音和正常 Ctrl+Alt。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-composition-shortcuts.md)
+
 ### P07 CFG-08 / feat-029 键盘布局与物理键（Issue #200）
 
 - 物理代码和逻辑字符支持同键冲突处理、组合键和实时布局标签。记录 US 与瑞士德语对拍、工作台回归及 Windows 原生键位。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-keyboard-layout.md)

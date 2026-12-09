@@ -4,6 +4,9 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #201 处理正文、搜索、快速选择器的 AltGr 和 IME 事件。实现位于 `app/lib/workbench/composition_shortcut_guard.dart`、`workbench_page.dart`、`quick_input.dart` 及 `auxiliary_window.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-composition-shortcuts.md)
+- 下一会话核对 #201 关联 PR 最终提交的检查和合并状态，合入 main 后再读取 #202。Linux 和 macOS 的原生复验范围见验收记录。
+
 - Issue #200 交付物理键位解析和桌面布局变化。分发与菜单实现见 `app/lib/workbench/keybindings.dart`、`desktop_keyboard_layout.dart`、`workbench_page.dart`、`auxiliary_window.dart` 和 `title_bar.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-keyboard-layout.md)
 - 下一会话先核对 #200 的关联 PR、最终提交的检查状态及合并状态。合入 main 后再读取 #201。原生设备的剩余复验范围见验收记录。
 

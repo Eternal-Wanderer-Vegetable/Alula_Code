@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'commands.dart';
+import 'composition_shortcut_guard.dart';
 import 'editor_tab_file_icon.dart';
 import 'layout_model.dart' show QuickInputPosition;
 
@@ -1182,6 +1183,10 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (isPlatformTextInputKey(event)) {
+      _quickNavigateArmed = false;
+      return KeyEventResult.skipRemainingHandlers;
+    }
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
@@ -1341,6 +1346,10 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   }
 
   KeyEventResult _onPickerKey(FocusNode node, KeyEvent event) {
+    if (isPlatformTextInputKey(event)) {
+      _quickNavigateArmed = false;
+      return KeyEventResult.skipRemainingHandlers;
+    }
     if (event is KeyDownEvent && !event.synthesized) {
       if (widget.onBack != null) {
         final keyboard = HardwareKeyboard.instance;
