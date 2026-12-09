@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #219 交付单窗档案切换、活动标记、原生重载路径、用户资源选择和会话选区恢复。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-switch-active-profile.md)
+- 下一会话先核对 #219 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #220。
+
 - Issue #218 交付命名档案编辑和原子登记，覆盖模态及标签路由。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-named-profiles.md)
-- 下一会话先核对 #218 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #219。
+- #218 已由 [PR #312](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/312) 合入 main，关联 issue 已关闭。
 
 - Issue #217 交付默认档案、原地数据解析和 Profiles 首选项入口。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-default-profile.md)
 - #217 已由 [PR #311](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/311) 合入 main。Windows Release 两次实测旧快捷键与脏正文恢复，空目录启动通过。

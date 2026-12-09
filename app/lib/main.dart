@@ -27,6 +27,9 @@ import 'workbench/layout_store.dart';
 import 'workbench/keybindings.dart';
 import 'workbench/recent_history_store.dart';
 import 'workbench/session_store.dart';
+import 'workbench/user_data_profile.dart';
+import 'workbench/user_data_profile_store.dart';
+import 'workbench/window_user_data_profiles.dart';
 import 'workbench/window_chrome_configuration.dart';
 import 'workbench/window_open_routing.dart';
 import 'workbench/workbench_page.dart';
@@ -49,7 +52,12 @@ Future<void> main(List<String> args) async {
   // widget 测试直接 pump AlulaApp，不触碰窗口插件通道。
   await windowManager.ensureInitialized();
   final launch = _WindowLaunch.fromEnvironment();
-  final keybindingsStore = KeybindingsStore();
+  final session = SessionStore(path: launch?.sessionPath);
+  final windowProfiles = await WindowUserDataProfiles.load(
+    UserDataProfileStore(UserDataProfile.currentDefault()),
+    session.resolvePath(),
+  );
+  final keybindingsStore = KeybindingsStore(profile: windowProfiles.current);
   final windowChrome = WindowChromeConfiguration.fromArguments(
     [...args, if (launch?.chromeArgument case final argument?) argument],
     targetPlatform: defaultTargetPlatform,
@@ -78,8 +86,8 @@ Future<void> main(List<String> args) async {
     keybindingsStore: keybindingsStore,
     windowChromeConfiguration: windowChrome,
     windowControls: true,
-    sessionStore:
-        launch == null ? null : SessionStore(path: launch.sessionPath),
+    sessionStore: session,
+    windowProfiles: windowProfiles,
     layoutStore: launch == null
         ? null
         : LayoutStore(path: '${launch.sessionPath}.layout'),
@@ -198,6 +206,7 @@ class AlulaApp extends StatelessWidget {
     this.layoutStore,
     this.sessionStore,
     this.keybindingsStore,
+    this.windowProfiles,
     this.windowChromeConfiguration,
     this.windowControls = false,
     this.definitionRequest,
@@ -233,6 +242,7 @@ class AlulaApp extends StatelessWidget {
 
   /// 键位覆盖文件注入点（测试用临时路径；默认真实用户目录）。
   final KeybindingsStore? keybindingsStore;
+  final WindowUserDataProfiles? windowProfiles;
 
   /// Launch-time native/custom title bar selection; injectable by tests.
   final WindowChromeConfiguration? windowChromeConfiguration;
@@ -292,6 +302,7 @@ class AlulaApp extends StatelessWidget {
           layoutStore: layoutStore,
           sessionStore: sessionStore,
           keybindingsStore: keybindingsStore,
+          windowProfiles: windowProfiles,
           windowControls: windowControls,
           definitionRequest: definitionRequest,
           referencesRequest: referencesRequest,

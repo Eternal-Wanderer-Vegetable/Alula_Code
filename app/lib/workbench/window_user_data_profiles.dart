@@ -1,0 +1,72 @@
+import 'dart:io';
+
+import 'user_data_profile.dart';
+import 'user_data_profile_store.dart';
+
+/// The selected profile belongs to this window's recovery journal. The
+/// journal itself stays at the same path when the window changes profile.
+class WindowUserDataProfiles {
+  WindowUserDataProfiles._(this.store, this.current, this._selection);
+
+  final UserDataProfileStore store;
+  final UserDataProfile current;
+  final File _selection;
+
+  static Future<WindowUserDataProfiles> load(
+    UserDataProfileStore store,
+    String sessionPath,
+  ) async {
+    final selection = File('$sessionPath.profile');
+    var profile = store.defaultProfile;
+    try {
+      final id = await _readSelection(selection);
+      if (id != null && id != UserDataProfile.defaultId) {
+        profile =
+            (await store.load()).where((row) => row.id == id).firstOrNull ??
+                profile;
+      }
+    } on Exception {
+      // A missing or damaged catalog must leave the default window usable.
+      // Opening Profiles reports the catalog error and allows retry.
+    }
+    return WindowUserDataProfiles._(store, profile, selection);
+  }
+
+  /// Called after the workbench saves its recovery journal. If a replacement
+  /// process fails to launch, put the previous selection back for the next boot.
+  Future<void> activate(String id, Future<void> Function() restart) async {
+    if (id == current.id) return;
+    if (id != UserDataProfile.defaultId &&
+        !(await store.load()).any((profile) => profile.id == id)) {
+      throw const FormatException('配置档案已移除。');
+    }
+    final previous = await _readSelection(_selection);
+    await _writeSelection(id);
+    try {
+      await restart();
+    } catch (_) {
+      if (await _readSelection(_selection) == id) {
+        if (previous == null) {
+          await _selection.delete();
+        } else {
+          await _writeSelection(previous);
+        }
+      }
+      rethrow;
+    }
+  }
+
+  static Future<String?> _readSelection(File file) async {
+    try {
+      return await file.readAsString();
+    } on PathNotFoundException {
+      return null;
+    }
+  }
+
+  Future<void> _writeSelection(String id) async {
+    final temporary = File('${_selection.path}.tmp');
+    await temporary.writeAsString(id, flush: true);
+    await temporary.rename(_selection.path);
+  }
+}
