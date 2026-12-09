@@ -186,7 +186,7 @@ class _Fixture {
     await tester.pumpWidget(MaterialApp(
       home: WorkbenchPage(
         autoFolder: path,
-        workspaceWindowLauncher: (_) async {},
+        workspaceWindowLauncher: (_, {additionalFiles}) async {},
         recentHistoryPath: p.join(temp.path, 'recent.json'),
         keybindingsStore:
             KeybindingsStore(path: p.join(temp.path, 'keys.json')),

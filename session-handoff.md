@@ -4,6 +4,9 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #198 接通外部文件的询问、原窗与受限新窗。入口和会话状态在 app/lib/workbench/workbench_page.dart，确认框在 untrusted_file_open.dart，新窗启动与文件批次在 app/lib/main.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-untrusted-file-open.md)
+- 下一会话先核对 #198 的关联 PR 和最新提交检查，再按 docs/03 从最新 main 选择下一切片。原生平台与视觉证据以验收记录为准。
+
 - Issue #197 已实现 CFG-17 受限配置求值。配置过滤位于 app/lib/configuration/configuration_layers.dart，信任刷新由 app/lib/workbench/workbench_page.dart 和 workspace_trust_editor.dart 接入。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-restricted-settings.md)
 - 本切片无已知实现阻塞。下一会话先核对 #197 关联 PR 的最新提交和 CI，再从最新 main 按 docs/03 选取下一独立切片。macOS 实机复验保留。
 

@@ -171,6 +171,7 @@ import 'local_history_timeline.dart';
 import 'workspace_file.dart';
 import 'workspace_configuration.dart';
 import 'workspace_state.dart';
+import 'untrusted_file_open.dart';
 import 'workspace_trust.dart';
 import 'workspace_trust_editor.dart';
 import 'locked_scroll_hold_input.dart';
@@ -446,6 +447,7 @@ class WorkbenchPage extends StatefulWidget {
     this.autoLsp = false,
     this.autoFolder,
     this.startupFile,
+    this.additionalStartupFiles = const [],
     this.recentHistoryPath,
     this.workspaceWindowLauncher,
     this.restartWorkbenchWindow,
@@ -485,6 +487,7 @@ class WorkbenchPage extends StatefulWidget {
   /// 随 autoLsp 一起自动打开的文件夹。
   final String? autoFolder;
   final String? startupFile;
+  final List<String> additionalStartupFiles;
   final String? recentHistoryPath;
   final WorkbenchWindowLauncher? workspaceWindowLauncher;
   final Future<void> Function()? restartWorkbenchWindow;
@@ -1111,6 +1114,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       widget.workspaceTrustStore ?? WorkspaceTrustStore();
   WorkspaceTrustSnapshot? _workspaceTrust;
   int _workspaceTrustGeneration = 0;
+  Future<WorkspaceTrustSnapshot>? _initialWorkspaceTrust;
+  bool? _startupFilesTrusted;
+  final _acceptedUntrustedFileWorkspaces = <String>{};
+  ({
+    WorkspaceRoots roots,
+    String? workspacePath,
+    Future<UntrustedFilesAction?> action,
+  })? _pendingUntrustedFilesPrompt;
+  static const _maxUntrustedFileWorkspaces = 32;
+  static const _maxWorkspaceTrustIdentityLength = 16384;
   ({WorkspaceRoots roots, String? path})? _explorerActiveResource;
   Object? _manualExplorerReveal;
   var _explorerOrderCache = Expando<List<TreeNode>>();
@@ -1431,7 +1444,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _initCore();
     _attachConfigurationWatchers();
-    unawaited(_refreshWorkspaceTrust());
+    _initialWorkspaceTrust = _refreshWorkspaceTrust().whenComplete(() {
+      _initialWorkspaceTrust = null;
+    });
     if (_zenMode && _loadError.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_syncZenFullscreen());
@@ -8973,6 +8988,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   /// 干净文件恢复时从磁盘重读（journal 保持小）。
   Map<String, Object?> _encodeSession() => {
         'v': 1,
+        if (_startupFilesTrusted case final trusted?)
+          'startupFilesTrusted': trusted,
+        if (_acceptedUntrustedFileWorkspaces.isNotEmpty)
+          'acceptsUntrustedFiles': _acceptedUntrustedFileWorkspaces.toList(),
         'workbench.notifications.position': _notificationPosition.value,
         _notificationDndPreference:
             _notifications.doNotDisturb && !_zenOwnsNotificationDnd,
@@ -9142,8 +9161,32 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _openWelcomeEditor();
       }
       if (widget.startupFile case final path?) {
+        _startupFilesTrusted = false;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && !_disposing) unawaited(_openFileAndFocus(path));
+          if (!mounted || _disposing) return;
+          unawaited(() async {
+            final roots = _workspaceRoots;
+            final snapshot = _workspaceTrust ?? await _initialWorkspaceTrust;
+            if (!mounted ||
+                _disposing ||
+                _closingWorkbenchWindow ||
+                !identical(roots, _workspaceRoots)) {
+              return;
+            }
+            _startupFilesTrusted = [path, ...widget.additionalStartupFiles]
+                .every((file) => _isTrustedFile(snapshot, file));
+            _reloadExplorerSettings(paths: const {});
+            await _openFileAndFocus(path);
+            for (final extra in widget.additionalStartupFiles) {
+              if (!mounted ||
+                  _disposing ||
+                  _closingWorkbenchWindow ||
+                  !identical(roots, _workspaceRoots)) {
+                return;
+              }
+              await _openFileByPath(extra, inBackground: true);
+            }
+          }());
         });
       }
       if (openedFolder && widget.autoLsp) {
@@ -9179,6 +9222,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         null,
     };
     if (data == null) return;
+    if (data['startupFilesTrusted'] case final bool trusted) {
+      _startupFilesTrusted = trusted;
+    }
+    if (data['acceptsUntrustedFiles'] case final List accepted) {
+      _acceptedUntrustedFileWorkspaces.addAll(accepted
+          .whereType<String>()
+          .where((key) => key.length <= _maxWorkspaceTrustIdentityLength)
+          .take(_maxUntrustedFileWorkspaces));
+    }
     if (data['searchEditorPriorSettings'] case final Map prior) {
       if (prior['workspace'] case final String workspace) {
         if (prior['configuration'] case final String configuration) {
@@ -18132,12 +18184,151 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  bool get _isWorkspaceTrusted =>
-      _workspaceTrust?.isWorkspaceTrusted(
-        _workspaceRoots,
-        workspaceFilePath: _workspaceFile?.path,
-      ) ??
-      (_workspaceRoots.paths.isEmpty && _workspaceFile == null);
+  bool _isWorkspaceTrusted(
+    Map<String, Object?> user, {
+    required WorkspaceTrustSnapshot? snapshot,
+  }) {
+    if (user[workspaceTrustEnabledSetting] == false) return true;
+    if (_workspaceRoots.paths.isEmpty && _workspaceFile == null) {
+      return _startupFilesTrusted ?? (user[emptyWindowTrustSetting] != false);
+    }
+    return snapshot?.isWorkspaceTrusted(
+          _workspaceRoots,
+          workspaceFilePath: _workspaceFile?.path,
+        ) ??
+        false;
+  }
+
+  bool _isTrustedFile(WorkspaceTrustSnapshot? snapshot, String path) =>
+      snapshot?.sourceForUri(localFileUri(p.normalize(p.absolute(path)))) !=
+      null;
+
+  String get _untrustedFileWorkspaceIdentity => switch (_workspaceFile?.path) {
+        final path? => jsonEncode(['workspace', _canonicalPath(path)]),
+        null => jsonEncode([
+            _workspaceRoots.isUntitled ? 'untitled' : 'folder',
+            ...(_workspaceRoots.paths.map(_canonicalPath).toList()..sort()),
+          ]),
+      };
+
+  Future<UntrustedFilesAction?> _untrustedFileOpenAction(
+      List<String> paths) async {
+    final roots = _workspaceRoots;
+    final workspacePath = _workspaceFile?.path;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        !_replacingWorkbenchFolder &&
+        identical(roots, _workspaceRoots) &&
+        workspacePath == _workspaceFile?.path;
+
+    if (!isCurrent()) return null;
+    final snapshot = _workspaceTrust ?? await _initialWorkspaceTrust;
+    if (!isCurrent()) return null;
+    if (paths.every((path) => _isTrustedFile(snapshot, path))) {
+      return UntrustedFilesAction.open;
+    }
+    final user = _currentExplorerSettings.user;
+    final identity = _untrustedFileWorkspaceIdentity;
+    if (!_isWorkspaceTrusted(user, snapshot: snapshot)) {
+      if (_acceptedUntrustedFileWorkspaces.remove(identity)) {
+        _scheduleStateSave();
+      }
+      return UntrustedFilesAction.open;
+    }
+    switch (user[untrustedFilesSetting]) {
+      case 'open':
+        return UntrustedFilesAction.open;
+      case 'newWindow':
+        return UntrustedFilesAction.newWindow;
+    }
+    if (_acceptedUntrustedFileWorkspaces.contains(identity)) {
+      return UntrustedFilesAction.open;
+    }
+    final pending = _pendingUntrustedFilesPrompt;
+    if (pending != null) {
+      final action = await pending.action;
+      return isCurrent() &&
+              identical(roots, pending.roots) &&
+              workspacePath == pending.workspacePath
+          ? action
+          : null;
+    }
+
+    final prompt = () async {
+      final result = await showUntrustedFilesPrompt(
+        context,
+        empty: roots.paths.isEmpty && workspacePath == null,
+      );
+      if (result == null || !isCurrent()) return null;
+      if (result.action == UntrustedFilesAction.open &&
+          identity.length <= _maxWorkspaceTrustIdentityLength) {
+        if (_acceptedUntrustedFileWorkspaces.length ==
+            _maxUntrustedFileWorkspaces) {
+          _acceptedUntrustedFileWorkspaces
+              .remove(_acceptedUntrustedFileWorkspaces.first);
+        }
+        _acceptedUntrustedFileWorkspaces.add(identity);
+        _scheduleStateSave();
+      }
+      if (result.remember) {
+        try {
+          await _updateSettingsJson(SettingsJsonWrite(
+            SettingsJsonScope.user,
+            JsoncPropertyEdit.set([untrustedFilesSetting], result.action.name),
+          ));
+          if (isCurrent()) _reloadExplorerSettings(paths: {_userSettingsPath});
+        } on FormatException {
+          // The settings writer already showed the recoverable error.
+        } on Exception catch (error) {
+          _notifyOperationFailure(
+            message: '无法记住打开外部文件的选择：$error',
+            source: '首选项',
+            sourceId: 'alula.settings',
+          );
+        }
+      }
+      return isCurrent() ? result.action : null;
+    }();
+    _pendingUntrustedFilesPrompt =
+        (roots: roots, workspacePath: workspacePath, action: prompt);
+    try {
+      return await prompt;
+    } finally {
+      _pendingUntrustedFilesPrompt = null;
+    }
+  }
+
+  Future<void> _launchWorkbenchWindow(
+    RecentHistoryEntry entry, {
+    required FileSystemEntityType expected,
+    List<String>? additionalFiles,
+  }) async {
+    try {
+      final launcher = widget.workspaceWindowLauncher;
+      if (launcher == null) throw StateError('没有可用的工作台窗口启动器');
+      if (FileSystemEntity.typeSync(entry.path) != expected) {
+        throw FileSystemException('路径不存在或类型不匹配', entry.path);
+      }
+      await launcher(
+        RecentHistoryEntry(
+          path: p.normalize(p.absolute(entry.path)),
+          kind: entry.kind,
+        ),
+        additionalFiles: additionalFiles,
+      );
+    } on Object catch (error) {
+      if (mounted && !_disposing) {
+        _notifications.notify(
+          severity: WorkbenchNotificationSeverity.error,
+          message: '无法在新窗口打开 ${entry.path}：$error',
+          source: '工作台',
+          sourceId: 'alula.workbench',
+        );
+      }
+    }
+  }
 
   Future<WorkspaceTrustSnapshot> _refreshWorkspaceTrust() async {
     final generation = ++_workspaceTrustGeneration;
@@ -18148,11 +18339,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _closingWorkbenchWindow) {
       return snapshot;
     }
-    final wasTrusted = _isWorkspaceTrusted;
+    final user = _explorerSettings?.user ?? const <String, Object?>{};
+    final wasTrusted = _isWorkspaceTrusted(user, snapshot: _workspaceTrust);
     _workspaceTrust = snapshot;
-    if (wasTrusted != _isWorkspaceTrusted) {
-      _reloadExplorerSettings(paths: const {});
+    final trusted = _isWorkspaceTrusted(user, snapshot: snapshot);
+    if (!trusted &&
+        _acceptedUntrustedFileWorkspaces
+            .remove(_untrustedFileWorkspaceIdentity)) {
+      _scheduleStateSave();
     }
+    if (wasTrusted != trusted) _reloadExplorerSettings(paths: const {});
     return snapshot;
   }
 
@@ -18170,6 +18366,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         workspaceFilePath: workspacePath,
         store: _workspaceTrustStore,
         reloadTrust: _refreshWorkspaceTrust,
+        isTrusted: (snapshot) => _isWorkspaceTrusted(
+            _currentExplorerSettings.user,
+            snapshot: snapshot),
         pickFolder: () => _pickWorkspaceFolderPath(
           title: '选择要信任的文件夹',
           confirm: '信任文件夹',
@@ -19747,33 +19946,32 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           platform: defaultTargetPlatform,
           disposition: disposition,
         )) {
-      try {
-        final expected = isFolder
+      await _launchWorkbenchWindow(
+        entry,
+        expected: isFolder
             ? FileSystemEntityType.directory
-            : FileSystemEntityType.file;
-        if (FileSystemEntity.typeSync(entry.path) != expected) {
-          throw FileSystemException('路径不存在或类型不匹配', entry.path);
-        }
-        await launcher(RecentHistoryEntry(
-          path: p.normalize(p.absolute(entry.path)),
-          kind: entry.kind,
-        ));
-      } on Object catch (error) {
-        if (mounted) {
-          _notifications.notify(
-            severity: WorkbenchNotificationSeverity.error,
-            message: '无法在新窗口打开 ${entry.path}：$error',
-            source: '工作台',
-            sourceId: 'alula.workbench',
-          );
-        }
-      }
+            : FileSystemEntityType.file,
+      );
       return;
     }
     if (workspaceFile != null) {
       await _replaceFolderInWorkbench(entry.path, workspaceFile: workspaceFile);
     } else if (!isFolder) {
-      await _openFileAndFocus(entry.path);
+      if (File(entry.path).existsSync()) {
+        switch (await _untrustedFileOpenAction([entry.path])) {
+          case null:
+            return;
+          case UntrustedFilesAction.newWindow:
+            await _launchWorkbenchWindow(entry,
+                expected: FileSystemEntityType.file);
+            return;
+          case UntrustedFilesAction.open:
+            break;
+        }
+      }
+      if (mounted && !_disposing && !_closingWorkbenchWindow) {
+        await _openFileAndFocus(entry.path);
+      }
     } else if (launcher != null) {
       await _replaceFolderInWorkbench(entry.path);
     } else if (_openFolder(entry.path) &&
@@ -20505,7 +20703,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   _ExplorerSettings _readExplorerSettings({Set<String>? paths}) {
     final previous = _explorerSettings;
-    final workspaceTrusted = _isWorkspaceTrusted;
     final workspaceFilePath = _workspaceFile?.path;
     final cached = identical(previous?.roots, _workspaceRoots) &&
             previous?.workspaceFilePath == workspaceFilePath
@@ -20558,6 +20755,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final user = read(_userSettingsPath, previous?.user ?? const {});
+    final workspaceTrusted = _isWorkspaceTrusted(user, snapshot: _workspaceTrust);
     // The active workspace keeps its roots when its manifest is changed or deleted.
     final workspace = switch (_workspaceFile) {
       final file? =>
@@ -24564,11 +24762,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _ => null,
     };
     final seen = <String>{};
-    EditorGroup? target = split == null ? group : null;
-    OpenDoc? firstOpened;
-    OpenDoc? lastOpened;
+    final paths = <String>[];
     for (final uri in resources) {
-      if (!_canOpenDroppedEditorResources(target ?? group, generation)) return;
+      if (!_canOpenDroppedEditorResources(group, generation)) return;
       final path = _pathFromFileUri(uri.toString());
       if (path == null ||
           !p.isAbsolute(path) ||
@@ -24582,6 +24778,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       } on FileSystemException {
         continue;
       }
+      paths.add(path);
+    }
+    if (paths.isEmpty || !_canOpenDroppedEditorResources(group, generation)) {
+      return;
+    }
+    final action = await _untrustedFileOpenAction(paths);
+    if (action == null || !_canOpenDroppedEditorResources(group, generation)) {
+      return;
+    }
+    if (action == UntrustedFilesAction.newWindow) {
+      await _launchWorkbenchWindow(
+        RecentHistoryEntry(path: paths.first, kind: RecentHistoryKind.file),
+        expected: FileSystemEntityType.file,
+        additionalFiles: paths.skip(1).toList(),
+      );
+      return;
+    }
+
+    EditorGroup? target = split == null ? group : null;
+    OpenDoc? firstOpened;
+    OpenDoc? lastOpened;
+    for (final path in paths) {
       if (!_canOpenDroppedEditorResources(target ?? group, generation)) return;
       var resolved = false;
       await _openFileByPath(
@@ -24600,7 +24818,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         },
       );
       final active = target?.active;
-      if (resolved && active?.path != null && _pathsEqual(active!.path!, path)) {
+      if (resolved &&
+          active?.path != null &&
+          _pathsEqual(active!.path!, path)) {
         firstOpened ??= active;
         lastOpened = active;
       }

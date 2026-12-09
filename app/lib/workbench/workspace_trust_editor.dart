@@ -21,6 +21,7 @@ class WorkspaceTrustEditor extends StatefulWidget {
     required this.pickFolder,
     required this.isCurrentWorkspace,
     this.reloadTrust,
+    required this.isTrusted,
   });
 
   final WorkspaceRoots roots;
@@ -29,6 +30,7 @@ class WorkspaceTrustEditor extends StatefulWidget {
   final Future<String?> Function() pickFolder;
   final bool Function() isCurrentWorkspace;
   final Future<WorkspaceTrustSnapshot> Function()? reloadTrust;
+  final bool Function(WorkspaceTrustSnapshot) isTrusted;
 
   @override
   State<WorkspaceTrustEditor> createState() => _WorkspaceTrustEditorState();
@@ -157,10 +159,7 @@ class _WorkspaceTrustEditorState extends State<WorkspaceTrustEditor> {
   Widget build(BuildContext context) {
     final snapshot = _snapshot;
     final paths = _workspacePaths;
-    final trusted = snapshot?.isWorkspaceTrusted(
-      widget.roots,
-      workspaceFilePath: widget.workspaceFilePath,
-    );
+    final trusted = snapshot == null ? null : widget.isTrusted(snapshot);
     final canChangeTrust = snapshot != null &&
         paths.isNotEmpty &&
         (trusted == false ||

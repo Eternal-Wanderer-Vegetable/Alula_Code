@@ -73,6 +73,7 @@ Future<void> main(List<String> args) async {
     autoFolder:
         launch?.folder ?? (args.contains('--lsp-auto') ? _demoFolder() : null),
     startupFile: launch?.file,
+    additionalStartupFiles: launch?.additionalFiles ?? const [],
     useDesktopStartupEditor: !args.contains('--lsp-auto'),
     keybindingsStore: keybindingsStore,
     windowChromeConfiguration: windowChrome,
@@ -83,8 +84,8 @@ Future<void> main(List<String> args) async {
         ? null
         : LayoutStore(path: '${launch.sessionPath}.layout'),
     recentHistoryPath: '${SessionStore().resolvePath()}.recent-history',
-    workspaceWindowLauncher: (entry) =>
-        _WindowLaunch.start(entry, windowChrome.argumentOverride),
+    workspaceWindowLauncher: (entry, {additionalFiles}) => _WindowLaunch.start(
+        entry, windowChrome.argumentOverride, additionalFiles),
     restartWorkbenchWindow: () => _WindowLaunch.restart(args, launch),
   ));
 }
@@ -92,11 +93,15 @@ Future<void> main(List<String> args) async {
 /// A normal workbench process, with its own editor and layout journals.
 class _WindowLaunch {
   const _WindowLaunch(this.sessionPath,
-      {this.folder, this.file, this.chromeArgument});
+      {this.folder,
+      this.file,
+      this.additionalFiles = const [],
+      this.chromeArgument});
 
   static const _environmentKey = 'ALULA_WORKBENCH_WINDOW_OPEN';
   final String? folder;
   final String? file;
+  final List<String> additionalFiles;
   final String sessionPath;
   final String? chromeArgument;
 
@@ -108,6 +113,7 @@ class _WindowLaunch {
       if (decoded case {'session': final String session}) {
         final path = decoded['path'];
         final chrome = decoded['chrome'];
+        final extra = decoded['additionalFiles'];
         return _WindowLaunch(
           session,
           folder: decoded['kind'] == RecentHistoryKind.workspace.name &&
@@ -117,6 +123,8 @@ class _WindowLaunch {
           file: decoded['kind'] == RecentHistoryKind.file.name && path is String
               ? path
               : null,
+          additionalFiles:
+              extra is List ? extra.whereType<String>().toList() : const [],
           chromeArgument: chrome is String ? chrome : null,
         );
       }
@@ -129,6 +137,7 @@ class _WindowLaunch {
   static Future<void> start(
     RecentHistoryEntry entry,
     String? chromeArgument,
+    List<String>? additionalFiles,
   ) async {
     final data = File(SessionStore().resolvePath()).parent;
     final windows = Directory('${data.path}/windows')
@@ -142,6 +151,7 @@ class _WindowLaunch {
           _environmentKey: jsonEncode({
             'path': entry.path,
             'kind': entry.kind.name,
+            if (additionalFiles != null) 'additionalFiles': additionalFiles,
             'session': '${directory.path}/session.json',
           }),
         },
@@ -180,6 +190,7 @@ class AlulaApp extends StatelessWidget {
     this.autoLsp = false,
     this.autoFolder,
     this.startupFile,
+    this.additionalStartupFiles = const [],
     this.recentHistoryPath,
     this.workspaceWindowLauncher,
     this.restartWorkbenchWindow,
@@ -206,6 +217,7 @@ class AlulaApp extends StatelessWidget {
   /// 随 autoLsp 一起自动打开的文件夹。
   final String? autoFolder;
   final String? startupFile;
+  final List<String> additionalStartupFiles;
   final String? recentHistoryPath;
   final WorkbenchWindowLauncher? workspaceWindowLauncher;
   final Future<void> Function()? restartWorkbenchWindow;
@@ -272,6 +284,7 @@ class AlulaApp extends StatelessWidget {
           autoLsp: autoLsp,
           autoFolder: autoFolder,
           startupFile: startupFile,
+          additionalStartupFiles: additionalStartupFiles,
           recentHistoryPath: recentHistoryPath,
           workspaceWindowLauncher: workspaceWindowLauncher,
           restartWorkbenchWindow: restartWorkbenchWindow,

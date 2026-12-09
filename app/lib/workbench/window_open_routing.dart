@@ -9,7 +9,10 @@ enum WindowOpenDisposition { configured, reuse, newWindow }
 
 enum WindowOpenSource { dialog, recent }
 
-typedef WorkbenchWindowLauncher = Future<void> Function(RecentHistoryEntry);
+typedef WorkbenchWindowLauncher = Future<void> Function(
+  RecentHistoryEntry entry, {
+  List<String>? additionalFiles,
+});
 
 bool opensInNewWorkbenchWindow({
   required Object? setting,
