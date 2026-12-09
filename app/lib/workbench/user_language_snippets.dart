@@ -1,9 +1,16 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:glob/glob.dart';
 import 'package:path/path.dart' as p;
 
 import 'jsonc.dart';
+
+const _maxSnippetFileBytes = 4 * 1024 * 1024;
+const _maxUsageFileBytes = 1024 * 1024;
+const _maxRecentSnippets = 100;
+const _maxSnippetIdLength = 1024;
 
 const _languageSnippets = <String, (String, Set<String>)>{
   'dart': ('Dart', {'.dart'}),
@@ -33,21 +40,60 @@ class UserLanguageSnippet {
     required this.prefix,
     required this.body,
     this.description,
+    this.scopes = const [],
+    this.include,
+    this.exclude = const [],
   });
 
   final String name;
   final String prefix;
   final String body;
   final String? description;
+  final List<String> scopes;
+  final List<String>? include;
+  final List<String> exclude;
 
   String get label =>
       prefix.isEmpty || prefix == name ? name : '$prefix ($name)';
+
+  bool appliesTo(String language, String resourcePath,
+      {required bool languageFile}) {
+    if (!languageFile && scopes.isNotEmpty && !scopes.contains(language)) {
+      return false;
+    }
+    bool matches(String pattern) => _matchesSnippetGlob(pattern, resourcePath);
+    if (exclude.any(matches)) return false;
+    return include?.any(matches) ?? true;
+  }
 }
+
+enum UserSnippetSource { userGlobal, userLanguage, workspace }
+
+class UserSnippetCandidate {
+  const UserSnippetCandidate(
+      this.snippet, this.source, this.path, this.workspaceRoot);
+
+  final UserLanguageSnippet snippet;
+  final UserSnippetSource source;
+  final String path;
+  final String? workspaceRoot;
+
+  // Prefix aliases share the same usage entry, as in Code-OSS.
+  String get id => '${p.basename(path)}/${snippet.name}';
+}
+
+typedef UserSnippetRead = ({
+  List<UserSnippetCandidate> candidates,
+  ({String path, String message})? failure,
+});
 
 class UserLanguageSnippets {
   const UserLanguageSnippets(this.directory);
 
   final String directory;
+  static final _pendingUsageWrites = <String, Future<void>>{};
+
+  String get _usagePath => p.join(p.dirname(directory), 'snippet-usage.json');
 
   static Map<String, String> get languages => {
         for (final entry in _languageSnippets.entries) entry.key: entry.value.$1
@@ -61,16 +107,103 @@ class UserLanguageSnippets {
     return File(p.join(directory, '$language.json'));
   }
 
-  /// Each picker reads the current file. No catalog or file handle stays live.
-  Future<List<UserLanguageSnippet>> read(String language) {
-    final file = fileFor(language);
+  /// Rebuilds candidates from current files and workspace roots. The worker
+  /// closes its file handles before returning and retains no watchers.
+  Future<UserSnippetRead> read({
+    required String language,
+    required String resourcePath,
+    required List<String> workspaceRoots,
+  }) async {
+    final languageFile = fileFor(language);
+    final usagePath = _usagePath;
+    await _pendingUsageWrites[usagePath];
     return Isolate.run(() {
-      try {
-        return parseUserLanguageSnippets(file.readAsStringSync());
-      } on PathNotFoundException {
-        return const [];
+      final candidates = <UserSnippetCandidate>[];
+      ({String path, String message})? failure;
+
+      void readFile(File file, UserSnippetSource source, String? root) {
+        try {
+          final text = _readBoundedFile(file, _maxSnippetFileBytes);
+          for (final snippet in parseUserLanguageSnippets(text)) {
+            if (snippet.appliesTo(language, resourcePath,
+                languageFile: source == UserSnippetSource.userLanguage)) {
+              candidates
+                  .add(UserSnippetCandidate(snippet, source, file.path, root));
+            }
+          }
+        } on PathNotFoundException {
+          // A file can disappear between discovery and reading.
+        } on FormatException catch (error) {
+          failure ??= (path: file.path, message: error.message);
+        } on FileSystemException catch (error) {
+          failure ??= (path: file.path, message: error.message);
+        }
       }
+
+      void readFolder(String path, UserSnippetSource source, String? root) {
+        try {
+          for (final file in Directory(path).listSync().whereType<File>()) {
+            if (p.extension(file.path) == '.code-snippets') {
+              readFile(file, source, root);
+            }
+          }
+        } on PathNotFoundException {
+          // The profile or workspace need not have a snippet directory.
+        } on FileSystemException catch (error) {
+          failure ??= (path: path, message: error.message);
+        }
+      }
+
+      readFile(languageFile, UserSnippetSource.userLanguage, null);
+      readFolder(directory, UserSnippetSource.userGlobal, null);
+      for (final root in workspaceRoots) {
+        readFolder(p.join(root, '.vscode'), UserSnippetSource.workspace, root);
+      }
+
+      final recent = _readSnippetUsage(usagePath);
+      final ranks = <String, int>{
+        for (final (rank, id) in recent.indexed) id: rank,
+      };
+      final ordered = candidates.indexed.toList();
+      ordered.sort((left, right) {
+        final (leftIndex, a) = left;
+        final (rightIndex, b) = right;
+        final byGroup = (a.workspaceRoot == null ? 0 : 1)
+            .compareTo(b.workspaceRoot == null ? 0 : 1);
+        if (byGroup != 0) return byGroup;
+        final byUsage = (ranks[a.id] ?? recent.length)
+            .compareTo(ranks[b.id] ?? recent.length);
+        if (byUsage != 0) return byUsage;
+        final bySource = a.source.index.compareTo(b.source.index);
+        if (bySource != 0) return bySource;
+        final byName = a.snippet.name.compareTo(b.snippet.name);
+        if (byName != 0) return byName;
+        final byPath = a.path.compareTo(b.path);
+        return byPath != 0 ? byPath : leftIndex.compareTo(rightIndex);
+      });
+
+      return (
+        candidates: [for (final (_, row) in ordered) row],
+        failure: failure
+      );
     });
+  }
+
+  Future<void> recordUse(UserSnippetCandidate candidate) async {
+    final id = candidate.id;
+    if (id.length > _maxSnippetIdLength) return;
+    final path = _usagePath;
+    final previous = _pendingUsageWrites[path] ?? Future<void>.value();
+    final next =
+        previous.then((_) => Isolate.run(() => _writeSnippetUsage(path, id)));
+    _pendingUsageWrites[path] = next;
+    try {
+      await next;
+    } finally {
+      if (identical(_pendingUsageWrites[path], next)) {
+        _pendingUsageWrites.remove(path);
+      }
+    }
   }
 
   Future<String> configure(String language) async {
@@ -114,12 +247,25 @@ Iterable<UserLanguageSnippet> _parseSnippet(
       _ => const [''],
     };
     final description = _snippetText(definition['description']);
+    final scopes = switch (definition['scope']) {
+      final String scope => scope
+          .split(',')
+          .map((language) => language.trim())
+          .where((language) => language.isNotEmpty)
+          .toList(growable: false),
+      _ => const <String>[],
+    };
+    final include = _snippetPatterns(definition['include']);
+    final exclude = _snippetPatterns(definition['exclude']) ?? const <String>[];
     for (final prefix in prefixes) {
       yield UserLanguageSnippet(
         name: name,
         prefix: prefix,
         body: body,
         description: description,
+        scopes: scopes,
+        include: include,
+        exclude: exclude,
       );
     }
   }
@@ -131,3 +277,88 @@ String? _snippetText(Object? value) => switch (value) {
         lines.join('\n'),
       _ => null,
     };
+
+List<String>? _snippetPatterns(Object? value) => switch (value) {
+      final String pattern when pattern.isNotEmpty => [pattern],
+      final List patterns =>
+        patterns.whereType<String>().toList(growable: false),
+      _ => null,
+    };
+
+bool _matchesSnippetGlob(String pattern, String resourcePath) {
+  final trimmed = pattern.trim();
+  if (trimmed.isEmpty) return false;
+  final target = pattern.contains('/')
+      ? resourcePath.replaceAll('\\', '/')
+      : p.basename(resourcePath);
+
+  // Glob normally resolves paths against a working directory. An encoded
+  // URL path preserves both the full input path and its leading separators.
+  const anchor = 'https://snippet.invalid/';
+  final normalized = trimmed
+      .replaceAllMapped(RegExp(r'\[\[\]|\[\]\]'),
+          (match) => match[0] == '[[]' ? r'\[' : r'\]')
+      .replaceFirst(RegExp(r'(?:/\*\*)+$'), '{,/**}');
+  try {
+    return Glob('$anchor$normalized', context: p.url, caseSensitive: false)
+        .matches('$anchor${Uri.encodeComponent(target)}');
+  } on FormatException {
+    return false;
+  }
+}
+
+String _readBoundedFile(File file, int limit) {
+  final input = file.openSync();
+  try {
+    final length = input.lengthSync();
+    if (length > limit) {
+      throw const FormatException('文件超过大小限制');
+    }
+    return utf8.decode(input.readSync(length));
+  } finally {
+    input.closeSync();
+  }
+}
+
+List<String> _readSnippetUsage(String path) {
+  try {
+    final values = jsonDecode(_readBoundedFile(File(path), _maxUsageFileBytes));
+    if (values is List) {
+      return values
+          .whereType<String>()
+          .where((id) => id.isNotEmpty && id.length <= _maxSnippetIdLength)
+          .toSet()
+          .take(_maxRecentSnippets)
+          .toList();
+    }
+  } on FileSystemException {
+    // An unreadable history leaves the base ordering usable.
+  } on FormatException {
+    // A damaged history is replaced after the next successful insertion.
+  }
+  return [];
+}
+
+void _writeSnippetUsage(String path, String id) {
+  final lockFile = File('$path.lock');
+  try {
+    // The picker can finish as a temporary profile is retired. Opening the
+    // lock must not recreate a removed profile directory.
+    final lock = lockFile.openSync(mode: FileMode.append);
+    try {
+      lock.lockSync(FileLock.blockingExclusive);
+      final recent = _readSnippetUsage(path)
+        ..remove(id)
+        ..insert(0, id);
+      File('$path.tmp')
+        ..writeAsStringSync(
+            jsonEncode(recent.take(_maxRecentSnippets).toList()),
+            flush: true)
+        ..renameSync(path);
+    } finally {
+      lock.closeSync();
+    }
+  } on FileSystemException {
+    // Usage ordering is optional when the profile cannot be written.
+  }
+}

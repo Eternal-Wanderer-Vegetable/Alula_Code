@@ -27980,13 +27980,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !mounted) {
       return;
     }
-    final language = snippetLanguageId(doc.path);
     final snippets = _userLanguageSnippets;
-    if (!snippets.fileFor(language).existsSync()) {
-      await _showInsertSnippetDialog();
-      return;
-    }
-
+    final roots = _workspaceRoots;
     final version = doc.doc.version;
     final selections = doc.selectionSet;
     final path = doc.path;
@@ -27995,29 +27990,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !_disposing &&
         !_closingWorkbenchWindow &&
         identical(_active, doc) &&
+        identical(_workspaceRoots, roots) &&
         doc.path == path &&
+        !doc.doc.readOnly &&
         doc.doc.version == version &&
         listEquals(doc.selectionSet, selections);
 
-    List<UserLanguageSnippet> candidates;
-    try {
-      candidates = await snippets.read(language);
-    } on Exception catch (error) {
-      if (!isCurrent()) return;
-      final file = p.basename(snippets.fileFor(language).path);
-      final detail = switch (error) {
-        FormatException(:final message) => message,
-        FileSystemException(:final message) => message,
-        _ => error.toString(),
-      };
+    final result = await snippets.read(
+      language: snippetLanguageId(path),
+      resourcePath: path ?? doc.name,
+      workspaceRoots: roots.paths,
+    );
+    if (!mounted || !isCurrent() || ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    if (result.failure case final failure?) {
       _notifyOperationFailure(
-        message: '无法读取语言片段文件 $file：$detail',
+        message: '无法读取片段文件 ${p.basename(failure.path)}：${failure.message}',
         source: '片段',
         sourceId: 'alula.snippets',
       );
-      candidates = const [];
     }
-    if (!mounted || !isCurrent()) return;
+    final candidates = result.candidates;
     if (candidates.isEmpty) {
       await _showInsertSnippetDialog();
       return;
@@ -28027,14 +28021,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       context,
       hint: '按名称或前缀选择片段',
       items: [
-        for (final snippet in candidates)
+        for (final (index, candidate) in candidates.indexed) ...[
+          if (index == 0 ||
+              (candidate.workspaceRoot != null &&
+                  candidates[index - 1].workspaceRoot == null))
+            QuickItem(
+              label: candidate.workspaceRoot == null ? '用户片段' : '工作区片段',
+              kind: QuickItemKind.separator,
+            ),
           QuickItem(
-            label: snippet.label,
-            detail: snippet.description ?? snippet.body,
+            label: candidate.snippet.label,
+            description: _snippetSourceDescription(candidate, roots),
+            detail: candidate.snippet.description ?? candidate.snippet.body,
             onRun: () async {
-              if (isCurrent()) await _insertSnippetTemplate(snippet.body);
+              if (!isCurrent()) return;
+              await _insertSnippetTemplate(candidate.snippet.body);
+              if (mounted &&
+                  !_disposing &&
+                  !_closingWorkbenchWindow &&
+                  doc.doc.version != version) {
+                await snippets.recordUse(candidate);
+              }
             },
           ),
+        ],
         QuickItem(
           label: '输入片段模板…',
           onRun: () async {
@@ -28043,6 +28053,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ],
     );
+  }
+
+  String _snippetSourceDescription(
+      UserSnippetCandidate candidate, WorkspaceRoots roots) {
+    final file = p.basename(candidate.path);
+    if (candidate.workspaceRoot case final root?) {
+      final name = roots.duplicateLabelDescription(root) ?? roots.label(root);
+      return '$name/.vscode/$file';
+    }
+    return candidate.source == UserSnippetSource.userGlobal
+        ? '全局 · $file'
+        : '语言 · $file';
   }
 
   Future<void> _showInsertSnippetDialog() async {
