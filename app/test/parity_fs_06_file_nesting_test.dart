@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:alula_app/configuration/configuration_layers.dart';
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/explorer_file_nesting.dart';
@@ -22,16 +23,18 @@ void main() {
   setUpAll(mockNativeDragDrop);
 
   test('malformed rules leave usable rules and unmatched files visible', () {
-    final nesting = ExplorerFileNesting({
-      'explorer.fileNesting.enabled': true,
-      'explorer.fileNesting.patterns': {
-        'bad**.json': 'plain.txt',
-        'sample.*.json': r'$(capture).txt, invalid.*.*',
-        'plain.txt': 42,
-        'cycle-a': 'cycle-b',
-        'cycle-b': 'cycle-a',
-      },
-    }, caseSensitive: false);
+    final nesting = ExplorerFileNesting(
+        const ConfigurationLayers(user: {
+          'explorer.fileNesting.enabled': true,
+          'explorer.fileNesting.patterns': {
+            'bad**.json': 'plain.txt',
+            'sample.*.json': r'$(capture).txt, invalid.*.*',
+            'plain.txt': 42,
+            'cycle-a': 'cycle-b',
+            'cycle-b': 'cycle-a',
+          },
+        }),
+        caseSensitive: false);
     expect(
       nesting.group([
         'SAMPLE.A.JSON',
