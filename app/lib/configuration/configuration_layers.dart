@@ -47,6 +47,26 @@ class ConfigurationLayers {
     };
   }
 
+  /// Explicit keys in the selected target, including combined language blocks.
+  Set<String> configuredKeys(ConfigurationLayer target, {String? languageId}) {
+    final settings = switch (target) {
+      ConfigurationLayer.user => user,
+      ConfigurationLayer.workspace => workspace,
+      ConfigurationLayer.folder => folder,
+      _ => const <String, Object?>{},
+    };
+    if (languageId == null) return settings.keys.toSet();
+    return {
+      for (final MapEntry(key: blockKey, value: block) in settings.entries)
+        if (block is Map<String, Object?> &&
+            _overrideKey.hasMatch(blockKey) &&
+            _overrideIdentifier
+                .allMatches(blockKey)
+                .any((match) => match[1]!.trim() == languageId))
+          ...block.keys,
+    };
+  }
+
   Object? getValue(String key, {String? languageId}) =>
       inspect(key, languageId: languageId).value;
 
