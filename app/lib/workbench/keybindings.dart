@@ -25,6 +25,7 @@ import 'package:path/path.dart' as p;
 import 'package:super_native_extensions/raw_keyboard_layout.dart';
 
 import 'commands.dart';
+import 'context_keys.dart';
 import 'default_keybindings.g.dart';
 
 const exitZenModeCommandId = 'workbench.action.exitZenMode';
@@ -364,9 +365,23 @@ const focusPreviousSearchResultCommandId =
     'search.action.focusPreviousSearchResult';
 const findInExplorerFolderCommandId = 'filesExplorer.findInFolder';
 
+typedef KeybindingConditionIssue = ({
+  int entryNumber,
+  String command,
+  int? column,
+  String message,
+});
+
 /// 键位集合：默认表 + 用户覆盖 → 可直接喂给 CallbackShortcuts 的映射。
 class KeybindingSet {
-  KeybindingSet._(this._chordToCommands, this._sequenceToCommand);
+  KeybindingSet._(
+    this._chordToCommands,
+    this._sequenceToCommand,
+    List<KeybindingConditionIssue> conditionIssues,
+  ) : conditionIssues = List.unmodifiable(conditionIssues);
+
+  /// Invalid user conditions, addressed by their position in the JSON array.
+  final List<KeybindingConditionIssue> conditionIssues;
 
   KeyboardLayout? keyboardLayout;
 
@@ -777,8 +792,9 @@ class KeybindingSet {
         _appendChordBinding(map, chord, binding);
       }
     }
-    _applyUserJson(map, sequences, userJson);
-    return KeybindingSet._(map, sequences);
+    final conditionIssues = <KeybindingConditionIssue>[];
+    _applyUserJson(map, sequences, userJson, conditionIssues);
+    return KeybindingSet._(map, sequences, conditionIssues);
   }
 
   static String _referencePlatform(TargetPlatform platform) =>
@@ -927,6 +943,7 @@ class KeybindingSet {
     Map<KeyChord, List<KeybindingBinding>> map,
     Map<KeyChordSequence, KeybindingBinding> sequences,
     String? userJson,
+    List<KeybindingConditionIssue> conditionIssues,
   ) {
     if (userJson == null) return;
     Object? decoded;
@@ -944,6 +961,21 @@ class KeybindingSet {
       final sequence = parseChordSequence(keySpec);
       final chord = sequence == null ? parseChord(keySpec) : null;
       if (chord == null && sequence == null) continue;
+      final condition = entry['when'];
+      final error = switch (condition) {
+        null => null,
+        String expression => ContextKeyService.validationError(expression),
+        _ => const FormatException('Expected a string'),
+      };
+      if (error != null) {
+        conditionIssues.add((
+          entryNumber: index + 1,
+          command: command,
+          column: error.offset == null ? null : error.offset! + 1,
+          message: error.message,
+        ));
+        continue;
+      }
       final remove = command.startsWith('-');
       final requestedId = remove ? command.substring(1) : command;
       final commandId = keybindingCommandAliases[requestedId] ?? requestedId;
@@ -958,7 +990,6 @@ class KeybindingSet {
         // Rebinding removes the command's defaults and earlier user bindings.
         _removeCommandFromAll(map, commandId);
         sequences.removeWhere((_, binding) => binding.commandId == commandId);
-        final condition = entry['when'];
         final binding = KeybindingBinding(
           commandId: commandId,
           arguments: entry['args'],

@@ -4,11 +4,14 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #202 实现 CFG-09 的共享 when 解析和用户键位诊断。更改位于 `context_keys.dart`、`keybindings.dart`、`workbench_page.dart`，专项覆盖帮助菜单、F9 和通知中心。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-09-context-keys.md)
+- 当前切片无已知实现阻塞。下次先核对 #202 关联 PR 的最终提交检查及合并状态，合入 main 后再读 #203。
+
 - Issue #201 处理正文、搜索、快速选择器的 AltGr 和 IME 事件。实现位于 `app/lib/workbench/composition_shortcut_guard.dart`、`workbench_page.dart`、`quick_input.dart` 及 `auxiliary_window.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-composition-shortcuts.md)
-- 下一会话核对 #201 关联 PR 最终提交的检查和合并状态，合入 main 后再读取 #202。Linux 和 macOS 的原生复验范围见验收记录。
+- #201 已由 [PR #295](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/295) 合入 main。Linux 和 macOS 的原生复验范围见验收记录。
 
 - Issue #200 交付物理键位解析和桌面布局变化。分发与菜单实现见 `app/lib/workbench/keybindings.dart`、`desktop_keyboard_layout.dart`、`workbench_page.dart`、`auxiliary_window.dart` 和 `title_bar.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-keyboard-layout.md)
-- 下一会话先核对 #200 的关联 PR、最终提交的检查状态及合并状态。合入 main 后再读取 #201。原生设备的剩余复验范围见验收记录。
+- #200 已由 [PR #294](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/294) 合入 main。原生设备的剩余复验范围见验收记录。
 
 - Issue #199 实现 CFG-08 三平台默认键位和只读 JSONC 文件。固定版目录在 `app/assets/default_keybindings/`，运行时入口在 `app/lib/workbench/keybindings.dart` 和 `app/lib/workbench/workbench_page.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-default-keybindings.md)
 - 下一会话先核对 #199 关联 PR 的检查状态，再按 docs/03 选择下一独立切片。实时键盘布局与物理键由 #200 跟踪，物理 Linux 和 macOS 键盘复验保留。
