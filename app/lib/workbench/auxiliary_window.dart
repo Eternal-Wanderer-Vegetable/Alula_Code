@@ -28,6 +28,7 @@ import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
 import 'editor_tab_close_action.dart';
 import 'editor_tab_file_icon.dart';
+import 'desktop_keyboard_layout.dart';
 import 'keybindings.dart';
 import 'locked_scroll_hold_input.dart';
 import 'locked_scroll_motion.dart';
@@ -331,6 +332,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   final _emptyEditorFocus = FocusNode(debugLabel: 'empty auxiliary editor');
   FocusNode get _editorFocus => _activeTab?.focus ?? _emptyEditorFocus;
   KeybindingSet? _holdKeybindings;
+  DesktopKeyboardLayout? _desktopKeyboardLayout;
   late final _defaultGroupFocusBindings = KeybindingSet.load();
   KeyChord? _holdChordPrefix;
   Timer? _holdChordTimeout;
@@ -484,6 +486,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
 
   @override
   void dispose() {
+    _desktopKeyboardLayout?.dispose();
     windowManager.removeListener(this);
     _tabDrag?.deadline?.cancel();
     _tabDrag = null;
@@ -663,7 +666,11 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       if (!mounted || _closing || path == null) return;
       _holdKeybindings = KeybindingSet.load(
         userJson: KeybindingsStore(path: path).tryLoadText(),
-      );
+      )..keyboardLayout = _desktopKeyboardLayout?.currentLayout;
+      _desktopKeyboardLayout ??= DesktopKeyboardLayout((layout) {
+        _clearAuxiliaryHoldChord();
+        setState(() => _holdKeybindings?.keyboardLayout = layout);
+      });
     } on Object {
       // Editing stays available if the main engine is already closing.
     }
@@ -715,13 +722,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
             event.physicalKey == PhysicalKeyboardKey.backslash
         ? LogicalKeyboardKey.backslash
         : logical;
-    final chord = KeyChord(
-      key: key,
-      control: keyboard.isControlPressed,
-      shift: keyboard.isShiftPressed,
-      alt: keyboard.isAltPressed,
-      meta: keyboard.isMetaPressed,
-    );
+    final chord = KeyChord.fromEvent(event, logicalKey: key);
     final context = _compactCommands.context;
     context.setValues({
       'editorFocus': true,
@@ -1514,14 +1515,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     if (event is! KeyDownEvent || !_canFocusEditorGroup) {
       return KeyEventResult.ignored;
     }
-    final keyboard = HardwareKeyboard.instance;
-    final chord = KeyChord(
-      key: event.logicalKey,
-      control: keyboard.isControlPressed,
-      shift: keyboard.isShiftPressed,
-      alt: keyboard.isAltPressed,
-      meta: keyboard.isMetaPressed,
-    );
+    final chord = KeyChord.fromEvent(event);
     final bindings = _holdKeybindings ?? _defaultGroupFocusBindings;
     final id = bindings.bindingForChord(chord, matchesWhen: (condition) {
       if (condition == null) return true;

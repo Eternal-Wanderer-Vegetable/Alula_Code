@@ -22,6 +22,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show SingleActivator;
 import 'package:path/path.dart' as p;
+import 'package:super_native_extensions/raw_keyboard_layout.dart';
 
 import 'commands.dart';
 import 'default_keybindings.g.dart';
@@ -38,27 +39,70 @@ class KeyChord {
     this.shift = false,
     this.alt = false,
     this.meta = false,
-  });
+  }) : _eventPhysicalKey = null;
 
-  final LogicalKeyboardKey key;
+  KeyChord.fromEvent(KeyEvent event, {LogicalKeyboardKey? logicalKey})
+      : key = logicalKey ?? event.logicalKey,
+        _eventPhysicalKey = event.physicalKey,
+        control = HardwareKeyboard.instance.isControlPressed,
+        shift = HardwareKeyboard.instance.isShiftPressed,
+        alt = HardwareKeyboard.instance.isAltPressed,
+        meta = HardwareKeyboard.instance.isMetaPressed;
+
+  final KeyboardKey key;
+  final PhysicalKeyboardKey? _eventPhysicalKey;
   final bool control;
   final bool shift;
   final bool alt;
   final bool meta;
 
-  SingleActivator toActivator() => SingleActivator(key,
-      control: control, shift: shift, alt: alt, meta: meta);
+  SingleActivator toActivator() => switch (key) {
+        final PhysicalKeyboardKey physical =>
+          _ScanCodeActivator(this, physical),
+        final LogicalKeyboardKey logical => SingleActivator(
+            logical,
+            control: control,
+            shift: shift,
+            alt: alt,
+            meta: meta,
+          ),
+        _ => throw StateError('Unsupported key: $key'),
+      };
 
-  /// 展示串（'Ctrl+Shift+P' 风格）。
-  String get display {
-    final parts = <String>[
+  KeyChord? get _physicalChord {
+    final physical = _eventPhysicalKey;
+    if (physical == null) return null;
+    return KeyChord(
+      key: physical,
+      control: control,
+      shift: shift,
+      alt: alt,
+      meta: meta,
+    );
+  }
+
+  bool _matches(KeyChord event) =>
+      this == event || this == event._physicalChord;
+
+  String get display => _displayFor(null);
+
+  String _displayFor(KeyboardLayout? layout) {
+    final label = switch (key) {
+      final PhysicalKeyboardKey physical => switch (
+            layout?.getLogicalKeyForPhysicalKey(physical)) {
+          final LogicalKeyboardKey mapped => _displayKey(mapped),
+          null => '[${_scanCodeLabels[physical] ?? physical.usbHidUsage}]',
+        },
+      final LogicalKeyboardKey logical => _displayKey(logical),
+      _ => throw StateError('Unsupported key: $key'),
+    };
+    return [
       if (control) 'Ctrl',
       if (shift) 'Shift',
       if (alt) 'Alt',
       if (meta) 'Meta',
-      _displayKey(key),
-    ];
-    return parts.join('+');
+      label,
+    ].join('+');
   }
 
   @override
@@ -72,6 +116,40 @@ class KeyChord {
 
   @override
   int get hashCode => Object.hash(key, control, shift, alt, meta);
+}
+
+/// Matches the physical position while keeping Flutter's modifier and repeat
+/// behavior for single shortcuts.
+class _ScanCodeActivator extends SingleActivator {
+  _ScanCodeActivator(KeyChord chord, this.physical)
+      : super(
+          LogicalKeyboardKey.unidentified,
+          control: chord.control,
+          shift: chord.shift,
+          alt: chord.alt,
+          meta: chord.meta,
+        );
+
+  final PhysicalKeyboardKey physical;
+
+  @override
+  bool accepts(KeyEvent event, HardwareKeyboard state) =>
+      event.physicalKey == physical &&
+      (event is KeyDownEvent || event is KeyRepeatEvent) &&
+      state.isControlPressed == control &&
+      state.isShiftPressed == shift &&
+      state.isAltPressed == alt &&
+      state.isMetaPressed == meta;
+}
+
+extension PressedShortcutKey on SingleActivator {
+  LogicalKeyboardKey? pressedLogicalKey(HardwareKeyboard keyboard) {
+    final activator = this;
+    if (activator is _ScanCodeActivator) {
+      return keyboard.lookUpLayout(activator.physical);
+    }
+    return keyboard.logicalKeysPressed.contains(trigger) ? trigger : null;
+  }
 }
 
 /// A multi-stroke binding such as `Ctrl+K Ctrl+X`.
@@ -101,8 +179,10 @@ class KeybindingBinding {
     required this.commandId,
     this.arguments,
     this.when,
-  });
+    int priority = 0,
+  }) : _priority = priority;
 
+  final int _priority;
   final String commandId;
   final Object? arguments;
   final String? when;
@@ -211,19 +291,33 @@ final Map<String, LogicalKeyboardKey> _keyNames = () {
   return m;
 }();
 
-/// 解析 'ctrl+shift+p' 风格键位串；无法识别返回 null。
+// Flutter's DOM code table is available in release builds and shares names
+// with the corresponding Code-OSS scan codes.
+final _scanCodeNames = {
+  for (final entry in kWebToPhysicalKey.entries)
+    entry.key.toLowerCase(): entry.value,
+};
+final _scanCodeLabels = {
+  for (final entry in kWebToPhysicalKey.entries) entry.value: entry.key,
+};
+final _scanCodeModifier =
+    RegExp(r'^(ctrl|control|shift|alt|cmd|meta|win)\s*[+-]\s*');
+final _logicalModifier = RegExp(r'^(ctrl|control|shift|alt|cmd)\s*\+\s*');
+
+/// Parses logical keys and bracketed physical codes such as 'ctrl+[KeyX]'.
 KeyChord? parseChord(String spec) {
-  final parts = spec.toLowerCase().split('+').map((e) => e.trim()).toList();
-  if (parts.isEmpty || parts.any((e) => e.isEmpty)) return null;
-  final keyName = parts.removeLast();
-  final key = _keyNames[keyName];
-  if (key == null) return null;
+  var remaining = spec.trim().toLowerCase();
+  final modifierPrefix =
+      remaining.endsWith(']') ? _scanCodeModifier : _logicalModifier;
   var control = false;
   var shift = false;
   var alt = false;
   var meta = false;
-  for (final p in parts) {
-    switch (p) {
+  for (var modifier = modifierPrefix.matchAsPrefix(remaining);
+      modifier != null;
+      modifier = modifierPrefix.matchAsPrefix(remaining)) {
+    remaining = remaining.substring(modifier.end);
+    switch (modifier[1]) {
       case 'ctrl':
       case 'control':
         control = true;
@@ -232,11 +326,15 @@ KeyChord? parseChord(String spec) {
       case 'alt':
         alt = true;
       case 'cmd':
+      case 'meta':
+      case 'win':
         meta = true;
-      default:
-        return null; // 未知修饰键：整条作废（宁可不下发也不误触发）
     }
   }
+  final key = remaining.startsWith('[') && remaining.endsWith(']')
+      ? _scanCodeNames[remaining.substring(1, remaining.length - 1)]
+      : _keyNames[remaining];
+  if (key == null) return null;
   return KeyChord(
       key: key, control: control, shift: shift, alt: alt, meta: meta);
 }
@@ -262,12 +360,15 @@ const copyActiveFilePathCommandId =
 const focusNextPartCommandId = 'workbench.action.focusNextPart';
 const focusPreviousPartCommandId = 'workbench.action.focusPreviousPart';
 const focusNextSearchResultCommandId = 'search.action.focusNextSearchResult';
-const focusPreviousSearchResultCommandId = 'search.action.focusPreviousSearchResult';
+const focusPreviousSearchResultCommandId =
+    'search.action.focusPreviousSearchResult';
 const findInExplorerFolderCommandId = 'filesExplorer.findInFolder';
 
 /// 键位集合：默认表 + 用户覆盖 → 可直接喂给 CallbackShortcuts 的映射。
 class KeybindingSet {
   KeybindingSet._(this._chordToCommands, this._sequenceToCommand);
+
+  KeyboardLayout? keyboardLayout;
 
   static const int _maxChordBindings = 64;
 
@@ -411,17 +512,22 @@ class KeybindingSet {
     'editor.action.marker.prev': 'editorTextFocus',
     'editor.showCallHierarchy':
         'editorTextFocus && editorHasCallHierarchyProvider && '
-        '!callHierarchyVisible && !typeHierarchyVisible',
-    'editor.showIncomingCalls': 'callHierarchyHasRoots && !callHierarchyIncoming',
-    'editor.showOutgoingCalls': 'callHierarchyHasRoots && callHierarchyIncoming',
-    'editor.closeCallHierarchy': 'callHierarchyVisible && !callHierarchyStablePeek',
+            '!callHierarchyVisible && !typeHierarchyVisible',
+    'editor.showIncomingCalls':
+        'callHierarchyHasRoots && !callHierarchyIncoming',
+    'editor.showOutgoingCalls':
+        'callHierarchyHasRoots && callHierarchyIncoming',
+    'editor.closeCallHierarchy':
+        'callHierarchyVisible && !callHierarchyStablePeek',
     'editor.refocusCallHierarchy': 'callHierarchyHasRoots',
     'editor.showTypeHierarchy':
         'editorTextFocus && editorHasTypeHierarchyProvider && '
-        '!callHierarchyVisible && !typeHierarchyVisible',
-    'editor.showSupertypes': 'typeHierarchyHasRoots && !typeHierarchySupertypes',
+            '!callHierarchyVisible && !typeHierarchyVisible',
+    'editor.showSupertypes':
+        'typeHierarchyHasRoots && !typeHierarchySupertypes',
     'editor.showSubtypes': 'typeHierarchyHasRoots && typeHierarchySupertypes',
-    'editor.closeTypeHierarchy': 'typeHierarchyVisible && !typeHierarchyStablePeek',
+    'editor.closeTypeHierarchy':
+        'typeHierarchyVisible && !typeHierarchyStablePeek',
     'editor.refocusTypeHierarchy': 'typeHierarchyHasRoots',
     'editor.action.revealDefinitionAside': 'editorTextFocus',
     'editor.action.peekDefinition': 'editorTextFocus',
@@ -501,7 +607,9 @@ class KeybindingSet {
         'problems.action.focusFilter':
             platform == TargetPlatform.macOS ? 'cmd+f' : 'ctrl+f',
         'problems.action.focusProblemsFromFilter':
-            platform == TargetPlatform.macOS ? 'cmd+arrowdown' : 'ctrl+arrowdown',
+            platform == TargetPlatform.macOS
+                ? 'cmd+arrowdown'
+                : 'ctrl+arrowdown',
         'notifications.hideToasts': 'escape',
         // A focused Problems filter takes precedence over an unfocused toast.
         closeMarkersNavigationCommandId: 'escape,shift+escape',
@@ -828,7 +936,7 @@ class KeybindingSet {
       return; // 损坏文件：只用默认键位
     }
     if (decoded is! List) return;
-    for (final entry in decoded) {
+    for (final (index, entry) in decoded.indexed) {
       if (entry is! Map) continue;
       final keySpec = entry['key'];
       final command = entry['command'];
@@ -855,6 +963,7 @@ class KeybindingSet {
           commandId: commandId,
           arguments: entry['args'],
           when: condition is String ? condition : null,
+          priority: index + 1,
         );
         if (chord != null) {
           _appendChordBinding(map, chord, binding);
@@ -906,7 +1015,16 @@ class KeybindingSet {
       final binding = _bindingFor(candidates, matchesWhen: matchesWhen);
       if (binding != null) result[e.key.toActivator()] = binding;
     }
-    return result;
+    // A physical and a logical rule can match the same event. Visit user
+    // rules in file precedence order, before defaults.
+    final user = result.entries
+        .where((entry) => entry.value._priority > 0)
+        .toList()
+      ..sort((a, b) => b.value._priority.compareTo(a.value._priority));
+    return {
+      for (final entry in user) entry.key: entry.value,
+      ...result,
+    };
   }
 
   /// 键位 → 命令 id（无上下文时优先保留通用默认键位）。
@@ -916,18 +1034,42 @@ class KeybindingSet {
     KeyChord chord, {
     bool Function(String? condition)? matchesWhen,
   }) {
-    final bindings = _chordToCommands[chord];
-    if (bindings == null || bindings.isEmpty) return null;
-    if (matchesWhen != null) {
-      return _bindingFor(bindings, matchesWhen: matchesWhen);
+    KeybindingBinding? select(KeyChord? key) {
+      final bindings = _chordToCommands[key];
+      if (bindings == null || bindings.isEmpty) return null;
+      if (matchesWhen != null) {
+        return _bindingFor(bindings, matchesWhen: matchesWhen);
+      }
+      return _bindingFor(bindings,
+              matchesWhen: (condition) => condition == null) ??
+          bindings.last;
     }
-    return _bindingFor(bindings,
-            matchesWhen: (condition) => condition == null) ??
-        bindings.last;
+
+    final logical = select(chord);
+    final physical = select(chord._physicalChord);
+    return physical != null &&
+            (logical == null || physical._priority > logical._priority)
+        ? physical
+        : logical;
   }
 
-  KeybindingBinding? bindingForSequence(Iterable<KeyChord> chords) =>
-      _sequenceToCommand[KeyChordSequence(chords)];
+  KeybindingBinding? bindingForSequence(Iterable<KeyChord> chords) {
+    final sequence = KeyChordSequence(chords);
+    var selected = _sequenceToCommand[sequence];
+    if (sequence.chords.every((chord) => chord._eventPhysicalKey == null)) {
+      return selected;
+    }
+    for (final entry in _sequenceToCommand.entries) {
+      if (entry.key.chords.length == sequence.chords.length &&
+          (selected == null || entry.value._priority > selected._priority) &&
+          entry.key.chords.indexed.every(
+            (stroke) => stroke.$2._matches(sequence.chords[stroke.$1]),
+          )) {
+        selected = entry.value;
+      }
+    }
+    return selected;
+  }
 
   bool hasSequencePrefix(
     KeyChord chord, {
@@ -935,7 +1077,7 @@ class KeybindingSet {
     bool Function(String commandId)? isCommandEnabled,
   }) =>
       _sequenceToCommand.entries.any((entry) =>
-          entry.key.chords.first == chord &&
+          entry.key.chords.first._matches(chord) &&
           (matchesWhen == null || matchesWhen(entry.value.when)) &&
           (isCommandEnabled == null ||
               isCommandEnabled(entry.value.commandId)));
@@ -943,15 +1085,21 @@ class KeybindingSet {
   /// 命令 id → 展示键位串（菜单提示用，如 'Ctrl+Shift+P'）。
   /// Rebinding removes the older entry, so the first remaining binding is the
   /// command's active display chord.
-  String? shortcutFor(String commandId) {
+  String? shortcutFor(String commandId, {bool forNativeMenu = false}) {
     final resolvedId = keybindingCommandAliases[commandId] ?? commandId;
     for (final e in _chordToCommands.entries) {
       if (e.value.any((binding) => binding.commandId == resolvedId)) {
-        return e.key.display;
+        if (forNativeMenu && e.key.key is PhysicalKeyboardKey) return null;
+        return e.key._displayFor(keyboardLayout);
       }
     }
     for (final e in _sequenceToCommand.entries) {
-      if (e.value.commandId == resolvedId) return e.key.display;
+      if (e.value.commandId == resolvedId) {
+        if (forNativeMenu) return null;
+        return e.key.chords
+            .map((chord) => chord._displayFor(keyboardLayout))
+            .join(' ');
+      }
     }
     return null;
   }
@@ -964,7 +1112,8 @@ class KeybindingsStore {
 
   final String? _overridePath;
 
-  String get userSettingsPath => p.join(p.dirname(resolvePath()), 'settings.json');
+  String get userSettingsPath =>
+      p.join(p.dirname(resolvePath()), 'settings.json');
 
   String resolvePath() {
     if (_overridePath != null) return _overridePath;
