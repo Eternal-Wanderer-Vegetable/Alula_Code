@@ -10,6 +10,7 @@
 #include "flutter/generated_plugin_registrant.h"
 #include "hold_input.h"
 #include "notification_accessibility.h"
+#include "system_wide_keybindings.h"
 
 namespace {
 
@@ -42,6 +43,8 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   RegisterNotificationAccessibilityChannel(*flutter_controller_);
   RegisterHoldInputChannel(*flutter_controller_);
+  system_wide_keybindings_ = std::make_unique<WindowsSystemWideKeybindings>(
+      GetHandle(), flutter_controller_->engine()->messenger());
   flutter::MethodChannel<flutter::EncodableValue> drag_input_channel(
       flutter_controller_->engine()->messenger(), "alula/drag_input",
       &flutter::StandardMethodCodec::GetInstance());
@@ -122,6 +125,7 @@ void FlutterWindow::SetReadOnlyPeekFocus(bool focused) {
 
 void FlutterWindow::OnDestroy() {
   main_workbench_window = nullptr;
+  system_wide_keybindings_.reset();
   if (flutter_controller_) {
     SetReadOnlyPeekFocus(false);
     flutter_controller_ = nullptr;
@@ -134,6 +138,10 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (message == WM_HOTKEY && system_wide_keybindings_ &&
+      system_wide_keybindings_->HandleHotkey(wparam, lparam)) {
+    return 0;
+  }
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

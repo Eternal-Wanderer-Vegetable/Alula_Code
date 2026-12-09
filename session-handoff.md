@@ -1,11 +1,14 @@
 # Session Handoff
 
-Last Updated: 2026-12-09
+Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #213 交付 Windows 系统级快捷键。实现见 system_wide_keybindings.dart、Windows runner 注册器及工作台热重载入口。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-system-wide-keybindings.md)
+- 下一会话先核对 #213 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #214。
+
 - Issue #212 交付命令面板开关、诊断日志展示、按键及真实分派观测。实现见 keybinding_troubleshooting.dart、keybindings.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-12-keybinding-troubleshooting.md)
-- 下一会话先核对 #212 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #213。
+- #212 已由 [PR #306](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/306) 合入 main。[原生 Linux XKB 诊断](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48341674758/job/148437558876) 通过。
 
 - Issue #211 交付键位行操作、When 条件、默认复位及配置冲突恢复。实现见 keybinding_editing.dart、keybindings_table.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybinding-row-edits.md)
 - #211 已由 [PR #305](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/305) 合入 main。[原生 Linux 键位行编辑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48335451022/job/148415135370) 通过。

@@ -183,6 +183,7 @@ class KeybindingBinding {
     required this.commandId,
     this.arguments,
     this.when,
+    this.systemWide = false,
     int priority = 0,
     int defaultOrder = 0,
   })  : _priority = priority,
@@ -195,6 +196,7 @@ class KeybindingBinding {
   bool get isUnbound => commandId.isEmpty;
   final Object? arguments;
   final String? when;
+  final bool systemWide;
 
   bool _hasPrecedenceOver(KeybindingBinding other) =>
       _priority == other._priority
@@ -434,6 +436,20 @@ class KeybindingSet {
         if (!binding.isUnbound) yield (binding: binding, label: label);
       }
     }
+  }
+
+  /// Only user-defined, single-stroke opt-ins are eligible for native
+  /// registration. Unlike local dispatch, duplicate accelerators use file order.
+  List<({KeyChord chord, KeybindingBinding binding})> get systemWideBindings {
+    final candidates = [
+      for (final entry in _chordToCommands.entries)
+        for (final binding in entry.value)
+          if (binding.systemWide && binding.isUserDefined && !binding.isUnbound)
+            (chord: entry.key, binding: binding),
+    ];
+    candidates
+        .sort((a, b) => a.binding._priority.compareTo(b.binding._priority));
+    return candidates;
   }
 
   /// Snapshot matching prefixes for troubleshooting. Dispatch keeps using its
@@ -1123,6 +1139,7 @@ class KeybindingSet {
             commandId: commandId,
             arguments: entry['args'],
             when: when,
+            systemWide: entry['systemWide'] == true,
             priority: index + 1,
           ),
         ));
