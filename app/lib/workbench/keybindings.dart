@@ -24,8 +24,11 @@ import 'package:flutter/widgets.dart' show SingleActivator;
 import 'package:path/path.dart' as p;
 
 import 'commands.dart';
+import 'default_keybindings.g.dart';
 
 const exitZenModeCommandId = 'workbench.action.exitZenMode';
+const defaultKeybindingsName = 'defaultKeybindings.json';
+const defaultKeybindingsUri = 'vscode://defaultsettings/keybindings.json';
 
 /// 解析后的键位：主键 + 修饰键。
 class KeyChord {
@@ -275,35 +278,18 @@ class KeybindingSet {
 
   /// 默认键位表（命令 id → 键位串，逗号分隔可给一条命令多个键位）。
   static const Map<String, String> defaults = {
-    showCommandsCommandId: 'ctrl+shift+p,f1',
-    openSettingsCommandId: 'ctrl+comma',
-    quickOpenCommandId: 'ctrl+p,ctrl+e',
-    quickOpenViewCommandId: 'ctrl+q',
-    showAllEditorsCommandId: 'ctrl+k ctrl+p',
-    'workbench.action.gotoLine': 'ctrl+g',
-    'workbench.action.gotoSymbol': 'ctrl+shift+o',
-    'workbench.action.showAllSymbols': 'ctrl+t',
     'view.search': 'ctrl+shift+f',
     focusNextSearchResultCommandId: 'f4',
     focusPreviousSearchResultCommandId: 'shift+f4',
     findInExplorerFolderCommandId: 'shift+alt+f',
-    togglePrimarySideBarVisibilityCommandId: 'ctrl+b',
-    focusPrimarySidebarCommandId: 'ctrl+0',
     focusOpenEditorsViewCommandId: 'ctrl+k e',
     copyFilePathCommandId: 'ctrl+alt+c',
     copyRelativeFilePathCommandId: 'ctrl+shift+alt+c',
     copyActiveFilePathCommandId: 'ctrl+k p',
     focusNextPartCommandId: 'f6',
     focusPreviousPartCommandId: 'shift+f6',
-    'workbench.action.toggleAuxiliaryBar': 'ctrl+alt+b',
-    togglePanelCommandId: 'ctrl+j',
-    toggleFullScreenCommandId: 'f11',
     exitZenModeCommandId: 'escape escape',
     'workbench.actions.view.problems': 'ctrl+shift+m',
-    'workbench.action.files.newUntitledFile': 'ctrl+n',
-    saveFileCommandId: 'ctrl+s',
-    saveFileAsCommandId: 'ctrl+shift+s',
-    'workbench.action.closeActiveEditor': 'ctrl+w',
     'workbench.action.closeOtherEditors': 'ctrl+alt+t',
     'workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup': 'ctrl+tab',
     'workbench.action.quickOpenLeastRecentlyUsedEditorInGroup':
@@ -563,20 +549,9 @@ class KeybindingSet {
   /// move to the platform-specific minus chords there.
   static Map<String, String> defaultsFor(TargetPlatform platform) {
     final result = Map<String, String>.of(defaults);
-    if (platform == TargetPlatform.linux) result.remove(quickOpenViewCommandId);
     switch (platform) {
       case TargetPlatform.macOS:
-        result[showCommandsCommandId] = 'cmd+shift+p,f1';
-        result[openSettingsCommandId] = 'cmd+comma';
-        result[quickOpenCommandId] = 'cmd+p';
-        result[showAllEditorsCommandId] = 'cmd+alt+tab';
-        result['workbench.action.gotoSymbol'] = 'cmd+shift+o';
-        result['workbench.action.showAllSymbols'] = 'cmd+t';
-        result['workbench.action.files.newUntitledFile'] = 'cmd+n';
-        result[saveFileCommandId] = 'cmd+s';
-        result[saveFileAsCommandId] = 'cmd+shift+s';
         result[saveAllEditorsCommandId] = 'cmd+alt+s';
-        result['workbench.action.closeActiveEditor'] = 'cmd+w';
         result['editor.action.clipboardCutAction'] = 'cmd+x';
         result['editor.action.clipboardCopyAction'] = 'cmd+c';
         result['editor.action.clipboardPasteAction'] = 'cmd+v';
@@ -611,16 +586,11 @@ class KeybindingSet {
         result['workbench.files.action.compareWithClipboard'] = 'cmd+k c';
         result['workbench.files.action.compareWithSaved'] = 'cmd+k d';
         result['editor.action.pasteAs'] = 'cmd+shift+v';
-        result[togglePrimarySideBarVisibilityCommandId] = 'cmd+b';
-        result[focusPrimarySidebarCommandId] = 'cmd+0';
         result[focusOpenEditorsViewCommandId] = 'cmd+k e';
         result[copyFilePathCommandId] = 'cmd+alt+c';
         result[copyRelativeFilePathCommandId] = 'cmd+shift+alt+c';
         result[copyActiveFilePathCommandId] = 'cmd+k p';
-        result['workbench.action.toggleAuxiliaryBar'] = 'cmd+alt+b';
         result['editor.action.commentLine'] = 'cmd+/';
-        result[togglePanelCommandId] = 'cmd+j';
-        result[toggleFullScreenCommandId] = 'ctrl+cmd+f';
         result['workbench.actions.view.problems'] = 'cmd+shift+m';
         result['editor.action.joinLines'] = 'ctrl+j';
         result['workbench.action.navigateBack'] = 'ctrl+-';
@@ -672,13 +642,13 @@ class KeybindingSet {
         break;
       case TargetPlatform.windows:
         result[saveAllEditorsCommandId] = 'ctrl+k s';
-        result['workbench.action.closeActiveEditor'] = 'ctrl+f4,ctrl+w';
         result[copyFilePathCommandId] = 'shift+alt+c';
         result[copyRelativeFilePathCommandId] = 'ctrl+k ctrl+shift+c';
         break;
       default:
         break;
     }
+    result.addAll(pinnedDefaultKeys[_referencePlatform(platform)]!);
     return result;
   }
 
@@ -691,51 +661,111 @@ class KeybindingSet {
     final map = <KeyChord, List<KeybindingBinding>>{};
     final sequences = <KeyChordSequence, KeybindingBinding>{};
     final targetPlatform = platform ?? defaultTargetPlatform;
-    final platformDefaults = defaultsFor(targetPlatform);
-    for (final e in platformDefaults.entries) {
-      final binding = KeybindingBinding(
-        commandId: e.key,
-        when:
-            targetPlatform == TargetPlatform.windows &&
-                _pathCopyCommands.contains(e.key)
-            ? 'openEditorsFocus || activeEditorTextFocus'
-            : defaultWhen[e.key],
-      );
-      for (final spec in e.value.split(',')) {
-        final trimmed = spec.trim();
-        final sequence = parseChordSequence(trimmed);
-        if (sequence != null) {
-          sequences[sequence] = binding;
-          continue;
-        }
-        final chord = parseChord(trimmed);
-        if (chord != null) _appendChordBinding(map, chord, binding);
-      }
-    }
-    for (final e in contextualDefaultsFor(targetPlatform).entries) {
-      final binding = KeybindingBinding(
-        commandId: e.key,
-        when: defaultWhen[e.key],
-      );
-      for (final spec in e.value.split(',')) {
-        final chord = parseChord(spec.trim());
-        if (chord != null) _appendChordBinding(map, chord, binding);
-      }
-    }
-    if (targetPlatform != TargetPlatform.windows) {
-      final prefix = targetPlatform == TargetPlatform.macOS
-          ? 'cmd+k'
-          : 'ctrl+k';
-      for (final id in _pathCopyCommands) {
-        final sequence = parseChordSequence('$prefix ${platformDefaults[id]}')!;
-        sequences[sequence] = KeybindingBinding(
-          commandId: id,
-          when: 'activeEditorTextFocus',
-        );
+    for (final (key, binding) in _defaultBindings(targetPlatform)) {
+      final sequence = parseChordSequence(key);
+      if (sequence != null) {
+        sequences[sequence] = binding;
+      } else if (parseChord(key) case final chord?) {
+        _appendChordBinding(map, chord, binding);
       }
     }
     _applyUserJson(map, sequences, userJson);
     return KeybindingSet._(map, sequences);
+  }
+
+  static String _referencePlatform(TargetPlatform platform) =>
+      switch (platform) {
+        TargetPlatform.macOS => 'macOS',
+        TargetPlatform.linux => 'linux',
+        _ => 'windows',
+      };
+
+  static Iterable<(String, KeybindingBinding)> _defaultBindings(
+    TargetPlatform platform,
+  ) sync* {
+    final platformDefaults = defaultsFor(platform);
+    for (final entry in platformDefaults.entries) {
+      final binding = KeybindingBinding(
+        commandId: entry.key,
+        when: platform == TargetPlatform.windows &&
+                _pathCopyCommands.contains(entry.key)
+            ? 'openEditorsFocus || activeEditorTextFocus'
+            : pinnedDefaultWhen[entry.key] ?? defaultWhen[entry.key],
+      );
+      for (final key in entry.value.split(',')) {
+        yield (key.trim(), binding);
+      }
+    }
+    for (final entry in contextualDefaultsFor(platform).entries) {
+      final binding = KeybindingBinding(
+        commandId: entry.key,
+        when: defaultWhen[entry.key],
+      );
+      for (final key in entry.value.split(',')) {
+        yield (key.trim(), binding);
+      }
+    }
+    if (platform != TargetPlatform.windows) {
+      final prefix = platform == TargetPlatform.macOS ? 'cmd+k' : 'ctrl+k';
+      for (final id in _pathCopyCommands) {
+        yield (
+          '$prefix ${platformDefaults[id]}',
+          KeybindingBinding(commandId: id, when: 'activeEditorTextFocus'),
+        );
+      }
+    }
+  }
+
+  /// The JSONC view starts with real Alula defaults, then provides a searchable
+  /// pinned inventory. Reference rules stay comments so the array can be copied
+  /// into the user file without enabling commands from other phases.
+  static Future<String> defaultJson({
+    TargetPlatform? platform,
+    bool Function(String command)? hasCommand,
+  }) async {
+    final target = platform ?? defaultTargetPlatform;
+    final referencePlatform = _referencePlatform(target);
+    final source = await rootBundle.loadString(
+      'assets/default_keybindings/$referencePlatform.json',
+      cache: false,
+    );
+    final catalog = jsonDecode(source) as Map<String, Object?>;
+    final rows = (catalog['bindings'] as List).cast<Map<String, Object?>>();
+    final overrides = (catalog['unboundPlatformOverrides'] as List).toSet();
+
+    final out = StringBuffer()
+      ..writeln(
+          '// Code-OSS $defaultKeybindingsRevision ($referencePlatform, US)')
+      ..writeln('// Alula 默认规则')
+      ..writeln('[')
+      ..writeln(_defaultBindings(target).map((row) {
+        final (key, binding) = row;
+        return '  ${jsonEncode({
+              'key': key,
+              'command': binding.commandId,
+              if (binding.when case final condition?) 'when': condition,
+            })}';
+      }).join(',\n'))
+      ..writeln(']')
+      ..writeln()
+      ..writeln('// 固定版贡献（command、key、when、权重和来源）');
+    for (final row in rows) {
+      final command = row['command'] as String;
+      final state = row['dispatched'] == true
+          ? '已接入'
+          : hasCommand?.call(command) == false
+              ? '命令待接入'
+              : '参考';
+      out.writeln('// [$state] ${jsonEncode(row)}');
+    }
+    out
+      ..writeln()
+      ..writeln('// 固定版无默认键位');
+    for (final command in (catalog['unbound'] as List).cast<String>()) {
+      final suffix = overrides.contains(command) ? '（平台显式覆盖）' : '';
+      out.writeln('// - $command$suffix');
+    }
+    return out.toString();
   }
 
   static void _appendChordBinding(
