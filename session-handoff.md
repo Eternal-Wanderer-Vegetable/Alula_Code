@@ -4,6 +4,8 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #195 完成应用级可信目录持久化、父目录继承和多根工作区判定。在工作区的根集合及保存位置变化时，用最新资源集合求值。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-workspace-trust.md)
+
 - Issue #194 完成 Explorer 设置的有效值接入。工作台按窗口和根求值，过滤、排序、嵌套与定位分别消费其作用域的结果。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-explorer-settings.md)
 - 此切片无已知实现阻塞。下一会话先核对 #194 关联 PR、其提交的 CI 和最新 main，再按 docs/03 选择独立切片。
 
@@ -792,6 +794,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #195 的平台证据见验收记录。管理界面与配置过滤分别由 #196、#197 接入。
+
 - CFG-05 的 macOS 正向验收需要可部署并撤销管理描述文件的测试端。Windows 本地验证覆盖隔离 HKCU 路径。[平台复测记录](docs/diagnostics/2026-12-08-p07/parity-cfg-05-policy.md)
 
 - FS-11 的 macOS 实机、原生窗口及网络卷覆盖仍待验收。[工作区另存验收记录](docs/diagnostics/2026-12-04-p06/fs-11-workspace-save-as.md)。
@@ -821,6 +825,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- #195 的存储与判定位于 `app/lib/workbench/workspace_trust.dart`，Alula 专项位于 `app/test/parity_cfg_17_workspace_trust_test.dart`，固定参考探针位于 `tools/vscode-parity/parity-cfg-17-workspace-trust.mjs`。
 
 - FS-11 的工作区文件读取位于 `app/lib/workbench/workspace_file.dart`，共享夹具位于 `tools/vscode-parity/fixtures/fs-11/`，工作台回归位于 `app/test/parity_fs_11_test.dart`。
 
@@ -1231,6 +1237,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 核对 #195 的关联 PR、最终提交 CI 和最新 main，再按 docs/03 与 issue 前置选择下一切片。#196 的工作台消费边界是 `WorkspaceTrustStore` 的读写 API 和当前 `WorkspaceRoots`。
 
 - 从最新 main 核对 #191 的关联 PR 与最终 CI，再按 docs/03 核对下一项独立交付。
 

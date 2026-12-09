@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-17 / feat-029 工作区信任判定（Issue #195）
+
+- 应用级存储维护显式授权，按本地 URI 身份计算最具体的可信祖先。增删工作区根即时重算，已保存的工作区也检查清单路径。独立进程复测撤销后重启，改写清单和根设置均无法授予信任。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-17-workspace-trust.md)
+- Windows 定向回归 41 项通过、1 项跳过。完整门禁 Flutter 2,624 项通过、8 项跳过。固定版 Code OSS 实测 5 个资源、增删根及重新初始化结果。
+
 ### P07 CFG-07 / feat-029 Explorer 有效设置（Issue #194）
 
 - Explorer 统一求值排序、紧凑目录、过滤、文件嵌套和自动定位设置。双根回归覆盖外部改写、同名文件、选区与未保存文本。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-07-explorer-settings.md)
