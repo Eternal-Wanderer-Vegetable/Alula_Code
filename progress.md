@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-09 / feat-029 同键规则与焦点（Issue #203）
+
+- 同键候选按默认贡献及用户顺序求值，正文、资源树和辅助窗口的快捷路径读取有效规则。工作台和辅助窗复测记录焦点、调用次数、文本框和菜单状态。固定版 11/11。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-09-keybinding-precedence.md)
+
 ### P07 CFG-09 / feat-029 when 表达式（Issue #202）
 
 - 菜单、命令和键位共用正则、比较和集合表达式。损坏规则在通知中心显示条目位置。固定版 Windows 对拍 56/56，工作台复验菜单显隐、F9 分发和同键后备规则。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-09-context-keys.md)

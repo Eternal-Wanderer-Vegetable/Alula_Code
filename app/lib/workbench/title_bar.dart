@@ -108,6 +108,7 @@ class AlulaTitleBar extends StatefulWidget {
     required this.menus,
     required this.commands,
     this.keybindings,
+    this.matchesKeybindingContext,
     this.layoutControlsBuilder,
     this.workbenchLayout,
     this.notificationButton,
@@ -127,6 +128,7 @@ class AlulaTitleBar extends StatefulWidget {
 
   final CommandService commands;
   final KeybindingSet? keybindings;
+  final bool Function(String?)? matchesKeybindingContext;
 
   /// Current layout toggle items, read when the custom title-bar menu opens.
   final List<TitleMenuItem> Function()? layoutControlsBuilder;
@@ -1146,11 +1148,16 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       }
 
       final commandId = item.commandId!;
-      final shortcut = _shortcutFor(commandId);
       final bindings = widget.keybindings;
+      final matchesWhen =
+          widget.matchesKeybindingContext ?? widget.commands.context.matches;
+      final shortcut = bindings == null
+          ? _shortcutFor(commandId)
+          : bindings.shortcutFor(commandId, matchesWhen: matchesWhen);
       final nativeShortcut = _macPlatformMenuShortcut(bindings == null
           ? shortcut
-          : bindings.shortcutFor(commandId, forNativeMenu: true));
+          : bindings.shortcutFor(
+              commandId, forNativeMenu: true, matchesWhen: matchesWhen));
       final label = _macPlatformMenuLabel(
         item.label,
         shortcut,

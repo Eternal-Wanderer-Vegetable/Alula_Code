@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/auxiliary_focus_context.dart';
 import 'package:alula_app/workbench/auxiliary_window.dart';
+import 'package:alula_app/workbench/commands.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,4 +118,104 @@ void main() {
       },
     );
   }
+
+  testWidgets('auxiliary refocus chooses the contextual rule once',
+      (tester) async {
+    final temp = Directory.systemTemp.createTempSync('alula-aux-when-');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    final bindings = File.fromUri(temp.uri.resolve('keybindings.json'))
+      ..writeAsStringSync(jsonEncode([
+        {
+          'key': 'ctrl+s',
+          'command': focusFirstEditorGroupCommandId,
+          'when': 'isAuxiliaryWindowFocused && editorTextFocus',
+        },
+        {
+          'key': 'ctrl+s',
+          'command': focusSecondEditorGroupCommandId,
+          'when': 'inputFocus && !editorTextFocus',
+        },
+      ]));
+    final payload = AuxiliaryWindowPayload.forDocument(
+      documentId: 301,
+      mainWindowId: 'main',
+      name: 'aux-when.txt',
+      text: 'aux fixture 😀',
+      dirty: false,
+    );
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(windows, (call) async {
+      if (call.method == 'getWindowDefinition') {
+        return {'windowId': 'aux-1', 'windowArgument': payload.toArguments()};
+      }
+      return null;
+    });
+    messenger.setMockMethodCallHandler(focusChannel, (call) async {
+      if (call.method == 'isFocused') return true;
+      if (call.method == 'isAlwaysOnTop') return false;
+      return null;
+    });
+    final ordinals = <int>[];
+    messenger.setMockMethodCallHandler(cross, (call) async {
+      if (call.method != 'invokeMethod') return null;
+      final request = call.arguments as Map;
+      switch (request['method']) {
+        case auxiliaryFocusContextMethod:
+          return {
+            'windowId': 'aux-1',
+            'groupId': 'aux-1:editor',
+            'revision': 1
+          };
+        case auxiliaryLockedScrollingMethod:
+          return {'revision': 0, 'active': false};
+        case auxiliaryLockedScrollHoldMethod:
+          return (request['arguments'] as Map)['keybindings'] == true
+              ? bindings.path
+              : true;
+        case auxiliaryEditorGroupEndMethod:
+          expect((request['arguments'] as Map)['last'], isFalse);
+          ordinals.add(1);
+          return false;
+        case auxiliaryEditorGroupOrdinalMethod:
+          ordinals.add((request['arguments'] as Map)['ordinal'] as int);
+          return AuxiliaryEditorGroupOrdinalResult.local.name;
+      }
+      return null;
+    });
+    addTearDown(() {
+      for (final channel in [windows, focusChannel, cross]) {
+        messenger.setMockMethodCallHandler(channel, null);
+      }
+    });
+    await tester.pumpWidget(AuxiliaryEditorApp(payload: payload));
+    await tester.pumpAndSettle();
+    final editor =
+        tester.widget<RustTextInputField>(find.byType(RustTextInputField));
+    editor.focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+
+    Future<void> pressCtrlS() async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+    }
+
+    await pressCtrlS();
+    expect(ordinals, [1]);
+    await dispatchPlatformMethod(tester, focusChannel.name,
+        const MethodCall('onEvent', {'eventName': 'blur'}));
+    await tester.pumpAndSettle();
+    await pressCtrlS();
+    expect(ordinals, [1]);
+    await dispatchPlatformMethod(tester, focusChannel.name,
+        const MethodCall('onEvent', {'eventName': 'focus'}));
+    editor.focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    await pressCtrlS();
+    expect(ordinals, [1, 1]);
+    expect(editor.inputWindow.text, 'aux fixture 😀');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
 }

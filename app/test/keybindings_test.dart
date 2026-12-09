@@ -1052,7 +1052,7 @@ void main() {
         expect(
             command('shift+f12', peek: false), 'editor.action.goToReferences');
         expect(command('f4', peek: true, workspaceResults: true),
-            'goToNextReference');
+            focusNextSearchResultCommandId);
         expect(keys.shortcutFor('goToNextReference'), 'F4');
         expect(keys.shortcutFor('goToPreviousReference'), 'Shift+F4');
         expect(command('f12', peek: true), 'goToNextReference');
