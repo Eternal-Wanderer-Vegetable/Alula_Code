@@ -52,7 +52,9 @@ class RegistrationChannel {
  private:
   static void OnCall(FlMethodChannel*, FlMethodCall* call, gpointer data) {
     auto* self = static_cast<RegistrationChannel*>(data);
-    if (g_strcmp0(fl_method_call_get_name(call), "sync") != 0) {
+    const char* method = fl_method_call_get_name(call);
+    const bool refresh_layout = g_strcmp0(method, "refreshLayout") == 0;
+    if (!refresh_layout && g_strcmp0(method, "sync") != 0) {
       fl_method_call_respond_not_implemented(call, nullptr);
       return;
     }
@@ -81,7 +83,7 @@ class RegistrationChannel {
       if (seen.insert(code).second) desired.push_back(code);
     }
     if (self->portal_) {
-      self->portal_->Replace(desired, call);
+      self->portal_->Replace(desired, call, refresh_layout);
       return;
     }
     if (!self->x11_->available() && !desired.empty()) {

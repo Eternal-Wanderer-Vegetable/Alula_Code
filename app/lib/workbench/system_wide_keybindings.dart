@@ -125,18 +125,18 @@ class DesktopSystemWideKeybindings {
     final desired = next.keys.toSet();
     if (!setEquals(_pending, desired) &&
         (layoutChanged || !setEquals(_applied, desired))) {
-      unawaited(_sync(desired));
+      unawaited(_sync(desired, layoutChanged: layoutChanged));
     }
   }
 
-  Future<void> _sync(Set<int> desired) async {
+  Future<void> _sync(Set<int> desired, {bool layoutChanged = false}) async {
     final revision = ++_revision;
     // A newer update must be sent even when it returns to an earlier set.
     _applied = null;
     _pending = desired;
     try {
       final failures = await _channel.invokeListMethod<int>(
-        'sync',
+        layoutChanged ? 'refreshLayout' : 'sync',
         desired.toList(),
       );
       if (_disposed || revision != _revision) return;

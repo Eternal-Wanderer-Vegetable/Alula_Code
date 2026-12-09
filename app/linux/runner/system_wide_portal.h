@@ -12,7 +12,8 @@ class SystemWidePortal {
   explicit SystemWidePortal(FlMethodChannel* channel);
   ~SystemWidePortal();
 
-  void Replace(const std::vector<int64_t>& desired, FlMethodCall* call);
+  void Replace(const std::vector<int64_t>& desired, FlMethodCall* call,
+               bool refresh_layout);
 
  private:
   class Session;

@@ -21,6 +21,7 @@ class SystemWideX11::Registrations {
   ~Registrations() { Replace({}); }
 
   std::vector<int64_t> Replace(const std::vector<int64_t>& desired) {
+    if (desired.empty() && grabs_.empty()) return {};
     const unsigned int ignored =
         LockMask | XkbKeysymToModifiers(display_, XK_Num_Lock) |
         XkbKeysymToModifiers(display_, XK_Scroll_Lock);

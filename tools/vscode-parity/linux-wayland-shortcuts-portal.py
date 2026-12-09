@@ -99,6 +99,7 @@ class Portal:
                 else:
                     bound[trigger] = identifier
             self.sessions[session] = (sender, bound)
+            print(f'Portal fixture accepted {list(bound)} for {session}.', flush=True)
             result = [(identifier, {'trigger_description': GLib.Variant('s', trigger)})
                       for trigger, identifier in bound.items()]
             self.respond(sender, options['handle_token'],
@@ -116,6 +117,7 @@ class Portal:
     def trigger(self, key):
         for path, (sender, bound) in self.sessions.items():
             if key in bound:
+                print(f'Portal fixture activating {key} for {path}.', flush=True)
                 payload = GLib.Variant('(osta{sv})', (path, bound[key], 123, {}))
                 for signal in ['Activated', 'Activated', 'Deactivated']:
                     self.bus.emit_signal(sender, DESKTOP, SHORTCUTS, signal, payload)
@@ -139,30 +141,42 @@ def run(executable, work):
     portal = Portal()
     preferences = work / '.alula'
     preferences.mkdir()
+    (preferences / 'settings.json').write_text(json.dumps({
+        'window.openFilesInNewWindow': 'off',
+        'security.workspace.trust.untrustedFiles': 'open',
+    }), encoding='utf-8')
     keys = preferences / 'keybindings.json'
     history = preferences / 'session.json.recent-history'
     first, replacement, denied = [work / name for name in ['first.txt', 'replacement.txt', 'denied.txt']]
     for path in (first, replacement, denied):
         path.write_text('Wayland fixture\n', encoding='utf-8')
-    write_rules(keys, [open_rule('f8', first), open_rule('f10', denied)])
+    write_rules(keys, [open_rule('f8', first)])
     environment = dict(os.environ, HOME=str(work), GDK_BACKEND='wayland',
-                       XDG_SESSION_TYPE='wayland')
+                       XDG_SESSION_TYPE='wayland', G_MESSAGES_DEBUG='all')
     environment.pop('ALULA_WORKBENCH_WINDOW_OPEN', None)
-    with (work / 'runner.log').open('w', encoding='utf-8') as output:
+    runner_log = work / 'runner.log'
+    with runner_log.open('w', encoding='utf-8') as output:
         process = subprocess.Popen([str(executable)], env=environment,
                                    stdout=output, stderr=subprocess.STDOUT)
+
+    def acknowledged(text):
+        return text in runner_log.read_text(encoding='utf-8', errors='replace')
+
     try:
-        wait_for('initial accepted and rejected requests', lambda:
-                 portal.present('CTRL+ALT+SHIFT+F8') and 'CTRL+ALT+SHIFT+F10' in portal.denied)
+        wait_for('initial accepted request', lambda:
+                 portal.present('CTRL+ALT+SHIFT+F8') and
+                 acknowledged('Wayland shortcuts portal bound 1 of 1 rules'))
         portal.trigger('CTRL+ALT+SHIFT+F8')
         wait_for('portal shortcut dispatched configured args', lambda: str(first) in history_files(history))
         assert str(denied) not in history_files(history)
         initial = next(iter(portal.sessions))
-        write_rules(keys, [open_rule('f9', replacement), {
+        write_rules(keys, [open_rule('f9', replacement), open_rule('f10', denied), {
             'key': 'ctrl+alt+shift+f7', 'command': 'workbench.action.quit', 'systemWide': True,
         }])
         wait_for('old session closed and new keys bound', lambda:
-                 initial in portal.closed and portal.present('CTRL+ALT+SHIFT+F9'))
+                 initial in portal.closed and portal.present('CTRL+ALT+SHIFT+F9') and
+                 'CTRL+ALT+SHIFT+F10' in portal.denied and
+                 acknowledged('Wayland shortcuts portal bound 2 of 3 rules'))
         assert len(portal.sessions) == 1 and not portal.present('CTRL+ALT+SHIFT+F8')
         portal.trigger('CTRL+ALT+SHIFT+F9')
         wait_for('new portal shortcut dispatched', lambda: str(replacement) in history_files(history))

@@ -51,9 +51,17 @@ class SystemWidePortal::Session
     g_clear_object(&cancellable_);
   }
 
-  bool BoundAll(const std::vector<int64_t>& desired) const {
-    return !stopped_ && !session_path_.empty() &&
-           bound_.size() == desired_.size() && desired_ == desired;
+  bool CanReuse(const std::vector<int64_t>& desired, bool refresh_layout) const {
+    return !stopped_ && !call_ && !session_path_.empty() &&
+           desired_ == desired && (refresh_layout || bound_.size() == desired_.size());
+  }
+
+  void Report(FlMethodCall* call) const {
+    g_autoptr(FlValue) failed = fl_value_new_list();
+    for (int64_t code : desired_) {
+      if (!bound_.count(code)) fl_value_append_take(failed, fl_value_new_int(code));
+    }
+    fl_method_call_respond_success(call, failed, nullptr);
   }
 
   void Start() {
@@ -255,6 +263,8 @@ class SystemWidePortal::Session
       const auto binding = ids_.find(id);
       if (binding != ids_.end()) bound_.insert(binding->second);
     }
+    g_debug("Wayland shortcuts portal bound %zu of %zu rules",
+            bound_.size(), desired_.size());
   }
 
   static void OnShortcutSignal(GDBusConnection*, const gchar*, const gchar*,
@@ -275,6 +285,7 @@ class SystemWidePortal::Session
     if (g_strcmp0(signal, "Deactivated") == 0) {
       self->pressed_.erase(code);
     } else if (self->bound_.count(code) && self->pressed_.insert(code).second) {
+      g_debug("Wayland shortcuts portal activated %s", id);
       g_autoptr(FlValue) value = fl_value_new_int(code);
       fl_method_channel_invoke_method(self->channel_, "trigger", value, nullptr,
                                       nullptr, nullptr);
@@ -302,11 +313,7 @@ class SystemWidePortal::Session
 
   void Finish() {
     if (!call_) return;
-    g_autoptr(FlValue) failed = fl_value_new_list();
-    for (int64_t code : desired_) {
-      if (!bound_.count(code)) fl_value_append_take(failed, fl_value_new_int(code));
-    }
-    fl_method_call_respond_success(call_, failed, nullptr);
+    Report(call_);
     g_clear_object(&call_);
   }
 
@@ -341,10 +348,9 @@ SystemWidePortal::~SystemWidePortal() {
 }
 
 void SystemWidePortal::Replace(const std::vector<int64_t>& desired,
-                               FlMethodCall* call) {
-  if (session_ && session_->BoundAll(desired)) {
-    g_autoptr(FlValue) failures = fl_value_new_list();
-    fl_method_call_respond_success(call, failures, nullptr);
+                               FlMethodCall* call, bool refresh_layout) {
+  if (session_ && session_->CanReuse(desired, refresh_layout)) {
+    session_->Report(call);
     return;
   }
   if (session_) session_->Stop();
