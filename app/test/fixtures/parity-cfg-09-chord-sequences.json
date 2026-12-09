@@ -1,0 +1,144 @@
+{
+  "rules": [
+    {
+      "key": "f7 f8",
+      "command": "fixture.two",
+      "when": "mode == two"
+    },
+    {
+      "key": "f7 f8",
+      "command": "fixture.overlap",
+      "when": "mode == two && overlap"
+    },
+    {
+      "key": "f7 f8 f9",
+      "command": "fixture.three",
+      "when": "mode == three"
+    },
+    {
+      "key": "f7 f8 f10",
+      "command": "fixture.other",
+      "when": "mode == three && other"
+    },
+    {
+      "key": "f7",
+      "command": "fixture.single",
+      "when": "mode == single || override"
+    }
+  ],
+  "cases": [
+    {
+      "label": "two strokes",
+      "keys": [
+        "f7",
+        "f8"
+      ],
+      "values": {
+        "mode": "two"
+      },
+      "results": [
+        "wait",
+        "fixture.two"
+      ]
+    },
+    {
+      "label": "same sequence, later conditional rule",
+      "keys": [
+        "f7",
+        "f8"
+      ],
+      "values": {
+        "mode": "two",
+        "overlap": true
+      },
+      "results": [
+        "wait",
+        "fixture.overlap"
+      ]
+    },
+    {
+      "label": "three strokes",
+      "keys": [
+        "f7",
+        "f8",
+        "f9"
+      ],
+      "values": {
+        "mode": "three"
+      },
+      "results": [
+        "wait",
+        "wait",
+        "fixture.three"
+      ]
+    },
+    {
+      "label": "shared prefix and more than one third key",
+      "keys": [
+        "f7",
+        "f8",
+        "f10"
+      ],
+      "values": {
+        "mode": "three",
+        "other": true
+      },
+      "results": [
+        "wait",
+        "wait",
+        "fixture.other"
+      ]
+    },
+    {
+      "label": "failed continuation",
+      "keys": [
+        "f7",
+        "f8",
+        "f10"
+      ],
+      "values": {
+        "mode": "three"
+      },
+      "results": [
+        "wait",
+        "wait",
+        null
+      ]
+    },
+    {
+      "label": "later single stroke shadows active sequence",
+      "keys": [
+        "f7"
+      ],
+      "values": {
+        "mode": "three",
+        "override": true
+      },
+      "results": [
+        "fixture.single"
+      ]
+    },
+    {
+      "label": "single stroke without an active sequence",
+      "keys": [
+        "f7"
+      ],
+      "values": {
+        "mode": "single"
+      },
+      "results": [
+        "fixture.single"
+      ]
+    },
+    {
+      "label": "no active prefix",
+      "keys": [
+        "f7"
+      ],
+      "values": {},
+      "results": [
+        null
+      ]
+    }
+  ]
+}

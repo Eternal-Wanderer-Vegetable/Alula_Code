@@ -181,13 +181,21 @@ class KeybindingBinding {
     this.arguments,
     this.when,
     int priority = 0,
-  }) : _priority = priority;
+    int defaultOrder = 0,
+  })  : _priority = priority,
+        _defaultOrder = defaultOrder;
 
   final int _priority;
+  final int _defaultOrder;
   bool get isUserDefined => _priority > 0;
   final String commandId;
   final Object? arguments;
   final String? when;
+
+  bool _hasPrecedenceOver(KeybindingBinding other) =>
+      _priority == other._priority
+          ? _defaultOrder > other._defaultOrder
+          : _priority > other._priority;
 }
 
 String _displayKey(LogicalKeyboardKey key) {
@@ -344,7 +352,7 @@ KeyChord? parseChord(String spec) {
 /// Parses a whitespace-separated multi-stroke keybinding.
 KeyChordSequence? parseChordSequence(String spec) {
   final parts = spec.trim().split(RegExp(r'\s+'));
-  if (parts.length != 2) return null;
+  if (parts.length < 2) return null;
   final chords = parts.map(parseChord).toList(growable: false);
   if (chords.any((chord) => chord == null)) return null;
   return KeyChordSequence(chords.cast<KeyChord>());
@@ -782,12 +790,19 @@ class KeybindingSet {
     TargetPlatform? platform,
   }) {
     final map = <KeyChord, List<KeybindingBinding>>{};
-    final sequences = <KeyChordSequence, KeybindingBinding>{};
+    final sequences = <KeyChordSequence, List<KeybindingBinding>>{};
     final targetPlatform = platform ?? defaultTargetPlatform;
-    for (final (key, binding) in _defaultBindings(targetPlatform)) {
+    for (final (order, (key, rule))
+        in _defaultBindings(targetPlatform).indexed) {
+      final binding = KeybindingBinding(
+        commandId: rule.commandId,
+        arguments: rule.arguments,
+        when: rule.when,
+        defaultOrder: order,
+      );
       final sequence = parseChordSequence(key);
       if (sequence != null) {
-        sequences[sequence] = binding;
+        _appendChordBinding(sequences, sequence, binding);
       } else if (parseChord(key) case final chord?) {
         _appendChordBinding(map, chord, binding);
       }
@@ -892,9 +907,9 @@ class KeybindingSet {
     return out.toString();
   }
 
-  static void _appendChordBinding(
-    Map<KeyChord, List<KeybindingBinding>> bindings,
-    KeyChord chord,
+  static void _appendChordBinding<K>(
+    Map<K, List<KeybindingBinding>> bindings,
+    K chord,
     KeybindingBinding binding,
   ) {
     final entries = bindings.putIfAbsent(chord, () => <KeybindingBinding>[]);
@@ -937,7 +952,7 @@ class KeybindingSet {
 
   static void _applyUserJson(
     Map<KeyChord, List<KeybindingBinding>> map,
-    Map<KeyChordSequence, KeybindingBinding> sequences,
+    Map<KeyChordSequence, List<KeybindingBinding>> sequences,
     String? userJson,
     List<KeybindingConditionIssue> conditionIssues,
   ) {
@@ -979,14 +994,14 @@ class KeybindingSet {
         // Remove only this command's binding; another context may own the chord.
         if (chord != null) {
           _removeCommandFromBinding(map, chord, commandId);
-        } else if (sequences[sequence]?.commandId == commandId) {
-          sequences.remove(sequence);
+        } else {
+          _removeCommandFromBinding(sequences, sequence!, commandId);
         }
       } else {
         // Keep alternatives for this key while preserving the user's
         // replacement of earlier spellings for the same command.
         _removeCommandFromAll(map, commandId, except: chord);
-        sequences.removeWhere((_, binding) => binding.commandId == commandId);
+        _removeCommandFromAll(sequences, commandId, except: sequence);
         final binding = KeybindingBinding(
           commandId: commandId,
           arguments: entry['args'],
@@ -998,14 +1013,14 @@ class KeybindingSet {
         if (chord != null) {
           _appendChordBinding(map, chord, binding);
         } else {
-          sequences[sequence!] = binding;
+          _appendChordBinding(sequences, sequence!, binding);
         }
       }
     }
   }
 
   final Map<KeyChord, List<KeybindingBinding>> _chordToCommands;
-  final Map<KeyChordSequence, KeybindingBinding> _sequenceToCommand;
+  final Map<KeyChordSequence, List<KeybindingBinding>> _sequenceToCommand;
 
   static KeybindingBinding? _bindingFor(
     Iterable<KeybindingBinding> bindings, {
@@ -1083,34 +1098,83 @@ class KeybindingSet {
         : logical;
   }
 
-  KeybindingBinding? bindingForSequence(Iterable<KeyChord> chords) {
-    final sequence = KeyChordSequence(chords);
-    var selected = _sequenceToCommand[sequence];
-    if (sequence.chords.every((chord) => chord._eventPhysicalKey == null)) {
-      return selected;
-    }
-    for (final entry in _sequenceToCommand.entries) {
-      if (entry.key.chords.length == sequence.chords.length &&
-          (selected == null || entry.value._priority > selected._priority) &&
-          entry.key.chords.indexed.every(
-            (stroke) => stroke.$2._matches(sequence.chords[stroke.$1]),
-          )) {
-        selected = entry.value;
-      }
-    }
-    return selected;
-  }
+  KeybindingBinding? bindingForSequence(
+    Iterable<KeyChord> chords, {
+    bool Function(String? condition)? matchesWhen,
+  }) =>
+      _findSequence(
+        KeyChordSequence(chords).chords,
+        matchesWhen: matchesWhen,
+        exact: true,
+      )?.binding;
 
   bool hasSequencePrefix(
     KeyChord chord, {
     bool Function(String? condition)? matchesWhen,
     bool Function(String commandId)? isCommandEnabled,
   }) =>
-      _sequenceToCommand.entries.any((entry) =>
-          entry.key.chords.first._matches(chord) &&
-          (matchesWhen == null || matchesWhen(entry.value.when)) &&
-          (isCommandEnabled == null ||
-              isCommandEnabled(entry.value.commandId)));
+      resolveSequence(
+        [chord],
+        matchesWhen: matchesWhen,
+        allows: (binding) => isCommandEnabled?.call(binding.commandId) ?? true,
+      ) !=
+      null;
+
+  /// Resolves the entire prefix against the current context. A single-stroke
+  /// rule with greater precedence owns the first key immediately.
+  ({KeybindingBinding binding, bool waitsForNext})? resolveSequence(
+    List<KeyChord> pressed, {
+    bool Function(String? condition)? matchesWhen,
+    bool Function(KeybindingBinding)? allows,
+  }) {
+    if (pressed.isEmpty) return null;
+    final winner = _findSequence(
+      pressed,
+      matchesWhen: matchesWhen,
+      allows: allows,
+    );
+    if (winner == null) return null;
+    if (pressed.length == 1) {
+      final single = bindingForChord(pressed.first, matchesWhen: matchesWhen);
+      if (single != null && single._hasPrecedenceOver(winner.binding)) {
+        return null;
+      }
+    }
+    return (
+      binding: winner.binding,
+      waitsForNext: pressed.length < winner.sequence.chords.length,
+    );
+  }
+
+  ({KeyChordSequence sequence, KeybindingBinding binding})? _findSequence(
+    List<KeyChord> pressed, {
+    bool Function(String? condition)? matchesWhen,
+    bool Function(KeybindingBinding)? allows,
+    bool exact = false,
+  }) {
+    ({KeyChordSequence sequence, KeybindingBinding binding})? winner;
+    for (final MapEntry(key: sequence, value: rules)
+        in _sequenceToCommand.entries) {
+      if (sequence.chords.length < pressed.length ||
+          exact && sequence.chords.length != pressed.length ||
+          !pressed.indexed.every(
+            (stroke) => sequence.chords[stroke.$1]._matches(stroke.$2),
+          )) {
+        continue;
+      }
+      final candidate = _bindingFor(
+        allows == null ? rules : rules.where(allows),
+        matchesWhen: matchesWhen,
+      );
+      if (candidate != null &&
+          (winner == null || candidate._hasPrecedenceOver(winner.binding))) {
+        winner = (sequence: sequence, binding: candidate);
+      }
+    }
+    return winner;
+  }
+
+  String labelForChord(KeyChord chord) => chord._displayFor(keyboardLayout);
 
   /// Returns the highest-priority display binding for a command. With a
   /// context, omit keys owned by rules for other commands in that context.
@@ -1137,10 +1201,14 @@ class KeybindingSet {
       priority = candidate._priority;
     }
     for (final entry in _sequenceToCommand.entries) {
-      final candidate = entry.value;
-      if (candidate.commandId == resolvedId &&
+      final candidate = _bindingFor(
+        entry.value.where((binding) => binding.commandId == resolvedId),
+        matchesWhen: matchesWhen,
+      );
+      if (candidate != null &&
           candidate._priority > priority &&
-          (matchesWhen == null || matchesWhen(candidate.when))) {
+          (matchesWhen == null ||
+              _ownsDisplaySequence(entry.key, candidate, matchesWhen))) {
         sequence = entry.key;
         priority = candidate._priority;
       }
@@ -1155,13 +1223,34 @@ class KeybindingSet {
     return chord?._displayFor(keyboardLayout);
   }
 
+  bool _ownsDisplaySequence(
+    KeyChordSequence sequence,
+    KeybindingBinding candidate,
+    bool Function(String?) matchesWhen,
+  ) {
+    final pressed = <KeyChord>[];
+    for (final stroke in sequence.chords) {
+      pressed.add(stroke);
+      final result = resolveSequence(pressed, matchesWhen: matchesWhen);
+      if (result == null) return false;
+      if (!result.waitsForNext) {
+        return pressed.length == sequence.chords.length &&
+            result.binding.commandId == candidate.commandId;
+      }
+    }
+    return false;
+  }
+
   bool _ownsDisplayChord(
     KeyChord chord,
     KeybindingBinding candidate,
     bool Function(String?) matchesWhen,
   ) {
     final winner = bindingForChord(chord, matchesWhen: matchesWhen);
-    if (winner?.commandId != candidate.commandId) return false;
+    if (winner?.commandId != candidate.commandId ||
+        resolveSequence([chord], matchesWhen: matchesWhen) != null) {
+      return false;
+    }
     final layout = keyboardLayout;
     if (layout == null) return true;
     if (chord.key case final PhysicalKeyboardKey key) {

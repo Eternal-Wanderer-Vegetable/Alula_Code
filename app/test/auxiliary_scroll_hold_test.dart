@@ -17,16 +17,20 @@ void main() {
   const windows = MethodChannel('mixin.one/desktop_multi_window');
   const cross = MethodChannel('mixin.one/desktop_multi_window/channels');
 
-  for (final chord in [false, true]) {
+  for (final strokes in [1, 2, 3]) {
     testWidgets(
-      'the auxiliary ${chord ? 'chord' : 'single key'} ends on key-up or native blur',
+      'the auxiliary $strokes-stroke shortcut ends on key-up or native blur',
       (tester) async {
         final temp = Directory.systemTemp.createTempSync('alula-aux-hold-');
         addTearDown(() => temp.deleteSync(recursive: true));
         final bindings = File('${temp.path}/hold-keybindings.json');
         bindings.writeAsStringSync(jsonEncode([
           {
-            'key': chord ? 'ctrl+k f8' : 'f8',
+            'key': switch (strokes) {
+              1 => 'f8',
+              2 => 'ctrl+k f8',
+              _ => 'ctrl+k f7 f8',
+            },
             'command': 'workbench.action.holdLockedScrolling',
             'when': 'editorTextFocus && !quickInputVisible',
           },
@@ -89,10 +93,13 @@ void main() {
         await tester.pumpAndSettle();
 
         Future<void> prefix() async {
-          if (!chord) return;
+          if (strokes == 1) return;
           await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
           await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
           await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+          if (strokes == 3) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.f7);
+          }
         }
 
         await prefix();

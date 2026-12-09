@@ -24,10 +24,12 @@ import 'auxiliary_focus_context.dart';
 import 'auxiliary_tab_drop_target.dart';
 import 'auxiliary_window_transfer.dart';
 import 'commands.dart';
+import 'context_keys.dart';
 import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
 import 'editor_tab_close_action.dart';
 import 'editor_tab_file_icon.dart';
+import 'chord_sequence_progress.dart';
 import 'composition_shortcut_guard.dart';
 import 'desktop_keyboard_layout.dart';
 import 'keybindings.dart';
@@ -335,8 +337,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   KeybindingSet? _holdKeybindings;
   DesktopKeyboardLayout? _desktopKeyboardLayout;
   late final _defaultGroupFocusBindings = KeybindingSet.load();
-  KeyChord? _holdChordPrefix;
-  Timer? _holdChordTimeout;
+  final _auxiliaryChord = ChordSequenceProgress();
   late final _auxiliaryHoldInput = LockedScrollHoldInput(
     (held) => unawaited(_sendAuxiliaryHoldState(held)),
   );
@@ -479,6 +480,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       ));
     }
     windowManager.addListener(this);
+    FocusManager.instance.addListener(_onAuxiliaryShortcutFocusChanged);
     unawaited(_preventNativeClose());
     unawaited(_connectFocusContext());
     _loadAlwaysOnTop();
@@ -491,7 +493,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     windowManager.removeListener(this);
     _tabDrag?.deadline?.cancel();
     _tabDrag = null;
+    FocusManager.instance.removeListener(_onAuxiliaryShortcutFocusChanged);
     _releaseAuxiliaryLockedScrollHold();
+    _auxiliaryChord.dispose();
     _detachLockedScrollView();
     _releaseDocuments();
     final windowController = _windowController;
@@ -682,6 +686,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       _clearAuxiliaryHoldChord();
       return KeyEventResult.skipRemainingHandlers;
     }
+    if (event is KeyDownEvent && _advanceAuxiliaryChord(node, event)) {
+      return KeyEventResult.handled;
+    }
     if (event is KeyDownEvent && _acceptingView && node.hasPrimaryFocus) {
       if (_handleEditorGroupOrderKey(node, event, userOnly: true) ==
           KeyEventResult.handled) {
@@ -724,63 +731,8 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         holdKey != null) {
       return KeyEventResult.ignored;
     }
-    final keyboard = HardwareKeyboard.instance;
-    final logical = event.logicalKey;
-    final key = keyboard.isShiftPressed &&
-            logical == LogicalKeyboardKey.bar &&
-            event.physicalKey == PhysicalKeyboardKey.backslash
-        ? LogicalKeyboardKey.backslash
-        : logical;
-    final chord = KeyChord.fromEvent(event, logicalKey: key);
-    final context = _compactCommands.context;
-    context.setValues({
-      'editorFocus': true,
-      'editorTextFocus': true,
-      'editorReadonly': false,
-      'isAuxiliaryWindow': true,
-      'isAuxiliaryWindowFocused': true,
-      'quickInputVisible': false,
-    });
-
-    final prefix = _holdChordPrefix;
-    if (prefix != null) {
-      if (const [
-        LogicalKeyboardKey.controlLeft,
-        LogicalKeyboardKey.controlRight,
-        LogicalKeyboardKey.metaLeft,
-        LogicalKeyboardKey.metaRight,
-        LogicalKeyboardKey.shiftLeft,
-        LogicalKeyboardKey.shiftRight,
-        LogicalKeyboardKey.altLeft,
-        LogicalKeyboardKey.altRight,
-      ].contains(logical)) {
-        return KeyEventResult.ignored;
-      }
-      _clearAuxiliaryHoldChord();
-      final sequence = bindings.bindingForSequence([prefix, chord]);
-      if (_acceptsAuxiliaryHoldBinding(sequence)) {
-        return _beginAuxiliaryLockedScrollHold(event);
-      }
-      if (sequence != null &&
-          directionalEditorGroupFocusTitles.containsKey(sequence.commandId) &&
-          context.matches(sequence.when)) {
-        return KeyEventResult.handled;
-      }
-    }
-    if (bindings.hasSequencePrefix(
-      chord,
-      matchesWhen: context.matches,
-      isCommandEnabled: (id) =>
-          id == _holdLockedScrollingCommand ||
-          directionalEditorGroupFocusTitles.containsKey(id),
-    )) {
-      _holdChordPrefix = chord;
-      _holdChordTimeout = Timer(
-        const Duration(seconds: 5),
-        _clearAuxiliaryHoldChord,
-      );
-      return KeyEventResult.handled;
-    }
+    final chord = _auxiliaryChordForEvent(event);
+    final context = _syncAuxiliaryShortcutContext();
     final binding =
         bindings.bindingForChord(chord, matchesWhen: context.matches);
     if (_acceptsAuxiliaryHoldBinding(binding)) {
@@ -793,6 +745,70 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     return KeyEventResult.ignored;
   }
 
+  KeyChord _auxiliaryChordForEvent(KeyEvent event) {
+    final logical = event.logicalKey;
+    final key = HardwareKeyboard.instance.isShiftPressed &&
+            logical == LogicalKeyboardKey.bar &&
+            event.physicalKey == PhysicalKeyboardKey.backslash
+        ? LogicalKeyboardKey.backslash
+        : logical;
+    return KeyChord.fromEvent(event, logicalKey: key);
+  }
+
+  ContextKeyService _syncAuxiliaryShortcutContext() {
+    final context = _compactCommands.context;
+    context.setValues({
+      'editorFocus': _editorFocus.hasFocus,
+      'editorTextFocus': _editorFocus.hasPrimaryFocus,
+      'textInputFocus': _editorFocus.hasPrimaryFocus,
+      'inputFocus': _editorFocus.hasPrimaryFocus,
+      'editorReadonly': false,
+      'isAuxiliaryWindow': true,
+      'isAuxiliaryWindowFocused': _nativeWindowFocused != false,
+      'quickInputVisible': false,
+    });
+    return context;
+  }
+
+  bool _advanceAuxiliaryChord(FocusNode node, KeyDownEvent event) {
+    final bindings = _holdKeybindings;
+    if (bindings == null ||
+        !_focusContextConnected ||
+        _nativeWindowFocused == false ||
+        !node.hasPrimaryFocus ||
+        _closing ||
+        _pendingTransfer != null ||
+        _returningTab ||
+        _auxiliaryHoldInput.triggerKey != null) {
+      return false;
+    }
+    final context = _syncAuxiliaryShortcutContext();
+    final result = _auxiliaryChord.dispatch(
+      _auxiliaryChordForEvent(event),
+      bindings,
+      matchesWhen: context.matches,
+      allows: (binding) =>
+          binding.commandId == _holdLockedScrollingCommand ||
+          directionalEditorGroupFocusTitles.containsKey(binding.commandId) ||
+          _compactCommands.isEnabled(binding.commandId),
+      primaryFocus: node,
+    );
+    if (result.binding case final binding?) {
+      if (_acceptsAuxiliaryHoldBinding(binding)) {
+        _beginAuxiliaryLockedScrollHold(event);
+      } else {
+        unawaited(_compactCommands.execute(
+          binding.commandId,
+          arguments: binding.arguments,
+        ));
+      }
+    }
+    return result.handled;
+  }
+
+  void _onAuxiliaryShortcutFocusChanged() =>
+      _auxiliaryChord.focusChanged(FocusManager.instance.primaryFocus);
+
   bool _acceptsAuxiliaryHoldBinding(KeybindingBinding? binding) =>
       binding != null &&
       binding.commandId == _holdLockedScrollingCommand &&
@@ -804,11 +820,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     return KeyEventResult.handled;
   }
 
-  void _clearAuxiliaryHoldChord() {
-    _holdChordTimeout?.cancel();
-    _holdChordTimeout = null;
-    _holdChordPrefix = null;
-  }
+  void _clearAuxiliaryHoldChord() => _auxiliaryChord.clear();
 
   void _releaseAuxiliaryLockedScrollHold() {
     _clearAuxiliaryHoldChord();
@@ -1530,15 +1542,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     }
     final chord = KeyChord.fromEvent(event);
     final bindings = _holdKeybindings ?? _defaultGroupFocusBindings;
-    final context = _compactCommands.context;
-    context.setValues({
-      'editorFocus': _editorFocus.hasFocus,
-      'editorTextFocus': _editorFocus.hasPrimaryFocus,
-      'textInputFocus': _editorFocus.hasPrimaryFocus,
-      'inputFocus': _editorFocus.hasPrimaryFocus,
-      'isAuxiliaryWindow': true,
-      'isAuxiliaryWindowFocused': _nativeWindowFocused != false,
-    });
+    final context = _syncAuxiliaryShortcutContext();
     final binding = bindings.bindingForChord(chord, matchesWhen: context.matches);
     if (userOnly && binding?.isUserDefined != true) {
       return KeyEventResult.ignored;
@@ -2970,7 +2974,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                 focusNode: _statusBarFocus,
                 skipTraversal: true,
                 child: ListenableBuilder(
-                  listenable: _statusBarFocus,
+                  listenable: Listenable.merge([_statusBarFocus, _auxiliaryChord]),
                   builder: (context, _) => Container(
                     height: 22,
                     color: workbenchEditorTabBackground,
@@ -2985,6 +2989,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
+                        if (_auxiliaryChord.value case final hint?)
+                          Expanded(
+                            child: Text(hint, overflow: TextOverflow.ellipsis),
+                          ),
                         ValueListenableBuilder(
                           valueListenable: _caretPosition,
                           builder: (context, position, _) => Text(
