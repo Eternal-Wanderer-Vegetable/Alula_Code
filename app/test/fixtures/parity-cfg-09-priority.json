@@ -1,0 +1,171 @@
+{
+  "cases": [
+    {
+      "label": "shared Ctrl+Enter falls back to editor",
+      "group": "enter",
+      "values": {
+        "editor": true
+      },
+      "command": "editor.action.insertLineAfter"
+    },
+    {
+      "label": "Merge takes precedence over line insertion",
+      "group": "enter",
+      "values": {
+        "editor": true,
+        "merge": true
+      },
+      "command": "mergeEditor.acceptMerge"
+    },
+    {
+      "label": "user rule takes precedence over Merge",
+      "group": "enter",
+      "values": {
+        "editor": true,
+        "merge": true,
+        "tree": true
+      },
+      "command": "fixture.tree"
+    },
+    {
+      "label": "later intersecting user rule takes precedence",
+      "group": "enter",
+      "values": {
+        "editor": true,
+        "merge": true,
+        "tree": true,
+        "input": true
+      },
+      "command": "fixture.input"
+    },
+    {
+      "label": "mutually exclusive user rule",
+      "group": "enter",
+      "values": {
+        "editor": true,
+        "isolated": true
+      },
+      "command": "fixture.isolated"
+    },
+    {
+      "label": "unconditional rule on a different key is available",
+      "group": "single",
+      "values": {},
+      "command": "fixture.other"
+    },
+    {
+      "label": "Peek alone owns F4",
+      "group": "f4",
+      "values": {
+        "editor": true,
+        "peek": true
+      },
+      "command": "goToNextReference"
+    },
+    {
+      "label": "Workbench Search wins F4 when both are active",
+      "group": "f4",
+      "values": {
+        "editor": true,
+        "peek": true,
+        "results": true
+      },
+      "command": "search.action.focusNextSearchResult"
+    },
+    {
+      "label": "more than one bucket of user rules retains the latest winner",
+      "group": "many",
+      "values": {
+        "editor": true,
+        "tag98": true,
+        "tag99": true
+      },
+      "command": "fixture.tag99"
+    },
+    {
+      "label": "large candidate list retains the default when no user rule matches",
+      "group": "many",
+      "values": {
+        "editor": true,
+        "merge": true
+      },
+      "command": "mergeEditor.acceptMerge"
+    },
+    {
+      "label": "newer conditional overload retains the latest unconditional user rule",
+      "group": "manyFallback",
+      "values": {
+        "editor": true,
+        "merge": true
+      },
+      "command": "fixture.fallback"
+    }
+  ],
+  "groups": {
+    "enter": {
+      "key": "ctrl+enter",
+      "defaults": [
+        "editor.action.insertLineAfter",
+        "mergeEditor.acceptMerge"
+      ],
+      "user": [
+        {
+          "key": "ctrl+enter",
+          "command": "fixture.tree",
+          "when": "tree"
+        },
+        {
+          "key": "ctrl+enter",
+          "command": "fixture.input",
+          "when": "input"
+        },
+        {
+          "key": "ctrl+enter",
+          "command": "fixture.isolated",
+          "when": "isolated && !tree && !input"
+        }
+      ]
+    },
+    "single": {
+      "key": "f9",
+      "defaults": [],
+      "user": [
+        {
+          "key": "f9",
+          "command": "fixture.other"
+        }
+      ]
+    },
+    "f4": {
+      "key": "f4",
+      "defaults": [
+        "goToNextReference",
+        "search.action.focusNextSearchResult"
+      ],
+      "user": []
+    },
+    "many": {
+      "key": "ctrl+enter",
+      "defaults": [
+        "editor.action.insertLineAfter",
+        "mergeEditor.acceptMerge"
+      ],
+      "user": [],
+      "generatedUserRules": 100
+    },
+    "manyFallback": {
+      "key": "ctrl+enter",
+      "defaults": [
+        "editor.action.insertLineAfter",
+        "mergeEditor.acceptMerge"
+      ],
+      "user": [
+        {
+          "key": "ctrl+enter",
+          "command": "fixture.fallback"
+        }
+      ],
+      "generatedUserRules": 100
+    }
+  }
+}

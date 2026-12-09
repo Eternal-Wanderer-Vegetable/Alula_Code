@@ -146,7 +146,9 @@ void main() {
         await tester.pump();
       }
 
-      expect(menuLabel(togglePanelCommandId), endsWith('Ctrl+Shift+Y'));
+      expect(menuLabel(togglePanelCommandId), isNot(contains('Ctrl+Shift+Y')));
+      expect(menuLabel(togglePrimarySideBarVisibilityCommandId),
+          endsWith('Ctrl+Shift+Y'));
       await press(LogicalKeyboardKey.keyY, PhysicalKeyboardKey.keyY);
       expect(invoked, [togglePrimarySideBarVisibilityCommandId]);
 

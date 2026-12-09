@@ -4126,10 +4126,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool _matchesKeybindingContext(String? expression) {
+    final context = _commands.context;
+    // These focus owners can change while the active editor group is retained
+    // for commands invoked from a menu or the Command Palette.
+    if (context['inputFocus'] == true || context['filesExplorerFocus'] == true) {
+      return context.matches(expression, overrides: {
+        'editorTextFocus': context['activeEditorTextFocus'],
+      });
+    }
+    return context.matches(expression);
+  }
+
   /// 菜单项的键位提示后缀（用户 keybindings.json 重绑定后自动跟随）。
   String _sc(String commandId) {
-    final sc = _keybindings.shortcutFor(commandId);
+    final sc = _keybindings.shortcutFor(
+      commandId,
+      matchesWhen: _matchesKeybindingContext,
+    );
     return sc == null ? '' : '    $sc';
+  }
+
+  bool _dispatchUserShortcut(KeyEvent event) {
+    if (event is! KeyDownEvent || _awaitingMoveSelectionChord) return false;
+    final binding = _keybindings.bindingForChord(
+      KeyChord.fromEvent(event),
+      matchesWhen: _matchesKeybindingContext,
+    );
+    if (binding == null || !binding.isUserDefined) return false;
+    if (_commands.isEnabled(binding.commandId)) {
+      _runShortcutCommand(binding, event: event);
+    }
+    return true;
   }
 
   bool _isLockedScrollHoldBinding(KeybindingBinding binding) =>
@@ -4736,7 +4764,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           };
           final dialogBindings = <ShortcutActivator, VoidCallback>{
             for (final entry in _keybindings
-                .resolveBindings(matchesWhen: _commands.context.matches)
+                .resolveBindings(matchesWhen: _matchesKeybindingContext)
                 .entries
                 .where((entry) =>
                     entry.value.commandId == saveFileCommandId &&
@@ -20262,6 +20290,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    if (!_treeFind.inputFocus.hasFocus && _dispatchUserShortcut(event)) {
+      return KeyEventResult.handled;
+    }
     if (event.logicalKey == LogicalKeyboardKey.escape && _treeFind.isOpen) {
       _closeTreeFind();
       return KeyEventResult.handled;
@@ -30202,7 +30233,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ? null
           : _keybindings.bindingForSequence([prefix, currentChord]);
       if (binding != null &&
-          _commands.context.matches(binding.when) &&
+          _matchesKeybindingContext(binding.when) &&
           isEnabled(binding.commandId)) {
         _runShortcutCommand(
           binding,
@@ -30215,7 +30246,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     if (_keybindings.hasSequencePrefix(
       currentChord,
-      matchesWhen: _commands.context.matches,
+      matchesWhen: _matchesKeybindingContext,
       isCommandEnabled: isEnabled,
     )) {
       _awaitingMoveSelectionChord = true;
@@ -30235,7 +30266,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         permittedCommands.any(_hierarchyOpenCommands.contains)) {
       final binding = _keybindings.bindingForChord(
         currentChord,
-        matchesWhen: _commands.context.matches,
+        matchesWhen: _matchesKeybindingContext,
       );
       if (binding != null &&
           _hierarchyOpenCommands.contains(binding.commandId) &&
@@ -30258,7 +30289,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           alt: alt,
           meta: meta,
         ),
-        matchesWhen: _commands.context.matches,
+        matchesWhen: _matchesKeybindingContext,
       );
       if (binding != null &&
           binding.commandId == 'workbench.action.navigateForward' &&
@@ -30276,7 +30307,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         event.physicalKey != PhysicalKeyboardKey.period) {
       return false;
     }
-    final matchesWhen = _commands.context.matches;
+    final matchesWhen = _matchesKeybindingContext;
     // GTK can deliver Shift+Period as Greater. An explicit Greater binding
     // still owns the event, and the physical key distinguishes other layouts.
     if (_keybindings.bindingForChord(chord, matchesWhen: matchesWhen) != null) {
@@ -30321,6 +30352,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return FocusNode(onKeyEvent: (node, event) {
         if (_deferPlatformTextKey(event) case final result?) return result;
         if (event is! KeyDownEvent) return KeyEventResult.ignored;
+        if (_dispatchUserShortcut(event)) return KeyEventResult.handled;
         final meta = HardwareKeyboard.instance.isMetaPressed;
         final ctrl = HardwareKeyboard.instance.isControlPressed;
         final shift = HardwareKeyboard.instance.isShiftPressed;
@@ -32934,7 +32966,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final binding = _keybindings.bindingForChord(
       KeyChord.fromEvent(event),
-      matchesWhen: _commands.context.matches,
+      matchesWhen: _matchesKeybindingContext,
     );
     if (binding == null ||
         !allowed.contains(binding.commandId) ||
@@ -33383,7 +33415,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final binding = _keybindings.bindingForChord(
       KeyChord.fromEvent(event),
-      matchesWhen: _commands.context.matches,
+      matchesWhen: _matchesKeybindingContext,
     );
     if (binding == null ||
         (binding.commandId != 'openReferenceToSide' &&
@@ -36459,7 +36491,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   VoidCallback? _quickInputFocusTransfer(KeyEvent event) {
     final binding = _keybindings.bindingForChord(
       KeyChord.fromEvent(event),
-      matchesWhen: _commands.context.matches,
+      matchesWhen: _matchesKeybindingContext,
     );
     final id = binding?.commandId;
     if (id != null &&
@@ -36946,13 +36978,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       onPressed: () => _runCommand('notifications.toggleList'),
     );
 
-    final shortcutBindings = _keybindings
-        .resolveBindings(
-          matchesWhen: _commands.context.matches,
-          excludeCommands: _hierarchyOpenCommands,
-        )
-        .entries
-        .where((entry) => _commands.isEnabled(entry.value.commandId));
     final pageShortcuts = <SingleActivator, VoidCallback>{
       if (_commands.isEnabled('editor.cursorPageUp'))
         const SingleActivator(LogicalKeyboardKey.pageUp): () =>
@@ -36971,14 +36996,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       body: Focus(
         canRequestFocus: false,
         onKeyEvent: (_, event) {
-          final keyboard = HardwareKeyboard.instance;
-          for (final entry in shortcutBindings) {
-            if (entry.key.accepts(event, keyboard)) {
-              _runShortcutCommand(entry.value,
-                  event: event is KeyDownEvent ? event : null);
-              return KeyEventResult.handled;
-            }
+          if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+            return KeyEventResult.ignored;
           }
+          final result = _deferPlatformTextKey(event);
+          if (result != null) return result;
+          final binding = _keybindings.bindingForChord(
+            KeyChord.fromEvent(event),
+            matchesWhen: _matchesKeybindingContext,
+          );
+          if (binding != null) {
+            if (!_commands.isEnabled(binding.commandId) ||
+                event is KeyRepeatEvent &&
+                    _hierarchyOpenCommands.contains(binding.commandId)) {
+              return KeyEventResult.ignored;
+            }
+            _runShortcutCommand(binding,
+                event: event is KeyDownEvent ? event : null);
+            return KeyEventResult.handled;
+          }
+          final keyboard = HardwareKeyboard.instance;
           for (final entry in pageShortcuts.entries) {
             if (entry.key.accepts(event, keyboard)) {
               entry.value();
@@ -37030,6 +37067,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 child: AlulaTitleBar(
                   commands: _commands,
                   keybindings: _keybindings,
+                  matchesKeybindingContext: _matchesKeybindingContext,
                   windowTitle: windowTitle,
                   notificationButton:
                       notificationInTitleBar ? notificationButton : null,
@@ -37275,13 +37313,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || _disposing) return;
     final focus = FocusManager.instance.primaryFocus;
     final focusContext = focus?.context;
+    final editorTextFocus = focusContext?.mounted == true &&
+        (focusContext!.findAncestorWidgetOfExactType<RustTextInputField>() !=
+                null ||
+            _editorFocusNodes.values.any((node) => node.hasFocus));
+    final inputFocus = editorTextFocus ||
+        focusContext?.mounted == true &&
+            (focusContext!.widget is EditableText ||
+                focusContext.findAncestorWidgetOfExactType<EditableText>() !=
+                    null);
     _commands.context.setValues({
       'focusedView': _sidebarViewForFocus(focus) ?? '',
       'openEditorsFocus': _openEditorsListFocus.hasFocus,
-      'activeEditorTextFocus':
-          focusContext?.mounted == true &&
-          focusContext!.findAncestorWidgetOfExactType<RustTextInputField>() !=
-              null,
+      'activeEditorTextFocus': editorTextFocus,
+      'textInputFocus': editorTextFocus,
+      'editorFocus': editorTextFocus,
+      'inputFocus': inputFocus,
+      'filesExplorerFocus': _treeFocusNode.hasFocus && !inputFocus,
     });
     _syncNotificationFocusContext();
   }
@@ -37316,7 +37364,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       chord,
       matchesWhen: (condition) =>
           condition == KeybindingSet.notificationPrimaryActionWhen ||
-          _commands.context.matches(condition),
+          _matchesKeybindingContext(condition),
     );
     if (binding == null ||
         binding.commandId != 'notification.acceptPrimaryAction' ||
@@ -37325,7 +37373,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final fallback = _keybindings.bindingForChord(
       chord,
-      matchesWhen: _commands.context.matches,
+      matchesWhen: _matchesKeybindingContext,
     );
     unawaited(_dispatchNotificationPrimaryShortcut(
       FocusManager.instance.primaryFocus,
@@ -37352,7 +37400,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _runCommand('notification.acceptPrimaryAction');
       }
     } else if (fallback != null &&
-        _commands.context.matches(fallback.when) &&
+        _matchesKeybindingContext(fallback.when) &&
         _commands.isEnabled(fallback.commandId)) {
       _runCommand(fallback.commandId, arguments: fallback.arguments);
     }
@@ -37445,7 +37493,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final binding = _keybindings.bindingForChord(
       KeyChord.fromEvent(event),
-      matchesWhen: _commands.context.matches,
+      matchesWhen: _matchesKeybindingContext,
     );
     if (binding == null ||
         !_ToastFocusMovement.values.any(
@@ -37552,7 +37600,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final binding = _keybindings.bindingForChord(
       const KeyChord(key: LogicalKeyboardKey.escape),
-      matchesWhen: _commands.context.matches,
+      matchesWhen: _matchesKeybindingContext,
     );
     if (binding == null ||
         (binding.commandId != 'notifications.hideList' &&
@@ -42636,7 +42684,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final chord = KeyChord.fromEvent(event);
       final binding = _keybindings.bindingForChord(
         chord,
-        matchesWhen: _commands.context.matches,
+        matchesWhen: _matchesKeybindingContext,
       );
       if (binding == null || !_commands.isEnabled(binding.commandId)) {
         return KeyEventResult.ignored;
@@ -43204,7 +43252,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final keyboard = HardwareKeyboard.instance;
     final held = keyboard.logicalKeysPressed;
     final trigger = _keybindings
-        .resolveBindings(matchesWhen: _commands.context.matches)
+        .resolveBindings(matchesWhen: _matchesKeybindingContext)
         .entries
         .where((entry) =>
             entry.value.commandId == commandId &&
@@ -48022,7 +48070,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool matchesWhen(String? condition) => switch (condition) {
       'problemsViewFocus' => _problemsPanelFocus.hasFocus,
       'problemsFilterFocus' => _problemsFilterFocus.hasFocus,
-      _ => _commands.context.matches(condition),
+      _ => _matchesKeybindingContext(condition),
     };
     final binding = _keybindings.bindingForChord(chord, matchesWhen: matchesWhen);
     switch (binding?.commandId) {
@@ -48050,7 +48098,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_awaitingMoveSelectionChord ||
         _keybindings.hasSequencePrefix(
           chord,
-          matchesWhen: _commands.context.matches,
+          matchesWhen: _matchesKeybindingContext,
           isCommandEnabled: _commands.isEnabled,
         )) {
       return _handleCommandChord(event);

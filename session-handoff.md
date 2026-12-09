@@ -4,6 +4,9 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #203 处理同键候选和焦点选择。运行时位于 `keybindings.dart`、`workbench_page.dart`、`title_bar.dart` 和 `auxiliary_window.dart`。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-09-keybinding-precedence.md)
+- 本切片无已知实现阻塞。下一会话先核对 #203 关联 PR 的最终提交检查及合并状态，合入 main 后再读 #204。
+
 - Issue #202 实现 CFG-09 的共享 when 解析和用户键位诊断。更改位于 `context_keys.dart`、`keybindings.dart`、`workbench_page.dart`，专项覆盖帮助菜单、F9 和通知中心。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-09-context-keys.md)
 - 当前切片无已知实现阻塞。下次先核对 #202 关联 PR 的最终提交检查及合并状态，合入 main 后再读 #203。
 

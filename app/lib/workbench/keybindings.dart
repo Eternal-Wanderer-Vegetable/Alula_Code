@@ -184,6 +184,7 @@ class KeybindingBinding {
   }) : _priority = priority;
 
   final int _priority;
+  bool get isUserDefined => _priority > 0;
   final String commandId;
   final Object? arguments;
   final String? when;
@@ -395,8 +396,6 @@ class KeybindingSet {
   /// 默认键位表（命令 id → 键位串，逗号分隔可给一条命令多个键位）。
   static const Map<String, String> defaults = {
     'view.search': 'ctrl+shift+f',
-    focusNextSearchResultCommandId: 'f4',
-    focusPreviousSearchResultCommandId: 'shift+f4',
     findInExplorerFolderCommandId: 'shift+alt+f',
     focusOpenEditorsViewCommandId: 'ctrl+k e',
     copyFilePathCommandId: 'ctrl+alt+c',
@@ -458,6 +457,9 @@ class KeybindingSet {
     'togglePeekWidgetFocus': 'ctrl+k f2',
     'goToNextReference': 'f4',
     'goToPreviousReference': 'shift+f4',
+    // Workbench search result bindings have higher weight than Peek on F4.
+    focusNextSearchResultCommandId: 'f4',
+    focusPreviousSearchResultCommandId: 'shift+f4',
     'editor.action.revealDefinition': 'f12',
     'editor.showCallHierarchy': 'alt+shift+h',
     'editor.action.revealDefinitionAside': 'ctrl+k f12',
@@ -508,10 +510,8 @@ class KeybindingSet {
 
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
-    focusNextSearchResultCommandId:
-        'workspaceSearchHasResults && !referenceSearchVisible',
-    focusPreviousSearchResultCommandId:
-        'workspaceSearchHasResults && !referenceSearchVisible',
+    focusNextSearchResultCommandId: 'workspaceSearchHasResults',
+    focusPreviousSearchResultCommandId: 'workspaceSearchHasResults',
     findInExplorerFolderCommandId: 'explorerFolderFocused',
     'editor.action.clipboardCutAction': 'activeEditorTextFocus',
     'editor.action.clipboardCopyAction': 'activeEditorTextFocus',
@@ -898,24 +898,19 @@ class KeybindingSet {
     KeybindingBinding binding,
   ) {
     final entries = bindings.putIfAbsent(chord, () => <KeybindingBinding>[]);
-    if (binding.when == null) {
-      entries.clear();
-    } else {
-      entries.removeWhere((existing) => existing.when == binding.when);
-    }
     entries.add(binding);
-    while (entries.length > _maxChordBindings) {
-      var index = entries.indexWhere((candidate) =>
-          candidate.when != null &&
-          candidate.commandId != 'mergeEditor.acceptMerge');
-      if (index < 0) {
-        index = entries.indexWhere((candidate) => candidate.when != null);
-      }
-      if (index < 0) {
-        entries.removeAt(0);
-      } else {
-        entries.removeAt(index);
-      }
+    if (entries.length > _maxChordBindings) {
+      // Preserve defaults and the latest unconditional user fallback.
+      final fallback = entries.lastIndexWhere(
+        (entry) => entry.isUserDefined && entry.when == null,
+      );
+      final oldestUser = entries.indexed
+          .firstWhere(
+            (entry) => entry.$1 != fallback && entry.$2.isUserDefined,
+            orElse: () => (0, entries.first),
+          )
+          .$1;
+      entries.removeAt(oldestUser);
     }
   }
 
@@ -932,10 +927,11 @@ class KeybindingSet {
 
   static void _removeCommandFromAll<K>(
     Map<K, List<KeybindingBinding>> bindings,
-    String commandId,
-  ) {
+    String commandId, {
+    K? except,
+  }) {
     for (final key in bindings.keys.toList(growable: false)) {
-      _removeCommandFromBinding(bindings, key, commandId);
+      if (key != except) _removeCommandFromBinding(bindings, key, commandId);
     }
   }
 
@@ -987,13 +983,16 @@ class KeybindingSet {
           sequences.remove(sequence);
         }
       } else {
-        // Rebinding removes the command's defaults and earlier user bindings.
-        _removeCommandFromAll(map, commandId);
+        // Keep alternatives for this key while preserving the user's
+        // replacement of earlier spellings for the same command.
+        _removeCommandFromAll(map, commandId, except: chord);
         sequences.removeWhere((_, binding) => binding.commandId == commandId);
         final binding = KeybindingBinding(
           commandId: commandId,
           arguments: entry['args'],
-          when: condition is String ? condition : null,
+          when: condition is String && condition.trim().isNotEmpty
+              ? condition
+              : null,
           priority: index + 1,
         );
         if (chord != null) {
@@ -1113,26 +1112,90 @@ class KeybindingSet {
           (isCommandEnabled == null ||
               isCommandEnabled(entry.value.commandId)));
 
-  /// 命令 id → 展示键位串（菜单提示用，如 'Ctrl+Shift+P'）。
-  /// Rebinding removes the older entry, so the first remaining binding is the
-  /// command's active display chord.
-  String? shortcutFor(String commandId, {bool forNativeMenu = false}) {
+  /// Returns the highest-priority display binding for a command. With a
+  /// context, omit keys owned by rules for other commands in that context.
+  String? shortcutFor(
+    String commandId, {
+    bool forNativeMenu = false,
+    bool Function(String? condition)? matchesWhen,
+  }) {
     final resolvedId = keybindingCommandAliases[commandId] ?? commandId;
-    for (final e in _chordToCommands.entries) {
-      if (e.value.any((binding) => binding.commandId == resolvedId)) {
-        if (forNativeMenu && e.key.key is PhysicalKeyboardKey) return null;
-        return e.key._displayFor(keyboardLayout);
+    KeyChord? chord;
+    KeyChordSequence? sequence;
+    var priority = -1;
+    for (final entry in _chordToCommands.entries) {
+      final candidate = _bindingFor(
+        entry.value.where((binding) => binding.commandId == resolvedId),
+        matchesWhen: matchesWhen,
+      );
+      if (candidate == null || candidate._priority <= priority) continue;
+      if (matchesWhen != null &&
+          !_ownsDisplayChord(entry.key, candidate, matchesWhen)) {
+        continue;
+      }
+      chord = entry.key;
+      priority = candidate._priority;
+    }
+    for (final entry in _sequenceToCommand.entries) {
+      final candidate = entry.value;
+      if (candidate.commandId == resolvedId &&
+          candidate._priority > priority &&
+          (matchesWhen == null || matchesWhen(candidate.when))) {
+        sequence = entry.key;
+        priority = candidate._priority;
       }
     }
-    for (final e in _sequenceToCommand.entries) {
-      if (e.value.commandId == resolvedId) {
-        if (forNativeMenu) return null;
-        return e.key.chords
-            .map((chord) => chord._displayFor(keyboardLayout))
-            .join(' ');
-      }
+    if (sequence != null) {
+      if (forNativeMenu) return null;
+      return sequence.chords
+          .map((stroke) => stroke._displayFor(keyboardLayout))
+          .join(' ');
     }
-    return null;
+    if (forNativeMenu && chord?.key is PhysicalKeyboardKey) return null;
+    return chord?._displayFor(keyboardLayout);
+  }
+
+  bool _ownsDisplayChord(
+    KeyChord chord,
+    KeybindingBinding candidate,
+    bool Function(String?) matchesWhen,
+  ) {
+    final winner = bindingForChord(chord, matchesWhen: matchesWhen);
+    if (winner?.commandId != candidate.commandId) return false;
+    final layout = keyboardLayout;
+    if (layout == null) return true;
+    if (chord.key case final PhysicalKeyboardKey key) {
+      final logical = layout.getLogicalKeyForPhysicalKey(key);
+      if (logical == null) return true;
+      final competing = bindingForChord(
+        KeyChord(
+          key: logical,
+          control: chord.control,
+          shift: chord.shift,
+          alt: chord.alt,
+          meta: chord.meta,
+        ),
+        matchesWhen: matchesWhen,
+      );
+      return competing == null ||
+          competing.commandId == candidate.commandId ||
+          winner!._priority > competing._priority;
+    }
+    return !_chordToCommands.keys.any((other) {
+      final physical = other.key;
+      if (physical is! PhysicalKeyboardKey ||
+          other.control != chord.control ||
+          other.shift != chord.shift ||
+          other.alt != chord.alt ||
+          other.meta != chord.meta ||
+          layout.getLogicalKeyForPhysicalKey(physical) != chord.key) {
+        return false;
+      }
+      final competing = bindingForChord(other, matchesWhen: matchesWhen);
+      return competing != null &&
+          competing.commandId != candidate.commandId &&
+          competing._priority > winner!._priority;
+    });
   }
 }
 

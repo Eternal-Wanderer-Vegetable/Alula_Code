@@ -683,6 +683,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       return KeyEventResult.skipRemainingHandlers;
     }
     if (event is KeyDownEvent && _acceptingView && node.hasPrimaryFocus) {
+      if (_handleEditorGroupOrderKey(node, event, userOnly: true) ==
+          KeyEventResult.handled) {
+        return KeyEventResult.handled;
+      }
       final keyboard = HardwareKeyboard.instance;
       final isMac = defaultTargetPlatform == TargetPlatform.macOS;
       final command = isMac
@@ -1516,22 +1520,30 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     }
   }
 
-  KeyEventResult _handleEditorGroupOrderKey(FocusNode node, KeyEvent event) {
+  KeyEventResult _handleEditorGroupOrderKey(
+    FocusNode node,
+    KeyEvent event, {
+    bool userOnly = false,
+  }) {
     if (event is! KeyDownEvent || !_canFocusEditorGroup) {
       return KeyEventResult.ignored;
     }
     final chord = KeyChord.fromEvent(event);
     final bindings = _holdKeybindings ?? _defaultGroupFocusBindings;
-    final id = bindings.bindingForChord(chord, matchesWhen: (condition) {
-      if (condition == null) return true;
-      final context = _compactCommands.context;
-      context.setValues({
-        'editorFocus': _editorFocus.hasFocus,
-        'editorTextFocus': _editorFocus.hasPrimaryFocus,
-        'isAuxiliaryWindow': true,
-      });
-      return context.matches(condition);
-    })?.commandId;
+    final context = _compactCommands.context;
+    context.setValues({
+      'editorFocus': _editorFocus.hasFocus,
+      'editorTextFocus': _editorFocus.hasPrimaryFocus,
+      'textInputFocus': _editorFocus.hasPrimaryFocus,
+      'inputFocus': _editorFocus.hasPrimaryFocus,
+      'isAuxiliaryWindow': true,
+      'isAuxiliaryWindowFocused': _nativeWindowFocused != false,
+    });
+    final binding = bindings.bindingForChord(chord, matchesWhen: context.matches);
+    if (userOnly && binding?.isUserDefined != true) {
+      return KeyEventResult.ignored;
+    }
+    final id = binding?.commandId;
     if (id == null ||
         (!editorGroupEndTitles.containsKey(id) &&
             !editorGroupCycleTitles.containsKey(id) &&

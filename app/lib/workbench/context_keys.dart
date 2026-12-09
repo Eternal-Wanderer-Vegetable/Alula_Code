@@ -48,7 +48,10 @@ class ContextKeyService extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
-  bool matches(String? expression) {
+  bool matches(
+    String? expression, {
+    Map<String, Object?> overrides = const {},
+  }) {
     if (expression == null || expression.trim().isEmpty) return true;
     if (!_compiled.containsKey(expression)) {
       if (_compiled.length == _maxCachedExpressions) {
@@ -60,7 +63,11 @@ class ContextKeyService extends ChangeNotifier {
         _compiled[expression] = null;
       }
     }
-    return _compiled[expression]?.call(_readValue) ?? false;
+    final read = overrides.isEmpty
+        ? _readValue
+        : (String key) =>
+            overrides.containsKey(key) ? overrides[key] : _readValue(key);
+    return _compiled[expression]?.call(read) ?? false;
   }
 
   @override
