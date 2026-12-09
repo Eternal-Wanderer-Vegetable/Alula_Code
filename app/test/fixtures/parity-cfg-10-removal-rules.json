@@ -1,0 +1,96 @@
+[
+  {
+    "label": "same command has two user keys and retains its defaults",
+    "rules": [
+      {"key": "ctrl+alt+f9", "command": "workbench.action.quickOpen", "args": {"prefix": "first"}},
+      {"key": "ctrl+alt+f10", "command": "workbench.action.quickOpen", "args": {"prefix": "second"}}
+    ],
+    "checks": [
+      ["ctrl+alt+f9", "workbench.action.quickOpen", {"prefix": "first"}],
+      ["ctrl+alt+f10", "workbench.action.quickOpen", {"prefix": "second"}],
+      ["ctrl+p", "workbench.action.quickOpen", null, {}, true],
+      ["ctrl+e", "workbench.action.quickOpen", null, {}, true]
+    ]
+  },
+  {
+    "label": "file order resolves overlapping conditional rules with their arguments",
+    "rules": [
+      {"key": "ctrl+alt+f9", "command": "workbench.action.quickOpen", "when": "fixtureFocus", "args": ["first", 1]},
+      {"key": "ctrl+alt+f9", "command": "workbench.action.quickOpen", "when": "fixtureSelection", "args": ["second", 2]}
+    ],
+    "checks": [
+      ["ctrl+alt+f9", "workbench.action.quickOpen", ["first", 1], {"fixtureFocus": true}],
+      ["ctrl+alt+f9", "workbench.action.quickOpen", ["second", 2], {"fixtureFocus": true, "fixtureSelection": true}],
+      ["ctrl+alt+f9", null, null]
+    ]
+  },
+  {
+    "label": "targeted removal removes only the matching default",
+    "rules": [
+      {"key": "ctrl+p", "command": "workbench.action.quickOpen", "when": "fixtureFocus", "args": "user rule survives"},
+      {"key": "ctrl+p", "command": "-workbench.action.quickOpen"}
+    ],
+    "checks": [
+      ["ctrl+p", null, null],
+      ["ctrl+p", "workbench.action.quickOpen", "user rule survives", {"fixtureFocus": true}],
+      ["ctrl+e", "workbench.action.quickOpen", null, {}, true]
+    ]
+  },
+  {
+    "label": "a broader removal condition covers the more specific default",
+    "rules": [
+      {"key": "ctrl+shift+o", "command": "-workbench.action.gotoSymbol", "when": "!accessibilityHelpIsShown"}
+    ],
+    "checks": [
+      ["ctrl+shift+o", null, null],
+      ["ctrl+p", "workbench.action.quickOpen", null, {}, true]
+    ]
+  },
+  {
+    "label": "a narrower removal condition leaves the default available",
+    "rules": [
+      {"key": "ctrl+shift+o", "command": "-workbench.action.gotoSymbol", "when": "!accessibleViewIsShown && !accessibilityHelpIsShown && fixtureFocus"}
+    ],
+    "checks": [
+      ["ctrl+shift+o", "workbench.action.gotoSymbol", null, {"fixtureFocus": true}, true],
+      ["ctrl+shift+o", "workbench.action.gotoSymbol", null, {}, true]
+    ]
+  },
+  {
+    "label": "empty command only suppresses the selected key in its context",
+    "rules": [
+      {"key": "ctrl+p", "command": "", "when": "fixtureFocus"},
+      {"key": "ctrl+k ctrl+x", "command": "", "when": "fixtureFocus"}
+    ],
+    "checks": [
+      ["ctrl+p", "", null, {"fixtureFocus": true}],
+      ["ctrl+p", "workbench.action.quickOpen", null, {}, true],
+      ["ctrl+e", "workbench.action.quickOpen", null, {"fixtureFocus": true}, true],
+      ["ctrl+k ctrl+x", "", null, {"fixtureFocus": true}],
+      ["ctrl+k ctrl+x", "editor.action.trimTrailingWhitespace", null, {}, true]
+    ]
+  },
+  {
+    "label": "removal prefix preserves other commands sharing the sequence start",
+    "rules": [
+      {"key": "ctrl+k", "command": "-editor.action.trimTrailingWhitespace"}
+    ],
+    "checks": [
+      ["ctrl+k ctrl+x", null, null],
+      ["ctrl+k s", "workbench.action.files.saveAll", null, {}, true]
+    ]
+  },
+  {
+    "label": "command-only removal and later addition leave all other defaults",
+    "rules": [
+      {"command": "-workbench.action.quickOpen"},
+      {"key": "ctrl+alt+f9", "command": "workbench.action.quickOpen", "args": "new key"}
+    ],
+    "checks": [
+      ["ctrl+p", null, null],
+      ["ctrl+e", null, null],
+      ["ctrl+alt+f9", "workbench.action.quickOpen", "new key"],
+      ["ctrl+shift+o", "workbench.action.gotoSymbol", null, {}, true]
+    ]
+  }
+]

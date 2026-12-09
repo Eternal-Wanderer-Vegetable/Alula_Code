@@ -192,6 +192,7 @@ class KeybindingBinding {
   final int _defaultOrder;
   bool get isUserDefined => _priority > 0;
   final String commandId;
+  bool get isUnbound => commandId.isEmpty;
   final Object? arguments;
   final String? when;
 
@@ -383,6 +384,8 @@ typedef KeybindingConditionIssue = ({
   int? column,
   String message,
 });
+
+typedef _KeybindingRemoval = ({List<KeyChord> prefix, String? when});
 
 /// 键位集合：默认表 + 用户覆盖 → 可直接喂给 CallbackShortcuts 的映射。
 class KeybindingSet {
@@ -811,7 +814,7 @@ class KeybindingSet {
       }
     }
     final conditionIssues = <KeybindingConditionIssue>[];
-    _applyUserJson(map, sequences, userJson, conditionIssues);
+    _applyUserJson(map, sequences, userJson, conditionIssues, targetPlatform);
     return KeybindingSet._(map, sequences, conditionIssues);
   }
 
@@ -932,25 +935,27 @@ class KeybindingSet {
     }
   }
 
-  static void _removeCommandFromBinding<K>(
+  static void _applyRemovals<K>(
     Map<K, List<KeybindingBinding>> bindings,
-    K key,
-    String commandId,
+    Map<String, List<_KeybindingRemoval>> removals,
+    List<KeyChord> Function(K) strokes,
+    TargetPlatform platform,
   ) {
-    final entries = bindings[key];
-    if (entries == null) return;
-    entries.removeWhere((binding) => binding.commandId == commandId);
-    if (entries.isEmpty) bindings.remove(key);
-  }
-
-  static void _removeCommandFromAll<K>(
-    Map<K, List<KeybindingBinding>> bindings,
-    String commandId, {
-    K? except,
-  }) {
-    for (final key in bindings.keys.toList(growable: false)) {
-      if (key != except) _removeCommandFromBinding(bindings, key, commandId);
+    if (removals.isEmpty) return;
+    for (final entry in bindings.entries) {
+      final chord = strokes(entry.key);
+      entry.value.removeWhere((binding) {
+        final rules = removals[binding.commandId];
+        return rules != null &&
+            rules.any((rule) =>
+                rule.prefix.length <= chord.length &&
+                rule.prefix.indexed
+                    .every((stroke) => stroke.$2 == chord[stroke.$1]) &&
+                ContextKeyService.isIncludedIn(
+                    binding.when, rule.when, platform));
+      });
     }
+    bindings.removeWhere((_, candidates) => candidates.isEmpty);
   }
 
   static void _applyUserJson(
@@ -958,17 +963,26 @@ class KeybindingSet {
     Map<KeyChordSequence, List<KeybindingBinding>> sequences,
     String? userJson,
     List<KeybindingConditionIssue> conditionIssues,
+    TargetPlatform platform,
   ) {
     if (userJson == null) return;
     final decoded = _readUserRules(userJson);
+    final removals = <String, List<_KeybindingRemoval>>{};
+    final additions = <(Object, KeybindingBinding)>[];
     for (final (index, entry) in decoded.indexed) {
       if (entry is! Map) continue;
       final keySpec = entry['key'];
       final command = entry['command'];
-      if (keySpec is! String || command is! String) continue;
-      final sequence = parseChordSequence(keySpec);
-      final chord = sequence == null ? parseChord(keySpec) : null;
-      if (chord == null && sequence == null) continue;
+      if (command is! String) continue;
+      final remove = command.startsWith('-');
+      final sequence = keySpec is String ? parseChordSequence(keySpec) : null;
+      final chord =
+          sequence == null && keySpec is String ? parseChord(keySpec) : null;
+      if (chord == null &&
+          sequence == null &&
+          !(remove && (keySpec == null || keySpec == ''))) {
+        continue;
+      }
       final condition = entry['when'];
       final error = switch (condition) {
         null => null,
@@ -984,34 +998,36 @@ class KeybindingSet {
         ));
         continue;
       }
-      final remove = command.startsWith('-');
       final requestedId = remove ? command.substring(1) : command;
       final commandId = keybindingCommandAliases[requestedId] ?? requestedId;
+      final when =
+          condition is String && condition.trim().isNotEmpty ? condition : null;
       if (remove) {
-        // Remove only this command's binding; another context may own the chord.
-        if (chord != null) {
-          _removeCommandFromBinding(map, chord, commandId);
-        } else {
-          _removeCommandFromBinding(sequences, sequence!, commandId);
-        }
+        removals.putIfAbsent(commandId, () => []).add((
+          prefix: sequence?.chords ?? [if (chord != null) chord],
+          when: when,
+        ));
       } else {
-        // Keep alternatives for this key while preserving the user's
-        // replacement of earlier spellings for the same command.
-        _removeCommandFromAll(map, commandId, except: chord);
-        _removeCommandFromAll(sequences, commandId, except: sequence);
-        final binding = KeybindingBinding(
-          commandId: commandId,
-          arguments: entry['args'],
-          when: condition is String && condition.trim().isNotEmpty
-              ? condition
-              : null,
-          priority: index + 1,
-        );
-        if (chord != null) {
-          _appendChordBinding(map, chord, binding);
-        } else {
-          _appendChordBinding(sequences, sequence!, binding);
-        }
+        additions.add((
+          chord ?? sequence!,
+          KeybindingBinding(
+            commandId: commandId,
+            arguments: entry['args'],
+            when: when,
+            priority: index + 1,
+          ),
+        ));
+      }
+    }
+    _applyRemovals(map, removals, (chord) => [chord], platform);
+    _applyRemovals(
+        sequences, removals, (sequence) => sequence.chords, platform);
+    for (final (key, binding) in additions) {
+      switch (key) {
+        case KeyChord():
+          _appendChordBinding(map, key, binding);
+        case KeyChordSequence():
+          _appendChordBinding(sequences, key, binding);
       }
     }
   }
@@ -1079,10 +1095,11 @@ class KeybindingSet {
   /// Context-bound collisions keep the unconditional binding as fallback.
   Map<SingleActivator, String> resolve() => {
         for (final e in _chordToCommands.entries)
-          e.key.toActivator(): (_bindingFor(e.value,
+          if ((_bindingFor(e.value,
                       matchesWhen: (condition) => condition == null) ??
                   e.value.last)
-              .commandId,
+              case final binding when !binding.isUnbound)
+            e.key.toActivator(): binding.commandId,
       };
 
   /// Resolve each chord to its last binding matching the active context.
@@ -1098,7 +1115,9 @@ class KeybindingSet {
               (binding) => !excludeCommands.contains(binding.commandId),
             );
       final binding = _bindingFor(candidates, matchesWhen: matchesWhen);
-      if (binding != null) result[e.key.toActivator()] = binding;
+      if (binding != null && !binding.isUnbound) {
+        result[e.key.toActivator()] = binding;
+      }
     }
     // A physical and a logical rule can match the same event. Visit user
     // rules in file precedence order, before defaults.
@@ -1203,7 +1222,9 @@ class KeybindingSet {
         continue;
       }
       final candidate = _bindingFor(
-        allows == null ? rules : rules.where(allows),
+        allows == null
+            ? rules
+            : rules.where((binding) => binding.isUnbound || allows(binding)),
         matchesWhen: matchesWhen,
       );
       if (candidate != null &&

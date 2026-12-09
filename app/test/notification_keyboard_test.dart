@@ -169,7 +169,8 @@ void main() {
       expect(center.centerVisible, isFalse);
       await _sendReboundChord(tester);
       expect(center.centerVisible, isTrue);
-    }, keybindings: '[{"key":"alt+f10","command":"notifications.showList"}]');
+    }, keybindings: '[{"key":"ctrl+k ctrl+shift+n","command":"-notifications.showList"},'
+        '{"key":"alt+f10","command":"notifications.showList"}]');
   });
 
   testWidgets('toast focus commands navigate newest to oldest and hand off',
@@ -398,7 +399,8 @@ void main() {
       await tester.pump();
       await _sendReboundChord(tester);
       expect(center.items, isEmpty);
-    }, keybindings: '[{"key":"alt+f10","command":"notification.clear"}]');
+    }, keybindings: '[{"key":"delete","command":"-notification.clear"},'
+        '{"key":"alt+f10","command":"notification.clear"}]');
   });
   testWidgets(
       'fixed notification command IDs and old bindings use the same actions',

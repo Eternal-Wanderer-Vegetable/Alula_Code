@@ -130,7 +130,7 @@ void main() {
             )
             .values
             .where((binding) => binding.commandId == 'mergeEditor.acceptMerge'),
-        hasLength(1),
+        hasLength(2),
       );
       expect(
         rebound

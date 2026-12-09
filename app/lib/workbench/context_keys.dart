@@ -23,6 +23,49 @@ class ContextKeyService extends ChangeNotifier {
     }
   }
 
+  /// Whether the default condition falls entirely within a removal condition.
+  static bool isIncludedIn(
+    String? condition,
+    String? removal,
+    TargetPlatform platform,
+  ) {
+    if (removal == null) return true;
+    final constants = {
+      'isMac': platform == TargetPlatform.macOS,
+      'isMacNative': platform == TargetPlatform.macOS && !kIsWeb,
+      'isWindows': platform == TargetPlatform.windows,
+      'isLinux': platform == TargetPlatform.linux,
+      'isWeb': kIsWeb,
+    };
+    try {
+      final target = _normalizedCondition(removal, constants);
+      if (target == null) return false;
+      if (target.any((term) => term.isEmpty)) return true;
+      final original = _normalizedCondition(condition, constants);
+      if (original == null) return false;
+      if (original.isEmpty) return true;
+      if (original.length > 1) {
+        // The fixed resolver requires each whole OR branch to be present.
+        return target.length > 1 &&
+            original
+                .every((term) => target.any((other) => setEquals(term, other)));
+      }
+      final term = original.single;
+      if (term.isEmpty) return false;
+      return target.any(term.containsAll);
+    } on FormatException {
+      return false;
+    }
+  }
+
+  static List<Set<_ContextAtom>>? _normalizedCondition(
+    String? expression,
+    Map<String, bool> constants,
+  ) =>
+      expression == null || expression.trim().isEmpty
+          ? [<_ContextAtom>{}]
+          : _ContextExpressionParser(expression).parse().disjunction(constants);
+
   Object? _readValue(String key) =>
       _booleanReaders[key]?.call() ??
       (_values.containsKey(key) ? _values[key] : _missing);
@@ -81,7 +124,118 @@ class ContextKeyService extends ChangeNotifier {
 
 const _missing = Object();
 typedef _ReadContextValue = Object? Function(String);
-typedef _ContextPredicate = bool Function(_ReadContextValue);
+typedef _ContextEvaluator = bool Function(_ReadContextValue);
+typedef _ContextAtom = ({
+  String key,
+  String operation,
+  Object? operand,
+  bool negated,
+});
+
+sealed class _ContextPredicate {
+  bool call(_ReadContextValue read);
+
+  /// Expands only for removal comparison. An oversized expression is
+  /// evaluated normally during dispatch and left in place during removal.
+  List<Set<_ContextAtom>>? disjunction(Map<String, bool> constants);
+}
+
+class _ConstantPredicate extends _ContextPredicate {
+  _ConstantPredicate(this.value);
+  final bool value;
+
+  @override
+  bool call(_ReadContextValue read) => value;
+
+  @override
+  List<Set<_ContextAtom>> disjunction(Map<String, bool> constants) =>
+      value ? [<_ContextAtom>{}] : [];
+}
+
+class _AtomicPredicate extends _ContextPredicate {
+  _AtomicPredicate(String key, String operation, Object? operand, bool negated,
+      this.evaluate)
+      : atom = (
+          key: key,
+          operation: operation,
+          operand: operand,
+          negated: negated
+        );
+
+  final _ContextAtom atom;
+  final _ContextEvaluator evaluate;
+
+  @override
+  bool call(_ReadContextValue read) => evaluate(read);
+
+  @override
+  List<Set<_ContextAtom>> disjunction(Map<String, bool> constants) {
+    final constant = constants[atom.key];
+    if (constant != null) {
+      final value = switch (atom.operation) {
+        'truthy' => constant,
+        '==' => atom.operand == '$constant',
+        _ => null,
+      };
+      if (value != null) return value != atom.negated ? [<_ContextAtom>{}] : [];
+    }
+    return [
+      {atom}
+    ];
+  }
+}
+
+class _CompoundPredicate extends _ContextPredicate {
+  _CompoundPredicate(this.terms, {required this.conjunction});
+  final List<_ContextPredicate> terms;
+  final bool conjunction;
+
+  @override
+  bool call(_ReadContextValue read) => conjunction
+      ? terms.every((term) => term(read))
+      : terms.any((term) => term(read));
+
+  @override
+  List<Set<_ContextAtom>>? disjunction(Map<String, bool> constants) {
+    const maxTerms = 128;
+    var result = conjunction ? [<_ContextAtom>{}] : <Set<_ContextAtom>>[];
+    for (final term in terms) {
+      final alternatives = term.disjunction(constants);
+      if (alternatives == null) return null;
+      if (conjunction) {
+        if (alternatives.isEmpty) return [];
+        if (result.length * alternatives.length > maxTerms) return null;
+        result = [
+          for (final left in result)
+            for (final right in alternatives)
+              if (!left.any((atom) => right.contains(_opposite(atom))))
+                {...left, ...right},
+        ];
+      } else {
+        if (alternatives.any((part) => part.isEmpty)) return [<_ContextAtom>{}];
+        if (result.length + alternatives.length > maxTerms) return null;
+        result.addAll(alternatives);
+      }
+    }
+    final unique = <Set<_ContextAtom>>[];
+    for (final term in result) {
+      if (term.length == 1 &&
+          unique.any((other) =>
+              other.length == 1 && other.contains(_opposite(term.single)))) {
+        return [<_ContextAtom>{}];
+      }
+      if (!unique.any((other) => setEquals(term, other))) unique.add(term);
+    }
+    return unique;
+  }
+
+  static _ContextAtom _opposite(_ContextAtom atom) => (
+        key: atom.key,
+        operation: atom.operation,
+        operand: atom.operand,
+        negated: !atom.negated,
+      );
+}
 
 enum _TokenKind { word, quoted, regex, operator, end }
 
@@ -123,9 +277,7 @@ class _ContextExpressionParser {
     while (_match('||')) {
       terms.add(_parseAnd(negate));
     }
-    return negate
-        ? (read) => terms.every((term) => term(read))
-        : (read) => terms.any((term) => term(read));
+    return _CompoundPredicate(terms, conjunction: negate);
   }
 
   _ContextPredicate _parseAnd(bool negate) {
@@ -135,9 +287,7 @@ class _ContextExpressionParser {
     while (_match('&&')) {
       terms.add(_parseTerm(negate));
     }
-    return negate
-        ? (read) => terms.any((term) => term(read))
-        : (read) => terms.every((term) => term(read));
+    return _CompoundPredicate(terms, conjunction: !negate);
   }
 
   _ContextPredicate _parseTerm(bool inheritedNegation) {
@@ -158,11 +308,14 @@ class _ContextExpressionParser {
     }
     _advance();
     if (token.text == 'true' || token.text == 'false') {
-      return (_) => (token.text == 'true') != negate;
+      return _ConstantPredicate((token.text == 'true') != negate);
     }
-    if (unary) return (read) => _truthy(read(token.text)) != negate;
+    if (unary) return _truthTest(token.text, negate);
     return _parseComparison(token.text, negate);
   }
+
+  _ContextPredicate _truthTest(String key, bool negate) => _AtomicPredicate(
+      key, 'truthy', null, negate, (read) => _truthy(read(key)) != negate);
 
   _ContextPredicate _parseComparison(String key, bool negate) {
     if (_match('=~')) {
@@ -172,7 +325,19 @@ class _ContextExpressionParser {
       }
       final pattern = _parseRegex(token);
       _advance();
-      return (read) => pattern.hasMatch(_asString(read(key))) != negate;
+      return _AtomicPredicate(
+        key,
+        '=~',
+        (
+          pattern.pattern,
+          pattern.isCaseSensitive,
+          pattern.isMultiLine,
+          pattern.isDotAll,
+          pattern.isUnicode
+        ),
+        negate,
+        (read) => pattern.hasMatch(_asString(read(key))) != negate,
+      );
     }
     final op = _current.text;
     if (op == 'not' || op == 'in') {
@@ -180,7 +345,8 @@ class _ContextExpressionParser {
       if (op == 'not' && !_match('in')) _error('Expected "in" after "not"');
       final collection = _value().text;
       final excluded = (op == 'not') != negate;
-      return (read) => _contains(read(collection), read(key)) != excluded;
+      return _AtomicPredicate(key, 'in', collection, excluded,
+          (read) => _contains(read(collection), read(key)) != excluded);
     }
     switch (op) {
       case '==':
@@ -190,7 +356,12 @@ class _ContextExpressionParser {
         _advance();
         final expected = _value();
         final unequal = op.startsWith('!') != negate;
-        return (read) => _equals(read(key), expected) != unequal;
+        if (expected.kind == _TokenKind.word) {
+          if (expected.text == 'true') return _truthTest(key, unequal);
+          if (expected.text == 'false') return _truthTest(key, !unequal);
+        }
+        return _AtomicPredicate(key, '==', expected.text, unequal,
+            (read) => _equals(read(key), expected) != unequal);
       case '<':
       case '<=':
       case '>':
@@ -202,7 +373,9 @@ class _ContextExpressionParser {
         final relation = negate
             ? const {'<': '>=', '<=': '>', '>': '<=', '>=': '<'}[op]!
             : op;
-        return (read) {
+        final opposite = relation == '>' || relation == '>=';
+        final comparison = relation == '<' || relation == '>=' ? '<' : '<=';
+        return _AtomicPredicate(key, comparison, expected, opposite, (read) {
           final actual = _parseFloat(_asString(read(key)));
           return switch (relation) {
             '<' => actual < expected,
@@ -210,9 +383,9 @@ class _ContextExpressionParser {
             '>' => actual > expected,
             _ => actual >= expected,
           };
-        };
+        });
       default:
-        return (read) => _truthy(read(key)) != negate;
+        return _truthTest(key, negate);
     }
   }
 
