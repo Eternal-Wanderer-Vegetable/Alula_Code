@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-09 / feat-029 when 表达式（Issue #202）
+
+- 菜单、命令和键位共用正则、比较和集合表达式。损坏规则在通知中心显示条目位置。固定版 Windows 对拍 56/56，工作台复验菜单显隐、F9 分发和同键后备规则。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-09-context-keys.md)
+
 ### P07 CFG-08 / feat-029 组合输入与快捷键分发（Issue #201）
 
 - 保留编辑器、搜索和快速选择器中的 IME 与 AltGr 输入。Windows 原生与固定版比较了德语 AltGr、美式国际死键、微软拼音和正常 Ctrl+Alt。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-08-composition-shortcuts.md)

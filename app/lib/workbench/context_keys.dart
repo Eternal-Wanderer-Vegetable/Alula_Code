@@ -1,16 +1,34 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
-/// Workbench context values used to decide whether commands are visible or
-/// enabled. Expressions support identifiers, `!`, `&&`, `||`, `==`, `!=`, and
-/// parentheses. Invalid expressions fail closed.
+/// Workbench context values and shared when-clause evaluation for commands,
+/// menus, and keybindings.
 class ContextKeyService extends ChangeNotifier {
   ContextKeyService({Map<String, bool Function()> booleanReaders = const {}})
       : _booleanReaders = Map.of(booleanReaders);
 
   final Map<String, bool Function()> _booleanReaders;
   final Map<String, Object?> _values = {};
+  final Map<String, _ContextPredicate?> _compiled = {};
+  static const _maxCachedExpressions = 256;
 
-  Object? operator [](String key) => _booleanReaders[key]?.call() ?? _values[key];
+  static FormatException? validationError(String expression) {
+    if (expression.trim().isEmpty) return null;
+    try {
+      _ContextExpressionParser(expression).parse();
+      return null;
+    } on FormatException catch (error) {
+      return error;
+    }
+  }
+
+  Object? _readValue(String key) =>
+      _booleanReaders[key]?.call() ??
+      (_values.containsKey(key) ? _values[key] : _missing);
+
+  Object? operator [](String key) =>
+      _booleanReaders[key]?.call() ?? _values[key];
 
   void setValue(String key, Object? value) {
     if (_values.containsKey(key) && _values[key] == value) return;
@@ -32,113 +50,307 @@ class ContextKeyService extends ChangeNotifier {
 
   bool matches(String? expression) {
     if (expression == null || expression.trim().isEmpty) return true;
-    try {
-      final parser = _ContextExpressionParser(expression, this);
-      final result = parser.parse();
-      return result == true && parser.isAtEnd;
-    } on FormatException {
-      return false;
+    if (!_compiled.containsKey(expression)) {
+      if (_compiled.length == _maxCachedExpressions) {
+        _compiled.remove(_compiled.keys.first);
+      }
+      try {
+        _compiled[expression] = _ContextExpressionParser(expression).parse();
+      } on FormatException {
+        _compiled[expression] = null;
+      }
     }
+    return _compiled[expression]?.call(_readValue) ?? false;
   }
 
   @override
   void dispose() {
     _booleanReaders.clear();
     _values.clear();
+    _compiled.clear();
     super.dispose();
   }
 }
 
+const _missing = Object();
+typedef _ReadContextValue = Object? Function(String);
+typedef _ContextPredicate = bool Function(_ReadContextValue);
+
+enum _TokenKind { word, quoted, regex, operator, end }
+
+class _Token {
+  const _Token(this.kind, this.text, this.offset);
+
+  final _TokenKind kind;
+  final String text;
+  final int offset;
+}
+
 class _ContextExpressionParser {
-  _ContextExpressionParser(String source, this.context)
-      : _tokens = _tokenize(source);
+  _ContextExpressionParser(this.source);
 
-  final ContextKeyService context;
-  final List<String> _tokens;
-  int _position = 0;
+  final String source;
+  int _offset = 0;
+  int _depth = 0;
+  late _Token _current = _nextToken();
 
-  bool get isAtEnd => _position == _tokens.length;
+  static final _space = RegExp(r'\s+');
+  static final _operator = RegExp(r'===|!==|==|!=|=~|>=|<=|&&|\|\||[!()<>]');
+  static final _word =
+      RegExp(r'[a-zA-Z0-9_<>\-./\\:*?+\[\]^,#@;%"$\p{L}]+', unicode: true);
+  static final _singleQuote = RegExp(r"'([^']*)'");
+  static final _doubleQuote = RegExp(r'"(?:\\.|[^"\\])*"');
+  static final _regex =
+      RegExp(r'/(?:\\.|[^/\\\[]|\[(?:\\.|[^\\\]])*\])*/[a-zA-Z]*');
 
-  Object? parse() {
-    final value = _parseOr();
-    if (!isAtEnd) throw const FormatException('Unexpected token');
-    return value;
+  _ContextPredicate parse() {
+    final result = _parseOr(false);
+    if (_current.kind != _TokenKind.end) _error('Unexpected token');
+    return result;
   }
 
-  Object? _parseOr() {
-    var value = _parseAnd();
+  _ContextPredicate _parseOr(bool negate) {
+    final first = _parseAnd(negate);
+    if (!_match('||')) return first;
+    final terms = [first, _parseAnd(negate)];
     while (_match('||')) {
-      final right = _parseAnd();
-      value = _truthy(value) || _truthy(right);
+      terms.add(_parseAnd(negate));
     }
-    return value;
+    return negate
+        ? (read) => terms.every((term) => term(read))
+        : (read) => terms.any((term) => term(read));
   }
 
-  Object? _parseAnd() {
-    var value = _parseUnary();
+  _ContextPredicate _parseAnd(bool negate) {
+    final first = _parseTerm(negate);
+    if (!_match('&&')) return first;
+    final terms = [first, _parseTerm(negate)];
     while (_match('&&')) {
-      final right = _parseUnary();
-      value = _truthy(value) && _truthy(right);
+      terms.add(_parseTerm(negate));
     }
-    return value;
+    return negate
+        ? (read) => terms.any((term) => term(read))
+        : (read) => terms.every((term) => term(read));
   }
 
-  Object? _parseUnary() {
-    if (_match('!')) return !_truthy(_parseUnary());
+  _ContextPredicate _parseTerm(bool inheritedNegation) {
+    final unary = _match('!');
+    final negate = unary != inheritedNegation;
     if (_match('(')) {
-      final value = _parseOr();
-      if (!_match(')')) throw const FormatException('Missing )');
-      return value;
+      if (++_depth > 128) _error('Context expression nests too deeply');
+      final predicate = _parseOr(negate);
+      _depth--;
+      if (!_match(')')) _error('Expected closing parenthesis');
+      return predicate;
     }
-    final left = _parseValue();
-    if (_match('==')) return left == _parseValue();
-    if (_match('!=')) return left != _parseValue();
-    return left;
+    final token = _current;
+    if (token.kind != _TokenKind.word ||
+        token.text == 'in' ||
+        token.text == 'not') {
+      _error('Expected context key or expression');
+    }
+    _advance();
+    if (token.text == 'true' || token.text == 'false') {
+      return (_) => (token.text == 'true') != negate;
+    }
+    if (unary) return (read) => _truthy(read(token.text)) != negate;
+    return _parseComparison(token.text, negate);
   }
 
-  Object? _parseValue() {
-    if (isAtEnd) throw const FormatException('Missing value');
-    final token = _tokens[_position++];
-    if (token.startsWith('"')) {
-      return token.substring(1, token.length - 1);
+  _ContextPredicate _parseComparison(String key, bool negate) {
+    if (_match('=~')) {
+      final token = _current;
+      if (token.kind != _TokenKind.regex) {
+        _error('Expected a regular expression');
+      }
+      final pattern = _parseRegex(token);
+      _advance();
+      return (read) => pattern.hasMatch(_asString(read(key))) != negate;
     }
-    if (token == 'true') return true;
-    if (token == 'false') return false;
-    if (token == 'null') return null;
-    if (RegExp(r'^\d+$').hasMatch(token)) return int.parse(token);
-    if (const {'&&', '||', '==', '!=', ')', '('}.contains(token)) {
-      throw const FormatException('Expected value');
+    final op = _current.text;
+    if (op == 'not' || op == 'in') {
+      _advance();
+      if (op == 'not' && !_match('in')) _error('Expected "in" after "not"');
+      final collection = _value().text;
+      final excluded = (op == 'not') != negate;
+      return (read) => _contains(read(collection), read(key)) != excluded;
     }
-    return context[token];
+    switch (op) {
+      case '==':
+      case '===':
+      case '!=':
+      case '!==':
+        _advance();
+        final expected = _value();
+        final unequal = op.startsWith('!') != negate;
+        return (read) => _equals(read(key), expected) != unequal;
+      case '<':
+      case '<=':
+      case '>':
+      case '>=':
+        _advance();
+        final expected = _parseFloat(_value().text);
+        // Code-OSS negates a numeric relation by using its opposite relation.
+        // Both relations reject values that have no numeric prefix.
+        final relation = negate
+            ? const {'<': '>=', '<=': '>', '>': '<=', '>=': '<'}[op]!
+            : op;
+        return (read) {
+          final actual = _parseFloat(_asString(read(key)));
+          return switch (relation) {
+            '<' => actual < expected,
+            '<=' => actual <= expected,
+            '>' => actual > expected,
+            _ => actual >= expected,
+          };
+        };
+      default:
+        return (read) => _truthy(read(key)) != negate;
+    }
   }
 
-  bool _match(String token) {
-    if (isAtEnd || _tokens[_position] != token) return false;
-    _position++;
+  _Token _value() {
+    final result = _current;
+    if (result.kind == _TokenKind.quoted ||
+        (result.kind == _TokenKind.word && result.text != 'not')) {
+      _advance();
+      return result;
+    }
+    // Code-OSS treats an omitted comparison value as an empty string.
+    return _Token(_TokenKind.word, '', result.offset);
+  }
+
+  bool _match(String text) {
+    if ((_current.kind != _TokenKind.operator &&
+            _current.kind != _TokenKind.word) ||
+        _current.text != text) {
+      return false;
+    }
+    _advance();
     return true;
+  }
+
+  void _advance() => _current = _nextToken();
+
+  Never _error(String message) =>
+      throw FormatException(message, source, _current.offset);
+
+  _Token _nextToken() {
+    _offset = _space.matchAsPrefix(source, _offset)?.end ?? _offset;
+    final start = _offset;
+    if (start == source.length) return _Token(_TokenKind.end, '', start);
+    final character = source[start];
+    final (matcher, kind) = switch (character) {
+      "'" => (_singleQuote, _TokenKind.quoted),
+      '"' => (_doubleQuote, _TokenKind.quoted),
+      '/' => (_regex, _TokenKind.regex),
+      _ => (_operator, _TokenKind.operator),
+    };
+    var match = matcher.matchAsPrefix(source, start);
+    var tokenKind = kind;
+    if (match == null && kind == _TokenKind.operator) {
+      match = _word.matchAsPrefix(source, start);
+      tokenKind = _TokenKind.word;
+    }
+    if (match == null) throw FormatException('Invalid token', source, start);
+    _offset = match.end;
+    final lexeme = match[0]!;
+    if (character == '"') {
+      // Continue accepting Alula's existing double-quoted conditions.
+      try {
+        return _Token(tokenKind, jsonDecode(lexeme) as String, start);
+      } on FormatException catch (error) {
+        throw FormatException(
+          error.message,
+          source,
+          start + (error.offset ?? 0),
+        );
+      }
+    }
+    return _Token(tokenKind, character == "'" ? match[1]! : lexeme, start);
+  }
+
+  RegExp _parseRegex(_Token token) {
+    final last = token.text.lastIndexOf('/');
+    final flags = token.text.substring(last + 1).replaceAll(RegExp('[gy]'), '');
+    if (flags.split('').toSet().length != flags.length ||
+        flags.contains(RegExp('[^imsu]'))) {
+      _error('Invalid regular expression flags');
+    }
+    try {
+      return RegExp(
+        token.text.substring(1, last),
+        caseSensitive: !flags.contains('i'),
+        multiLine: flags.contains('m'),
+        dotAll: flags.contains('s'),
+        unicode: flags.contains('u'),
+      );
+    } on FormatException {
+      _error('Invalid regular expression');
+    }
   }
 
   static bool _truthy(Object? value) => switch (value) {
         null => false,
         bool b => b,
-        num n => n != 0,
+        num n => n != 0 && !n.isNaN,
         String s => s.isNotEmpty,
-        _ => true,
+        _ => !identical(value, _missing),
       };
 
-  static List<String> _tokenize(String source) {
-    source = source.trim();
-    final tokens = <String>[];
-    final matcher = RegExp(
-      r'\s*(\&\&|\|\||==|!=|[!()]|"(?:\\.|[^"\\])*"|[A-Za-z_][A-Za-z0-9_.-]*|\d+)',
-    );
-    var offset = 0;
-    while (offset < source.length) {
-      final match = matcher.matchAsPrefix(source, offset);
-      if (match == null) throw const FormatException('Invalid expression');
-      tokens.add(match.group(1)!);
-      offset = match.end;
+  static bool _equals(Object? actual, _Token expected) {
+    if (expected.kind == _TokenKind.word) {
+      if (expected.text == 'true') return _truthy(actual);
+      if (expected.text == 'false') return !_truthy(actual);
     }
-    return tokens;
+    if (actual == null || identical(actual, _missing)) return false;
+    if (actual is num || actual is bool) {
+      final literal = expected.text.trim();
+      final numeric = literal.isEmpty ? 0 : num.tryParse(literal);
+      return numeric == (actual is bool ? (actual ? 1 : 0) : actual);
+    }
+    return _asString(actual) == expected.text;
+  }
+
+  static bool _contains(Object? collection, Object? item) {
+    final windowsFileUri = defaultTargetPlatform == TargetPlatform.windows &&
+        item is String &&
+        item.startsWith('file:///');
+    bool same(Object? element) {
+      if (windowsFileUri && element is String) {
+        return element.toLowerCase() == item.toLowerCase();
+      }
+      return identical(element, item) ||
+          (element is num &&
+              item is num &&
+              (element == item || element.isNaN && item.isNaN)) ||
+          (element is String && item is String && element == item);
+    }
+
+    return switch (collection) {
+      final List<Object?> list => list.any(same),
+      final Map<Object?, Object?> map when item is String => map.keys.any(same),
+      _ => false,
+    };
+  }
+
+  static String _asString(Object? value) {
+    if (identical(value, _missing)) return 'undefined';
+    return switch (value) {
+      final List<Object?> list =>
+        list.map((item) => item == null ? '' : _asString(item)).join(','),
+      Map<Object?, Object?>() => '[object Object]',
+      num number when number.isFinite && number == number.truncateToDouble() =>
+        number.toInt().toString(),
+      _ => value.toString(),
+    };
+  }
+
+  static final _numericPrefix =
+      RegExp(r'^[+-]?(?:Infinity|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)');
+
+  static double _parseFloat(String value) {
+    final prefix = _numericPrefix.stringMatch(value.trimLeft());
+    return prefix == null ? double.nan : double.tryParse(prefix) ?? double.nan;
   }
 }

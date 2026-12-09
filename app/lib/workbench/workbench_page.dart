@@ -1471,6 +1471,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     FocusManager.instance.addListener(_onWorkbenchFocusChanged);
     _sourceFilterSnapshot = _notifications.sourceFilters;
     _notifications.allowOptionalToast = _optionalToastAdmission;
+    if (_keybindings.conditionIssues.isNotEmpty) {
+      final details = _keybindings.conditionIssues.map((issue) {
+        final column = issue.column == null ? '' : '，when 第 ${issue.column} 列';
+        return '第 ${issue.entryNumber} 项（${issue.command}$column） ${issue.message}';
+      }).join('\n');
+      _notifications.notify(
+        severity: WorkbenchNotificationSeverity.warning,
+        source: '键盘快捷方式',
+        sourceId: 'alula.keybindings',
+        message: '已跳过 when 无效的键位规则\n'
+            '${widget.keybindingsStore.resolvePath()}\n$details',
+      );
+    }
     _notifications.addListener(_onNotificationsChanged);
     _onWorkbenchFocusChanged();
     unawaited(_refreshNativeFullscreen());
