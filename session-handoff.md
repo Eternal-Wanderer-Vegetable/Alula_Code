@@ -4,8 +4,11 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #212 交付命令面板开关、诊断日志展示、按键及真实分派观测。实现见 keybinding_troubleshooting.dart、keybindings.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-12-keybinding-troubleshooting.md)
+- 下一会话先核对 #212 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #213。
+
 - Issue #211 交付键位行操作、When 条件、默认复位及配置冲突恢复。实现见 keybinding_editing.dart、keybindings_table.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybinding-row-edits.md)
-- 下一会话先核对 #211 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #212。
+- #211 已由 [PR #305](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/305) 合入 main。[原生 Linux 键位行编辑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48335451022/job/148415135370) 通过。
 
 - Issue #210 交付键位录制、定义保存和系统布局入口。实现位于 keybinding_recording.dart、keyboard_layout_settings.dart、keybindings_table.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybinding-recording.md)
 - #210 已由 [PR #304](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/304) 合入 main。两套布局的 [原生 Linux 录制和写盘](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48328010466/job/148388348709) 通过。
