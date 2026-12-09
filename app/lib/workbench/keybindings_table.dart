@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl4x/collation.dart';
 
 import 'commands.dart';
+import 'context_keys.dart';
 import 'keybindings.dart';
 
 const keybindingsTableCommandId = 'workbench.action.openGlobalKeybindings';
@@ -21,12 +22,14 @@ final _keybindingTableCollation = Collation();
 
 List<KeybindingTableRow> keybindingTableRows(
   KeybindingSet keys,
-  Iterable<Command> commands,
-) {
+  Iterable<Command> commands, {
+  bool sortByPrecedence = false,
+}) {
   final descriptions = {for (final command in commands) command.id: command};
   final rows = <KeybindingTableRow>{};
   final bound = <String>{};
-  for (final (:binding, :label) in keys.bindings) {
+  final bindings = sortByPrecedence ? keys.bindingsByPrecedence : keys.bindings;
+  for (final (:binding, :label) in bindings) {
     rows.add((
       command: binding.commandId,
       label: descriptions[binding.commandId]?.label ?? '',
@@ -52,6 +55,7 @@ List<KeybindingTableRow> keybindingTableRows(
       user: defaultBound.contains(command.id),
     ));
   }
+  if (sortByPrecedence) return rows.toList();
   final sorted = rows.indexed.toList();
   sorted.sort((a, b) {
     final (leftOrder, left) = a;
@@ -72,9 +76,137 @@ List<KeybindingTableRow> keybindingTableRows(
   return [for (final (_, row) in sorted) row];
 }
 
+final _commandQuery = RegExp(r'@command:\s*([^+]+)', caseSensitive: false);
+final _whenQuery = RegExp(r'\+when:\s*(.+)', caseSensitive: false);
+final _sourceQuery =
+    RegExp(r'@source:\s*(user|default|system|extension)', caseSensitive: false);
+final _extensionQuery = RegExp(r'@ext:\s*(".+"|\S+)', caseSensitive: false);
+final _keyQuery = RegExp(r'@keybinding:\s*(".+"|\S+)', caseSensitive: false);
+final _whitespace = RegExp(r'\s+');
+final _shortcutSeparators = RegExp(r'[+\s]+');
+final _wordBreak = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+final _camelBreak = RegExp(r'([a-z0-9])([A-Z])');
+
+List<KeybindingTableRow> filterKeybindingTableRows(
+    List<KeybindingTableRow> rows, String query) {
+  if (_commandQuery.firstMatch(query) case final command?) {
+    final matches =
+        rows.where((row) => row.command == command[1]!.trim()).toList();
+    final when = _whenQuery.firstMatch(query)?[1]?.trim();
+    if (when == null || matches.isEmpty) return matches;
+    final conditions = matches.where((row) => row.when == when).toList();
+    if (conditions.isNotEmpty) return conditions;
+    final first = matches.first;
+    return [
+      (
+        command: first.command,
+        label: first.label,
+        keybinding: null,
+        when: ContextKeyService.validationError(when) == null ? when : null,
+        user: true,
+      ),
+    ];
+  }
+  if (_sourceQuery.firstMatch(query) case final source?) {
+    final name = source[1]!.toLowerCase();
+    if (name == 'extension') return [];
+    rows = rows.where((row) => row.user == (name == 'user')).toList();
+    query = query.replaceFirst(_sourceQuery, '');
+  } else if (_extensionQuery.hasMatch(query)) {
+    // The current registry contains system and user rules.
+    return [];
+  } else if (_keyQuery.firstMatch(query) case final key?) {
+    final value = key[1]!;
+    query = value.startsWith('"') ? value : '"$value"';
+  }
+  query = query.trim().toLowerCase();
+  if (query.isEmpty) return rows;
+  final exactKey = query.startsWith('"') && query.endsWith('"');
+  final text = query
+      .replaceFirst(RegExp(r'^"'), '')
+      .replaceFirst(RegExp(r'"$'), '')
+      .trim();
+  if (text.isEmpty) return [];
+  final words = text.split(_whitespace);
+  final keyWords = text.split(_shortcutSeparators).map(_keySearchWord).toList();
+  return [
+    for (final row in rows)
+      if (row.keybinding != null &&
+              _matchesShortcut(row.keybinding!, text, keyWords, exactKey) ||
+          !exactKey &&
+              [
+                row.command,
+                row.label,
+                row.when ?? '',
+                row.user ? 'User 用户' : 'System 系统',
+              ].any((field) => _matchesTableText(field, text, words)))
+        row,
+  ];
+}
+
+bool _matchesTableText(String field, String query, List<String> words) {
+  if (field.toLowerCase().contains(query)) return true;
+  final terms = field
+      .replaceAllMapped(_camelBreak, (m) => '${m[1]} ${m[2]}')
+      .toLowerCase()
+      .split(_wordBreak)
+      .where((word) => word.isNotEmpty)
+      .toList();
+  if (terms.isEmpty) return false;
+  return words.every((word) => terms.any((term) => term.startsWith(word))) ||
+      (words.length == 1 &&
+          terms.length > 1 &&
+          terms.map((term) => term[0]).join().startsWith(query));
+}
+
+String _keySearchWord(String word) => switch (word) {
+      'control' => 'ctrl',
+      'cmd' || 'command' || 'win' || 'windows' || 'super' => 'meta',
+      'option' => 'alt',
+      'escape' => 'esc',
+      'left' || 'right' || 'up' || 'down' => 'arrow$word',
+      _ => word,
+    };
+
+const _searchModifiers = {'ctrl', 'shift', 'alt', 'meta'};
+
+bool _matchesShortcut(String key, String text, List<String> words, bool exact) {
+  final label = key.toLowerCase();
+  if (label == text) return true;
+  final strokes = label
+      .replaceAllMapped(RegExp(r'\b(arrow|page) (up|down|left|right)\b'),
+          (match) => '${match[1]}${match[2]}')
+      .split(_whitespace);
+  var index = 0;
+  for (final stroke in strokes) {
+    final parts = stroke.split('+').map(_keySearchWord).toSet();
+    final matched = <String>{};
+    while (index < words.length) {
+      final term = words[index];
+      final part = parts
+          .where((part) =>
+              part == term ||
+              !exact &&
+                  part.length > 1 &&
+                  term.length > 1 &&
+                  !_searchModifiers.contains(part) &&
+                  part.contains(term))
+          .firstOrNull;
+      if (part == null || !matched.add(part)) break;
+      index++;
+      if (!_searchModifiers.contains(part)) break;
+    }
+    if (exact && matched.length != parts.length) return false;
+    if (index == words.length) return true;
+  }
+  return false;
+}
+
 class KeybindingsTablePosition {
   KeybindingTableRow? selection;
   double scrollOffset = 0;
+  String query = '';
+  bool sortByPrecedence = false;
 }
 
 class KeybindingsTable extends StatefulWidget {
@@ -102,7 +234,11 @@ class KeybindingsTable extends StatefulWidget {
 class _KeybindingsTableState extends State<KeybindingsTable> {
   static const _rowHeight = 50.0;
   final _ownedFocus = FocusNode(debugLabel: 'keyboard shortcuts table');
+  final _searchFocus = FocusNode(debugLabel: 'keyboard shortcuts search');
+  final _selectedRow = GlobalKey();
+  late final TextEditingController _query;
   late final ScrollController _scroll;
+  late List<KeybindingTableRow> _allRows;
   late List<KeybindingTableRow> _rows;
   int _selected = 0;
   FocusNode get _focus => widget.focusNode ?? _ownedFocus;
@@ -110,6 +246,7 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
   @override
   void initState() {
     super.initState();
+    _query = TextEditingController(text: widget.position.query);
     _scroll =
         ScrollController(initialScrollOffset: widget.position.scrollOffset)
           ..addListener(_rememberScroll);
@@ -127,12 +264,40 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
   }
 
   void _refreshRows() {
-    _rows = keybindingTableRows(widget.keybindings, widget.commands.all);
+    _allRows = keybindingTableRows(widget.keybindings, widget.commands.all,
+        sortByPrecedence: widget.position.sortByPrecedence);
+    _filterRows();
+  }
+
+  void _filterRows() {
+    _rows = filterKeybindingTableRows(_allRows, _query.text);
     if (_rows.isEmpty) return;
     final previous = widget.position.selection;
     final selected = previous == null ? -1 : _rows.indexOf(previous);
     _selected = selected < 0 ? _selected.clamp(0, _rows.length - 1) : selected;
     widget.position.selection = _rows[_selected];
+  }
+
+  void _applyQuery(String value) {
+    if (value != _query.text) {
+      _query.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+    setState(() {
+      widget.position.query = value;
+      _filterRows();
+    });
+    _revealSelection();
+  }
+
+  void _toggleSort() {
+    setState(() {
+      widget.position.sortByPrecedence = !widget.position.sortByPrecedence;
+      _refreshRows();
+    });
+    _revealSelection();
   }
 
   void _rememberScroll() {
@@ -145,7 +310,11 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
       _selected = target.clamp(0, _rows.length - 1);
       widget.position.selection = _rows[_selected];
     });
-    if (!_scroll.hasClients) return;
+    _revealSelection();
+  }
+
+  void _revealSelection() {
+    if (_rows.isEmpty || !_scroll.hasClients) return;
     final top = _selected * _rowHeight;
     final bottom = top + _rowHeight;
     final position = _scroll.position;
@@ -167,6 +336,20 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
         keyboard.isMetaPressed) {
       return KeyEventResult.ignored;
     }
+    if (event.logicalKey == LogicalKeyboardKey.contextMenu ||
+        event.logicalKey == LogicalKeyboardKey.f10 && keyboard.isShiftPressed) {
+      if (event is KeyDownEvent &&
+          _rows.isNotEmpty &&
+          _rows[_selected].keybinding != null) {
+        final box =
+            _selectedRow.currentContext?.findRenderObject() as RenderBox?;
+        if (box != null) {
+          _showRowMenu(
+              _selected, box.localToGlobal(box.size.center(Offset.zero)));
+        }
+      }
+      return KeyEventResult.handled;
+    }
     final page = _scroll.hasClients
         ? (_scroll.position.viewportDimension / _rowHeight)
             .floor()
@@ -186,6 +369,35 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
     return KeyEventResult.handled;
   }
 
+  Future<void> _showRowMenu(int index, Offset origin) async {
+    final key = _rows[index].keybinding;
+    if (key == null) return;
+    _focus.requestFocus();
+    _select(index);
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final point = overlay.globalToLocal(origin);
+    final selected = await showMenu<bool>(
+      context: context,
+      position: RelativeRect.fromSize(point & Size.zero, overlay.size),
+      items: const [
+        PopupMenuItem(value: true, child: Text('显示相同键位')),
+      ],
+    );
+    if (mounted && selected == true) _applyQuery('"$key"');
+  }
+
+  KeyEventResult _navigateSearch(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        _rows.isEmpty ||
+        event.logicalKey != LogicalKeyboardKey.arrowDown) {
+      return KeyEventResult.ignored;
+    }
+    _focus.requestFocus();
+    _revealSelection();
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -199,14 +411,53 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: OutlinedButton.icon(
-                key: const ValueKey('keybindings-table-open-json'),
-                onPressed: widget.onOpenJson,
-                icon: const Icon(Icons.data_object, size: 16),
-                label: const Text('打开键位 JSON'),
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Focus(
+                    canRequestFocus: false,
+                    onKeyEvent: _navigateSearch,
+                    child: TextField(
+                      key: const ValueKey('keybindings-table-search'),
+                      focusNode: _searchFocus,
+                      controller: _query,
+                      onChanged: _applyQuery,
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        prefixIcon: Icon(Icons.search, size: 18),
+                        hintText: '搜索快捷方式',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('keybindings-table-clear-search'),
+                  tooltip: '清除搜索',
+                  onPressed: _query.text.isEmpty
+                      ? null
+                      : () {
+                          _applyQuery('');
+                          _searchFocus.requestFocus();
+                        },
+                  icon: const Icon(Icons.clear, size: 18),
+                ),
+                IconButton(
+                  key: const ValueKey('keybindings-table-sort'),
+                  tooltip: '按优先级排序（最高优先）',
+                  isSelected: widget.position.sortByPrecedence,
+                  onPressed: _toggleSort,
+                  icon: const Icon(Icons.sort, size: 18),
+                  selectedIcon:
+                      Icon(Icons.sort, size: 18, color: colors.primary),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('keybindings-table-open-json'),
+                  onPressed: widget.onOpenJson,
+                  icon: const Icon(Icons.data_object, size: 16),
+                  label: const Text('打开键位 JSON'),
+                ),
+              ],
             ),
           ),
           ColoredBox(
@@ -228,65 +479,79 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
               onFocusChange: (_) {
                 if (mounted) setState(() {});
               },
-              child: Scrollbar(
-                controller: _scroll,
-                child: ListView.builder(
-                  key: const ValueKey('keybindings-table-list'),
-                  controller: _scroll,
-                  itemCount: _rows.length,
-                  itemExtent: _rowHeight,
-                  itemBuilder: (context, index) {
-                    final row = _rows[index];
-                    final selected = index == _selected;
-                    return Semantics(
-                      key: ValueKey(row),
-                      selected: selected,
-                      child: InkWell(
-                        canRequestFocus: false,
-                        onTap: () {
-                          _focus.requestFocus();
-                          _select(index);
-                        },
-                        child: Ink(
-                          color: selected
-                              ? colors.primary
-                                  .withAlpha(_focus.hasFocus ? 54 : 27)
-                              : index.isEven
-                                  ? colors.surfaceContainerLow
-                                  : colors.surface,
-                          child: _columns([
-                            Tooltip(
-                              message: row.command,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _text(row.label.isNotEmpty
-                                      ? row.label
-                                      : row.command),
-                                  if (row.label.isNotEmpty)
-                                    _text(row.command,
-                                        style: theme.textTheme.bodySmall),
-                                ],
+              child: _rows.isEmpty
+                  ? Center(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: const Text('没有匹配的快捷方式'),
+                      ),
+                    )
+                  : Scrollbar(
+                      controller: _scroll,
+                      child: ListView.builder(
+                        key: const ValueKey('keybindings-table-list'),
+                        controller: _scroll,
+                        itemCount: _rows.length,
+                        itemExtent: _rowHeight,
+                        itemBuilder: (context, index) {
+                          final row = _rows[index];
+                          final selected = index == _selected;
+                          return Semantics(
+                            key: ValueKey(row),
+                            selected: selected,
+                            child: InkWell(
+                              key: selected ? _selectedRow : null,
+                              canRequestFocus: false,
+                              onSecondaryTapUp: row.keybinding == null
+                                  ? null
+                                  : (event) =>
+                                      _showRowMenu(index, event.globalPosition),
+                              onTap: () {
+                                _focus.requestFocus();
+                                _select(index);
+                              },
+                              child: Ink(
+                                color: selected
+                                    ? colors.primary
+                                        .withAlpha(_focus.hasFocus ? 54 : 27)
+                                    : index.isEven
+                                        ? colors.surfaceContainerLow
+                                        : colors.surface,
+                                child: _columns([
+                                  Tooltip(
+                                    message: row.command,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        _text(row.label.isNotEmpty
+                                            ? row.label
+                                            : row.command),
+                                        if (row.label.isNotEmpty)
+                                          _text(row.command,
+                                              style: theme.textTheme.bodySmall),
+                                      ],
+                                    ),
+                                  ),
+                                  if (row.keybinding case final key?)
+                                    Tooltip(message: key, child: _text(key))
+                                  else
+                                    _text('未绑定'),
+                                  if (row.when case final condition?)
+                                    Tooltip(
+                                        message: condition,
+                                        child: _text(condition))
+                                  else
+                                    const SizedBox.shrink(),
+                                  _text(row.user ? '用户' : '系统'),
+                                ]),
                               ),
                             ),
-                            if (row.keybinding case final key?)
-                              Tooltip(message: key, child: _text(key))
-                            else
-                              _text('未绑定'),
-                            if (row.when case final condition?)
-                              Tooltip(
-                                  message: condition, child: _text(condition))
-                            else
-                              const SizedBox.shrink(),
-                            _text(row.user ? '用户' : '系统'),
-                          ]),
-                        ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
-              ),
+                    ),
             ),
           ),
         ],
@@ -313,6 +578,8 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
 
   @override
   void dispose() {
+    _query.dispose();
+    _searchFocus.dispose();
     _ownedFocus.dispose();
     _scroll.dispose();
     super.dispose();

@@ -1,0 +1,38 @@
+{
+  "commands": [
+    ["goToNextReference", "Alpha Peek Next"],
+    ["search.action.focusNextSearchResult", "Beta Search Next"],
+    ["fixture.saveEditor", "Zeta Save Editor"],
+    ["fixture.saveExplorer", "Gamma Save Explorer"],
+    ["fixture.compare", "Delta Compare Change"],
+    ["fixture.unbound", "Omega Unbound"]
+  ],
+  "overrides": [
+    {"key": "f4", "command": "fixture.saveEditor", "when": "editorTextFocus"},
+    {"key": "f4", "command": "fixture.saveExplorer", "when": "filesExplorerFocus"},
+    {"key": "ctrl+k ctrl+f12", "command": "fixture.compare", "when": "editorTextFocus"}
+  ],
+  "queries": [
+    ["save", ["fixture.saveExplorer", "fixture.saveEditor"]],
+    ["editor save", ["fixture.saveEditor"]],
+    ["fixture.saveexp", ["fixture.saveExplorer"]],
+    ["filesExplorerFocus", ["fixture.saveExplorer"]],
+    ["@source:user save", ["fixture.saveExplorer", "fixture.saveEditor"]],
+    ["@source:default next", ["goToNextReference", "search.action.focusNextSearchResult"]],
+    ["@SOURCE:SYSTEM f4", ["goToNextReference", "search.action.focusNextSearchResult"]],
+    ["@source:user \"f4\"", ["fixture.saveExplorer", "fixture.saveEditor"]],
+    ["@source:extension", []],
+    ["@ext:\"example.tool\"", []],
+    ["\"f4\"", ["goToNextReference", "search.action.focusNextSearchResult", "fixture.saveExplorer", "fixture.saveEditor"]],
+    ["@keybinding:f4", ["goToNextReference", "search.action.focusNextSearchResult", "fixture.saveExplorer", "fixture.saveEditor"]],
+    ["@keybinding:\"ctrl+k ctrl+f12\"", ["fixture.compare"]],
+    ["\"save\"", []],
+    ["@command:fixture.saveEditor", ["fixture.saveEditor"]],
+    ["@command:fixture.saveEditor +when:editorTextFocus", ["fixture.saveEditor"]],
+    ["@command:fixture.saveEditor +when:filesExplorerFocus", ["fixture.saveEditor"]],
+    ["@command:Fixture.SaveEditor", []],
+    ["no-matching-shortcut", []],
+    ["   ", ["goToNextReference", "search.action.focusNextSearchResult", "fixture.compare", "fixture.saveExplorer", "fixture.saveEditor", "fixture.unbound"]]
+  ],
+  "precedence": ["fixture.saveExplorer", "fixture.saveEditor", "search.action.focusNextSearchResult", "goToNextReference"]
+}

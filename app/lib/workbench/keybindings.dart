@@ -420,6 +420,17 @@ class KeybindingSet {
     }
   }
 
+  /// The same priority used to choose a dispatch rule, highest first.
+  Iterable<({KeybindingBinding binding, String label})>
+      get bindingsByPrecedence {
+    return bindings.toList()
+      ..sort((a, b) => b.binding._hasPrecedenceOver(a.binding)
+          ? 1
+          : a.binding._hasPrecedenceOver(b.binding)
+              ? -1
+              : 0);
+  }
+
   static const int _maxChordBindings = 64;
 
   static const _pathCopyCommands = {
