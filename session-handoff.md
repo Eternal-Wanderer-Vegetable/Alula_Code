@@ -4,8 +4,11 @@ Last Updated: 2026-12-09
 
 ## Current Objective
 
+- Issue #208 交付图形键位表、首选项路由及保存后刷新。实现位于 keybindings_table.dart、keybindings.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybindings-table.md)
+- 下一会话先核对 #208 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #209。
+
 - Issue #207 交付用户键位参数与 runCommands。实现位于 commands.dart、run_commands.dart 和 workbench_page.dart。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-10-run-commands.md)
-- 下一会话先核对 #207 关联 PR 的最终提交检查及合并状态，合入 main 后再推进 #208。
+- #207 已由 [PR #301](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/301) 合入 main。
 
 - Issue #206 交付条件移除、空命令及多条绑定。实现位于 keybindings.dart、context_keys.dart、chord_sequence_progress.dart 和主辅窗。[固定参考与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-10-keybinding-removals.md)
 - #206 已由 [PR #300](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/300) 合入 main。

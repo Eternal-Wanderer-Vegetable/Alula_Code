@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-11 / feat-029 图形键位表和首选项路由（Issue #208）
+
+- 文件菜单与命令面板打开键位表，显示条件、来源和未绑定命令。三种模态模式覆盖表尾导航、关闭回焦、移回标签及保存 JSON 后刷新。固定版模型对拍 5/5。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-11-keybindings-table.md)
+
 ### P07 CFG-10 / feat-029 用户键位参数和 runCommands（Issue #207）
 
 - 工作台键位可调用带参命令和按序等待的 runCommands。普通参数保持原结构，子命令列表按位置传参。固定版对拍 9/9。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-10-run-commands.md)

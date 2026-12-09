@@ -1,0 +1,21 @@
+{
+  "commands": [
+    {"id": "workbench.action.togglePanel", "category": "View", "title": "Panel"},
+    {"id": "workbench.action.quickOpen", "category": "View", "title": "Quick Open"},
+    {"id": "fixture.unbound", "category": "View", "title": "A"}
+  ],
+  "rules": [
+    {"key": "ctrl+j", "command": "workbench.action.togglePanel", "when": "fixtureFocus"},
+    {"key": "ctrl+j", "command": "workbench.action.togglePanel", "when": "fixtureFocus"},
+    {"command": "-workbench.action.quickOpen"},
+    {"key": "f10", "command": "fixture.unknown"},
+    {"key": "f11", "command": ""}
+  ],
+  "rows": [
+    ["workbench.action.togglePanel", "View: Panel", "ctrl+j", "fixtureFocus", true],
+    ["workbench.action.togglePanel", "View: Panel", "ctrl+j", null, false],
+    ["fixture.unknown", "", "f10", null, true],
+    ["fixture.unbound", "View: A", null, null, false],
+    ["workbench.action.quickOpen", "View: Quick Open", null, null, true]
+  ]
+}
