@@ -171,6 +171,8 @@ import 'local_history_timeline.dart';
 import 'workspace_file.dart';
 import 'workspace_configuration.dart';
 import 'workspace_state.dart';
+import 'workspace_trust.dart';
+import 'workspace_trust_editor.dart';
 import 'locked_scroll_hold_input.dart';
 import 'locked_scroll_motion.dart';
 import 'notification_widgets.dart';
@@ -472,6 +474,7 @@ class WorkbenchPage extends StatefulWidget {
     this.explorerPathRevealer,
     this.openIntegratedTerminal,
     this.readConfigurationPolicy = readDesktopConfigurationPolicy,
+    this.workspaceTrustStore,
   })  : layoutStore = layoutStore ?? _defaultStore,
         sessionStore = sessionStore ?? _defaultSessionStore,
         keybindingsStore = keybindingsStore ?? _defaultKeybindingsStore;
@@ -499,6 +502,9 @@ class WorkbenchPage extends StatefulWidget {
 
   @visibleForTesting
   final ConfigurationPolicyReader readConfigurationPolicy;
+
+  @visibleForTesting
+  final WorkspaceTrustStore? workspaceTrustStore;
 
   /// 自绘窗口控制按钮（真实窗口开启；测试关闭，避免触碰插件通道）。
   final bool windowControls;
@@ -1697,6 +1703,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _showOpenFileDialog,
     );
     reg('file.openFolder', '文件', '打开文件夹…', _showOpenFolderDialog);
+    reg(manageWorkspaceTrustCommandId, '工作区', manageWorkspaceTrustTitle,
+        _openWorkspaceTrustEditor);
     reg('workbench.action.openWorkspace', '文件', '从文件打开工作区…',
         () => _showOpenFileDialog(workspace: true));
     reg('workbench.action.saveWorkspaceAs', '工作区', '将工作区另存为…',
@@ -5879,6 +5887,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           action('从文件打开工作区…', 'workbench.action.openWorkspace'),
           action('将文件夹添加到工作区…', 'workbench.action.addRootFolder'),
           action('将工作区另存为…', 'workbench.action.saveWorkspaceAs'),
+          action(manageWorkspaceTrustTitle, manageWorkspaceTrustCommandId,
+              restoreFocus: false),
           TitleMenuItem.submenu('打开最近(&&T)', children: _recentMenuItems()),
           separator,
           action('保存(&&S)', saveFileCommandId, showWhenDisabled: true),
@@ -18114,6 +18124,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (activePath != null && _canonicalPath(activePath) == _canonicalPath(path)) {
       _focusWorkbenchEditor();
     }
+  }
+
+  Future<void> _openWorkspaceTrustEditor() async {
+    if (!mounted || _disposing || _closingWorkbenchWindow ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    final roots = _workspaceRoots;
+    final workspacePath = _workspaceFile?.path;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => WorkspaceTrustEditor(
+        roots: roots,
+        workspaceFilePath: workspacePath,
+        store: widget.workspaceTrustStore ?? WorkspaceTrustStore(),
+        pickFolder: () => _pickWorkspaceFolderPath(
+          title: '选择要信任的文件夹',
+          confirm: '信任文件夹',
+          initialPath: roots.primary ?? '',
+        ),
+        isCurrentWorkspace: () =>
+            mounted &&
+            !_disposing &&
+            !_closingWorkbenchWindow &&
+            identical(roots, _workspaceRoots) &&
+            workspacePath == _workspaceFile?.path,
+      ),
+    );
   }
 
   Future<void> _showOpenFolderDialog({

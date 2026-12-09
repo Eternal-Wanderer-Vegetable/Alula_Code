@@ -59,6 +59,14 @@ class WorkspaceTrustSnapshot {
       roots.paths.every((path) => _sourceForPath(path) != null) &&
       (workspaceFilePath == null || _sourceForPath(workspaceFilePath) != null);
 
+  /// A directly trusted folder can lose trust only if no parent grants it.
+  bool canRevokeFolder(String path) {
+    final key = _trustPathKey(path);
+    if (!_trustedByPath.containsKey(key)) return false;
+    final parent = p.dirname(key);
+    return parent == key || _sourceForPath(parent) == null;
+  }
+
   String? _sourceForPath(String path) {
     final String key;
     try {
@@ -84,7 +92,7 @@ class WorkspaceTrustSnapshot {
 }
 
 /// Stores user-granted local resource identities in application data shared
-/// by workspaces. Only explicit callers of [setTrust] write this file.
+/// by workspaces. Writes require an explicit grant or revocation.
 class WorkspaceTrustStore {
   WorkspaceTrustStore({String? applicationDataDirectory})
       : _file = File(p.join(
@@ -121,15 +129,23 @@ class WorkspaceTrustStore {
 
   /// Grant or revoke an exact local identity. Revoking an inherited folder
   /// requires removing its source. An explicit nested grant can outlive it.
-  Future<void> setTrust(String absolutePath, {required bool trusted}) async {
-    final key = _trustPathKey(absolutePath);
+  Future<void> setTrust(String absolutePath, {required bool trusted}) =>
+      setTrustForPaths([absolutePath], trusted: trusted);
+
+  /// Change all workspace resource grants in a single persisted transaction.
+  Future<void> setTrustForPaths(
+    Iterable<String> absolutePaths, {
+    required bool trusted,
+  }) async {
+    final keys = absolutePaths.map(_trustPathKey).toSet();
+    if (keys.isEmpty) return;
     final storeKey = _trustPathKey(_file.path);
     final previous = _pendingWrites[storeKey];
     final done = Completer<void>();
     _pendingWrites[storeKey] = done.future;
     try {
       await previous;
-      await _saveGrant(key, trusted);
+      await _saveGrants(keys, trusted);
     } finally {
       done.complete();
       if (identical(_pendingWrites[storeKey], done.future)) {
@@ -169,7 +185,7 @@ class WorkspaceTrustStore {
     return grants;
   }
 
-  Future<void> _saveGrant(String key, bool trusted) async {
+  Future<void> _saveGrants(Set<String> keys, bool trusted) async {
     await _file.parent.create(recursive: true);
     final lock = await File('${_file.path}.lock').open(mode: FileMode.append);
     try {
@@ -177,12 +193,17 @@ class WorkspaceTrustStore {
       // the grant list without overwriting each other's changes.
       await lock.lock(FileLock.blockingExclusive);
       final grants = await _readGrants();
-      if (trusted == grants.containsKey(key)) return;
-      if (trusted) {
-        grants[key] = localFileUri(key);
-      } else {
-        grants.remove(key);
+      var changed = false;
+      for (final key in keys) {
+        if (trusted == grants.containsKey(key)) continue;
+        if (trusted) {
+          grants[key] = localFileUri(key);
+        } else {
+          grants.remove(key);
+        }
+        changed = true;
       }
+      if (!changed) return;
       final bytes = utf8.encode(jsonEncode({
         'version': _version,
         'trustedUris': grants.values.toList(),

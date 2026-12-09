@@ -122,12 +122,55 @@ try {
   assert.equal(window.service.isWorkspaceTrusted(), false);
   assert.equal((await window.service.getUriTrustInfo(root)).trusted, false);
   assert.equal((await window.service.getUriTrustInfo(nested)).trusted, true);
+  const direct = await open([root], undefined);
+  try {
+    assert.equal(direct.service.canSetWorkspaceTrust(), true);
+    await direct.service.setWorkspaceTrust(true);
+    assert.equal(direct.service.isWorkspaceTrusted(), true);
+    assert.equal(direct.service.canSetWorkspaceTrust(), true);
+    await direct.service.setWorkspaceTrust(false);
+    assert.equal(direct.service.isWorkspaceTrusted(), false);
+    await direct.service.setUrisTrust([parent], true);
+    // A direct grant inside a trusted parent still cannot be revoked from
+    // the workspace action because the parent would continue to grant trust.
+    await direct.service.setUrisTrust([root], true);
+    assert.equal(direct.service.isWorkspaceTrusted(), true);
+    assert.equal(direct.service.canSetWorkspaceTrust(), false);
+    await direct.service.setUrisTrust([root, parent], false);
+    assert.equal(direct.service.isWorkspaceTrusted(), false);
+    assert.equal(direct.service.canSetWorkspaceTrust(), true);
+  } finally {
+    direct.dispose();
+  }
+
+  const multi = await open([root, peer], saved);
+  try {
+    assert.equal(multi.service.canSetWorkspaceTrust(), true);
+    await multi.service.setWorkspaceTrust(true);
+    assert.equal(multi.service.isWorkspaceTrusted(), true);
+    assert.equal(multi.service.canSetWorkspaceTrust(), false);
+    assert.deepEqual(
+      new Set(multi.service.getTrustedUris().map(uri => uri.toString())),
+      new Set([root, peer, saved].map(uri => uri.toString())),
+    );
+    const switched = await open([root, peer], outsideManifest, multi.serialize());
+    try {
+      assert.equal(switched.service.isWorkspaceTrusted(), false);
+      assert.equal(switched.service.canSetWorkspaceTrust(), true);
+    } finally {
+      switched.dispose();
+    }
+  } finally {
+    multi.dispose();
+  }
+
   console.log(JSON.stringify({
     pinned,
     platform: process.platform,
     resources: resources.length,
     workspaceTransitions: [false, true, false, true],
     outsideManifestTrusted: false,
+    manageTrust: { direct: true, inherited: false, trustedMultiRoot: false, switchedManifestTrusted: false },
     restarted: { workspace: false, root: false, nested: true },
   }));
 } finally {
