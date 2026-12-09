@@ -183,6 +183,7 @@ import 'untrusted_file_open.dart';
 import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
 import 'user_data_profiles_editor.dart';
+import 'user_language_snippets.dart';
 import 'window_user_data_profiles.dart';
 import 'workspace_trust.dart';
 import 'workspace_trust_editor.dart';
@@ -1842,6 +1843,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '配置档案 (Profiles)',
       _openProfiles,
     );
+    reg(
+      'workbench.action.openSnippets',
+      '首选项',
+      '配置片段 (Configure Snippets)',
+      _configureUserSnippets,
+    );
     if (widget.windowProfiles != null && widget.restartWorkbenchWindow != null) {
       reg(
         'workbench.profiles.actions.switchProfile',
@@ -3079,7 +3086,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editor.action.insertSnippet',
       '编辑器',
       '插入片段…',
-      _showInsertSnippetDialog,
+      _pickUserSnippet,
       enablement: 'editorTextFocus',
       runWithArguments: _insertSnippetFromArguments,
     );
@@ -6212,6 +6219,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           TitleMenuItem.submenu('首选项', children: [
             action('设置', openSettingsCommandId, restoreFocus: false),
             action(keybindingsTableName, keybindingsTableCommandId,
+                restoreFocus: false),
+            action('配置片段', 'workbench.action.openSnippets',
                 restoreFocus: false),
             action('配置档案', 'workbench.profiles.actions.manageProfiles',
                 restoreFocus: false),
@@ -27920,9 +27929,126 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ));
   }
 
+  UserLanguageSnippets get _userLanguageSnippets =>
+      UserLanguageSnippets(p.join(p.dirname(_userSettingsPath), 'snippets'));
+
+  Future<void> _configureUserSnippets() async {
+    if (!mounted ||
+        _core == null ||
+        _disposing ||
+        _closingWorkbenchWindow ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    final currentLanguage = snippetLanguageId(_active?.path);
+    final snippets = _userLanguageSnippets;
+    await QuickInput.show(
+      context,
+      hint: '选择片段语言',
+      items: [
+        for (final entry in UserLanguageSnippets.languages.entries)
+          QuickItem(
+            label: entry.value,
+            description: '${entry.key}.json',
+            initiallyActive: entry.key == currentLanguage,
+            onRun: () async {
+              try {
+                final path = await snippets.configure(entry.key);
+                if (mounted && !_disposing && !_closingWorkbenchWindow) {
+                  await _openFileAndFocus(path);
+                }
+              } on FileSystemException catch (error) {
+                if (!mounted || _disposing) return;
+                _notifyOperationFailure(
+                  message: '无法打开语言片段文件：${error.message}',
+                  source: '片段',
+                  sourceId: 'alula.snippets',
+                );
+              }
+            },
+          ),
+      ],
+    );
+  }
+
+  Future<void> _pickUserSnippet() async {
+    final doc = _active;
+    if (doc == null ||
+        doc.doc.readOnly ||
+        _closingWorkbenchWindow ||
+        _disposing ||
+        !mounted) {
+      return;
+    }
+    final language = snippetLanguageId(doc.path);
+    final snippets = _userLanguageSnippets;
+    if (!snippets.fileFor(language).existsSync()) {
+      await _showInsertSnippetDialog();
+      return;
+    }
+
+    final version = doc.doc.version;
+    final selections = doc.selectionSet;
+    final path = doc.path;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        identical(_active, doc) &&
+        doc.path == path &&
+        doc.doc.version == version &&
+        listEquals(doc.selectionSet, selections);
+
+    List<UserLanguageSnippet> candidates;
+    try {
+      candidates = await snippets.read(language);
+    } on Exception catch (error) {
+      if (!isCurrent()) return;
+      final file = p.basename(snippets.fileFor(language).path);
+      final detail = switch (error) {
+        FormatException(:final message) => message,
+        FileSystemException(:final message) => message,
+        _ => error.toString(),
+      };
+      _notifyOperationFailure(
+        message: '无法读取语言片段文件 $file：$detail',
+        source: '片段',
+        sourceId: 'alula.snippets',
+      );
+      candidates = const [];
+    }
+    if (!mounted || !isCurrent()) return;
+    if (candidates.isEmpty) {
+      await _showInsertSnippetDialog();
+      return;
+    }
+
+    await QuickInput.show(
+      context,
+      hint: '按名称或前缀选择片段',
+      items: [
+        for (final snippet in candidates)
+          QuickItem(
+            label: snippet.label,
+            detail: snippet.description ?? snippet.body,
+            onRun: () async {
+              if (isCurrent()) await _insertSnippetTemplate(snippet.body);
+            },
+          ),
+        QuickItem(
+          label: '输入片段模板…',
+          onRun: () async {
+            if (isCurrent()) await _showInsertSnippetDialog();
+          },
+        ),
+      ],
+    );
+  }
+
   Future<void> _showInsertSnippetDialog() async {
+    final doc = _active;
     final controller = TextEditingController(text: r'${1:name} = $1;$0');
-    final template = await showDialog<String>(
+    final route = DialogRoute<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('插入片段'),
@@ -27951,8 +28077,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ],
       ),
     );
-    controller.dispose();
-    if (template != null) await _insertSnippetTemplate(template);
+    final template =
+        await Navigator.of(context, rootNavigator: true).push(route);
+    unawaited(route.completed.then((_) => controller.dispose()));
+    if (template != null && mounted && identical(_active, doc)) {
+      await _insertSnippetTemplate(template);
+    }
   }
 
   Future<void> _insertSnippetFromArguments(Object? arguments) async {
@@ -27964,7 +28094,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (candidate is String) template = candidate;
     }
     if (template == null) {
-      await _showInsertSnippetDialog();
+      await _pickUserSnippet();
       return;
     }
     await _insertSnippetTemplate(template);

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-13 / feat-029 用户语言片段（Issue #222）
+
+- 首选项路由打开当前档案的语言片段文件。插入选择器按当前语言读取 JSONC，通过名称、前缀选择片段并复用现有占位符和撤销。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-language-snippets.md)
+
 ### P07 CFG-14 / feat-029 临时配置档案（Issue #221）
 
 - 临时新窗从空白配置启动，临时档案可重命名或原地保留。同一档案的窗口各持有独立记录，最后一个正常关闭时清理临时资源。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-temporary-profiles.md)
