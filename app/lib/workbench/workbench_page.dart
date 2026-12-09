@@ -170,6 +170,7 @@ import 'keybinding_editing.dart';
 import 'keybinding_troubleshooting.dart';
 import 'keybindings.dart';
 import 'keybindings_table.dart';
+import 'system_wide_keybindings.dart';
 import 'layout_model.dart';
 import 'layout_store.dart';
 import 'local_history_store.dart';
@@ -842,6 +843,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 键位集合（默认表 + 用户 keybindings.json 覆盖，docs/09 W3-2）。
   late KeybindingSet _keybindings;
+  WindowsSystemWideKeybindings? _systemWideKeybindings;
   final _keybindingLog = KeybindingTroubleshooting();
   bool _showKeybindingLog = false;
   DesktopKeyboardLayout? _desktopKeyboardLayout;
@@ -1450,6 +1452,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _clearPendingCommandChord();
         setState(() => _keybindings.keyboardLayout = layout);
         _keybindingsTableRevision.value++;
+        _systemWideKeybindings?.update(_keybindings);
       }, manager: widget.keyboardLayoutManager);
     }
     final savedCommandIds = _commandHistoryStore.load().commandIds;
@@ -1484,6 +1487,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _notifications.allowOptionalToast = _optionalToastAdmission;
     _reportKeybindingConditionIssues();
     _notifications.addListener(_onNotificationsChanged);
+    if (widget.windowControls && Platform.isWindows) {
+      final systemWide = WindowsSystemWideKeybindings(
+        onInvoke: (binding) {
+          if (!_disposing && !_closingWorkbenchWindow) {
+            _runCommand(binding.commandId, arguments: binding.arguments);
+          }
+        },
+        onWarning: (message) => _notifications.notify(
+          severity: WorkbenchNotificationSeverity.warning,
+          source: '键盘快捷方式',
+          sourceId: 'alula.keybindings',
+          message: message,
+        ),
+      );
+      _systemWideKeybindings = systemWide;
+      systemWide.update(_keybindings);
+    }
     _onWorkbenchFocusChanged();
     unawaited(_refreshNativeFullscreen());
     widget.onCommandServiceReady?.call(_commands);
@@ -1526,6 +1546,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
     _keybindingsTableRevision.value++;
     _reportKeybindingConditionIssues();
+    _systemWideKeybindings?.update(_keybindings);
   }
 
   void _reportKeybindingConditionIssues() {
@@ -36970,6 +36991,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _disposing = true;
     _stopKeybindingTroubleshooting();
     _keybindingLog.dispose();
+    _systemWideKeybindings?.dispose();
     _desktopKeyboardLayout?.dispose();
     _keybindingsTableRevision.dispose();
     _syncDocumentSymbolPicker?.call();

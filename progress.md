@@ -3,7 +3,11 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-09 更新）
+## Current State（当前状态，2026-12-10 更新）
+
+### P07 CFG-12 / feat-029 Windows 系统级快捷键（Issue #213）
+
+- Windows 主窗口注册显式用户规则，后台触发保留原参数，首条胜出。原生复验确认不抢前台、辅助编辑器由命令切到前台、冲突重试、删除与关闭释放。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-12-system-wide-keybindings.md)
 
 ### P07 CFG-12 / feat-029 键盘快捷方式故障排查（Issue #212）
 

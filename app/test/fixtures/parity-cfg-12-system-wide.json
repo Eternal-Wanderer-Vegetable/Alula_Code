@@ -1,0 +1,18 @@
+{
+  "user": [
+    {"key":"ctrl+alt+shift+f8","command":"fixture.first","when":"editorTextFocus","args":{"path":"目标😀","steps":[1,null]},"systemWide":true},
+    {"key":"f9","command":"fixture.local"},
+    {"key":"ctrl+shift+alt+f8","command":"fixture.duplicate","systemWide":true},
+    {"key":"ctrl+k f9","command":"fixture.chord","systemWide":true},
+    {"key":"shift","command":"fixture.modifier","systemWide":true},
+    {"key":"ctrl+f7","command":"fixture.nonBoolean","systemWide":"true"},
+    {"key":"ctrl+alt+shift+f10","command":"fixture.second","args":[1,2],"systemWide":true},
+    {"key":"ctrl+alt+shift+f11","command":"","systemWide":true},
+    {"key":"ctrl+alt+shift+f11","command":"-fixture.remove","systemWide":true}
+  ],
+  "default": {"key":"ctrl+alt+shift+f7","command":"fixture.default","systemWide":true},
+  "expected": [
+    {"command":"fixture.first","args":{"path":"目标😀","steps":[1,null]},"hasWhen":true},
+    {"command":"fixture.second","args":[1,2],"hasWhen":false}
+  ]
+}
