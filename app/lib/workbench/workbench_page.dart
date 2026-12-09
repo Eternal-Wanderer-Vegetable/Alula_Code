@@ -467,6 +467,7 @@ class WorkbenchPage extends StatefulWidget {
     this.recentHistoryPath,
     this.workspaceWindowLauncher,
     this.profileWindowLauncher,
+    this.temporaryProfileWindowLauncher,
     this.restartWorkbenchWindow,
     this.useDesktopStartupEditor = false,
     LayoutStore? layoutStore,
@@ -510,6 +511,7 @@ class WorkbenchPage extends StatefulWidget {
   final String? recentHistoryPath;
   final WorkbenchWindowLauncher? workspaceWindowLauncher;
   final Future<void> Function(String profileId)? profileWindowLauncher;
+  final Future<void> Function()? temporaryProfileWindowLauncher;
   final Future<void> Function()? restartWorkbenchWindow;
 
   final bool useDesktopStartupEditor;
@@ -1863,6 +1865,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         '配置档案',
         '使用配置档案打开新窗口 (New Window with Profile...)',
         () => _pickProfile(openInNewWindow: true),
+      );
+    }
+    if (widget.temporaryProfileWindowLauncher != null) {
+      reg(
+        'workbench.profiles.actions.createTemporaryProfile',
+        '配置档案',
+        '使用临时档案打开新窗口 (New Window with Temporary Profile)',
+        _openTemporaryProfileWindow,
       );
     }
     reg(
@@ -18479,10 +18489,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (widget.windowProfiles != null &&
           _activeProfileId != UserDataProfile.defaultId) {
         try {
-          await _profileStore.setWorkspaceProfile(
-            workspaceProfileKey(saved.path, workspaceFile: true),
-            _activeProfileId,
-          );
+          final profile = await _profileStore.resolveProfile(_activeProfileId);
+          if (!profile.isDefault && !profile.isTemporary) {
+            await _profileStore.setWorkspaceProfile(
+              workspaceProfileKey(saved.path, workspaceFile: true),
+              profile.id,
+            );
+          }
         } on Exception catch (error) {
           if (mounted && !_disposing) _reportProfileSwitchFailure(error);
         }
@@ -22543,6 +22556,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       settingsPath: _userSettingsPath,
       keybindingsPath: _userKeybindingsPath,
       activeId: _activeProfileId,
+      workspace: _profileWorkspace,
       onSwitch: widget.windowProfiles != null &&
               widget.restartWorkbenchWindow != null
           ? _switchProfile
@@ -22556,7 +22570,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _pickProfile({bool openInNewWindow = false}) async {
     try {
-      final profiles = await _profileStore.load();
+      final profiles = await _profileStore.load(activeTemporaryId: _activeProfileId);
       if (!mounted ||
           _disposing ||
           _closingWorkbenchWindow ||
@@ -22588,6 +22602,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     } on Exception catch (error) {
       if (mounted && !_disposing) _reportProfileSwitchFailure(error);
+    }
+  }
+
+  Future<void> _openTemporaryProfileWindow() async {
+    if (_disposing || _closingWorkbenchWindow) return;
+    try {
+      await widget.temporaryProfileWindowLauncher?.call();
+    } on Exception catch (error) {
+      if (!mounted || _disposing) return;
+      _notifyOperationFailure(
+        message: '无法打开临时档案窗口：$error',
+        source: '配置档案',
+        sourceId: 'alula.profiles',
+      );
     }
   }
 
@@ -37564,6 +37592,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     super.dispose();
   }
 
+  Future<void> _closeWindowAndReleaseProfile(Future<void> Function() nativeClose) {
+    return _closeWorkbenchWindow(() async {
+      final profiles = widget.windowProfiles;
+      if (profiles != null && profiles.current.isTemporary) {
+        try {
+          final watchers = _configurationWatchers.values.toList();
+          _configurationWatchers.clear();
+          await Future.wait(watchers.map((watcher) => watcher.stop()));
+          await profiles.closeTemporaryWindow();
+        } on Exception catch (error) {
+          debugPrint('临时配置档案清理失败：$error');
+        }
+      }
+      await nativeClose();
+    });
+  }
+
   Future<void> _closeWorkbenchWindow(Future<void> Function() nativeClose) async {
     if (_closingWorkbenchWindow) return;
     _closingWorkbenchWindow = true;
@@ -37832,7 +37877,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       notificationInTitleBar ? notificationButton : null,
                   windowControls: widget.windowControls,
                   onCloseRequested: _shutdownLspWorkspace,
-                  closeWindow: _closeWorkbenchWindow,
+                  closeWindow: _closeWindowAndReleaseProfile,
                   workbenchLayout: _layout,
                   layoutControlsBuilder: () => [
                     ..._layoutVisibilityItems(),

@@ -7,13 +7,15 @@ class UserDataProfile {
   const UserDataProfile.defaultProfile(this.location)
       : id = defaultId,
         name = '默认',
-        icon = defaultIcon;
+        icon = defaultIcon,
+        isTemporary = false;
 
   const UserDataProfile.named({
     required this.id,
     required this.name,
     required this.icon,
     required this.location,
+    this.isTemporary = false,
   });
 
   factory UserDataProfile.currentDefault() {
@@ -29,6 +31,7 @@ class UserDataProfile {
   final String name;
   final String icon;
   final String location;
+  final bool isTemporary;
 
   bool get isDefault => id == defaultId;
   String get settingsPath => p.join(location, 'settings.json');

@@ -11,8 +11,9 @@ String workspaceProfileKey(String path, {required bool workspaceFile}) =>
     '${workspaceFile ? 'workspace' : 'folder'}:${p.canonicalize(path)}';
 
 typedef _ProfileCatalog = ({
-  List<UserDataProfile> named,
+  List<UserDataProfile> profiles,
   Map<String, String> workspaces,
+  Map<String, Set<String>> temporaryWindows,
 });
 
 class UserDataProfileStore {
@@ -25,14 +26,32 @@ class UserDataProfileStore {
   final UserDataProfile defaultProfile;
   final File _file;
 
-  Future<List<UserDataProfile>> load() async {
-    final named = (await _readCatalog()).named;
-    named.sort((a, b) => a.name.compareTo(b.name));
-    return [defaultProfile, ...named];
+  Future<List<UserDataProfile>> load({String? activeTemporaryId}) async {
+    final catalog = await _readCatalog();
+    final profiles = catalog.profiles
+        .where(
+          (profile) =>
+              !profile.isTemporary ||
+              (profile.id == activeTemporaryId &&
+                  catalog.temporaryWindows[profile.id]?.isNotEmpty == true),
+        )
+        .toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    return [defaultProfile, ...profiles];
   }
 
+  Future<UserDataProfile> resolveProfile(String? id) async =>
+      _resolve(await _readCatalog(), id);
+
   UserDataProfile _resolve(_ProfileCatalog catalog, String? id) =>
-      catalog.named.where((profile) => profile.id == id).firstOrNull ??
+      catalog.profiles
+          .where(
+            (profile) =>
+                profile.id == id &&
+                (!profile.isTemporary ||
+                    catalog.temporaryWindows[id]?.isNotEmpty == true),
+          )
+          .firstOrNull ??
       defaultProfile;
 
   /// A saved folder or workspace file keeps its association across window
@@ -46,12 +65,14 @@ class UserDataProfileStore {
       return _resolve(catalog, id);
     }
     final inherited = _resolve(catalog, inheritedId);
-    if (inherited.isDefault) return inherited;
+    if (inherited.isDefault || inherited.isTemporary) return inherited;
     return _edit((catalog) {
       final associatedId = catalog.workspaces[workspace];
       if (associatedId != null) return _resolve(catalog, associatedId);
       final profile = _resolve(catalog, inheritedId);
-      if (!profile.isDefault) catalog.workspaces[workspace] = profile.id;
+      if (!profile.isDefault && !profile.isTemporary) {
+        catalog.workspaces[workspace] = profile.id;
+      }
       return profile;
     });
   }
@@ -69,9 +90,9 @@ class UserDataProfileStore {
       if (profileId == null) {
         catalog.workspaces.remove(workspace);
       } else {
-        if (profileId != UserDataProfile.defaultId &&
-            _resolve(catalog, profileId).id != profileId) {
-          throw const FormatException('配置档案已移除。');
+        final profile = _resolve(catalog, profileId);
+        if (profile.id != profileId || profile.isTemporary) {
+          throw const FormatException('请选择已保留的配置档案。');
         }
         catalog.workspaces[workspace] = profileId;
       }
@@ -83,6 +104,8 @@ class UserDataProfileStore {
     String? id,
     required String name,
     required String icon,
+    bool retainTemporary = false,
+    String? workspace,
   }) {
     final effectiveName = name.trim();
     if (effectiveName.isEmpty) {
@@ -92,7 +115,7 @@ class UserDataProfileStore {
       throw const FormatException('无法修改默认配置档案。');
     }
     return _edit((catalog) {
-      final profiles = catalog.named;
+      final profiles = catalog.profiles;
       if (effectiveName == defaultProfile.name ||
           profiles.any((row) => row.id != id && row.name == effectiveName)) {
         throw FormatException('配置档案「$effectiveName」已存在。');
@@ -103,8 +126,20 @@ class UserDataProfileStore {
         return created;
       }
       final index = profiles.indexWhere((row) => row.id == id);
-      if (index == -1) throw const FormatException('配置档案已移除。');
-      final updated = _named(id, effectiveName, icon);
+      if (index == -1 || _resolve(catalog, id).id != id) {
+        throw const FormatException('配置档案已移除。');
+      }
+      final temporary = profiles[index].isTemporary;
+      if (retainTemporary && temporary) {
+        catalog.temporaryWindows.remove(id);
+        if (workspace != null) catalog.workspaces[workspace] = id;
+      }
+      final updated = _named(
+        id,
+        effectiveName,
+        icon,
+        isTemporary: temporary && !retainTemporary,
+      );
       profiles[index] = updated;
       return updated;
     });
@@ -115,9 +150,12 @@ class UserDataProfileStore {
       throw const FormatException('无法删除默认配置档案。');
     }
     await _edit((catalog) {
-      final profiles = catalog.named;
+      final profiles = catalog.profiles;
       final index = profiles.indexWhere((row) => row.id == id);
       if (index == -1) throw const FormatException('配置档案已移除。');
+      if (profiles[index].isTemporary) {
+        throw const FormatException('请关闭使用该临时档案的窗口。');
+      }
       profiles.removeAt(index);
       catalog.workspaces.updateAll(
         (_, profile) => profile == id ? UserDataProfile.defaultId : profile,
@@ -125,12 +163,100 @@ class UserDataProfileStore {
     });
   }
 
-  UserDataProfile _named(String id, String name, String icon) =>
+  Future<UserDataProfile> createTemporary(String sessionPath) =>
+      _edit((catalog) {
+        final suffix = RegExp(r'^Temp (\d+)$');
+        var last = 0;
+        for (final profile in catalog.profiles) {
+          final match = suffix.firstMatch(profile.name);
+          if (match != null) last = max(last, int.tryParse(match[1]!) ?? 0);
+        }
+        final profile = _named(
+          _newId(),
+          'Temp ${last + 1}',
+          UserDataProfile.defaultIcon,
+          isTemporary: true,
+        );
+        catalog.profiles.add(profile);
+        catalog.temporaryWindows[profile.id] = {p.canonicalize(sessionPath)};
+        return profile;
+      });
+
+  /// Reserve an inherited temporary profile before launching its next owner.
+  Future<void> reserveTemporaryWindow(String id, String sessionPath) async {
+    if (id == UserDataProfile.defaultId) return;
+    final owner = p.canonicalize(sessionPath);
+    final owners = (await _readCatalog()).temporaryWindows[id];
+    if (owners == null || owners.isEmpty || owners.contains(owner)) return;
+    await _edit((catalog) {
+      final windows = catalog.temporaryWindows[id];
+      if (windows != null && windows.isNotEmpty) windows.add(owner);
+    });
+  }
+
+  /// Retire unowned profiles before touching their files. Empty owner records
+  /// remain available for cleanup retries if deleting a directory fails.
+  Future<void> releaseTemporaryWindows(
+    String sessionPath, {
+    String? keepProfileId,
+  }) async {
+    final owner = p.canonicalize(sessionPath);
+    final current = (await _readCatalog()).temporaryWindows;
+    if (!current.entries.any((entry) =>
+        entry.value.isEmpty ||
+        (entry.key != keepProfileId && entry.value.contains(owner)))) {
+      return;
+    }
+    final retired = await _edit((catalog) {
+      for (final entry in catalog.temporaryWindows.entries) {
+        if (entry.key != keepProfileId) entry.value.remove(owner);
+      }
+      return [
+        for (final entry in catalog.temporaryWindows.entries)
+          if (entry.value.isEmpty) entry.key,
+      ];
+    });
+    for (final id in retired) {
+      await _deleteTemporaryResources(id);
+      await _edit((catalog) {
+        catalog.profiles.removeWhere((profile) => profile.id == id);
+        catalog.temporaryWindows.remove(id);
+      });
+    }
+  }
+
+  Future<void> _deleteTemporaryResources(String id) async {
+    final root = Directory(p.join(defaultProfile.location, 'profiles'));
+    final resource = Directory(p.join(root.path, id));
+    try {
+      final type =
+          await FileSystemEntity.type(resource.path, followLinks: false);
+      if (type == FileSystemEntityType.notFound) return;
+      final resolvedRoot = await root.resolveSymbolicLinks();
+      final resolvedPath = await resource.resolveSymbolicLinks();
+      if (!_validId.hasMatch(id) ||
+          type != FileSystemEntityType.directory ||
+          !p.isWithin(resolvedRoot, resolvedPath)) {
+        throw FileSystemException('无法清理临时配置档案的资源目录', resource.path);
+      }
+      await resource.delete(recursive: true);
+    } on PathNotFoundException {
+      // Another window may already have cleaned up this retired directory.
+    }
+  }
+
+  UserDataProfile _named(
+    String id,
+    String name,
+    String icon, {
+    bool isTemporary = false,
+  }) =>
       UserDataProfile.named(
         id: id,
         name: name,
         icon: icon,
         location: p.join(defaultProfile.location, 'profiles', id),
+        isTemporary: isTemporary,
       );
 
   String _newId() {
@@ -142,11 +268,15 @@ class UserDataProfileStore {
 
   Future<_ProfileCatalog> _readCatalog() async {
     if (!await _file.exists()) {
-      return (named: <UserDataProfile>[], workspaces: <String, String>{});
+      return (
+        profiles: <UserDataProfile>[],
+        workspaces: <String, String>{},
+        temporaryWindows: <String, Set<String>>{},
+      );
     }
     final data = jsonDecode(await _file.readAsString());
     if (data case {'version': _version, 'profiles': final List rows}) {
-      final named = <UserDataProfile>[];
+      final profiles = <UserDataProfile>[];
       final ids = <String>{};
       final names = {defaultProfile.name};
       for (final row in rows) {
@@ -160,7 +290,8 @@ class UserDataProfileStore {
                 name.trim().isNotEmpty &&
                 ids.add(id) &&
                 names.add(name)) {
-          named.add(_named(id, name, icon));
+          profiles.add(
+              _named(id, name, icon, isTemporary: row['temporary'] == true));
         } else {
           throw const FormatException('配置档案登记表包含无效或重复的档案。');
         }
@@ -180,7 +311,34 @@ class UserDataProfileStore {
           }
         }
       }
-      return (named: named, workspaces: workspaces);
+      final temporaryWindows = <String, Set<String>>{};
+      final rawWindows = data['temporaryWindows'];
+      if (rawWindows != null) {
+        if (rawWindows is! Map<String, dynamic>) {
+          throw const FormatException('临时配置档案窗口格式无效。');
+        }
+        for (final entry in rawWindows.entries) {
+          if (entry.value case final List values
+              when values.every((value) => value is String)) {
+            temporaryWindows[entry.key] = values.cast<String>().toSet();
+          } else {
+            throw const FormatException('临时配置档案窗口格式无效。');
+          }
+        }
+      }
+      final temporaryIds = {
+        for (final profile in profiles)
+          if (profile.isTemporary) profile.id,
+      };
+      if (temporaryIds.length != temporaryWindows.length ||
+          !temporaryIds.containsAll(temporaryWindows.keys)) {
+        throw const FormatException('临时配置档案与所属窗口不一致。');
+      }
+      return (
+        profiles: profiles,
+        workspaces: workspaces,
+        temporaryWindows: temporaryWindows,
+      );
     }
     throw const FormatException('配置档案登记表格式无效。');
   }
@@ -203,10 +361,20 @@ class UserDataProfileStore {
           jsonEncode({
             'version': _version,
             'profiles': [
-              for (final row in catalog.named)
-                {'id': row.id, 'name': row.name, 'icon': row.icon},
+              for (final row in catalog.profiles)
+                {
+                  'id': row.id,
+                  'name': row.name,
+                  'icon': row.icon,
+                  if (row.isTemporary) 'temporary': true,
+                },
             ],
             if (catalog.workspaces.isNotEmpty) 'workspaces': catalog.workspaces,
+            if (catalog.temporaryWindows.isNotEmpty)
+              'temporaryWindows': {
+                for (final entry in catalog.temporaryWindows.entries)
+                  entry.key: entry.value.toList(),
+              },
           }),
           flush: true,
         );

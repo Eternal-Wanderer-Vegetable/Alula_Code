@@ -38,6 +38,7 @@ class UserDataProfilesEditor extends StatefulWidget {
     required this.onSelect,
     required this.selectedId,
     required this.activeId,
+    this.workspace,
     this.onSwitch,
     this.focusNode,
   });
@@ -49,6 +50,7 @@ class UserDataProfilesEditor extends StatefulWidget {
   final ValueChanged<String> onSelect;
   final String selectedId;
   final String activeId;
+  final String? workspace;
   final Future<void> Function(UserDataProfile profile)? onSwitch;
   final FocusNode? focusNode;
 
@@ -79,7 +81,8 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
 
   Future<void> _reload({String? select}) async {
     try {
-      final loaded = await widget.store.load();
+      final loaded =
+          await widget.store.load(activeTemporaryId: widget.activeId);
       if (!mounted) return;
       final requested = select ?? _selectedId;
       setState(() {
@@ -105,12 +108,14 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
     }
   }
 
-  Future<void> _edit(UserDataProfile? profile) async {
+  Future<void> _edit(UserDataProfile? profile, {bool retain = false}) async {
     final route = DialogRoute<UserDataProfile>(
       context: context,
       builder: (context) => _ProfileDetailsDialog(
         store: widget.store,
         profile: profile,
+        retain: retain,
+        workspace: widget.workspace,
       ),
     );
     final saved = await Navigator.of(context).push(route);
@@ -214,6 +219,8 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                           selected: selected.id == profile.id,
                           leading: Icon(_iconFor(profile.icon)),
                           title: Text(profile.name),
+                          subtitle:
+                              profile.isTemporary ? const Text('临时档案') : null,
                           trailing: profile.id == widget.activeId
                               ? const Tooltip(
                                   message: '当前配置档案',
@@ -261,6 +268,15 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                           enabled: !_busy,
                           onTap: () => _edit(selected),
                         ),
+                      ],
+                      if (selected.isTemporary)
+                        ListTile(
+                          title: const Text('保留配置档案'),
+                          leading: const Icon(Icons.save_outlined),
+                          enabled: !_busy,
+                          onTap: () => _edit(selected, retain: true),
+                        )
+                      else if (!selected.isDefault)
                         ListTile(
                           title: const Text('删除配置档案'),
                           leading: const Icon(Icons.delete_outline),
@@ -270,7 +286,6 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                           enabled: !_busy && selected.id != widget.activeId,
                           onTap: () => _remove(selected),
                         ),
-                      ],
                       if ((_readError ?? _actionError) case final error?)
                         Text(error,
                             style: TextStyle(
@@ -288,10 +303,17 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
 }
 
 class _ProfileDetailsDialog extends StatefulWidget {
-  const _ProfileDetailsDialog({required this.store, required this.profile});
+  const _ProfileDetailsDialog({
+    required this.store,
+    required this.profile,
+    required this.retain,
+    required this.workspace,
+  });
 
   final UserDataProfileStore store;
   final UserDataProfile? profile;
+  final bool retain;
+  final String? workspace;
 
   @override
   State<_ProfileDetailsDialog> createState() => _ProfileDetailsDialogState();
@@ -317,6 +339,8 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
         id: widget.profile?.id,
         name: _name.text,
         icon: _icon,
+        retainTemporary: widget.retain,
+        workspace: widget.workspace,
       );
       if (mounted) Navigator.of(context).pop(saved);
     } on Exception catch (error) {
@@ -333,7 +357,13 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
     return PopScope(
       canPop: !_saving,
       child: AlertDialog(
-        title: Text(widget.profile == null ? '新建空白档案' : '编辑配置档案'),
+        title: Text(
+          widget.retain
+              ? '保留配置档案'
+              : widget.profile == null
+                  ? '新建空白档案'
+                  : '编辑配置档案',
+        ),
         content: SizedBox(
           width: 380,
           child: Column(
