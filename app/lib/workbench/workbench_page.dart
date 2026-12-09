@@ -162,6 +162,7 @@ import 'jsonc_edit.dart';
 import 'layout_controller.dart';
 import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
+import 'chord_sequence_progress.dart';
 import 'composition_shortcut_guard.dart';
 import 'desktop_keyboard_layout.dart';
 import 'keybindings.dart';
@@ -4148,9 +4149,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   bool _dispatchUserShortcut(KeyEvent event) {
-    if (event is! KeyDownEvent || _awaitingMoveSelectionChord) return false;
+    if (event is! KeyDownEvent) return false;
+    final chord = _commandChordForEvent(event);
+    if ((_commandChord.isPending || chord.key != LogicalKeyboardKey.escape) &&
+        _advanceCommandChord(event, chord)) {
+      return true;
+    }
     final binding = _keybindings.bindingForChord(
-      KeyChord.fromEvent(event),
+      chord,
       matchesWhen: _matchesKeybindingContext,
     );
     if (binding == null || !binding.isUserDefined) return false;
@@ -5636,7 +5642,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   @override
   void onWindowBlur() {
-    if (_hasPendingZenExitChord) _clearPendingCommandChord();
+    _clearPendingCommandChord();
     _localLockedScrollHold.cancel();
     _onMainWindowFocusChanged(false);
   }
@@ -30158,23 +30164,57 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   /// 焦点链更下方注册了 Ctrl+Z/Y，晚于焦点节点处理器，且会双栈打架
   /// （测试环境还会死锁）。
   final Map<String, FocusNode> _editorFocusNodes = {};
-  Timer? _pendingMoveSelectionChordTimer;
-  bool _awaitingMoveSelectionChord = false;
-  KeyChord? _pendingChordPrefix;
-
+  final _commandChord = ChordSequenceProgress();
   static const _zenEscape = KeyChord(key: LogicalKeyboardKey.escape);
 
   bool get _hasPendingZenExitChord =>
-      _pendingChordPrefix == _zenEscape &&
+      _commandChord.singlePressedChord == _zenEscape &&
       _commands.isEnabled(exitZenModeCommandId) &&
-      _keybindings.bindingForSequence(const [_zenEscape, _zenEscape])?.commandId ==
+      _keybindings
+              .bindingForSequence(
+                const [_zenEscape, _zenEscape],
+                matchesWhen: _matchesKeybindingContext,
+              )
+              ?.commandId ==
           exitZenModeCommandId;
 
-  void _clearPendingCommandChord() {
-    _pendingMoveSelectionChordTimer?.cancel();
-    _pendingMoveSelectionChordTimer = null;
-    _awaitingMoveSelectionChord = false;
-    _pendingChordPrefix = null;
+  void _clearPendingCommandChord() => _commandChord.clear();
+
+  KeyChord _commandChordForEvent(KeyEvent event) {
+    final logical = event.logicalKey;
+    // GTK can report the shifted backslash as the resulting pipe.
+    final key = HardwareKeyboard.instance.isShiftPressed &&
+            logical == LogicalKeyboardKey.bar &&
+            event.physicalKey == PhysicalKeyboardKey.backslash
+        ? LogicalKeyboardKey.backslash
+        : logical;
+    return KeyChord.fromEvent(event, logicalKey: key);
+  }
+
+  bool _advanceCommandChord(
+    KeyEvent event,
+    KeyChord chord, {
+    Set<String>? permittedCommands,
+  }) {
+    if (_lockedScrollingHeld) return false;
+    final result = _commandChord.dispatch(
+      chord,
+      _keybindings,
+      matchesWhen: _matchesKeybindingContext,
+      allows: (binding) =>
+          (binding.isUserDefined ||
+              (permittedCommands?.contains(binding.commandId) ?? true)) &&
+          _commands.byId(binding.commandId) != null,
+      primaryFocus: FocusManager.instance.primaryFocus,
+    );
+    if (result.binding case final binding?
+        when _commands.isEnabled(binding.commandId)) {
+      _runShortcutCommand(
+        binding,
+        event: event is KeyDownEvent ? event : null,
+      );
+    }
+    return result.handled;
   }
 
   static const _hierarchyOpenCommands = {
@@ -30209,52 +30249,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool isEnabled(String id) =>
         (permittedCommands?.contains(id) ?? true) && _commands.isEnabled(id);
 
-    // GTK can report the shifted backslash key as the resulting pipe.
-    final chordKey = shift &&
-            key == LogicalKeyboardKey.bar &&
-            event.physicalKey == PhysicalKeyboardKey.backslash
-        ? LogicalKeyboardKey.backslash
-        : key;
-    final currentChord = KeyChord.fromEvent(event, logicalKey: chordKey);
-    if (_awaitingMoveSelectionChord) {
-      if (key == LogicalKeyboardKey.controlLeft ||
-          key == LogicalKeyboardKey.controlRight ||
-          key == LogicalKeyboardKey.metaLeft ||
-          key == LogicalKeyboardKey.metaRight ||
-          key == LogicalKeyboardKey.shiftLeft ||
-          key == LogicalKeyboardKey.shiftRight ||
-          key == LogicalKeyboardKey.altLeft ||
-          key == LogicalKeyboardKey.altRight) {
-        return KeyEventResult.ignored;
-      }
-      final prefix = _pendingChordPrefix;
-      _clearPendingCommandChord();
-      final binding = prefix == null
-          ? null
-          : _keybindings.bindingForSequence([prefix, currentChord]);
-      if (binding != null &&
-          _matchesKeybindingContext(binding.when) &&
-          isEnabled(binding.commandId)) {
-        _runShortcutCommand(
-          binding,
-          event: event is KeyDownEvent ? event : null,
-        );
-        return KeyEventResult.handled;
-      }
-      // An invalid second key ends the Zen chord without editing the document.
-      if (pendingZenExit) return KeyEventResult.handled;
-    }
-    if (_keybindings.hasSequencePrefix(
+    final currentChord = _commandChordForEvent(event);
+    if (_advanceCommandChord(
+      event,
       currentChord,
-      matchesWhen: _matchesKeybindingContext,
-      isCommandEnabled: isEnabled,
+      permittedCommands: permittedCommands,
     )) {
-      _awaitingMoveSelectionChord = true;
-      _pendingChordPrefix = currentChord;
-      _pendingMoveSelectionChordTimer = Timer(
-        const Duration(seconds: 5),
-        _clearPendingCommandChord,
-      );
       return KeyEventResult.handled;
     }
     if (_handleNotificationPrimaryShortcut(currentChord) ||
@@ -36696,8 +36696,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _cancelLocationRequest();
     _pendingDefinitionPointers.clear();
     _pendingColumnSelectionStarts.clear();
-    _pendingMoveSelectionChordTimer?.cancel();
-    _pendingChordPrefix = null;
+    _commandChord.dispose();
     _pollTimer?.cancel();
     _resourceTimer?.cancel();
     _stateSaveTimer?.cancel();
@@ -36809,6 +36808,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _closeWorkbenchWindow(Future<void> Function() nativeClose) async {
     if (_closingWorkbenchWindow) return;
     _closingWorkbenchWindow = true;
+    _clearPendingCommandChord();
     var hiddenForClose = false;
     var nativeCloseRequested = false;
     try {
@@ -37166,7 +37166,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ),
               if (_showStatusBar)
                 ListenableBuilder(
-                  listenable: _layout,
+                  listenable: Listenable.merge([_layout, _commandChord]),
                   builder: (context, _) => AlulaStatusBar(
                     keyboardFocus: _statusBarFocus,
                     onLeaveFocus: () {
@@ -37181,7 +37181,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     },
                     layoutDensity: _layout.layoutDensity,
                     state: _state,
-                    detail: _statusDetail,
+                    detail: _commandChord.value ?? _statusDetail,
                     lspStatus: _lspStatus,
                     problems: _problemsStatusCounts,
                     onToggleProblems: () =>
@@ -37312,6 +37312,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _onWorkbenchFocusChanged() {
     if (!mounted || _disposing) return;
     final focus = FocusManager.instance.primaryFocus;
+    _commandChord.focusChanged(focus);
     final focusContext = focus?.context;
     final editorTextFocus = focusContext?.mounted == true &&
         (focusContext!.findAncestorWidgetOfExactType<RustTextInputField>() !=
@@ -48095,7 +48096,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         break;
     }
     if (!_problemsResultsFocus.hasFocus) return KeyEventResult.ignored;
-    if (_awaitingMoveSelectionChord ||
+    if (_commandChord.isPending ||
         _keybindings.hasSequencePrefix(
           chord,
           matchesWhen: _matchesKeybindingContext,
