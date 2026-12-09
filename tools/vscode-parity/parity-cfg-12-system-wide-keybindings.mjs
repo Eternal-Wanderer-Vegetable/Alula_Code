@@ -49,6 +49,7 @@ function resolved(mapper, rule, isDefault = false) {
 for (const [platform, mapper] of [
   ['Windows', new WindowsKeyboardMapper(true, mapping('win'), false)],
   ['Linux', new MacLinuxKeyboardMapper(true, mapping('linux'), false, OperatingSystem.Linux)],
+  ['macOS', new MacLinuxKeyboardMapper(true, mapping('mac'), false, OperatingSystem.Macintosh)],
 ]) {
   const { candidates, unsupported, duplicates } = selectSystemWideKeybindings([
     resolved(mapper, fixture.default, true), ...fixture.user.map(rule => resolved(mapper, rule)),
