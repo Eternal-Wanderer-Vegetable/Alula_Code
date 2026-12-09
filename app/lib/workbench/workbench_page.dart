@@ -4176,22 +4176,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return sc == null ? '' : '    $sc';
   }
 
-  bool _dispatchUserShortcut(KeyEvent event) {
-    if (event is! KeyDownEvent) return false;
+  KeyEventResult _dispatchUserShortcut(KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final chord = _commandChordForEvent(event);
     if ((_commandChord.isPending || chord.key != LogicalKeyboardKey.escape) &&
         _advanceCommandChord(event, chord)) {
-      return true;
+      return KeyEventResult.handled;
     }
     final binding = _keybindings.bindingForChord(
       chord,
       matchesWhen: _matchesKeybindingContext,
     );
-    if (binding == null || !binding.isUserDefined) return false;
+    if (binding == null || !binding.isUserDefined) return KeyEventResult.ignored;
+    if (binding.isUnbound) return KeyEventResult.skipRemainingHandlers;
     if (_commands.isEnabled(binding.commandId)) {
       _runShortcutCommand(binding, event: event);
     }
-    return true;
+    return KeyEventResult.handled;
   }
 
   bool _isLockedScrollHoldBinding(KeybindingBinding binding) =>
@@ -20324,8 +20325,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    if (!_treeFind.inputFocus.hasFocus && _dispatchUserShortcut(event)) {
-      return KeyEventResult.handled;
+    if (!_treeFind.inputFocus.hasFocus) {
+      final result = _dispatchUserShortcut(event);
+      if (result != KeyEventResult.ignored) return result;
     }
     if (event.logicalKey == LogicalKeyboardKey.escape && _treeFind.isOpen) {
       _closeTreeFind();
@@ -30285,6 +30287,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     )) {
       return KeyEventResult.handled;
     }
+    final currentBinding = _keybindings.bindingForChord(
+      currentChord,
+      matchesWhen: _matchesKeybindingContext,
+    );
+    if (currentBinding?.isUnbound == true) {
+      return KeyEventResult.skipRemainingHandlers;
+    }
     if (_handleNotificationPrimaryShortcut(currentChord) ||
         _handleShiftedBreadcrumbShortcut(event, currentChord)) {
       return KeyEventResult.handled;
@@ -30292,10 +30301,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // Language capabilities can become available without rebuilding shortcuts.
     if (permittedCommands == null ||
         permittedCommands.any(_hierarchyOpenCommands.contains)) {
-      final binding = _keybindings.bindingForChord(
-        currentChord,
-        matchesWhen: _matchesKeybindingContext,
-      );
+      final binding = currentBinding;
       if (binding != null &&
           _hierarchyOpenCommands.contains(binding.commandId) &&
           isEnabled(binding.commandId)) {
@@ -30380,7 +30386,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return FocusNode(onKeyEvent: (node, event) {
         if (_deferPlatformTextKey(event) case final result?) return result;
         if (event is! KeyDownEvent) return KeyEventResult.ignored;
-        if (_dispatchUserShortcut(event)) return KeyEventResult.handled;
+        final userShortcut = _dispatchUserShortcut(event);
+        if (userShortcut != KeyEventResult.ignored) return userShortcut;
         final meta = HardwareKeyboard.instance.isMetaPressed;
         final ctrl = HardwareKeyboard.instance.isControlPressed;
         final shift = HardwareKeyboard.instance.isShiftPressed;

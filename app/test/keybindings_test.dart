@@ -25,7 +25,7 @@ void main() {
         userJson: '[{"key":"ctrl+alt+m","command":"$command"}]',
       );
       expect(override.commandForChord(parseChord('ctrl+alt+m')!), command);
-      expect(override.commandForChord(parseChord(chord)!), isNot(command));
+      expect(override.commandForChord(parseChord(chord)!), command);
     }
   });
 
@@ -62,7 +62,7 @@ void main() {
         userJson: '[{"key":"ctrl+alt+d","command":"$results",'
             '"when":"problemsFilterFocus"}]',
       );
-      expect(command(resultsChord, override), isNot(results));
+      expect(command(resultsChord, override), results);
       expect(command('ctrl+alt+d', override), results);
 
       context.setValue('problemsFilterFocus', false);
@@ -235,8 +235,10 @@ void main() {
     );
     expect(custom.bindingForChord(parseChord('f12')!, matchesWhen: inEditor),
         isNull);
-    expect(custom.bindingForSequence(parseChordSequence('ctrl+k f12')!.chords),
-        isNull);
+    expect(
+        custom.bindingForSequence(parseChordSequence('ctrl+k f12')!.chords)
+            ?.commandId,
+        aside);
     expect(custom.commandForChord(parseChord('ctrl+shift+f7')!), aside);
     expect(custom.shortcutFor(oldAside), custom.shortcutFor(aside));
   });
@@ -284,8 +286,8 @@ void main() {
         userJson: '[{"key":"alt+shift+p","command":"view.commandPalette"}]',
       );
       expect(rebinding.commandForChord(parseChord('alt+shift+p')!), command);
-      expect(rebinding.commandForChord(parseChord('f1')!), isNull);
-      expect(rebinding.commandForChord(parseChord('ctrl+shift+p')!), isNull);
+      expect(rebinding.commandForChord(parseChord('f1')!), command);
+      expect(rebinding.commandForChord(parseChord('ctrl+shift+p')!), command);
       expect(rebinding.shortcutFor(command), 'Shift+Alt+P');
 
       final removal = KeybindingSet.load(
@@ -1193,7 +1195,8 @@ void main() {
         keys.commandForChord(parseChord('ctrl+alt+n')!),
         'workbench.action.files.newUntitledFile',
       );
-      expect(keys.commandForChord(parseChord('ctrl+n')!), isNull);
+      expect(keys.commandForChord(parseChord('ctrl+n')!),
+          'workbench.action.files.newUntitledFile');
       expect(
         keys.shortcutFor('workbench.action.files.newUntitledFile'),
         'Ctrl+Alt+N',
@@ -1205,15 +1208,14 @@ void main() {
           userJson: '[{"key": "ctrl+alt+f", "command": "view.quickOpen"}]');
       expect(ks.commandForChord(parseChord('ctrl+alt+f')!), quickOpenId,
           reason: '新键位生效');
-      expect(ks.commandForChord(parseChord('ctrl+p')!), isNull,
-          reason: '重绑定语义：同命令旧默认键位让位');
-      expect(ks.commandForChord(parseChord('ctrl+e')!), isNull);
+      expect(ks.commandForChord(parseChord('ctrl+p')!), quickOpenId);
+      expect(ks.commandForChord(parseChord('ctrl+e')!), quickOpenId);
       expect(ks.shortcutFor('view.quickOpen'), 'Ctrl+Alt+F',
           reason: '展示跟随用户重绑定');
       expect(ks.shortcutFor(quickOpenId), 'Ctrl+Alt+F');
     });
 
-    test('用户键位可覆盖与移除双段默认键位', () {
+    test('用户键位可新增和显式移除双段键位', () {
       final ks = KeybindingSet.load(
         userJson: '[{"key":"ctrl+alt+f ctrl+alt+g",'
             '"command":"editor.action.trimTrailingWhitespace"}]',
@@ -1228,8 +1230,8 @@ void main() {
       expect(
         ks.bindingForSequence(
           [parseChord('ctrl+k')!, parseChord('ctrl+x')!],
-        ),
-        isNull,
+        )?.commandId,
+        'editor.action.trimTrailingWhitespace',
       );
       expect(ks.shortcutFor('editor.action.trimTrailingWhitespace'),
           'Ctrl+Alt+F Ctrl+Alt+G');
@@ -1249,6 +1251,7 @@ void main() {
 
     test('键位携带参数和 when 条件并参与上下文过滤', () {
       final ks = KeybindingSet.load(
+          platform: TargetPlatform.windows,
           userJson: '[{"key":"ctrl+alt+f","command":"view.quickOpen",'
               '"args":{"path":"src/main.rs"},"when":"editorTextFocus"}]');
       final chord = parseChord('ctrl+alt+f')!;
@@ -1261,7 +1264,7 @@ void main() {
             .resolveBindings(matchesWhen: (condition) => condition == null)
             .values
             .where((binding) => binding.commandId == quickOpenId),
-        isEmpty,
+        hasLength(2),
       );
       expect(
         ks
@@ -1391,7 +1394,7 @@ void main() {
       }
     });
 
-    test('P05.395 old and canonical panel keys share one binding', () {
+    test('P05.395 old and canonical panel IDs share the command bindings', () {
       const canonical = 'workbench.action.togglePanel';
       const legacy = 'view.togglePanel';
       final rebound = KeybindingSet.load(
@@ -1399,7 +1402,7 @@ void main() {
         userJson: '[{"key":"f7","command":"$legacy"}]',
       );
       expect(rebound.commandForChord(parseChord('f7')!), canonical);
-      expect(rebound.commandForChord(parseChord('ctrl+j')!), isNull);
+      expect(rebound.commandForChord(parseChord('ctrl+j')!), canonical);
       expect(rebound.shortcutFor(canonical), 'F7');
       expect(rebound.shortcutFor(legacy), 'F7');
 
@@ -1417,7 +1420,7 @@ void main() {
             '{"key":"f7","command":"$legacy"}]',
       );
       expect(mixed.commandForChord(parseChord('f7')!), canonical);
-      expect(mixed.commandForChord(parseChord('ctrl+y')!), isNot(canonical));
+      expect(mixed.commandForChord(parseChord('ctrl+y')!), canonical);
       expect(mixed.shortcutFor(legacy), 'F7');
     });
 
@@ -1488,7 +1491,8 @@ void main() {
       expect(rebound.shortcutFor(absolute), 'F7');
       final absoluteSequence = parseChordSequence('ctrl+k ctrl+alt+c')!;
       final relativeSequence = parseChordSequence('ctrl+k ctrl+shift+alt+c')!;
-      expect(rebound.bindingForSequence(absoluteSequence.chords), isNull);
+      expect(rebound.bindingForSequence(absoluteSequence.chords)?.commandId,
+          absolute);
       expect(rebound.bindingForSequence(relativeSequence.chords), isNull);
       expect(
         rebound.commandForChord(parseChord('ctrl+shift+alt+c')!),
@@ -1515,7 +1519,7 @@ void main() {
         userJson: '[{"key":"f7","command":"$id"}]',
       );
       final original = parseChordSequence('ctrl+k p')!;
-      expect(rebound.bindingForSequence(original.chords), isNull);
+      expect(rebound.bindingForSequence(original.chords)?.commandId, id);
       expect(rebound.commandForChord(parseChord('f7')!), id);
     });
 

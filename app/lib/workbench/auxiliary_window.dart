@@ -744,10 +744,8 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       return KeyEventResult.handled;
     }
     if (event is KeyDownEvent && _acceptingView && node.hasPrimaryFocus) {
-      if (_handleEditorGroupOrderKey(node, event, userOnly: true) ==
-          KeyEventResult.handled) {
-        return KeyEventResult.handled;
-      }
+      final shortcut = _handleEditorGroupOrderKey(node, event, userOnly: true);
+      if (shortcut != KeyEventResult.ignored) return shortcut;
       final keyboard = HardwareKeyboard.instance;
       final isMac = defaultTargetPlatform == TargetPlatform.macOS;
       final command = isMac
@@ -1598,6 +1596,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     final bindings = _holdKeybindings ?? _defaultGroupFocusBindings;
     final context = _syncAuxiliaryShortcutContext();
     final binding = bindings.bindingForChord(chord, matchesWhen: context.matches);
+    if (binding?.isUnbound == true) return KeyEventResult.skipRemainingHandlers;
     if (userOnly && binding?.isUserDefined != true) {
       return KeyEventResult.ignored;
     }

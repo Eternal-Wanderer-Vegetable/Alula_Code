@@ -217,13 +217,13 @@ void main() {
     await mount(workspaceOpen: true, legacyBinding: true);
     await focusEditor();
     await pressShortcut(LogicalKeyboardKey.keyB);
-    expect(sidebar, findsOneWidget);
-    await tester.sendKeyEvent(LogicalKeyboardKey.f9);
-    await tester.pumpAndSettle();
     expect(sidebar, findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.f9);
     await tester.pumpAndSettle();
     expect(sidebar, findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f9);
+    await tester.pumpAndSettle();
+    expect(sidebar, findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   },

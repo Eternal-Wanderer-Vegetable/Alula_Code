@@ -38,7 +38,7 @@ class ChordSequenceProgress extends ValueNotifier<String?> {
       matchesWhen: matchesWhen,
       allows: allows,
     );
-    if (result == null) {
+    if (result == null || (result.binding.isUnbound && !result.waitsForNext)) {
       if (!isPending) return (handled: false, binding: null);
       final labels = pressed.map(keybindings.labelForChord).join(' ');
       clear();

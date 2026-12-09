@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-09 更新）
 
+### P07 CFG-10 / feat-029 条件移除、空命令与多条绑定（Issue #206）
+
+- 同一命令保留多组键位，定向移除只覆盖匹配的默认规则。显式空命令按上下文占据匹配键位，删除用户条目后可恢复默认键。固定版规则和分发对拍 25/25。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-10-keybinding-removals.md)
+
 ### P07 CFG-10 / feat-029 用户键位 JSONC 和运行时重载（Issue #205）
 
 - 活动用户文件支持注释、尾逗号及损坏数组的有效条目恢复。主辅窗随保存和外部替换重载，菜单和分发使用同一有效表。固定版 JSONC 对拍 11/11。[验收与复测](docs/diagnostics/2026-12-09-p07/parity-cfg-10-keybindings-jsonc-reload.md)

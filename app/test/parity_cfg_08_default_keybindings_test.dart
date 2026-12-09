@@ -116,7 +116,7 @@ void main() {
         userJson: '[{"key":"f6","command":"$_openFile"}]',
       );
       expect(user.shortcutFor(_openFile), 'F6');
-      expect(user.commandForChord(parseChord('$primary+o')!), isNull);
+      expect(user.commandForChord(parseChord('$primary+o')!), _openFile);
       expect(await KeybindingSet.defaultJson(platform: platform), contents);
     });
   }
