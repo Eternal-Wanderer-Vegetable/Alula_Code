@@ -412,19 +412,52 @@ class KeybindingSet {
   Set<String> get defaultBoundCommands =>
       _defaultBindings(_platform).map((entry) => entry.$2.commandId).toSet();
 
-  Iterable<({KeybindingBinding binding, String label})> get bindings sync* {
+  Iterable<(List<KeyChord>, List<KeybindingBinding>)> get _bindingGroups sync* {
     for (final entry in _chordToCommands.entries) {
-      final label = labelForChord(entry.key);
-      for (final binding in entry.value) {
-        if (!binding.isUnbound) yield (binding: binding, label: label);
-      }
+      yield ([entry.key], entry.value);
     }
     for (final entry in _sequenceToCommand.entries) {
-      final label = entry.key.chords.map(labelForChord).join(' ');
-      for (final binding in entry.value) {
+      yield (entry.key.chords, entry.value);
+    }
+  }
+
+  Iterable<({KeybindingBinding binding, String label})> get bindings sync* {
+    for (final (chords, rules) in _bindingGroups) {
+      final label = chords.map(labelForChord).join(' ');
+      for (final binding in rules) {
         if (!binding.isUnbound) yield (binding: binding, label: label);
       }
     }
+  }
+
+  /// Locate the effective rule behind a displayed row, including its original
+  /// JSON array position for user bindings. This keeps physical codes distinct
+  /// from the labels their keys have in the active layout.
+  ({String key, int? userIndex})? editTarget(
+      String command, String display, String? when, bool user) {
+    List<KeyChord>? strokes;
+    KeybindingBinding? selected;
+    for (final (chords, rules) in _bindingGroups) {
+      final candidates = rules.where((binding) =>
+          binding.commandId == command &&
+          binding.when == when &&
+          binding.isUserDefined == user);
+      if (candidates.isEmpty ||
+          chords.map(labelForChord).join(' ') != display) {
+        continue;
+      }
+      for (final rule in candidates) {
+        if (selected == null || rule._hasPrecedenceOver(selected)) {
+          selected = rule;
+          strokes = chords;
+        }
+      }
+    }
+    if (selected == null) return null;
+    return (
+      key: strokes!.map(_settingsChord).join(' '),
+      userIndex: user ? selected._priority - 1 : null,
+    );
   }
 
   /// The same priority used to choose a dispatch rule, highest first.
@@ -1297,28 +1330,41 @@ class KeybindingSet {
     final logical =
         keyboardLayout?.getLogicalKeyForPhysicalKey(event.physicalKey) ??
             event.logicalKey;
-    final name = _keyNames.entries
-        .where((entry) => entry.value == logical)
-        .firstOrNull
-        ?.key;
+    final name = _settingsKeyName(logical);
     final chord = KeyChord.fromEvent(event, logicalKey: logical);
     if (name == null && physical == null) return null;
+    final captured = name == null ? chord._physicalChord! : chord;
+    return (
+      display: labelForChord(captured),
+      settings: _settingsChord(captured),
+      physical: physical,
+    );
+  }
+
+  String? _settingsKeyName(KeyboardKey key) {
+    if (key is PhysicalKeyboardKey) {
+      final code = _scanCodeLabels[key];
+      return code == null ? null : '[$code]';
+    }
+    return _keyNames.entries
+        .where((entry) => entry.value == key)
+        .firstOrNull
+        ?.key;
+  }
+
+  String _settingsChord(KeyChord chord) {
     final meta = switch (_platform) {
       TargetPlatform.windows => 'win',
       TargetPlatform.macOS => 'cmd',
       _ => 'meta',
     };
-    return (
-      display: labelForChord(name == null ? chord._physicalChord! : chord),
-      settings: [
-        if (chord.control) 'ctrl',
-        if (chord.shift) 'shift',
-        if (chord.alt) 'alt',
-        if (chord.meta) meta,
-        name ?? '[$physical]',
-      ].join('+'),
-      physical: physical,
-    );
+    return [
+      if (chord.control) 'ctrl',
+      if (chord.shift) 'shift',
+      if (chord.alt) 'alt',
+      if (chord.meta) meta,
+      _settingsKeyName(chord.key)!,
+    ].join('+');
   }
 
   /// Returns the highest-priority display binding for a command. With a

@@ -35,12 +35,14 @@ Future<String?> recordKeybindingDefinition(
   BuildContext context, {
   required String command,
   required KeybindingSet Function() keybindings,
+  required int Function(String display) sameKeyCount,
 }) =>
     showDialog<String>(
       context: context,
       builder: (_) => _DefineKeybindingDialog(
         command: command,
         keybindings: keybindings,
+        sameKeyCount: sameKeyCount,
       ),
     );
 
@@ -48,10 +50,12 @@ class _DefineKeybindingDialog extends StatefulWidget {
   const _DefineKeybindingDialog({
     required this.command,
     required this.keybindings,
+    required this.sameKeyCount,
   });
 
   final String command;
   final KeybindingSet Function() keybindings;
+  final int Function(String display) sameKeyCount;
 
   @override
   State<_DefineKeybindingDialog> createState() =>
@@ -103,6 +107,10 @@ class _DefineKeybindingDialogState extends State<_DefineKeybindingDialog> {
                 if (!_recording.isEmpty) ...[
                   const SizedBox(height: 12),
                   RecordedKeybindingPreview(recording: _recording),
+                  if (widget.sameKeyCount(_recording.display) case final count
+                      when count > 0)
+                    Text('已有 $count 条规则使用此键位',
+                        key: const ValueKey('recorded-keybinding-conflicts')),
                 ],
               ],
             ),

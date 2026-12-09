@@ -1,0 +1,100 @@
+[
+  {
+    "name": "define unbound command",
+    "kind": "replace",
+    "command": "fixture.a",
+    "newKey": "f9",
+    "source": [],
+    "expected": [{"key": "f9", "command": "fixture.a"}]
+  },
+  {
+    "name": "replace default",
+    "kind": "replace",
+    "command": "fixture.a",
+    "oldKey": "f8",
+    "oldWhen": "editorTextFocus",
+    "newKey": "f9",
+    "newWhen": "editorTextFocus",
+    "source": [{"key": "f6", "command": "fixture.b"}],
+    "expected": [
+      {"key": "f6", "command": "fixture.b"},
+      {"key": "f9", "command": "fixture.a", "when": "editorTextFocus"},
+      {"key": "f8", "command": "-fixture.a", "when": "editorTextFocus"}
+    ]
+  },
+  {
+    "name": "add second binding",
+    "kind": "add",
+    "command": "fixture.a",
+    "oldKey": "f8",
+    "userIndex": 0,
+    "newKey": "f9",
+    "source": [{"key": "f8", "command": "fixture.a"}],
+    "expected": [
+      {"key": "f8", "command": "fixture.a"},
+      {"key": "f9", "command": "fixture.a"}
+    ]
+  },
+  {
+    "name": "replace retaining arguments",
+    "kind": "replace",
+    "command": "fixture.a",
+    "oldKey": "f8",
+    "userIndex": 0,
+    "newKey": "f9",
+    "source": [{"key": "f8", "command": "fixture.a", "args": {"text": "😀"}}],
+    "expected": [{"key": "f9", "command": "fixture.a", "args": {"text": "😀"}}]
+  },
+  {
+    "name": "edit condition",
+    "kind": "condition",
+    "command": "fixture.a",
+    "oldKey": "f9",
+    "oldWhen": "filesExplorerFocus",
+    "userIndex": 0,
+    "newWhen": "editorTextFocus",
+    "source": [{"key": "f9", "command": "fixture.a", "when": "filesExplorerFocus"}],
+    "expected": [{"key": "f9", "command": "fixture.a", "when": "editorTextFocus"}]
+  },
+  {
+    "name": "clear condition",
+    "kind": "condition",
+    "command": "fixture.a",
+    "oldKey": "f9",
+    "oldWhen": "editorTextFocus",
+    "userIndex": 0,
+    "source": [{"key": "f9", "command": "fixture.a", "when": "editorTextFocus"}],
+    "expected": [{"key": "f9", "command": "fixture.a"}]
+  },
+  {
+    "name": "remove default",
+    "kind": "remove",
+    "command": "fixture.a",
+    "oldKey": "f9",
+    "source": [],
+    "expected": [{"key": "f9", "command": "-fixture.a"}]
+  },
+  {
+    "name": "remove user",
+    "kind": "remove",
+    "command": "fixture.a",
+    "oldKey": "f9",
+    "userIndex": 1,
+    "source": [{"key": "f6", "command": "fixture.b"}, {"key": "f9", "command": "fixture.a"}],
+    "expected": [{"key": "f6", "command": "fixture.b"}]
+  },
+  {
+    "name": "reset override and removals",
+    "kind": "reset",
+    "command": "fixture.a",
+    "oldKey": "f9",
+    "userIndex": 0,
+    "source": [
+      {"key": "f9", "command": "fixture.a"},
+      {"key": "f8", "command": "-fixture.a"},
+      {"key": "f7", "command": "-fixture.a", "when": "editorTextFocus"},
+      {"key": "f6", "command": "fixture.b"}
+    ],
+    "expected": [{"key": "f6", "command": "fixture.b"}]
+  }
+]

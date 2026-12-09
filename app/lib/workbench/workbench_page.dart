@@ -166,7 +166,7 @@ import 'layout_grid.dart';
 import 'chord_sequence_progress.dart';
 import 'composition_shortcut_guard.dart';
 import 'desktop_keyboard_layout.dart';
-import 'keybinding_recording.dart';
+import 'keybinding_editing.dart';
 import 'keybindings.dart';
 import 'keybindings_table.dart';
 import 'layout_model.dart';
@@ -22736,35 +22736,48 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) =>
       ValueListenableBuilder(
         valueListenable: _keybindingsTableRevision,
-        builder: (_, revision, __) => KeybindingsTable(
-          keybindings: _keybindings,
-          commands: _commands.registry,
-          revision: revision,
-          position: position,
-          focusNode: focusNode,
-          onOpenJson: onOpenJson,
-          onDefine: _saveRecordedKeybinding,
-        ),
+        builder: (_, revision, __) {
+          final snapshot = _appliedKeybindingsText ?? '';
+          return KeybindingsTable(
+            keybindings: _keybindings,
+            commands: _commands.registry,
+            revision: revision,
+            position: position,
+            focusNode: focusNode,
+            onOpenJson: onOpenJson,
+            onEdit: (edit) => _saveKeybindingEdit(edit, snapshot),
+          );
+        },
       );
 
-  void _saveRecordedKeybinding(KeybindingTableRow row, String key) {
+  String? _saveKeybindingEdit(KeybindingEdit edit, String snapshot) {
     final core = _core;
-    if (core == null || _disposing || _closingWorkbenchWindow) return;
+    if (core == null || _disposing || _closingWorkbenchWindow) {
+      return '键位文件当前不可编辑';
+    }
     final path = widget.keybindingsStore.resolvePath();
     try {
       _writeSettingsFile(
         core,
         path,
-        (source) => appendRecordedKeybinding(source, row.command, key, row.when),
+        (source) {
+          final current = source.startsWith('\uFEFF') ? source.substring(1) : source;
+          if (current != snapshot) {
+            throw const FormatException('键位文件已被修改，刷新后可重试');
+          }
+          return edit.apply(source);
+        },
         workspaceFile: false,
       );
       unawaited(_reloadUserKeybindings());
+      return null;
     } on FormatException catch (error) {
-      _reportSettingsOpenFailure('$path：${error.message}');
+      unawaited(_reloadUserKeybindings());
+      return error.message;
     } on FileSystemException catch (error) {
-      _reportSettingsOpenFailure('$path：${error.message}');
+      return '无法写入键位文件：${error.message}';
     } on AlulaException catch (error) {
-      _reportSettingsOpenFailure('$path：${error.detail}');
+      return '无法写入键位文件：${error.detail}';
     }
   }
 

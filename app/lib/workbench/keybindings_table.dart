@@ -4,6 +4,7 @@ import 'package:intl4x/collation.dart';
 
 import 'commands.dart';
 import 'context_keys.dart';
+import 'keybinding_editing.dart';
 import 'keybinding_recording.dart';
 import 'keybindings.dart';
 import 'keyboard_layout_settings.dart';
@@ -211,8 +212,6 @@ class KeybindingsTablePosition {
   bool sortByPrecedence = false;
 }
 
-enum _KeybindingRowAction { similar, define }
-
 class KeybindingsTable extends StatefulWidget {
   const KeybindingsTable({
     super.key,
@@ -221,7 +220,7 @@ class KeybindingsTable extends StatefulWidget {
     required this.revision,
     required this.position,
     required this.onOpenJson,
-    required this.onDefine,
+    required this.onEdit,
     this.focusNode,
   });
 
@@ -230,7 +229,7 @@ class KeybindingsTable extends StatefulWidget {
   final int revision;
   final KeybindingsTablePosition position;
   final VoidCallback onOpenJson;
-  final void Function(KeybindingTableRow row, String key) onDefine;
+  final String? Function(KeybindingEdit edit) onEdit;
   final FocusNode? focusNode;
 
   @override
@@ -250,6 +249,7 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
   late List<KeybindingTableRow> _rows;
   int _selected = 0;
   bool _recordingSearch = false;
+  String? _editError;
   FocusNode get _focus => widget.focusNode ?? _ownedFocus;
 
   @override
@@ -282,7 +282,10 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
     _rows = filterKeybindingTableRows(_allRows, _query.text);
     if (_rows.isEmpty) return;
     final previous = widget.position.selection;
-    final selected = previous == null ? -1 : _rows.indexOf(previous);
+    var selected = previous == null ? -1 : _rows.indexOf(previous);
+    if (selected < 0 && previous != null) {
+      selected = _rows.indexWhere((row) => row.command == previous.command);
+    }
     _selected = selected < 0 ? _selected.clamp(0, _rows.length - 1) : selected;
     widget.position.selection = _rows[_selected];
   }
@@ -366,7 +369,9 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.f2 && _rows.isNotEmpty) {
-      if (event is KeyDownEvent) _define(_rows[_selected]);
+      if (event is KeyDownEvent) {
+        _editRow(_rows[_selected], KeybindingEditKind.replace, widget.onEdit);
+      }
       return KeyEventResult.handled;
     }
     final page = _scroll.hasClients
@@ -391,46 +396,153 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
   Future<void> _showRowMenu(int index, Offset origin) async {
     final row = _rows[index];
     final key = row.keybinding;
+    final apply = widget.onEdit;
     _focus.requestFocus();
     _select(index);
     final overlay =
         Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
     final point = overlay.globalToLocal(origin);
-    final selected = await showMenu<_KeybindingRowAction>(
+    final selected = await showMenu<Object>(
       context: context,
       position: RelativeRect.fromSize(point & Size.zero, overlay.size),
       items: [
-        if (key != null)
-          const PopupMenuItem(
-            value: _KeybindingRowAction.similar,
-            child: Text('显示相同键位'),
-          ),
         PopupMenuItem(
-          value: _KeybindingRowAction.define,
-          child: Text(key == null ? '定义快捷键' : '添加快捷键'),
+          value: KeybindingEditKind.replace,
+          child: Text(key == null ? '定义快捷键' : '更改快捷键'),
         ),
+        if (key != null) ...const [
+          PopupMenuItem(
+            value: KeybindingEditKind.add,
+            child: Text('添加快捷键'),
+          ),
+          PopupMenuItem(
+            value: KeybindingEditKind.condition,
+            child: Text('编辑 When 条件'),
+          ),
+          PopupMenuItem(
+            value: KeybindingEditKind.remove,
+            child: Text('移除快捷键'),
+          ),
+          PopupMenuItem(value: 'similar', child: Text('显示相同键位')),
+        ],
+        if (row.user)
+          const PopupMenuItem(
+            value: KeybindingEditKind.reset,
+            child: Text('重置快捷键'),
+          ),
       ],
     );
     if (!mounted) return;
-    switch (selected) {
-      case _KeybindingRowAction.similar:
-        _applyQuery('"$key"');
-      case _KeybindingRowAction.define:
-        await _define(row);
-      case null:
-        break;
+    if (selected is KeybindingEditKind) {
+      await _editRow(row, selected, apply);
+    } else if (selected == 'similar') {
+      _applyQuery('"$key"');
     }
   }
 
-  Future<void> _define(KeybindingTableRow row) async {
-    final result = await recordKeybindingDefinition(
-      context,
-      command: row.label.isEmpty ? row.command : row.label,
-      keybindings: () => widget.keybindings,
-    );
+  Future<void> _editRow(KeybindingTableRow row, KeybindingEditKind kind,
+      String? Function(KeybindingEdit) apply) async {
+    final display = row.keybinding;
+    final target = display == null
+        ? null
+        : widget.keybindings
+            .editTarget(row.command, display, row.when, row.user);
+    if (display != null && target == null) {
+      setState(() => _editError = '该键位规则已更改，请刷新后重试');
+      return;
+    }
+    String? newKey;
+    var when = row.when;
+    try {
+      switch (kind) {
+        case KeybindingEditKind.add || KeybindingEditKind.replace:
+          newKey = await recordKeybindingDefinition(
+            context,
+            command: row.label.isEmpty ? row.command : row.label,
+            keybindings: () => widget.keybindings,
+            sameKeyCount: (display) =>
+                filterKeybindingTableRows(_allRows, '"$display"').length,
+          );
+          if (newKey == null) return;
+        case KeybindingEditKind.condition:
+          final condition = await _editCondition(row);
+          if (condition == null) return;
+          when = condition.isEmpty ? null : condition;
+        case KeybindingEditKind.remove || KeybindingEditKind.reset:
+          break;
+      }
+    } finally {
+      if (mounted) _focus.requestFocus();
+    }
     if (!mounted) return;
-    _focus.requestFocus();
-    if (result != null) widget.onDefine(row, result);
+    final error = apply(KeybindingEdit(
+      kind: kind,
+      command: row.command,
+      oldKey: target?.key,
+      oldWhen: row.when,
+      userIndex: target?.userIndex,
+      newKey: newKey,
+      newWhen: when,
+    ));
+    setState(() => _editError = error);
+    if (error != null ||
+        kind == KeybindingEditKind.remove ||
+        kind == KeybindingEditKind.reset) {
+      return;
+    }
+    final chords = newKey == null
+        ? null
+        : parseChordSequence(newKey)?.chords ?? [parseChord(newKey)!];
+    widget.position.selection = (
+      command: row.command,
+      label: row.label,
+      keybinding:
+          chords?.map(widget.keybindings.labelForChord).join(' ') ?? display,
+      when: when,
+      user: true,
+    );
+  }
+
+  Future<String?> _editCondition(KeybindingTableRow row) {
+    final form = GlobalKey<FormState>();
+    var condition = row.when ?? '';
+    return showDialog<String>(
+      context: context,
+      builder: (context) {
+        void save() {
+          if (form.currentState!.validate()) {
+            Navigator.of(context).pop(condition.trim());
+          }
+        }
+
+        return AlertDialog(
+          title: const Text('编辑 When 条件'),
+          content: SizedBox(
+            width: 390,
+            child: Form(
+              key: form,
+              child: TextFormField(
+                key: const ValueKey('keybinding-when-input'),
+                autofocus: true,
+                initialValue: condition,
+                onChanged: (text) => condition = text,
+                onFieldSubmitted: (_) => save(),
+                validator: (text) =>
+                    ContextKeyService.validationError(text ?? '')?.message,
+                decoration: const InputDecoration(labelText: 'When'),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('取消'),
+            ),
+            FilledButton(onPressed: save, child: const Text('保存条件')),
+          ],
+        );
+      },
+    );
   }
 
   KeyEventResult _navigateSearch(FocusNode _, KeyEvent event) {
@@ -569,6 +681,26 @@ class _KeybindingsTableState extends State<KeybindingsTable> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: RecordedKeybindingPreview(recording: _searchRecording),
+            ),
+          if (_editError case final message?)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                      child: Semantics(
+                    liveRegion: true,
+                    child: Text(message,
+                        key: const ValueKey('keybinding-edit-error'),
+                        style: TextStyle(color: colors.error)),
+                  )),
+                  IconButton(
+                    tooltip: '关闭错误提示',
+                    onPressed: () => setState(() => _editError = null),
+                    icon: const Icon(Icons.close, size: 18),
+                  ),
+                ],
+              ),
             ),
           ColoredBox(
             color: colors.surfaceContainer,
