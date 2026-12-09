@@ -84,7 +84,7 @@ final class SystemWideMacOSShortcuts {
           let owner = Unmanaged<SystemWideMacOSShortcuts>.fromOpaque(context)
             .takeUnretainedValue()
           return owner.handle(event)
-        }, UInt32(types.count), types.baseAddress,
+        }, types.count, types.baseAddress,
         Unmanaged.passUnretained(self).toOpaque(), &handler)
     }
     if status != noErr {
@@ -104,7 +104,7 @@ final class SystemWideMacOSShortcuts {
     var id = EventHotKeyID(signature: 0, id: 0)
     let status = GetEventParameter(
       event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
-      nil, ByteCount(MemoryLayout<EventHotKeyID>.size), nil, &id)
+      nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
     let code = Int(id.id)
     guard status == noErr, id.signature == Self.signature, registered[code] != nil else {
       return OSStatus(eventNotHandledErr)

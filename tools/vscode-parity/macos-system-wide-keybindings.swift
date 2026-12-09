@@ -15,6 +15,7 @@ private func require(_ condition: Bool, _ message: String) throws {
   }
 }
 
+@MainActor
 private func pump(_ seconds: TimeInterval) {
   let end = Date(timeIntervalSinceNow: seconds)
   while Date() < end {
@@ -26,6 +27,7 @@ private func pump(_ seconds: TimeInterval) {
   }
 }
 
+@MainActor
 private func waitFor(_ label: String, seconds: TimeInterval = 12,
                      _ condition: () -> Bool) throws {
   let end = Date(timeIntervalSinceNow: seconds)
@@ -39,14 +41,14 @@ private func waitFor(_ label: String, seconds: TimeInterval = 12,
 private func sendCarbonEvent(code: Int, kind: Int) throws {
   var event: EventRef?
   let creation = CreateEvent(nil, OSType(kEventClassKeyboard), UInt32(kind),
-                             GetCurrentEventTime(), EventAttributes(kEventAttributeNone), &event)
+                             GetCurrentEventTime(), 0, &event)
   try require(creation == noErr && event != nil, "Could not create a Carbon event")
   guard let event else { return }
   defer { ReleaseEvent(event) }
   var id = EventHotKeyID(signature: SystemWideMacOSShortcuts.signature, id: UInt32(code))
   let parameter = SetEventParameter(
     event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
-    ByteCount(MemoryLayout<EventHotKeyID>.size), &id)
+    MemoryLayout<EventHotKeyID>.size, &id)
   try require(parameter == noErr, "Could not set the Carbon event identifier")
   try require(SendEventToEventTarget(event, GetApplicationEventTarget()) == noErr,
               "The production Carbon event handler did not accept the fixture event")
@@ -64,6 +66,7 @@ private func postKeyboard(_ key: Int) throws {
   }
 }
 
+@MainActor
 private func activateFixture(_ window: NSWindow) throws {
   window.makeKeyAndOrderFront(nil)
   if #available(macOS 14.0, *) {
@@ -109,6 +112,7 @@ private func beginApp(_ exe: URL, in home: URL, label: String) throws -> Process
   return process
 }
 
+@MainActor
 private func run(_ exe: URL, in home: URL) throws {
   let app = NSApplication.shared
   app.setActivationPolicy(.regular)
@@ -225,6 +229,7 @@ private func run(_ exe: URL, in home: URL) throws {
 
 @main
 enum Main {
+  @MainActor
   static func main() throws {
     let args = CommandLine.arguments
     try require(args.count == 3, "Pass the Release executable and evidence directory")
