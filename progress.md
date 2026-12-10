@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-03 / feat-029 系统高对比与主题恢复（Issue #243）
+
+- 高对比优先读取对应首选值，退出后恢复手动或当前普通明暗主题。Windows、macOS、Linux 的四组开关与多次状态按固定版对照。验证 Windows 桌面 runner 中正文、焦点和 Quick Input 边框。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-high-contrast.md)
+
 ### P07 THM-03 / feat-029 跟随系统明暗主题（Issue #242）
 
 - 使用已有窗口配置和 Flutter 桌面亮度事件选择首选主题。验证原生 Windows 两种启动模式、往返切换，验证禁用检测时手动切换，以及启用时的信息提示和用户设置定位。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-color-theme.md)

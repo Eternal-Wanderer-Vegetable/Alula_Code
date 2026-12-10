@@ -1118,6 +1118,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   StreamSubscription<void>? _auxiliaryWindowsSubscription;
   bool _colorThemePickerOpen = false;
   String? _previewColorThemeId;
+  StreamSubscription<bool>? _macOSContrastSubscription;
+  bool? _macOSHighContrast;
   WorkbenchColors? _announcedAuxiliaryColors;
   int _auxiliaryColorRevision = 0;
   final AuxiliaryFocusContextRegistry _auxiliaryFocusRegistry =
@@ -1481,6 +1483,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _problemsFilterController.addListener(_onProblemsFilterChanged);
     windowManager.addListener(this);
     WidgetsBinding.instance.addObserver(this);
+    if (Platform.isMacOS && widget.windowControls) {
+      _macOSContrastSubscription = const EventChannel('alula/macos_high_contrast')
+          .receiveBroadcastStream()
+          .where((value) => value is bool)
+          .cast<bool>()
+          .listen((highContrast) {
+        if (mounted && !_disposing && _macOSHighContrast != highContrast) {
+          setState(() => _macOSHighContrast = highContrast);
+        }
+      });
+    }
     // LAY-12a：辅助窗口关闭恢复入口（主窗自身窗口通道）。
     unawaited(_setupAuxiliaryWindowHandlers());
     _centeredMargins = widget.layoutStore.loadCenteredMargins();
@@ -23195,6 +23208,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         hint: switch (systemKind) {
           ColorThemeKind.dark => '选择系统深色模式的颜色主题',
           ColorThemeKind.light => '选择系统浅色模式的颜色主题',
+          ColorThemeKind.highContrastDark => '选择系统深色高对比度主题',
+          ColorThemeKind.highContrastLight => '选择系统浅色高对比度主题',
           _ => '选择颜色主题',
         },
         items: colorThemePickerItems(
@@ -23230,16 +23245,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   ColorThemeKind? _systemColorKind(ColorThemeSettings settings) {
-    if (!settings.followSystem) return null;
-    return switch (defaultTargetPlatform) {
-      TargetPlatform.windows ||
-      TargetPlatform.macOS ||
-      TargetPlatform.linux =>
-        MediaQuery.platformBrightnessOf(context) == Brightness.dark
-            ? ColorThemeKind.dark
-            : ColorThemeKind.light,
-      _ => null,
-    };
+    final platform = defaultTargetPlatform;
+    final desktop = platform == TargetPlatform.windows ||
+        platform == TargetPlatform.macOS ||
+        platform == TargetPlatform.linux;
+    if (!desktop) return null;
+
+    final linux = platform == TargetPlatform.linux;
+    final observesContrast = settings.followHighContrast ||
+        (linux && settings.followSystem);
+    final hostContrast = observesContrast &&
+        ((platform == TargetPlatform.macOS ? _macOSHighContrast : null) ??
+            MediaQuery.highContrastOf(context));
+    final highContrastTheme = settings.followHighContrast && hostContrast;
+    if (!highContrastTheme && !settings.followSystem) return null;
+
+    // The pinned Linux host reports the high-contrast scheme as dark.
+    final dark = (linux && hostContrast) ||
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    if (highContrastTheme) {
+      return dark ? ColorThemeKind.highContrastDark : ColorThemeKind.highContrastLight;
+    }
+    return dark ? ColorThemeKind.dark : ColorThemeKind.light;
   }
 
   Future<void> _toggleLightDarkThemes() async {
@@ -38568,6 +38595,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _quickOpenCancellations.clear();
     windowManager.removeListener(this);
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_macOSContrastSubscription?.cancel());
     unawaited(_auxiliaryWindowsSubscription?.cancel());
     _auxiliaryWindowsSubscription = null;
     final mainWindowController = _mainWindowController;

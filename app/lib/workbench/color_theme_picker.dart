@@ -16,11 +16,14 @@ List<QuickItem> colorThemePickerItems(
   const lightLabel = '浅色主题';
   const darkLabel = '深色主题';
   const contrastLabel = '高对比度主题';
+  final contrastFirst = systemKind == ColorThemeKind.highContrastDark ||
+      systemKind == ColorThemeKind.highContrastLight;
   final groups = <String, List<ColorThemeEntry>>{
+    if (contrastFirst) contrastLabel: [],
     if (systemKind == ColorThemeKind.dark) darkLabel: [],
     lightLabel: [],
     if (systemKind != ColorThemeKind.dark) darkLabel: [],
-    contrastLabel: [],
+    if (!contrastFirst) contrastLabel: [],
   };
   for (final theme in catalog.themes.values) {
     final group = switch (theme.kind) {
