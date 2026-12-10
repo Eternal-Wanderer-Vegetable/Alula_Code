@@ -158,6 +158,7 @@ const captureResult = await new Promise((resolve, reject) => {
 const dispatchCommands = [
   'workbench.action.showCommands',
   'workbench.action.openSettings',
+  'workbench.action.selectTheme',
   'workbench.action.quickOpen',
   'workbench.action.quickOpenView',
   'workbench.action.showAllEditors',

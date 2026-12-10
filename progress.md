@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-02 / feat-029 颜色主题选择器（Issue #241）
+
+- 从命令面板、默认和弦和主题菜单打开已安装颜色主题。按活动项预览，Esc 撤销预览并回焦，Enter 按固定版目标写入用户值或已有工作区覆盖。Windows 验证重建工作台读盘、JSONC 字节及失败回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-02-color-theme-picker.md)
+
 ### P07 THM-01 / feat-029 编辑区和辅助窗口主题颜色（Issue #240）
 
 - 接入正文、选区、标签组和小地图配色。辅窗随载荷首帧应用主题，登记后收取属主当前版本及变更。Windows 复测脏文档的焦点、撤销、重做、CRLF 保存与切换前后打开辅窗。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-editor-window-colors.md)

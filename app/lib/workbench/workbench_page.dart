@@ -114,6 +114,8 @@ import 'auxiliary_focus_context.dart';
 import 'auxiliary_window_transfer.dart';
 import 'bundled_snippets.dart';
 import 'auxiliary_tab_drop_target.dart';
+import 'bundled_color_themes.dart';
+import 'color_theme_picker.dart';
 import 'command_history.dart';
 import 'tree_find.dart';
 import 'tree_fuzzy_score.dart';
@@ -1112,6 +1114,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final Map<String, ({int sequence, List<OpenDoc> documents})>
       _auxiliaryCloseReceipts = {};
   StreamSubscription<void>? _auxiliaryWindowsSubscription;
+  bool _colorThemePickerOpen = false;
+  String? _previewColorThemeId;
   WorkbenchColors? _announcedAuxiliaryColors;
   int _auxiliaryColorRevision = 0;
   final AuxiliaryFocusContextRegistry _auxiliaryFocusRegistry =
@@ -1815,6 +1819,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _openSettingsGui,
       shortcut: _keybindings.shortcutFor(openSettingsCommandId),
       showInPalette: false,
+    );
+    reg(
+      selectColorThemeCommandId,
+      '首选项',
+      selectColorThemeTitle,
+      _selectColorTheme,
+      runWithArguments: _selectColorTheme,
+      shortcut: _keybindings.shortcutFor(selectColorThemeCommandId),
     );
     reg(
       'workbench.action.openSettings2',
@@ -6261,6 +6273,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               restoreFocus: false),
           TitleMenuItem.submenu('首选项', children: [
             action('设置', openSettingsCommandId, restoreFocus: false),
+            TitleMenuItem.submenu('主题', children: [
+              action(selectColorThemeTitle, selectColorThemeCommandId),
+            ]),
             action(keybindingsTableName, keybindingsTableCommandId,
                 restoreFocus: false),
             action('配置片段', 'workbench.action.openSnippets',
@@ -7120,7 +7135,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           arguments: switch (command.id) {
             saveAllInGroupCommandId =>
               _groupSaveAllArgumentsForFocus(previousFocus),
-            'workbench.action.moveFocusedView' => (focus: previousFocus),
+            'workbench.action.moveFocusedView' ||
+            selectColorThemeCommandId => (focus: previousFocus),
             focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
             _increaseViewSizeCommandId || _decreaseViewSizeCommandId => (
                 part: sourcePart
@@ -21371,7 +21387,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       workspace: workspace,
       folders: folders,
       compact: windowSettings.getValue('explorer.compactFolders') != false,
-      colorThemeId: windowSettings.getValue('workbench.colorTheme'),
+      colorThemeId: windowSettings.getValue(colorThemeSettingKey),
       sort: ExplorerSort(windowSettings),
       fileProblems: fileProblems,
       autoReveal: switch (windowSettings.getValue('explorer.autoReveal')) {
@@ -23129,6 +23145,105 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     } finally {
       await staging.delete(recursive: true);
+    }
+  }
+
+  Future<void> _selectColorTheme([Object? origin]) async {
+    if (_colorThemePickerOpen || _core == null) return;
+    _colorThemePickerOpen = true;
+    final restoreFocus = origin is ({FocusNode? focus})
+        ? origin.focus
+        : QuickInput.externalFocus();
+    final roots = _workspaceRoots;
+    final workspacePath = _workspaceFile?.path;
+    final settingsPath = _userSettingsPath;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        !_replacingWorkbenchFolder &&
+        identical(roots, _workspaceRoots) &&
+        workspacePath == _workspaceFile?.path &&
+        settingsPath == _userSettingsPath;
+
+    Timer? previewTimer;
+    try {
+      final catalog = await ColorThemeCatalog.read();
+      if (!mounted || !isCurrent()) return;
+      final currentId = WorkbenchColors.of(context).id;
+      String? acceptedId;
+      void preview(String id) {
+        previewTimer?.cancel();
+        previewTimer = Timer(const Duration(milliseconds: 200), () {
+          if (isCurrent() && id != (_previewColorThemeId ?? currentId)) {
+            setState(() => _previewColorThemeId = id);
+          }
+        });
+      }
+
+      await QuickInput.show(
+        context,
+        hint: '选择颜色主题',
+        items: colorThemePickerItems(
+          catalog,
+          currentId: currentId,
+          onPreview: preview,
+          onAccept: (id) => acceptedId = id,
+        ),
+        topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
+        restoreFocus: restoreFocus,
+        dismissForKeyEvent: _quickInputFocusTransfer,
+        onValueChanged: (_) => preview(currentId),
+        onClose: () => previewTimer?.cancel(),
+      );
+      if (acceptedId case final id? when isCurrent()) {
+        await _saveSelectedColorTheme(id);
+      }
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法选择颜色主题：$error',
+        source: '首选项',
+        sourceId: 'alula.colorTheme',
+      );
+    } finally {
+      previewTimer?.cancel();
+      _colorThemePickerOpen = false;
+      if (mounted && !_disposing && _previewColorThemeId != null) {
+        setState(() => _previewColorThemeId = null);
+      }
+    }
+  }
+
+  Future<void> _saveSelectedColorTheme(String id) async {
+    final settings = _readExplorerSettings();
+    if (settings.colorThemeId == id) return;
+    final workspace = _workspaceFile == null
+        ? settings.folders[_workspaceRoot]
+        : settings.workspace;
+    final scope = workspace?.containsKey(colorThemeSettingKey) == true
+        ? SettingsJsonScope.workspace
+        : SettingsJsonScope.user;
+    final target = _settingsJsonTarget(
+      scope,
+      key: colorThemeSettingKey,
+      sharedProfileKeys: settings.sharedProfileKeys,
+    );
+    try {
+      await _updateSettingsJson(SettingsJsonWrite(
+        scope,
+        JsoncPropertyEdit.set([colorThemeSettingKey], id),
+      ));
+    } on FormatException catch (error) {
+      _notifyOperationFailure(
+        message: '无法修改 ${error.message}',
+        source: '首选项',
+        sourceId: 'alula.settings',
+      );
+      return;
+    }
+    if (mounted && !_disposing) {
+      _reloadExplorerSettings(paths: {target.path});
     }
   }
 
@@ -38653,7 +38768,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     if (widget.onWorkbenchColorsChanged case final applyColors?) {
-      final setting = _currentExplorerSettings.colorThemeId;
+      final setting =
+          _previewColorThemeId ?? _currentExplorerSettings.colorThemeId;
       final colors = WorkbenchColors.forTheme(setting is String ? setting : null);
       if (colors.id != WorkbenchColors.of(context).id) {
         // Update the ancestor navigator's theme after this build. Existing
