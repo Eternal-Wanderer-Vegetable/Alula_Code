@@ -153,12 +153,15 @@ import 'editor_tab_mru_policy.dart';
 import 'editor_tab_sizing.dart';
 import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
+import 'pinned_builtin_extensions.dart';
+import 'profile_extension_inventory.dart';
+import 'profile_extension_state.dart';
+import 'profile_settings.dart';
+import 'profile_ui_state.dart';
 import 'recent_history_store.dart';
 import 'run_commands.dart';
 import 'settings_editor.dart';
 import 'settings_file_snapshot.dart';
-import 'profile_settings.dart';
-import 'profile_ui_state.dart';
 import 'settings_json.dart';
 import 'settings_json_schema.dart';
 import 'settings_jsonc_tree.dart';
@@ -28443,6 +28446,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String _documentSnippetLanguage(OpenDoc? doc) =>
       doc?._shared.snippetLanguageOverride ?? snippetLanguageId(doc?.path);
 
+  Future<ProfileExtensionState> _snippetExtensionState() async {
+    try {
+      return await _profileStore.loadExtensions(_activeProfileId);
+    } on Exception {
+      return const ProfileExtensionState({}, {});
+    }
+  }
+
+  bool _builtinSnippetEnabled(ProfileExtensionState state, String id) {
+    final requested = state.selection(id)?.version;
+    return state.isEnabled(id, builtIn: true) &&
+        (requested == null || requested == pinnedBuiltinExtensionVersions[id]);
+  }
+
   Future<void> _pickUserSnippet({bool fileTemplate = false}) async {
     final doc = _active;
     if (doc == null ||
@@ -28456,7 +28473,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (fileTemplate) _flushInput(doc);
     final snippets = _userLanguageSnippets;
     final revision = _profileSnippetRevision;
-    bool isSourceCurrent() => fileTemplate || revision == _profileSnippetRevision;
+    final profileId = _activeProfileId;
+    bool isSourceCurrent() =>
+        profileId == _activeProfileId &&
+        (fileTemplate || revision == _profileSnippetRevision);
     final assets = BundledSnippets(DefaultAssetBundle.of(context));
     final roots = _workspaceRoots;
     final language = _documentSnippetLanguage(doc);
@@ -28476,8 +28496,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         listEquals(doc.selectionSet, selections);
 
     final resourcePath = path ?? doc.name;
+    final extensionState = await _snippetExtensionState();
+    if (!isCurrent()) return;
     final bundledRead = assets.read(
       language: fileTemplate ? null : language,
+      resourcePath: resourcePath,
+      fileTemplatesOnly: fileTemplate,
+      disabledExtensions: {
+        for (final id in pinnedBuiltinExtensionVersions.keys)
+          if (!_builtinSnippetEnabled(extensionState, id)) id,
+      },
+    );
+    final localExtensionRead = readLocalExtensionSnippets(
+      _profileStore.localExtensionsDirectory,
+      extensionState,
+      language: fileTemplate ? null : language,
+      documentLanguage: language,
       resourcePath: resourcePath,
       fileTemplatesOnly: fileTemplate,
     );
@@ -28489,6 +28523,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             workspaceRoots: roots.paths,
           );
     final bundled = await bundledRead;
+    final localExtensionCandidates = await localExtensionRead;
     if (!mounted || !isCurrent() || ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
@@ -28508,9 +28543,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final candidates = result.candidates;
     final bundledCandidates = bundled.candidates;
-    if (candidates.isEmpty && bundledCandidates.isEmpty) {
+    if (candidates.isEmpty &&
+        bundledCandidates.isEmpty &&
+        localExtensionCandidates.isEmpty) {
       if (!fileTemplate) await _showInsertSnippetDialog();
       return;
+    }
+
+    Future<void> applyExtensionSnippet(
+      BundledSnippet candidate,
+    ) async {
+      if (!isCurrent()) return;
+      if (fileTemplate) {
+        await _applyFileSnippet(doc, candidate, isCurrent);
+      } else {
+        await _insertSnippetTemplate(candidate.snippet.body,
+            isSourceCurrent: isSourceCurrent);
+      }
     }
 
     await QuickInput.show(
@@ -28555,17 +28604,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             label: candidate.snippet.label,
             description: candidate.languageName,
             detail: candidate.snippet.description ?? candidate.snippet.body,
-            onRun: () async {
-              if (!isCurrent()) return;
-              if (fileTemplate) {
-                await _applyFileSnippet(doc, candidate, isCurrent);
-              } else {
-                await _insertSnippetTemplate(candidate.snippet.body,
-                    isSourceCurrent: isSourceCurrent);
-              }
-            },
+            onRun: () => applyExtensionSnippet(candidate),
           ),
         ],
+        if (localExtensionCandidates.isNotEmpty)
+          const QuickItem(label: '本机扩展片段', kind: QuickItemKind.separator),
+        for (final candidate in localExtensionCandidates)
+          QuickItem(
+            label: candidate.snippet.label,
+            description: candidate.extension,
+            detail: candidate.snippet.description ?? candidate.snippet.body,
+            onRun: () => applyExtensionSnippet(candidate),
+          ),
         if (!fileTemplate)
           QuickItem(
             label: '输入片段模板…',

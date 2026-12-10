@@ -5,6 +5,8 @@ import 'dart:math';
 
 import 'package:path/path.dart' as p;
 
+import 'pinned_builtin_extensions.dart';
+import 'profile_extension_state.dart';
 import 'user_data_profile.dart';
 
 String workspaceProfileKey(String path, {required bool workspaceFile}) =>
@@ -14,6 +16,8 @@ typedef _ProfileCatalog = ({
   List<UserDataProfile> profiles,
   Map<String, String> workspaces,
   Map<String, Set<String>> temporaryWindows,
+  Map<String, Map<String, ProfileExtensionSelection>> profileExtensions,
+  Map<String, ProfileExtensionSelection> sharedExtensions,
 });
 
 class UserDataProfileStore {
@@ -162,6 +166,118 @@ class UserDataProfileStore {
     });
   }
 
+  String get localExtensionsDirectory =>
+      p.join(defaultProfile.location, 'extensions');
+
+  Future<ProfileExtensionState> loadExtensions(String profileId) async {
+    final catalog = await _readCatalog();
+    _requireExtensionProfile(catalog, profileId);
+    return ProfileExtensionState(
+      Map.unmodifiable(catalog.profileExtensions[profileId] ?? const {}),
+      Map.unmodifiable(catalog.sharedExtensions),
+    );
+  }
+
+  Future<void> setExtensionEnabled(
+    String profileId,
+    ProfileExtensionSelection extension,
+    bool enabled,
+  ) =>
+      _edit((catalog) {
+        _requireExtensionProfile(catalog, profileId);
+        final selections =
+            catalog.profileExtensions.putIfAbsent(profileId, () => {});
+        final own = selections[extension.id];
+        final inherited = catalog.sharedExtensions.containsKey(extension.id) &&
+            (own == null || own.enablementOnly);
+        if (inherited && enabled) {
+          selections.remove(extension.id);
+          return;
+        }
+        final current = own?.enablementOnly == false ? own! : extension;
+        _putExtension(
+            selections,
+            current.withState(
+              disabled: !enabled,
+              applicationScoped: false,
+              enablementOnly: inherited,
+            ));
+      });
+
+  Future<void> setExtensionShared(
+    String profileId,
+    ProfileExtensionSelection extension,
+    bool shared,
+  ) =>
+      _edit((catalog) {
+        _requireExtensionProfile(catalog, profileId);
+        if (pinnedBuiltinExtensionVersions.containsKey(extension.id)) {
+          throw const FormatException('内置扩展已作为内置资源提供给各档案。');
+        }
+        final selections =
+            catalog.profileExtensions.putIfAbsent(profileId, () => {});
+        final own = selections[extension.id];
+        if (shared) {
+          final chosen = (own ?? extension).withState(enablementOnly: false);
+          _putExtension(selections, chosen.withState(applicationScoped: false));
+          _putExtension(
+              catalog.sharedExtensions,
+              chosen.withState(
+                applicationScoped: true,
+                disabled: false,
+              ));
+        } else if (catalog.sharedExtensions.remove(extension.id)
+            case final previous?) {
+          final independent = previous.withState(applicationScoped: false);
+          for (final id in {UserDataProfile.defaultId, profileId}) {
+            final target = catalog.profileExtensions.putIfAbsent(id, () => {});
+            final own = target[extension.id];
+            if (own == null || own.enablementOnly) {
+              _putExtension(
+                  target, independent.withState(disabled: own?.disabled));
+            }
+          }
+        }
+      });
+
+  /// Retain portable requirements for packages that are absent from this machine.
+  Future<void> importExtensions(String profileId, String contents) {
+    if (contents.length > 256 * 1024) {
+      throw const FormatException('扩展清单超过 256 KiB。');
+    }
+    final incoming = parseProfileExtensionSelections(jsonDecode(contents));
+    return _edit((catalog) {
+      _requireExtensionProfile(catalog, profileId);
+      final selections =
+          catalog.profileExtensions.putIfAbsent(profileId, () => {});
+      for (final entry in incoming.values) {
+        _putExtension(selections, entry.withState(applicationScoped: false));
+        if (entry.applicationScoped &&
+            !pinnedBuiltinExtensionVersions.containsKey(entry.id)) {
+          _putExtension(
+              catalog.sharedExtensions, entry.withState(disabled: false));
+        }
+      }
+    });
+  }
+
+  void _requireExtensionProfile(_ProfileCatalog catalog, String id) {
+    if (_resolve(catalog, id).id != id) {
+      throw const FormatException('配置档案已移除。');
+    }
+  }
+
+  void _putExtension(
+    Map<String, ProfileExtensionSelection> selections,
+    ProfileExtensionSelection extension,
+  ) {
+    if (selections.length >= maxProfileExtensionSelections &&
+        !selections.containsKey(extension.id)) {
+      throw const FormatException('档案扩展清单已达上限。');
+    }
+    selections[extension.id] = extension;
+  }
+
   Future<void> remove(String id) async {
     if (id == UserDataProfile.defaultId) {
       throw const FormatException('无法删除默认配置档案。');
@@ -174,6 +290,7 @@ class UserDataProfileStore {
         throw const FormatException('请关闭使用该临时档案的窗口。');
       }
       profiles.removeAt(index);
+      catalog.profileExtensions.remove(id);
       catalog.workspaces.updateAll(
         (_, profile) => profile == id ? UserDataProfile.defaultId : profile,
       );
@@ -238,6 +355,7 @@ class UserDataProfileStore {
       await _edit((catalog) {
         catalog.profiles.removeWhere((profile) => profile.id == id);
         catalog.temporaryWindows.remove(id);
+        catalog.profileExtensions.remove(id);
       });
     }
   }
@@ -292,6 +410,8 @@ class UserDataProfileStore {
         profiles: <UserDataProfile>[],
         workspaces: <String, String>{},
         temporaryWindows: <String, Set<String>>{},
+        profileExtensions: <String, Map<String, ProfileExtensionSelection>>{},
+        sharedExtensions: <String, ProfileExtensionSelection>{},
       );
     }
     final data = jsonDecode(await _file.readAsString());
@@ -374,10 +494,37 @@ class UserDataProfileStore {
           !temporaryIds.containsAll(temporaryWindows.keys)) {
         throw const FormatException('临时配置档案与所属窗口不一致。');
       }
+      final profileExtensions =
+          <String, Map<String, ProfileExtensionSelection>>{};
+      final sharedExtensions = <String, ProfileExtensionSelection>{};
+      final extensions = data['profileExtensions'];
+      if (extensions != null) {
+        if (extensions is! Map<String, Object?>) {
+          throw const FormatException('档案扩展登记格式无效。');
+        }
+        final byProfile = extensions['byProfile'];
+        if (byProfile != null) {
+          if (byProfile is! Map<String, Object?>) {
+            throw const FormatException('档案扩展登记格式无效。');
+          }
+          for (final entry in byProfile.entries) {
+            if (entry.key == UserDataProfile.defaultId ||
+                ids.contains(entry.key)) {
+              profileExtensions[entry.key] =
+                  parseProfileExtensionSelections(entry.value, catalog: true);
+            }
+          }
+        }
+        if (extensions['shared'] case final Object shared) {
+          sharedExtensions.addAll(parseProfileExtensionSelections(shared));
+        }
+      }
       return (
         profiles: profiles,
         workspaces: workspaces,
         temporaryWindows: temporaryWindows,
+        profileExtensions: profileExtensions,
+        sharedExtensions: sharedExtensions,
       );
     }
     throw const FormatException('配置档案登记表格式无效。');
@@ -415,6 +562,20 @@ class UserDataProfileStore {
                     },
                 },
             ],
+            if (catalog.profileExtensions.isNotEmpty ||
+                catalog.sharedExtensions.isNotEmpty)
+              'profileExtensions': {
+                'byProfile': {
+                  for (final entry in catalog.profileExtensions.entries)
+                    if (entry.value.isNotEmpty)
+                      entry.key: entry.value.values
+                          .map((row) => row.toJson(catalog: true))
+                          .toList(),
+                },
+                'shared': catalog.sharedExtensions.values
+                    .map((row) => row.toJson())
+                    .toList(),
+              },
             if (catalog.workspaces.isNotEmpty) 'workspaces': catalog.workspaces,
             if (catalog.temporaryWindows.isNotEmpty)
               'temporaryWindows': {
