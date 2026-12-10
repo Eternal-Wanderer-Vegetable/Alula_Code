@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #226 交付档案设置和键位独立共享、活动窗口监听切换、辅助窗口系统注册和原资源恢复。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-profile-settings-keybindings.md)
+- 下一会话先核对 #226 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #227。
+
 - Issue #225 交付当前档案的用户任务文件、模板取消和原子初始化、工作区边界与只读保存复测。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-user-tasks.md)
-- 下一会话先核对 #225 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #226。
+- #225 已由 [PR #319](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/319) 合入 main。Windows Release 复验了三种工作区形态和保存。
 
 - Issue #224 交付随附离线片段、语言入口、模板选择器和全文件原生撤销。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-bundled-snippets.md)
 - #224 已由 [PR #318](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/318) 合入 main。Windows Release 实际核对资源和模板，五个平台打包作业均通过。

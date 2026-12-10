@@ -1542,24 +1542,34 @@ class KeybindingsStore {
         _profile = profile;
 
   final String? _overridePath;
-  final UserDataProfile? _profile;
+  UserDataProfile? _profile;
+
+  void updateProfile(UserDataProfile profile) => _profile = profile;
 
   UserDataProfile get _defaultProfile =>
       _profile ?? UserDataProfile.currentDefault();
 
+  String get profileDirectory =>
+      _overridePath == null ? _defaultProfile.location : p.dirname(_overridePath);
+
   String get userSettingsPath => _overridePath == null
       ? _defaultProfile.settingsPath
-      : p.join(p.dirname(resolvePath()), 'settings.json');
+      : p.join(profileDirectory, 'settings.json');
 
   String resolvePath() => _overridePath ?? _defaultProfile.keybindingsPath;
 
   // Open, read, and close off the UI isolate so an in-flight reload does not
   // hold the file open while the window is shutting down.
-  Future<String?> readText() => Isolate.run(tryLoadText);
+  Future<String?> readText() {
+    final path = resolvePath();
+    return Isolate.run(() => _loadKeybindingsText(path));
+  }
 
-  String? tryLoadText() {
+  String? tryLoadText() => _loadKeybindingsText(resolvePath());
+
+  static String? _loadKeybindingsText(String path) {
     try {
-      final file = File(resolvePath());
+      final file = File(path);
       if (!file.existsSync()) return null;
       return file.readAsStringSync();
     } catch (_) {

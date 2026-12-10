@@ -39,7 +39,17 @@ void main() {
     folderKey = workspaceProfileKey(folder.path, workspaceFile: false);
     workspaceKey = workspaceProfileKey(workspace.path, workspaceFile: true);
   });
-  tearDown(() => root.deleteSync(recursive: true));
+  tearDown(() async {
+    for (var attempt = 0;; attempt++) {
+      try {
+        if (await root.exists()) await root.delete(recursive: true);
+        return;
+      } on FileSystemException {
+        if (!Platform.isWindows || attempt == 9) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+  });
 
   test('parity-cfg-14: folder and saved workspace retain independent profiles',
       () async {
@@ -232,5 +242,10 @@ void main() {
         await tester.runAsync(() => registry.resolveWorkspace(folderKey));
     expect(unchangedFolder?.id, alpha.id);
     expect(launches, [beta.id]);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
   }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 }

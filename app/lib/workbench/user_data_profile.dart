@@ -2,21 +2,27 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+enum ProfileResource { settings, keybindings }
+
 /// The default profile adopts the existing user data directory in place.
 class UserDataProfile {
   const UserDataProfile.defaultProfile(this.location)
       : id = defaultId,
         name = '默认',
         icon = defaultIcon,
-        isTemporary = false;
+        isTemporary = false,
+        useDefaultResources = const {},
+        _defaultLocation = location;
 
   const UserDataProfile.named({
     required this.id,
     required this.name,
     required this.icon,
     required this.location,
+    String? defaultLocation,
     this.isTemporary = false,
-  });
+    this.useDefaultResources = const {},
+  }) : _defaultLocation = defaultLocation ?? location;
 
   factory UserDataProfile.currentDefault() {
     final home = Platform.environment['HOME'] ??
@@ -32,9 +38,16 @@ class UserDataProfile {
   final String icon;
   final String location;
   final bool isTemporary;
+  final Set<ProfileResource> useDefaultResources;
+  final String _defaultLocation;
 
   bool get isDefault => id == defaultId;
-  String get settingsPath => p.join(location, 'settings.json');
-  String get keybindingsPath => p.join(location, 'keybindings.json');
+  String _resourceDirectory(ProfileResource resource) =>
+      useDefaultResources.contains(resource) ? _defaultLocation : location;
+
+  String get settingsPath =>
+      p.join(_resourceDirectory(ProfileResource.settings), 'settings.json');
+  String get keybindingsPath => p.join(
+      _resourceDirectory(ProfileResource.keybindings), 'keybindings.json');
   String get sessionPath => p.join(location, 'session.json');
 }

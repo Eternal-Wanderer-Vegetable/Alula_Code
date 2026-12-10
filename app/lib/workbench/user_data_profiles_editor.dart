@@ -36,6 +36,7 @@ class UserDataProfilesEditor extends StatefulWidget {
     required this.keybindingsPath,
     required this.onOpenResource,
     required this.onSelect,
+    this.onProfileSaved,
     required this.selectedId,
     required this.activeId,
     this.workspace,
@@ -44,8 +45,9 @@ class UserDataProfilesEditor extends StatefulWidget {
   });
 
   final UserDataProfileStore store;
-  final String settingsPath;
-  final String keybindingsPath;
+  final String Function() settingsPath;
+  final String Function() keybindingsPath;
+  final Future<void> Function(UserDataProfile profile)? onProfileSaved;
   final ValueChanged<bool> onOpenResource;
   final ValueChanged<String> onSelect;
   final String selectedId;
@@ -125,7 +127,8 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
       _actionError = null;
       _busy = true;
     });
-    await _reload(select: saved.id);
+    await widget.onProfileSaved?.call(saved);
+    if (mounted) await _reload(select: saved.id);
   }
 
   Future<void> _remove(UserDataProfile profile) async {
@@ -252,18 +255,19 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                       if (selected.id == widget.activeId) ...[
                         ListTile(
                           title: const Text('用户设置'),
-                          subtitle: Text(widget.settingsPath),
+                          subtitle: Text(widget.settingsPath()),
                           onTap: () => widget.onOpenResource(false),
                         ),
                         ListTile(
                           title: const Text('用户键盘快捷方式'),
-                          subtitle: Text(widget.keybindingsPath),
+                          subtitle: Text(widget.keybindingsPath()),
                           onTap: () => widget.onOpenResource(true),
                         ),
                       ],
                       if (!selected.isDefault) ...[
                         ListTile(
                           title: const Text('编辑名称和图标'),
+                          subtitle: const Text('可分别共享默认档案的设置和键位'),
                           leading: const Icon(Icons.edit_outlined),
                           enabled: !_busy,
                           onTap: () => _edit(selected),
@@ -322,6 +326,9 @@ class _ProfileDetailsDialog extends StatefulWidget {
 class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
   late final _name = TextEditingController(text: widget.profile?.name);
   late String _icon = widget.profile?.icon ?? UserDataProfile.defaultIcon;
+  late final _initialResources =
+      widget.profile?.useDefaultResources ?? const <ProfileResource>{};
+  late final _sharedResources = Set<ProfileResource>.of(_initialResources);
   String? _error;
   bool _saving = false;
 
@@ -341,6 +348,12 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
         icon: _icon,
         retainTemporary: widget.retain,
         workspace: widget.workspace,
+        resourceInheritance: {
+          for (final resource in ProfileResource.values)
+            if (_sharedResources.contains(resource) !=
+                _initialResources.contains(resource))
+              resource: _sharedResources.contains(resource),
+        },
       );
       if (mounted) Navigator.of(context).pop(saved);
     } on Exception catch (error) {
@@ -357,6 +370,7 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
     return PopScope(
       canPop: !_saving,
       child: AlertDialog(
+        scrollable: true,
         title: Text(
           widget.retain
               ? '保留配置档案'
@@ -405,6 +419,27 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
                         if (value != null) setState(() => _icon = value);
                       },
               ),
+              const SizedBox(height: 8),
+              for (final resource in ProfileResource.values)
+                CheckboxListTile(
+                  key: ValueKey('profile-use-default-${resource.name}'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(switch (resource) {
+                    ProfileResource.settings => '使用默认档案的设置',
+                    ProfileResource.keybindings => '使用默认档案的键位',
+                  }),
+                  value: _sharedResources.contains(resource),
+                  onChanged: _saving
+                      ? null
+                      : (enabled) => setState(() {
+                            if (enabled == true) {
+                              _sharedResources.add(resource);
+                            } else {
+                              _sharedResources.remove(resource);
+                            }
+                          }),
+                ),
             ],
           ),
         ),
