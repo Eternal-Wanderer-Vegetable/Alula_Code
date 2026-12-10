@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import 'workbench_colors.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:intl4x/collation.dart';
@@ -875,6 +877,8 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
           if (mounted) setState(() {});
         },
         child: LayoutBuilder(builder: (context, constraints) {
+          final colors = WorkbenchColors.of(context);
+          final foreground = colors['breadcrumb.foreground'] ?? colors.foreground;
           final length = widget.segments.length;
           if (_segmentKeys.length > length) {
             _segmentKeys.removeRange(length, _segmentKeys.length);
@@ -895,8 +899,7 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                 for (var i = 0; i < widget.segments.length; i++) ...[
                   if (i > 0)
                     Text(' › ',
-                        style: TextStyle(
-                            color: Colors.grey.shade600, fontSize: 11)),
+                        style: TextStyle(color: foreground, fontSize: 11)),
                   Semantics(
                     key: ValueKey('breadcrumbs-segment-${widget.region}-$i'),
                     selected: _index == i && (_focus.hasFocus || _opening),
@@ -920,12 +923,19 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                           border: Border(
                               bottom: BorderSide(
                             color: _index == i && (_focus.hasFocus || _opening)
-                                ? Colors.lightBlue
+                                ? colors.focusBorder ?? Colors.transparent
                                 : Colors.transparent,
                           )),
                         ),
                         child: Text(widget.segments[i],
-                            style: const TextStyle(fontSize: 11),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: _index == i && (_focus.hasFocus || _opening)
+                                  ? colors[_opening
+                                      ? 'breadcrumb.activeSelectionForeground'
+                                      : 'breadcrumb.focusForeground'] ?? foreground
+                                  : foreground,
+                            ),
                             overflow: TextOverflow.ellipsis),
                       ),
                     ),

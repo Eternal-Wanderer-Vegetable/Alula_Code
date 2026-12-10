@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'workbench_colors.dart';
+
 class WindowCaptionButton extends StatelessWidget {
   const WindowCaptionButton({
     super.key,
@@ -18,6 +20,7 @@ class WindowCaptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
     return Tooltip(
       message: tooltip,
       waitDuration: const Duration(milliseconds: 500),
@@ -25,8 +28,9 @@ class WindowCaptionButton extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onPressed,
-          hoverColor:
-              isClose ? const Color(0xFFC42B1C) : const Color(0xFF2A2E37),
+          hoverColor: isClose
+              ? const Color(0xFFC42B1C)
+              : colors['toolbar.hoverBackground'],
           child: SizedBox(
             width: width,
             height: 36,
@@ -34,8 +38,8 @@ class WindowCaptionButton extends StatelessWidget {
               icon,
               size: 14,
               color: onPressed == null
-                  ? Theme.of(context).disabledColor
-                  : Colors.grey.shade300,
+                  ? colors['disabledForeground']
+                  : colors['titleBar.activeForeground'] ?? colors.foreground,
             ),
           ),
         ),

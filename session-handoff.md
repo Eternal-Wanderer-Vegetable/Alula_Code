@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #240 交付编辑区、标签和辅助窗口颜色。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-editor-window-colors.md)
+- 核对 #240 独立 PR 的最终检查与合并状态，合入 `main` 后推进 #241。
+
 - Issue #239 交付主工作台颜色注册表接入与按配置切换。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-workbench-colors.md)
-- 核对 #239 独立 PR 的最终检查与合并状态，合入 `main` 后推进 #240。
+- #239 已由 [PR #339](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/339) 合入 main，issue 已关闭。
 
 - Issue #238 交付 19 项随附颜色主题的可查询目录、加载规则与相对 include。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-bundled-color-themes.md)
 - #238 已由 [PR #338](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/338) 合入 main，issue 已关闭。
@@ -961,6 +964,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Files
 
+- #240 的共享编辑区配色位于 `app/lib/workbench/editor_presentation.dart`，辅助窗口主题接收位于 `app/lib/workbench/auxiliary_window.dart`，实际多窗口采样入口为 `app/tool/parity_thm_01_auxiliary_editor_colors.dart`。
 - #239 的颜色读取与生成结果位于 `app/lib/workbench/workbench_colors.dart` 和 `workbench_color_values.g.dart`，采样入口为 `app/integration_test/parity_thm_01_workbench_colors_desktop_test.dart`。
 - #238 的颜色主题查询和继承位于 `app/lib/workbench/bundled_color_themes.dart`，资源位于 `app/assets/bundled_color_themes/`，生成和固定版探针位于 `tools/vscode-parity/`。
 
@@ -1392,7 +1396,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #239 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #240。
+- 核对 #240 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #241。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

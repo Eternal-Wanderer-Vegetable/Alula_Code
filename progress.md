@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-01 / feat-029 编辑区和辅助窗口主题颜色（Issue #240）
+
+- 接入正文、选区、标签组和小地图配色。辅窗随载荷首帧应用主题，登记后收取属主当前版本及变更。Windows 复测脏文档的焦点、撤销、重做、CRLF 保存与切换前后打开辅窗。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-editor-window-colors.md)
+
 ### P07 THM-01 / feat-029 主工作台主题颜色（Issue #239）
 
 - 已交付区域从当前配置解析主题颜色，覆盖主窗自绘外框、活动栏、侧栏、面板、状态栏、菜单与 Quick Input。Windows 原生 runner 按暗、亮、高对比导出固定布局的渲染帧，验证焦点、选中文件和尺寸保持。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-workbench-colors.md)

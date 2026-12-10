@@ -364,6 +364,17 @@ class _ResolvedSyntaxToken {
 
 /// A multiline Flutter input client whose document mirror is a bounded Rust
 /// text window. Flutter's EditableText owns native IME and candidate geometry.
+typedef EditorInputColors = ({
+  Color cursor,
+  Color secondaryCursor,
+  Color selection,
+  Color inactiveSelection,
+  Color gutter,
+  Color lineNumber,
+  Color indentGuide,
+  Color whitespace,
+});
+
 class RustTextInputField extends StatefulWidget {
   const RustTextInputField({
     super.key,
@@ -375,6 +386,7 @@ class RustTextInputField extends StatefulWidget {
     this.additionalOperations,
     this.autofocus = false,
     this.style,
+    this.colors,
     this.fontFamilyFallback,
     this.decoration,
     this.fitTextViewport = false,
@@ -421,6 +433,7 @@ class RustTextInputField extends StatefulWidget {
   final List<TextOp> Function()? additionalOperations;
   final bool autofocus;
   final TextStyle? style;
+  final EditorInputColors? colors;
   final List<String>? fontFamilyFallback;
   final InputDecoration? decoration;
 
@@ -2884,6 +2897,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
           editorFontFamilyFallbacks,
     );
     final theme = Theme.of(context);
+    final colors = widget.colors;
     final inputBaseStyle = theme.useMaterial3
         ? theme.textTheme.bodyLarge!
         : theme.textTheme.titleMedium!;
@@ -2902,8 +2916,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
       EdgeInsets inputPadding,
     ) {
       final hoverEnabled = widget.canHoverFileLink != null;
-      final input = TextField(
+      final textField = TextField(
         key: const ValueKey<String>('rust-bounded-text-input'),
+        cursorColor: colors?.cursor,
         controller: _controller,
         readOnly: widget.inputWindow.document.readOnly,
         focusNode: _focusNode,
@@ -2929,6 +2944,22 @@ class RustTextInputFieldState extends State<RustTextInputField> {
             : inlineStrut,
         decoration: fieldDecoration,
       );
+      final input = colors == null
+          ? textField
+          : ListenableBuilder(
+              listenable: _focusNode,
+              child: textField,
+              builder: (context, child) => TextSelectionTheme(
+                data: TextSelectionThemeData(
+                  cursorColor: colors.cursor,
+                  selectionColor: _focusNode.hasFocus
+                      ? colors.selection
+                      : colors.inactiveSelection,
+                  selectionHandleColor: colors.cursor,
+                ),
+                child: child!,
+              ),
+            );
       final field = Listener(
         onPointerDown: hoverEnabled
             ? (event) {
@@ -3185,8 +3216,8 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                                 showIndentGuides: widget.showIndentGuides,
                                 tabSize: widget.tabSize,
                                 whitespaceMode: widget.whitespaceMode,
-                                guideColor: const Color(0x557A8290),
-                                whitespaceColor: const Color(0xFF727983),
+                                guideColor: colors?.indentGuide ?? const Color(0x557A8290),
+                                whitespaceColor: colors?.whitespace ?? const Color(0xFF727983),
                                 hiddenLineIndices: foldLayout.hiddenLineIndices,
                               ),
                             ),
@@ -3207,7 +3238,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                                 padding: padding,
                                 scrollController: widget.scrollController,
                                 caretColor:
-                                    Theme.of(context).colorScheme.primary,
+                                    colors?.secondaryCursor ?? theme.colorScheme.primary,
+                                selectionColor:
+                                    colors?.selection ?? const Color(0x665B9BD5),
                               ),
                             ),
                           ),
@@ -3297,9 +3330,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                             padding: padding,
                             textWidth: contentWidth,
                             scrollController: widget.scrollController,
-                            backgroundColor: const Color(0xFF191B20),
-                            foregroundColor: const Color(0xFF858585),
-                            dividerColor: const Color(0xFF2A2D33),
+                            backgroundColor: colors?.gutter ?? const Color(0xFF191B20),
+                            foregroundColor: colors?.lineNumber ?? const Color(0xFF858585),
+                            dividerColor: colors == null ? const Color(0xFF2A2D33) : Colors.transparent,
                             hiddenLineIndices: foldLayout.hiddenLineIndices,
                             foldableLineIndices: foldLayout.foldableLineIndices,
                             collapsedLineIndices:
@@ -3580,6 +3613,7 @@ class _AdditionalSelectionsPainter extends CustomPainter {
     required this.padding,
     required this.scrollController,
     required this.caretColor,
+    required this.selectionColor,
   }) : super(repaint: scrollController);
 
   final String text;
@@ -3592,6 +3626,7 @@ class _AdditionalSelectionsPainter extends CustomPainter {
   final EdgeInsets padding;
   final ScrollController? scrollController;
   final Color caretColor;
+  final Color selectionColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -3608,7 +3643,7 @@ class _AdditionalSelectionsPainter extends CustomPainter {
       );
     final scrollY = editorScrollOffset(scrollController);
     final origin = Offset(padding.left, padding.top - scrollY);
-    final selectionPaint = Paint()..color = const Color(0x665B9BD5);
+    final selectionPaint = Paint()..color = selectionColor;
     final caretPaint = Paint()
       ..color = caretColor
       ..strokeWidth = 1.5;
@@ -3652,5 +3687,6 @@ class _AdditionalSelectionsPainter extends CustomPainter {
       oldDelegate.textScaler != textScaler ||
       oldDelegate.padding != padding ||
       oldDelegate.scrollController != scrollController ||
-      oldDelegate.caretColor != caretColor;
+      oldDelegate.caretColor != caretColor ||
+      oldDelegate.selectionColor != selectionColor;
 }

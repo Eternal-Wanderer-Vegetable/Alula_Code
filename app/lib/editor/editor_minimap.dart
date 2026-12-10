@@ -86,6 +86,9 @@ class EditorMinimap extends StatefulWidget {
     this.foldedLineRanges = const [],
     this.width = editorMinimapWidth,
     this.lineHeight = editorMinimapLineHeight,
+    this.backgroundColor = const Color(0xFF1F1F1F),
+    this.foregroundColor = const Color(0xFF858B95),
+    this.viewportColor = const Color(0x40646464),
   });
 
   final RustTextInputWindow inputWindow;
@@ -100,6 +103,9 @@ class EditorMinimap extends StatefulWidget {
   final List<EditorDocumentLineRange> foldedLineRanges;
   final double width;
   final double lineHeight;
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final Color viewportColor;
 
   @override
   State<EditorMinimap> createState() => _EditorMinimapState();
@@ -295,6 +301,9 @@ class _EditorMinimapState extends State<EditorMinimap> {
                 overviewMarkers: widget.overviewMarkers,
                 syntaxSegments: _syntaxSegments,
                 lineHeight: widget.lineHeight,
+                backgroundColor: widget.backgroundColor,
+                foregroundColor: widget.foregroundColor,
+                viewportColor: widget.viewportColor,
               ),
               child: const SizedBox.expand(),
             ),
@@ -323,6 +332,9 @@ class _EditorMinimapPainter extends CustomPainter {
     required this.overviewMarkers,
     required this.syntaxSegments,
     required this.lineHeight,
+    required this.backgroundColor,
+    required this.foregroundColor,
+    required this.viewportColor,
   }) : super(repaint: scrollController);
 
   final DocumentMinimapSample? sample;
@@ -335,12 +347,15 @@ class _EditorMinimapPainter extends CustomPainter {
   final List<EditorMinimapMarker> overviewMarkers;
   final List<EditorMinimapSyntaxSegment> syntaxSegments;
   final double lineHeight;
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final Color viewportColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = const Color(0xFF1F1F1F),
+      Paint()..color = backgroundColor,
     );
     final current = sample;
     if (current == null || current.lines.isEmpty || size.isEmpty) return;
@@ -351,7 +366,7 @@ class _EditorMinimapPainter extends CustomPainter {
     final unitWidth = contentWidth / maxDocMinimapLineSampleUtf16;
     final rowHeight =
         (size.height / current.lines.length).clamp(0.65, 1.5).toDouble();
-    final linePaint = Paint()..color = const Color(0xFF858B95);
+    final linePaint = Paint()..color = foregroundColor;
     var syntaxIndex = 0;
     for (final line in current.lines) {
       while (syntaxIndex < syntaxSegments.length &&
@@ -433,7 +448,7 @@ class _EditorMinimapPainter extends CustomPainter {
       math.max(top + 5, bottom).clamp(0.0, size.height).toDouble(),
     );
     if (position != null && position.maxScrollExtent > 0) {
-      canvas.drawRect(rect, Paint()..color = const Color(0x40646464));
+      canvas.drawRect(rect, Paint()..color = viewportColor);
     }
 
     final markerHeight = math.min(
@@ -473,5 +488,8 @@ class _EditorMinimapPainter extends CustomPainter {
       !listEquals(oldDelegate.foldedLineRanges, foldedLineRanges) ||
       !listEquals(oldDelegate.overviewMarkers, overviewMarkers) ||
       !listEquals(oldDelegate.syntaxSegments, syntaxSegments) ||
-      oldDelegate.lineHeight != lineHeight;
+      oldDelegate.lineHeight != lineHeight ||
+      oldDelegate.backgroundColor != backgroundColor ||
+      oldDelegate.foregroundColor != foregroundColor ||
+      oldDelegate.viewportColor != viewportColor;
 }
