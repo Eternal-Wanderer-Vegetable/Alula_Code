@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-16 / feat-029 从 URL 导入配置档案（Issue #235）
+
+- Profiles 可在页内读取通用 HTTP 或 HTTPS URL，返回后使用既有资源预览及部分导入。固定版和 Alula 都复测了受控 HTTPS 成功、错误状态及无效正文。Alula 验证工作台继续编辑、取消、超时、旧响应与同文件结果。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-url.md)
+
 ### P07 CFG-16 / feat-029 恢复中断的档案导入（Issue #234）
 
 - 导入准备和写入在档案登记锁内记录恢复计划。按登记提交状态区分回滚与保留。Windows 复测原进程中断、只读故障、文件哈希、活动档案及同选择重试。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-recovery.md)
