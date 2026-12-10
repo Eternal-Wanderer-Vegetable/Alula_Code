@@ -42,6 +42,7 @@ class BundledSnippets {
     required String? language,
     required String resourcePath,
     bool fileTemplatesOnly = false,
+    Set<String> disabledExtensions = const {},
   }) async {
     Object? catalog;
     try {
@@ -68,7 +69,10 @@ class BundledSnippets {
             'extension': final String extension,
             'asset': final String file,
           } when _assetName.hasMatch(file)) {
-        if (language != null && language != id) continue;
+        if (disabledExtensions.contains(extension) ||
+            (language != null && language != id)) {
+          continue;
+        }
         final asset = '$bundledSnippetDirectory/$file';
         var snippets = loaded[asset];
         if (snippets == null) {

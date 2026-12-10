@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'profile_extensions_editor.dart';
 import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
 
@@ -264,6 +265,19 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                           onTap: () => widget.onOpenResource(true),
                         ),
                       ],
+                      ListTile(
+                        key: const ValueKey('profile-manage-extensions'),
+                        title: const Text('扩展'),
+                        leading: const Icon(Icons.extension_outlined),
+                        enabled: !_busy && _readError == null,
+                        onTap: () => showDialog<void>(
+                          context: context,
+                          builder: (_) => ProfileExtensionsEditor(
+                            store: widget.store,
+                            profile: selected,
+                          ),
+                        ),
+                      ),
                       if (!selected.isDefault) ...[
                         ListTile(
                           title: const Text('编辑名称和图标'),

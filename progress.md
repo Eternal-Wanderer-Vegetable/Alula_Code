@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-15 / feat-029 档案扩展（Issue #230）
+
+- Profiles 显示固定内置清单与本机声明式片段扩展。片段选择器遵守当前档案的启用状态，本机扩展可共享并保留各档案自己的禁用状态。导入清单保留缺失扩展的标识和版本要求。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-profile-extensions.md)
+
 ### P07 CFG-15 / feat-029 档案界面状态（Issue #229）
 
 - 依据固定版存储键提取可迁移界面状态，支持默认档案旧布局迁移、单档案保存及实时共享。桌面复验两工作区的脏缓冲区、选区和面板停靠位置各自恢复。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-profile-ui-state.md)
