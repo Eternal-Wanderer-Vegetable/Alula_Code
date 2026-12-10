@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #232 交付档案导出预览、全选或部分导出与固定版读回。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-export.md)
+- 核对 #232 关联 PR 的最终提交检查与合并状态，合入 `main` 后推进 #233。
+
 - Issue #231 交付本地档案复制预览、六类资源选择及失败回滚。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-copy-profile.md)
-- 核对 #231 关联 PR 的最终提交检查与合并状态，合入 `main` 后推进 #232。
+- #231 已由 [PR #325](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/325) 合入 main。Windows 桌面复验了预览取消、六类资源和切换后生效。
 
 - Issue #230 交付档案扩展清单、按档案启用状态、全档案共享及可移植扩展要求。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-profile-extensions.md)
 - #230 已由 [PR #324](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/324) 合入 main。Windows Release 用五个独立进程复验扩展选择、共享和取消共享。
@@ -937,6 +940,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Files
 
+- #232 的导出格式位于 `app/lib/workbench/code_profile_export.dart`，界面位于 `profile_export_dialog.dart`，固定版读回探针为 `tools/vscode-parity/parity-cfg-16-profile-reader.mjs`。
+
 - #231 的复制事务在 `app/lib/workbench/user_data_profile_store.dart`，预览在 `user_data_profiles_editor.dart`，验收在 `app/test/parity_cfg_14_profile_copy_test.dart`。
 
 - #230 的扩展清单、范围与启用状态位于 `app/lib/workbench/profile_extension_*.dart`、`profile_extensions_editor.dart` 和 `user_data_profile_store.dart`。片段选择器在 `workbench_page.dart` 读取当前档案，专项用例位于 `app/test/parity_cfg_15_profile_extensions_test.dart`。
@@ -1353,7 +1358,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #231 关联 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #232。
+- 核对 #232 关联 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #233。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

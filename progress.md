@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-16 / feat-029 导出本地配置档案（Issue #232）
+
+- Profiles 针对所选档案预览六类资源与精确输出。全选及部分导出的 `.code-profile` 由固定版读回，Windows 桌面复验取消、只读失败保留原字节及重试。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-export.md)
+
 ### P07 CFG-14、CFG-15 / feat-029 从现有档案复制（Issue #231）
 
 - Profiles 从当前或其他本地档案预览副本。设置、键位、片段、任务、界面状态和扩展可分别复制、使用默认档案或留空。所选文件准备完成后才发布登记，取消、重名及部分失败可重试。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-copy-profile.md)

@@ -22761,6 +22761,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) {
     return UserDataProfilesEditor(
       store: _profileStore,
+      chooseExportPath: (suggested) => _showSavePathDialog(
+        suggested,
+        title: '保存配置档案',
+        fieldKey: const ValueKey('profile-export-path'),
+        confirmKey: const ValueKey('profile-export-path-confirm'),
+      ),
+      writeExportFile: (path, contents) {
+        final core = _core;
+        if (core == null || _disposing || _closingWorkbenchWindow) {
+          throw const FormatException('工作台已关闭，无法导出配置档案。');
+        }
+        _writeSettingsFile(core, path, (_) => contents, workspaceFile: false);
+      },
       settingsPath: () => _userSettingsPath,
       keybindingsPath: () => _userKeybindingsPath,
       onProfileSaved: (profile) async {

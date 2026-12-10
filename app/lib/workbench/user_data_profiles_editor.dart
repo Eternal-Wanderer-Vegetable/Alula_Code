@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'profile_export_dialog.dart';
 import 'profile_extensions_editor.dart';
 import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
@@ -36,6 +37,8 @@ class UserDataProfilesEditor extends StatefulWidget {
     required this.settingsPath,
     required this.keybindingsPath,
     required this.onOpenResource,
+    required this.chooseExportPath,
+    required this.writeExportFile,
     required this.onSelect,
     this.onProfileSaved,
     required this.selectedId,
@@ -50,6 +53,8 @@ class UserDataProfilesEditor extends StatefulWidget {
   final String Function() keybindingsPath;
   final Future<void> Function(UserDataProfile profile)? onProfileSaved;
   final ValueChanged<bool> onOpenResource;
+  final Future<String?> Function(String suggestedPath) chooseExportPath;
+  final void Function(String path, String contents) writeExportFile;
   final ValueChanged<String> onSelect;
   final String selectedId;
   final String activeId;
@@ -136,6 +141,22 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
     });
     await widget.onProfileSaved?.call(saved);
     if (mounted) await _reload(select: saved.id);
+  }
+
+  Future<void> _export(UserDataProfile profile) async {
+    final path = await showDialog<String>(
+      context: context,
+      builder: (_) => ProfileExportDialog(
+        store: widget.store,
+        profile: profile,
+        choosePath: widget.chooseExportPath,
+        writeFile: widget.writeExportFile,
+      ),
+    );
+    if (!mounted || path == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('已导出配置档案到 $path')),
+    );
   }
 
   Future<void> _remove(UserDataProfile profile) async {
@@ -321,6 +342,13 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                           enabled: !_busy && selected.id != widget.activeId,
                           onTap: () => _remove(selected),
                         ),
+                      ListTile(
+                        key: const ValueKey('profile-export-open'),
+                        title: const Text('导出配置档案'),
+                        leading: const Icon(Icons.file_download_outlined),
+                        enabled: !_busy && _readError == null,
+                        onTap: () => _export(selected),
+                      ),
                       if ((_readError ?? _actionError) case final error?)
                         Text(error,
                             style: TextStyle(
