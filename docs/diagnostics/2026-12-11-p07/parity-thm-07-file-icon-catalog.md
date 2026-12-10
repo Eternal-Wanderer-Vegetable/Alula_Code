@@ -27,6 +27,8 @@
 
 另验证 Minimal 高对比选择基础图像、显式空值清空图案、标签标识和区域尺寸保持。源码文件内容一致。原生 2 项、定向 8 项通过。127 张随附 SVG 均通过运行时使用的矢量解码器设置验证。Dart 静态检查、依赖锁校验和 Windows Release 构建通过。仓库 CI 使用 Flutter 3.47.8，新增依赖在锁文件中的 Flutter 下限为 3.44.0。GitNexus 预编辑时将共享图标入口标记为 CRITICAL，扫描包含 140 个代码与资产文件，未解析的流程沿工作台配置、实际标签和本地图像绘制复核。隔离工作区的完整候选补丁通过 bash init.sh，Flutter 410 个测试文件共 2896 项通过、8 项跳过。Rust 测试、Clippy、核心动态库构建、cargo fmt --check 和 harness 100/100 均通过。
 
+Windows 托管打包初次在 Flutter SDK 安装步失败，runner 缺少 `unzip`，应用尚未进入编译。Release 工作流为缺少该命令的 Windows runner 提供系统 `tar.exe` 解压入口。本地强制进入该路径，用 Git Bash 对含空格和嵌套路径的 ZIP 验证入口及解压原字节。应用候选与全量门禁验证的补丁哈希一致。[首轮 Windows 打包日志](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48667593320/job/149584967049)
+
 ## 复测
 
 ```sh
