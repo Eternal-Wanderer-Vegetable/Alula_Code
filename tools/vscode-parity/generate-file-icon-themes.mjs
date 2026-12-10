@@ -16,12 +16,13 @@ const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 
 assert.equal(git('rev-parse', 'HEAD').trim(), sourceRef);
 const source = path => git('show', `${sourceRef}:${path}`);
 const load = path => import(pathToFileURL(join(root, 'out', path)));
-const [{ FileIconThemeLoader }, { URI }, { getIconClasses }, { parse }] =
+const [{ FileIconThemeLoader }, { URI }, { getIconClasses }, { parse }, { FileKind }] =
   await Promise.all([
     load('vs/workbench/services/themes/browser/fileIconThemeData.js'),
     load('vs/base/common/uri.js'),
     load('vs/editor/common/services/getIconClasses.js'),
     load('vs/base/common/json.js'),
+    load('vs/platform/files/common/files.js'),
   ]);
 
 // CSS identifiers remain valid in Node without a browser global. Use an
@@ -36,6 +37,8 @@ const directory = 'app/assets/bundled_file_icons/';
 const released = new Map();
 const entries = [];
 const cases = [];
+const folderCases = [];
+const folderPaths = ['outer/Shared', 'outer/another', 'other/Shared'];
 const manifests = inventory.manifests.filter(entry =>
   entry.contributionPoints.includes('iconThemes'));
 const fileCases = [
@@ -58,26 +61,35 @@ function decodeCss(value) {
     (_, code) => String.fromCodePoint(parseInt(code, 16)));
 }
 
-function result(css, fileName, language, appearance) {
+function result(css, fileName, language, appearance, { kind = FileKind.FILE, expanded = false } = {}) {
   const classes = getIconClasses(
     { getModel: () => ({ getLanguageId: () => language }) },
     { guessLanguageIdByFilepathOrFirstLine: () => language },
     URI.file('/workspace/' + fileName),
+    kind,
   );
+  const baseClass = classes[0];
   classes.push('show-file-icons', appearance);
+  if (expanded) classes.push('monaco-tl-twistie', 'collapsible', 'monaco-tl-contents');
   const escaped = new Set(classes.map(value => CSS.escape(value)));
   let style = null;
   let specificity = -1;
   for (const rule of css.split('\n')) {
     const brace = rule.indexOf(' { ');
     if (brace < 0) continue;
+    const declarations = rule.slice(brace + 3);
+    if (!declarations.includes('content:')) continue;
     for (const selector of rule.slice(0, brace).split(', ')) {
-      if (!selector.endsWith('.file-icon::before')) continue;
-      const required = [...selector.matchAll(/\.((?:\\[0-9a-f]+ |[A-Za-z_-])+)/g)]
+      if (!selector.endsWith('.' + baseClass + '::before')) continue;
+      const expansionRule = selector.includes(':not(.collapsed)');
+      if (expansionRule && !expanded) continue;
+      const qualified = selector.replace(':not(.collapsed)', '');
+      const required = [...qualified.matchAll(/\.((?:\\[0-9a-f]+ |[A-Za-z_-])+)/g)]
         .map(match => match[1]);
-      if (required.length >= specificity && required.every(name => escaped.has(name))) {
-        specificity = required.length;
-        style = rule.slice(brace + 3);
+      const ruleScore = required.length + Number(expansionRule);
+      if (ruleScore >= specificity && required.every(name => escaped.has(name))) {
+        specificity = ruleScore;
+        style = declarations;
       }
     }
   }
@@ -99,6 +111,19 @@ async function pinnedCss(id, path, get = source) {
     { getRegisteredLanguageIds: () => [] },
   );
   return loader.load({ id, location: URI.file(join(root, path)) });
+}
+
+function recordFolders(id, css) {
+  for (const appearance of appearances) {
+    for (const path of folderPaths) {
+      for (const kind of [FileKind.FOLDER, FileKind.ROOT_FOLDER]) {
+        for (const expanded of [false, true]) {
+          folderCases.push([id, appearance, path, kind === FileKind.ROOT_FOLDER, expanded,
+            result(css, path, 'plaintext', appearance, { kind, expanded })]);
+        }
+      }
+    }
+  }
 }
 
 for (const manifest of manifests) {
@@ -136,6 +161,7 @@ for (const manifest of manifests) {
     }
 
     const css = await pinnedCss(id, path);
+    recordFolders(id, css);
     for (const appearance of appearances) {
       for (const [file, language] of fileCases) {
         cases.push([id, appearance, file, language, result(css, file, language, appearance)]);
@@ -167,6 +193,27 @@ for (const appearance of appearances) {
   }
 }
 
+const folderPrototype = {
+  iconDefinitions: synthetic.iconDefinitions,
+  folder: 'regular',
+  folderExpanded: 'compound',
+  rootFolder: 'qualified',
+  rootFolderExpanded: 'language',
+  folderNames: { shared: 'compound', 'outer/shared': 'qualified' },
+  folderNamesExpanded: { 'outer/shared': 'regular' },
+  rootFolderNames: { shared: 'regular' },
+  rootFolderNamesExpanded: { shared: 'qualified' },
+  light: {
+    folder: 'language',
+    rootFolder: '',
+    folderNames: { shared: 'regular' },
+    rootFolderNamesExpanded: { shared: 'regular' },
+  },
+  highContrast: { rootFolder: 'missing', folderNames: { shared: 'missing' } },
+};
+recordFolders('prototype', await pinnedCss(
+  'folder-prototype', 'icons/folder.json', () => JSON.stringify(folderPrototype)));
+
 entries.sort((a, b) => a.id.localeCompare(b.id, 'en'));
 assert.deepEqual(entries.map(entry => entry.id), ['vs-minimal', 'vs-seti', 'vscode-modern-icons']);
 released.set(directory + 'LICENSE-CODE-OSS.txt', source('LICENSE.txt'));
@@ -176,6 +223,11 @@ released.set(directory + 'catalog.json', JSON.stringify({
 released.set('app/test/fixtures/file_icon_themes.json',
   JSON.stringify({ sourceRef, synthetic }, null, 2).slice(0, -2)
   + ',\n  "cases": [\n' + cases.map(row => '    ' + JSON.stringify(row)).join(',\n')
+  + '\n  ]\n}\n');
+
+released.set('app/test/fixtures/folder_icon_themes.json',
+  JSON.stringify({ sourceRef, synthetic: folderPrototype }, null, 2).slice(0, -2)
+  + ',\n  "cases": [\n' + folderCases.map(row => '    ' + JSON.stringify(row)).join(',\n')
   + '\n  ]\n}\n');
 
 for (const [name, contents] of released) {
@@ -188,4 +240,4 @@ for (const [name, contents] of released) {
     await writeFile(dest, contents);
   }
 }
-console.log(`${entries.length} icon themes, ${released.size - 3} theme resources, ${cases.length} CSS reference cases.`);
+console.log(`${entries.length} icon themes, ${released.size - 4} theme resources, ${cases.length} file and ${folderCases.length} folder CSS cases.`);

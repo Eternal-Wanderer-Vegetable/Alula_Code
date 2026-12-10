@@ -208,6 +208,47 @@ class EditorTabFileIconTheme {
     if (appearance != FileIconAppearance.dark) {
       if (_variants[appearance] case final variant?) collect(variant, 1);
     }
+    return _highestMatch(candidates);
+  }
+
+  EditorTabFileIconData? lookupFolder({
+    required String path,
+    required bool workspaceRoot,
+    required bool expanded,
+    FileIconAppearance appearance = FileIconAppearance.dark,
+  }) {
+    final parts = path.toLowerCase().replaceAll(r'\', '/').split('/');
+    final name = parts.last;
+    final parent =
+        parts.length > 1 && !workspaceRoot ? parts[parts.length - 2] : null;
+    final candidates = <(String?, int)>[];
+    void collect(_FileAssociations rules, int variant) {
+      final folder = workspaceRoot ? rules.rootFolder : rules.folder;
+      candidates
+        ..add((folder.closed, variant))
+        ..add((folder.closedNames[name], variant + 1));
+      if (parent != null) {
+        candidates.add((folder.closedNames['$parent/$name'], variant + 2));
+      }
+      if (!expanded) return;
+      // The expanded selector adds three ancestor classes and :not(.collapsed).
+      final open = variant + 4;
+      candidates
+        ..add((folder.open, open))
+        ..add((folder.openNames[name], open + 1));
+      if (parent != null) {
+        candidates.add((folder.openNames['$parent/$name'], open + 2));
+      }
+    }
+
+    collect(_variants[FileIconAppearance.dark]!, 0);
+    if (appearance != FileIconAppearance.dark) {
+      if (_variants[appearance] case final variant?) collect(variant, 1);
+    }
+    return _highestMatch(candidates);
+  }
+
+  EditorTabFileIconData? _highestMatch(List<(String?, int)> candidates) {
     EditorTabFileIconData? result;
     var specificity = -1;
     var order = -1;
@@ -244,12 +285,39 @@ class _FileAssociations {
       : file = raw['file'] as String?,
         names = _readAssociations(raw['fileNames']),
         extensions = _readAssociations(raw['fileExtensions']),
-        languageIds = _languages(raw['languageIds']);
+        languageIds = _languages(raw['languageIds']),
+        folder = _FolderAssociations(raw),
+        rootFolder = _FolderAssociations(raw, workspaceRoot: true);
 
   final String? file;
   final Map<String, String> names;
   final Map<String, String> extensions;
   final Map<String, String> languageIds;
+  final _FolderAssociations folder;
+  final _FolderAssociations rootFolder;
+}
+
+String? _iconId(Object? value) =>
+    value is String && value.isNotEmpty ? value : null;
+
+class _FolderAssociations {
+  _FolderAssociations(Map<String, Object?> raw, {bool workspaceRoot = false})
+      : closed = (workspaceRoot ? _iconId(raw['rootFolder']) : null) ??
+            _iconId(raw['folder']),
+        open = (workspaceRoot ? _iconId(raw['rootFolderExpanded']) : null) ??
+            _iconId(raw['folderExpanded']),
+        closedNames = _readAssociations(
+            raw[workspaceRoot ? 'rootFolderNames' : 'folderNames']),
+        openNames = _readAssociations(
+          raw[workspaceRoot
+              ? 'rootFolderNamesExpanded'
+              : 'folderNamesExpanded'],
+        );
+
+  final String? closed;
+  final String? open;
+  final Map<String, String> closedNames;
+  final Map<String, String> openNames;
 }
 
 void _registerDefinitions(Map<String, Object?> raw, Map<String, int> order) {
@@ -311,6 +379,59 @@ class EditorTabFileIcon extends StatelessWidget {
   final String? languageId;
 
   @override
+  Widget build(BuildContext context) => _ThemedFileIcon(
+        width: slotWidth,
+        lookup: (theme, appearance) => theme.lookup(
+          fileName: fileName,
+          languageId: languageId,
+          appearance: appearance,
+        ),
+      );
+}
+
+/// The folder slot stays in the row even when the theme omits folder icons.
+class ExplorerFolderIcon extends StatelessWidget {
+  const ExplorerFolderIcon({
+    required this.path,
+    required this.workspaceRoot,
+    required this.expanded,
+    required this.foreground,
+    super.key,
+  });
+
+  final String path;
+  final bool workspaceRoot;
+  final bool expanded;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) => _ThemedFileIcon(
+        width: 16,
+        foreground: foreground,
+        lookup: (theme, appearance) => theme.lookupFolder(
+          path: path,
+          workspaceRoot: workspaceRoot,
+          expanded: expanded,
+          appearance: appearance,
+        ),
+      );
+}
+
+class _ThemedFileIcon extends StatelessWidget {
+  const _ThemedFileIcon({
+    required this.width,
+    required this.lookup,
+    this.foreground,
+  });
+
+  final double width;
+  final Color? foreground;
+  final EditorTabFileIconData? Function(
+    EditorTabFileIconTheme theme,
+    FileIconAppearance appearance,
+  ) lookup;
+
+  @override
   Widget build(BuildContext context) {
     final scope = FileIconThemeScope.of(context);
     final themeId = scope == null ? defaultFileIconThemeId : scope.themeId;
@@ -323,7 +444,7 @@ class EditorTabFileIcon extends StatelessWidget {
     return IgnorePointer(
       child: ExcludeSemantics(
         child: SizedBox(
-          width: slotWidth,
+          width: width,
           height: 16,
           child: themeId == null
               ? null
@@ -331,15 +452,13 @@ class EditorTabFileIcon extends StatelessWidget {
                   key: ValueKey(themeId),
                   future: EditorTabFileIconTheme.load(themeId),
                   builder: (context, snapshot) {
-                    final icon = snapshot.data?.lookup(
-                      fileName: fileName,
-                      languageId: languageId,
-                      appearance: appearance,
-                    );
+                    final theme = snapshot.data;
+                    final icon =
+                        theme == null ? null : lookup(theme, appearance);
                     if (icon == null) return const SizedBox.shrink();
-                    final foreground =
+                    final tint = foreground ??
                         DefaultTextStyle.of(context).style.color ??
-                            colors.foreground;
+                        colors.foreground;
                     return Align(
                       alignment: Alignment.centerLeft,
                       child: switch (icon.imageAsset) {
@@ -348,7 +467,7 @@ class EditorTabFileIcon extends StatelessWidget {
                             width: 16,
                             height: 16,
                             colorFilter: icon.usesCurrentColor
-                                ? ColorFilter.mode(foreground, BlendMode.srcIn)
+                                ? ColorFilter.mode(tint, BlendMode.srcIn)
                                 : null,
                           ),
                         _ => Text(
@@ -358,7 +477,7 @@ class EditorTabFileIcon extends StatelessWidget {
                               fontFamily: 'AlulaSeti',
                               fontSize: 16,
                               height: 1,
-                              color: icon.color ?? foreground,
+                              color: icon.color ?? tint,
                             ),
                           ),
                       },
