@@ -605,6 +605,21 @@ class _ActivityBarState extends State<ActivityBar> {
               : () => widget.onManageCommand!(openSettingsCommandId),
           child: const Text('设置'),
         ),
+        SubmenuButton(
+          menuStyle: _menuStyle,
+          style: _menuItemStyle,
+          menuChildren: [
+            MenuItemButton(
+              key: const ValueKey('activity-bar-manage-color-theme'),
+              style: _menuItemStyle,
+              onPressed: widget.onManageCommand == null
+                  ? null
+                  : () => widget.onManageCommand!(selectColorThemeCommandId),
+              child: const Text(selectColorThemeTitle),
+            ),
+          ],
+          child: const Text('主题'),
+        ),
         const Divider(height: 8),
         MenuItemButton(
           key: const ValueKey('activity-bar-manage-toggle-sidebar'),

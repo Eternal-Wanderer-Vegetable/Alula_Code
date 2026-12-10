@@ -9,6 +9,8 @@ import 'package:flutter/foundation.dart';
 import 'context_keys.dart';
 
 const openSettingsCommandId = 'workbench.action.openSettings';
+const selectColorThemeCommandId = 'workbench.action.selectTheme';
+const selectColorThemeTitle = '颜色主题';
 const showCommandsCommandId = 'workbench.action.showCommands';
 const commandPaletteCommandAliases = <String, String>{
   'view.commandPalette': showCommandsCommandId,
