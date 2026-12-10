@@ -50,6 +50,7 @@ flutter:
     - assets/outline_symbols/NOTICE.md
     - assets/default_keybindings/
     - assets/bundled_snippets/
+    - assets/bundled_color_themes/
   fonts:
     - family: AlulaSeti
       fonts:

@@ -1,11 +1,14 @@
 # Session Handoff
 
-Last Updated: 2026-12-10
+Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #238 交付 19 项随附颜色主题的可查询目录、加载规则与相对 include。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-bundled-color-themes.md)
+- 核对 #238 关联 PR 的最终提交检查与合并状态，合入 `main` 后推进 #239。
+
 - Issue #237 交付档案预览后的 Gist 导出、账号权限验证和分享链接。受控服务验证创建和读回。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-export-gist.md)
-- 核对 #237 关联 PR 的最终提交检查与合并状态，合入 `main` 后推进 #238。
+- #237 已由 [PR #337](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/337) 合入 main，issue 已关闭。
 
 - Issue #236 交付 GitHub Gist 读取及分享标识预览。真实匿名访问与受控故障复测均已记录。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-gist.md)
 - #236 已由 [PR #336](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/336) 合入 main，issue 已关闭。
@@ -955,6 +958,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Files
 
+- #238 的颜色主题查询和继承位于 `app/lib/workbench/bundled_color_themes.dart`，资源位于 `app/assets/bundled_color_themes/`，生成和固定版探针位于 `tools/vscode-parity/`。
+
 - #237 的 GitHub CLI 会话、权限和创建在 `app/lib/workbench/profile_gist_export.dart`，确认与链接显示在 `profile_gist_export_dialog.dart`，本地预览入口沿用 `profile_export_dialog.dart`。
 
 - #236 的分享标识解析、首文件和 HTTP 错误在 `app/lib/workbench/profile_gist_import.dart`，读取复用 `profile_url_request.dart`。真实 GitHub 可选测试位于 `app/test/parity_cfg_16_profile_gist_request_test.dart`。
@@ -1383,7 +1388,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #237 关联 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #238。
+- 核对 #238 关联 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #239。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 
