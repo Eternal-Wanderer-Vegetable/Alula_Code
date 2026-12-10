@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #229 交付可迁移界面状态、各档案保存和默认资源共享，复验两工作区独立恢复。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-profile-ui-state.md)
+- 下一会话先核对 #229 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #230。
+
 - Issue #228 交付档案片段和任务独立共享、磁盘写入、监听迁移与过期选择保护。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-profile-snippets-tasks.md)
-- 下一会话先核对 #228 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #229。
+- #228 已由 [PR #322](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/322) 合入 main。Windows Release 和桌面集成复验了 A/B、片段与任务资源路由、共享及项目文件。
 
 - Issue #227 交付单项设置共享、设置行来源、JSON 写入和命名档案恢复。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-shared-profile-setting.md)
 - #227 已由 [PR #321](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/321) 合入 main。Windows 桌面及 Release 复验了单项共享、热更新、进程重启和取消。

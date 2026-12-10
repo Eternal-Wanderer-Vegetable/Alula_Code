@@ -158,6 +158,7 @@ import 'run_commands.dart';
 import 'settings_editor.dart';
 import 'settings_file_snapshot.dart';
 import 'profile_settings.dart';
+import 'profile_ui_state.dart';
 import 'settings_json.dart';
 import 'settings_json_schema.dart';
 import 'settings_jsonc_tree.dart';
@@ -1222,6 +1223,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   int _profileResourceReloadGeneration = 0;
   int _profileSnippetRevision = 0;
   int _profileTasksRevision = 0;
+  int _profileUiStateRevision = 0;
+  Map<String, Object?> _profileUiStateSnapshot = const {};
+  Future<void> _profileUiStateWrites = Future<void>.value();
+  bool _keepLegacyProfileLayout = false;
   GitCli? _git;
   bool _gitReady = false;
   int _gitRefreshGeneration = 0;
@@ -1467,9 +1472,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _quickInputPosition = widget.layoutStore.loadQuickInputPosition();
     _statusBarConfiguredVisible = widget.layoutStore.loadStatusBarVisibility();
     _compactMenuBar = widget.layoutStore.loadCompactMenuBar();
-    final saved = widget.layoutStore.tryLoad();
+    final path = _profileUiStatePath;
+    final saved = widget.layoutStore.tryLoad(
+      transform: path == null ? null : _restoreInitialProfileUiState,
+    );
     if (saved != null) {
       _layout = WorkbenchLayout(root: saved);
+    } else if (path != null) {
+      final initial = _restoreInitialProfileUiState(_layout.root.toJson());
+      _layout = WorkbenchLayout(root: WbSplit.fromJson(initial));
+    }
+    if (path != null) {
+      _profileUiStateSnapshot = captureProfileUiState(_layout.root.toJson());
     }
     _sidebarView = _layout.primarySidebarView;
     _secondarySidebarView = _layout.secondarySidebarView;
@@ -9297,8 +9311,137 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _stateSaveTimer = Timer(const Duration(milliseconds: 500), _saveWindowState);
   }
 
+  String? get _profileUiStatePath => widget.windowProfiles?.current.uiStatePath;
+
+  Map<String, Object?> _readProfileUiState(
+    String path, {
+    Map<String, Object?>? legacyLayout,
+    Map<String, Object?> fallback = const {},
+  }) {
+    try {
+      final saved = ProfileUiStateFile(path).read();
+      if (saved != null) return saved;
+      if (!_pathsEqual(path, _profileStore.defaultProfile.uiStatePath)) {
+        return const {};
+      }
+      final currentIsDefault = widget.windowProfiles?.current.isDefault == true;
+      final legacy = currentIsDefault && legacyLayout != null
+          ? legacyLayout
+          : LayoutStore(
+              path: p.join(_profileStore.defaultProfile.location, 'layout.json'),
+            ).tryLoad()?.toJson();
+      if (legacy == null) return const {};
+      final portable = captureProfileUiState(legacy);
+      if (portable.isNotEmpty) {
+        _keepLegacyProfileLayout = currentIsDefault;
+        _queueProfileUiStateWrite(path, portable, initialize: true);
+      }
+      return portable;
+    } on FormatException {
+      return fallback;
+    } on FileSystemException {
+      return fallback;
+    }
+  }
+
+  Map<String, Object?> _restoreInitialProfileUiState(Map<String, Object?> layout) {
+    final path = _profileUiStatePath;
+    if (path == null) return layout;
+    return applyProfileUiState(layout, _readProfileUiState(path, legacyLayout: layout));
+  }
+
+  void _queueProfileUiStateWrite(
+    String path,
+    Map<String, Object?> edits, {
+    bool initialize = false,
+  }) {
+    _profileUiStateWrites = _profileUiStateWrites.then((_) async {
+      try {
+        await ProfileUiStateFile(path).write(edits, onlyIfMissing: initialize);
+        if (initialize && path == _profileUiStatePath) {
+          _keepLegacyProfileLayout = false;
+        }
+      } on Exception catch (error) {
+        if (mounted && !_disposing && path == _profileUiStatePath) {
+          _notifyOperationFailure(
+            message: '无法保存配置档案的界面状态：$error',
+            source: '配置档案',
+            sourceId: 'alula.profiles',
+          );
+        }
+      }
+    });
+  }
+
+  void _saveProfileUiState() {
+    final path = _profileUiStatePath;
+    if (path == null) return;
+    final next = captureProfileUiState(_layout.root.toJson());
+    final edits = profileUiStateEdits(_profileUiStateSnapshot, next);
+    if (edits.isEmpty) return;
+    _profileUiStateSnapshot = next;
+    _queueProfileUiStateWrite(path, edits);
+  }
+
+  void _saveWindowLayout() {
+    _saveProfileUiState();
+    widget.layoutStore.save(
+      _layout.root,
+      omitRootKeys: _profileUiStatePath == null || _keepLegacyProfileLayout
+          ? const {}
+          : profileUiLayoutFields,
+    );
+  }
+
+  Future<void> _reloadProfileUiState(String path, {bool changedSource = false}) async {
+    final revision = ++_profileUiStateRevision;
+    if (!changedSource) _saveProfileUiState();
+    await _profileUiStateWrites;
+    if (!mounted ||
+        _disposing ||
+        _closingWorkbenchWindow ||
+        revision != _profileUiStateRevision ||
+        path != _profileUiStatePath) {
+      return;
+    }
+    final layout = WbSplit.fromJson(
+      applyProfileUiState(
+        _layout.root.toJson(),
+        _readProfileUiState(path,
+            fallback: changedSource ? const {} : _profileUiStateSnapshot),
+      ),
+    );
+    final next = captureProfileUiState(layout.toJson());
+    if (profileUiStateEdits(_profileUiStateSnapshot, next).isEmpty) return;
+    _profileUiStateSnapshot = next;
+    setState(() {
+      final root = _layout.root;
+      root
+        ..panelAlignment = layout.panelAlignment
+        ..activityBarAccountsVisible = layout.activityBarAccountsVisible
+        ..activityBarOrder = layout.activityBarOrder
+        ..activityBarPinned = layout.activityBarPinned
+        ..sidebarViewLocations = layout.sidebarViewLocations
+        ..activityBarBadgesDisabled = layout.activityBarBadgesDisabled
+        ..problemsBadgeHidden = layout.problemsBadgeHidden;
+      root.panelViewPlacements
+        ..clear()
+        ..addAll(layout.panelViewPlacements);
+      root.sidebarViewPlacements
+        ..clear()
+        ..addAll(layout.sidebarViewPlacements);
+      _sidebarView = _layout.primarySidebarView;
+      _secondarySidebarView = _layout.secondarySidebarView;
+      _focusedSidebarView = _focusedRegion == secondarySidebarRegion
+          ? _secondarySidebarView
+          : _sidebarView ?? _secondarySidebarView;
+    });
+    _layout.notifyLayoutChanged();
+    _syncCommandContext();
+  }
+
   bool _saveWindowState() {
-    widget.layoutStore.save(_layout.root);
+    _saveWindowLayout();
     final saved = widget.sessionStore.save(_encodeSession());
     if (!mounted) return saved;
     if (!saved) {
@@ -22654,6 +22797,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final previousKeys = _userKeybindingsPath;
       final previousSnippets = _userSnippetsDirectory;
       final previousTasks = _userTasksPath;
+      final previousUiState = _profileUiStatePath;
+      _saveProfileUiState();
       profiles.updateCurrent(profile);
       widget.keybindingsStore.updateProfile(profile);
       final settingsChanged = !_pathsEqual(previousSettings, _userSettingsPath);
@@ -22662,7 +22807,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final tasksChanged = !_pathsEqual(previousTasks, _userTasksPath);
       if (snippetsChanged) _profileSnippetRevision++;
       if (tasksChanged) _profileTasksRevision++;
-      if (settingsChanged || keysChanged || snippetsChanged || tasksChanged) {
+      final uiStateChanged = previousUiState != _profileUiStatePath;
+      if (settingsChanged || keysChanged || snippetsChanged ||
+          tasksChanged || uiStateChanged) {
         _attachConfigurationWatchers();
       }
       if (snippetsChanged || tasksChanged) {
@@ -22684,6 +22831,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _userKeybindingsPath,
           ));
         }
+      }
+      if (_profileUiStatePath case final path? when uiStateChanged) {
+        _keepLegacyProfileLayout = false;
+        await _reloadProfileUiState(path, changedSource: true);
       }
     } on Exception catch (error) {
       if (isCurrent()) {
@@ -36544,12 +36695,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     yield* _configurationPaths;
     yield _userKeybindingsPath;
     if (_watchedProfileCatalog case final path?) yield path;
+    if (_profileUiStatePath case final path?) yield path;
   }
 
   Iterable<String> get _externalConfigurationPaths => [
         ..._userConfigurationPaths,
         _userKeybindingsPath,
         if (_watchedProfileCatalog case final path?) path,
+        if (_profileUiStatePath case final path?) path,
         if (_workspaceFile case final file?) file.path,
       ].where((path) => containingWorkspaceRoot(_workspaceRoots, path) == null);
 
@@ -36596,6 +36749,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     if (paths.remove(_userKeybindingsPath)) {
       unawaited(_reloadUserKeybindings());
+    }
+    if (_profileUiStatePath case final path? when paths.remove(path)) {
+      unawaited(_reloadProfileUiState(path));
     }
     if (paths.isNotEmpty) _reloadExplorerSettings(paths: paths);
     if (_userConfigurationPaths.any(paths.contains)) _offerTitleBarRestart();
@@ -38143,7 +38299,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _flushModalEditorInputs();
     _shutdownLspWorkspace();
     // 退出前把未落盘的布局与会话冲写
-    widget.layoutStore.save(_layout.root);
+    _saveWindowLayout();
     widget.sessionStore.save(_encodeSession());
     for (final binding in compareBindings) {
       binding.dispose();
@@ -38288,6 +38444,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await _localHistory.flush();
       if (!mounted || _disposing) return;
       if (_saveWindowState()) {
+        await _profileUiStateWrites;
+        if (!mounted || _disposing) return;
         await nativeClose();
         nativeCloseRequested = true;
       }

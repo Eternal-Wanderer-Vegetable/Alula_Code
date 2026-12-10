@@ -290,13 +290,15 @@ class LayoutStore {
   }
 
   /// 读取已保存布局；不存在或损坏返回 null（调用方回退 defaultLayout）。
-  WbSplit? tryLoad() {
+  WbSplit? tryLoad({
+    Map<String, Object?> Function(Map<String, Object?>)? transform,
+  }) {
     try {
       final file = File(resolvePath());
       if (!file.existsSync()) return null;
       final decoded = jsonDecode(file.readAsStringSync());
       if (decoded is! Map<String, Object?>) return null;
-      final node = WbNode.fromJson(decoded);
+      final node = WbNode.fromJson(transform?.call(decoded) ?? decoded);
       if (node is! WbSplit) return null;
       node.ensureSecondarySidebar();
       return node;
@@ -306,12 +308,14 @@ class LayoutStore {
   }
 
   /// 保存布局（尽力而为；调用方在布局变更防抖后触发）。
-  void save(WbSplit root) {
+  void save(WbSplit root, {Set<String> omitRootKeys = const {}}) {
     try {
       final file = File(resolvePath());
       file.parent.createSync(recursive: true);
       final tmp = '${file.path}.tmp';
-      File(tmp).writeAsStringSync(jsonEncode(root.toJson()));
+      final layout = root.toJson()
+        ..removeWhere((key, _) => omitRootKeys.contains(key));
+      File(tmp).writeAsStringSync(jsonEncode(layout));
       // 原子替换：避免半写文件（与 editor-doc 原子保存同思路）
       if (file.existsSync()) file.deleteSync();
       File(tmp).renameSync(file.path);

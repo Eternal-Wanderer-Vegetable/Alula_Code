@@ -267,7 +267,7 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                       if (!selected.isDefault) ...[
                         ListTile(
                           title: const Text('编辑名称和图标'),
-                          subtitle: const Text('可分别共享默认档案的设置、键位、片段和任务'),
+                          subtitle: const Text('可分别共享默认档案的资源'),
                           leading: const Icon(Icons.edit_outlined),
                           enabled: !_busy,
                           onTap: () => _edit(selected),
@@ -430,6 +430,7 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
                     ProfileResource.keybindings => '使用默认档案的键位',
                     ProfileResource.snippets => '使用默认档案的片段',
                     ProfileResource.tasks => '使用默认档案的任务',
+                    ProfileResource.globalState => '使用默认档案的界面状态',
                   }),
                   value: _sharedResources.contains(resource),
                   onChanged: _saving
