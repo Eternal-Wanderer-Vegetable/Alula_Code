@@ -346,7 +346,7 @@ class _AlulaAppState extends State<AlulaApp> {
   var _colors = WorkbenchColors.forTheme(null);
 
   void _updateWorkbenchColors(WorkbenchColors colors) {
-    if (colors.id == _colors.id) return;
+    if (colors.samePalette(_colors)) return;
     setState(() => _colors = colors);
   }
 
