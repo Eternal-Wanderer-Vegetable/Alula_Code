@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-13 / feat-029 随附片段与文件模板（Issue #224）
+
+- 发行包携带 17 条锁定语言贡献引用的 15 个原始片段文件。插入选择器按语言加载随附片段，文件填充提供五个语言模板入口与一次全文件撤销。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-bundled-snippets.md)
+
 ### P07 CFG-13 / feat-029 全局和工作区片段（Issue #223）
 
 - 插入片段按当前资源 URI 汇总语言、全局和各根的项目片段，应用 scope、include/exclude 及档案内的最近使用顺序。双根原生插入、外部更新、移除与重开已复验。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-workspace-snippets.md)

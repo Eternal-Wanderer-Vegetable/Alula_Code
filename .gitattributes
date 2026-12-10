@@ -1,0 +1,2 @@
+app/assets/bundled_snippets/*.code-snippets -text
+app/assets/bundled_snippets/LICENSE.txt -text

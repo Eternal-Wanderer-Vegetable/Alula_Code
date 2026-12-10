@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #224 交付随附离线片段、语言入口、模板选择器和全文件原生撤销。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-bundled-snippets.md)
+- 下一会话先核对 #224 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #225。
+
 - Issue #223 交付全局与工作区片段发现、作用域和文件规则、候选排序及当前根更新。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-workspace-snippets.md)
-- 下一会话先核对 #223 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #224。
+- #223 已由 [PR #317](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/317) 合入 main。Windows Release 复验了同前缀候选、外部更新、移除根及重开。
 
 - Issue #222 交付当前配置档案的语言片段文件、配置与插入选择器、变更读取、占位符和一次撤销。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-language-snippets.md)
 - #222 已由 [PR #316](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/316) 合入 main。Windows Release 补测用 Tab 跳转两个语言片段的占位符，并用 Ctrl+Z 分别一次撤销。
