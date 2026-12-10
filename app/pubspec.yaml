@@ -25,6 +25,7 @@ dependencies:
   irondash_engine_context: ^0.5.5
   desktop_multi_window: ^0.3.1
   intl4x: 1.0.1
+  flutter_svg: 2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -51,6 +52,11 @@ flutter:
     - assets/default_keybindings/
     - assets/bundled_snippets/
     - assets/bundled_color_themes/
+    - assets/bundled_file_icons/
+    - assets/bundled_file_icons/vs-minimal/
+    - assets/bundled_file_icons/vs-minimal/images/
+    - assets/bundled_file_icons/vscode-modern-icons/
+    - assets/bundled_file_icons/vscode-modern-icons/images/
   fonts:
     - family: AlulaSeti
       fonts:

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-07 / feat-029 随附文件图标与文件关联（Issue #247）
+
+- 读取三个实际随附文件图标主题，按固定版匹配文件名、复合后缀、语言和默认项。热更新验证 Seti 字形、Modern 单色 SVG 及 Minimal 明暗图像。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-file-icon-catalog.md)
+
 ### P07 THM-06 / feat-029 语义词元主题规则（Issue #246）
 
 - 沿现有 legend 接入颜色主题、用户规则、语言与 modifier。两套 provider legend、固定版属性叠加及同文档的 Windows 切换、清除与禁用已复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-token-themes.md)
