@@ -48,10 +48,12 @@ const _workspaceProperties = <String, _Schema>{
 };
 
 class SettingsJsonSchema {
-  const SettingsJsonSchema(this.scope, this.defaults);
+  const SettingsJsonSchema(this.scope, this.defaults,
+      {this.sharedProfileKeys = const {}});
 
   final SettingsDocumentScope scope;
   final ConfigurationDefaults defaults;
+  final Set<String> sharedProfileKeys;
 
   String? _scopeError(String key, {required bool override}) {
     final scopeName = settingSchema(key)['scope'];
@@ -131,6 +133,15 @@ class SettingsJsonSchema {
         if (entry == null || _overrideKey.hasMatch(key)) {
           report('unknown', '未知配置项 $key', 4, property.key.start, value.end);
           continue;
+        }
+        if (sharedProfileKeys.contains(key)) {
+          report(
+            'shared-profile',
+            '此设置应用于所有配置档案，使用默认档案中的值。',
+            4,
+            property.key.start,
+            value.end,
+          );
         }
         final scopeError = _scopeError(key, override: override);
         if (scopeError != null) {

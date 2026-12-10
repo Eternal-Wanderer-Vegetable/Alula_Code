@@ -79,6 +79,7 @@ Future<void> main(List<String> args) async {
     [...args, if (launch?.chromeArgument case final argument?) argument],
     targetPlatform: defaultTargetPlatform,
     userSettingsPath: keybindingsStore.userSettingsPath,
+    defaultSettingsPath: windowProfiles.store.defaultProfile.settingsPath,
   );
   // 拦截系统关闭请求，让工作台先完成 LSP shutdown/exit，再销毁窗口。
   await windowManager.setPreventClose(true);

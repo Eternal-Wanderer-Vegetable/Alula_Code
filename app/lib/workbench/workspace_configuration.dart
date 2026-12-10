@@ -14,6 +14,7 @@ class WorkspaceConfiguration {
     this.folders = const {},
     this.workspaceTrusted = true,
     this.readPolicy = readDesktopConfigurationPolicy,
+    this.sharedUserOverrides,
   });
 
   final WorkspaceRoots roots;
@@ -22,12 +23,20 @@ class WorkspaceConfiguration {
   final Map<String, Map<String, Object?>> folders;
   final bool workspaceTrusted;
   final ConfigurationPolicyReader readPolicy;
+  final SharedUserOverrides? sharedUserOverrides;
+
+  ConfigurationLayers forUser() => ConfigurationLayers(
+        user: user,
+        readPolicy: readPolicy,
+        sharedUserOverrides: sharedUserOverrides,
+      );
 
   ConfigurationLayers forResource([String? resourceUri]) {
     if (!roots.isUntitled && roots.primary != null) {
       // A directly opened folder provides the workspace layer for the window.
       return ConfigurationLayers(
         user: user,
+        sharedUserOverrides: sharedUserOverrides,
         workspace: folders[roots.primary] ?? const {},
         workspaceTrusted: workspaceTrusted,
         readPolicy: readPolicy,
@@ -36,6 +45,7 @@ class WorkspaceConfiguration {
 
     return ConfigurationLayers(
       user: user,
+      sharedUserOverrides: sharedUserOverrides,
       workspace: workspace,
       folder: folders[rootForResource(resourceUri)] ?? const {},
       workspaceTrusted: workspaceTrusted,
