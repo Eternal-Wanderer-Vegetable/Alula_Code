@@ -24,7 +24,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 62;
+const int expectedAbiVersion = 63;
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;
@@ -1295,7 +1295,7 @@ class AlulaLsp {
     );
   }
 
-  /// Tree-sitter 语法 token：[{start_utf16, end_utf16, kind}]。
+  /// Tree-sitter tokens with absolute UTF-16 ranges, kinds and theme scopes.
   ({int version, List<Map<String, Object?>> tokens})? syntax(int id) {
     final r = jsonDecode(_core._ffi.syntaxJson(id)) as Map<String, Object?>;
     if (r['ok'] != true) return null;

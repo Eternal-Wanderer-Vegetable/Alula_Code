@@ -1,11 +1,11 @@
-//! Tree-sitter 语法引擎：增量文本 → 高亮 token（UTF-16 区间 + 语义类别）。
+//! Tree-sitter 语法引擎：UTF-16 高亮区间、捕获类别及语法 scope 栈。
 //!
 //! MVP 为整篇重解析（小文件毫秒级）；增量解析（edit + parse(old_tree)）
 //! 列入 Phase 1（docs/02 §1 editor-lang 职责）。捕获类别直接透传
 //! tree-sitter-rust 的 highlights query 捕获名（keyword/function/string/
-//! comment/type/…），由 UI 层映射颜色。
+//! comment/type/…），并将 Rust 语法节点映射到主题可识别的 scope。
 
-use tree_sitter::{Parser, Query, QueryCursor, StreamingIterator};
+use tree_sitter::{Node, Parser, Query, QueryCursor, StreamingIterator};
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Token {
@@ -15,6 +15,8 @@ pub struct Token {
     pub end_utf16: usize,
     /// tree-sitter highlights query 的捕获名（如 "keyword"、"string"）
     pub kind: String,
+    /// Theme scopes ordered from the language root to the innermost capture.
+    pub scopes: Vec<&'static str>,
 }
 
 /// 一个符号定义（大纲用）：tree-sitter 定义节点提取。
@@ -91,14 +93,14 @@ impl SyntaxEngine {
         let mut cursor = QueryCursor::new();
         let mut matches = cursor.matches(&self.query, tree.root_node(), text.as_bytes());
 
-        // (byte_start, byte_end, kind)；同一区间取先出现的类别
-        let mut spans: Vec<(usize, usize, String)> = Vec::new();
+        // 同一区间取先出现的类别。保留节点供最终词元提取父级 scope。
+        let mut spans = Vec::new();
         while let Some(m) = matches.next() {
             for cap in m.captures() {
                 let name = self
                     .capture_names
                     .get(cap.index as usize)
-                    .cloned()
+                    .map(String::as_str)
                     .unwrap_or_default();
                 if !INTERESTING.iter().any(|k| name.starts_with(k)) {
                     continue;
@@ -108,33 +110,30 @@ impl SyntaxEngine {
                 if end <= start || end > text.len() {
                     continue;
                 }
-                spans.push((start, end, name));
+                spans.push((start, end, name, cap.node));
             }
         }
-        spans.sort_by_key(|(s, e, _)| (*s, std::cmp::Reverse(*e)));
+        spans.sort_by_key(|(s, e, _, _)| (*s, std::cmp::Reverse(*e)));
 
-        // 字节偏移 → UTF-16 偏移，并合并重叠区间
+        // Scan bytes between accepted spans once, even when the file is large.
         let mut tokens = Vec::new();
-        let mut covered_end_byte = 0usize;
-
-        // 预计算：逐 span 转换（文本量小；增量/缓存优化留待 Phase 1）
-        let u16_at =
-            |byte_off: usize, text: &str| -> usize { text[..byte_off].encode_utf16().count() };
-
-        for (start, end, kind) in spans {
+        let mut covered_end_byte = 0;
+        let mut covered_end_utf16 = 0;
+        for (start, end, kind, node) in spans {
             if start < covered_end_byte {
-                continue; // 与前一个 token 重叠：丢弃（保留先出现的）
+                continue;
             }
-            let start_u16 = u16_at(start, text);
-            let end_u16 = u16_at(end, text);
-            if end_u16 > start_u16 {
-                tokens.push(Token {
-                    start_utf16: start_u16,
-                    end_utf16: end_u16,
-                    kind: kind.clone(),
-                });
-            }
+            let start_utf16 =
+                covered_end_utf16 + text[covered_end_byte..start].encode_utf16().count();
+            let end_utf16 = start_utf16 + text[start..end].encode_utf16().count();
+            tokens.push(Token {
+                start_utf16,
+                end_utf16,
+                kind: kind.to_string(),
+                scopes: rust_theme_scopes(node, kind),
+            });
             covered_end_byte = end;
+            covered_end_utf16 = end_utf16;
         }
         Ok(tokens)
     }
@@ -226,6 +225,66 @@ impl SyntaxEngine {
         out.sort_by_key(|sym| sym.start_utf16);
         Ok(out)
     }
+}
+
+/// Translate captured Rust nodes to the scopes understood by bundled themes.
+/// The root and leaf are always present. Function header scopes are determined
+/// from syntax ancestry and stop at the opening brace, as in the Rust grammar.
+fn rust_theme_scopes(node: Node<'_>, capture: &str) -> Vec<&'static str> {
+    let mut scopes = vec!["source.rust"];
+    let mut ancestor = node.parent();
+    for _ in 0..32 {
+        let Some(parent) = ancestor else { break };
+        match parent.kind() {
+            "function_item" | "function_signature_item" => {
+                if parent
+                    .child_by_field_name("body")
+                    .is_none_or(|body| node.start_byte() <= body.start_byte())
+                {
+                    scopes.push("meta.function.definition.rust");
+                }
+                break;
+            }
+            _ => ancestor = parent.parent(),
+        }
+    }
+
+    if node.kind() == "let" {
+        scopes.extend(["keyword.other.rust", "storage.type.rust"]);
+        return scopes;
+    }
+
+    let leaf = match (node.kind(), capture) {
+        ("fn", _) => "keyword.other.fn.rust",
+        (
+            "if" | "else" | "match" | "while" | "loop" | "for" | "in" | "break" | "continue"
+            | "return",
+            _,
+        ) => "keyword.control.rust",
+        ("string_literal", _) => "string.quoted.double.rust",
+        ("raw_string_literal", _) => "string.quoted.double.raw.rust",
+        ("char_literal", _) => "string.quoted.single.char.rust",
+        ("line_comment", _) => "comment.line.double-slash.rust",
+        ("block_comment", _) => "comment.block.rust",
+        ("boolean_literal", _) => "constant.language.bool.rust",
+        ("integer_literal" | "float_literal", _) => "constant.numeric.rust",
+        ("primitive_type", _) => "storage.type.rust",
+        (_, "function") if scopes.len() > 1 => "entity.name.function.rust",
+        (_, "function.macro") => "entity.name.function.macro.rust",
+        (_, "function" | "function.method") => "entity.name.function.rust",
+        (_, "keyword") => "keyword.other.rust",
+        (_, "type" | "type.builtin") => "entity.name.type.rust",
+        (_, "property") => "variable.other.member.rust",
+        (_, "variable.parameter") => "variable.parameter.rust",
+        (_, "variable") => "variable.other.rust",
+        (_, "constant") => "constant.other.rust",
+        (_, "string") => "string.rust",
+        (_, "comment") => "comment.rust",
+        (_, "number") => "constant.numeric.rust",
+        _ => "variable.other.rust",
+    };
+    scopes.push(leaf);
+    scopes
 }
 
 #[cfg(test)]
