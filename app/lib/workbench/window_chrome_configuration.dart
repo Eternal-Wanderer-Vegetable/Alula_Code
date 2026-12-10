@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 
 import 'explorer_view_rules.dart';
+import 'profile_settings.dart';
 
 /// Whether the workbench draws its own title bar or keeps the OS title bar.
 enum WorkbenchTitleBarMode { custom, native }
@@ -39,6 +40,7 @@ class WindowChromeConfiguration {
     List<String> arguments, {
     required TargetPlatform targetPlatform,
     String? userSettingsPath,
+    String? defaultSettingsPath,
   }) {
     final override = arguments.contains(customTitleBarArgument)
         ? customTitleBarArgument
@@ -49,7 +51,10 @@ class WindowChromeConfiguration {
       mode: switch (override) {
         customTitleBarArgument => WorkbenchTitleBarMode.custom,
         nativeTitleBarArgument => WorkbenchTitleBarMode.native,
-        _ => (userSettingsPath == null ? null : readMode(userSettingsPath)) ??
+        _ => (userSettingsPath == null
+                ? null
+                : readMode(userSettingsPath,
+                    defaultSettingsPath: defaultSettingsPath)) ??
             WorkbenchTitleBarMode.custom,
       },
       targetPlatform: targetPlatform,
@@ -67,7 +72,20 @@ class WindowChromeConfiguration {
         _ => null,
       };
 
-  static WorkbenchTitleBarMode? readMode(String path) {
+  static WorkbenchTitleBarMode? readMode(String path,
+      {String? defaultSettingsPath}) {
+    if (defaultSettingsPath != null && defaultSettingsPath != path) {
+      try {
+        final defaults = readExplorerConfiguration(defaultSettingsPath);
+        if (sharedProfileSettingKeys(defaults).contains(titleBarStyleSetting)) {
+          return configuredMode(defaults);
+        }
+      } on FileSystemException {
+        // The default file can be missing or unavailable at startup.
+      } on FormatException {
+        // Use the active profile until the default file can be parsed.
+      }
+    }
     try {
       return configuredMode(readExplorerConfiguration(path));
     } on FileSystemException {

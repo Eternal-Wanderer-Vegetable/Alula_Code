@@ -35,11 +35,13 @@ bool opensInNewWorkbenchWindow({
   };
 }
 
+String windowOpenSettingKey(RecentHistoryKind kind) => switch (kind) {
+      RecentHistoryKind.file => 'window.openFilesInNewWindow',
+      RecentHistoryKind.workspace => 'window.openFoldersInNewWindow',
+    };
+
 Object? readWindowOpenSetting(String settingsPath, RecentHistoryKind kind) {
-  final key = switch (kind) {
-    RecentHistoryKind.file => 'window.openFilesInNewWindow',
-    RecentHistoryKind.workspace => 'window.openFoldersInNewWindow',
-  };
+  final key = windowOpenSettingKey(kind);
   try {
     final file = File(settingsPath);
     if (file.lengthSync() > 1024 * 1024) return null;

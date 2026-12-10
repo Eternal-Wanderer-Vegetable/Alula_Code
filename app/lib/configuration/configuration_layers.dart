@@ -13,6 +13,11 @@ typedef ConfigurationInspection = ({
   String? lockReason,
 });
 
+typedef SharedUserOverrides = ({
+  Set<String> keys,
+  Map<String, Object?> settings,
+});
+
 typedef _LanguageValue = ({Object? value, ConfigurationLayer source});
 
 final _overrideKey = RegExp(r'^(?:\[[^\]]+\])+$');
@@ -28,6 +33,7 @@ class ConfigurationLayers {
     this.folder = const {},
     this.workspaceTrusted = true,
     this.readPolicy,
+    this.sharedUserOverrides,
   });
 
   final ConfigurationDefaults? defaults;
@@ -36,6 +42,9 @@ class ConfigurationLayers {
   final Map<String, Object?> folder;
   final bool workspaceTrusted;
   final ConfigurationPolicyReader? readPolicy;
+
+  /// Language blocks in the default profile retain their own ordering.
+  final SharedUserOverrides? sharedUserOverrides;
 
   /// Whether a setting from the pinned catalog can contribute at this layer.
   static bool appliesTo(String key, ConfigurationLayer layer) {
@@ -71,14 +80,24 @@ class ConfigurationLayers {
     if (languageId == null) {
       return settings.keys.where((key) => _acceptsValue(key, target)).toSet();
     }
-    return {
-      for (final MapEntry(key: blockKey, value: block) in settings.entries)
+    Iterable<String> overrideKeys(Map<String, Object?> values) sync* {
+      for (final MapEntry(key: blockKey, value: block) in values.entries) {
         if (block is Map<String, Object?> &&
             _overrideKey.hasMatch(blockKey) &&
             _overrideIdentifier
                 .allMatches(blockKey)
-                .any((match) => match[1]!.trim() == languageId))
-          ...block.keys.where((key) => _acceptsValue(key, target)),
+                .any((match) => match[1]!.trim() == languageId)) {
+          yield* block.keys.where((key) => _acceptsValue(key, target));
+        }
+      }
+    }
+
+    final shared =
+        target == ConfigurationLayer.user ? sharedUserOverrides : null;
+    if (shared == null) return overrideKeys(settings).toSet();
+    return {
+      ...overrideKeys(settings).where((key) => !shared.keys.contains(key)),
+      ...overrideKeys(shared.settings).where(shared.keys.contains),
     };
   }
 
@@ -138,12 +157,14 @@ class ConfigurationLayers {
 
   _LanguageValue? _languageValue(
       String key, String languageId, ConfigurationDefaults catalog) {
+    final shared = sharedUserOverrides;
     final layers = {
       ConfigurationLayer.defaults: {
         for (final key in catalog.keys)
           if (key.startsWith('[')) key: catalog.lookup(key)?.value,
       },
-      ConfigurationLayer.user: user,
+      ConfigurationLayer.user:
+          shared != null && shared.keys.contains(key) ? shared.settings : user,
       ConfigurationLayer.workspace: workspace,
       ConfigurationLayer.folder: folder,
     };

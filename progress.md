@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-15 / feat-029 跨档案共享单项设置（Issue #227）
+
+- 用户设置行可启用和取消单项共享。共享状态、有效值、行内写入和 JSON 跳转跟随默认档案。取消后重新读取档案自己的值，共享期间的默认值保留。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-shared-profile-setting.md)
+
 ### P07 CFG-15 / feat-029 档案设置与键位资源（Issue #226）
 
 - Settings 与 Keyboard Shortcuts 分别支持默认档案共享。切换路径后主窗设置和主辅窗口快捷键热更新，关闭共享后恢复使用自己的原文件。Windows Release 复验 A → B → A、默认资源热更新及辅助窗口系统注册。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-profile-settings-keybindings.md)

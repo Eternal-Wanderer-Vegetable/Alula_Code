@@ -157,6 +157,7 @@ import 'recent_history_store.dart';
 import 'run_commands.dart';
 import 'settings_editor.dart';
 import 'settings_file_snapshot.dart';
+import 'profile_settings.dart';
 import 'settings_json.dart';
 import 'settings_json_schema.dart';
 import 'settings_jsonc_tree.dart';
@@ -1358,6 +1359,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _settingsDiagnosticsCache = Expando<({
     int version,
     SettingsDocumentScope scope,
+    Set<String> sharedProfileKeys,
     List<Map<String, Object?>> markers,
   })>();
 
@@ -20314,7 +20316,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     if (launcher != null &&
         opensInNewWorkbenchWindow(
-          setting: readWindowOpenSetting(_userSettingsPath, entry.kind),
+          setting: readWindowOpenSetting(
+            _settingsJsonTarget(SettingsJsonScope.user,
+                key: windowOpenSettingKey(entry.kind)).path,
+            entry.kind,
+          ),
           kind: entry.kind,
           source: source,
           platform: defaultTargetPlatform,
@@ -21135,7 +21141,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
 
-    final user = read(_userSettingsPath, previous?.user ?? const {});
+    final ownedUser = read(_userSettingsPath, previous?.ownedUser ?? const {});
+    final defaultPath = _defaultProfileSettingsPath;
+    final inheritsSettings = _pathsEqual(defaultPath, _userSettingsPath);
+    final defaultUser = inheritsSettings
+        ? ownedUser
+        : read(defaultPath, previous?.defaultUser ?? const {});
+    final sharedProfileKeys = identical(defaultUser, cached?.defaultUser)
+        ? cached!.sharedProfileKeys
+        : sharedProfileSettingKeys(defaultUser);
+    final user = inheritsSettings
+        ? ownedUser
+        : identical(ownedUser, cached?.ownedUser) &&
+                identical(defaultUser, cached?.defaultUser)
+            ? cached!.user
+            : reuseUnchanged(
+                resolveProfileSettings(ownedUser, defaultUser, sharedProfileKeys),
+                previous?.user ?? const {},
+              );
     final workspaceTrusted = _isWorkspaceTrusted(user, snapshot: _workspaceTrust);
     // The active workspace keeps its roots when its manifest is changed or deleted.
     final workspace = switch (_workspaceFile) {
@@ -21155,6 +21178,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(user, cached.user) &&
         identical(workspace, cached.workspace);
     if (sameWindowLayers &&
+        identical(ownedUser, cached.ownedUser) &&
+        identical(defaultUser, cached.defaultUser) &&
         mapEquals(folders, cached.folders) &&
         mapEquals(fileProblems, cached.fileProblems)) {
       return cached;
@@ -21163,6 +21188,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final configuration = WorkspaceConfiguration(
       roots: _workspaceRoots,
       user: user,
+      sharedUserOverrides: inheritsSettings
+          ? null
+          : (keys: sharedProfileKeys, settings: defaultUser),
       workspace: workspace,
       folders: folders,
       workspaceTrusted: workspaceTrusted,
@@ -21183,6 +21211,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       workspaceFilePath: workspaceFilePath,
       workspaceTrusted: workspaceTrusted,
       user: user,
+      ownedUser: ownedUser,
+      defaultUser: defaultUser,
+      sharedProfileKeys: sharedProfileKeys,
       workspace: workspace,
       folders: folders,
       compact: windowSettings.getValue('explorer.compactFolders') != false,
@@ -22489,6 +22520,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- Modal 编辑器（LAY-13） ----------
 
   String get _userSettingsPath => widget.keybindingsStore.userSettingsPath;
+  String get _defaultProfileSettingsPath =>
+      widget.windowProfiles?.store.defaultProfile.settingsPath ?? _userSettingsPath;
 
   Future<void> _openProfiles() async {
     if (!mounted ||
@@ -22915,6 +22948,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ({String path, bool workspaceFile}) _settingsJsonTarget(
     SettingsJsonScope scope, {
     String? folder,
+    String? key,
+    Set<String>? sharedProfileKeys,
   }) {
     final workspace = _workspaceFile;
     final root = switch (scope) {
@@ -22928,6 +22963,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final workspaceFile =
         scope == SettingsJsonScope.workspace && workspace != null;
     final path = switch (scope) {
+      SettingsJsonScope.user
+          when key == applySettingsToAllProfilesKey ||
+              (sharedProfileKeys ?? _currentExplorerSettings.sharedProfileKeys)
+                  .contains(key) =>
+        _defaultProfileSettingsPath,
       SettingsJsonScope.user => _userSettingsPath,
       SettingsJsonScope.workspace when workspace != null => workspace.path,
       _ when root != null => p.join(root, '.vscode', 'settings.json'),
@@ -22948,14 +22988,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (core == null || _disposing || _closingWorkbenchWindow) {
       throw StateError('配置写入服务不可用');
     }
-    final (:path, :workspaceFile) =
-        _settingsJsonTarget(arguments.scope, folder: arguments.folder);
-
     final keys = arguments.edit.path;
     final setting = keys.firstOrNull;
     final key = setting != null && setting.startsWith('[')
         ? keys.skip(1).firstOrNull
         : setting;
+    final defaultPath = _defaultProfileSettingsPath;
+    final shared = arguments.scope == SettingsJsonScope.user &&
+            !_pathsEqual(defaultPath, _userSettingsPath)
+        ? sharedProfileSettingKeys(
+            _readExplorerSettings(paths: {defaultPath}).defaultUser,
+          )
+        : null;
+    final (:path, :workspaceFile) = _settingsJsonTarget(
+      arguments.scope,
+      folder: arguments.folder,
+      key: key,
+      sharedProfileKeys: shared,
+    );
     final policy = key == null ? null : widget.readConfigurationPolicy(key);
     if (policy != null) {
       throw FormatException(
@@ -22987,6 +23037,54 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         error.source,
         error.offset,
       );
+    }
+  }
+
+  Future<String?> _setProfileSettingShared(String key, bool shared) async {
+    final core = _core;
+    if (core == null || _disposing || _closingWorkbenchWindow) {
+      return '配置写入服务不可用';
+    }
+    if (!canShareProfileSetting(key)) return '此应用程序设置无需逐项共享';
+    if (widget.readConfigurationPolicy(key) case final policy?) {
+      return configurationPolicyLockReason(policy);
+    }
+    final defaultPath = _defaultProfileSettingsPath;
+    try {
+      _writeSettingsFile(core, defaultPath, (source) {
+        final values = parseSettingsFile(source, workspaceFile: false).values;
+        final keys = sharedProfileSettingKeys(values).toSet();
+        if (keys.contains(key) == shared) return null;
+        if (shared) {
+          keys.add(key);
+        } else {
+          keys.remove(key);
+        }
+
+        final listEdit = keys.isEmpty
+            ? const JsoncPropertyEdit.remove([applySettingsToAllProfilesKey])
+            : JsoncPropertyEdit.set([applySettingsToAllProfilesKey], keys.toList());
+        final updated = listEdit.apply(source) ?? source;
+        if (!shared || _pathsEqual(defaultPath, _userSettingsPath)) return updated;
+
+        final rawLocal = _readSettingsBytes(File(_userSettingsPath));
+        final local = rawLocal == null
+            ? const <String, Object?>{}
+            : parseSettingsFile(utf8.decode(rawLocal), workspaceFile: false).values;
+        final valueEdit = local.containsKey(key)
+            ? JsoncPropertyEdit.set([key], local[key])
+            : JsoncPropertyEdit.remove([key]);
+        // Publish the list and promoted value together in the default file.
+        return valueEdit.apply(updated) ?? updated;
+      }, workspaceFile: false);
+      _reloadExplorerSettings(paths: {defaultPath});
+      return null;
+    } on FormatException catch (error) {
+      return '$defaultPath：${error.message}';
+    } on FileSystemException catch (error) {
+      return '$defaultPath：${error.message}';
+    } on AlulaException catch (error) {
+      return '$defaultPath：${error.detail}';
     }
   }
 
@@ -23252,7 +23350,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       SettingsJsonScope scope, SettingsEditorPosition position) async {
     try {
       final (:path, :workspaceFile) =
-          _settingsJsonTarget(scope, folder: position.folder);
+          _settingsJsonTarget(scope, folder: position.folder, key: position.setting);
       final revealSetting = position.languageId == null ? position.setting : null;
       if (workspaceFile) {
         if (!File(path).existsSync()) {
@@ -23495,6 +23593,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       key: ValueKey('settings-editor-${input.id}'),
       focusNode: _focusNodeFor(group, input),
       workspaceWritable: !_workspaceRoots.isUntitled || _workspaceFile != null,
+      sharedProfileKeys: snapshot.sharedProfileKeys,
+      setSharedProfileKey: _setProfileSettingShared,
       fileProblem: (target, folder) {
         if (snapshot.fileProblems.isEmpty) return null;
         final root = _workspaceRoot;
@@ -23546,6 +23646,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       configuration: WorkspaceConfiguration(
         roots: _workspaceRoots,
         user: snapshot.user,
+        sharedUserOverrides: _pathsEqual(_defaultProfileSettingsPath, _userSettingsPath)
+            ? null
+            : (keys: snapshot.sharedProfileKeys, settings: snapshot.defaultUser),
         workspace: snapshot.workspace,
         folders: snapshot.folders,
         workspaceTrusted: snapshot.workspaceTrusted,
@@ -27876,7 +27979,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return SettingsDocumentScope.workspaceFile;
     }
     if (p.basename(path).toLowerCase() != 'settings.json') return null;
-    if (_pathsEqual(path, _userSettingsPath)) return SettingsDocumentScope.user;
+    if (_pathsEqual(path, _userSettingsPath) ||
+        _pathsEqual(path, _defaultProfileSettingsPath)) {
+      return SettingsDocumentScope.user;
+    }
     for (final root in _workspaceRoots.paths) {
       if (_pathsEqual(path, p.join(root, '.vscode', 'settings.json'))) {
         return _workspaceRoots.isUntitled
@@ -27901,14 +28007,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         window.totalUtf16Length > settingsJsonMaxLength) {
       return const [];
     }
+    final sharedProfileKeys = scope == SettingsDocumentScope.user &&
+            !_pathsEqual(doc.path!, _defaultProfileSettingsPath)
+        ? _currentExplorerSettings.sharedProfileKeys
+        : const <String>{};
     final cached = _settingsDiagnosticsCache[doc.doc];
-    if (cached != null && cached.version == window.version &&
-        cached.scope == scope) {
+    if (cached != null &&
+        cached.version == window.version &&
+        cached.scope == scope &&
+        setEquals(cached.sharedProfileKeys, sharedProfileKeys)) {
       return cached.markers;
     }
     if (window.pendingText != null) return const [];
     final snapshot = doc.doc.resync();
-    final schema = SettingsJsonSchema(scope, ConfigurationDefaults.current);
+    final schema = SettingsJsonSchema(
+      scope,
+      ConfigurationDefaults.current,
+      sharedProfileKeys: sharedProfileKeys,
+    );
     final markers = schema.diagnostics(snapshot.content).map((marker) {
       final start = doc.doc.positionAt(marker.start);
       final end = doc.doc.positionAt(marker.end);
@@ -27930,7 +28046,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       };
     }).toList(growable: false);
     _settingsDiagnosticsCache[doc.doc] =
-        (version: snapshot.version, scope: scope, markers: markers);
+        (
+          version: snapshot.version,
+          scope: scope,
+          sharedProfileKeys: sharedProfileKeys,
+          markers: markers,
+        );
     return markers;
   }
 
@@ -34314,17 +34435,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
-  bool _readStablePeekSetting() {
-    try {
-      final settings = jsonDecode(File(_userSettingsPath).readAsStringSync());
-      return settings is Map<String, Object?> &&
-          settings['editor.stablePeek'] == true;
-    } on FileSystemException {
-      return false;
-    } on FormatException {
-      return false;
-    }
-  }
+  bool _readStablePeekSetting() =>
+      _currentExplorerSettings.user['editor.stablePeek'] == true;
 
   void _setDefinitionPeek(_DefinitionPeekSession? session) {
     if (session != null && _callHierarchy != null) {
@@ -36359,8 +36471,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String _folderSettingsPath(String root) =>
       p.join(root, '.vscode', 'settings.json');
 
-  Iterable<String> get _configurationPaths sync* {
+  Iterable<String> get _userConfigurationPaths sync* {
     yield _userSettingsPath;
+    final defaultPath = _defaultProfileSettingsPath;
+    if (!_pathsEqual(defaultPath, _userSettingsPath)) yield defaultPath;
+  }
+
+  Iterable<String> get _configurationPaths sync* {
+    yield* _userConfigurationPaths;
     if (_workspaceFile case final file?) yield file.path;
     yield* _workspaceRoots.paths.map(_folderSettingsPath);
   }
@@ -36372,7 +36490,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Iterable<String> get _externalConfigurationPaths => [
-        _userSettingsPath,
+        ..._userConfigurationPaths,
         _userKeybindingsPath,
         if (_watchedProfileCatalog case final path?) path,
         if (_workspaceFile case final file?) file.path,
@@ -36418,7 +36536,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       unawaited(_reloadUserKeybindings());
     }
     if (paths.isNotEmpty) _reloadExplorerSettings(paths: paths);
-    if (paths.contains(_userSettingsPath)) _offerTitleBarRestart();
+    if (_userConfigurationPaths.any(paths.contains)) _offerTitleBarRestart();
     bool hasExternalChange(String path) =>
         external.any((changed) => _pathsEqual(changed, path));
     if (external.isNotEmpty &&
@@ -36483,7 +36601,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (confirmed != true ||
         !mounted ||
         _disposing ||
-        WindowChromeConfiguration.readMode(_userSettingsPath) != requested) {
+        WindowChromeConfiguration.readMode(
+          _userSettingsPath, defaultSettingsPath: _defaultProfileSettingsPath,
+        ) != requested) {
       return;
     }
 
@@ -52580,6 +52700,9 @@ typedef _ExplorerSettings = ({
   String? workspaceFilePath,
   bool workspaceTrusted,
   Map<String, Object?> user,
+  Map<String, Object?> ownedUser,
+  Map<String, Object?> defaultUser,
+  Set<String> sharedProfileKeys,
   Map<String, Object?> workspace,
   Map<String, Map<String, Object?>> folders,
   Map<String, ({String message, bool canOpen})> fileProblems,

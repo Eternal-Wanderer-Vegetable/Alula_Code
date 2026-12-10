@@ -9,6 +9,7 @@ import '../configuration/configuration_layers.dart';
 import '../configuration/settings_metadata.dart';
 import '../workspace/local_file_uri.dart';
 import 'jsonc_edit.dart';
+import 'profile_settings.dart';
 import 'settings_categories.dart';
 import 'settings_collection_control.dart';
 import 'settings_json.dart';
@@ -21,7 +22,7 @@ import 'workspace_configuration.dart';
 const settingsEditorUri = 'alula-settings:/settings';
 const settingsEditorName = '设置';
 
-enum _SettingsRowAction { reset, copyId, copyJson }
+enum _SettingsRowAction { reset, copyId, copyJson, shareAcrossProfiles }
 
 typedef SettingsEditorPosition = ({
   ConfigurationLayer target,
@@ -44,11 +45,15 @@ class SettingsEditor extends StatefulWidget {
     required this.restorePosition,
     required this.openJson,
     this.fileProblem,
+    this.sharedProfileKeys = const {},
+    this.setSharedProfileKey,
   });
 
   final WorkspaceConfiguration configuration;
   final FocusNode focusNode;
   final bool workspaceWritable;
+  final Set<String> sharedProfileKeys;
+  final Future<String?> Function(String key, bool shared)? setSharedProfileKey;
   final Future<String?> Function(SettingsJsonWrite request) write;
   final SettingsEditorPosition? Function() restorePosition;
   final ({String message, VoidCallback? open})? Function(
@@ -218,10 +223,7 @@ class _SettingsEditorState extends State<SettingsEditor> {
   Widget build(BuildContext context) {
     final configuration = widget.configuration;
     final layers = switch (_target) {
-      ConfigurationLayer.user => ConfigurationLayers(
-          user: configuration.user,
-          readPolicy: configuration.readPolicy,
-        ),
+      ConfigurationLayer.user => configuration.forUser(),
       ConfigurationLayer.folder =>
         configuration.forResource(localFileUri(_folder!)),
       _ => configuration.forResource(),
@@ -622,6 +624,8 @@ class _SettingsEditorState extends State<SettingsEditor> {
       }
       final inspection = layers.inspect(key, languageId: language);
       final values = inspection.layerValues;
+      final share = widget.setSharedProfileKey;
+      final isShared = widget.sharedProfileKeys.contains(key);
       final copyValue = language != null || inspection.lockReason != null
           ? inspection.value
           : values.containsKey(target)
@@ -657,11 +661,37 @@ class _SettingsEditorState extends State<SettingsEditor> {
             value: _SettingsRowAction.copyJson,
             child: Text('将设置复制为 JSON'),
           ),
+          if (scope == SettingsJsonScope.user &&
+              share != null && canShareProfileSetting(key)) ...[
+            const PopupMenuDivider(),
+            CheckedPopupMenuItem(
+              key: const ValueKey('settings-action-share-profiles'),
+              value: _SettingsRowAction.shareAcrossProfiles,
+              checked: isShared,
+              enabled: inspection.lockReason == null,
+              child: const Text('将此设置应用于所有配置档案'),
+            ),
+          ],
         ],
       );
       if (!mounted || _setting != key) return;
       _listFocus.requestFocus();
       if (action == null) return;
+
+      if (action == _SettingsRowAction.shareAcrossProfiles && share != null) {
+        if (_target != target ||
+            widget.sharedProfileKeys.contains(key) != isShared) {
+          return;
+        }
+        setState(() => _resetRevisions.update(key, (value) => value + 1,
+            ifAbsent: () => 1));
+        final error = await share(key, !isShared);
+        if (error != null && mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(error)));
+        }
+        return;
+      }
 
       if (action == _SettingsRowAction.reset) {
         if (_target != target ||
@@ -793,7 +823,10 @@ class _SettingsEditorState extends State<SettingsEditor> {
               final key = keys[index];
               final inspection = layers.inspect(key, languageId: language);
               final value = jsonEncode(inspection.value);
-              final source = _layerLabel(inspection.source);
+              final source = inspection.source == ConfigurationLayer.user &&
+                      widget.sharedProfileKeys.contains(key)
+                  ? '默认档案（所有配置档案）'
+                  : _layerLabel(inspection.source);
               final isSelected = index == selected;
               final isTabStop = index == (selected < 0 ? 0 : selected);
               final (:type, :schema, :collection) = presentations[index];
