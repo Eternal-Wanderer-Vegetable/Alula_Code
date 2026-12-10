@@ -21413,6 +21413,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       folders: folders,
       compact: windowSettings.getValue('explorer.compactFolders') != false,
       configuration: configuration,
+      fileIconTheme: switch (windowSettings.getValue(fileIconThemeSettingKey)) {
+        final String id => id,
+        null => null,
+        _ => defaultFileIconThemeId,
+      },
       colorThemes: ColorThemeSettings.read(windowSettings),
       sort: ExplorerSort(windowSettings),
       fileProblems: fileProblems,
@@ -38964,7 +38969,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         const SingleActivator(LogicalKeyboardKey.pageDown, shift: true):
             () => _runCommand('editor.cursorPageDownSelect'),
     };
-    return Scaffold(
+    final workbench = Scaffold(
       body: Focus(
         canRequestFocus: false,
         onKeyEvent: (_, event) {
@@ -39264,6 +39269,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
         ),
       ),
+    );
+    return FileIconThemeScope(
+      themeId: _currentExplorerSettings.fileIconTheme,
+      child: workbench,
     );
   }
 
@@ -46096,7 +46105,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           )
         : EditorTabFileIcon(
             key: ValueKey('editor-tab-file-icon-${g.region}-${d.id}'),
-            fileName: d.name,
+            fileName: d.path ?? d.name,
             languageId: d.path == null ? null : _languageIdOf(d.path!),
           );
     final isSticky = g.stickyDocIds.contains(d.id);
@@ -53522,6 +53531,7 @@ typedef _ExplorerSettings = ({
   Map<String, ({String message, bool canOpen})> fileProblems,
   bool compact,
   WorkspaceConfiguration configuration,
+  String? fileIconTheme,
   ColorThemeSettings colorThemes,
   ExplorerSort sort,
   ExplorerAutoReveal autoReveal,

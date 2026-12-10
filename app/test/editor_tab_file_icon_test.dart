@@ -15,7 +15,7 @@ void main() {
   });
 
   test('special filename associations take precedence over extensions', () {
-    final icon = theme.lookup(fileName: 'Readme.MD', languageId: 'dart');
+    final icon = theme.lookup(fileName: 'Readme.MD', languageId: 'dart')!;
 
     expect(icon.definitionId, '_info');
     expect(icon.glyph, String.fromCharCode(0xe04d));
@@ -31,14 +31,14 @@ void main() {
   });
 
   test('compound extensions use the longest matching Seti association', () {
-    final icon = theme.lookup(fileName: 'app.spec.tsx');
+    final icon = theme.lookup(fileName: 'app.spec.tsx')!;
 
     expect(icon.definitionId, '_react_1');
     expect(icon.glyph, String.fromCharCode(0xe07d));
   });
 
   test('language ID is used after filename and extension lookup', () {
-    final icon = theme.lookup(fileName: 'module.unknown', languageId: 'DART');
+    final icon = theme.lookup(fileName: 'module.unknown', languageId: 'DART')!;
 
     expect(icon.definitionId, '_dart');
     expect(icon.glyph, String.fromCharCode(0xe021));
@@ -48,7 +48,7 @@ void main() {
   test('unknown, untitled, and pathless documents use the Seti file fallback',
       () {
     for (final name in ['mystery.unknown', 'Untitled-1', '']) {
-      final icon = theme.lookup(fileName: name);
+      final icon = theme.lookup(fileName: name)!;
       expect(icon.definitionId, '_default', reason: name);
       expect(icon.glyph, String.fromCharCode(0xe023), reason: name);
     }
@@ -71,7 +71,7 @@ void main() {
     expect(tester.getSize(find.byKey(key)), const Size(22, 16));
     expect(
       renderedIcon.data,
-      theme.lookup(fileName: 'main.dart').glyph,
+      theme.lookup(fileName: 'main.dart')!.glyph,
     );
     expect(renderedIcon.style?.fontFamily, 'AlulaSeti');
     final iconSlot = find.byKey(key);
