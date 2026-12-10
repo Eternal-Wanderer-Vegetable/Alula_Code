@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-06 / feat-029 语义词元主题规则（Issue #246）
+
+- 沿现有 legend 接入颜色主题、用户规则、语言与 modifier。两套 provider legend、固定版属性叠加及同文档的 Windows 切换、清除与禁用已复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-token-themes.md)
+
 ### P07 THM-05 / feat-029 TextMate scope 主题规则（Issue #245）
 
 - Rust 语法捕获随 ABI 63 提供 scope 栈，按固定版定出前景及字体规则。Windows 原生选择器验证同一文档在 Dark+ 和 Monokai 下的逐词样式及焦点恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-textmate-scope-themes.md)

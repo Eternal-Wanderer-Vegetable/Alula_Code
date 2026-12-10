@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #246 交付 legend 结果到语义主题样式、规则热更及禁用回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-token-themes.md)
+- 核对 #246 独立 PR 的最终检查、合并及 issue 状态，再从最新 `main` 开始 #247。
+
 - Issue #245 交付 Rust 语法 scope 栈、固定版规则解析和两套内置主题逐词复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-textmate-scope-themes.md)
-- 核对 #245 独立 PR 的最终检查与合并状态，合入 `main` 后推进 #246。
+- #245 已由 [PR #345](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/345) 合入 main，issue 已关闭。
 
 - Issue #244 交付工作台颜色定制的全局、主题限定和实时应用。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-04-workbench-color-customizations.md)
 - #244 已由 [PR #344](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/344) 合入 main，issue 已关闭。
@@ -943,6 +946,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #246 的原生逐词样式使用隔离的受控 LSP。内存复验另以真实 rust-analyzer 打开同一份小工作区。语义渲染沿现有版本化词元列表路径。
+
 - #245 的产品语法范围是现有 Rust tree-sitter 捕获。验收夹具来自固定 Code-OSS 的 Rust TextMate grammar。
 
 - #230 在声明式片段上验证档案选择与启用。扩展下载、安装、认证和执行扩展主机由 P13 跟踪。
@@ -980,6 +985,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- #246 的语义主题规则在 `app/lib/workbench/semantic_token_theme.dart`，固定版默认探测规则由 `tools/vscode-parity/generate-semantic-token-fixture.mjs` 生成。
 
 - #245 的语法 scope 栈由 `crates/editor-lang/src/lib.rs` 产生，`app/lib/workbench/textmate_theme.dart` 解析并向编辑器与小地图提供样式。夹具由 `tools/vscode-parity/generate-textmate-scope-fixture.mjs` 生成。
 
@@ -1419,7 +1426,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #245 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #246。
+- 核对 #246 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #247。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

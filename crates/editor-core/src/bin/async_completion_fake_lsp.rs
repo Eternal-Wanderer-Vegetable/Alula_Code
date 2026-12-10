@@ -156,6 +156,15 @@ fn main() {
         option.as_deref() == Some(std::ffi::OsStr::new("unopened-diagnostics"));
     let provide_paged_diagnostics =
         option.as_deref() == Some(std::ffi::OsStr::new("paged-diagnostics"));
+    let semantic_legend = match option.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("semantic-legend-a" | "semantic-legend-invalid") => {
+            Some((["function", "property"], ["readonly", "static"]))
+        }
+        Some("semantic-legend-b") => Some((["property", "function"], ["static", "readonly"])),
+        _ => None,
+    };
+    let invalid_semantic_index =
+        option.as_deref() == Some(std::ffi::OsStr::new("semantic-legend-invalid"));
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     let pending_completions = Arc::new((Mutex::new(HashSet::<i64>::new()), Condvar::new()));
@@ -187,12 +196,19 @@ fn main() {
                 } else {
                     json!(false)
                 };
+                let semantic_provider = semantic_legend.map(|(types, modifiers)| {
+                    json!({
+                        "legend": {"tokenTypes": types, "tokenModifiers": modifiers},
+                        "full": true,
+                    })
+                });
                 send(json!({
                     "jsonrpc": "2.0",
                     "id": message["id"],
                     "result": {"capabilities": {
                         "textDocumentSync": 1,
                         "workspaceSymbolProvider": true,
+                        "semanticTokensProvider": semantic_provider,
                         "definitionProvider": true,
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
@@ -226,6 +242,14 @@ fn main() {
                     }
                     pending_completions.1.notify_all();
                 }
+            }
+            "textDocument/semanticTokens/full" if semantic_legend.is_some() => {
+                let index = if invalid_semantic_index { 2 } else { 0 };
+                send(json!({
+                    "jsonrpc": "2.0",
+                    "id": message["id"],
+                    "result": {"data": [0, 3, 4, index, 3, 1, 3, 4, index, 1]},
+                }));
             }
             "textDocument/completion" => {
                 let request_id = message["id"].clone();

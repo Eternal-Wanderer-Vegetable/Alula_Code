@@ -13,20 +13,7 @@ Map<String, int?> resolveWorkbenchColorOverrides(
   Map<String, Object?> rules,
 ) {
   if (rules.isEmpty) return const {};
-  final scoped = <String, Object?>{};
-  for (final MapEntry(:key, :value) in rules.entries) {
-    if (value is! Map || !key.startsWith('[') || !key.endsWith(']')) {
-      continue;
-    }
-    if (!_themeScope.allMatches(key).any(
-          (match) => _matchesTheme(match.group(1)!, theme),
-        )) {
-      continue;
-    }
-    for (final MapEntry(key: id, value: color) in value.entries) {
-      if (id is String && _isTruthy(color)) scoped[id] = color;
-    }
-  }
+  final scoped = themeScopedCustomizations(theme, rules);
   final overrides = <String, String>{
     for (final entries in [rules.entries, scoped.entries])
       for (final MapEntry(:key, :value) in entries)
@@ -43,6 +30,28 @@ Map<String, int?> resolveWorkbenchColorOverrides(
     if (argb != base[index]) changed[id] = argb;
   }
   return changed;
+}
+
+/// Resolves exact and wildcard theme groups in settings declaration order.
+Map<String, Object?> themeScopedCustomizations(
+  String theme,
+  Map<String, Object?> rules,
+) {
+  final scoped = <String, Object?>{};
+  for (final MapEntry(:key, :value) in rules.entries) {
+    if (value is! Map || !key.startsWith('[') || !key.endsWith(']')) {
+      continue;
+    }
+    if (!_themeScope.allMatches(key).any(
+          (match) => _matchesTheme(match.group(1)!, theme),
+        )) {
+      continue;
+    }
+    for (final MapEntry(key: id, value: color) in value.entries) {
+      if (id is String && _isTruthy(color)) scoped[id] = color;
+    }
+  }
+  return scoped;
 }
 
 bool _isTruthy(Object? value) => switch (value) {

@@ -165,7 +165,13 @@ String _color(String raw) {
   return value;
 }
 
-SemanticTokenColorRule? _semanticRule(String id, Object? raw) {
+/// Parses the style fields shared by bundled and user semantic token rules.
+SemanticTokenColorRule? parseSemanticTokenColorRule(
+  String id,
+  Object? raw, {
+  bool bundled = true,
+}) {
+  String color(String value) => bundled ? _color(value) : value;
   if (!_selector.hasMatch(id)) throw FormatException('语义标记选择器无效：$id');
   final parts = id.split(':');
   final qualifiers = parts.first.split('.');
@@ -176,7 +182,7 @@ SemanticTokenColorRule? _semanticRule(String id, Object? raw) {
   if (raw is String) {
     return (
       selector: name,
-      foreground: _color(raw),
+      foreground: color(raw),
       bold: null,
       underline: null,
       strikethrough: null,
@@ -208,7 +214,7 @@ SemanticTokenColorRule? _semanticRule(String id, Object? raw) {
   }
   return (
     selector: name,
-    foreground: foreground is String ? _color(foreground) : null,
+    foreground: foreground is String ? color(foreground) : null,
     bold: bold,
     underline: underline,
     strikethrough: strikethrough,
@@ -305,7 +311,7 @@ class _ThemeResolver {
       throw const FormatException('semanticTokenColors 应为对象。');
     }
     for (final MapEntry(:key, :value) in raw.entries) {
-      if (_semanticRule(key, value) case final rule?) {
+      if (parseSemanticTokenColorRule(key, value) case final rule?) {
         _semanticColors.add(rule);
       }
     }

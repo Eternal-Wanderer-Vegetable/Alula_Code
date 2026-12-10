@@ -220,6 +220,7 @@ import 'status_bar.dart';
 import 'timeline_view.dart';
 import 'title_bar.dart';
 import 'window_chrome_configuration.dart';
+import 'semantic_token_theme.dart';
 import 'textmate_theme.dart';
 import 'workbench_colors.dart';
 import 'window_open_routing.dart';
@@ -1420,7 +1421,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Map<int, List<Map<String, Object?>>> _syntaxByDoc = {};
   Map<int, int> _syntaxVersionByDoc = {};
   String? _requestedSyntaxThemeId;
-  TextMateTheme? _syntaxTheme;
+  ({BundledColorTheme source, TextMateTheme textMate})? _syntaxTheme;
   Map<int, List<Map<String, Object?>>> _semanticTokensByDoc = {};
   Map<int, int> _semanticTokensVersionByDoc = {};
   final Map<int, Timer> _syntaxRefreshTimers = {};
@@ -21411,6 +21412,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       workspace: workspace,
       folders: folders,
       compact: windowSettings.getValue('explorer.compactFolders') != false,
+      configuration: configuration,
       colorThemes: ColorThemeSettings.read(windowSettings),
       sort: ExplorerSort(windowSettings),
       fileProblems: fileProblems,
@@ -22614,7 +22616,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           target.previewDocId = asPreview && !open.isDirty ? id : null;
         }
       });
-      _scheduleSyntaxRefresh(id);
       _syncCommandContext();
       _scheduleStateSave();
       final workspaceRoot = _workspaceRoot;
@@ -22626,6 +22627,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           open.lspAttached = true;
         } catch (_) {}
       }
+      _scheduleSyntaxRefresh(id);
       _updateLanguageServicePolling();
       _recordRecentFile(path);
     } on AlulaException catch (error) {
@@ -28366,16 +28368,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _scheduleSyntaxRefresh(int docId) {
     final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
-    if (doc == null || doc.path?.toLowerCase().endsWith('.rs') != true) return;
+    final docPath = doc?.path;
+    if (doc == null || docPath == null ||
+        (!doc.lspAttached && !docPath.toLowerCase().endsWith('.rs'))) {
+      return;
+    }
     _syntaxRefreshTimers.remove(docId)?.cancel();
     _syntaxRefreshTimers[docId] = Timer(const Duration(milliseconds: 80), () {
       _syntaxRefreshTimers.remove(docId);
       if (!mounted) return;
       final current = _allDocs.where((item) => item.id == docId).firstOrNull;
-      if (current == null ||
-          current.path?.toLowerCase().endsWith('.rs') != true) {
-        return;
-      }
+      final path = current?.path;
+      if (current == null || path == null) return;
+      if (current.lspAttached) unawaited(_refreshSemanticTokens(docId));
+      if (!path.toLowerCase().endsWith('.rs')) return;
       try {
         final syntax = _core?.lsp.syntax(docId);
         if (!mounted) return;
@@ -28388,7 +28394,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             };
           });
         }
-        if (current.lspAttached) unawaited(_refreshSemanticTokens(docId));
       } catch (error) {
         debugPrint('语法状态刷新失败（doc=$docId）：$error');
       }
@@ -47632,7 +47637,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  TextMateTheme? _syntaxThemeFor(String themeId) {
+  ({BundledColorTheme source, TextMateTheme textMate})? _syntaxThemeFor(
+    String themeId,
+  ) {
     if (_requestedSyntaxThemeId == themeId) return _syntaxTheme;
     _requestedSyntaxThemeId = themeId;
     _syntaxTheme = null;
@@ -47645,7 +47652,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final catalog = await ColorThemeCatalog.read();
       final theme = await catalog.loadTheme(themeId);
       if (!mounted || _disposing || _requestedSyntaxThemeId != themeId) return;
-      setState(() => _syntaxTheme = TextMateTheme(theme.tokenColors));
+      setState(() => _syntaxTheme = (
+        source: theme,
+        textMate: TextMateTheme(theme.tokenColors),
+      ));
     } catch (error) {
       debugPrint('Could not load syntax colors for $themeId: $error');
     }
@@ -47682,7 +47692,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         usesRustSyntax ? _syntaxVersionByDoc[active.id] ?? -1 : -1;
     final semanticTokens = _semanticTokensByDoc[active.id] ?? const [];
     final semanticVersion = _semanticTokensVersionByDoc[active.id] ?? -1;
-    final highlight = active.lspAttached
+    final syntaxTheme = treeSyntaxTokens.isNotEmpty || semanticTokens.isNotEmpty
+        ? _syntaxThemeFor(colors.id)
+        : null;
+    final language = active.path == null
+        ? 'plaintext'
+        : _languageIdOf(active.path!);
+    SemanticTokenTheme? semanticTheme;
+    var semanticEnabled = false;
+    if (active.lspAttached && semanticTokens.isNotEmpty && syntaxTheme != null) {
+      final settings = _currentExplorerSettings;
+      semanticTheme = settings.colorThemes.semanticTokensFor(
+        syntaxTheme.source,
+        syntaxTheme.textMate,
+      );
+      final configured = settings.configuration
+          .forResource(active.uri)
+          .getValue(semanticHighlightingEnabledKey, languageId: language);
+      semanticEnabled = configured is bool ? configured : semanticTheme.enabled;
+    }
+    final highlight = semanticEnabled
         ? selectEditorHighlightTokens(
             semanticTokens: semanticTokens,
             semanticVersion: semanticVersion,
@@ -47695,9 +47724,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : (tokens: treeSyntaxTokens, version: treeSyntaxVersion);
     final syntaxTokens = highlight.tokens;
     final syntaxVersion = highlight.version;
-    final syntaxTheme = usesRustSyntax && treeSyntaxTokens.isNotEmpty
-        ? _syntaxThemeFor(colors.id)
-        : null;
+    final usesSemanticTokens =
+        semanticEnabled && identical(syntaxTokens, semanticTokens);
+    final syntaxTokenStyle = usesSemanticTokens
+        ? semanticTheme?.styleForLanguage(language)
+        : syntaxTheme?.textMate.styleForToken;
     final findDecorations = _findDecorationsFor(active);
     final diagnosticDecorations = _diagnosticDecorationsFor(active);
     final workspaceSearchDecorations = _workspaceSearchDecorationsFor(active);
@@ -47819,7 +47850,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   ranges,
                                 ),
                                 syntaxTokenColor: _tokenColor,
-                                syntaxTokenStyle: syntaxTheme?.styleForToken,
+                                syntaxTokenStyle: syntaxTokenStyle,
                                 rangeDecorations: rangeDecorations,
                                 canHoverFileLink: (link) =>
                                     link.isWeb ||
@@ -48121,7 +48152,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                           active.doc.version &&
                                       syntaxVersion == active.doc.version,
                               syntaxTokenColor: _tokenColor,
-                              syntaxTokenStyle: syntaxTheme?.styleForToken,
+                              syntaxTokenStyle: syntaxTokenStyle,
                               syntaxDefaultColor: colors['editor.foreground'],
                               foldedLineRanges: active.foldedLineRanges,
                               overviewMarkers: buildEditorMinimapMarkers(
@@ -53490,6 +53521,7 @@ typedef _ExplorerSettings = ({
   Map<String, Map<String, Object?>> folders,
   Map<String, ({String message, bool canOpen})> fileProblems,
   bool compact,
+  WorkspaceConfiguration configuration,
   ColorThemeSettings colorThemes,
   ExplorerSort sort,
   ExplorerAutoReveal autoReveal,
