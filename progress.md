@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-16 / feat-029 从 GitHub Gist 导入档案（Issue #236）
+
+- Profiles 支持 Gist 链接和分享标识的匿名读取，按固定版顺序处理首文件。真实 GitHub 复测同一公开档案的两种入口和设置部分导入，受控 HTTPS 复测缺失、空列表、二进制、截断、限流与取消。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-gist.md)
+
 ### P07 CFG-16 / feat-029 从 URL 导入配置档案（Issue #235）
 
 - Profiles 可在页内读取通用 HTTP 或 HTTPS URL，返回后使用既有资源预览及部分导入。固定版和 Alula 都复测了受控 HTTPS 成功、错误状态及无效正文。Alula 验证工作台继续编辑、取消、超时、旧响应与同文件结果。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-url.md)

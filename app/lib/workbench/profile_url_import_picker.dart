@@ -57,7 +57,7 @@ class _ProfileUrlImportPickerState extends State<ProfileUrlImportPicker> {
     String? errorMessage;
     try {
       final payload = await request.result;
-      draft = (payload: payload, source: request.uri.host);
+      draft = (payload: payload, source: request.sourceLabel);
     } on FormatException catch (error) {
       errorMessage = error.message;
     }
@@ -83,7 +83,8 @@ class _ProfileUrlImportPickerState extends State<ProfileUrlImportPicker> {
             controller: _url,
             enabled: widget.enabled,
             keyboardType: TextInputType.url,
-            decoration: const InputDecoration(labelText: '配置档案 URL'),
+            decoration:
+                const InputDecoration(labelText: '配置档案 URL 或 GitHub Gist 标识'),
             onChanged: (_) => _clear(),
             onSubmitted: (_) => _fetch(),
           ),
