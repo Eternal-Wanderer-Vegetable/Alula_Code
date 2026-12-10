@@ -49,6 +49,7 @@ flutter:
     - assets/outline_symbols/LICENSE-CC-BY-4.0.txt
     - assets/outline_symbols/NOTICE.md
     - assets/default_keybindings/
+    - assets/bundled_snippets/
   fonts:
     - family: AlulaSeti
       fonts:

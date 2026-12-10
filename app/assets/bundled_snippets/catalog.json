@@ -1,0 +1,141 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "contributions": [
+    {
+      "extension": "vscode.bat",
+      "language": "bat",
+      "languageName": "Batch",
+      "asset": "batchfile.code-snippets",
+      "source": "extensions/bat/snippets/batchfile.code-snippets",
+      "sha256": "9560bde2f73105ea18bdee6ec52e8a39ba4f4b803c17a043612e9a65b4471c45"
+    },
+    {
+      "extension": "vscode.coffeescript",
+      "language": "coffeescript",
+      "languageName": "CoffeeScript",
+      "asset": "coffeescript.code-snippets",
+      "source": "extensions/coffeescript/snippets/coffeescript.code-snippets",
+      "sha256": "0f30741635cd0b31b20bbdcb3d477cf8a1903490d0bec2bd64c262f4f7f53d60"
+    },
+    {
+      "extension": "vscode.cpp",
+      "language": "c",
+      "languageName": "C",
+      "asset": "c.code-snippets",
+      "source": "extensions/cpp/snippets/c.code-snippets",
+      "sha256": "af1c65f7f1579efc3e4d531ce6c8b79f60e8b1e7b6dd398990f82d7567665544"
+    },
+    {
+      "extension": "vscode.cpp",
+      "language": "cpp",
+      "languageName": "C++",
+      "asset": "cpp.code-snippets",
+      "source": "extensions/cpp/snippets/cpp.code-snippets",
+      "sha256": "af1c65f7f1579efc3e4d531ce6c8b79f60e8b1e7b6dd398990f82d7567665544"
+    },
+    {
+      "extension": "vscode.csharp",
+      "language": "csharp",
+      "languageName": "C#",
+      "asset": "csharp.code-snippets",
+      "source": "extensions/csharp/snippets/csharp.code-snippets",
+      "sha256": "3936cc09f4635d516b8aefb3a0b451be0e32900b8515b1b7788ebc10b1f56b45"
+    },
+    {
+      "extension": "vscode.fsharp",
+      "language": "fsharp",
+      "languageName": "F#",
+      "asset": "fsharp.code-snippets",
+      "source": "extensions/fsharp/snippets/fsharp.code-snippets",
+      "sha256": "5451efe09da10267156bc2c8b45d3dedce46399da0e8611d46b6efed19c34c71"
+    },
+    {
+      "extension": "vscode.groovy",
+      "language": "groovy",
+      "languageName": "Groovy",
+      "asset": "groovy.code-snippets",
+      "source": "extensions/groovy/snippets/groovy.code-snippets",
+      "sha256": "047af6d39a246071aef7345b5d9252dab4449ef063acdb70a607b5b63e6c3379"
+    },
+    {
+      "extension": "vscode.html",
+      "language": "html",
+      "languageName": "HTML",
+      "asset": "html.code-snippets",
+      "source": "extensions/html/snippets/html.code-snippets",
+      "sha256": "371c47e54957b6bbad6d05c762b6f0dab3e3daa24441581239d951a1e56d634b"
+    },
+    {
+      "extension": "vscode.java",
+      "language": "java",
+      "languageName": "Java",
+      "asset": "java.code-snippets",
+      "source": "extensions/java/snippets/java.code-snippets",
+      "sha256": "1d29d8d95fbaa460f56841ef13e5e4257ba31bef80621c22ff6213cd566742f2"
+    },
+    {
+      "extension": "vscode.javascript",
+      "language": "javascript",
+      "languageName": "JavaScript",
+      "asset": "javascript.code-snippets",
+      "source": "extensions/javascript/snippets/javascript.code-snippets",
+      "sha256": "14f2ec329cbc57f4c487895d03d94c0b7c050421f8267ba2dbf1792215e658b5"
+    },
+    {
+      "extension": "vscode.javascript",
+      "language": "javascriptreact",
+      "languageName": "JavaScript JSX",
+      "asset": "javascript.code-snippets",
+      "source": "extensions/javascript/snippets/javascript.code-snippets",
+      "sha256": "14f2ec329cbc57f4c487895d03d94c0b7c050421f8267ba2dbf1792215e658b5"
+    },
+    {
+      "extension": "vscode.markdown",
+      "language": "markdown",
+      "languageName": "Markdown",
+      "asset": "markdown.code-snippets",
+      "source": "extensions/markdown-basics/snippets/markdown.code-snippets",
+      "sha256": "589e5c0d252fc7c5e3ad301bf87e9d26a787778f2e048819890cd504da2335cc"
+    },
+    {
+      "extension": "vscode.php",
+      "language": "php",
+      "languageName": "PHP",
+      "asset": "php.code-snippets",
+      "source": "extensions/php/snippets/php.code-snippets",
+      "sha256": "8593a5c7f0b5e914c90c7fc77b17c6fad18be14be3535abb967a1695c3234327"
+    },
+    {
+      "extension": "vscode.swift",
+      "language": "swift",
+      "languageName": "Swift",
+      "asset": "swift.code-snippets",
+      "source": "extensions/swift/snippets/swift.code-snippets",
+      "sha256": "6181e7d02f2e49766f033503488c42b92c279155f34d5b9ef134dad90bb5f441"
+    },
+    {
+      "extension": "vscode.vb",
+      "language": "vb",
+      "languageName": "Visual Basic",
+      "asset": "vb.code-snippets",
+      "source": "extensions/vb/snippets/vb.code-snippets",
+      "sha256": "40bb73261f555dc1e8eeef63637d6adbeee348b0552850edd6e5edea7e6b3d72"
+    },
+    {
+      "extension": "vscode.typescript",
+      "language": "typescript",
+      "languageName": "TypeScript",
+      "asset": "typescript.code-snippets",
+      "source": "extensions/typescript-basics/snippets/typescript.code-snippets",
+      "sha256": "15108c95fd41b3f01a7883c26985019ad07a7b7ab848cf40db084f7f6075f34f"
+    },
+    {
+      "extension": "vscode.typescript",
+      "language": "typescriptreact",
+      "languageName": "TypeScript JSX",
+      "asset": "typescript.code-snippets",
+      "source": "extensions/typescript-basics/snippets/typescript.code-snippets",
+      "sha256": "15108c95fd41b3f01a7883c26985019ad07a7b7ab848cf40db084f7f6075f34f"
+    }
+  ]
+}

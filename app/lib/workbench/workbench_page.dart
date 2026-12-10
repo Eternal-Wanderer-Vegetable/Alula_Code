@@ -112,6 +112,7 @@ import 'activity_bar_position.dart';
 import 'activity_bar_size.dart';
 import 'auxiliary_focus_context.dart';
 import 'auxiliary_window_transfer.dart';
+import 'bundled_snippets.dart';
 import 'auxiliary_tab_drop_target.dart';
 import 'command_history.dart';
 import 'tree_find.dart';
@@ -3089,6 +3090,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _pickUserSnippet,
       enablement: 'editorTextFocus',
       runWithArguments: _insertSnippetFromArguments,
+    );
+    reg(
+      'workbench.action.populateFileFromSnippet',
+      '编辑器',
+      '使用片段填充文件 (Fill File with Snippet)',
+      () => _pickUserSnippet(fileTemplate: true),
+      enablement: 'editorTextFocus',
     );
     reg(
       'editor.changePasteType',
@@ -27940,7 +27948,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
-    final currentLanguage = snippetLanguageId(_active?.path);
+    final currentLanguage = _documentSnippetLanguage(_active);
     final snippets = _userLanguageSnippets;
     await QuickInput.show(
       context,
@@ -27971,7 +27979,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  Future<void> _pickUserSnippet() async {
+  String _documentSnippetLanguage(OpenDoc? doc) =>
+      doc?._shared.snippetLanguageOverride ?? snippetLanguageId(doc?.path);
+
+  Future<void> _pickUserSnippet({bool fileTemplate = false}) async {
     final doc = _active;
     if (doc == null ||
         doc.doc.readOnly ||
@@ -27980,8 +27991,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !mounted) {
       return;
     }
+    if (fileTemplate && doc.inputWindow.hasComposition) return;
+    if (fileTemplate) _flushInput(doc);
     final snippets = _userLanguageSnippets;
+    final assets = BundledSnippets(DefaultAssetBundle.of(context));
     final roots = _workspaceRoots;
+    final language = _documentSnippetLanguage(doc);
     final version = doc.doc.version;
     final selections = doc.selectionSet;
     final path = doc.path;
@@ -27996,11 +28011,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc.doc.version == version &&
         listEquals(doc.selectionSet, selections);
 
-    final result = await snippets.read(
-      language: snippetLanguageId(path),
-      resourcePath: path ?? doc.name,
-      workspaceRoots: roots.paths,
+    final resourcePath = path ?? doc.name;
+    final bundledRead = assets.read(
+      language: fileTemplate ? null : language,
+      resourcePath: resourcePath,
+      fileTemplatesOnly: fileTemplate,
     );
+    final result = fileTemplate
+        ? (candidates: const <UserSnippetCandidate>[], failure: null)
+        : await snippets.read(
+            language: language,
+            resourcePath: resourcePath,
+            workspaceRoots: roots.paths,
+          );
+    final bundled = await bundledRead;
     if (!mounted || !isCurrent() || ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
@@ -28011,15 +28035,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         sourceId: 'alula.snippets',
       );
     }
+    if (bundled.missingAsset case final asset?) {
+      _notifyOperationFailure(
+        message: '无法读取随附片段资源 $asset',
+        source: '片段',
+        sourceId: 'alula.snippets',
+      );
+    }
     final candidates = result.candidates;
-    if (candidates.isEmpty) {
-      await _showInsertSnippetDialog();
+    final bundledCandidates = bundled.candidates;
+    if (candidates.isEmpty && bundledCandidates.isEmpty) {
+      if (!fileTemplate) await _showInsertSnippetDialog();
       return;
     }
 
     await QuickInput.show(
       context,
-      hint: '按名称或前缀选择片段',
+      hint: fileTemplate ? '选择文件模板' : '按名称或前缀选择片段',
       items: [
         for (final (index, candidate) in candidates.indexed) ...[
           if (index == 0 ||
@@ -28045,14 +28077,136 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             },
           ),
         ],
-        QuickItem(
-          label: '输入片段模板…',
-          onRun: () async {
-            if (isCurrent()) await _showInsertSnippetDialog();
-          },
-        ),
+        for (final (index, candidate) in bundledCandidates.indexed) ...[
+          if (index == 0 ||
+              (fileTemplate &&
+                  bundledCandidates[index - 1].language != candidate.language))
+            QuickItem(
+              label: fileTemplate ? candidate.languageName : '随附片段',
+              kind: QuickItemKind.separator,
+            ),
+          QuickItem(
+            label: candidate.snippet.label,
+            description: candidate.languageName,
+            detail: candidate.snippet.description ?? candidate.snippet.body,
+            onRun: () async {
+              if (!isCurrent()) return;
+              if (fileTemplate) {
+                await _applyFileSnippet(doc, candidate, isCurrent);
+              } else {
+                await _insertSnippetTemplate(candidate.snippet.body);
+              }
+            },
+          ),
+        ],
+        if (!fileTemplate)
+          QuickItem(
+            label: '输入片段模板…',
+            onRun: () async {
+              if (isCurrent()) await _showInsertSnippetDialog();
+            },
+          ),
       ],
     );
+  }
+
+  Future<void> _applyFileSnippet(
+    OpenDoc doc,
+    BundledSnippet candidate,
+    bool Function() isCurrent,
+  ) async {
+    if (doc.inputWindow.hasComposition) return;
+    final version = doc.doc.version;
+    final beforeCaret = doc.selection.extentOffset;
+    final length = doc.inputWindow.totalUtf16Length;
+    final path = doc.uri == null ? null : doc.path;
+    final homeVariable = Platform.isWindows ? 'USERPROFILE' : 'HOME';
+
+    try {
+      final expansion = await expandSnippetTemplate(
+        candidate.snippet.body,
+        variables: {
+          ...snippetFilenameVariables(path == null ? null : doc.name),
+          ...snippetDocumentPathVariables(
+            path,
+            windows: Platform.isWindows,
+            userHome: Platform.environment[homeVariable],
+          ),
+          ...snippetLineVariables(0),
+        },
+      );
+      if (!isCurrent() || doc.inputWindow.hasComposition) return;
+      if (length + expansion.text.length > _undoHistoryBudget.maxTotalChars) {
+        setState(() => _statusDetail = '文件模板替换超出撤销历史上限');
+        return;
+      }
+      if (expansion.text.length >=
+          doc.inputWindow.maxWindowUtf16 -
+              doc.inputWindow.compositionReserveUtf16) {
+        setState(() => _statusDetail = '文件模板展开后超出输入窗范围');
+        return;
+      }
+
+      final original = _readDocumentRange(doc, 0, length);
+      final forward = <TextOp>[
+        if (length > 0) TextOp.delete(0, length),
+        if (expansion.text.isNotEmpty) TextOp.insert(0, expansion.text),
+      ];
+      final inverse = <TextOp>[
+        if (expansion.text.isNotEmpty) TextOp.delete(0, expansion.text.length),
+        if (original.isNotEmpty) TextOp.insert(0, original),
+      ];
+      final changed = original != expansion.text;
+      if (changed) doc.doc.applyWith(version, forward);
+      _clearSnippetSession(clearSecondarySelections: false);
+      doc.crossWindowSelection = null;
+      doc.columnSelection = null;
+      doc._shared.snippetLanguageOverride = candidate.language;
+
+      final session = expansion.tabstopOrder.isEmpty
+          ? null
+          : SnippetSession(
+              expansion,
+              documentOffsetUtf16: 0,
+              version: doc.doc.version,
+              lineLeadingWhitespace: '',
+            );
+      if (session != null) {
+        _snippetSession = session;
+        _snippetSessionDocId = doc.id;
+        _snippetSessionView = doc;
+      }
+      final selections = session?.currentSelections ??
+          [TextSelection.collapsed(offset: expansion.text.length)];
+      final selection = selections.first;
+      if (changed) {
+        _recordDocumentOperations(
+          doc,
+          forward: forward,
+          inverse: inverse,
+          beforeCaret: beforeCaret,
+          afterCaret: selection.extentOffset,
+          coalesce: false,
+        );
+      }
+      doc.replaceInputWindow(selection.extentOffset, selection: selection);
+      final field = doc.inputFieldKey.currentState;
+      field?.restoreInputWindow(doc.inputWindow);
+      _setDocSelections(doc, selections, recordHistory: false);
+      if (changed) {
+        _refreshSiblingViews(doc, forward);
+        _onFindTextChanged();
+      }
+      _syncCommandContext();
+      field?.requestFocus();
+      setState(() => _statusDetail = '已使用片段填充文件');
+    } on SnippetTemplateException catch (error) {
+      if (mounted) setState(() => _statusDetail = '文件模板展开失败：${error.message}');
+    } on AlulaException catch (error) {
+      if (mounted) {
+        setState(() => _statusDetail = '文件模板填充失败：${error.code} ${error.detail}');
+      }
+    }
   }
 
   String _snippetSourceDescription(
@@ -51578,6 +51732,7 @@ class _SharedOpenDocState {
   String name;
   final AlulaDoc doc;
   final UndoStack undoStack;
+  String? snippetLanguageOverride;
   MergeResultSession? mergeResultSession;
   TextFileOptions fileOptions;
   TextFileOptions savedFileOptions;

@@ -13,23 +13,101 @@ const _maxRecentSnippets = 100;
 const _maxSnippetIdLength = 1024;
 
 const _languageSnippets = <String, (String, Set<String>)>{
+  'bat': ('Batch', {'.bat', '.cmd'}),
+  'c': ('C', {'.c', '.i'}),
+  'coffeescript': ('CoffeeScript', {'.coffee', '.cson', '.iced'}),
+  'cpp': (
+    'C++',
+    {
+      '.cpp',
+      '.cppm',
+      '.cc',
+      '.ccm',
+      '.cxx',
+      '.cxxm',
+      '.c++',
+      '.c++m',
+      '.hpp',
+      '.hh',
+      '.hxx',
+      '.h++',
+      '.h',
+      '.ii',
+      '.ino',
+      '.inl',
+      '.ipp',
+      '.ixx',
+      '.mpp',
+      '.mxx',
+      '.tpp',
+      '.txx',
+      '.hpp.in',
+      '.h.in',
+    }
+  ),
+  'csharp': ('C#', {'.cs', '.csx', '.cake'}),
   'dart': ('Dart', {'.dart'}),
-  'javascript': ('JavaScript', {'.js', '.jsx', '.cjs', '.mjs'}),
+  'fsharp': ('F#', {'.fs', '.fsi', '.fsx', '.fsscript'}),
+  'groovy': ('Groovy', {'.groovy', '.gvy', '.gradle', '.jenkinsfile', '.nf'}),
+  'html': (
+    'HTML',
+    {
+      '.html',
+      '.htm',
+      '.shtml',
+      '.xhtml',
+      '.xht',
+      '.mdoc',
+      '.jsp',
+      '.asp',
+      '.aspx',
+      '.jshtm',
+      '.volt',
+      '.ejs',
+      '.rhtml',
+    }
+  ),
+  'java': ('Java', {'.java', '.jav'}),
+  'javascript': ('JavaScript', {'.js', '.es6', '.cjs', '.mjs', '.pac'}),
+  'javascriptreact': ('JavaScript JSX', {'.jsx'}),
   'json': ('JSON', {'.json', '.jsonc'}),
-  'markdown': ('Markdown', {'.md', '.markdown'}),
+  'markdown': (
+    'Markdown',
+    {
+      '.md',
+      '.mkd',
+      '.mkdn',
+      '.mdwn',
+      '.mdown',
+      '.markdown',
+      '.markdn',
+      '.mdtxt',
+      '.mdtext',
+      '.litcoffee',
+      '.ron',
+      '.ronn',
+      '.workbook',
+    }
+  ),
+  'php': ('PHP', {'.php', '.php4', '.php5', '.phtml', '.ctp'}),
   'plaintext': ('Plain Text', {'.txt'}),
   'python': ('Python', {'.py', '.pyw'}),
   'rust': ('Rust', {'.rs'}),
   'shellscript': ('Shell Script', {'.sh', '.bash', '.zsh'}),
+  'swift': ('Swift', {'.swift'}),
   'toml': ('TOML', {'.toml'}),
-  'typescript': ('TypeScript', {'.ts', '.tsx', '.cts', '.mts'}),
+  'typescript': ('TypeScript', {'.ts', '.cts', '.mts'}),
+  'typescriptreact': ('TypeScript JSX', {'.tsx'}),
+  'vb': ('Visual Basic', {'.vb', '.brs', '.vbs', '.bas', '.vba'}),
   'yaml': ('YAML', {'.yaml', '.yml'}),
 };
 
 String snippetLanguageId(String? path) {
-  final extension = p.extension(path ?? '').toLowerCase();
+  final name = p.basename(path ?? '').toLowerCase();
+  if (name == 'jenkinsfile') return 'groovy';
+  if (name == 'jakefile') return 'javascript';
   for (final entry in _languageSnippets.entries) {
-    if (entry.value.$2.contains(extension)) return entry.key;
+    if (entry.value.$2.any(name.endsWith)) return entry.key;
   }
   return 'plaintext';
 }
@@ -40,6 +118,7 @@ class UserLanguageSnippet {
     required this.prefix,
     required this.body,
     this.description,
+    this.isFileTemplate = false,
     this.scopes = const [],
     this.include,
     this.exclude = const [],
@@ -49,6 +128,7 @@ class UserLanguageSnippet {
   final String prefix;
   final String body;
   final String? description;
+  final bool isFileTemplate;
   final List<String> scopes;
   final List<String>? include;
   final List<String> exclude;
@@ -263,6 +343,7 @@ Iterable<UserLanguageSnippet> _parseSnippet(
         prefix: prefix,
         body: body,
         description: description,
+        isFileTemplate: definition['isFileTemplate'] == true,
         scopes: scopes,
         include: include,
         exclude: exclude,
