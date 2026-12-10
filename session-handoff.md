@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #239 交付主工作台颜色注册表接入与按配置切换。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-workbench-colors.md)
+- 核对 #239 独立 PR 的最终检查与合并状态，合入 `main` 后推进 #240。
+
 - Issue #238 交付 19 项随附颜色主题的可查询目录、加载规则与相对 include。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-bundled-color-themes.md)
-- 核对 #238 关联 PR 的最终提交检查与合并状态，合入 `main` 后推进 #239。
+- #238 已由 [PR #338](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/338) 合入 main，issue 已关闭。
 
 - Issue #237 交付档案预览后的 Gist 导出、账号权限验证和分享链接。受控服务验证创建和读回。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-export-gist.md)
 - #237 已由 [PR #337](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/337) 合入 main，issue 已关闭。
@@ -958,6 +961,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Files
 
+- #239 的颜色读取与生成结果位于 `app/lib/workbench/workbench_colors.dart` 和 `workbench_color_values.g.dart`，采样入口为 `app/integration_test/parity_thm_01_workbench_colors_desktop_test.dart`。
 - #238 的颜色主题查询和继承位于 `app/lib/workbench/bundled_color_themes.dart`，资源位于 `app/assets/bundled_color_themes/`，生成和固定版探针位于 `tools/vscode-parity/`。
 
 - #237 的 GitHub CLI 会话、权限和创建在 `app/lib/workbench/profile_gist_export.dart`，确认与链接显示在 `profile_gist_export_dialog.dart`，本地预览入口沿用 `profile_export_dialog.dart`。
@@ -1388,7 +1392,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #238 关联 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #239。
+- 核对 #239 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #240。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

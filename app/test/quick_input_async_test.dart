@@ -427,8 +427,11 @@ void main() {
     await tester.enterText(find.byType(TextField), 'valid');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('quick-input-validation')), findsNothing);
-    expect(tester.widget<TextField>(find.byType(TextField)).decoration!.border,
-        InputBorder.none);
+    final decoration =
+        tester.widget<TextField>(find.byType(TextField)).decoration!;
+    expect(decoration.border, isA<OutlineInputBorder>());
+    expect(decoration.border!.borderSide.color, const Color(0xff333536));
+    expect(decoration.focusedBorder!.borderSide.color, const Color(0xb33994bc));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(accepted, 'valid');

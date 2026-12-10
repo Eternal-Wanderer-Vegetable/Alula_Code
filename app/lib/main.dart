@@ -33,6 +33,7 @@ import 'workbench/window_user_data_profiles.dart';
 import 'workbench/window_chrome_configuration.dart';
 import 'workbench/window_open_routing.dart';
 import 'workbench/workbench_page.dart';
+import 'workbench/workbench_colors.dart';
 import 'workbench/workspace_file.dart';
 
 Future<void> main(List<String> args) async {
@@ -248,7 +249,7 @@ String? _demoFolder() {
   return null;
 }
 
-class AlulaApp extends StatelessWidget {
+class AlulaApp extends StatefulWidget {
   const AlulaApp({
     super.key,
     this.autoLsp = false,
@@ -338,42 +339,71 @@ class AlulaApp extends StatelessWidget {
   final NotificationCenter? notificationCenter;
 
   @override
+  State<AlulaApp> createState() => _AlulaAppState();
+}
+
+class _AlulaAppState extends State<AlulaApp> {
+  var _colors = WorkbenchColors.forTheme(null);
+
+  void _updateWorkbenchColors(WorkbenchColors colors) {
+    if (colors.id == _colors.id) return;
+    setState(() => _colors = colors);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final windowChrome = windowChromeConfiguration ??
+    final windowChrome = widget.windowChromeConfiguration ??
         WindowChromeConfiguration.forPlatform(defaultTargetPlatform);
     return MaterialApp(
       title: 'Alula Code',
+      themeAnimationDuration: Duration.zero,
       theme: ThemeData(
         brightness: Brightness.dark,
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFF14161A),
+        extensions: [_colors],
+        menuTheme: MenuThemeData(style: _colors.popupStyle(const MenuStyle())),
+        menuButtonTheme: MenuButtonThemeData(
+          style: _colors.popupItemStyle(const ButtonStyle()),
+        ),
+        popupMenuTheme: PopupMenuThemeData(
+          color: _colors['menu.background'],
+          textStyle: TextStyle(color: _colors['menu.foreground']),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: const BorderRadius.all(Radius.circular(4)),
+            side: _colors.borderSide('menu.border'),
+          ),
+        ),
       ),
       home: WindowChromeConfigurationScope(
         configuration: windowChrome,
         child: WorkbenchPage(
-          autoLsp: autoLsp,
-          autoFolder: autoFolder,
-          startupFile: startupFile,
-          additionalStartupFiles: additionalStartupFiles,
-          recentHistoryPath: recentHistoryPath,
-          workspaceWindowLauncher: workspaceWindowLauncher,
-          profileWindowLauncher: profileWindowLauncher,
-          temporaryProfileWindowLauncher: temporaryProfileWindowLauncher,
-          restartWorkbenchWindow: restartWorkbenchWindow,
-          useDesktopStartupEditor: useDesktopStartupEditor,
-          layoutStore: layoutStore,
-          sessionStore: sessionStore,
-          keybindingsStore: keybindingsStore,
-          windowProfiles: windowProfiles,
-          windowControls: windowControls,
-          definitionRequest: definitionRequest,
-          referencesRequest: referencesRequest,
-          savedCompareFileStat: savedCompareFileStat,
-          pasteAsConfiguration: pasteAsConfiguration,
-          findReplaceHistoryConfiguration: findReplaceHistoryConfiguration,
-          findReplaceHistoryStore: findReplaceHistoryStore,
-          commandHistoryStore: commandHistoryStore,
-          notifications: notificationCenter,
+          autoLsp: widget.autoLsp,
+          autoFolder: widget.autoFolder,
+          startupFile: widget.startupFile,
+          additionalStartupFiles: widget.additionalStartupFiles,
+          recentHistoryPath: widget.recentHistoryPath,
+          workspaceWindowLauncher: widget.workspaceWindowLauncher,
+          profileWindowLauncher: widget.profileWindowLauncher,
+          temporaryProfileWindowLauncher: widget.temporaryProfileWindowLauncher,
+          restartWorkbenchWindow: widget.restartWorkbenchWindow,
+          useDesktopStartupEditor: widget.useDesktopStartupEditor,
+          layoutStore: widget.layoutStore,
+          sessionStore: widget.sessionStore,
+          keybindingsStore: widget.keybindingsStore,
+          windowProfiles: widget.windowProfiles,
+          windowControls: widget.windowControls,
+          definitionRequest: widget.definitionRequest,
+          referencesRequest: widget.referencesRequest,
+          savedCompareFileStat: widget.savedCompareFileStat,
+          pasteAsConfiguration: widget.pasteAsConfiguration,
+          findReplaceHistoryConfiguration:
+              widget.findReplaceHistoryConfiguration,
+          findReplaceHistoryStore: widget.findReplaceHistoryStore,
+          commandHistoryStore: widget.commandHistoryStore,
+          notifications: widget.notificationCenter,
+          onWorkbenchColorsChanged: _updateWorkbenchColors,
         ),
       ),
     );

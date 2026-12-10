@@ -7,6 +7,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import 'workbench_colors.dart';
 import 'package:flutter/services.dart';
 
 import 'commands.dart';
@@ -763,18 +765,19 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
     final filtered = scored.map((e) => e.$1).toList();
     final selectedIndex =
         keepSelected == null ? -1 : filtered.indexOf(keepSelected);
-    final preferredIndex =
-        selectedIndex < 0 && (preferInitialItem || widget.itemsProvider != null)
-            ? filtered.indexWhere(
-                (item) => item.initiallyActive && _isSelectable(item))
-            : -1;
+    final preferredIndex = selectedIndex < 0 &&
+            (preferInitialItem || widget.itemsProvider != null)
+        ? filtered
+            .indexWhere((item) => item.initiallyActive && _isSelectable(item))
+        : -1;
     final generation = ++_navigationGeneration;
     setState(() {
       _filtered = filtered;
       if (selectedIndex >= 0) {
         _selected = selectedIndex;
       } else {
-        _selected = preferredIndex >= 0 ? preferredIndex : _initialSelectionIndex();
+        _selected =
+            preferredIndex >= 0 ? preferredIndex : _initialSelectionIndex();
       }
     });
     if (preferredIndex >= 0) {
@@ -1416,14 +1419,18 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
+    final foreground = colors['quickInput.foreground'] ?? colors.foreground;
     final showMultiSelectControls = widget.canSelectMany && !widget.inputMode;
     final pickedCount =
         showMultiSelectControls ? _picked.where(_isSelectable).length : 0;
     final severity = _validation?.severity;
     final validationColor = switch (severity) {
-      QuickInputValidationSeverity.info => Colors.lightBlue.shade300,
-      QuickInputValidationSeverity.error => Colors.red.shade300,
-      _ => Colors.orange.shade300,
+      QuickInputValidationSeverity.info =>
+        colors['inputValidation.infoForeground'],
+      QuickInputValidationSeverity.error =>
+        colors['inputValidation.errorForeground'],
+      _ => colors['inputValidation.warningForeground'],
     };
     final severityLabel = switch (severity) {
       QuickInputValidationSeverity.info => '信息',
@@ -1442,21 +1449,19 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
         Theme.of(context).platform == TargetPlatform.windows ? 27.0 : 25.0;
     final validationBorder = severity == null
         ? null
-        : UnderlineInputBorder(borderSide: BorderSide(color: validationColor));
+        : UnderlineInputBorder(
+            borderSide: BorderSide(color: validationColor ?? foreground),
+          );
     final focusedBorder = validationBorder ??
-        (filePicker
-            ? const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(4)),
-                borderSide: BorderSide(color: Color(0xFF0078D4)),
-              )
-            : InputBorder.none);
+        OutlineInputBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(4)),
+          borderSide: colors.borderSide('focusBorder'),
+        );
     final enabledBorder = validationBorder ??
-        (filePicker
-            ? const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(4)),
-                borderSide: BorderSide(color: Color(0xFF5A5A5A)),
-              )
-            : InputBorder.none);
+        OutlineInputBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(4)),
+          borderSide: colors.borderSide('input.border'),
+        );
     final listHeight =
         (window.height * 0.4 / _detailRowHeight).floor() * _detailRowHeight;
     // Leave a small part of the next row visible when the list overflows.
@@ -1467,11 +1472,18 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
         top: widget.position.topInsetFor(window.height, widget.topInset),
       ),
       width: math.min(600.0, window.width * 0.62) + (filePicker ? 2 : 0),
-      decoration: BoxDecoration(
-        color: filePicker ? const Color(0xFF222222) : const Color(0xFF252932),
+      padding: filePicker ? const EdgeInsets.all(1) : null,
+      foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(filePicker ? 8 : 6),
-        border: filePicker ? Border.all(color: const Color(0xFF313131)) : null,
-        boxShadow: const [BoxShadow(blurRadius: 18, color: Colors.black45)],
+        border: Border.fromBorderSide(colors.borderSide('widget.border')),
+      ),
+      decoration: BoxDecoration(
+        color: colors['quickInput.background'],
+        borderRadius: BorderRadius.circular(filePicker ? 8 : 6),
+        boxShadow: [
+          if (colors['widget.shadow'] case final shadow?)
+            BoxShadow(blurRadius: 18, color: shadow),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1493,7 +1505,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                           const BoxConstraints(minWidth: 26, minHeight: 26),
                       onPressed: _goBack,
                       icon: const Icon(Icons.arrow_back, size: 16),
-                      color: Colors.grey.shade400,
+                      color: foreground,
                     ),
                   if (showMultiSelectControls)
                     TextFieldTapRegion(
@@ -1516,13 +1528,19 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                         controller: _controller,
                         focusNode: _focusNode,
                         autofocus: true,
-                        style: const TextStyle(fontSize: 13),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: colors['input.foreground'] ?? foreground,
+                        ),
+                        cursorColor: colors.focusBorder,
                         textAlignVertical:
                             filePicker ? TextAlignVertical.center : null,
                         inputFormatters:
                             widget.canSelectMany ? [_noSpaces] : null,
                         decoration: InputDecoration(
                           hintText: widget.hint,
+                          hintStyle: TextStyle(
+                              color: colors['input.placeholderForeground']),
                           isDense: true,
                           constraints: filePicker
                               ? BoxConstraints.tightFor(
@@ -1533,9 +1551,8 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                           contentPadding: filePicker
                               ? const EdgeInsets.symmetric(horizontal: 6)
                               : null,
-                          filled: filePicker ? true : null,
-                          fillColor:
-                              filePicker ? const Color(0xFF313131) : null,
+                          filled: true,
+                          fillColor: colors['input.background'],
                           border: enabledBorder,
                           enabledBorder: enabledBorder,
                           focusedBorder: focusedBorder,
@@ -1550,7 +1567,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                       liveRegion: true,
                       child: Text(
                         '已选择 $pickedCount 项',
-                        style: const TextStyle(fontSize: 11),
+                        style: TextStyle(fontSize: 11, color: foreground),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1591,7 +1608,8 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
             const LinearProgressIndicator(
                 key: ValueKey('quick-input-validating'), minHeight: 2),
           if (!widget.inputMode) ...[
-            if (!filePicker) const Divider(height: 1),
+            if (!filePicker)
+              Divider(height: 1, color: colors['pickerGroup.border']),
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxListHeight),
               child: _filtered.isEmpty
@@ -1601,10 +1619,10 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                           _itemsError ??
                               (_itemsLoading
                                   ? '正在搜索…'
-                                  : widget.emptyMessageForQuery?.call(_controller.text) ??
+                                  : widget.emptyMessageForQuery
+                                          ?.call(_controller.text) ??
                                       widget.emptyMessage),
-                          style: TextStyle(
-                              color: Colors.grey.shade500, fontSize: 12)),
+                          style: TextStyle(color: foreground, fontSize: 12)),
                     )
                   : ListView.builder(
                       key: _viewportKey,
@@ -1645,6 +1663,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   }
 
   Widget _buildRow(QuickItem item, int index) {
+    final colors = WorkbenchColors.of(context);
     final filePicker = widget.filePicker;
     if (item.kind == QuickItemKind.separator) {
       // File groups remain in the model for filtering and navigation. Their
@@ -1659,7 +1678,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
           style: TextStyle(
             fontSize: 10.5,
             letterSpacing: 0.4,
-            color: Colors.grey.shade500,
+            color: colors['pickerGroup.foreground'],
             fontWeight: FontWeight.w600,
           ),
           overflow: TextOverflow.ellipsis,
@@ -1675,9 +1694,20 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
         filePicker && index > 0 && !_isSelectable(_filtered[index - 1])
             ? _filtered[index - 1].label
             : null;
-    final focusColor =
-        filePicker ? const Color(0xFF04395E) : const Color(0xFF2F3542);
-    final rowColor = selected ? focusColor : Colors.transparent;
+    final rowColor = selected
+        ? colors['quickInputList.focusBackground']
+        : Colors.transparent;
+    final normalForeground =
+        colors['quickInput.foreground'] ?? colors.foreground;
+    final foreground = selected
+        ? colors['quickInputList.focusForeground'] ?? normalForeground
+        : normalForeground;
+    final iconForeground = selected
+        ? colors['quickInputList.focusIconForeground'] ?? foreground
+        : foreground;
+    final highlight = selected
+        ? colors['quickInputList.focusHighlightForeground']
+        : colors['list.highlightForeground'];
     final rowKey = _rowKeys.putIfAbsent(item, GlobalKey.new);
     final highlights = item.highlights?.call();
     Widget row = InkWell(
@@ -1692,7 +1722,8 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                   rowClick: true,
                   modifiers: (
                     alt: keyboard.isAltPressed,
-                    ctrlCmd: keyboard.isControlPressed || keyboard.isMetaPressed,
+                    ctrlCmd:
+                        keyboard.isControlPressed || keyboard.isMetaPressed,
                   ),
                 ));
               }
@@ -1706,6 +1737,13 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
         constraints: BoxConstraints(
             minHeight: hasDetail ? _detailRowHeight : _rowHeight),
         color: filePicker ? null : rowColor,
+        foregroundDecoration: selected && colors['list.focusOutline'] != null
+            ? BoxDecoration(
+                border: Border.fromBorderSide(
+                    colors.borderSide('list.focusOutline')),
+                borderRadius: BorderRadius.circular(filePicker ? 3 : 0),
+              )
+            : null,
         decoration: filePicker
             ? BoxDecoration(
                 color: rowColor, borderRadius: BorderRadius.circular(3))
@@ -1722,7 +1760,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                     key: ValueKey('qi-check-${item.label}'),
                     size: 14,
                     color:
-                        enabled ? Colors.grey.shade400 : Colors.grey.shade700,
+                        enabled ? iconForeground : colors['disabledForeground'],
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -1730,10 +1768,13 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                 Expanded(
                   child: _quickItemText(item.label,
                       ranges: highlights?.label,
+                      highlight: highlight,
                       semanticsLabel: item.semanticsLabel,
                       style: TextStyle(
                           fontSize: filePicker ? 13 : 12,
-                          color: enabled ? null : Colors.grey.shade600),
+                          color: enabled
+                              ? foreground
+                              : colors['disabledForeground']),
                       overflow: TextOverflow.ellipsis),
                 ),
                 if (item.description != null) ...[
@@ -1742,9 +1783,9 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                     flex: 2,
                     child: _quickItemText(item.description!,
                         ranges: highlights?.description,
+                        highlight: highlight,
                         textAlign: TextAlign.right,
-                        style: TextStyle(
-                            color: Colors.grey.shade500, fontSize: 11),
+                        style: TextStyle(color: foreground, fontSize: 11),
                         overflow: TextOverflow.ellipsis),
                   ),
                 ],
@@ -1759,7 +1800,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
-                          color: selected ? Colors.white : Colors.grey.shade400,
+                          color: foreground,
                         ),
                       ),
                     ),
@@ -1784,7 +1825,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                                 ? button.hoverIcon ?? button.icon
                                 : button.icon,
                             size: 14,
-                            color: Colors.grey.shade400,
+                            color: iconForeground,
                           ),
                         ),
                       ),
@@ -1798,8 +1839,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                   left: widget.canSelectMany ? 22 : 0,
                 ),
                 child: Text(detail,
-                    style:
-                        TextStyle(color: Colors.grey.shade500, fontSize: 10.5),
+                    style: TextStyle(color: foreground, fontSize: 10.5),
                     overflow: TextOverflow.ellipsis),
               ),
           ],
@@ -1852,6 +1892,7 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
 Widget _quickItemText(
   String text, {
   required List<TextRange>? ranges,
+  required Color? highlight,
   required TextStyle style,
   required TextOverflow overflow,
   String? semanticsLabel,
@@ -1873,7 +1914,7 @@ Widget _quickItemText(
     }
     spans.add(TextSpan(
       text: text.substring(range.start, range.end),
-      style: const TextStyle(color: Color(0xff2aaaff), fontWeight: FontWeight.bold),
+      style: TextStyle(color: highlight, fontWeight: FontWeight.bold),
     ));
     offset = range.end;
   }
