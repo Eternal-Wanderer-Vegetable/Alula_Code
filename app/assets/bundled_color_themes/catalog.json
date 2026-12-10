@@ -1,0 +1,144 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "defaults": {
+    "vs": "Light 2026",
+    "vs-dark": "Dark 2026",
+    "hc-black": "Default High Contrast",
+    "hc-light": "Default High Contrast Light"
+  },
+  "themes": [
+    {
+      "id": "Abyss",
+      "runtimeId": "vs-dark vscode-theme-abyss-themes-abyss-color-theme-json",
+      "label": "Abyss",
+      "uiTheme": "vs-dark",
+      "path": "theme-abyss/themes/abyss-color-theme.json"
+    },
+    {
+      "id": "Light 2026",
+      "runtimeId": "vs vscode-theme-defaults-themes-2026-light-json",
+      "label": "Light 2026",
+      "uiTheme": "vs",
+      "path": "theme-defaults/themes/2026-light.json"
+    },
+    {
+      "id": "Dark 2026",
+      "runtimeId": "vs-dark vscode-theme-defaults-themes-2026-dark-json",
+      "label": "Dark 2026",
+      "uiTheme": "vs-dark",
+      "path": "theme-defaults/themes/2026-dark.json"
+    },
+    {
+      "id": "Dark+",
+      "runtimeId": "vs-dark vscode-theme-defaults-themes-dark_plus-json",
+      "label": "Dark+",
+      "uiTheme": "vs-dark",
+      "path": "theme-defaults/themes/dark_plus.json"
+    },
+    {
+      "id": "Dark Modern",
+      "runtimeId": "vs-dark vscode-theme-defaults-themes-dark_modern-json",
+      "label": "Dark Modern",
+      "uiTheme": "vs-dark",
+      "path": "theme-defaults/themes/dark_modern.json"
+    },
+    {
+      "id": "Light+",
+      "runtimeId": "vs vscode-theme-defaults-themes-light_plus-json",
+      "label": "Light+",
+      "uiTheme": "vs",
+      "path": "theme-defaults/themes/light_plus.json"
+    },
+    {
+      "id": "Light Modern",
+      "runtimeId": "vs vscode-theme-defaults-themes-light_modern-json",
+      "label": "Light Modern",
+      "uiTheme": "vs",
+      "path": "theme-defaults/themes/light_modern.json"
+    },
+    {
+      "id": "Visual Studio Dark",
+      "runtimeId": "vs-dark vscode-theme-defaults-themes-dark_vs-json",
+      "label": "Dark (Visual Studio)",
+      "uiTheme": "vs-dark",
+      "path": "theme-defaults/themes/dark_vs.json"
+    },
+    {
+      "id": "Visual Studio Light",
+      "runtimeId": "vs vscode-theme-defaults-themes-light_vs-json",
+      "label": "Light (Visual Studio)",
+      "uiTheme": "vs",
+      "path": "theme-defaults/themes/light_vs.json"
+    },
+    {
+      "id": "Default High Contrast",
+      "runtimeId": "hc-black vscode-theme-defaults-themes-hc_black-json",
+      "label": "Dark High Contrast",
+      "uiTheme": "hc-black",
+      "path": "theme-defaults/themes/hc_black.json"
+    },
+    {
+      "id": "Default High Contrast Light",
+      "runtimeId": "hc-light vscode-theme-defaults-themes-hc_light-json",
+      "label": "Light High Contrast",
+      "uiTheme": "hc-light",
+      "path": "theme-defaults/themes/hc_light.json"
+    },
+    {
+      "id": "Kimbie Dark",
+      "runtimeId": "vs-dark vscode-theme-kimbie-dark-themes-kimbie-dark-color-theme-json",
+      "label": "Kimbie Dark",
+      "uiTheme": "vs-dark",
+      "path": "theme-kimbie-dark/themes/kimbie-dark-color-theme.json"
+    },
+    {
+      "id": "Monokai Dimmed",
+      "runtimeId": "vs-dark vscode-theme-monokai-dimmed-themes-dimmed-monokai-color-theme-json",
+      "label": "Monokai Dimmed",
+      "uiTheme": "vs-dark",
+      "path": "theme-monokai-dimmed/themes/dimmed-monokai-color-theme.json"
+    },
+    {
+      "id": "Monokai",
+      "runtimeId": "vs-dark vscode-theme-monokai-themes-monokai-color-theme-json",
+      "label": "Monokai",
+      "uiTheme": "vs-dark",
+      "path": "theme-monokai/themes/monokai-color-theme.json"
+    },
+    {
+      "id": "Quiet Light",
+      "runtimeId": "vs vscode-theme-quietlight-themes-quietlight-color-theme-json",
+      "label": "Quiet Light",
+      "uiTheme": "vs",
+      "path": "theme-quietlight/themes/quietlight-color-theme.json"
+    },
+    {
+      "id": "Red",
+      "runtimeId": "vs-dark vscode-theme-red-themes-Red-color-theme-json",
+      "label": "Red",
+      "uiTheme": "vs-dark",
+      "path": "theme-red/themes/Red-color-theme.json"
+    },
+    {
+      "id": "Solarized Dark",
+      "runtimeId": "vs-dark vscode-theme-solarized-dark-themes-solarized-dark-color-theme-json",
+      "label": "Solarized Dark",
+      "uiTheme": "vs-dark",
+      "path": "theme-solarized-dark/themes/solarized-dark-color-theme.json"
+    },
+    {
+      "id": "Solarized Light",
+      "runtimeId": "vs vscode-theme-solarized-light-themes-solarized-light-color-theme-json",
+      "label": "Solarized Light",
+      "uiTheme": "vs",
+      "path": "theme-solarized-light/themes/solarized-light-color-theme.json"
+    },
+    {
+      "id": "Tomorrow Night Blue",
+      "runtimeId": "vs-dark vscode-theme-tomorrow-night-blue-themes-tomorrow-night-blue-color-theme-json",
+      "label": "Tomorrow Night Blue",
+      "uiTheme": "vs-dark",
+      "path": "theme-tomorrow-night-blue/themes/tomorrow-night-blue-color-theme.json"
+    }
+  ]
+}

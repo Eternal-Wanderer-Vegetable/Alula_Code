@@ -3,7 +3,11 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-10 更新）
+## Current State（当前状态，2026-12-11 更新）
+
+### P07 THM-01 / feat-029 随附颜色主题目录（Issue #238）
+
+- 从固定版清单生成 19 项颜色主题目录。目录可按设置 ID 读取主题以及相对 include 合成的规则。扩展宿主与内容加载器逐项对照，检查缺失或错误资源仍可读取其他主题。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-bundled-color-themes.md)
 
 ### P07 CFG-16 / feat-029 将所选档案资源导出到 GitHub Gist（Issue #237）
 
