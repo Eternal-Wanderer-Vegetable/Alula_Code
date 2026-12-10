@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #235 交付通用 URL 读取、受控 HTTPS 对照及既有预览和部分导入。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-url.md)
+- 核对 #235 关联 PR 的最终提交检查与合并状态，合入 `main` 后推进 #236。
+
 - Issue #234 交付档案导入中断恢复与故障阶段提示。重试保留名称和资源选择。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-recovery.md)
-- 核对 #234 关联 PR 的最终提交检查与合并状态，合入 `main` 后推进 #235。
+- #234 已由 [PR #328](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/328) 合入 main，issue 已关闭。
 
 - Issue #233 交付本地档案选择、内容预览、部分导入和命名档案更新。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import.md)
 - #233 已由 [PR #327](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/327) 合入 main，issue 已关闭。
@@ -946,6 +949,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Files
 
+- #235 的 URL 读取在 `app/lib/workbench/profile_url_request.dart`，页内输入在 `profile_url_import_picker.dart`，预览复用 `profile_import_dialog.dart`。固定版探针位于 `tools/vscode-parity/parity-cfg-16-pinned-profile-url.mjs`。
+
 - #234 的导入日志和恢复在 `app/lib/workbench/profile_import_files.dart` 与 `user_data_profile_store.dart`，阶段在 `profile_import_progress.dart` 与 `profile_import_dialog.dart`，真实中断复验在 `app/test/parity_cfg_16_profile_import_recovery_test.dart`。
 
 - #233 的解析和资源预览在 `app/lib/workbench/code_profile_import.dart` 与 `profile_import_dialog.dart`，事务在 `user_data_profile_store.dart` 与 `profile_import_files.dart`，固定版样本生成位于 `tools/vscode-parity/parity-cfg-16-pinned-profile-export.mjs`。
@@ -1368,7 +1373,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #234 关联 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #235。
+- 核对 #235 关联 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #236。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

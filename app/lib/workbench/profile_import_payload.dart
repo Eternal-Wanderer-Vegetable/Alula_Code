@@ -1,6 +1,8 @@
 import 'profile_extension_state.dart';
 import 'user_data_profile.dart';
 
+typedef ProfileImportDraft = ({ProfileImportPayload payload, String source});
+
 class ProfileImportPayload {
   const ProfileImportPayload({
     required this.name,
