@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-16 / feat-029 恢复中断的档案导入（Issue #234）
+
+- 导入准备和写入在档案登记锁内记录恢复计划。按登记提交状态区分回滚与保留。Windows 复测原进程中断、只读故障、文件哈希、活动档案及同选择重试。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-recovery.md)
+
 ### P07 CFG-16 / feat-029 导入本地配置档案（Issue #233）
 
 - Profiles 可选择本地 `.code-profile` 并逐项查看、勾选。固定版实际导出的六类资源可创建或按确认更新命名档案。无效来源、取消同名更新及登记写入失败均复验了原状态。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import.md)

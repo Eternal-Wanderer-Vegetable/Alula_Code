@@ -12,6 +12,7 @@ import 'pinned_builtin_extensions.dart';
 import 'profile_extension_state.dart';
 import 'profile_import_files.dart';
 import 'profile_import_payload.dart';
+import 'profile_import_progress.dart';
 import 'profile_ui_state.dart';
 import 'user_data_profile.dart';
 
@@ -24,6 +25,7 @@ typedef _ProfileCatalog = ({
   Map<String, Set<String>> temporaryWindows,
   Map<String, Map<String, ProfileExtensionSelection>> profileExtensions,
   Map<String, ProfileExtensionSelection> sharedExtensions,
+  String? lastImport,
 });
 
 class UserDataProfileStore {
@@ -37,6 +39,8 @@ class UserDataProfileStore {
   final File _file;
 
   String get catalogPath => _file.path;
+
+  File get _importMarker => File('${_file.path}.import');
 
   Future<List<UserDataProfile>> load({String? activeTemporaryId}) async {
     final catalog = await _readCatalog();
@@ -293,107 +297,128 @@ class UserDataProfileStore {
     required String name,
     required Set<ProfileResource> selected,
     String? replaceId,
+    void Function(ProfileImportProgress)? onProgress,
   }) async {
+    void report(ProfileImportProgress value) => onProgress?.call(value);
+
+    report((phase: ProfileImportPhase.confirmation, resource: null));
     final effectiveName = name.trim();
     if (effectiveName.isEmpty || effectiveName.length > 256) {
       throw const FormatException('请输入有效的配置档案名称。');
     }
     final choices = selected.intersection(payload.resources);
+    final token = _newId();
     ProfileImportFiles? transaction;
-    final saved = await _edit((catalog) async {
-      UserDataProfile? existing;
-      if (replaceId == null) {
-        _checkNameAvailable(catalog, effectiveName);
-      } else {
-        existing = _resolve(catalog, replaceId);
-        if (existing.id != replaceId ||
-            existing.name != effectiveName ||
-            existing.isDefault ||
-            existing.isTemporary) {
-          throw const FormatException('要更新的命名档案已变化，请重新选择。');
-        }
-      }
-      final resourceInheritance =
-          existing?.useDefaultResources ?? const <ProfileResource>{};
-      final apply = choices.difference(resourceInheritance);
-      if (apply.isEmpty) {
-        throw const FormatException('请选择至少一项可导入的资源。');
-      }
-      final target = _named(
-        existing?.id ?? _newId(),
-        effectiveName,
-        payload.icon ?? existing?.icon ?? UserDataProfile.defaultIcon,
-        useDefaultResources: resourceInheritance,
-      );
-      final files = <String, String>{};
-      if ((
-        apply.contains(ProfileResource.settings),
-        payload.documents[ProfileResource.settings]
-      )
-          case (true, final settings?)) {
-        files['settings.json'] =
-            await _importSettings(settings, target.settingsPath);
-      }
-      if ((
-        apply.contains(ProfileResource.keybindings),
-        payload.documents[ProfileResource.keybindings]
-      )
-          case (true, final keybindings?)) {
-        files['keybindings.json'] = keybindings;
-      }
-      if ((
-        apply.contains(ProfileResource.tasks),
-        payload.documents[ProfileResource.tasks]
-      )
-          case (true, final tasks?)) {
-        files['tasks.json'] = tasks;
-      }
-      if (apply.contains(ProfileResource.snippets)) {
-        for (final MapEntry(:key, :value) in payload.snippets.entries) {
-          if (p.basename(key) != key) {
-            throw const FormatException('导入片段路径必须使用文件名。');
+    return _edit(
+        (catalog) async {
+          UserDataProfile? existing;
+          if (replaceId == null) {
+            _checkNameAvailable(catalog, effectiveName);
+          } else {
+            existing = _resolve(catalog, replaceId);
+            if (existing.id != replaceId ||
+                existing.name != effectiveName ||
+                existing.isDefault ||
+                existing.isTemporary) {
+              throw const FormatException('要更新的命名档案已变化，请重新选择。');
+            }
           }
-          files[p.join('snippets', key)] = value;
-        }
-      }
-      if (apply.contains(ProfileResource.globalState) &&
-          payload.uiState.isNotEmpty) {
-        final type =
-            await FileSystemEntity.type(target.uiStatePath, followLinks: false);
-        if (type != FileSystemEntityType.file &&
-            type != FileSystemEntityType.notFound) {
-          throw FileSystemException('档案界面状态目标不是普通文件', target.uiStatePath);
-        }
-        final storage =
-            ProfileUiStateFile(target.uiStatePath).read() ?? const {};
-        final content = jsonEncode({
-          'version': 1,
-          'storage': {...storage, ...payload.uiState},
-        });
-        if (utf8.encode(content).length > 64 * 1024) {
-          throw const FormatException('档案界面状态文件超过 64 KiB。');
-        }
-        files['ui-state.json'] = content;
-      }
-      if (apply.contains(ProfileResource.extensions)) {
-        _applyExtensionSelections(catalog, target.id, payload.extensions);
-      }
+          final resourceInheritance =
+              existing?.useDefaultResources ?? const <ProfileResource>{};
+          final apply = choices.difference(resourceInheritance);
+          if (apply.isEmpty) {
+            throw const FormatException('请选择至少一项可导入的资源。');
+          }
+          final target = _named(
+            existing?.id ?? _newId(),
+            effectiveName,
+            payload.icon ?? existing?.icon ?? UserDataProfile.defaultIcon,
+            useDefaultResources: resourceInheritance,
+          );
+          final files = <String, String>{};
+          if ((
+            apply.contains(ProfileResource.settings),
+            payload.documents[ProfileResource.settings]
+          )
+              case (true, final settings?)) {
+            report(
+                (phase: ProfileImportPhase.prepare, resource: 'settings.json'));
+            files['settings.json'] =
+                await _importSettings(settings, target.settingsPath);
+          }
+          if ((
+            apply.contains(ProfileResource.keybindings),
+            payload.documents[ProfileResource.keybindings]
+          )
+              case (true, final keybindings?)) {
+            files['keybindings.json'] = keybindings;
+          }
+          if ((
+            apply.contains(ProfileResource.tasks),
+            payload.documents[ProfileResource.tasks]
+          )
+              case (true, final tasks?)) {
+            files['tasks.json'] = tasks;
+          }
+          if (apply.contains(ProfileResource.snippets)) {
+            for (final MapEntry(:key, :value) in payload.snippets.entries) {
+              if (p.basename(key) != key) {
+                throw const FormatException('导入片段路径必须使用文件名。');
+              }
+              files[p.join('snippets', key)] = value;
+            }
+          }
+          if (apply.contains(ProfileResource.globalState) &&
+              payload.uiState.isNotEmpty) {
+            report(
+                (phase: ProfileImportPhase.prepare, resource: 'ui-state.json'));
+            final type = await FileSystemEntity.type(target.uiStatePath,
+                followLinks: false);
+            if (type != FileSystemEntityType.file &&
+                type != FileSystemEntityType.notFound) {
+              throw FileSystemException('档案界面状态目标不是普通文件', target.uiStatePath);
+            }
+            final storage =
+                ProfileUiStateFile(target.uiStatePath).read() ?? const {};
+            final content = jsonEncode({
+              'version': 1,
+              'storage': {...storage, ...payload.uiState},
+            });
+            if (utf8.encode(content).length > 64 * 1024) {
+              throw const FormatException('档案界面状态文件超过 64 KiB。');
+            }
+            files['ui-state.json'] = content;
+          }
+          if (apply.contains(ProfileResource.extensions)) {
+            report((phase: ProfileImportPhase.prepare, resource: '扩展清单'));
+            _applyExtensionSelections(catalog, target.id, payload.extensions);
+          }
 
-      final pending = ProfileImportFiles(target.location);
-      transaction = pending;
-      await pending.apply(files);
-      if (existing == null) {
-        catalog.profiles.add(target);
-      } else {
-        catalog.profiles[catalog.profiles
-            .indexWhere((profile) => profile.id == target.id)] = target;
-      }
-      return target;
-    }, rollback: () async {
-      await transaction?.rollback();
-    });
-    await transaction?.finish();
-    return saved;
+          final pending = ProfileImportFiles(
+            target.location,
+            token: token,
+            marker: _importMarker,
+            progress: report,
+          );
+          transaction = pending;
+          await pending.apply(files);
+          if (existing == null) {
+            catalog.profiles.add(target);
+          } else {
+            catalog.profiles[catalog.profiles
+                .indexWhere((profile) => profile.id == target.id)] = target;
+          }
+          report((phase: ProfileImportPhase.catalog, resource: null));
+          return target;
+        },
+        rollback: () async {
+          await transaction?.rollback();
+        },
+        importToken: token,
+        afterCommit: () async {
+          report((phase: ProfileImportPhase.committed, resource: null));
+          await transaction?.finish();
+        });
   }
 
   Future<String> _importSettings(String incoming, String path) async {
@@ -689,7 +714,24 @@ class UserDataProfileStore {
         .join();
   }
 
-  Future<_ProfileCatalog> _readCatalog() async {
+  bool get _hasPendingImport =>
+      FileSystemEntity.typeSync(_importMarker.path, followLinks: false) !=
+      FileSystemEntityType.notFound;
+
+  Future<_ProfileCatalog> _readCatalog() => _hasPendingImport
+      ? _withCatalogLock(_readCatalogUnderLock)
+      : _readCatalogFile();
+
+  Future<_ProfileCatalog> _readCatalogUnderLock() {
+    if (!_hasPendingImport) return _readCatalogFile();
+    return _readCatalogFile().then((catalog) async {
+      await ProfileImportFiles.recover(_importMarker,
+          committed: catalog.lastImport);
+      return catalog;
+    });
+  }
+
+  Future<_ProfileCatalog> _readCatalogFile() async {
     if (!await _file.exists()) {
       return (
         profiles: <UserDataProfile>[],
@@ -697,6 +739,7 @@ class UserDataProfileStore {
         temporaryWindows: <String, Set<String>>{},
         profileExtensions: <String, Map<String, ProfileExtensionSelection>>{},
         sharedExtensions: <String, ProfileExtensionSelection>{},
+        lastImport: null,
       );
     }
     final data = jsonDecode(await _file.readAsString());
@@ -804,12 +847,18 @@ class UserDataProfileStore {
           sharedExtensions.addAll(parseProfileExtensionSelections(shared));
         }
       }
+      final lastImport = data['lastProfileImport'];
+      if (lastImport != null &&
+          (lastImport is! String || !_validId.hasMatch(lastImport))) {
+        throw const FormatException('档案导入提交记录格式无效。');
+      }
       return (
         profiles: profiles,
         workspaces: workspaces,
         temporaryWindows: temporaryWindows,
         profileExtensions: profileExtensions,
         sharedExtensions: sharedExtensions,
+        lastImport: lastImport as String?,
       );
     }
     throw const FormatException('配置档案登记表格式无效。');
@@ -818,7 +867,69 @@ class UserDataProfileStore {
   Future<T> _edit<T>(
     FutureOr<T> Function(_ProfileCatalog) change, {
     Future<void> Function()? rollback,
-  }) async {
+    String? importToken,
+    Future<void> Function()? afterCommit,
+  }) =>
+      _withCatalogLock(() async {
+        final catalog = await _readCatalogUnderLock();
+        final lastImport = importToken ?? catalog.lastImport;
+        final T result;
+        try {
+          result = await change(catalog);
+          final temporary = File('${_file.path}.tmp');
+          await temporary.writeAsString(
+            jsonEncode({
+              'version': _version,
+              if (lastImport != null) 'lastProfileImport': lastImport,
+              'profiles': [
+                for (final row in catalog.profiles)
+                  {
+                    'id': row.id,
+                    'name': row.name,
+                    'icon': row.icon,
+                    if (row.isTemporary) 'temporary': true,
+                    if (row.useDefaultResources.isNotEmpty)
+                      'useDefaultFlags': {
+                        for (final resource in ProfileResource.values)
+                          if (row.useDefaultResources.contains(resource))
+                            resource.name: true,
+                      },
+                  },
+              ],
+              if (catalog.profileExtensions.isNotEmpty ||
+                  catalog.sharedExtensions.isNotEmpty)
+                'profileExtensions': {
+                  'byProfile': {
+                    for (final entry in catalog.profileExtensions.entries)
+                      if (entry.value.isNotEmpty)
+                        entry.key: entry.value.values
+                            .map((row) => row.toJson(catalog: true))
+                            .toList(),
+                  },
+                  'shared': catalog.sharedExtensions.values
+                      .map((row) => row.toJson())
+                      .toList(),
+                },
+              if (catalog.workspaces.isNotEmpty)
+                'workspaces': catalog.workspaces,
+              if (catalog.temporaryWindows.isNotEmpty)
+                'temporaryWindows': {
+                  for (final entry in catalog.temporaryWindows.entries)
+                    entry.key: entry.value.toList(),
+                },
+            }),
+            flush: true,
+          );
+          await temporary.rename(_file.path);
+        } catch (_) {
+          await rollback?.call();
+          rethrow;
+        }
+        if (afterCommit != null) await afterCommit();
+        return result;
+      });
+
+  Future<T> _withCatalogLock<T>(Future<T> Function() action) async {
     final key = _file.path;
     final previous = _pendingWrites[key];
     final completed = Completer<void>();
@@ -829,55 +940,7 @@ class UserDataProfileStore {
       final lock = await File('$key.lock').open(mode: FileMode.append);
       try {
         await lock.lock(FileLock.blockingExclusive);
-        final catalog = await _readCatalog();
-        final result = await change(catalog);
-        final temporary = File('$key.tmp');
-        await temporary.writeAsString(
-          jsonEncode({
-            'version': _version,
-            'profiles': [
-              for (final row in catalog.profiles)
-                {
-                  'id': row.id,
-                  'name': row.name,
-                  'icon': row.icon,
-                  if (row.isTemporary) 'temporary': true,
-                  if (row.useDefaultResources.isNotEmpty)
-                    'useDefaultFlags': {
-                      for (final resource in ProfileResource.values)
-                        if (row.useDefaultResources.contains(resource))
-                          resource.name: true,
-                    },
-                },
-            ],
-            if (catalog.profileExtensions.isNotEmpty ||
-                catalog.sharedExtensions.isNotEmpty)
-              'profileExtensions': {
-                'byProfile': {
-                  for (final entry in catalog.profileExtensions.entries)
-                    if (entry.value.isNotEmpty)
-                      entry.key: entry.value.values
-                          .map((row) => row.toJson(catalog: true))
-                          .toList(),
-                },
-                'shared': catalog.sharedExtensions.values
-                    .map((row) => row.toJson())
-                    .toList(),
-              },
-            if (catalog.workspaces.isNotEmpty) 'workspaces': catalog.workspaces,
-            if (catalog.temporaryWindows.isNotEmpty)
-              'temporaryWindows': {
-                for (final entry in catalog.temporaryWindows.entries)
-                  entry.key: entry.value.toList(),
-              },
-          }),
-          flush: true,
-        );
-        await temporary.rename(key);
-        return result;
-      } catch (_) {
-        await rollback?.call();
-        rethrow;
+        return await action();
       } finally {
         await lock.close();
       }

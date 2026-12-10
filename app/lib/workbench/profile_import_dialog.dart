@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'code_profile_export.dart';
 import 'code_profile_import.dart';
 import 'profile_import_payload.dart';
+import 'profile_import_progress.dart';
 import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
 
@@ -32,6 +33,7 @@ class _ProfileImportDialogState extends State<ProfileImportDialog> {
   late Future<List<FileSystemEntity>> _files = _list(_home);
   ProfileImportPayload? _payload;
   String? _error;
+  ProfileImportProgress? _progress;
   bool _busy = false;
 
   @override
@@ -58,6 +60,7 @@ class _ProfileImportDialogState extends State<ProfileImportDialog> {
     setState(() {
       _busy = true;
       _error = null;
+      _progress = null;
     });
     try {
       await action();
@@ -65,6 +68,9 @@ class _ProfileImportDialogState extends State<ProfileImportDialog> {
       if (mounted) {
         setState(() {
           _error = switch (error) {
+            ProfileImportException() => error.toString(),
+            _ when _progress != null =>
+              ProfileImportException(_progress!, error).toString(),
             FormatException(:final message) => message,
             FileSystemException(:final message, :final path) =>
               path == null ? message : '$message ($path)',
@@ -105,7 +111,13 @@ class _ProfileImportDialogState extends State<ProfileImportDialog> {
         });
       });
 
+  void _trackProgress(ProfileImportProgress progress) {
+    if (mounted) setState(() => _progress = progress);
+  }
+
   Future<void> _apply() => _perform(() async {
+        _trackProgress(
+            (phase: ProfileImportPhase.confirmation, resource: null));
         final payload = _payload;
         if (payload == null) return;
         final name = _name.text.trim();
@@ -148,6 +160,7 @@ class _ProfileImportDialogState extends State<ProfileImportDialog> {
           name: name,
           selected: _selected,
           replaceId: existing?.id,
+          onProgress: _trackProgress,
         );
         if (mounted) Navigator.of(context).pop(imported);
       });
@@ -283,6 +296,15 @@ class _ProfileImportDialogState extends State<ProfileImportDialog> {
                           },
                   ),
               ],
+              if (_busy)
+                if (_progress case final progress?)
+                  Text(
+                    [
+                      progress.phase.label,
+                      if (progress.resource case final resource?) resource,
+                    ].join(' · '),
+                    key: const ValueKey('profile-import-progress'),
+                  ),
               if (_error case final error?)
                 Text(
                   error,
