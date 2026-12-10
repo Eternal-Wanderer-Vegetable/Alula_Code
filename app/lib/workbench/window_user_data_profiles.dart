@@ -7,10 +7,17 @@ import 'user_data_profile_store.dart';
 /// journal itself stays at the same path when the window changes profile.
 class WindowUserDataProfiles {
   WindowUserDataProfiles._(
-      this.store, this.current, this._selection, this._sessionPath);
+      this.store, this._current, this._selection, this._sessionPath);
 
   final UserDataProfileStore store;
-  final UserDataProfile current;
+  UserDataProfile _current;
+  UserDataProfile get current => _current;
+
+  /// Updates resource references without changing the window's selected ID.
+  void updateCurrent(UserDataProfile profile) {
+    if (profile.id == _current.id) _current = profile;
+  }
+
   final File _selection;
   final String _sessionPath;
 

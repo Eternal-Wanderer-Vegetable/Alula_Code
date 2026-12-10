@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-15 / feat-029 档案设置与键位资源（Issue #226）
+
+- Settings 与 Keyboard Shortcuts 分别支持默认档案共享。切换路径后主窗设置和主辅窗口快捷键热更新，关闭共享后恢复使用自己的原文件。Windows Release 复验 A → B → A、默认资源热更新及辅助窗口系统注册。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-profile-settings-keybindings.md)
+
 ### P07 CFG-13 / feat-029 用户任务配置（Issue #225）
 
 - 命令面板和首选项打开当前档案的用户任务文件。首次创建提供四种模板，取消保留原状态，原子发布保留竞争创建的现有文件。三种工作区形态及只读失败已复验。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-user-tasks.md)

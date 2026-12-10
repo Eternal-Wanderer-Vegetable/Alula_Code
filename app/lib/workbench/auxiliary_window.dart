@@ -45,6 +45,8 @@ import 'window_chrome_configuration.dart';
 
 const auxiliaryLockedScrollingMethod = 'alula_locked_scrolling_v1';
 const auxiliaryLockedScrollHoldMethod = 'alula_locked_scroll_hold_v1';
+const auxiliaryKeybindingsResourceChangedMethod =
+    'alula_auxiliary_keybindings_resource_changed_v1';
 
 /// 辅助窗口启动载荷。businessId 标记区分辅助引擎与主引擎。
 class AuxiliaryWindowPayload {
@@ -344,6 +346,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   WorkspaceWatcher? _keybindingsWatcher;
   Timer? _keybindingsReloadTimer;
   int _keybindingsReloadGeneration = 0;
+  String? _holdKeybindingsPath;
   String? _appliedKeybindingsText;
   DesktopKeyboardLayout? _desktopKeyboardLayout;
   late final _defaultGroupFocusBindings = KeybindingSet.load();
@@ -575,6 +578,12 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           _acceptOwnerScrollMotion(call.arguments);
           return null;
         }
+        if (call.method == auxiliaryKeybindingsResourceChangedMethod) {
+          if (call.arguments case final String path) {
+            _useAuxiliaryKeybindingsFile(path);
+          }
+          return null;
+        }
         if (call.method == auxiliarySystemWideTriggerMethod) {
           final binding = _systemWideBindings[call.arguments]?.binding;
           if (mounted && !_closing && binding != null) {
@@ -695,26 +704,41 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     final owner = _mainWindowController;
     final windowId = _windowController?.windowId;
     if (owner == null || windowId == null) return;
+    final generation = _keybindingsReloadGeneration;
     try {
       final path = await owner.invokeMethod<String>(
         auxiliaryLockedScrollHoldMethod,
         {'windowId': windowId, 'keybindings': true},
       );
-      if (!mounted || _closing || path == null) return;
-      final store = KeybindingsStore(path: path);
-      _appliedKeybindingsText = store.tryLoadText();
-      _holdKeybindings = KeybindingSet.load(userJson: _appliedKeybindingsText)
-        ..keyboardLayout = _desktopKeyboardLayout?.currentLayout;
-      _desktopKeyboardLayout ??= DesktopKeyboardLayout((layout) {
-        _clearAuxiliaryHoldChord();
-        setState(() => _holdKeybindings?.keyboardLayout = layout);
-        unawaited(_publishSystemWideBindings());
-      });
-      unawaited(_publishSystemWideBindings());
-      _watchAuxiliaryKeybindings(store);
+      if (generation == _keybindingsReloadGeneration && path != null) {
+        _useAuxiliaryKeybindingsFile(path);
+      }
     } on Object {
       // Editing stays available if the main engine is already closing.
     }
+  }
+
+  void _useAuxiliaryKeybindingsFile(String path) {
+    if (!mounted || _closing || path == _holdKeybindingsPath) return;
+    _holdKeybindingsPath = path;
+    _keybindingsReloadGeneration++;
+    _keybindingsReloadTimer?.cancel();
+    _keybindingsReloadTimer = null;
+    _clearAuxiliaryHoldChord();
+    final store = KeybindingsStore(path: path);
+    final text = store.tryLoadText();
+    setState(() {
+      _appliedKeybindingsText = text;
+      _holdKeybindings = KeybindingSet.load(userJson: text)
+        ..keyboardLayout = _desktopKeyboardLayout?.currentLayout;
+    });
+    _desktopKeyboardLayout ??= DesktopKeyboardLayout((layout) {
+      _clearAuxiliaryHoldChord();
+      setState(() => _holdKeybindings?.keyboardLayout = layout);
+      unawaited(_publishSystemWideBindings());
+    });
+    unawaited(_publishSystemWideBindings());
+    _watchAuxiliaryKeybindings(store);
   }
 
   void _watchAuxiliaryKeybindings(KeybindingsStore store) {

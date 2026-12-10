@@ -1203,7 +1203,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ModalEditorUseMode _modalEditorUseMode = ModalEditorUseMode.some;
   late final _profileStore = widget.windowProfiles?.store ??
       UserDataProfileStore(
-        UserDataProfile.defaultProfile(p.dirname(_userKeybindingsPath)),
+        UserDataProfile.defaultProfile(widget.keybindingsStore.profileDirectory),
       );
   String get _activeProfileId =>
       widget.windowProfiles?.current.id ?? UserDataProfile.defaultId;
@@ -1218,6 +1218,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
   late String _selectedProfileId = _activeProfileId;
   bool _profileSwitchPending = false;
+  int _profileResourceReloadGeneration = 0;
   GitCli? _git;
   bool _gitReady = false;
   int _gitRefreshGeneration = 0;
@@ -22579,8 +22580,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) {
     return UserDataProfilesEditor(
       store: _profileStore,
-      settingsPath: _userSettingsPath,
-      keybindingsPath: _userKeybindingsPath,
+      settingsPath: () => _userSettingsPath,
+      keybindingsPath: () => _userKeybindingsPath,
+      onProfileSaved: (profile) async {
+        if (profile.id == _activeProfileId) await _reloadProfileResources();
+      },
       activeId: _activeProfileId,
       workspace: _profileWorkspace,
       onSwitch: widget.windowProfiles != null &&
@@ -22592,6 +22596,58 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       onSelect: (id) => _selectedProfileId = id,
       focusNode: focusNode,
     );
+  }
+
+  String? get _watchedProfileCatalog =>
+      widget.windowProfiles?.current.isDefault == false
+          ? _profileStore.catalogPath
+          : null;
+
+  Future<void> _reloadProfileResources() async {
+    final profiles = widget.windowProfiles;
+    if (profiles == null || profiles.current.isDefault) return;
+    final generation = ++_profileResourceReloadGeneration;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        generation == _profileResourceReloadGeneration;
+    try {
+      final profile = await profiles.store.resolveProfile(profiles.current.id);
+      if (!isCurrent() || profile.id != profiles.current.id) return;
+      final previousSettings = _userSettingsPath;
+      final previousKeys = _userKeybindingsPath;
+      profiles.updateCurrent(profile);
+      widget.keybindingsStore.updateProfile(profile);
+      final settingsChanged = !_pathsEqual(previousSettings, _userSettingsPath);
+      final keysChanged = !_pathsEqual(previousKeys, _userKeybindingsPath);
+      if (settingsChanged || keysChanged) _attachConfigurationWatchers();
+      if (settingsChanged) {
+        _explorerSettings = null;
+        _reloadExplorerSettings();
+        _offerTitleBarRestart();
+      }
+      if (keysChanged) {
+        _keybindingsReloadGeneration++;
+        _keybindingsTableRevision.value++;
+        unawaited(_reloadUserKeybindings());
+        for (final id in _auxiliaryWindowIds) {
+          unawaited(_sendAuxiliarySystemWide(
+            id,
+            auxiliaryKeybindingsResourceChangedMethod,
+            _userKeybindingsPath,
+          ));
+        }
+      }
+    } on Exception catch (error) {
+      if (isCurrent()) {
+        _notifyOperationFailure(
+          message: '无法更新配置档案的资源引用：$error',
+          source: '配置档案',
+          sourceId: 'alula.profiles',
+        );
+      }
+    }
   }
 
   Future<void> _pickProfile({bool openInNewWindow = false}) async {
@@ -28027,7 +28083,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   UserLanguageSnippets get _userLanguageSnippets =>
-      UserLanguageSnippets(p.join(p.dirname(_userSettingsPath), 'snippets'));
+      UserLanguageSnippets(p.join(widget.keybindingsStore.profileDirectory, 'snippets'));
 
   Future<void> _configureUserSnippets() async {
     if (!mounted ||
@@ -34259,12 +34315,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   bool _readStablePeekSetting() {
-    final path = p.join(
-      p.dirname(widget.keybindingsStore.resolvePath()),
-      'settings.json',
-    );
     try {
-      final settings = jsonDecode(File(path).readAsStringSync());
+      final settings = jsonDecode(File(_userSettingsPath).readAsStringSync());
       return settings is Map<String, Object?> &&
           settings['editor.stablePeek'] == true;
     } on FileSystemException {
@@ -36316,11 +36368,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Iterable<String> get _reloadableConfigurationPaths sync* {
     yield* _configurationPaths;
     yield _userKeybindingsPath;
+    if (_watchedProfileCatalog case final path?) yield path;
   }
 
   Iterable<String> get _externalConfigurationPaths => [
         _userSettingsPath,
         _userKeybindingsPath,
+        if (_watchedProfileCatalog case final path?) path,
         if (_workspaceFile case final file?) file.path,
       ].where((path) => containingWorkspaceRoot(_workspaceRoots, path) == null);
 
@@ -36357,6 +36411,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _pendingExternalConfigurationPaths.clear();
     if (!mounted || _disposing || paths.isEmpty) return;
 
+    if (paths.remove(_watchedProfileCatalog)) {
+      unawaited(_reloadProfileResources());
+    }
     if (paths.remove(_userKeybindingsPath)) {
       unawaited(_reloadUserKeybindings());
     }

@@ -26,6 +26,8 @@ class UserDataProfileStore {
   final UserDataProfile defaultProfile;
   final File _file;
 
+  String get catalogPath => _file.path;
+
   Future<List<UserDataProfile>> load({String? activeTemporaryId}) async {
     final catalog = await _readCatalog();
     final profiles = catalog.profiles
@@ -106,6 +108,7 @@ class UserDataProfileStore {
     required String icon,
     bool retainTemporary = false,
     String? workspace,
+    Map<ProfileResource, bool> resourceInheritance = const {},
   }) {
     final effectiveName = name.trim();
     if (effectiveName.isEmpty) {
@@ -121,7 +124,15 @@ class UserDataProfileStore {
         throw FormatException('配置档案「$effectiveName」已存在。');
       }
       if (id == null) {
-        final created = _named(_newId(), effectiveName, icon);
+        final created = _named(
+          _newId(),
+          effectiveName,
+          icon,
+          useDefaultResources: {
+            for (final entry in resourceInheritance.entries)
+              if (entry.value) entry.key,
+          },
+        );
         profiles.add(created);
         return created;
       }
@@ -139,6 +150,12 @@ class UserDataProfileStore {
         effectiveName,
         icon,
         isTemporary: temporary && !retainTemporary,
+        useDefaultResources: {
+          for (final resource in ProfileResource.values)
+            if (resourceInheritance[resource] ??
+                profiles[index].useDefaultResources.contains(resource))
+              resource,
+        },
       );
       profiles[index] = updated;
       return updated;
@@ -250,13 +267,16 @@ class UserDataProfileStore {
     String name,
     String icon, {
     bool isTemporary = false,
+    Set<ProfileResource> useDefaultResources = const {},
   }) =>
       UserDataProfile.named(
         id: id,
         name: name,
         icon: icon,
         location: p.join(defaultProfile.location, 'profiles', id),
+        defaultLocation: defaultProfile.location,
         isTemporary: isTemporary,
+        useDefaultResources: Set.unmodifiable(useDefaultResources),
       );
 
   String _newId() {
@@ -290,8 +310,28 @@ class UserDataProfileStore {
                 name.trim().isNotEmpty &&
                 ids.add(id) &&
                 names.add(name)) {
-          profiles.add(
-              _named(id, name, icon, isTemporary: row['temporary'] == true));
+          final flags = row['useDefaultFlags'];
+          if (flags != null && flags is! Map<String, dynamic>) {
+            throw const FormatException('配置档案资源共享标记格式无效。');
+          }
+          final resources = <ProfileResource>{};
+          if (flags is Map<String, dynamic>) {
+            for (final resource in ProfileResource.values) {
+              final flag = flags[resource.name];
+              if (flag == true) {
+                resources.add(resource);
+              } else if (flag != null && flag != false) {
+                throw const FormatException('配置档案资源共享标记必须为布尔值。');
+              }
+            }
+          }
+          profiles.add(_named(
+            id,
+            name,
+            icon,
+            isTemporary: row['temporary'] == true,
+            useDefaultResources: resources,
+          ));
         } else {
           throw const FormatException('配置档案登记表包含无效或重复的档案。');
         }
@@ -367,6 +407,12 @@ class UserDataProfileStore {
                   'name': row.name,
                   'icon': row.icon,
                   if (row.isTemporary) 'temporary': true,
+                  if (row.useDefaultResources.isNotEmpty)
+                    'useDefaultFlags': {
+                      for (final resource in ProfileResource.values)
+                        if (row.useDefaultResources.contains(resource))
+                          resource.name: true,
+                    },
                 },
             ],
             if (catalog.workspaces.isNotEmpty) 'workspaces': catalog.workspaces,
