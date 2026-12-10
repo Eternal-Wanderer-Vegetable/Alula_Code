@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-15 / feat-029 档案界面状态（Issue #229）
+
+- 依据固定版存储键提取可迁移界面状态，支持默认档案旧布局迁移、单档案保存及实时共享。桌面复验两工作区的脏缓冲区、选区和面板停靠位置各自恢复。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-profile-ui-state.md)
+
 ### P07 CFG-13、CFG-15 / feat-029 档案片段与用户任务（Issue #228）
 
 - Profiles 分别共享片段和任务，选择、打开、保存与监听跟随当前资源。旧选择器失效后停止应用，任务和片段文件仍保有各自的路径，项目资源保持工作区身份。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-profile-snippets-tasks.md)

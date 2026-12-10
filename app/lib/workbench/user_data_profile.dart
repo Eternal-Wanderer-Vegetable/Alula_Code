@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-enum ProfileResource { settings, keybindings, snippets, tasks }
+enum ProfileResource { settings, keybindings, snippets, tasks, globalState }
 
 /// The default profile adopts the existing user data directory in place.
 class UserDataProfile {
@@ -53,5 +53,7 @@ class UserDataProfile {
       p.join(_resourceDirectory(ProfileResource.snippets), 'snippets');
   String get tasksPath =>
       p.join(_resourceDirectory(ProfileResource.tasks), 'tasks.json');
+  String get uiStatePath =>
+      p.join(_resourceDirectory(ProfileResource.globalState), 'ui-state.json');
   String get sessionPath => p.join(location, 'session.json');
 }
