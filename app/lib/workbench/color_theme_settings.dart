@@ -6,6 +6,7 @@ import 'workbench_colors.dart';
 
 const colorThemeSettingKey = 'workbench.colorTheme';
 const detectColorSchemeSettingKey = 'window.autoDetectColorScheme';
+const detectHighContrastSettingKey = 'window.autoDetectHighContrast';
 
 String preferredThemeSettingKey(ColorThemeKind kind) => switch (kind) {
       ColorThemeKind.light => 'workbench.preferredLightColorTheme',
@@ -20,6 +21,8 @@ String preferredThemeSettingKey(ColorThemeKind kind) => switch (kind) {
 class ColorThemeSettings {
   ColorThemeSettings.read(ConfigurationLayers settings)
       : followSystem = settings.getValue(detectColorSchemeSettingKey) == true,
+        followHighContrast =
+            settings.getValue(detectHighContrastSettingKey) == true,
         _values = {
           for (final key in [
             colorThemeSettingKey,
@@ -29,6 +32,7 @@ class ColorThemeSettings {
         };
 
   final bool followSystem;
+  final bool followHighContrast;
   final Map<String, String> _values;
 
   String? valueFor(String key) => _values[key];
