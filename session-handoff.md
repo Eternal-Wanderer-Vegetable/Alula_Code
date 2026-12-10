@@ -4,8 +4,11 @@ Last Updated: 2026-12-10
 
 ## Current Objective
 
+- Issue #225 交付当前档案的用户任务文件、模板取消和原子初始化、工作区边界与只读保存复测。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-user-tasks.md)
+- 下一会话先核对 #225 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #226。
+
 - Issue #224 交付随附离线片段、语言入口、模板选择器和全文件原生撤销。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-bundled-snippets.md)
-- 下一会话先核对 #224 关联 PR 的最终提交检查与合并状态，合入 main 后推进 #225。
+- #224 已由 [PR #318](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/318) 合入 main。Windows Release 实际核对资源和模板，五个平台打包作业均通过。
 
 - Issue #223 交付全局与工作区片段发现、作用域和文件规则、候选排序及当前根更新。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-workspace-snippets.md)
 - #223 已由 [PR #317](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/317) 合入 main。Windows Release 复验了同前缀候选、外部更新、移除根及重开。

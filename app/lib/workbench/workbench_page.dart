@@ -185,6 +185,7 @@ import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
 import 'user_data_profiles_editor.dart';
 import 'user_language_snippets.dart';
+import 'user_task_templates.dart';
 import 'window_user_data_profiles.dart';
 import 'workspace_trust.dart';
 import 'workspace_trust_editor.dart';
@@ -1849,6 +1850,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '首选项',
       '配置片段 (Configure Snippets)',
       _configureUserSnippets,
+    );
+    reg(
+      'workbench.action.tasks.openUserTasks',
+      '任务',
+      '打开用户任务 (Open User Tasks)',
+      _openUserTasks,
     );
     if (widget.windowProfiles != null && widget.restartWorkbenchWindow != null) {
       reg(
@@ -6229,6 +6236,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             action(keybindingsTableName, keybindingsTableCommandId,
                 restoreFocus: false),
             action('配置片段', 'workbench.action.openSnippets',
+                restoreFocus: false),
+            action('任务', 'workbench.action.tasks.openUserTasks',
                 restoreFocus: false),
             action('配置档案', 'workbench.profiles.actions.manageProfiles',
                 restoreFocus: false),
@@ -22757,6 +22766,86 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       message: '无法切换配置档案：$detail',
       source: '配置档案',
       sourceId: 'alula.profiles',
+    );
+  }
+
+  Future<void> _openUserTasks() async {
+    final profileDirectory = p.dirname(_userSettingsPath);
+    final path = p.join(profileDirectory, 'tasks.json');
+    bool isCurrent() =>
+        mounted &&
+        _core != null &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        _pathsEqual(profileDirectory, p.dirname(_userSettingsPath));
+    if (!isCurrent()) return;
+
+    void reportFailure(String detail) {
+      if (!isCurrent()) return;
+      _notifyOperationFailure(
+        message: '无法打开用户任务配置 $path：$detail',
+        source: '任务',
+        sourceId: 'alula.tasks',
+      );
+    }
+
+    try {
+      final type = await FileSystemEntity.type(path);
+      if (!mounted || !isCurrent() || ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      if (_findOpenDocumentByPath(path) != null ||
+          type == FileSystemEntityType.file) {
+        await _openFileAndFocus(path);
+        return;
+      }
+      if (type != FileSystemEntityType.notFound) {
+        throw FileSystemException('目标不是普通文件', path);
+      }
+    } on FileSystemException catch (error) {
+      reportFailure(error.message);
+      return;
+    }
+
+    await QuickInput.show(
+      context,
+      hint: '选择任务模板',
+      items: [
+        for (final template in UserTaskTemplate.values)
+          QuickItem(
+            label: template.label,
+            description: template.description,
+            onRun: () async {
+              if (!isCurrent()) return;
+              try {
+                final staging =
+                    await Directory.systemTemp.createTemp('alula-user-task-');
+                try {
+                  final snapshot = File(p.join(staging.path, 'tasks.json'));
+                  await snapshot.writeAsString(template.jsonc, flush: true);
+                  if (!isCurrent()) return;
+                  Directory(profileDirectory).createSync(recursive: true);
+                  try {
+                    _core!.workspace.restoreFileSnapshot(path, snapshot.path, null);
+                  } on AlulaException catch (error) {
+                    // Another window or editor may have created the file while
+                    // this picker was open. Open those bytes as the working file.
+                    if (error.code != 'TargetChanged' || !File(path).existsSync()) {
+                      rethrow;
+                    }
+                  }
+                } finally {
+                  await staging.delete(recursive: true);
+                }
+                if (isCurrent()) await _openFileAndFocus(path);
+              } on FileSystemException catch (error) {
+                reportFailure(error.message);
+              } on AlulaException catch (error) {
+                reportFailure('${error.code} ${error.detail}');
+              }
+            },
+          ),
+      ],
     );
   }
 
