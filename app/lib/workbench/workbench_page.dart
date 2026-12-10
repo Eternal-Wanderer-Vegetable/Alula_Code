@@ -1112,6 +1112,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final Map<String, ({int sequence, List<OpenDoc> documents})>
       _auxiliaryCloseReceipts = {};
   StreamSubscription<void>? _auxiliaryWindowsSubscription;
+  WorkbenchColors? _announcedAuxiliaryColors;
+  int _auxiliaryColorRevision = 0;
   final AuxiliaryFocusContextRegistry _auxiliaryFocusRegistry =
       AuxiliaryFocusContextRegistry();
   final Completer<void> _auxiliaryWindowHandlersReady = Completer<void>();
@@ -25156,6 +25158,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         groupId: _mainGroupIdentity(self.windowId) ?? '${self.windowId}:editor',
       );
       await self.setWindowMethodHandler((call) async {
+        if (call.method == auxiliaryWorkbenchThemeMethod) {
+          final windowId = call.arguments;
+          if (windowId is! String || !_auxiliaryWindowIds.contains(windowId) ||
+              _auxiliaryCloseReceipts.containsKey(windowId)) {
+            return null;
+          }
+          return _auxiliaryWorkbenchThemeSnapshot(
+            _announcedAuxiliaryColors ?? WorkbenchColors.of(context),
+          );
+        }
         if (call.method == auxiliarySystemWideSyncMethod) {
           _syncAuxiliarySystemWide(call.arguments);
           return null;
@@ -25330,6 +25342,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await WindowController.fromWindowId(id).invokeMethod(method, argument);
     } on Exception {
       // The target can close after dispatch chose it.
+    }
+  }
+
+  Map<String, Object?> _auxiliaryWorkbenchThemeSnapshot(WorkbenchColors colors) => {
+        'themeId': colors.id,
+        'revision': _auxiliaryColorRevision,
+        'ownerId': _mainWindowController?.windowId,
+      };
+
+  Future<void> _broadcastAuxiliaryWorkbenchTheme(WorkbenchColors colors) async {
+    if (_announcedAuxiliaryColors?.id == colors.id) return;
+    _announcedAuxiliaryColors = colors;
+    _auxiliaryColorRevision++;
+    final snapshot = _auxiliaryWorkbenchThemeSnapshot(colors);
+    for (final windowId in _auxiliaryWindowIds.toList(growable: false)) {
+      try {
+        await WindowController.fromWindowId(windowId)
+            .invokeMethod(auxiliaryWorkbenchThemeMethod, snapshot)
+            .timeout(const Duration(seconds: 1));
+      } on Object {
+        // Windows registering or closing may not have a receiver yet.
+      }
     }
   }
 
@@ -25702,6 +25736,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _flushInput(doc, commitComposition: true);
       final payload = AuxiliaryWindowPayload.forDocument(
         mainWindowId: _mainWindowController?.windowId,
+        themeId: (_announcedAuxiliaryColors ?? WorkbenchColors.of(context)).id,
         path: doc.path,
         documentId: doc.id,
         sharedDocument: true,
@@ -38624,7 +38659,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         // Update the ancestor navigator's theme after this build. Existing
         // editors, dialogs, FocusNodes and the layout retain their identity.
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && !_disposing) applyColors(colors);
+          if (!mounted || _disposing) return;
+          applyColors(colors);
+          unawaited(_broadcastAuxiliaryWorkbenchTheme(colors));
         });
       }
     }
@@ -43984,6 +44021,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 编辑器区：标签条 + 编辑器 ----------
 
   Widget _buildEditorArea(EditorGroup g) {
+    final colors = WorkbenchColors.of(context);
+    final empty = g._activeInput == null;
+    final groupBorder = colors.borderSide('editorGroup.border');
+    final emptyFocusBorder = colors.borderSide('editorGroup.focusedEmptyBorder');
     final activeDoc = g.active;
     final searchEditor = activeDoc != null && _isSearchEditor(activeDoc);
     final mac = Theme.of(context).platform == TargetPlatform.macOS;
@@ -44036,7 +44077,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   _editorGroupDropHover?.draggedId == draggedId &&
                   (_editorGroupDropHover?.copyRequested ?? false),
               child: Container(
-        color: workbenchEditorBackground,
+        key: ValueKey('editor-group-surface-${g.region}'),
+        color: (empty ? colors['editorGroup.emptyBackground'] : null) ??
+            colors['editor.background'],
+        foregroundDecoration: BoxDecoration(
+          border: empty && g.region == _focusedRegion && emptyFocusBorder.style != BorderStyle.none
+              ? Border.fromBorderSide(emptyFocusBorder)
+              : (_groups.length > 1 ? Border(right: groupBorder, bottom: groupBorder) : null),
+        ),
         child: Column(
           children: [
             _buildTabStrip(g),
@@ -44249,6 +44297,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildBreadcrumb(EditorGroup g) {
+    final colors = WorkbenchColors.of(context);
     final active = g.active;
     final filePath = active?.path;
     if (!_breadcrumbsEnabled || active == null || filePath == null) {
@@ -44283,6 +44332,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return Container(
       key: ValueKey('breadcrumb-${g.region}'),
       height: 22,
+      color: colors['breadcrumb.background'],
       padding: const EdgeInsets.symmetric(horizontal: 10),
       alignment: Alignment.centerLeft,
       child: BreadcrumbNavigation(
@@ -45221,6 +45271,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildTabStrip(EditorGroup g) {
+    final colors = WorkbenchColors.of(context);
     final inputs = g._tabInputs;
     final groupLabels = EditorTabLabelPolicy.labelsFor([
       for (final doc in inputs)
@@ -45634,7 +45685,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       constraints: defaultSingleRow
           ? BoxConstraints.tightFor(height: linuxStandardRow ? 32 : 31)
           : const BoxConstraints(minHeight: 36),
-      color: workbenchEditorTabBackground,
+      color: colors[_visibleEditorTabMode.value == EditorTabMode.multiple
+          ? 'editorGroupHeader.tabsBackground'
+          : 'editorGroupHeader.noTabsBackground'],
+      foregroundDecoration: BoxDecoration(
+        border: Border(bottom: colors.borderSide('editorGroupHeader.tabsBorder')),
+      ),
       child: LayoutBuilder(
         builder: (context, bounds) {
           final tabReserve = visibleDocs.isEmpty ? 0.0 : 22.0;
@@ -45678,9 +45734,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 constraints: BoxConstraints(maxWidth: actionWidth),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: actions,
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: colors['icon.foreground'] ?? colors.foreground),
+                    child: IconButtonTheme(
+                      data: IconButtonThemeData(
+                        style: IconButton.styleFrom(
+                          foregroundColor: colors['icon.foreground'] ?? colors.foreground,
+                          disabledForegroundColor: colors['disabledForeground'],
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: actions,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -45691,7 +45758,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [strip, if (!linuxStandardRow) const Divider(height: 1)],
+      children: [
+        strip,
+        if (!linuxStandardRow)
+          Divider(
+            height: 1,
+            color: colors['editorGroupHeader.tabsBorder'] ?? colors['tab.border'],
+          ),
+      ],
     );
   }
 
@@ -45786,6 +45860,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final shrink = pinnedSizing == EditorPinnedTabSizing.shrink;
     final isActive = d.id == g._activeInputId;
     final isSelected = g._isTabSelected(d.id);
+    final colors = WorkbenchColors.of(context);
+    final tabColors = workbenchTabColors(
+      colors,
+      active: isActive,
+      selected: isSelected,
+      focusedGroup: g.region == _focusedRegion,
+    );
     final label = Tooltip(
       message: isSticky ? '$displayLabel（已固定）' : displayLabel,
       child: Semantics(
@@ -45797,6 +45878,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: workbenchEditorTabLabelStyle(defaultTargetPlatform).copyWith(
+            color: tabColors.foreground,
             fontStyle:
                 g.previewDocId == d.id ? FontStyle.italic : FontStyle.normal,
           ),
@@ -45849,16 +45931,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             right: 12,
                           ),
         decoration: BoxDecoration(
-          color: isActive
-              ? workbenchEditorBackground
-              : isSelected
-                  ? const Color(0xFF283245)
-                  : Colors.transparent,
-          border: isActive
-              ? const Border(
-                  top: BorderSide(color: workbenchEditorTabBorder, width: 2))
-              : const Border(
-                  top: BorderSide(color: Colors.transparent, width: 2)),
+          color: tabColors.background,
+          border: Border(
+            top: BorderSide(color: tabColors.top ?? Colors.transparent, width: 2),
+          ),
+        ),
+        foregroundDecoration: BoxDecoration(
+          border: Border(
+            right: colors.borderSide('tab.border'),
+            bottom: tabColors.bottom == null
+                ? BorderSide.none
+                : BorderSide(color: tabColors.bottom!),
+          ),
         ),
         child: compact
             ? Tooltip(
@@ -47306,6 +47390,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildEditor(EditorGroup g, {OpenDoc? view}) {
+    final colors = WorkbenchColors.of(context);
     // 为当前编辑视图补挂同步监听，回调依据有效锁定状态处理。
     _ensureScrollSyncListeners();
     final active = view ?? g.active;
@@ -47741,7 +47826,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 },
                                 style: workbenchEditorTextStyle(
                                   Theme.of(context).platform,
+                                  colors,
                                 ),
+                                colors: workbenchEditorInputColors(colors),
                                 minimumGutterWidth: workbenchEditorGutterWidth(
                                   Theme.of(context).platform,
                                 ),
@@ -47753,6 +47840,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           if (constraints.maxWidth >= 720) ...[
                             const SizedBox(width: 6),
                             EditorMinimap(
+                              backgroundColor: colors['minimap.background'] ?? colors['editor.background']!,
+                              foregroundColor: (colors['editor.foreground'] ?? colors.foreground)
+                                  .withValues(alpha: colors['minimap.foregroundOpacity']?.a),
+                              viewportColor: colors['minimapSlider.background'] ?? Colors.transparent,
                               inputWindow: active.inputWindow,
                               scrollController: active.editorScrollController,
                               syntaxDocumentId: active.id,

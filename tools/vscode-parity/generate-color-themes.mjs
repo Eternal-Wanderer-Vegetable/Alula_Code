@@ -30,6 +30,7 @@ const [{ Color }, { getColorRegistry }, { WORKBENCH_BACKGROUND }] = await Promis
   load('vs/base/common/color.js'),
   load('vs/platform/theme/common/colorRegistry.js'),
   load('vs/workbench/common/theme.js'),
+  load('vs/editor/common/core/editorColorRegistry.js'),
 ]);
 const colorIds = `
 foreground descriptionForeground disabledForeground focusBorder contrastBorder contrastActiveBorder
@@ -45,6 +46,11 @@ quickInput.background quickInput.foreground quickInputList.focusBackground quick
 input.background input.foreground input.border input.placeholderForeground inputValidation.infoForeground inputValidation.warningForeground inputValidation.errorForeground
 list.activeSelectionBackground list.activeSelectionForeground list.inactiveSelectionBackground list.inactiveSelectionForeground list.hoverBackground list.hoverForeground list.focusBackground list.focusForeground list.focusOutline list.focusAndSelectionOutline list.inactiveFocusOutline list.highlightForeground
 toolbar.hoverBackground toolbar.hoverOutline toolbar.activeBackground
+editor.background editor.foreground editor.selectionBackground editor.inactiveSelectionBackground editorCursor.foreground editorMultiCursor.secondary.foreground editorGutter.background editorLineNumber.foreground editorIndentGuide.background1 editorWhitespace.foreground
+editorGroup.border editorGroup.emptyBackground editorGroup.focusedEmptyBorder editorGroupHeader.tabsBackground editorGroupHeader.tabsBorder editorGroupHeader.noTabsBackground
+tab.activeBackground tab.activeForeground tab.inactiveBackground tab.inactiveForeground tab.unfocusedActiveBackground tab.unfocusedActiveForeground tab.unfocusedInactiveBackground tab.unfocusedInactiveForeground tab.selectedBackground tab.selectedForeground tab.selectedBorderTop tab.activeBorderTop tab.unfocusedActiveBorderTop tab.activeBorder tab.unfocusedActiveBorder tab.border
+breadcrumb.background breadcrumb.foreground breadcrumb.focusForeground breadcrumb.activeSelectionForeground
+icon.foreground minimap.background minimap.foregroundOpacity minimapSlider.background
 `.trim().split(/\s+/);
 const registered = new Set(getColorRegistry().getColors().map(({ id }) => id));
 for (const id of colorIds) assert.ok(registered.has(id), `Unknown color ID: ${id}`);

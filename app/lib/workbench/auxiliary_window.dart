@@ -42,7 +42,9 @@ import 'status_bar.dart';
 import 'system_wide_keybindings.dart';
 import 'window_caption_button.dart';
 import 'window_chrome_configuration.dart';
+import 'workbench_colors.dart';
 
+const auxiliaryWorkbenchThemeMethod = 'alula_auxiliary_workbench_theme_v1';
 const auxiliaryLockedScrollingMethod = 'alula_locked_scrolling_v1';
 const auxiliaryLockedScrollHoldMethod = 'alula_locked_scroll_hold_v1';
 const auxiliaryKeybindingsResourceChangedMethod =
@@ -54,6 +56,7 @@ class AuxiliaryWindowPayload {
     required this.isAuxiliary,
     this.path,
     this.mainWindowId,
+    this.themeId,
     this.documentId,
     this.sharedDocument = false,
     this.selection,
@@ -67,6 +70,7 @@ class AuxiliaryWindowPayload {
   final bool isAuxiliary;
   final String? path;
   final String? mainWindowId;
+  final String? themeId;
 
   /// Process-wide Rust document ID.
   final int? documentId;
@@ -82,6 +86,7 @@ class AuxiliaryWindowPayload {
   factory AuxiliaryWindowPayload.forDocument({
     String? path,
     String? mainWindowId,
+    String? themeId,
     int? documentId,
     bool sharedDocument = false,
     TextSelection? selection,
@@ -93,6 +98,7 @@ class AuxiliaryWindowPayload {
       isAuxiliary: true,
       path: path,
       mainWindowId: mainWindowId,
+      themeId: themeId,
       documentId: documentId,
       sharedDocument: sharedDocument,
       selection: selection,
@@ -122,6 +128,7 @@ class AuxiliaryWindowPayload {
         mainWindowId: mainWindowIdValue == null || mainWindowIdValue.isEmpty
             ? null
             : mainWindowIdValue,
+        themeId: map['themeId'] is String ? map['themeId'] as String : null,
         documentId: documentId is int && documentId > 0 ? documentId : null,
         sharedDocument: map['sharedDocument'] == true,
         selection: base is int && extent is int && base >= 0 && extent >= 0
@@ -140,6 +147,7 @@ class AuxiliaryWindowPayload {
         'businessId': businessId,
         'path': path ?? '',
         'mainWindowId': mainWindowId ?? '',
+        if (themeId != null) 'themeId': themeId,
         if (documentId != null) 'documentId': documentId,
         if (sharedDocument) 'sharedDocument': true,
         if (selection != null) 'selectionBase': selection!.baseOffset,
@@ -357,6 +365,8 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   int _auxiliaryHoldSequence = 0;
   WindowController? _windowController;
   WindowController? _mainWindowController;
+  late WorkbenchColors _colors = WorkbenchColors.forTheme(widget.payload.themeId);
+  int _latestWorkbenchThemeRevision = -1;
   Future<void> _focusEventQueue = Future<void>.value();
   int _focusEventSequence = 0;
   int _nativeFocusGeneration = 0;
@@ -554,6 +564,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       if (!mounted) return;
       _windowController = controller;
       await controller.setWindowMethodHandler((call) async {
+        if (call.method == auxiliaryWorkbenchThemeMethod) {
+          _acceptWorkbenchTheme(call.arguments);
+          return null;
+        }
         if (call.method == auxiliaryFocusContextMethod) {
           _acceptGlobalFocusSnapshot(call.arguments);
           return null;
@@ -636,6 +650,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       _acceptGlobalFocusSnapshot(initialSnapshot);
       if (!mounted) return;
       _focusContextConnected = true;
+      unawaited(_requestWorkbenchTheme(mainController, controller.windowId));
       unawaited(_loadAuxiliaryHoldKeybindings());
       _scheduleLockedScrollView();
       unawaited(_requestLockedScrolling(toggle: false));
@@ -658,6 +673,32 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     } on Object {
       // Main-window focus context is optional on platforms without the channel.
     }
+  }
+
+  Future<void> _requestWorkbenchTheme(WindowController owner, String windowId) async {
+    try {
+      final value = await owner.invokeMethod<Object?>(auxiliaryWorkbenchThemeMethod, windowId)
+          .timeout(const Duration(seconds: 1));
+      _acceptWorkbenchTheme(value);
+    } on Object {
+      // The owner may close during registration. Keep the launch theme.
+    }
+  }
+
+  void _acceptWorkbenchTheme(Object? value) {
+    if (!mounted || _closing || value is! Map) return;
+    final expectedOwner = _mainWindowController?.windowId ?? widget.payload.mainWindowId;
+    final revision = value['revision'];
+    final id = value['themeId'];
+    if (expectedOwner == null || value['ownerId'] != expectedOwner ||
+        revision is! int || revision <= _latestWorkbenchThemeRevision ||
+        id is! String) {
+      return;
+    }
+    final next = WorkbenchColors.forTheme(id);
+    if (next.id != id) return;
+    _latestWorkbenchThemeRevision = revision;
+    if (next.id != _colors.id) setState(() => _colors = next);
   }
 
   void _acceptLockedScrollingSnapshot(Object? value) {
@@ -2265,6 +2306,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         AuxiliaryWindowPayload.forDocument(
           mainWindowId:
               _mainWindowController?.windowId ?? widget.payload.mainWindowId,
+          themeId: _colors.id,
           path: tab.path,
           name: tab.name,
           documentId: tab.document.id,
@@ -2661,9 +2703,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           ? 'auxiliary-editor-tab-strip'
           : 'auxiliary-editor-tab-strip-${group.id}'),
       height: 32,
-      decoration: const BoxDecoration(
-        color: workbenchEditorTabBackground,
-        border: Border(bottom: BorderSide(color: Color(0xFF2B2B2B))),
+      padding: const EdgeInsets.only(bottom: 1),
+      color: _colors['editorGroupHeader.tabsBackground'],
+      foregroundDecoration: BoxDecoration(
+        border: Border(bottom: _colors.borderSide('editorGroupHeader.tabsBorder')),
       ),
       alignment: Alignment.centerLeft,
       child: SingleChildScrollView(
@@ -2685,6 +2728,12 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     final name = tab.name;
     final selected = identical(group.active, tab);
     final active = selected && identical(group, _activeGroup);
+    final tabColors = workbenchTabColors(
+      _colors,
+      active: selected,
+      selected: false,
+      focusedGroup: identical(group, _activeGroup),
+    );
     final activate = _acceptingView ? () => _activateTab(group, tab) : null;
     final suffix = '${group.id}-${tab.document.id}';
     return AuxiliaryTabDropTarget(
@@ -2707,20 +2756,22 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           label: tab.dirty ? '$name，未保存' : name,
           onTap: activate,
           child: Material(
-            color: selected
-                ? workbenchEditorBackground
-                : workbenchEditorTabBackground,
+            color: tabColors.background,
             child: InkWell(
               onTap: activate,
               excludeFromSemantics: true,
               child: Container(
-                foregroundDecoration: selected
-                    ? const BoxDecoration(
-                        border: Border(
-                            top: BorderSide(
-                                color: workbenchEditorTabBorder, width: 2)),
-                      )
-                    : null,
+                foregroundDecoration: BoxDecoration(
+                  border: Border(
+                    top: tabColors.top == null
+                        ? BorderSide.none
+                        : BorderSide(color: tabColors.top!, width: 2),
+                    right: _colors.borderSide('tab.border'),
+                    bottom: tabColors.bottom == null
+                        ? BorderSide.none
+                        : BorderSide(color: tabColors.bottom!),
+                  ),
+                ),
                 padding: const EdgeInsetsDirectional.only(start: 6, end: 6.5),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -2748,7 +2799,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                                     style: workbenchEditorTabLabelStyle(
                                       defaultTargetPlatform,
                                       auxiliary: true,
-                                    ),
+                                    ).copyWith(color: tabColors.foreground),
                                   ),
                                 ),
                               ),
@@ -2869,7 +2920,8 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                     scrollController: tab.scroll,
                     tabSize: 4,
                     semanticsLabel: '${tab.name} 辅助窗口编辑器',
-                    style: workbenchEditorTextStyle(defaultTargetPlatform),
+                    style: workbenchEditorTextStyle(defaultTargetPlatform, _colors),
+                    colors: workbenchEditorInputColors(_colors),
                     minimumGutterWidth:
                         workbenchEditorGutterWidth(defaultTargetPlatform),
                     decoration: workbenchEditorDecoration,
@@ -2927,9 +2979,15 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       height: titleHeight,
     );
     final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    final titleForeground = _colors['titleBar.activeForeground'] ?? _colors.foreground;
+    final hasFolder = _activeTab?.path != null;
+    final statusForeground = _colors[hasFolder
+        ? 'statusBar.foreground'
+        : 'statusBar.noFolderForeground'] ?? _colors.foreground;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: false),
+      themeAnimationDuration: Duration.zero,
+      theme: ThemeData.dark(useMaterial3: false).copyWith(extensions: [_colors]),
       builder: (context, child) => CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.f6, includeRepeats: false):
@@ -2959,13 +3017,16 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         ),
       ),
       home: Scaffold(
-        backgroundColor: workbenchEditorBackground,
+        backgroundColor: _colors['editor.background'],
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
               key: const ValueKey('auxiliary-title-row'),
-              color: workbenchEditorTabBackground,
+              color: _colors['titleBar.activeBackground'],
+              foregroundDecoration: BoxDecoration(
+                border: Border(bottom: _colors.borderSide('titleBar.border')),
+              ),
               height: titleHeight,
               padding: showCaptionButtons
                   ? EdgeInsets.zero
@@ -3001,6 +3062,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                         _compactMode ? Icons.fullscreen_exit : Icons.fullscreen,
                         size: 14,
                       ),
+                      color: titleForeground,
                       constraints: titleActionConstraints,
                       padding: EdgeInsets.zero,
                       visualDensity: VisualDensity.standard,
@@ -3032,6 +3094,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                       icon: const Icon(Icons.push_pin_outlined, size: 14),
                       selectedIcon: const Icon(Icons.push_pin, size: 14),
                       isSelected: _alwaysOnTop ?? false,
+                      color: titleForeground,
                       constraints: titleActionConstraints,
                       padding: EdgeInsets.zero,
                       visualDensity: VisualDensity.standard,
@@ -3063,7 +3126,8 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                               restoreMainFocus: showCaptionButtons,
                             ));
                           },
-                    icon: const Icon(Icons.close, size: 14),
+                    icon: Icon(Icons.close, size: 14,
+                        color: inputLocked ? _colors['disabledForeground'] : titleForeground),
                     constraints: BoxConstraints.tightFor(
                       width: captionButtonWidth,
                       height: titleHeight,
@@ -3120,11 +3184,12 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                   listenable: Listenable.merge([_statusBarFocus, _auxiliaryChord]),
                   builder: (context, _) => Container(
                     height: 22,
-                    color: workbenchEditorTabBackground,
+                    color: _colors[hasFolder ? 'statusBar.background' : 'statusBar.noFolderBackground']
+                        ?? _colors.background,
                     foregroundDecoration: _statusBarFocus.hasPrimaryFocus
                         ? BoxDecoration(
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.primary,
+                            border: Border.fromBorderSide(
+                              _colors.borderSide('statusBar.focusBorder'),
                             ),
                           )
                         : null,
@@ -3134,14 +3199,16 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                       children: [
                         if (_auxiliaryChord.value case final hint?)
                           Expanded(
-                            child: Text(hint, overflow: TextOverflow.ellipsis),
+                            child: Text(hint,
+                                style: TextStyle(color: statusForeground),
+                                overflow: TextOverflow.ellipsis),
                           ),
                         ValueListenableBuilder(
                           valueListenable: _caretPosition,
                           builder: (context, position, _) => Text(
                             '行 ${position.line}，列 ${position.column}',
                             key: const ValueKey('auxiliary-status-position'),
-                            style: const TextStyle(fontSize: 11),
+                            style: TextStyle(fontSize: 11, color: statusForeground),
                           ),
                         ),
                         if (_lockedScrolling) ...[
@@ -3175,8 +3242,10 @@ class _AuxiliaryResourceBar extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: workbenchEditorBackground,
+  Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
+    return Material(
+        color: colors['breadcrumb.background'],
         child: SizedBox(
           height: 22,
           child: Align(
@@ -3196,9 +3265,9 @@ class _AuxiliaryResourceBar extends StatelessWidget {
                         child: Text(
                           name,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: workbenchEditorForeground,
+                            color: colors['breadcrumb.foreground'] ?? colors.foreground,
                           ),
                         ),
                       ),
@@ -3210,6 +3279,7 @@ class _AuxiliaryResourceBar extends StatelessWidget {
           ),
         ),
       );
+  }
 }
 
 class _AuxiliaryTabDrag {
