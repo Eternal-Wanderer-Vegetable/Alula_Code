@@ -5,8 +5,14 @@ import 'dart:math';
 
 import 'package:path/path.dart' as p;
 
+import '../configuration/settings_metadata.dart';
+import 'jsonc.dart';
+import 'jsonc_edit.dart';
 import 'pinned_builtin_extensions.dart';
 import 'profile_extension_state.dart';
+import 'profile_import_files.dart';
+import 'profile_import_payload.dart';
+import 'profile_ui_state.dart';
 import 'user_data_profile.dart';
 
 String workspaceProfileKey(String path, {required bool workspaceFile}) =>
@@ -282,6 +288,158 @@ class UserDataProfileStore {
     }
   }
 
+  Future<UserDataProfile> importCodeProfile(
+    ProfileImportPayload payload, {
+    required String name,
+    required Set<ProfileResource> selected,
+    String? replaceId,
+  }) async {
+    final effectiveName = name.trim();
+    if (effectiveName.isEmpty || effectiveName.length > 256) {
+      throw const FormatException('请输入有效的配置档案名称。');
+    }
+    final choices = selected.intersection(payload.resources);
+    ProfileImportFiles? transaction;
+    final saved = await _edit((catalog) async {
+      UserDataProfile? existing;
+      if (replaceId == null) {
+        _checkNameAvailable(catalog, effectiveName);
+      } else {
+        existing = _resolve(catalog, replaceId);
+        if (existing.id != replaceId ||
+            existing.name != effectiveName ||
+            existing.isDefault ||
+            existing.isTemporary) {
+          throw const FormatException('要更新的命名档案已变化，请重新选择。');
+        }
+      }
+      final resourceInheritance =
+          existing?.useDefaultResources ?? const <ProfileResource>{};
+      final apply = choices.difference(resourceInheritance);
+      if (apply.isEmpty) {
+        throw const FormatException('请选择至少一项可导入的资源。');
+      }
+      final target = _named(
+        existing?.id ?? _newId(),
+        effectiveName,
+        payload.icon ?? existing?.icon ?? UserDataProfile.defaultIcon,
+        useDefaultResources: resourceInheritance,
+      );
+      final files = <String, String>{};
+      if ((
+        apply.contains(ProfileResource.settings),
+        payload.documents[ProfileResource.settings]
+      )
+          case (true, final settings?)) {
+        files['settings.json'] =
+            await _importSettings(settings, target.settingsPath);
+      }
+      if ((
+        apply.contains(ProfileResource.keybindings),
+        payload.documents[ProfileResource.keybindings]
+      )
+          case (true, final keybindings?)) {
+        files['keybindings.json'] = keybindings;
+      }
+      if ((
+        apply.contains(ProfileResource.tasks),
+        payload.documents[ProfileResource.tasks]
+      )
+          case (true, final tasks?)) {
+        files['tasks.json'] = tasks;
+      }
+      if (apply.contains(ProfileResource.snippets)) {
+        for (final MapEntry(:key, :value) in payload.snippets.entries) {
+          if (p.basename(key) != key) {
+            throw const FormatException('导入片段路径必须使用文件名。');
+          }
+          files[p.join('snippets', key)] = value;
+        }
+      }
+      if (apply.contains(ProfileResource.globalState) &&
+          payload.uiState.isNotEmpty) {
+        final type =
+            await FileSystemEntity.type(target.uiStatePath, followLinks: false);
+        if (type != FileSystemEntityType.file &&
+            type != FileSystemEntityType.notFound) {
+          throw FileSystemException('档案界面状态目标不是普通文件', target.uiStatePath);
+        }
+        final storage =
+            ProfileUiStateFile(target.uiStatePath).read() ?? const {};
+        final content = jsonEncode({
+          'version': 1,
+          'storage': {...storage, ...payload.uiState},
+        });
+        if (utf8.encode(content).length > 64 * 1024) {
+          throw const FormatException('档案界面状态文件超过 64 KiB。');
+        }
+        files['ui-state.json'] = content;
+      }
+      if (apply.contains(ProfileResource.extensions)) {
+        _applyExtensionSelections(catalog, target.id, payload.extensions);
+      }
+
+      final pending = ProfileImportFiles(target.location);
+      transaction = pending;
+      await pending.apply(files);
+      if (existing == null) {
+        catalog.profiles.add(target);
+      } else {
+        catalog.profiles[catalog.profiles
+            .indexWhere((profile) => profile.id == target.id)] = target;
+      }
+      return target;
+    }, rollback: () async {
+      await transaction?.rollback();
+    });
+    await transaction?.finish();
+    return saved;
+  }
+
+  Future<String> _importSettings(String incoming, String path) async {
+    Map<String, Object?> parseSettings(String text) {
+      if (text.trim().isEmpty) return {};
+      final parsed = decodeJsonc(text);
+      if (parsed is Map<String, Object?>) return parsed;
+      throw const FormatException('档案设置正文必须为 JSON 对象。');
+    }
+
+    bool machine(String key) => const {
+          'machine',
+          'application-machine',
+          'machine-overridable'
+        }.contains(settingSchema(key)['scope']);
+
+    var updated = incoming;
+    for (final key in parseSettings(incoming).keys.where(machine)) {
+      updated = JsoncPropertyEdit.remove([key]).apply(updated) ?? updated;
+    }
+
+    final type = await FileSystemEntity.type(path, followLinks: false);
+    if (type == FileSystemEntityType.notFound) return updated;
+    if (type != FileSystemEntityType.file) {
+      throw FileSystemException('档案设置目标不是普通文件', path);
+    }
+    final file = await File(path).open();
+    try {
+      const limit = 4 * 1024 * 1024;
+      final bytes = await file.read(limit + 1);
+      if (bytes.length > limit) {
+        throw const FormatException('目标档案的设置文件超过 4 MiB。');
+      }
+      final existing = parseSettings(utf8.decode(bytes));
+      for (final entry
+          in existing.entries.where((entry) => machine(entry.key))) {
+        updated =
+            JsoncPropertyEdit.set([entry.key], entry.value).apply(updated) ??
+                updated;
+      }
+    } finally {
+      await file.close();
+    }
+    return updated;
+  }
+
   String get localExtensionsDirectory =>
       p.join(defaultProfile.location, 'extensions');
 
@@ -363,17 +521,25 @@ class UserDataProfileStore {
     }
     final incoming = parseProfileExtensionSelections(jsonDecode(contents));
     return _edit((catalog) {
-      final owner = _extensionOwnerId(catalog, profileId);
-      final selections = catalog.profileExtensions.putIfAbsent(owner, () => {});
-      for (final entry in incoming.values) {
-        _putExtension(selections, entry.withState(applicationScoped: false));
-        if (entry.applicationScoped &&
-            !pinnedBuiltinExtensionVersions.containsKey(entry.id)) {
-          _putExtension(
-              catalog.sharedExtensions, entry.withState(disabled: false));
-        }
-      }
+      _applyExtensionSelections(
+          catalog, _extensionOwnerId(catalog, profileId), incoming);
     });
+  }
+
+  void _applyExtensionSelections(
+    _ProfileCatalog catalog,
+    String owner,
+    Map<String, ProfileExtensionSelection> incoming,
+  ) {
+    final selections = catalog.profileExtensions.putIfAbsent(owner, () => {});
+    for (final entry in incoming.values) {
+      _putExtension(selections, entry.withState(applicationScoped: false));
+      if (entry.applicationScoped &&
+          !pinnedBuiltinExtensionVersions.containsKey(entry.id)) {
+        _putExtension(
+            catalog.sharedExtensions, entry.withState(disabled: false));
+      }
+    }
   }
 
   String _extensionOwnerId(_ProfileCatalog catalog, String id) {

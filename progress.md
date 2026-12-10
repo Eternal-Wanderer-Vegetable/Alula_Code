@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-16 / feat-029 导入本地配置档案（Issue #233）
+
+- Profiles 可选择本地 `.code-profile` 并逐项查看、勾选。固定版实际导出的六类资源可创建或按确认更新命名档案。无效来源、取消同名更新及登记写入失败均复验了原状态。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import.md)
+
 ### P07 CFG-16 / feat-029 导出本地配置档案（Issue #232）
 
 - Profiles 针对所选档案预览六类资源与精确输出。全选及部分导出的 `.code-profile` 由固定版读回，Windows 桌面复验取消、只读失败保留原字节及重试。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-export.md)
