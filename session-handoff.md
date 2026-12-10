@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #244 交付工作台颜色定制的全局、主题限定和实时应用。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-04-workbench-color-customizations.md)
+- 核对 #244 独立 PR 的最终检查与合并状态，合入 `main` 后推进 #245。
+
 - Issue #243 交付高对比检测优先级、桌面信号与恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-high-contrast.md)
-- 核对 #243 独立 PR 的最终检查与合并状态，合入 `main` 后推进 #244。
+- #243 已由 [PR #343](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/343) 合入 main，issue 已关闭。
 
 - Issue #242 交付系统明暗检测、首选主题及切换命令。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-color-theme.md)
 - #242 已由 [PR #342](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/342) 合入 main，issue 已关闭。
@@ -973,6 +976,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Files
 
+- #244 的颜色定制解析位于 `app/lib/workbench/workbench_color_customizations.dart`，缺省注册表由 `tools/vscode-parity/generate-color-themes.mjs` 生成。
 - #243 的高对比优先级在 `app/lib/workbench/workbench_page.dart`，macOS AppKit 订阅在 `app/macos/Runner/MainFlutterWindow.swift`。
 - #242 的主题配置快照位于 `app/lib/workbench/color_theme_settings.dart`，工作台消费平台亮度，Windows 原生测试入口为 `app/integration_test/system_color_theme_windows_test.dart`。
 - #241 的分组和主题条目位于 `app/lib/workbench/color_theme_picker.dart`，预览和写入接入 `app/lib/workbench/workbench_page.dart`。
@@ -1408,7 +1412,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #243 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #244。
+- 核对 #244 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #245。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

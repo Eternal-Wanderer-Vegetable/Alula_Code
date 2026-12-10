@@ -5,13 +5,18 @@ import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const { values: { check, evidence }, positionals } = parseArgs({
+const { values: { check, evidence, customizations }, positionals } = parseArgs({
   allowPositionals: true,
-  options: { check: { type: 'boolean' }, evidence: { type: 'string' } },
+  options: {
+    check: { type: 'boolean' },
+    evidence: { type: 'string' },
+    customizations: { type: 'string' },
+  },
 });
 assert.equal(positionals.length, 1,
-  'Usage: node tools/vscode-parity/generate-color-themes.mjs <built Code-OSS checkout> [--check] [--evidence <file>]');
+  'Usage: node tools/vscode-parity/generate-color-themes.mjs <built Code-OSS checkout> [--check] [--evidence <file>] [--customizations <fixture>]');
 const [reference] = positionals;
+const fixture = customizations ? JSON.parse(await readFile(customizations, 'utf8')) : [];
 const root = resolve(reference);
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const inventory = JSON.parse(await readFile(join(repo, 'docs/plans/vscode-builtin-manifests.json'), 'utf8'));
@@ -52,8 +57,46 @@ tab.activeBackground tab.activeForeground tab.inactiveBackground tab.inactiveFor
 breadcrumb.background breadcrumb.foreground breadcrumb.focusForeground breadcrumb.activeSelectionForeground
 icon.foreground minimap.background minimap.foregroundOpacity minimapSlider.background
 `.trim().split(/\s+/);
-const registered = new Set(getColorRegistry().getColors().map(({ id }) => id));
-for (const id of colorIds) assert.ok(registered.has(id), `Unknown color ID: ${id}`);
+const registered = new Map(getColorRegistry().getColors().map(({ id, defaults }) => [id, defaults]));
+const schemes = ['light', 'dark', 'hcDark', 'hcLight'];
+const defaultRecipes = new Map();
+
+function recipe(value) {
+  if (value == null) return null;
+  if (value instanceof Color) {
+    const { r, g, b, a } = value.rgba;
+    return [(r << 16) | (g << 8) | b, a];
+  }
+  if (typeof value === 'string') {
+    if (value.startsWith('#')) return recipe(Color.fromHex(value));
+    registerRecipe(value);
+    return value;
+  }
+  switch (value.op) {
+    case 0: return ['lightness', recipe(value.value), -value.factor];
+    case 1: return ['lightness', recipe(value.value), value.factor];
+    case 2: return ['alpha', recipe(value.value), value.factor];
+    case 4: return ['oneOf', value.values.map(recipe)];
+    case 6:
+      registerRecipe(value.if);
+      return ['defined', value.if, recipe(value.then), recipe(value.else)];
+    default: throw new Error(`Unsupported pinned color transform: ${value.op}`);
+  }
+}
+
+function registerRecipe(id) {
+  assert.ok(registered.has(id), `Unknown color ID: ${id}`);
+  if (defaultRecipes.has(id)) return;
+  defaultRecipes.set(id, null);
+  const defaults = registered.get(id);
+  const byScheme = defaults && typeof defaults === 'object'
+    && 'light' in defaults && 'dark' in defaults;
+  defaultRecipes.set(id, schemes.map(scheme => recipe(byScheme ? defaults[scheme] : defaults)));
+}
+
+for (const id of colorIds) registerRecipe(id);
+const workbenchExplicitColors = new Map();
+const workbenchThemeSchemes = new Map();
 const workbenchColors = new Map();
 const workbenchBackgrounds = new Map();
 const argb = color => {
@@ -113,6 +156,11 @@ for (const manifest of inventory.manifests) {
       },
     });
     workbenchColors.set(theme.settingsId, colorIds.map(id => argb(theme.getColor(id))));
+    workbenchThemeSchemes.set(theme.settingsId, schemes.indexOf(theme.type));
+    workbenchExplicitColors.set(theme.settingsId, [...defaultRecipes.keys()].flatMap(id => {
+      const color = theme.getColor(id, false);
+      return color ? [[id, recipe(color)]] : [];
+    }));
     workbenchBackgrounds.set(theme.settingsId, argb(WORKBENCH_BACKGROUND(theme)));
     if (evidence) {
       let snapshot;
@@ -132,6 +180,22 @@ for (const manifest of inventory.manifests) {
         })),
         semanticHighlighting: theme.semanticHighlighting,
       });
+    }
+    for (const scenario of fixture) {
+      if (!Object.hasOwn(scenario.themes, theme.settingsId)) continue;
+      theme.setCustomColors(scenario.rules);
+      const values = scenario.ids.map(id => {
+        assert.ok(defaultRecipes.has(id), id);
+        const color = argb(theme.getColor(id));
+        return color === 'null' ? null : Number(color);
+      });
+      if (check) {
+        assert.deepEqual(values, scenario.themes[theme.settingsId],
+          `${scenario.name} / ${theme.settingsId}`);
+      } else {
+        scenario.themes[theme.settingsId] = values;
+      }
+      theme.setCustomColors({});
     }
   }
 }
@@ -182,14 +246,42 @@ const palette = Buffer.from([
   '',
 ].join('\n').replaceAll('"', "'"));
 const palettePath = join(repo, 'app/lib/workbench/workbench_color_values.g.dart');
+const dartLiteral = value => JSON.stringify(value).replaceAll('"', "'");
+const recipes = Buffer.from([
+  '// Generated by tools/vscode-parity/generate-color-themes.mjs.',
+  '// Source: ' + sourceRef,
+  '',
+  'const workbenchThemeSchemes = <String, int>{',
+  ...[...workbenchThemeSchemes].map(([id, scheme]) => {
+    assert.ok(scheme >= 0, id);
+    return `  ${dartLiteral(id)}: ${scheme},`;
+  }),
+  '};',
+  '',
+  'const workbenchColorRecipes = <String, List<Object?>>{',
+  ...[...defaultRecipes].map(([id, values]) => `  ${dartLiteral(id)}: ${dartLiteral(values)},`),
+  '};',
+  '',
+  'const workbenchExplicitColors = <String, Map<String, List<num>>>{',
+  ...[...workbenchExplicitColors].flatMap(([id, values]) => [
+    `  ${dartLiteral(id)}: {`,
+    ...values.map(([colorId, color]) => `    ${dartLiteral(colorId)}: ${dartLiteral(color)},`),
+    '  },',
+  ]),
+  '};',
+  '',
+].join('\n'));
+const recipesPath = join(repo, 'app/lib/workbench/workbench_color_recipes.g.dart');
 if (check) {
   assert.equal((await readFile(palettePath, 'utf8')).replaceAll('\r\n', '\n'), palette.toString('utf8'));
+  assert.equal((await readFile(recipesPath, 'utf8')).replaceAll('\r\n', '\n'), recipes.toString('utf8'));
   assert.deepEqual((await readdir(target)).sort(), [...files.keys()].sort());
   for (const [path, bytes] of files) {
     assert.ok((await readFile(join(target, path))).equals(bytes), `Asset differs: ${path}`);
   }
 } else {
   await writeFile(palettePath, palette);
+  await writeFile(recipesPath, recipes);
   await mkdir(target, { recursive: true });
   for (const [path, bytes] of files) await writeFile(join(target, path), bytes);
 }
@@ -198,4 +290,9 @@ if (evidence) {
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, json({ ...catalog, snapshots }));
 }
+for (const scenario of fixture) {
+  for (const theme of Object.keys(scenario.themes)) assert.ok(ids.has(theme), theme);
+}
+if (customizations && !check) await writeFile(customizations, json(fixture));
+if (customizations) console.log(`${fixture.length} customization scenarios matched the pinned loader`);
 console.log(`${entries.length} pinned themes, ${resources.size} theme assets, ${check ? 'verified' : 'generated'}`);

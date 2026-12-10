@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-04 / feat-029 工作台颜色定制（Issue #244）
+
+- 接入全局、精确及通配规则，按固定版解析 alpha、无效值和注册表缺省。Windows 同窗口热更新和实际像素对照验证半透明叠加、删除覆盖及活动栏颜色。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-04-workbench-color-customizations.md)
+
 ### P07 THM-03 / feat-029 系统高对比与主题恢复（Issue #243）
 
 - 高对比优先读取对应首选值，退出后恢复手动或当前普通明暗主题。Windows、macOS、Linux 的四组开关与多次状态按固定版对照。验证 Windows 桌面 runner 中正文、焦点和 Quick Input 边框。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-high-contrast.md)

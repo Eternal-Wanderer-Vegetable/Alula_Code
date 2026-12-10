@@ -57,6 +57,7 @@ class AuxiliaryWindowPayload {
     this.path,
     this.mainWindowId,
     this.themeId,
+    this.themeOverrides = const {},
     this.documentId,
     this.sharedDocument = false,
     this.selection,
@@ -71,6 +72,7 @@ class AuxiliaryWindowPayload {
   final String? path;
   final String? mainWindowId;
   final String? themeId;
+  final Map<String, int?> themeOverrides;
 
   /// Process-wide Rust document ID.
   final int? documentId;
@@ -87,6 +89,7 @@ class AuxiliaryWindowPayload {
     String? path,
     String? mainWindowId,
     String? themeId,
+    Map<String, int?> themeOverrides = const {},
     int? documentId,
     bool sharedDocument = false,
     TextSelection? selection,
@@ -99,6 +102,7 @@ class AuxiliaryWindowPayload {
       path: path,
       mainWindowId: mainWindowId,
       themeId: themeId,
+      themeOverrides: themeOverrides,
       documentId: documentId,
       sharedDocument: sharedDocument,
       selection: selection,
@@ -129,6 +133,7 @@ class AuxiliaryWindowPayload {
             ? null
             : mainWindowIdValue,
         themeId: map['themeId'] is String ? map['themeId'] as String : null,
+        themeOverrides: WorkbenchColors.decodeWindowOverrides(map['themeOverrides']),
         documentId: documentId is int && documentId > 0 ? documentId : null,
         sharedDocument: map['sharedDocument'] == true,
         selection: base is int && extent is int && base >= 0 && extent >= 0
@@ -148,6 +153,7 @@ class AuxiliaryWindowPayload {
         'path': path ?? '',
         'mainWindowId': mainWindowId ?? '',
         if (themeId != null) 'themeId': themeId,
+        if (themeOverrides.isNotEmpty) 'themeOverrides': themeOverrides,
         if (documentId != null) 'documentId': documentId,
         if (sharedDocument) 'sharedDocument': true,
         if (selection != null) 'selectionBase': selection!.baseOffset,
@@ -365,7 +371,10 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
   int _auxiliaryHoldSequence = 0;
   WindowController? _windowController;
   WindowController? _mainWindowController;
-  late WorkbenchColors _colors = WorkbenchColors.forTheme(widget.payload.themeId);
+  late WorkbenchColors _colors = WorkbenchColors.fromWindow(
+    widget.payload.themeId,
+    widget.payload.themeOverrides,
+  );
   int _latestWorkbenchThemeRevision = -1;
   Future<void> _focusEventQueue = Future<void>.value();
   int _focusEventSequence = 0;
@@ -695,10 +704,13 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
         id is! String) {
       return;
     }
-    final next = WorkbenchColors.forTheme(id);
+    final next = WorkbenchColors.fromWindow(
+      id,
+      WorkbenchColors.decodeWindowOverrides(value['themeOverrides']),
+    );
     if (next.id != id) return;
     _latestWorkbenchThemeRevision = revision;
-    if (next.id != _colors.id) setState(() => _colors = next);
+    if (!next.samePalette(_colors)) setState(() => _colors = next);
   }
 
   void _acceptLockedScrollingSnapshot(Object? value) {
@@ -2307,6 +2319,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           mainWindowId:
               _mainWindowController?.windowId ?? widget.payload.mainWindowId,
           themeId: _colors.id,
+          themeOverrides: _colors.overrides,
           path: tab.path,
           name: tab.name,
           documentId: tab.document.id,

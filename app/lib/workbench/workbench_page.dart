@@ -25580,12 +25580,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Map<String, Object?> _auxiliaryWorkbenchThemeSnapshot(WorkbenchColors colors) => {
         'themeId': colors.id,
+        if (colors.overrides.isNotEmpty) 'themeOverrides': colors.overrides,
         'revision': _auxiliaryColorRevision,
         'ownerId': _mainWindowController?.windowId,
       };
 
   Future<void> _broadcastAuxiliaryWorkbenchTheme(WorkbenchColors colors) async {
-    if (_announcedAuxiliaryColors?.id == colors.id) return;
+    if (_announcedAuxiliaryColors?.samePalette(colors) == true) return;
     _announcedAuxiliaryColors = colors;
     _auxiliaryColorRevision++;
     final snapshot = _auxiliaryWorkbenchThemeSnapshot(colors);
@@ -25967,9 +25968,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     var accepted = false;
     try {
       _flushInput(doc, commitComposition: true);
+      final colors = _announcedAuxiliaryColors ?? WorkbenchColors.of(context);
       final payload = AuxiliaryWindowPayload.forDocument(
         mainWindowId: _mainWindowController?.windowId,
-        themeId: (_announcedAuxiliaryColors ?? WorkbenchColors.of(context)).id,
+        themeId: colors.id,
+        themeOverrides: colors.overrides,
         path: doc.path,
         documentId: doc.id,
         sharedDocument: true,
@@ -38889,10 +38892,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (widget.onWorkbenchColorsChanged case final applyColors?) {
       final settings = _currentExplorerSettings.colorThemes;
       final colors = switch (_previewColorThemeId) {
-        final String id => WorkbenchColors.forTheme(id),
+        final String id => settings.colorsForTheme(id),
         null => settings.colorsFor(_systemColorKind(settings)),
       };
-      if (colors.id != WorkbenchColors.of(context).id) {
+      if (!colors.samePalette(WorkbenchColors.of(context))) {
         // Update the ancestor navigator's theme after this build. Existing
         // editors, dialogs, FocusNodes and the layout retain their identity.
         WidgetsBinding.instance.addPostFrameCallback((_) {

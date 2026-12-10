@@ -5,6 +5,7 @@ import 'workbench_color_values.g.dart';
 import 'workbench_colors.dart';
 
 const colorThemeSettingKey = 'workbench.colorTheme';
+const colorCustomizationsSettingKey = 'workbench.colorCustomizations';
 const detectColorSchemeSettingKey = 'window.autoDetectColorScheme';
 const detectHighContrastSettingKey = 'window.autoDetectHighContrast';
 
@@ -23,6 +24,11 @@ class ColorThemeSettings {
       : followSystem = settings.getValue(detectColorSchemeSettingKey) == true,
         followHighContrast =
             settings.getValue(detectHighContrastSettingKey) == true,
+        _customizations =
+            switch (settings.getValue(colorCustomizationsSettingKey)) {
+          final Map<String, Object?> customizations => customizations,
+          _ => const {},
+        },
         _values = {
           for (final key in [
             colorThemeSettingKey,
@@ -34,6 +40,8 @@ class ColorThemeSettings {
   final bool followSystem;
   final bool followHighContrast;
   final Map<String, String> _values;
+  final Map<String, Object?> _customizations;
+  WorkbenchColors? _cachedPalette;
 
   String? valueFor(String key) => _values[key];
 
@@ -43,12 +51,25 @@ class ColorThemeSettings {
         : preferredThemeSettingKey(systemKind);
     final selected = valueFor(key);
     final fallback = ConfigurationDefaults.current.lookup(key)?.value;
-    return WorkbenchColors.forTheme(
+    return colorsForTheme(
       workbenchColorValues.containsKey(selected)
           ? selected
           : fallback is String
               ? fallback
               : null,
+    );
+  }
+
+  WorkbenchColors colorsForTheme(String? requested) {
+    final id = workbenchColorValues.containsKey(requested)
+        ? requested!
+        : defaultWorkbenchColorTheme;
+    if (_cachedPalette case final current? when current.id == id) {
+      return current;
+    }
+    return _cachedPalette = WorkbenchColors.forTheme(
+      id,
+      customizations: _customizations,
     );
   }
 }
