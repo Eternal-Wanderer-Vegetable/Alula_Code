@@ -2,7 +2,28 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-enum ProfileResource { settings, keybindings, snippets, tasks, globalState }
+enum ProfileResource {
+  settings('设置'),
+  keybindings('键位'),
+  snippets('片段'),
+  tasks('任务'),
+  globalState('界面状态'),
+  extensions('扩展');
+
+  const ProfileResource(this.label);
+
+  final String label;
+}
+
+enum ProfileCopyChoice {
+  copy('复制'),
+  inherit('使用默认档案'),
+  empty('留空');
+
+  const ProfileCopyChoice(this.label);
+
+  final String label;
+}
 
 /// The default profile adopts the existing user data directory in place.
 class UserDataProfile {

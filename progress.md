@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-14、CFG-15 / feat-029 从现有档案复制（Issue #231）
+
+- Profiles 从当前或其他本地档案预览副本。设置、键位、片段、任务、界面状态和扩展可分别复制、使用默认档案或留空。所选文件准备完成后才发布登记，取消、重名及部分失败可重试。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-14-copy-profile.md)
+
 ### P07 CFG-15 / feat-029 档案扩展（Issue #230）
 
 - Profiles 显示固定内置清单与本机声明式片段扩展。片段选择器遵守当前档案的启用状态，本机扩展可共享并保留各档案自己的禁用状态。导入清单保留缺失扩展的标识和版本要求。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-profile-extensions.md)

@@ -123,10 +123,7 @@ class UserDataProfileStore {
     }
     return _edit((catalog) {
       final profiles = catalog.profiles;
-      if (effectiveName == defaultProfile.name ||
-          profiles.any((row) => row.id != id && row.name == effectiveName)) {
-        throw FormatException('配置档案「$effectiveName」已存在。');
-      }
+      _checkNameAvailable(catalog, effectiveName, excludingId: id);
       if (id == null) {
         final created = _named(
           _newId(),
@@ -166,14 +163,133 @@ class UserDataProfileStore {
     });
   }
 
+  /// Publishes the new profile only after its selected resources are ready.
+  Future<UserDataProfile> copyProfile({
+    required String sourceId,
+    required String name,
+    required String icon,
+    required Map<ProfileResource, ProfileCopyChoice> choices,
+  }) {
+    final effectiveName = name.trim();
+    if (effectiveName.isEmpty) {
+      throw const FormatException('请输入配置档案名称。');
+    }
+    final selection = Map.of(choices);
+    Directory? unpublished;
+    return _edit((catalog) async {
+      _checkNameAvailable(catalog, effectiveName);
+      final source = _resolve(catalog, sourceId);
+      if (source.id != sourceId) {
+        throw const FormatException('复制来源的配置档案已移除。');
+      }
+      final created = _named(
+        _newId(),
+        effectiveName,
+        icon,
+        useDefaultResources: {
+          for (final entry in selection.entries)
+            if (entry.value == ProfileCopyChoice.inherit) entry.key,
+        },
+      );
+      final copies = {
+        for (final entry in selection.entries)
+          if (entry.value == ProfileCopyChoice.copy) entry.key,
+      };
+      if (copies.remove(ProfileResource.extensions)) {
+        final owner = _extensionOwnerId(catalog, source.id);
+        final extensions = catalog.profileExtensions[owner];
+        if (extensions != null && extensions.isNotEmpty) {
+          catalog.profileExtensions[created.id] = Map.of(extensions);
+        }
+      }
+      if (copies.isNotEmpty) {
+        final root = Directory(p.dirname(created.location));
+        await root.create(recursive: true);
+        final staging = await root.createTemp('.copy-');
+        unpublished = staging;
+        for (final resource in copies) {
+          if (resource == ProfileResource.snippets) {
+            await _copyProfileSnippets(source.snippetsDirectory, staging);
+          } else {
+            final path = switch (resource) {
+              ProfileResource.settings => source.settingsPath,
+              ProfileResource.keybindings => source.keybindingsPath,
+              ProfileResource.tasks => source.tasksPath,
+              ProfileResource.globalState => source.uiStatePath,
+              ProfileResource.snippets ||
+              ProfileResource.extensions =>
+                throw StateError('Expected a profile file.'),
+            };
+            await _copyProfileFile(path, staging);
+          }
+        }
+        if (await FileSystemEntity.type(created.location, followLinks: false) !=
+            FileSystemEntityType.notFound) {
+          throw const FormatException('配置档案资源目录已存在。');
+        }
+        unpublished = await staging.rename(created.location);
+      }
+      catalog.profiles.add(created);
+      return created;
+    }, rollback: () async {
+      if (unpublished case final directory?) {
+        final root = Directory(p.join(defaultProfile.location, 'profiles'));
+        final resolvedRoot = await root.resolveSymbolicLinks();
+        final resolvedPath = await directory.resolveSymbolicLinks();
+        if (!p.isWithin(resolvedRoot, resolvedPath) ||
+            await FileSystemEntity.type(directory.path, followLinks: false) !=
+                FileSystemEntityType.directory) {
+          throw FileSystemException('无法清理复制中的档案资源', directory.path);
+        }
+        await directory.delete(recursive: true);
+      }
+    });
+  }
+
+  void _checkNameAvailable(
+    _ProfileCatalog catalog,
+    String name, {
+    String? excludingId,
+  }) {
+    if (name == defaultProfile.name ||
+        catalog.profiles
+            .any((row) => row.id != excludingId && row.name == name)) {
+      throw FormatException('配置档案「$name」已存在。');
+    }
+  }
+
+  Future<void> _copyProfileFile(String path, Directory destination) async {
+    final type = await FileSystemEntity.type(path);
+    if (type == FileSystemEntityType.notFound) return;
+    if (type != FileSystemEntityType.file) {
+      throw FileSystemException('配置档案资源不是文件', path);
+    }
+    await File(path).copy(p.join(destination.path, p.basename(path)));
+  }
+
+  Future<void> _copyProfileSnippets(String path, Directory destination) async {
+    final type = await FileSystemEntity.type(path);
+    if (type == FileSystemEntityType.notFound) return;
+    if (type != FileSystemEntityType.directory) {
+      throw FileSystemException('配置档案片段资源不是目录', path);
+    }
+    final snippets = Directory(p.join(destination.path, p.basename(path)));
+    await snippets.create();
+    await for (final entry in Directory(path).list(followLinks: false)) {
+      if (const {'.json', '.code-snippets'}.contains(p.extension(entry.path))) {
+        await _copyProfileFile(entry.path, snippets);
+      }
+    }
+  }
+
   String get localExtensionsDirectory =>
       p.join(defaultProfile.location, 'extensions');
 
   Future<ProfileExtensionState> loadExtensions(String profileId) async {
     final catalog = await _readCatalog();
-    _requireExtensionProfile(catalog, profileId);
+    final owner = _extensionOwnerId(catalog, profileId);
     return ProfileExtensionState(
-      Map.unmodifiable(catalog.profileExtensions[profileId] ?? const {}),
+      Map.unmodifiable(catalog.profileExtensions[owner] ?? const {}),
       Map.unmodifiable(catalog.sharedExtensions),
     );
   }
@@ -184,9 +300,9 @@ class UserDataProfileStore {
     bool enabled,
   ) =>
       _edit((catalog) {
-        _requireExtensionProfile(catalog, profileId);
+        final owner = _extensionOwnerId(catalog, profileId);
         final selections =
-            catalog.profileExtensions.putIfAbsent(profileId, () => {});
+            catalog.profileExtensions.putIfAbsent(owner, () => {});
         final own = selections[extension.id];
         final inherited = catalog.sharedExtensions.containsKey(extension.id) &&
             (own == null || own.enablementOnly);
@@ -210,12 +326,12 @@ class UserDataProfileStore {
     bool shared,
   ) =>
       _edit((catalog) {
-        _requireExtensionProfile(catalog, profileId);
+        final owner = _extensionOwnerId(catalog, profileId);
         if (pinnedBuiltinExtensionVersions.containsKey(extension.id)) {
           throw const FormatException('内置扩展已作为内置资源提供给各档案。');
         }
         final selections =
-            catalog.profileExtensions.putIfAbsent(profileId, () => {});
+            catalog.profileExtensions.putIfAbsent(owner, () => {});
         final own = selections[extension.id];
         if (shared) {
           final chosen = (own ?? extension).withState(enablementOnly: false);
@@ -229,7 +345,7 @@ class UserDataProfileStore {
         } else if (catalog.sharedExtensions.remove(extension.id)
             case final previous?) {
           final independent = previous.withState(applicationScoped: false);
-          for (final id in {UserDataProfile.defaultId, profileId}) {
+          for (final id in {UserDataProfile.defaultId, owner}) {
             final target = catalog.profileExtensions.putIfAbsent(id, () => {});
             final own = target[extension.id];
             if (own == null || own.enablementOnly) {
@@ -247,9 +363,8 @@ class UserDataProfileStore {
     }
     final incoming = parseProfileExtensionSelections(jsonDecode(contents));
     return _edit((catalog) {
-      _requireExtensionProfile(catalog, profileId);
-      final selections =
-          catalog.profileExtensions.putIfAbsent(profileId, () => {});
+      final owner = _extensionOwnerId(catalog, profileId);
+      final selections = catalog.profileExtensions.putIfAbsent(owner, () => {});
       for (final entry in incoming.values) {
         _putExtension(selections, entry.withState(applicationScoped: false));
         if (entry.applicationScoped &&
@@ -261,10 +376,14 @@ class UserDataProfileStore {
     });
   }
 
-  void _requireExtensionProfile(_ProfileCatalog catalog, String id) {
-    if (_resolve(catalog, id).id != id) {
+  String _extensionOwnerId(_ProfileCatalog catalog, String id) {
+    final profile = _resolve(catalog, id);
+    if (profile.id != id) {
       throw const FormatException('配置档案已移除。');
     }
+    return profile.useDefaultResources.contains(ProfileResource.extensions)
+        ? UserDataProfile.defaultId
+        : id;
   }
 
   void _putExtension(
@@ -530,7 +649,10 @@ class UserDataProfileStore {
     throw const FormatException('配置档案登记表格式无效。');
   }
 
-  Future<T> _edit<T>(T Function(_ProfileCatalog) change) async {
+  Future<T> _edit<T>(
+    FutureOr<T> Function(_ProfileCatalog) change, {
+    Future<void> Function()? rollback,
+  }) async {
     final key = _file.path;
     final previous = _pendingWrites[key];
     final completed = Completer<void>();
@@ -542,7 +664,7 @@ class UserDataProfileStore {
       try {
         await lock.lock(FileLock.blockingExclusive);
         final catalog = await _readCatalog();
-        final result = change(catalog);
+        final result = await change(catalog);
         final temporary = File('$key.tmp');
         await temporary.writeAsString(
           jsonEncode({
@@ -587,6 +709,9 @@ class UserDataProfileStore {
         );
         await temporary.rename(key);
         return result;
+      } catch (_) {
+        await rollback?.call();
+        rethrow;
       } finally {
         await lock.close();
       }
