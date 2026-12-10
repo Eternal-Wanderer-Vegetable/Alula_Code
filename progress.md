@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-16 / feat-029 将所选档案资源导出到 GitHub Gist（Issue #237）
+
+- 档案导出复用已有预览，通过 GitHub CLI 登录会话验证权限并显示账号。确认后创建非公开列出的 Gist 并返回分享链接。受控服务复测精确导出和匿名读回，实际授权条件单独登记。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-export-gist.md)
+
 ### P07 CFG-16 / feat-029 从 GitHub Gist 导入档案（Issue #236）
 
 - Profiles 支持 Gist 链接和分享标识的匿名读取，按固定版顺序处理首文件。真实 GitHub 复测同一公开档案的两种入口和设置部分导入，受控 HTTPS 复测缺失、空列表、二进制、截断、限流与取消。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-gist.md)
