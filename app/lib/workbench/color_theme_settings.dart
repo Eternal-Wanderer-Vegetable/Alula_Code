@@ -1,0 +1,50 @@
+import '../configuration/configuration_defaults.dart';
+import '../configuration/configuration_layers.dart';
+import 'bundled_color_themes.dart';
+import 'workbench_color_values.g.dart';
+import 'workbench_colors.dart';
+
+const colorThemeSettingKey = 'workbench.colorTheme';
+const detectColorSchemeSettingKey = 'window.autoDetectColorScheme';
+
+String preferredThemeSettingKey(ColorThemeKind kind) => switch (kind) {
+      ColorThemeKind.light => 'workbench.preferredLightColorTheme',
+      ColorThemeKind.dark => 'workbench.preferredDarkColorTheme',
+      ColorThemeKind.highContrastDark =>
+        'workbench.preferredHighContrastColorTheme',
+      ColorThemeKind.highContrastLight =>
+        'workbench.preferredHighContrastLightColorTheme',
+    };
+
+/// Read once from the resolved window layers when configuration changes.
+class ColorThemeSettings {
+  ColorThemeSettings.read(ConfigurationLayers settings)
+      : followSystem = settings.getValue(detectColorSchemeSettingKey) == true,
+        _values = {
+          for (final key in [
+            colorThemeSettingKey,
+            ...ColorThemeKind.values.map(preferredThemeSettingKey),
+          ])
+            if (settings.getValue(key) case final String id) key: id,
+        };
+
+  final bool followSystem;
+  final Map<String, String> _values;
+
+  String? valueFor(String key) => _values[key];
+
+  WorkbenchColors colorsFor(ColorThemeKind? systemKind) {
+    final key = systemKind == null
+        ? colorThemeSettingKey
+        : preferredThemeSettingKey(systemKind);
+    final selected = valueFor(key);
+    final fallback = ConfigurationDefaults.current.lookup(key)?.value;
+    return WorkbenchColors.forTheme(
+      workbenchColorValues.containsKey(selected)
+          ? selected
+          : fallback is String
+              ? fallback
+              : null,
+    );
+  }
+}

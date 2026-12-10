@@ -116,6 +116,7 @@ import 'bundled_snippets.dart';
 import 'auxiliary_tab_drop_target.dart';
 import 'bundled_color_themes.dart';
 import 'color_theme_picker.dart';
+import 'color_theme_settings.dart';
 import 'command_history.dart';
 import 'tree_find.dart';
 import 'tree_fuzzy_score.dart';
@@ -463,6 +464,7 @@ const _problemsViewAsTableCommandId =
     'workbench.actions.table.workbench.panel.markers.view.viewAsTable';
 
 final _settingsJsonReturnPositions = Expando<SettingsEditorPosition>();
+final _settingsSearchKeys = Expando<Object>();
 final _keybindingsTablePositions = Expando<KeybindingsTablePosition>();
 
 enum _KeybindingsTableAction { moveToTab, openJson }
@@ -1827,6 +1829,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _selectColorTheme,
       runWithArguments: _selectColorTheme,
       shortcut: _keybindings.shortcutFor(selectColorThemeCommandId),
+    );
+    reg(
+      toggleLightDarkThemesCommandId,
+      '首选项',
+      '在浅色和深色主题间切换',
+      _toggleLightDarkThemes,
     );
     reg(
       'workbench.action.openSettings2',
@@ -21387,7 +21395,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       workspace: workspace,
       folders: folders,
       compact: windowSettings.getValue('explorer.compactFolders') != false,
-      colorThemeId: windowSettings.getValue(colorThemeSettingKey),
+      colorThemes: ColorThemeSettings.read(windowSettings),
       sort: ExplorerSort(windowSettings),
       fileProblems: fileProblems,
       autoReveal: switch (windowSettings.getValue('explorer.autoReveal')) {
@@ -23171,6 +23179,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final catalog = await ColorThemeCatalog.read();
       if (!mounted || !isCurrent()) return;
       final currentId = WorkbenchColors.of(context).id;
+      final systemKind = _systemColorKind(_currentExplorerSettings.colorThemes);
       String? acceptedId;
       void preview(String id) {
         previewTimer?.cancel();
@@ -23183,10 +23192,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
       await QuickInput.show(
         context,
-        hint: '选择颜色主题',
+        hint: switch (systemKind) {
+          ColorThemeKind.dark => '选择系统深色模式的颜色主题',
+          ColorThemeKind.light => '选择系统浅色模式的颜色主题',
+          _ => '选择颜色主题',
+        },
         items: colorThemePickerItems(
           catalog,
           currentId: currentId,
+          systemKind: systemKind,
           onPreview: preview,
           onAccept: (id) => acceptedId = id,
         ),
@@ -23215,24 +23229,81 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  ColorThemeKind? _systemColorKind(ColorThemeSettings settings) {
+    if (!settings.followSystem) return null;
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.windows ||
+      TargetPlatform.macOS ||
+      TargetPlatform.linux =>
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark
+            ? ColorThemeKind.dark
+            : ColorThemeKind.light,
+      _ => null,
+    };
+  }
+
+  Future<void> _toggleLightDarkThemes() async {
+    if (_core == null || _disposing || _closingWorkbenchWindow) return;
+    try {
+      final catalog = await ColorThemeCatalog.read();
+      if (!mounted || _disposing || _closingWorkbenchWindow) return;
+      final settings = _readExplorerSettings();
+      if (settings.colorThemes.followSystem) {
+        _notifications.notify(
+          severity: WorkbenchNotificationSeverity.info,
+          message: '启用「$detectColorSchemeSettingKey」时无法手动切换浅色和深色主题。',
+          source: '首选项',
+          sourceId: 'alula.colorTheme',
+          actions: [
+            WorkbenchNotificationAction(
+              label: '打开设置',
+              key: 'color-theme-open-detection-setting',
+              run: () => _openSettingsGui('@id:$detectColorSchemeSettingKey'),
+            ),
+          ],
+        );
+        return;
+      }
+      final active = catalog.themes[WorkbenchColors.of(context).id];
+      final preferred = switch (active?.kind) {
+        ColorThemeKind.dark => ColorThemeKind.light,
+        ColorThemeKind.highContrastDark => ColorThemeKind.highContrastLight,
+        ColorThemeKind.highContrastLight => ColorThemeKind.highContrastDark,
+        _ => ColorThemeKind.dark,
+      };
+      final id = settings.colorThemes.valueFor(preferredThemeSettingKey(preferred));
+      if (id != null && catalog.themes.containsKey(id)) {
+        await _saveSelectedColorTheme(id);
+      }
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法切换颜色主题：$error',
+        source: '首选项',
+        sourceId: 'alula.colorTheme',
+      );
+    }
+  }
+
   Future<void> _saveSelectedColorTheme(String id) async {
     final settings = _readExplorerSettings();
-    if (settings.colorThemeId == id) return;
+    final kind = _systemColorKind(settings.colorThemes);
+    final key = kind == null ? colorThemeSettingKey : preferredThemeSettingKey(kind);
+    if (settings.colorThemes.valueFor(key) == id) return;
     final workspace = _workspaceFile == null
         ? settings.folders[_workspaceRoot]
         : settings.workspace;
-    final scope = workspace?.containsKey(colorThemeSettingKey) == true
+    final scope = workspace?.containsKey(key) == true
         ? SettingsJsonScope.workspace
         : SettingsJsonScope.user;
     final target = _settingsJsonTarget(
       scope,
-      key: colorThemeSettingKey,
+      key: key,
       sharedProfileKeys: settings.sharedProfileKeys,
     );
     try {
       await _updateSettingsJson(SettingsJsonWrite(
         scope,
-        JsoncPropertyEdit.set([colorThemeSettingKey], id),
+        JsoncPropertyEdit.set([key], id),
       ));
     } on FormatException catch (error) {
       _notifyOperationFailure(
@@ -23865,12 +23936,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _openSettingsGui() async {
+  Future<void> _openSettingsGui([String? query]) async {
     final core = _core;
     if (core == null || _disposing || _closingWorkbenchWindow) return;
+    void setSearchPosition(OpenDoc input) {
+      if (query == null) return;
+      _settingsJsonReturnPositions[input] = (
+        target: ConfigurationLayer.user,
+        folder: null,
+        category: 'common',
+        setting: '',
+        expanded: const {},
+        scrollOffset: 0,
+        query: query,
+        languageId: null,
+      );
+      _settingsSearchKeys[input] = Object();
+    }
+
     for (final group in {_focused, ..._groups.values}) {
       final input = group.docs.where((doc) => doc.uri == settingsEditorUri).firstOrNull;
       if (input == null) continue;
+      setSearchPosition(input);
       _activateOpenEditorsRow(group, input);
       _focusEditorAfterLayout(group, input);
       return;
@@ -23888,6 +23975,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         diskState: DiskDocumentState.readOnly,
         undoBudget: _undoHistoryBudget,
       );
+      setSearchPosition(input);
       group.docs.add(input);
       _activateOpenEditorsRow(group, input);
       _focusEditorAfterLayout(group, input);
@@ -23899,7 +23987,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildSettingsGui(EditorGroup group, OpenDoc input) {
     final snapshot = _currentExplorerSettings;
     return SettingsEditor(
-      key: ValueKey('settings-editor-${input.id}'),
+      key: switch (_settingsSearchKeys[input]) {
+        final Object request => ObjectKey(request),
+        null => ValueKey('settings-editor-${input.id}'),
+      },
       focusNode: _focusNodeFor(group, input),
       workspaceWritable: !_workspaceRoots.isUntitled || _workspaceFile != null,
       sharedProfileKeys: snapshot.sharedProfileKeys,
@@ -38768,9 +38859,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     if (widget.onWorkbenchColorsChanged case final applyColors?) {
-      final setting =
-          _previewColorThemeId ?? _currentExplorerSettings.colorThemeId;
-      final colors = WorkbenchColors.forTheme(setting is String ? setting : null);
+      final settings = _currentExplorerSettings.colorThemes;
+      final colors = switch (_previewColorThemeId) {
+        final String id => WorkbenchColors.forTheme(id),
+        null => settings.colorsFor(_systemColorKind(settings)),
+      };
       if (colors.id != WorkbenchColors.of(context).id) {
         // Update the ancestor navigator's theme after this build. Existing
         // editors, dialogs, FocusNodes and the layout retain their identity.
@@ -53338,7 +53431,7 @@ typedef _ExplorerSettings = ({
   Map<String, Map<String, Object?>> folders,
   Map<String, ({String message, bool canOpen})> fileProblems,
   bool compact,
-  Object? colorThemeId,
+  ColorThemeSettings colorThemes,
   ExplorerSort sort,
   ExplorerAutoReveal autoReveal,
   ExplorerRevealExcludes revealExcludes,

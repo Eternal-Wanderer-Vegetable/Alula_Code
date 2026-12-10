@@ -11,6 +11,7 @@ import 'context_keys.dart';
 const openSettingsCommandId = 'workbench.action.openSettings';
 const selectColorThemeCommandId = 'workbench.action.selectTheme';
 const selectColorThemeTitle = '颜色主题';
+const toggleLightDarkThemesCommandId = 'workbench.action.toggleLightDarkThemes';
 const showCommandsCommandId = 'workbench.action.showCommands';
 const commandPaletteCommandAliases = <String, String>{
   'view.commandPalette': showCommandsCommandId,

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-03 / feat-029 跟随系统明暗主题（Issue #242）
+
+- 使用已有窗口配置和 Flutter 桌面亮度事件选择首选主题。验证原生 Windows 两种启动模式、往返切换，验证禁用检测时手动切换，以及启用时的信息提示和用户设置定位。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-color-theme.md)
+
 ### P07 THM-02 / feat-029 颜色主题选择器（Issue #241）
 
 - 从命令面板、默认和弦和主题菜单打开已安装颜色主题。按活动项预览，Esc 撤销预览并回焦，Enter 按固定版目标写入用户值或已有工作区覆盖。Windows 验证重建工作台读盘、JSONC 字节及失败回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-02-color-theme-picker.md)
