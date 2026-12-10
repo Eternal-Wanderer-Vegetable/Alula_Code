@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'notifications.dart';
+import 'workbench_colors.dart';
 
 // The shared frame includes a one-pixel border on either side of the content.
 const _notificationSurfaceWidth = 452.0;
@@ -52,7 +53,7 @@ class WorkbenchNotificationBell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (inTitleBar) return _button(label: '切换通知', tooltip: '切换通知');
+    if (inTitleBar) return _button(context, label: '切换通知', tooltip: '切换通知');
     final items = center.items;
     final progress = <NotificationProgress>[
       if (!center.centerVisible && !center.hasToasts)
@@ -64,6 +65,7 @@ class WorkbenchNotificationBell extends StatelessWidget {
       builder: (context, _) {
         final running = progress.where((item) => !item.isDone).length;
         return _button(
+          context,
           label: center.doNotDisturb ? '请勿打扰' : '通知',
           tooltip: _statusTooltip(running, hasItems: items.isNotEmpty),
           quiet: center.doNotDisturb,
@@ -83,14 +85,15 @@ class WorkbenchNotificationBell extends StatelessWidget {
     return running == 0 ? message : '$message（$running 项正在进行）';
   }
 
-  Widget _button({
+  Widget _button(BuildContext context, {
     required String label,
     required String tooltip,
     bool quiet = false,
     bool active = false,
     bool hasIndicator = false,
   }) {
-    final foreground = Colors.grey.shade400;
+    final colors = WorkbenchColors.of(context);
+    final foreground = IconTheme.of(context).color ?? colors.foreground;
     final height = inTitleBar ? 14.0 : 24.0;
     return Semantics(
       button: true,
@@ -101,6 +104,8 @@ class WorkbenchNotificationBell extends StatelessWidget {
         child: InkWell(
           focusNode: focusNode,
           onTap: onPressed,
+          hoverColor: colors[inTitleBar ? 'toolbar.hoverBackground' : 'statusBarItem.hoverBackground'],
+          focusColor: colors['focusBorder'],
           child: SizedBox(
             width: 14,
             height: height,

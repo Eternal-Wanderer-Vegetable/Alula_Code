@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-01 / feat-029 主工作台主题颜色（Issue #239）
+
+- 已交付区域从当前配置解析主题颜色，覆盖主窗自绘外框、活动栏、侧栏、面板、状态栏、菜单与 Quick Input。Windows 原生 runner 按暗、亮、高对比导出固定布局的渲染帧，验证焦点、选中文件和尺寸保持。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-workbench-colors.md)
+
 ### P07 THM-01 / feat-029 随附颜色主题目录（Issue #238）
 
 - 从固定版清单生成 19 项颜色主题目录。目录可按设置 ID 读取主题以及相对 include 合成的规则。扩展宿主与内容加载器逐项对照，检查缺失或错误资源仍可读取其他主题。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-bundled-color-themes.md)

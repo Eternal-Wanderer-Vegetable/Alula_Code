@@ -11,6 +11,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
+import 'workbench_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart' hide WindowCaptionButton;
 
@@ -170,6 +172,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   late List<MenuController> _menuControllers;
   final Map<String, MenuController> _submenuControllers = {};
   bool _maximized = false;
+  bool _windowActive = true;
+  bool _commandCenterHovered = false;
   bool _closeInProgress = false;
   bool _mnemonicsVisible = false;
   bool _altKeyDown = false;
@@ -284,8 +288,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
 
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.escape) {
-      final temporaryMenuBar =
-          widget.hideMenuBarUntilAlt && _mnemonicsVisible;
+      final temporaryMenuBar = widget.hideMenuBarUntilAlt && _mnemonicsVisible;
       // Capture dismissal before a native key-up can precede MenuBar.onClose.
       final rootMenu = _menuControllers.any((menu) => menu.isOpen) &&
           !_submenuControllers.values.any((menu) => menu.isOpen);
@@ -388,8 +391,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       return KeyEventResult.handled;
     }
 
-    if ((!_mnemonicsVisible &&
-            !_menuControllers.any((menu) => menu.isOpen)) ||
+    if ((!_mnemonicsVisible && !_menuControllers.any((menu) => menu.isOpen)) ||
         !widget.enableMenuBarMnemonics ||
         _menuPlatform == TargetPlatform.macOS ||
         HardwareKeyboard.instance.isAltPressed ||
@@ -499,6 +501,16 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   }
 
   @override
+  void onWindowFocus() {
+    if (mounted && !_windowActive) setState(() => _windowActive = true);
+  }
+
+  @override
+  void onWindowBlur() {
+    if (mounted && _windowActive) setState(() => _windowActive = false);
+  }
+
+  @override
   void onWindowMaximize() {
     if (mounted) setState(() => _maximized = true);
   }
@@ -596,122 +608,161 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       return const SizedBox.shrink();
     }
 
+    final colors = WorkbenchColors.of(context);
+    final foreground = colors[_windowActive
+            ? 'titleBar.activeForeground'
+            : 'titleBar.inactiveForeground'] ??
+        colors.foreground;
     final showCustomControls =
         widget.windowControls && chrome.usesCustomWindowControls;
     final showNavigationControls = chrome.isCustom &&
         widget.commands.byId(navigateBackCommandId) != null &&
         widget.commands.byId(navigateForwardCommandId) != null;
     return Container(
+      key: const ValueKey('workbench-title-surface'),
       // Non-macOS native mode keeps the existing menu row below the OS title bar.
       height: chrome.isCustom
           ? chrome.titleBarHeight
           : WindowChromeConfiguration.customTitleBarHeight,
-      decoration: const BoxDecoration(color: Color(0xFF181818)),
-      child: CustomMultiChildLayout(
-        delegate: _TitleBarLayout(
-          Directionality.of(context),
-          showNavigationControls: showNavigationControls,
-        ),
-        children: [
-          if (chrome.isCustom)
-            LayoutId(
-              id: _TitleBarPart.commandCenter,
-              child: ListenableBuilder(
-                listenable: widget.commands,
-                builder: (context, _) {
-                  final enabled =
-                      widget.commands.isEnabled(_commandCenterActionId);
-                  final shortcut =
-                      _shortcutFor(quickOpenCommandId);
-                  final hint = shortcut == null
-                      ? '打开快速访问'
-                      : '打开快速访问，$shortcut';
-                  final search = Tooltip(
-                    message: widget.windowTitle,
-                    child: Semantics(
-                      key: const ValueKey('command-center'),
-                      button: true,
-                      enabled: enabled,
-                      label: '命令中心，当前窗口：${widget.windowTitle}',
-                      hint: hint,
-                      onTap: enabled ? _openCommandCenter : null,
-                      child: SizedBox(
-                        height: 24,
-                        child: Listener(
-                          onPointerDown: enabled
-                              ? (_) => _rememberCommandCenterFocus()
-                              : null,
-                          child: Material(
-                            color: const Color(0xFF20242B),
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(5)),
-                              side: BorderSide(color: Color(0xFF414752)),
-                            ),
-                            child: InkWell(
-                              key: const ValueKey('command-center-control'),
-                              borderRadius:
-                                  const BorderRadius.all(Radius.circular(5)),
-                              focusNode: _commandCenterFocusNode,
-                              canRequestFocus: enabled,
-                              onTap: enabled ? _openCommandCenter : null,
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 6),
-                                child: Align(
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    widget.windowTitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 13),
+      decoration: BoxDecoration(
+        color: colors[_windowActive
+            ? 'titleBar.activeBackground'
+            : 'titleBar.inactiveBackground'],
+      ),
+      foregroundDecoration: BoxDecoration(
+        border: Border(bottom: colors.borderSide('titleBar.border')),
+      ),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: foreground),
+        child: IconTheme.merge(
+          data: IconThemeData(color: foreground),
+          child: CustomMultiChildLayout(
+            delegate: _TitleBarLayout(
+              Directionality.of(context),
+              showNavigationControls: showNavigationControls,
+            ),
+            children: [
+              if (chrome.isCustom)
+                LayoutId(
+                  id: _TitleBarPart.commandCenter,
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge(
+                        [widget.commands, _commandCenterFocusNode]),
+                    builder: (context, _) {
+                      final active = _commandCenterHovered ||
+                          _commandCenterFocusNode.hasFocus;
+                      final background = colors[active
+                          ? 'commandCenter.activeBackground'
+                          : 'commandCenter.background'];
+                      final borderId = _windowActive
+                          ? (active
+                              ? 'commandCenter.activeBorder'
+                              : 'commandCenter.border')
+                          : 'commandCenter.inactiveBorder';
+                      final text = colors[_windowActive
+                              ? (active
+                                  ? 'commandCenter.activeForeground'
+                                  : 'commandCenter.foreground')
+                              : 'commandCenter.inactiveForeground'] ??
+                          foreground;
+                      final enabled =
+                          widget.commands.isEnabled(_commandCenterActionId);
+                      final shortcut = _shortcutFor(quickOpenCommandId);
+                      final hint =
+                          shortcut == null ? '打开快速访问' : '打开快速访问，$shortcut';
+                      final search = Tooltip(
+                        message: widget.windowTitle,
+                        child: Semantics(
+                          key: const ValueKey('command-center'),
+                          button: true,
+                          enabled: enabled,
+                          label: '命令中心，当前窗口：${widget.windowTitle}',
+                          hint: hint,
+                          onTap: enabled ? _openCommandCenter : null,
+                          child: SizedBox(
+                            height: 24,
+                            child: Listener(
+                              onPointerDown: enabled
+                                  ? (_) => _rememberCommandCenterFocus()
+                                  : null,
+                              child: Material(
+                                color: background ?? Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: const BorderRadius.all(
+                                      Radius.circular(5)),
+                                  side: colors.borderSide(borderId),
+                                ),
+                                child: InkWell(
+                                  key: const ValueKey('command-center-control'),
+                                  borderRadius: const BorderRadius.all(
+                                      Radius.circular(5)),
+                                  focusNode: _commandCenterFocusNode,
+                                  canRequestFocus: enabled,
+                                  onHover: (hovered) => setState(
+                                      () => _commandCenterHovered = hovered),
+                                  overlayColor: const WidgetStatePropertyAll(
+                                      Colors.transparent),
+                                  onTap: enabled ? _openCommandCenter : null,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6),
+                                    child: Align(
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        widget.windowTitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            fontSize: 13, color: text),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  );
-                  final back = widget.commands.byId(navigateBackCommandId);
-                  final forward =
-                      widget.commands.byId(navigateForwardCommandId);
-                  if (back == null || forward == null) return search;
-                  return LayoutBuilder(
-                    builder: (context, constraints) => Row(
-                      children: [
-                        if (constraints.maxWidth >=
-                            _navigationControlsWidth + 24) ...[
-                            _buildHistoryButton(
-                              command: back,
-                              availability: 'canNavigateBack',
-                              key: const ValueKey('command-center-back'),
-                              icon: Icons.arrow_back,
+                      );
+                      final back = widget.commands.byId(navigateBackCommandId);
+                      final forward =
+                          widget.commands.byId(navigateForwardCommandId);
+                      if (back == null || forward == null) return search;
+                      return LayoutBuilder(
+                        builder: (context, constraints) => Row(
+                          children: [
+                            if (constraints.maxWidth >=
+                                _navigationControlsWidth + 24) ...[
+                              _buildHistoryButton(
+                                command: back,
+                                availability: 'canNavigateBack',
+                                key: const ValueKey('command-center-back'),
+                                icon: Icons.arrow_back,
+                              ),
+                              const SizedBox(width: _navigationControlGap),
+                              _buildHistoryButton(
+                                command: forward,
+                                availability: 'canNavigateForward',
+                                key: const ValueKey('command-center-forward'),
+                                icon: Icons.arrow_forward,
+                              ),
+                              const SizedBox(width: _navigationSearchGap),
+                            ],
+                            Expanded(
+                              key: const ValueKey('command-center-search-slot'),
+                              child: search,
                             ),
-                            const SizedBox(width: _navigationControlGap),
-                            _buildHistoryButton(
-                              command: forward,
-                              availability: 'canNavigateForward',
-                              key: const ValueKey('command-center-forward'),
-                              icon: Icons.arrow_forward,
-                            ),
-                            const SizedBox(width: _navigationSearchGap),
                           ],
-                        Expanded(
-                          key: const ValueKey('command-center-search-slot'),
-                          child: search,
                         ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-          LayoutId(
+                      );
+                    },
+                  ),
+                ),
+              LayoutId(
                 id: _TitleBarPart.menus,
                 child: showFlutterMenuBar
                     ? Theme(
-                        data: Theme.of(context).copyWith(platform: chrome.targetPlatform),
+                        data: Theme.of(context)
+                            .copyWith(platform: chrome.targetPlatform),
                         child: Focus(
                           focusNode: _menuBarFocusNode,
                           onKeyEvent: _handleMenuKeyEvent,
@@ -719,8 +770,10 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                             listenable: widget.commands,
                             builder: (context, _) => Listener(
                               onPointerDown: (_) {
-                                if (!_menuControllers.any((menu) => menu.isOpen)) {
-                                  _focusToReturn = FocusManager.instance.primaryFocus;
+                                if (!_menuControllers
+                                    .any((menu) => menu.isOpen)) {
+                                  _focusToReturn =
+                                      FocusManager.instance.primaryFocus;
                                 }
                               },
                               child: MenuBar(
@@ -731,6 +784,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                                       index++)
                                     _MenuButton(
                                       title: widget.menus[index].$1,
+                                      barForeground: foreground,
                                       items: widget.menus[index].$2,
                                       commands: widget.commands,
                                       controller: _menuControllers[index],
@@ -739,7 +793,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                                         _menuControllerKey(index, path),
                                         MenuController.new,
                                       ),
-                                      enableMnemonics: widget.enableMenuBarMnemonics,
+                                      enableMnemonics:
+                                          widget.enableMenuBarMnemonics,
                                       persistentMnemonics: _mnemonicsVisible,
                                       executeCommand: _executeMnemonic,
                                       onClose: _onClassicMenuClosed,
@@ -752,44 +807,47 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                       )
                     : const SizedBox.shrink(),
               ),
-          if (chrome.isCustom)
-            LayoutId(
-              id: _TitleBarPart.leadingDragArea,
-              child: _dragArea(
-                const SizedBox.expand(),
-                key: const ValueKey('titlebar-leading-drag-region'),
+              if (chrome.isCustom)
+                LayoutId(
+                  id: _TitleBarPart.leadingDragArea,
+                  child: _dragArea(
+                    const SizedBox.expand(),
+                    key: const ValueKey('titlebar-leading-drag-region'),
+                  ),
+                ),
+              if (chrome.isCustom)
+                LayoutId(
+                  id: _TitleBarPart.dragArea,
+                  child: _dragArea(
+                    const SizedBox.expand(),
+                    key: const ValueKey('titlebar-drag-region'),
+                  ),
+                ),
+              LayoutId(
+                id: _TitleBarPart.trailing,
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (chrome.isCustom &&
+                          widget.layoutControlsBuilder != null)
+                        _buildLayoutControls(
+                          context,
+                          showDirectToggles: constraints.maxWidth >= 600,
+                        ),
+                      if (widget.notificationButton != null) ...[
+                        widget.notificationButton!,
+                        const SizedBox(width: 8),
+                      ],
+                      if (showCustomControls)
+                        ..._buildWindowButtons(chrome.captionButtonWidth),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          if (chrome.isCustom)
-            LayoutId(
-              id: _TitleBarPart.dragArea,
-              child: _dragArea(
-                const SizedBox.expand(),
-                key: const ValueKey('titlebar-drag-region'),
-              ),
-            ),
-          LayoutId(
-            id: _TitleBarPart.trailing,
-            child: LayoutBuilder(
-              builder: (context, constraints) => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (chrome.isCustom && widget.layoutControlsBuilder != null)
-                    _buildLayoutControls(
-                      context,
-                      showDirectToggles: constraints.maxWidth >= 600,
-                    ),
-                  if (widget.notificationButton != null) ...[
-                    widget.notificationButton!,
-                    const SizedBox(width: 8),
-                  ],
-                  if (showCustomControls)
-                    ..._buildWindowButtons(chrome.captionButtonWidth),
-                ],
-              ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -798,6 +856,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     BuildContext context, {
     required bool showDirectToggles,
   }) {
+    final colors = WorkbenchColors.of(context);
     final builder = widget.layoutControlsBuilder!;
     final layout = widget.workbenchLayout;
     return ListenableBuilder(
@@ -809,7 +868,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
         final menu = MenuAnchor(
           controller: _layoutControlsMenuController,
           childFocusNode: _layoutControlsFocusNode,
-          style: _layoutControlsMenuStyle,
+          style: colors.popupStyle(_layoutControlsMenuStyle),
           onOpen: () => _focusFirstLayoutControlItem(items),
           menuChildren: [
             for (final entry in items)
@@ -822,7 +881,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                 MenuItemButton(
                   key: ValueKey('layout-control-${entry.item.commandId}'),
                   focusNode: _layoutControlFocusNodes[entry.item.commandId],
-                  style: _layoutControlsMenuItemStyle,
+                  style: colors.popupItemStyle(_layoutControlsMenuItemStyle),
                   leadingIcon: entry.item.currentChecked == true
                       ? const Icon(Icons.check, size: 16)
                       : const SizedBox(width: 16),
@@ -847,7 +906,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                 key: const ValueKey('layout-controls-control'),
                 focusNode: _layoutControlsFocusNode,
                 tooltip: '布局控制',
-                color: const Color(0xFFE0E0E0),
+                color: IconTheme.of(context).color,
                 iconSize: 17,
                 visualDensity: VisualDensity.compact,
                 onPressed: () {
@@ -900,9 +959,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
 
   Widget _buildCustomizeLayoutButton(BuildContext context, Command command) {
     final enabled = widget.commands.isEnabled(command.id);
-    final onTap = enabled
-        ? () => unawaited(widget.commands.execute(command.id))
-        : null;
+    final onTap =
+        enabled ? () => unawaited(widget.commands.execute(command.id)) : null;
     return Tooltip(
       message: command.title,
       excludeFromSemantics: true,
@@ -927,8 +985,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                 Icons.view_quilt_outlined,
                 size: 16,
                 color: enabled
-                    ? const Color(0xFFE0E0E0)
-                    : Theme.of(context).disabledColor,
+                    ? IconTheme.of(context).color
+                    : WorkbenchColors.of(context)['disabledForeground'],
               ),
             ),
           ),
@@ -948,8 +1006,11 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     final onTap = enabled ? () => unawaited(_executeLayoutControl(item)) : null;
     final shortcut = _shortcutFor(id);
     final label = '切换${_plainTitleMenuLabel(item.label)}';
-    final color =
-        enabled ? const Color(0xFFE0E0E0) : Theme.of(context).disabledColor;
+    final colors = WorkbenchColors.of(context);
+    final color = (enabled
+            ? IconTheme.of(context).color
+            : colors['disabledForeground']) ??
+        colors.foreground;
     final panel = alignment == Alignment.bottomCenter;
     final edge = BorderSide(color: color);
     return Tooltip(
@@ -1156,8 +1217,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
           : bindings.shortcutFor(commandId, matchesWhen: matchesWhen);
       final nativeShortcut = _macPlatformMenuShortcut(bindings == null
           ? shortcut
-          : bindings.shortcutFor(
-              commandId, forNativeMenu: true, matchesWhen: matchesWhen));
+          : bindings.shortcutFor(commandId,
+              forNativeMenu: true, matchesWhen: matchesWhen));
       final label = _macPlatformMenuLabel(
         item.label,
         shortcut,
@@ -1352,13 +1413,15 @@ class _TitleBarLayout extends MultiChildLayoutDelegate {
     final leadingInset = math.min(10.0, trailingStart);
     final leadingAvailable = trailingStart - leadingInset;
     final preferredCommandWidth = math.min(600.0, size.width * 0.38) +
-        2 + (showNavigationControls ? _navigationControlsWidth : 0);
+        2 +
+        (showNavigationControls ? _navigationControlsWidth : 0);
     final commandReserve = hasChild(_TitleBarPart.commandCenter)
         ? math.min(preferredCommandWidth, leadingAvailable * 0.45)
         : 0.0;
     final menu = layoutChild(
       _TitleBarPart.menus,
-      BoxConstraints.loose(Size(leadingAvailable - commandReserve, size.height)),
+      BoxConstraints.loose(
+          Size(leadingAvailable - commandReserve, size.height)),
     );
 
     void place(_TitleBarPart part, Size child, double start) {
@@ -1533,7 +1596,8 @@ class _AlulaCompactApplicationMenuState
           controller: _controller,
           childFocusNode: _buttonFocus,
           onClose: _onMenuClosed,
-          style: _MenuButton._popupMenuStyle,
+          style: WorkbenchColors.of(context)
+              .popupStyle(_MenuButton._popupMenuStyle),
           menuChildren: [
             for (final (index, menu) in widget.menus.indexed)
               if (_visibleTitleMenuItems(menu.$2, widget.commands).isNotEmpty)
@@ -1556,6 +1620,9 @@ class _AlulaCompactApplicationMenuState
               focusNode: _buttonFocus,
               tooltip: '应用程序菜单',
               icon: const Icon(Icons.menu, size: 19),
+              color: WorkbenchColors.of(context)[widget.horizontal
+                  ? 'activityBarTop.foreground'
+                  : 'activityBar.foreground'],
               visualDensity: VisualDensity.compact,
               onPressed: () {
                 final previous =
@@ -1587,8 +1654,10 @@ class _MenuButton extends StatelessWidget {
     required this.persistentMnemonics,
     required this.executeCommand,
     this.onClose,
+    this.barForeground,
   });
 
+  final Color? barForeground;
   final String title;
   final List<TitleMenuItem> items;
   final CommandService commands;
@@ -1600,8 +1669,6 @@ class _MenuButton extends StatelessWidget {
   final VoidCallback? onClose;
 
   static const ButtonStyle _barButtonStyle = ButtonStyle(
-    foregroundColor: WidgetStatePropertyAll(Color(0xFFE0E0E0)),
-    overlayColor: WidgetStatePropertyAll(Color(0xFF343943)),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 10)),
     minimumSize: WidgetStatePropertyAll(Size(0, 35)),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1610,8 +1677,6 @@ class _MenuButton extends StatelessWidget {
   );
 
   static const MenuStyle _popupMenuStyle = MenuStyle(
-    backgroundColor: WidgetStatePropertyAll(Color(0xFF252932)),
-    surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 4)),
     minimumSize: WidgetStatePropertyAll(Size(180, 0)),
   );
@@ -1625,26 +1690,30 @@ class _MenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
     return Tooltip(
       message: _plainTitleMenuLabel(title),
       child: SubmenuButton(
         controller: controller,
         onClose: onClose,
-        style: _barButtonStyle,
-        menuStyle: _popupMenuStyle,
+        style: barForeground == null
+            ? colors.popupItemStyle(_popupMenuItemStyle)
+            : colors.menubarItemStyle(
+                _barButtonStyle,
+                barForeground ?? colors.foreground,
+              ),
+        menuStyle: colors.popupStyle(_popupMenuStyle),
         menuChildren: _buildMenuChildren(
           context,
           _visibleTitleMenuItems(items, commands),
           const [],
         ),
-        child: _titleMenuLabel(context, title),
+        child: _titleMenuLabel(title),
       ),
     );
   }
 
-  Widget _titleMenuLabel(BuildContext context, String label) =>
-      _buildTitleMenuLabel(
-        context,
+  Widget _titleMenuLabel(String label) => _buildTitleMenuLabel(
         label,
         enabled: enableMnemonics,
         persistent: persistentMnemonics,
@@ -1658,23 +1727,29 @@ class _MenuButton extends StatelessWidget {
       [
         for (final entry in menuItems)
           if (entry.item.isSeparator)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              child: Divider(height: 1, thickness: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              child: Divider(
+                height: 1,
+                thickness: 1,
+                color: WorkbenchColors.of(context)['menu.separatorBackground'],
+              ),
             )
           else if (entry.item.isSubmenu)
             SubmenuButton(
               controller: submenuControllerForPath(
                 [...parentPath, entry.sourceIndex],
               ),
-              style: _popupMenuItemStyle,
-              menuStyle: _popupMenuStyle,
+              style: WorkbenchColors.of(context)
+                  .popupItemStyle(_popupMenuItemStyle),
+              menuStyle:
+                  WorkbenchColors.of(context).popupStyle(_popupMenuStyle),
               menuChildren: _buildMenuChildren(
                 context,
                 _visibleTitleMenuItems(entry.item.children, commands),
                 [...parentPath, entry.sourceIndex],
               ),
-              child: _titleMenuLabel(context, entry.item.label),
+              child: _titleMenuLabel(entry.item.label),
             )
           else
             _buildCommandMenuItem(context, entry.item),
@@ -1682,7 +1757,8 @@ class _MenuButton extends StatelessWidget {
 
   Widget _buildCommandMenuItem(BuildContext context, TitleMenuItem item) {
     Widget buildButton() => MenuItemButton(
-          style: _popupMenuItemStyle,
+          style:
+              WorkbenchColors.of(context).popupItemStyle(_popupMenuItemStyle),
           closeOnActivate: false,
           onPressed: item.enabled && commands.isEnabled(item.commandId!)
               ? () => unawaited(executeCommand(item))
@@ -1692,7 +1768,7 @@ class _MenuButton extends StatelessWidget {
               : const SizedBox(width: 16),
           child: Semantics(
             checked: item.currentChecked,
-            child: _titleMenuLabel(context, item.label),
+            child: _titleMenuLabel(item.label),
           ),
         );
 
@@ -1776,7 +1852,6 @@ String _menuControllerKey(int rootIndex, List<int> path) =>
     '$rootIndex:${path.join("/")}';
 
 Widget _buildTitleMenuLabel(
-  BuildContext context,
   String label, {
   required bool enabled,
   required bool persistent,
@@ -1795,23 +1870,20 @@ Widget _buildTitleMenuLabel(
   }
 
   final characters = plainLabel.characters;
-  final style = DefaultTextStyle.of(context).style;
-  return RichText(
-    text: TextSpan(
+  return Text.rich(
+    TextSpan(
       children: [
         if (mnemonicIndex > 0)
           TextSpan(
             text: characters.getRange(0, mnemonicIndex).toString(),
-            style: style,
           ),
         TextSpan(
           text: characters.characterAt(mnemonicIndex).toString(),
-          style: style.copyWith(decoration: TextDecoration.underline),
+          style: const TextStyle(decoration: TextDecoration.underline),
         ),
         if (mnemonicIndex + 1 < characters.length)
           TextSpan(
             text: characters.getRange(mnemonicIndex + 1).toString(),
-            style: style,
           ),
       ],
     ),
@@ -1889,13 +1961,13 @@ MenuSerializableShortcut? _macPlatformMenuShortcut(String? shortcut) {
 
 const MenuStyle _menuBarStyle = MenuStyle(
   backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+  elevation: WidgetStatePropertyAll(0),
+  shadowColor: WidgetStatePropertyAll(Colors.transparent),
   padding: WidgetStatePropertyAll(EdgeInsets.zero),
   minimumSize: WidgetStatePropertyAll(Size(0, 35)),
 );
 
 const MenuStyle _layoutControlsMenuStyle = MenuStyle(
-  backgroundColor: WidgetStatePropertyAll(Color(0xFF252932)),
-  surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
   padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 4)),
   minimumSize: WidgetStatePropertyAll(Size(180, 0)),
 );

@@ -508,7 +508,7 @@ void main() {
                 )
                 .first)
             .color,
-        const Color(0xFF22262D),
+        const Color(0x22FFFFFF),
         reason: 'the active row is highlighted',
       );
 

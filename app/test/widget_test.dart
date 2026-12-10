@@ -865,7 +865,7 @@ void main() {
     final field = find.descendant(of: picker, matching: find.byType(TextField));
 
     void expectSurface(double width, double top, {bool filePicker = false}) {
-      final color = filePicker ? const Color(0xFF222222) : const Color(0xFF252932);
+      const color = Color(0xFF202122);
       final surface = find.descendant(
         of: picker,
         matching: find.byWidgetPredicate((widget) =>
@@ -970,7 +970,7 @@ void main() {
             widget is DecoratedBox &&
             widget.decoration is BoxDecoration &&
             (widget.decoration as BoxDecoration).color ==
-                const Color(0xFF252932),
+                const Color(0xFF202122),
       ),
     );
     final field = find.descendant(

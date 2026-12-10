@@ -217,6 +217,7 @@ import 'status_bar.dart';
 import 'timeline_view.dart';
 import 'title_bar.dart';
 import 'window_chrome_configuration.dart';
+import 'workbench_colors.dart';
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
@@ -500,6 +501,7 @@ class WorkbenchPage extends StatefulWidget {
     this.searchProcessStarter = Process.start,
     this.mergeResultSessionFactory,
     this.onCommandServiceReady,
+    this.onWorkbenchColorsChanged,
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
     this.openIntegratedTerminal,
@@ -618,6 +620,8 @@ class WorkbenchPage extends StatefulWidget {
 
   /// Opens an integrated terminal in the directory requested by Explorer.
   final Future<void> Function({required String cwd})? openIntegratedTerminal;
+
+  final ValueChanged<WorkbenchColors>? onWorkbenchColorsChanged;
 
   /// Host integration hook invoked after Workbench commands are registered.
   /// The service remains owned and disposed by this Workbench.
@@ -21365,6 +21369,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       workspace: workspace,
       folders: folders,
       compact: windowSettings.getValue('explorer.compactFolders') != false,
+      colorThemeId: windowSettings.getValue('workbench.colorTheme'),
       sort: ExplorerSort(windowSettings),
       fileProblems: fileProblems,
       autoReveal: switch (windowSettings.getValue('explorer.autoReveal')) {
@@ -38612,6 +38617,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
 
+    if (widget.onWorkbenchColorsChanged case final applyColors?) {
+      final setting = _currentExplorerSettings.colorThemeId;
+      final colors = WorkbenchColors.forTheme(setting is String ? setting : null);
+      if (colors.id != WorkbenchColors.of(context).id) {
+        // Update the ancestor navigator's theme after this build. Existing
+        // editors, dialogs, FocusNodes and the layout retain their identity.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_disposing) applyColors(colors);
+        });
+      }
+    }
+
     final activeDocument = _active;
     final workspaceRoot = _workspaceRoot;
     final workspaceName = workspaceRoot == null
@@ -38821,11 +38838,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                               onSelectView: _selectSidebarView,
                             ),
                           )),
-                      'sidebar': (_) => _buildSidebarBody(
-                            primarySidebarViewLocation,
-                            _sidebarView,
+                      'sidebar': (_) => _buildSidebarSurface(
+                            primary: true,
+                            child: _buildSidebarBody(
+                              primarySidebarViewLocation,
+                              _sidebarView,
+                            ),
                           ),
-                      secondarySidebarRegion: (_) => _buildSecondarySidebar(),
+                      secondarySidebarRegion: (_) => _buildSidebarSurface(
+                            primary: false,
+                            child: _buildSecondarySidebar(),
+                          ),
                       'panel': (_) => _buildPanel(),
                       // 编辑器组通配（W2-2）：'editor'、'editor-2'…各对应一个组
                       for (final g in _groups.values)
@@ -38850,6 +38873,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       }
                     },
                     layoutDensity: _layout.layoutDensity,
+                    hasWorkspace: _workspaceRoots.paths.isNotEmpty ||
+                        _workspaceRoots.isUntitled || _workspaceFile != null,
                     state: _state,
                     detail: _commandChord.value ?? _statusDetail,
                     lspStatus: _lspStatus,
@@ -40007,8 +40032,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildOutlinePanel() {
     const rowHeight = 22.0;
     const symbolLabelStyle = TextStyle(fontSize: 13);
-    const activeRowColor = Color(0xFF373839);
-    const inactiveSelectionColor = Color(0xFF2C2D2E);
+    final colors = WorkbenchColors.of(context);
+    final activeRowColor = colors['list.focusBackground'];
+    final inactiveSelectionColor = colors['list.inactiveSelectionBackground'];
     final treeHasFocus = _outlineSymbolsFocus.hasPrimaryFocus;
     final active = _active;
     final snapshot = _outlineSymbols;
@@ -40041,7 +40067,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : rows.indexWhere((row) => identical(row.symbol, reveal.symbol));
     return Container(
       key: _outlinePaneKey,
-      color: const Color(0xFF181B20),
       child: Column(
         key: const ValueKey('outline-view'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -40224,8 +40249,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                               final labelStyle = symbolLabelStyle.copyWith(
                                 color: problemColor ??
                                     (selected
-                                        ? const Color(0xFFEDEDED)
-                                        : const Color(0xFFBFBFBF)),
+                                        ? colors[treeHasFocus
+                                            ? 'list.activeSelectionForeground'
+                                            : 'list.inactiveSelectionForeground']
+                                        : colors['sideBar.foreground']),
                               );
                               final problemBadge = problem == null
                                   ? null
@@ -40323,12 +40350,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     decoration: showFocus
                                         ? BoxDecoration(
                                             borderRadius: _outlineRowRadius,
-                                            border: Border.all(
-                                              color: const Color(0xFF387995),
-                                              width: 1 /
-                                                  MediaQuery.devicePixelRatioOf(
-                                                    context,
-                                                  ),
+                                            border: Border.fromBorderSide(
+                                              colors.listFocusOutline(selected: selected).copyWith(
+                                                width: 1 / MediaQuery.devicePixelRatioOf(context),
+                                              ),
                                             ),
                                           )
                                         : const BoxDecoration(),
@@ -41157,9 +41182,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
       ],
     );
-    return Container(
-      color: const Color(0xFF181B20),
-      child: WorkspaceSearchResults(
+    return WorkspaceSearchResults(
         key: _searchResultViewKey,
         lines: _searchResults,
         roots: {
@@ -41182,7 +41205,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         truncated: _searchMatchCount >= _workspaceSearchMaxHits,
         backend: _searchBackendLabel,
         outcome: _searchNavigationStatus ?? _searchOutcome,
-      ),
     );
   }
 
@@ -41258,7 +41280,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildGitPanel() {
     if (!_gitReady) {
       return Container(
-        color: const Color(0xFF181B20),
         padding: const EdgeInsets.all(12),
         alignment: Alignment.topLeft,
         child: Text(
@@ -41268,9 +41289,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
     final staged = _gitEntries.where((e) => e.hasStagedChanges).toList();
-    return Container(
-      color: const Color(0xFF181B20),
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
@@ -41357,7 +41376,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ),
           ),
         ],
-      ),
     );
   }
 
@@ -41609,7 +41627,41 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       .sidebarViews(secondarySidebarViewLocation)
       .where((view) => !_layout.root.sidebarViewPlacements.containsKey(view));
 
+  Widget _buildSidebarSurface({required bool primary, required Widget child}) {
+    final colors = WorkbenchColors.of(context);
+    final border = colors.borderSide('sideBar.border');
+    final insideOnRight = (_layout.sideBarPosition == SideBarPosition.left) == primary;
+    return DecoratedBox(
+      key: ValueKey(primary ? 'primary-sidebar-surface' : 'secondary-sidebar-surface'),
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: insideOnRight ? Border(right: border) : Border(left: border),
+      ),
+      child: _workbenchSurface(
+        background: colors['sideBar.background'],
+        foreground: colors['sideBar.foreground'] ?? colors.foreground,
+        child: child,
+      ),
+    );
+  }
+
+  Widget _workbenchSurface({
+    required Color? background,
+    required Color foreground,
+    required Widget child,
+  }) =>
+      Material(
+        color: background ?? Colors.transparent,
+        textStyle: (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+            .copyWith(color: foreground),
+        child: IconTheme.merge(
+          data: IconThemeData(color: foreground),
+          child: child,
+        ),
+      );
+
   Widget _buildSecondarySidebar() {
+    final colors = WorkbenchColors.of(context);
     return Column(
       children: [
         SizedBox(
@@ -41618,7 +41670,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           child: _buildSidebarEntryDropTarget(
             secondarySidebarViewLocation,
             ColoredBox(
-              color: const Color(0xFF1B1E24),
+              color: colors['sideBarTitle.background'] ??
+                  colors['sideBar.background'] ?? Colors.transparent,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -41642,7 +41695,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildSecondarySidebarEntry(String view) {
+    final colors = WorkbenchColors.of(context);
     final label = _sidebarViewLabel(view);
+    final foreground = colors['sideBarTitle.foreground'] ??
+        colors['sideBar.foreground'] ?? colors.foreground;
     final entry = Semantics(
       selected: view == _secondarySidebarView,
       child: TextButton(
@@ -41652,8 +41708,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           minimumSize: const Size(0, 32),
           foregroundColor: view == _secondarySidebarView
-              ? Colors.white
-              : const Color(0xFFA5A8B1),
+              ? foreground
+              : colors['descriptionForeground'] ?? foreground,
+          backgroundColor: view == _secondarySidebarView
+              ? colors['activityBarTop.activeBackground']
+              : Colors.transparent,
           textStyle: const TextStyle(fontSize: 12),
         ),
         onPressed: () {
@@ -41926,12 +41985,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final treeRoot = _workspaceRoot;
     final platform = defaultTargetPlatform;
     final timelineResource = _active?.path;
-    return Container(
-      color: const Color(0xFF181818),
-      child: Column(
+    final colors = WorkbenchColors.of(context);
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors['sideBarTitle.background'],
+              border: Border(bottom: colors.borderSide('sideBarTitle.border')),
+            ),
+            child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(13, 1, 2, 0),
             child: ConstrainedBox(
               key: const ValueKey('explorer-header'),
@@ -41947,7 +42010,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   ? '资源管理器'
                                   : _nameOf(treeRoot)),
                       style: TextStyle(
-                        color: const Color(0xFFCCCCCC),
+                        color: colors['sideBarTitle.foreground'] ??
+                            colors['sideBar.foreground'] ?? colors.foreground,
                         fontFamily: switch (platform) {
                           TargetPlatform.linux => 'system-ui',
                           TargetPlatform.windows => 'Segoe UI',
@@ -42008,10 +42072,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ],
               )),
             ),
+            ),
           ),
-          const Divider(height: 1),
           _buildOpenEditorsSection(),
-          const Divider(height: 1),
+          Divider(height: 1, color: colors['sideBarSectionHeader.border']),
           Expanded(
             child: _workspaceRoot == null
                 ? Center(
@@ -42110,7 +42174,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
           ),
         ],
-      ),
     );
   }
 
@@ -42203,7 +42266,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   BoxDecoration _openEditorsFocusOutline(BuildContext context) {
     return BoxDecoration(
       border: Focus.of(context).hasPrimaryFocus
-          ? Border.all(color: Theme.of(context).colorScheme.primary)
+          ? Border.fromBorderSide(WorkbenchColors.of(context).listFocusOutline(selected: true))
           : null,
     );
   }
@@ -42211,6 +42274,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   /// 打开文档树，支持点击/键盘激活、每行脏安全关闭、右键复制路径、脏计数
   /// 徽章与折叠态持久化。
   Widget _buildOpenEditorsSection() {
+    final colors = WorkbenchColors.of(context);
+    final selection = _openEditorsListFocus.hasFocus
+        ? 'activeSelection'
+        : 'inactiveSelection';
+    final foreground = colors['sideBar.foreground'] ?? colors.foreground;
     final dirtyCount = _allDocs.where((doc) => doc.isDirty).length;
     final rows = <({String? focusId, Widget child})>[];
     const rowExtent = 22.0;
@@ -42445,7 +42513,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             unawaited(_showOpenEditorsGroupContextMenu(details, group)),
         child: Container(
           color: _openEditorsSelection.contains(groupFocusId)
-              ? const Color(0xFF22262D)
+              ? colors['list.${selection}Background']
               : Colors.transparent,
           padding: const EdgeInsets.only(left: 8, top: 3, bottom: 2),
           child: Row(
@@ -42516,7 +42584,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final input in _sortedOpenEditorInputs(group)) {
         final doc = input is OpenDoc ? input : null;
         final welcome = input is _WelcomeEditorInput ? input : null;
-        final active = group._activeInputId == input.id;
         final focusId = '${group.region}:${input.id}';
 
         void activate() {
@@ -42580,7 +42647,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           rowContext,
                         ),
                         color: selected
-                            ? const Color(0xFF22262D)
+                            ? colors['list.${selection}Background']
                             : Colors.transparent,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -42613,9 +42680,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     fontStyle: group.previewDocId == input.id
                                         ? FontStyle.italic
                                         : FontStyle.normal,
-                                    color: active || selected
-                                        ? Colors.white
-                                        : Colors.grey.shade400,
+                                    color: selected
+                                        ? colors['list.${selection}Foreground'] ?? foreground
+                                        : foreground,
                                   ),
                                 ),
                               ),
@@ -42670,11 +42737,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         children: [
           InkWell(
             key: const ValueKey('open-editors-header'),
+            hoverColor: colors['list.hoverBackground'],
+            focusColor: colors['list.focusBackground'],
             onTap: () => setState(() {
               _openEditorsCollapsed = !_openEditorsCollapsed;
               _scheduleStateSave();
             }),
-            child: Padding(
+            child: Ink(
+              decoration: BoxDecoration(
+                color: colors['sideBarSectionHeader.background'],
+                border: Border(top: colors.borderSide('sideBarSectionHeader.border')),
+              ),
               padding: const EdgeInsets.fromLTRB(8, 4, 2, 4),
               child: Row(
                 children: [
@@ -42686,12 +42759,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     color: Colors.grey.shade500,
                   ),
                   const SizedBox(width: 2),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       '打开的编辑器',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
+                        color: colors['sideBarSectionHeader.foreground'],
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -43581,6 +43655,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       node.isWorkspaceRoot ? _workspaceRoots.label(node.path) : node.name;
 
   Widget _buildNode(_ExplorerDisplayRow display) {
+    final colors = WorkbenchColors.of(context);
     final node = display.node;
     final root = display.root;
     final depth = display.depth.clamp(0, TreeFindController.maxDirectoryDepth);
@@ -43613,6 +43688,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     final isKeyboardFocused =
         _treeFocusNode.hasFocus && display.segments.contains(_treeKeyboardNode);
+    final selected = isExplorerMultiSelected || activePaths.contains(node.path) ||
+        isSelectedForCompare;
+    final selection = _treeFocusNode.hasFocus ? 'activeSelection' : 'inactiveSelection';
+    final background = selected
+        ? colors['list.${selection}Background']
+        : (isKeyboardFocused ? colors['list.focusBackground'] : null);
+    final foreground = selected
+        ? colors['list.${selection}Foreground']
+        : (isKeyboardFocused ? colors['list.focusForeground'] : null);
 
     void activate(TreeNode target) {
       if (target.path.isEmpty) return;
@@ -43634,6 +43718,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Widget label(String text, {bool active = false}) {
       final style = TextStyle(
         fontSize: 12,
+        color: foreground,
         decoration: active ? TextDecoration.underline : null,
       );
       if (!_treeFind.isOpen || _treeFind.query.isEmpty) {
@@ -43783,22 +43868,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ),
             ),
       onTap: () => activate(node),
+      hoverColor: selected ? Colors.transparent : colors['list.hoverBackground'],
+      focusColor: Colors.transparent,
       child: Container(
         height: 22,
         alignment: Alignment.centerLeft,
         padding: EdgeInsets.only(left: 8.0 + depth * 14),
-        color: isExplorerMultiSelected
-            ? const Color(0xFF24476D)
-            : activePaths.contains(node.path)
-            ? const Color(0xFF20252E)
-            : isSelectedForCompare
-            ? const Color(0xFF29394F)
-            : null,
+        color: background,
         foregroundDecoration: isKeyboardFocused
-            ? const BoxDecoration(
-                border: Border.fromBorderSide(BorderSide(color: Color(0xFF669EDB))),
+            ? BoxDecoration(
+                border: Border.fromBorderSide(
+                  colors.listFocusOutline(selected: selected),
+                ),
               )
-            : null,
+            : selected && colors['contrastActiveBorder'] != null
+                ? BoxDecoration(border: Border.fromBorderSide(
+                    colors.borderSide('contrastActiveBorder'),
+                  ))
+                : null,
         child: Semantics(
           selected: node.path.isEmpty ? null : isExplorerMultiSelected,
           focused: node.path.isNotEmpty && isKeyboardFocused,
@@ -48583,7 +48670,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       child: Builder(
         builder: (context) {
           final focus = Focus.of(context);
+          final colors = WorkbenchColors.of(context);
           return TabBar(
+            labelColor: colors['panelTitle.activeForeground'],
+            unselectedLabelColor: colors['panelTitle.inactiveForeground'],
+            dividerColor: colors['panelTitle.border'] ?? Colors.transparent,
+            indicator: UnderlineTabIndicator(
+              borderSide: colors.borderSide('panelTitle.activeBorder'),
+            ),
+            overlayColor: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.focused)
+                  ? colors['toolbar.activeBackground']
+                  : states.contains(WidgetState.hovered)
+                      ? colors['toolbar.hoverBackground']
+                      : Colors.transparent,
+            ),
             controller: _panelTab,
             onTap: (index) {
               if (!focus.hasFocus) focus.requestFocus();
@@ -48614,9 +48715,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildPanel() {
-    return Container(
-      color: const Color(0xFF181B20),
-      child: Column(
+    final colors = WorkbenchColors.of(context);
+    final divider = colors.borderSide('panel.border');
+    final border = switch (_layout.panelPosition) {
+      PanelPosition.bottom || null => Border(top: divider),
+      PanelPosition.top => Border(bottom: divider),
+      PanelPosition.left => Border(right: divider),
+      PanelPosition.right => Border(left: divider),
+    };
+    return DecoratedBox(
+      key: const ValueKey('workbench-panel-surface'),
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(border: border),
+      child: _workbenchSurface(
+        background: colors['panel.background'],
+        foreground: colors.foreground,
+        child: Column(
         children: [
           SizedBox(
             height: 48,
@@ -48701,6 +48815,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -49908,6 +50023,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ? '显示 $visibleProblems 条，共 $totalProblems 条'
             : null;
         final colors = Theme.of(context).colorScheme;
+        final palette = WorkbenchColors.of(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -49924,9 +50040,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     focusNode: _problemsFilterFocus,
                     autocorrect: false,
                     enableSuggestions: false,
-                    style: const TextStyle(fontSize: 12),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: palette['input.foreground'],
+                    ),
+                    cursorColor: palette.focusBorder,
                     decoration: InputDecoration(
                       hintText: '筛选诊断',
+                      hintStyle: TextStyle(color: palette['input.placeholderForeground']),
+                      filled: true,
+                      fillColor: palette['input.background'],
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: palette.borderSide('input.border'),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: palette.borderSide('focusBorder'),
+                      ),
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -51800,7 +51929,7 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
           visible: !_symbolTooltipDismissed,
           child: ColoredBox(
             color: _hovered && widget.canHighlight
-                ? const Color(0xFF2B2C2D)
+                ? WorkbenchColors.of(context)['list.hoverBackground'] ?? Colors.transparent
                 : Colors.transparent,
             child: widget.child,
           ),
@@ -51809,7 +51938,6 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
 }
 
 const _outlineRowRadius = BorderRadius.all(Radius.circular(4));
-const _outlineListBackground = Color(0xFF191A1B);
 
 /// 打开的文档（有路径的文件，或未命名草稿）。
 typedef _OutlineTarget = ({
@@ -52101,6 +52229,8 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
+    final background = colors['sideBar.background'] ?? colors.background;
     final focused = _guideBranch(widget.focusedSymbolId);
     final selected = _guideBranch(widget.selectedSymbolId);
     final scale = MediaQuery.devicePixelRatioOf(context);
@@ -52148,7 +52278,7 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
           fit: StackFit.expand,
           children: [
             ColoredBox(
-              color: _outlineListBackground,
+              color: background,
               child: ListView.builder(
                 key: _listKey,
                 controller: _scroll,
@@ -52166,7 +52296,7 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
                   behavior: HitTestBehavior.opaque,
                   onPointerSignal: _scrollOverSticky,
                   child: Material(
-                    color: _outlineListBackground,
+                    color: background,
                     child: row(
                       context,
                       sticky.index,
@@ -53001,6 +53131,7 @@ typedef _ExplorerSettings = ({
   Map<String, Map<String, Object?>> folders,
   Map<String, ({String message, bool canOpen})> fileProblems,
   bool compact,
+  Object? colorThemeId,
   ExplorerSort sort,
   ExplorerAutoReveal autoReveal,
   ExplorerRevealExcludes revealExcludes,
