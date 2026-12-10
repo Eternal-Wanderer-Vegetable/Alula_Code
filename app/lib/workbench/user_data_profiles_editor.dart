@@ -111,7 +111,11 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
     }
   }
 
-  Future<void> _edit(UserDataProfile? profile, {bool retain = false}) async {
+  Future<void> _edit(
+    UserDataProfile? profile, {
+    bool retain = false,
+    UserDataProfile? copyFrom,
+  }) async {
     final route = DialogRoute<UserDataProfile>(
       context: context,
       builder: (context) => _ProfileDetailsDialog(
@@ -119,6 +123,8 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
         profile: profile,
         retain: retain,
         workspace: widget.workspace,
+        copyFrom: copyFrom,
+        sources: _profiles,
       ),
     );
     final saved = await Navigator.of(context).push(route);
@@ -197,6 +203,13 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                 children: [
                   if (_readError != null)
                     TextButton(onPressed: _reload, child: const Text('重试')),
+                  TextButton(
+                    key: const ValueKey('profile-copy-open'),
+                    onPressed: _busy || _readError != null
+                        ? null
+                        : () => _edit(null, copyFrom: selected),
+                    child: const Text('复制配置档案'),
+                  ),
                   FilledButton(
                     onPressed:
                         _busy || _readError != null ? null : () => _edit(null),
@@ -268,6 +281,10 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                       ListTile(
                         key: const ValueKey('profile-manage-extensions'),
                         title: const Text('扩展'),
+                        subtitle: selected.useDefaultResources
+                                .contains(ProfileResource.extensions)
+                            ? const Text('使用默认档案的扩展')
+                            : null,
                         leading: const Icon(Icons.extension_outlined),
                         enabled: !_busy && _readError == null,
                         onTap: () => showDialog<void>(
@@ -326,25 +343,51 @@ class _ProfileDetailsDialog extends StatefulWidget {
     required this.profile,
     required this.retain,
     required this.workspace,
+    required this.copyFrom,
+    required this.sources,
   });
 
   final UserDataProfileStore store;
   final UserDataProfile? profile;
   final bool retain;
   final String? workspace;
+  final UserDataProfile? copyFrom;
+  final List<UserDataProfile> sources;
 
   @override
   State<_ProfileDetailsDialog> createState() => _ProfileDetailsDialogState();
 }
 
 class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
-  late final _name = TextEditingController(text: widget.profile?.name);
-  late String _icon = widget.profile?.icon ?? UserDataProfile.defaultIcon;
+  late UserDataProfile? _source = widget.copyFrom;
+  late final _name = TextEditingController(
+    text: _source == null ? widget.profile?.name : _copyName(_source!),
+  );
+  late String _icon =
+      _source?.icon ?? widget.profile?.icon ?? UserDataProfile.defaultIcon;
+  final _copyChoices = {
+    for (final resource in ProfileResource.values)
+      resource: ProfileCopyChoice.copy,
+  };
+
   late final _initialResources =
       widget.profile?.useDefaultResources ?? const <ProfileResource>{};
   late final _sharedResources = Set<ProfileResource>.of(_initialResources);
   String? _error;
   bool _saving = false;
+
+  String _copyName(UserDataProfile source) => '${source.name}（副本）';
+
+  void _changeSource(String? id) {
+    if (id == null) return;
+    final source = widget.sources.firstWhere((profile) => profile.id == id);
+    setState(() {
+      if (_name.text == _copyName(_source!)) _name.text = _copyName(source);
+      if (_icon == _source!.icon) _icon = source.icon;
+      _source = source;
+      _error = null;
+    });
+  }
 
   @override
   void dispose() {
@@ -356,19 +399,27 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      final saved = await widget.store.save(
-        id: widget.profile?.id,
-        name: _name.text,
-        icon: _icon,
-        retainTemporary: widget.retain,
-        workspace: widget.workspace,
-        resourceInheritance: {
-          for (final resource in ProfileResource.values)
-            if (_sharedResources.contains(resource) !=
-                _initialResources.contains(resource))
-              resource: _sharedResources.contains(resource),
-        },
-      );
+      final source = _source;
+      final saved = source == null
+          ? await widget.store.save(
+              id: widget.profile?.id,
+              name: _name.text,
+              icon: _icon,
+              retainTemporary: widget.retain,
+              workspace: widget.workspace,
+              resourceInheritance: {
+                for (final resource in ProfileResource.values)
+                  if (_sharedResources.contains(resource) !=
+                      _initialResources.contains(resource))
+                    resource: _sharedResources.contains(resource),
+              },
+            )
+          : await widget.store.copyProfile(
+              sourceId: source.id,
+              name: _name.text,
+              icon: _icon,
+              choices: _copyChoices,
+            );
       if (mounted) Navigator.of(context).pop(saved);
     } on Exception catch (error) {
       if (!mounted) return;
@@ -381,16 +432,19 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final source = _source;
     return PopScope(
       canPop: !_saving,
       child: AlertDialog(
         scrollable: true,
         title: Text(
-          widget.retain
-              ? '保留配置档案'
-              : widget.profile == null
-                  ? '新建空白档案'
-                  : '编辑配置档案',
+          source != null
+              ? '复制配置档案'
+              : widget.retain
+                  ? '保留配置档案'
+                  : widget.profile == null
+                      ? '新建空白档案'
+                      : '编辑配置档案',
         ),
         content: SizedBox(
           width: 380,
@@ -398,6 +452,20 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (source != null) ...[
+                DropdownButtonFormField<String>(
+                  key: const ValueKey('profile-copy-source'),
+                  initialValue: source.id,
+                  decoration: const InputDecoration(labelText: '复制来源'),
+                  isExpanded: true,
+                  items: [
+                    for (final item in widget.sources)
+                      DropdownMenuItem(value: item.id, child: Text(item.name)),
+                  ],
+                  onChanged: _saving ? null : _changeSource,
+                ),
+                const SizedBox(height: 12),
+              ],
               TextField(
                 key: const ValueKey('profile-name'),
                 controller: _name,
@@ -435,28 +503,44 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
               ),
               const SizedBox(height: 8),
               for (final resource in ProfileResource.values)
-                CheckboxListTile(
-                  key: ValueKey('profile-use-default-${resource.name}'),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(switch (resource) {
-                    ProfileResource.settings => '使用默认档案的设置',
-                    ProfileResource.keybindings => '使用默认档案的键位',
-                    ProfileResource.snippets => '使用默认档案的片段',
-                    ProfileResource.tasks => '使用默认档案的任务',
-                    ProfileResource.globalState => '使用默认档案的界面状态',
-                  }),
-                  value: _sharedResources.contains(resource),
-                  onChanged: _saving
-                      ? null
-                      : (enabled) => setState(() {
-                            if (enabled == true) {
-                              _sharedResources.add(resource);
-                            } else {
-                              _sharedResources.remove(resource);
-                            }
-                          }),
-                ),
+                if (source != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: DropdownButtonFormField<ProfileCopyChoice>(
+                      key: ValueKey('profile-copy-${resource.name}'),
+                      initialValue: _copyChoices[resource],
+                      decoration: InputDecoration(labelText: resource.label),
+                      items: [
+                        for (final choice in ProfileCopyChoice.values)
+                          DropdownMenuItem(
+                              value: choice, child: Text(choice.label)),
+                      ],
+                      onChanged: _saving
+                          ? null
+                          : (choice) {
+                              if (choice != null) {
+                                setState(() => _copyChoices[resource] = choice);
+                              }
+                            },
+                    ),
+                  )
+                else
+                  CheckboxListTile(
+                    key: ValueKey('profile-use-default-${resource.name}'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text('使用默认档案的${resource.label}'),
+                    value: _sharedResources.contains(resource),
+                    onChanged: _saving
+                        ? null
+                        : (enabled) => setState(() {
+                              if (enabled == true) {
+                                _sharedResources.add(resource);
+                              } else {
+                                _sharedResources.remove(resource);
+                              }
+                            }),
+                  ),
             ],
           ),
         ),
@@ -467,7 +551,7 @@ class _ProfileDetailsDialogState extends State<_ProfileDetailsDialog> {
           ),
           FilledButton(
             onPressed: _saving ? null : _save,
-            child: const Text('保存'),
+            child: Text(source == null ? '保存' : '创建副本'),
           ),
         ],
       ),
