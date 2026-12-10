@@ -3,29 +3,32 @@ import 'package:flutter/foundation.dart';
 import 'bundled_color_themes.dart';
 import 'quick_input.dart';
 
-const colorThemeSettingKey = 'workbench.colorTheme';
-
-/// The installed-theme order when system color-following is disabled.
+/// The installed themes, with the detected color scheme's group first.
 List<QuickItem> colorThemePickerItems(
   ColorThemeCatalog catalog, {
   required String currentId,
+  ColorThemeKind? systemKind,
   required ValueChanged<String> onPreview,
   required ValueChanged<String> onAccept,
 }) {
   final light = catalog.defaults[ColorThemeKind.light];
   final dark = catalog.defaults[ColorThemeKind.dark];
+  const lightLabel = '浅色主题';
+  const darkLabel = '深色主题';
+  const contrastLabel = '高对比度主题';
   final groups = <String, List<ColorThemeEntry>>{
-    '浅色主题': [],
-    '深色主题': [],
-    '高对比度主题': [],
+    if (systemKind == ColorThemeKind.dark) darkLabel: [],
+    lightLabel: [],
+    if (systemKind != ColorThemeKind.dark) darkLabel: [],
+    contrastLabel: [],
   };
   for (final theme in catalog.themes.values) {
     final group = switch (theme.kind) {
-      ColorThemeKind.light => '浅色主题',
-      ColorThemeKind.dark => '深色主题',
+      ColorThemeKind.light => lightLabel,
+      ColorThemeKind.dark => darkLabel,
       ColorThemeKind.highContrastDark ||
       ColorThemeKind.highContrastLight =>
-        '高对比度主题',
+        contrastLabel,
     };
     groups[group]!.add(theme);
   }
