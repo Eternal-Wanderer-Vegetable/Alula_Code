@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'profile_export_dialog.dart';
 import 'profile_extensions_editor.dart';
+import 'profile_import_dialog.dart';
 import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
 
@@ -159,6 +160,18 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
     );
   }
 
+  Future<void> _import() async {
+    final saved = await showDialog<UserDataProfile>(
+      context: context,
+      builder: (_) =>
+          ProfileImportDialog(store: widget.store, profiles: _profiles),
+    );
+    if (!mounted || saved == null) return;
+    setState(() => _busy = true);
+    await widget.onProfileSaved?.call(saved);
+    if (mounted) await _reload(select: saved.id);
+  }
+
   Future<void> _remove(UserDataProfile profile) async {
     final route = DialogRoute<bool>(
       context: context,
@@ -219,11 +232,16 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              child: Wrap(
+                alignment: WrapAlignment.end,
                 children: [
                   if (_readError != null)
                     TextButton(onPressed: _reload, child: const Text('重试')),
+                  TextButton(
+                    key: const ValueKey('profile-import-open'),
+                    onPressed: _busy || _readError != null ? null : _import,
+                    child: const Text('导入配置档案'),
+                  ),
                   TextButton(
                     key: const ValueKey('profile-copy-open'),
                     onPressed: _busy || _readError != null

@@ -23,6 +23,8 @@ const _portableContainers = {
   'git': 'workbench.view.scm',
 };
 
+Map<String, String> get codeProfileViewContainers => _portableContainers;
+
 String codeProfileFilename(String name) {
   final safe = name
       .replaceAll(RegExp(r'[<>:"/\\|?*\x00-\x1f]'), '_')
