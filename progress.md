@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-05 / feat-029 TextMate scope 主题规则（Issue #245）
+
+- Rust 语法捕获随 ABI 63 提供 scope 栈，按固定版定出前景及字体规则。Windows 原生选择器验证同一文档在 Dark+ 和 Monokai 下的逐词样式及焦点恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-textmate-scope-themes.md)
+
 ### P07 THM-04 / feat-029 工作台颜色定制（Issue #244）
 
 - 接入全局、精确及通配规则，按固定版解析 alpha、无效值和注册表缺省。Windows 同窗口热更新和实际像素对照验证半透明叠加、删除覆盖及活动栏颜色。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-04-workbench-color-customizations.md)

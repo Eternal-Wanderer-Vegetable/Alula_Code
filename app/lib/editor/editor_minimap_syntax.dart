@@ -39,6 +39,7 @@ List<EditorMinimapSyntaxSegment> buildEditorMinimapSyntaxSegments({
   required List<Map<String, Object?>> tokens,
   required int tokenVersion,
   required Color Function(String kind) colorForKind,
+  Color? Function(Map<String, Object?>)? colorForToken,
   bool enabled = true,
   int maxSegments = maxEditorMinimapSyntaxSegments,
 }) {
@@ -83,7 +84,8 @@ List<EditorMinimapSyntaxSegment> buildEditorMinimapSyntaxSegments({
           (absoluteStart > lineStart ? absoluteStart : lineStart) - lineStart;
       final end = (absoluteEnd < lineEnd ? absoluteEnd : lineEnd) - lineStart;
       if (start >= end) continue;
-      final color = colorForKind((token['kind'] as String?) ?? '');
+      final color = colorForToken?.call(token) ??
+          colorForKind((token['kind'] as String?) ?? '');
       final previous = segments.isEmpty ? null : segments.last;
       if (previous != null &&
           previous.line == line.line &&

@@ -220,6 +220,7 @@ import 'status_bar.dart';
 import 'timeline_view.dart';
 import 'title_bar.dart';
 import 'window_chrome_configuration.dart';
+import 'textmate_theme.dart';
 import 'workbench_colors.dart';
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
@@ -1418,6 +1419,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   _PendingProblemsOpen? _pendingProblemsOpen;
   Map<int, List<Map<String, Object?>>> _syntaxByDoc = {};
   Map<int, int> _syntaxVersionByDoc = {};
+  String? _requestedSyntaxThemeId;
+  TextMateTheme? _syntaxTheme;
   Map<int, List<Map<String, Object?>>> _semanticTokensByDoc = {};
   Map<int, int> _semanticTokensVersionByDoc = {};
   final Map<int, Timer> _syntaxRefreshTimers = {};
@@ -47629,6 +47632,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  TextMateTheme? _syntaxThemeFor(String themeId) {
+    if (_requestedSyntaxThemeId == themeId) return _syntaxTheme;
+    _requestedSyntaxThemeId = themeId;
+    _syntaxTheme = null;
+    unawaited(_loadSyntaxTheme(themeId));
+    return null;
+  }
+
+  Future<void> _loadSyntaxTheme(String themeId) async {
+    try {
+      final catalog = await ColorThemeCatalog.read();
+      final theme = await catalog.loadTheme(themeId);
+      if (!mounted || _disposing || _requestedSyntaxThemeId != themeId) return;
+      setState(() => _syntaxTheme = TextMateTheme(theme.tokenColors));
+    } catch (error) {
+      debugPrint('Could not load syntax colors for $themeId: $error');
+    }
+  }
+
   Widget _buildEditor(EditorGroup g, {OpenDoc? view}) {
     final colors = WorkbenchColors.of(context);
     // 为当前编辑视图补挂同步监听，回调依据有效锁定状态处理。
@@ -47673,6 +47695,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : (tokens: treeSyntaxTokens, version: treeSyntaxVersion);
     final syntaxTokens = highlight.tokens;
     final syntaxVersion = highlight.version;
+    final syntaxTheme = usesRustSyntax && treeSyntaxTokens.isNotEmpty
+        ? _syntaxThemeFor(colors.id)
+        : null;
     final findDecorations = _findDecorationsFor(active);
     final diagnosticDecorations = _diagnosticDecorationsFor(active);
     final workspaceSearchDecorations = _workspaceSearchDecorationsFor(active);
@@ -47794,6 +47819,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   ranges,
                                 ),
                                 syntaxTokenColor: _tokenColor,
+                                syntaxTokenStyle: syntaxTheme?.styleForToken,
                                 rangeDecorations: rangeDecorations,
                                 canHoverFileLink: (link) =>
                                     link.isWeb ||
@@ -48095,6 +48121,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                           active.doc.version &&
                                       syntaxVersion == active.doc.version,
                               syntaxTokenColor: _tokenColor,
+                              syntaxTokenStyle: syntaxTheme?.styleForToken,
+                              syntaxDefaultColor: colors['editor.foreground'],
                               foldedLineRanges: active.foldedLineRanges,
                               overviewMarkers: buildEditorMinimapMarkers(
                                 documentId: active.id,

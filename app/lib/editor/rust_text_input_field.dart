@@ -49,6 +49,7 @@ class _SyntaxTextEditingController extends TextEditingController {
   int _windowStartUtf16 = 0;
   String _windowText = '';
   Color Function(String kind)? _colorForKind;
+  TextStyle? Function(Map<String, Object?>)? _styleForToken;
   List<EditorFoldRange> _foldedRanges = const [];
   ({
     _EditorInlineGapLayout layout,
@@ -63,6 +64,7 @@ class _SyntaxTextEditingController extends TextEditingController {
     required int windowStartUtf16,
     required String windowText,
     required Color Function(String kind)? colorForKind,
+    required TextStyle? Function(Map<String, Object?>)? styleForToken,
     required List<EditorFoldRange> foldedRanges,
   }) {
     _tokens = tokens;
@@ -71,12 +73,13 @@ class _SyntaxTextEditingController extends TextEditingController {
     _windowStartUtf16 = windowStartUtf16;
     _windowText = windowText;
     _colorForKind = colorForKind;
+    _styleForToken = styleForToken;
     _foldedRanges = foldedRanges;
   }
 
   List<_ResolvedSyntaxToken> _visibleTokens() {
     final colorForKind = _colorForKind;
-    if (colorForKind == null ||
+    if ((colorForKind == null && _styleForToken == null) ||
         _tokenVersion != _windowVersion ||
         text != _windowText ||
         text.isEmpty ||
@@ -117,7 +120,9 @@ class _SyntaxTextEditingController extends TextEditingController {
         _ResolvedSyntaxToken(
           start: start - _windowStartUtf16,
           end: end - _windowStartUtf16,
-          color: colorForKind((token['kind'] as String?) ?? ''),
+          style: _styleForToken?.call(token) ??
+              TextStyle(
+                  color: colorForKind?.call(token['kind'] as String? ?? '')),
         ),
       );
     }
@@ -228,6 +233,13 @@ class _SyntaxTextEditingController extends TextEditingController {
         spans.add(gap.span);
         continue;
       }
+      final tokenStyle = token?.style;
+      final composingDecoration = isComposing
+          ? TextDecoration.combine([
+              TextDecoration.underline,
+              if (tokenStyle?.decoration case final decoration?) decoration,
+            ])
+          : null;
       final segmentStyle = isFolded
           ? const TextStyle(
               color: Color(0x00000000),
@@ -235,12 +247,10 @@ class _SyntaxTextEditingController extends TextEditingController {
               height: 0,
               letterSpacing: 0,
             )
-          : token == null && !isComposing
-              ? null
-              : TextStyle(
-                  color: token?.color,
-                  decoration: isComposing ? TextDecoration.underline : null,
-                );
+          : isComposing
+              ? (tokenStyle ?? const TextStyle())
+                  .copyWith(decoration: composingDecoration)
+              : tokenStyle;
       if (indent != null && start == indentOffset) {
         final spacing = gap?.tabLetterSpacing;
         spans.add(_EditorInlineIndentSpan(
@@ -354,12 +364,12 @@ class _ResolvedSyntaxToken {
   const _ResolvedSyntaxToken({
     required this.start,
     required this.end,
-    required this.color,
+    required this.style,
   });
 
   final int start;
   final int end;
-  final Color color;
+  final TextStyle style;
 }
 
 /// A multiline Flutter input client whose document mirror is a bounded Rust
@@ -405,6 +415,7 @@ class RustTextInputField extends StatefulWidget {
     this.syntaxTokens = const [],
     this.syntaxVersion = -1,
     this.syntaxTokenColor,
+    this.syntaxTokenStyle,
     this.whitespaceMode = EditorWhitespaceMode.none,
     this.tabSize = 4,
     this.enableCodeFolding = false,
@@ -468,6 +479,7 @@ class RustTextInputField extends StatefulWidget {
   final List<Map<String, Object?>> syntaxTokens;
   final int syntaxVersion;
   final Color Function(String kind)? syntaxTokenColor;
+  final TextStyle? Function(Map<String, Object?>)? syntaxTokenStyle;
   final EditorWhitespaceMode whitespaceMode;
   final int tabSize;
   final bool enableCodeFolding;
@@ -2887,6 +2899,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
       windowStartUtf16: widget.inputWindow.startUtf16,
       windowText: widget.inputWindow.text,
       colorForKind: widget.syntaxTokenColor,
+      styleForToken: widget.syntaxTokenStyle,
       foldedRanges: foldLayout.collapsedRanges,
     );
     final requestedStyle =
@@ -3508,6 +3521,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                     syntaxTokens: widget.syntaxTokens,
                     syntaxVersion: widget.syntaxVersion,
                     syntaxTokenColor: widget.syntaxTokenColor,
+                    syntaxTokenStyle: widget.syntaxTokenStyle,
                     whitespaceMode: widget.whitespaceMode,
                     tabSize: widget.tabSize,
                   ),

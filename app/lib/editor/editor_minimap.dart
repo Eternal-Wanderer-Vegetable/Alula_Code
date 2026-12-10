@@ -82,6 +82,8 @@ class EditorMinimap extends StatefulWidget {
     this.syntaxVersion = -1,
     this.syntaxEnabled = false,
     this.syntaxTokenColor,
+    this.syntaxTokenStyle,
+    this.syntaxDefaultColor,
     this.overviewMarkers = const [],
     this.foldedLineRanges = const [],
     this.width = editorMinimapWidth,
@@ -99,6 +101,8 @@ class EditorMinimap extends StatefulWidget {
   final int syntaxVersion;
   final bool syntaxEnabled;
   final Color Function(String kind)? syntaxTokenColor;
+  final TextStyle? Function(Map<String, Object?>)? syntaxTokenStyle;
+  final Color? syntaxDefaultColor;
   final List<EditorMinimapMarker> overviewMarkers;
   final List<EditorDocumentLineRange> foldedLineRanges;
   final double width;
@@ -121,6 +125,8 @@ class _EditorMinimapState extends State<EditorMinimap> {
   int _syntaxVersion = -1;
   bool _syntaxEnabled = false;
   Color Function(String kind)? _syntaxTokenColor;
+  TextStyle? Function(Map<String, Object?>)? _syntaxTokenStyle;
+  Color? _syntaxDefaultColor;
   int _sampleDocId = -1;
   int _sampleVersion = -1;
   int _pendingDocId = -1;
@@ -224,6 +230,8 @@ class _EditorMinimapState extends State<EditorMinimap> {
     final sample = _sample;
     final tokens = widget.syntaxTokens;
     final colorForKind = widget.syntaxTokenColor;
+    final styleForToken = widget.syntaxTokenStyle;
+    final defaultColor = widget.syntaxDefaultColor ?? widget.foregroundColor;
     final documentId = widget.syntaxDocumentId;
     final version = widget.syntaxVersion;
     final enabled = widget.syntaxEnabled;
@@ -232,7 +240,9 @@ class _EditorMinimapState extends State<EditorMinimap> {
         documentId == _syntaxDocumentId &&
         version == _syntaxVersion &&
         enabled == _syntaxEnabled &&
-        identical(colorForKind, _syntaxTokenColor)) {
+        identical(colorForKind, _syntaxTokenColor) &&
+        identical(styleForToken, _syntaxTokenStyle) &&
+        defaultColor == _syntaxDefaultColor) {
       return;
     }
     _syntaxSample = sample;
@@ -241,9 +251,11 @@ class _EditorMinimapState extends State<EditorMinimap> {
     _syntaxVersion = version;
     _syntaxEnabled = enabled;
     _syntaxTokenColor = colorForKind;
+    _syntaxTokenStyle = styleForToken;
+    _syntaxDefaultColor = defaultColor;
     if (sample == null ||
         documentId != _sampleDocId ||
-        colorForKind == null ||
+        (colorForKind == null && styleForToken == null) ||
         !enabled) {
       _syntaxSegments = const [];
       return;
@@ -252,7 +264,13 @@ class _EditorMinimapState extends State<EditorMinimap> {
       sample: sample,
       tokens: tokens,
       tokenVersion: version,
-      colorForKind: colorForKind,
+      colorForKind: colorForKind ?? (_) => defaultColor,
+      colorForToken: styleForToken == null
+          ? null
+          : (token) {
+              final style = styleForToken(token);
+              return style == null ? null : style.color ?? defaultColor;
+            },
     );
   }
 

@@ -509,14 +509,11 @@ pub fn syntax_engine() -> &'static Mutex<SyntaxEngine> {
 
 /// 解析文档当前全文，返回 (版本, tokens)。未挂语法引擎的文档也可调用。
 pub fn syntax_tokens(id: u64) -> Option<(u64, Vec<editor_lang::Token>)> {
-    let text = {
+    let (text, version) = {
         let reg = registry_shared().lock().ok()?;
-        reg.text_of(id)?
+        (reg.text_of(id)?, reg.version_of(id)?)
     };
-    let mut engine = syntax_engine().lock().ok()?;
-    let tokens = engine.parse(&text).ok()?;
-    drop(engine);
-    let version = registry_shared().lock().ok()?.version_of(id)?;
+    let tokens = syntax_engine().lock().ok()?.parse(&text).ok()?;
     Some((version, tokens))
 }
 
