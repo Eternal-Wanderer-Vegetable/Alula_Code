@@ -98,7 +98,7 @@ class _ScopeRule {
     final settings = rule['settings'];
     if (settings is! Map) return null;
     final foreground = switch (settings['foreground']) {
-      final String value when value.isNotEmpty => _hexColor(value),
+      final String value when value.isNotEmpty => parseThemeTokenColor(value),
       _ => null,
     };
     final fontStyle = settings['fontStyle'];
@@ -116,7 +116,7 @@ class _ScopeRule {
   }
 }
 
-Color _hexColor(String value) {
+Color parseThemeTokenColor(String value) {
   if (!value.startsWith('#') || !const {4, 5, 7, 9}.contains(value.length)) {
     return const Color(0xffff0000);
   }

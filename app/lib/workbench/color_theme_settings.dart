@@ -1,6 +1,8 @@
 import '../configuration/configuration_defaults.dart';
 import '../configuration/configuration_layers.dart';
 import 'bundled_color_themes.dart';
+import 'semantic_token_theme.dart';
+import 'textmate_theme.dart';
 import 'workbench_color_values.g.dart';
 import 'workbench_colors.dart';
 
@@ -29,6 +31,11 @@ class ColorThemeSettings {
           final Map<String, Object?> customizations => customizations,
           _ => const {},
         },
+        _semanticCustomizations =
+            switch (settings.getValue(semanticTokenCustomizationsKey)) {
+          final Map<String, Object?> customizations => customizations,
+          _ => const {},
+        },
         _values = {
           for (final key in [
             colorThemeSettingKey,
@@ -41,7 +48,21 @@ class ColorThemeSettings {
   final bool followHighContrast;
   final Map<String, String> _values;
   final Map<String, Object?> _customizations;
+  final Map<String, Object?> _semanticCustomizations;
   WorkbenchColors? _cachedPalette;
+  ({BundledColorTheme source, SemanticTokenTheme resolved})? _cachedSemantic;
+
+  SemanticTokenTheme semanticTokensFor(
+      BundledColorTheme source, TextMateTheme textMate) {
+    if (_cachedSemantic case final current?
+        when identical(current.source, source)) {
+      return current.resolved;
+    }
+    final resolved = SemanticTokenTheme(source, textMate,
+        customizations: _semanticCustomizations);
+    _cachedSemantic = (source: source, resolved: resolved);
+    return resolved;
+  }
 
   String? valueFor(String key) => _values[key];
 
