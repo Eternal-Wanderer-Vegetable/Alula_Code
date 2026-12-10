@@ -44028,7 +44028,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final contents = Row(
       children: [
-        if (display.nestedFiles.isNotEmpty)
+        if (node.isDir)
+          SizedBox(
+            width: 18,
+            child: Icon(
+              display.expanded ? Icons.expand_more : Icons.chevron_right,
+              key: const ValueKey('explorer-folder-arrow'),
+              size: 15,
+              color: foreground ?? colors.foreground,
+            ),
+          )
+        else if (display.nestedFiles.isNotEmpty)
           Tooltip(
             message: display.expanded ? '折叠嵌套文件' : '展开嵌套文件',
             child: GestureDetector(
@@ -44050,15 +44060,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ),
             ),
           )
-        else if (display.parent?.isDir == false)
+        else
           const SizedBox(width: 18),
-        Icon(
-          node.isDir
-              ? (display.expanded ? Icons.folder_open : Icons.folder)
-              : Icons.description_outlined,
-          size: 14,
-          color: node.isDir ? Colors.amber.shade200 : Colors.grey,
-        ),
+        if (node.isDir)
+          ExplorerFolderIcon(
+            path: node.path,
+            workspaceRoot: node.isWorkspaceRoot,
+            expanded: display.expanded,
+            foreground: foreground ?? colors.foreground,
+          )
+        else
+          const SizedBox(
+            width: 16,
+            height: 16,
+            child: Icon(Icons.description_outlined, size: 14, color: Colors.grey),
+          ),
         const SizedBox(width: 6),
         Expanded(
           child: compact
