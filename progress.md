@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-10 更新）
 
+### P07 CFG-13、CFG-15 / feat-029 档案片段与用户任务（Issue #228）
+
+- Profiles 分别共享片段和任务，选择、打开、保存与监听跟随当前资源。旧选择器失效后停止应用，任务和片段文件仍保有各自的路径，项目资源保持工作区身份。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-13-profile-snippets-tasks.md)
+
 ### P07 CFG-15 / feat-029 跨档案共享单项设置（Issue #227）
 
 - 用户设置行可启用和取消单项共享。共享状态、有效值、行内写入和 JSON 跳转跟随默认档案。取消后重新读取档案自己的值，共享期间的默认值保留。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-15-shared-profile-setting.md)

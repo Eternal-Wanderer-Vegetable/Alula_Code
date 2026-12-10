@@ -168,12 +168,14 @@ typedef UserSnippetRead = ({
 });
 
 class UserLanguageSnippets {
-  const UserLanguageSnippets(this.directory);
+  const UserLanguageSnippets(this.directory, {this.usageDirectory});
 
   final String directory;
+  final String? usageDirectory;
   static final _pendingUsageWrites = <String, Future<void>>{};
 
-  String get _usagePath => p.join(p.dirname(directory), 'snippet-usage.json');
+  String get _usagePath =>
+      p.join(usageDirectory ?? p.dirname(directory), 'snippet-usage.json');
 
   static Map<String, String> get languages => {
         for (final entry in _languageSnippets.entries) entry.key: entry.value.$1
@@ -284,17 +286,6 @@ class UserLanguageSnippets {
         _pendingUsageWrites.remove(path);
       }
     }
-  }
-
-  Future<String> configure(String language) async {
-    final file = fileFor(language);
-    try {
-      await file.create(recursive: true, exclusive: true);
-      await file.writeAsString('{\n}\n', mode: FileMode.append);
-    } on PathExistsException {
-      if (!await file.exists()) rethrow;
-    }
-    return file.path;
   }
 }
 

@@ -1220,6 +1220,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   late String _selectedProfileId = _activeProfileId;
   bool _profileSwitchPending = false;
   int _profileResourceReloadGeneration = 0;
+  int _profileSnippetRevision = 0;
+  int _profileTasksRevision = 0;
   GitCli? _git;
   bool _gitReady = false;
   int _gitRefreshGeneration = 0;
@@ -22650,11 +22652,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!isCurrent() || profile.id != profiles.current.id) return;
       final previousSettings = _userSettingsPath;
       final previousKeys = _userKeybindingsPath;
+      final previousSnippets = _userSnippetsDirectory;
+      final previousTasks = _userTasksPath;
       profiles.updateCurrent(profile);
       widget.keybindingsStore.updateProfile(profile);
       final settingsChanged = !_pathsEqual(previousSettings, _userSettingsPath);
       final keysChanged = !_pathsEqual(previousKeys, _userKeybindingsPath);
-      if (settingsChanged || keysChanged) _attachConfigurationWatchers();
+      final snippetsChanged = !_pathsEqual(previousSnippets, _userSnippetsDirectory);
+      final tasksChanged = !_pathsEqual(previousTasks, _userTasksPath);
+      if (snippetsChanged) _profileSnippetRevision++;
+      if (tasksChanged) _profileTasksRevision++;
+      if (settingsChanged || keysChanged || snippetsChanged || tasksChanged) {
+        _attachConfigurationWatchers();
+      }
+      if (snippetsChanged || tasksChanged) {
+        unawaited(_checkExternalChanges(affects: _isActiveProfileFile));
+      }
       if (settingsChanged) {
         _explorerSettings = null;
         _reloadExplorerSettings();
@@ -22858,15 +22871,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  String get _userTasksPath => widget.windowProfiles?.current.tasksPath ??
+      p.join(widget.keybindingsStore.profileDirectory, 'tasks.json');
+
   Future<void> _openUserTasks() async {
-    final profileDirectory = p.dirname(_userSettingsPath);
-    final path = p.join(profileDirectory, 'tasks.json');
+    final path = _userTasksPath;
+    final revision = _profileTasksRevision;
     bool isCurrent() =>
         mounted &&
         _core != null &&
         !_disposing &&
         !_closingWorkbenchWindow &&
-        _pathsEqual(profileDirectory, p.dirname(_userSettingsPath));
+        revision == _profileTasksRevision;
     if (!isCurrent()) return;
 
     void reportFailure(String detail) {
@@ -22907,25 +22923,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onRun: () async {
               if (!isCurrent()) return;
               try {
-                final staging =
-                    await Directory.systemTemp.createTemp('alula-user-task-');
-                try {
-                  final snapshot = File(p.join(staging.path, 'tasks.json'));
-                  await snapshot.writeAsString(template.jsonc, flush: true);
-                  if (!isCurrent()) return;
-                  Directory(profileDirectory).createSync(recursive: true);
-                  try {
-                    _core!.workspace.restoreFileSnapshot(path, snapshot.path, null);
-                  } on AlulaException catch (error) {
-                    // Another window or editor may have created the file while
-                    // this picker was open. Open those bytes as the working file.
-                    if (error.code != 'TargetChanged' || !File(path).existsSync()) {
-                      rethrow;
-                    }
-                  }
-                } finally {
-                  await staging.delete(recursive: true);
-                }
+                await _publishNewProfileFile(path, template.jsonc, isCurrent);
                 if (isCurrent()) await _openFileAndFocus(path);
               } on FileSystemException catch (error) {
                 reportFailure(error.message);
@@ -22936,6 +22934,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
       ],
     );
+  }
+
+  Future<void> _publishNewProfileFile(
+    String path,
+    String contents,
+    bool Function() isCurrent,
+  ) async {
+    final staging = await Directory.systemTemp.createTemp('alula-profile-resource-');
+    try {
+      final snapshot = File(p.join(staging.path, p.basename(path)));
+      await snapshot.writeAsString(contents, flush: true);
+      if (!isCurrent()) return;
+      Directory(p.dirname(path)).createSync(recursive: true);
+      try {
+        _core!.workspace.restoreFileSnapshot(path, snapshot.path, null);
+      } on AlulaException catch (error) {
+        // Keep an existing file published by another window or process.
+        if (error.code != 'TargetChanged' || !File(path).existsSync()) rethrow;
+      }
+    } finally {
+      await staging.delete(recursive: true);
+    }
   }
 
   Future<void> _openPreferenceFile({required bool keybindings}) async {
@@ -28203,8 +28223,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ));
   }
 
-  UserLanguageSnippets get _userLanguageSnippets =>
-      UserLanguageSnippets(p.join(widget.keybindingsStore.profileDirectory, 'snippets'));
+  String get _userSnippetsDirectory =>
+      widget.windowProfiles?.current.snippetsDirectory ??
+      p.join(widget.keybindingsStore.profileDirectory, 'snippets');
+
+  UserLanguageSnippets get _userLanguageSnippets => UserLanguageSnippets(
+        _userSnippetsDirectory,
+        usageDirectory: widget.keybindingsStore.profileDirectory,
+      );
 
   Future<void> _configureUserSnippets() async {
     if (!mounted ||
@@ -28216,6 +28242,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final currentLanguage = _documentSnippetLanguage(_active);
     final snippets = _userLanguageSnippets;
+    final revision = _profileSnippetRevision;
+    bool isCurrent() => mounted &&
+        _core != null &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        revision == _profileSnippetRevision;
     await QuickInput.show(
       context,
       hint: '选择片段语言',
@@ -28226,18 +28258,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             description: '${entry.key}.json',
             initiallyActive: entry.key == currentLanguage,
             onRun: () async {
-              try {
-                final path = await snippets.configure(entry.key);
-                if (mounted && !_disposing && !_closingWorkbenchWindow) {
-                  await _openFileAndFocus(path);
-                }
-              } on FileSystemException catch (error) {
-                if (!mounted || _disposing) return;
+              if (!isCurrent()) return;
+              final path = snippets.fileFor(entry.key).path;
+              void reportFailure(String detail) {
+                if (!isCurrent()) return;
                 _notifyOperationFailure(
-                  message: '无法打开语言片段文件：${error.message}',
+                  message: '无法打开语言片段文件：$detail',
                   source: '片段',
                   sourceId: 'alula.snippets',
                 );
+              }
+
+              try {
+                final type = await FileSystemEntity.type(path);
+                if (!isCurrent()) return;
+                if (type == FileSystemEntityType.notFound) {
+                  await _publishNewProfileFile(path, '{\n}\n', isCurrent);
+                } else if (type != FileSystemEntityType.file) {
+                  throw FileSystemException('目标不是普通文件', path);
+                }
+                if (isCurrent()) await _openFileAndFocus(path);
+              } on FileSystemException catch (error) {
+                reportFailure(error.message);
+              } on AlulaException catch (error) {
+                reportFailure('${error.code} ${error.detail}');
               }
             },
           ),
@@ -28260,6 +28304,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (fileTemplate && doc.inputWindow.hasComposition) return;
     if (fileTemplate) _flushInput(doc);
     final snippets = _userLanguageSnippets;
+    final revision = _profileSnippetRevision;
+    bool isSourceCurrent() => fileTemplate || revision == _profileSnippetRevision;
     final assets = BundledSnippets(DefaultAssetBundle.of(context));
     final roots = _workspaceRoots;
     final language = _documentSnippetLanguage(doc);
@@ -28272,6 +28318,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !_closingWorkbenchWindow &&
         identical(_active, doc) &&
         identical(_workspaceRoots, roots) &&
+        isSourceCurrent() &&
         doc.path == path &&
         !doc.doc.readOnly &&
         doc.doc.version == version &&
@@ -28333,10 +28380,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             detail: candidate.snippet.description ?? candidate.snippet.body,
             onRun: () async {
               if (!isCurrent()) return;
-              await _insertSnippetTemplate(candidate.snippet.body);
+              await _insertSnippetTemplate(candidate.snippet.body,
+                  isSourceCurrent: isSourceCurrent);
               if (mounted &&
                   !_disposing &&
                   !_closingWorkbenchWindow &&
+                  isSourceCurrent() &&
                   doc.doc.version != version) {
                 await snippets.recordUse(candidate);
               }
@@ -28360,7 +28409,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               if (fileTemplate) {
                 await _applyFileSnippet(doc, candidate, isCurrent);
               } else {
-                await _insertSnippetTemplate(candidate.snippet.body);
+                await _insertSnippetTemplate(candidate.snippet.body,
+                    isSourceCurrent: isSourceCurrent);
               }
             },
           ),
@@ -28542,7 +28592,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     await _insertSnippetTemplate(template);
   }
 
-  Future<void> _insertSnippetTemplate(String template) async {
+  Future<void> _insertSnippetTemplate(
+    String template, {
+    bool Function()? isSourceCurrent,
+  }) async {
     final doc = _active;
     if (doc == null) return;
     if (doc.inputWindow.hasComposition) {
@@ -28551,7 +28604,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     if (doc.additionalSelections.isNotEmpty) {
-      await _insertSnippetTemplateAtSelections(doc, template);
+      await _insertSnippetTemplateAtSelections(doc, template,
+          isSourceCurrent: isSourceCurrent);
       return;
     }
     _flushInput(doc);
@@ -28585,6 +28639,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           const Duration(seconds: 6),
         );
         final currentWindow = doc.inputWindow;
+        if (isSourceCurrent?.call() == false) return;
         if (!mounted ||
             _active?.id != doc.id ||
             doc.doc.version != window.version ||
@@ -28789,7 +28844,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
-    if (!mounted) return;
+    if (!mounted || isSourceCurrent?.call() == false) return;
     final currentWindow = doc.inputWindow;
     if (_active?.id != doc.id ||
         doc.doc.version != window.version ||
@@ -28865,8 +28920,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _insertSnippetTemplateAtSelections(
     OpenDoc doc,
-    String template,
-  ) async {
+    String template, {
+    bool Function()? isSourceCurrent,
+  }) async {
     _flushInput(doc);
     final window = doc.inputWindow;
     final field = doc.inputFieldKey.currentState;
@@ -28908,6 +28964,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final currentWindow = doc.inputWindow;
       return mounted &&
           !_disposing &&
+          isSourceCurrent?.call() != false &&
           identical(_active, doc) &&
           doc.doc.version == expectedVersion &&
           identical(doc.inputFieldKey.currentState, field) &&
@@ -36496,8 +36553,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (_workspaceFile case final file?) file.path,
       ].where((path) => containingWorkspaceRoot(_workspaceRoots, path) == null);
 
-  String _configurationWatchDirectory(String path) {
-    var directory = File(path).absolute.parent;
+  bool _isActiveProfileFile(String path) =>
+      _pathsEqual(path, _userTasksPath) ||
+      (_pathsEqual(p.dirname(path), _userSnippetsDirectory) &&
+          const {'.json', '.code-snippets'}.contains(p.extension(path)));
+
+  String _configurationWatchDirectory(String path, {bool isDirectory = false}) {
+    var directory = isDirectory ? Directory(path).absolute : File(path).absolute.parent;
     // An absent profile directory can be created by the first external write.
     // Watch the nearest existing parent until the directory becomes available.
     while (!directory.existsSync() && directory.parent.path != directory.path) {
@@ -36629,8 +36691,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _pendingConfigurationPaths.retainAll(current);
     _pendingExternalConfigurationPaths.retainAll(current);
 
-    final directories =
-        _externalConfigurationPaths.map(_configurationWatchDirectory).toSet();
+    final directories = {
+      ..._externalConfigurationPaths.map(_configurationWatchDirectory),
+      if (containingWorkspaceRoot(_workspaceRoots, _userTasksPath) == null)
+        _configurationWatchDirectory(_userTasksPath),
+      if (containingWorkspaceRoot(_workspaceRoots, _userSnippetsDirectory) == null)
+        _configurationWatchDirectory(_userSnippetsDirectory, isDirectory: true),
+    };
     for (final directory in _configurationWatchers.keys.toList()) {
       if (!directories.contains(directory)) {
         unawaited(_configurationWatchers.remove(directory)!.stop());
@@ -36652,8 +36719,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           final paths =
               _externalConfigurationPaths.where(changes.affects).toSet();
           _queueConfigurationReload(paths.contains, external: true);
-          if (paths
-              .any((path) => changes.affects(File(path).absolute.parent.path))) {
+          bool affectsProfileFile(String path) => isCurrent() &&
+              _isActiveProfileFile(path) && changes.affects(path);
+          if (_allDocs.any((doc) => doc.path != null && affectsProfileFile(doc.path!))) {
+            unawaited(_checkExternalChanges(affects: affectsProfileFile));
+          }
+          if (changes.affects(_userSnippetsDirectory) ||
+              changes.affects(p.dirname(_userTasksPath)) ||
+              paths.any((path) => changes.affects(File(path).absolute.parent.path))) {
             _attachConfigurationWatchers();
           }
         },
