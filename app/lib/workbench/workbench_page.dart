@@ -61,6 +61,7 @@ import '../configuration/configuration_policy.dart';
 import '../editor/editor_rendering.dart';
 import '../editor/editor_scroll_controller.dart';
 import '../editor/editor_highlight_tokens.dart';
+import '../editor/configured_indentation.dart';
 import '../editor/indentation.dart';
 import '../editor/find_replace.dart';
 import '../editor/find_replace_history.dart';
@@ -3958,6 +3959,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () => _convertIndentation(insertSpaces: false),
       enablement: 'editorTextFocus',
     );
+    reg('editor.action.indentUsingSpaces', '编辑器', '使用空格缩进',
+        () => _pickIndentationSize(insertSpaces: true),
+        enablement: 'editorTextFocus');
+    reg('editor.action.indentUsingTabs', '编辑器', '使用制表符缩进',
+        () => _pickIndentationSize(insertSpaces: false),
+        enablement: 'editorTextFocus');
+    reg('editor.action.changeTabDisplaySize', '编辑器', '更改制表符显示宽度',
+        _pickIndentationSize,
+        enablement: 'editorTextFocus');
+    reg('editor.action.detectIndentation', '编辑器', '从内容检测缩进',
+        _detectActiveIndentation,
+        enablement: 'editorTextFocus');
+    reg('workbench.action.editor.changeLanguageMode', '编辑器', '更改语言模式',
+        _pickDocumentLanguage,
+        enablement: 'editorTextFocus');
     reg(
       'editor.action.insertFinalNewLine',
       '编辑器',
@@ -11195,6 +11211,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return text.toString();
   }
 
+  EditorIndentation _indentationFor(OpenDoc doc) {
+    final shared = doc._shared;
+    final source = (
+      configuration: _currentExplorerSettings.configuration,
+      uri: doc.uri,
+      language: _documentLanguage(doc),
+    );
+    if (shared.indentationSource != source) {
+      final configured = readEditorIndentation(
+        source.configuration.forResource(source.uri),
+        source.language,
+      );
+      if (shared.indentationConfiguration != configured) {
+        shared.indentationConfiguration = configured;
+        shared.indentation = configured.detectIndentation
+            ? _detectDocumentIndentation(doc, configured.options)
+            : configured.options;
+      }
+      shared.indentationSource = source;
+    }
+    return shared.indentation;
+  }
+
+  EditorIndentation _detectDocumentIndentation(
+    OpenDoc doc,
+    EditorIndentation defaults,
+  ) {
+    var sample = '';
+    if (doc.inputWindow.totalUtf16Length > 0) {
+      sample = doc.doc.readRange(0, maxLenUtf16: indentationSampleUtf16).text;
+    }
+    return detectEditorIndentation(sample, defaults);
+  }
+
   Future<void> _applyIndentation({
     bool outdent = false,
     required bool tabOperation,
@@ -11210,6 +11260,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final hadCrossWindowSelection = doc.crossWindowSelection != null;
     _flushInput(doc);
+    final indentation = _indentationFor(doc);
     final selections = normalizeSelectionSet(doc.selectionSet);
     if (selections.isEmpty || selections.length > maxDocLineDeleteSelections) {
       if (mounted) {
@@ -11250,9 +11301,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             );
             final inserted = indentationTabText(
               prefix,
-              tabSize: doc.tabSize,
-              indentSize: doc.tabSize,
-              insertSpaces: doc.insertSpaces,
+              tabSize: indentation.tabSize,
+              indentSize: indentation.indentSize,
+              insertSpaces: indentation.insertSpaces,
             );
             edits.add((
               start: selection.extentOffset,
@@ -11279,9 +11330,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             );
             final inserted = indentationTabText(
               prefix,
-              tabSize: doc.tabSize,
-              indentSize: doc.tabSize,
-              insertSpaces: doc.insertSpaces,
+              tabSize: indentation.tabSize,
+              indentSize: indentation.indentSize,
+              insertSpaces: indentation.insertSpaces,
             );
             edits.add((
               start: selection.start,
@@ -11354,9 +11405,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             final newIndent = shiftLineIndentation(
               line,
               outdent: outdent,
-              tabSize: doc.tabSize,
-              indentSize: doc.tabSize,
-              insertSpaces: doc.insertSpaces,
+              tabSize: indentation.tabSize,
+              indentSize: indentation.indentSize,
+              insertSpaces: indentation.insertSpaces,
             );
             if (newIndent != null) {
               final oldIndentLength = leadingIndentLength(line);
@@ -13479,6 +13530,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     _flushInput(doc);
+    _indentationFor(doc);
     final expectedVersion = doc.doc.version;
     final selections = normalizeSelectionSet(doc.selectionSet);
     if (selections.isEmpty || selections.length > maxDocLineDeleteSelections) {
@@ -15044,6 +15096,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (doc == null || doc.inputWindow.hasComposition) return;
 
     _flushInput(doc);
+    final documentIndentation = _indentationFor(doc);
     final selections = normalizeSelectionSet(doc.selectionSet);
     if (selections.isEmpty || selections.length > maxDocLineDeleteSelections) {
       if (mounted) {
@@ -15140,7 +15193,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (pair.length == 2 &&
               _rustAutoClosingBracketPairs[pair[0]] == pair[1]) {
             final innerIndentation =
-                '$indentation${indentationString(doc.tabSize, tabSize: doc.tabSize, insertSpaces: doc.insertSpaces)}';
+                '$indentation${documentIndentation.insertSpaces ? ' ' * documentIndentation.indentSize : '\t'}';
             text = '\n$innerIndentation\n$indentation';
             caretOffset = 1 + innerIndentation.length;
           }
@@ -29064,8 +29117,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  String _documentSnippetLanguage(OpenDoc? doc) =>
-      doc?._shared.snippetLanguageOverride ?? snippetLanguageId(doc?.path);
+  String _documentLanguage(OpenDoc doc) {
+    final override = doc._shared.languageOverride;
+    if (override != null) return override;
+    final source = doc.path ?? doc.name;
+    if (source.toLowerCase().endsWith('.jsonc') ||
+        _settingsDocumentScope(doc) != null) {
+      return 'jsonc';
+    }
+    return snippetLanguageId(source);
+  }
+
+  String _documentSnippetLanguage(OpenDoc? doc) {
+    final language = doc == null ? 'plaintext' : _documentLanguage(doc);
+    return language == 'jsonc' ? 'json' : language;
+  }
 
   Future<ProfileExtensionState> _snippetExtensionState() async {
     try {
@@ -29299,7 +29365,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _clearSnippetSession(clearSecondarySelections: false);
       doc.crossWindowSelection = null;
       doc.columnSelection = null;
-      doc._shared.snippetLanguageOverride = candidate.language;
+      doc._shared.languageOverride = candidate.language;
 
       final session = expansion.tabstopOrder.isEmpty
           ? null
@@ -32296,6 +32362,133 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
     );
     if (lineEnding != null) _setLineEnding(doc, lineEnding);
+  }
+
+  String _indentationStatusLabel(OpenDoc doc) {
+    final (:tabSize, :indentSize, :insertSpaces) = _indentationFor(doc);
+    if (!insertSpaces) return '制表符宽度: $tabSize';
+    return indentSize == tabSize
+        ? '空格: $indentSize'
+        : '空格: $indentSize（制表符宽度: $tabSize）';
+  }
+
+  Future<void> _showIndentationPicker() async {
+    final doc = _active;
+    if (doc == null || doc.doc.readOnly) return;
+    Future<void> run(Future<void> Function() action) async {
+      if (!mounted || !identical(_active?._shared, doc._shared)) return;
+      await action();
+    }
+
+    await QuickInput.show(
+      context,
+      hint: '选择缩进操作',
+      position: _quickInputPosition,
+      topInset: _quickAccessTopInset,
+      items: [
+        const QuickItem(label: '更改视图', kind: QuickItemKind.separator),
+        QuickItem(label: '使用空格缩进',
+            onRun: () => run(() => _pickIndentationSize(insertSpaces: true))),
+        QuickItem(label: '使用制表符缩进',
+            onRun: () => run(() => _pickIndentationSize(insertSpaces: false))),
+        QuickItem(label: '更改制表符显示宽度',
+            onRun: () => run(_pickIndentationSize)),
+        const QuickItem(label: '转换文件', kind: QuickItemKind.separator),
+        QuickItem(label: '从内容检测缩进',
+            onRun: () => run(_detectActiveIndentation)),
+        QuickItem(label: '将缩进转换为空格',
+            onRun: () => run(() => _convertIndentation(insertSpaces: true))),
+        QuickItem(label: '将缩进转换为制表符',
+            onRun: () => run(() => _convertIndentation(insertSpaces: false))),
+        QuickItem(label: '修剪尾随空格',
+            onRun: () => run(_trimTrailingWhitespace)),
+      ],
+    );
+  }
+
+  Future<void> _pickIndentationSize({bool? insertSpaces}) async {
+    final doc = _active;
+    if (doc == null || doc.doc.readOnly) return;
+    final previous = _indentationFor(doc);
+    final configured = doc._shared.indentationConfiguration!.options;
+    await QuickInput.show(
+      context,
+      hint: '选择当前文件的制表符宽度',
+      position: _quickInputPosition,
+      topInset: _quickAccessTopInset,
+      items: [
+        for (var size = 1; size <= 8; size++)
+          QuickItem(
+            label: '$size',
+            description: switch ((size == configured.tabSize, size == previous.tabSize)) {
+              (true, true) => '配置的制表符宽度',
+              (true, false) => '默认制表符宽度',
+              (false, true) => '当前制表符宽度',
+              _ => null,
+            },
+            initiallyActive: size == math.min(previous.tabSize, 8),
+            onRun: () async {
+              if (!mounted || !identical(_active?._shared, doc._shared)) return;
+              final current = _indentationFor(doc);
+              _setDocumentIndentation(
+                doc,
+                (
+                  tabSize: size,
+                  indentSize: insertSpaces == null ? current.indentSize : size,
+                  insertSpaces: insertSpaces ?? current.insertSpaces,
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  Future<void> _detectActiveIndentation() async {
+    final doc = _active;
+    if (doc == null || doc.doc.readOnly || doc.inputWindow.hasComposition) return;
+    _flushInput(doc);
+    _indentationFor(doc);
+    _setDocumentIndentation(
+      doc,
+      _detectDocumentIndentation(doc, doc._shared.indentationConfiguration!.options),
+    );
+  }
+
+  void _setDocumentIndentation(OpenDoc doc, EditorIndentation value) {
+    setState(() => doc._shared.indentation = value);
+    final group = _ownerOfView(doc);
+    if (group != null) _focusEditorAfterLayout(group, doc);
+  }
+
+  Future<void> _pickDocumentLanguage() async {
+    final doc = _active;
+    if (doc == null) return;
+    final languages = {...UserLanguageSnippets.languages, 'jsonc': 'JSON（带注释）'};
+    final current = _documentLanguage(doc);
+    Future<void> select(String? language) async {
+      if (!mounted || !identical(_active?._shared, doc._shared)) return;
+      setState(() => doc._shared.languageOverride = language);
+      final group = _ownerOfView(doc);
+      if (group != null) _focusEditorAfterLayout(group, doc);
+    }
+
+    await QuickInput.show(
+      context,
+      hint: '选择当前文档的语言',
+      position: _quickInputPosition,
+      topInset: _quickAccessTopInset,
+      items: [
+        QuickItem(label: '根据文件名识别', onRun: () => select(null)),
+        for (final MapEntry(key: id, value: label) in languages.entries)
+          QuickItem(
+            label: label,
+            description: id,
+            initiallyActive: id == current,
+            onRun: () => select(id),
+          ),
+      ],
+    );
   }
 
   void _setLineEnding(OpenDoc doc, TextLineEnding lineEnding) {
@@ -39514,6 +39707,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     onTogglePanel: _togglePanel,
                     lockedScrolling: _isLockedScrolling,
                     onToggleLockedScrolling: _toggleLockedScrolling,
+                    indentationLabel: switch (_active) {
+                      final doc? => _indentationStatusLabel(doc),
+                      null => null,
+                    },
+                    onIndentationTap: _active?.doc.readOnly == false
+                        ? _showIndentationPicker
+                        : null,
                     encodingLabel: _active?.fileOptions.statusLabel,
                     encodingTooltip: _active?.fileOptions.label,
                     lineEndingLabel: _active?.fileOptions.lineEnding.label,
@@ -48064,6 +48264,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       );
     }
+    _indentationFor(active);
     final usesRustSyntax = active.path?.toLowerCase().endsWith('.rs') == true;
     final hasLocalSyntax = supportsLocalEditorSyntax(active.path ?? active.name);
     final localSyntaxTokens = hasLocalSyntax
@@ -48080,10 +48281,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final textMateTheme = syntaxTheme == null
         ? null
         : settings.colorThemes.textMateTokensFor(syntaxTheme);
-    final syntaxPath = active.path ?? active.name;
-    final language = syntaxPath.toLowerCase().endsWith('.jsonc')
-        ? 'jsonc'
-        : _languageIdOf(syntaxPath);
+    final language = _documentLanguage(active);
     SemanticTokenTheme? semanticTheme;
     var semanticEnabled = false;
     if (active.lspAttached &&
@@ -53228,7 +53426,7 @@ class _SharedOpenDocState {
   String name;
   final AlulaDoc doc;
   final UndoStack undoStack;
-  String? snippetLanguageOverride;
+  String? languageOverride;
   MergeResultSession? mergeResultSession;
   TextFileOptions fileOptions;
   TextFileOptions savedFileOptions;
@@ -53236,8 +53434,10 @@ class _SharedOpenDocState {
   bool dirtyDisk;
   DiskDocumentState diskState;
   bool conflictBaselineKnown;
-  bool insertSpaces = true;
-  int tabSize = 4;
+  EditorIndentation indentation = defaultEditorIndentation;
+  EditorIndentationConfiguration? indentationConfiguration;
+  ({WorkspaceConfiguration configuration, String? uri, String language})?
+      indentationSource;
   DateTime? lastEditAt;
   Future<void>? pendingSave;
   bool undoRedoBusy = false;
@@ -53593,10 +53793,13 @@ class OpenDoc implements _EditorTabInput {
   bool get conflictBaselineKnown => _shared.conflictBaselineKnown;
   set conflictBaselineKnown(bool value) =>
       _shared.conflictBaselineKnown = value;
-  bool get insertSpaces => _shared.insertSpaces;
-  set insertSpaces(bool value) => _shared.insertSpaces = value;
-  int get tabSize => _shared.tabSize;
-  set tabSize(int value) => _shared.tabSize = value;
+  bool get insertSpaces => _shared.indentation.insertSpaces;
+  set insertSpaces(bool value) => _shared.indentation = (
+        insertSpaces: value,
+        indentSize: _shared.indentation.indentSize,
+        tabSize: _shared.indentation.tabSize,
+      );
+  int get tabSize => _shared.indentation.tabSize;
   DateTime? get lastEditAt => _shared.lastEditAt;
   set lastEditAt(DateTime? value) => _shared.lastEditAt = value;
   bool get undoRedoBusy => _shared.undoRedoBusy;

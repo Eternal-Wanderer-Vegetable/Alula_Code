@@ -5259,8 +5259,12 @@ mod tests {
             take(alula_doc_convert_indentation(id, 2, 4))["error"]["code"],
             "InvalidArgument"
         );
+        let wide = take(alula_doc_convert_indentation(id, 1, 100));
+        assert_eq!(wide["ok"], true);
+        assert_eq!(wide["plan"]["tabSize"], 100);
+        assert_eq!(wide["plan"]["edits"], json!([]));
         assert_eq!(
-            take(alula_doc_convert_indentation(id, 1, 33))["error"]["code"],
+            take(alula_doc_convert_indentation(id, 1, 101))["error"]["code"],
             "InvalidArgument"
         );
 

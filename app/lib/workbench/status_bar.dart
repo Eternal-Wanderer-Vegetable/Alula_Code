@@ -57,6 +57,7 @@ enum StatusBarEntry {
   notification,
   problems,
   lockedScrolling,
+  indentation,
   encoding,
   lineEnding,
   overtype,
@@ -133,6 +134,7 @@ class StatusBarKeyboardFocus {
       if (notificationAtStart) StatusBarEntry.notification,
       StatusBarEntry.problems,
       StatusBarEntry.lockedScrolling,
+      StatusBarEntry.indentation,
       StatusBarEntry.encoding,
       StatusBarEntry.lineEnding,
       StatusBarEntry.overtype,
@@ -179,6 +181,8 @@ class AlulaStatusBar extends StatelessWidget {
     required this.onTogglePanel,
     this.lockedScrolling = false,
     this.onToggleLockedScrolling,
+    this.indentationLabel,
+    this.onIndentationTap,
     this.encodingLabel,
     this.encodingTooltip,
     this.lineEndingLabel,
@@ -210,6 +214,8 @@ class AlulaStatusBar extends StatelessWidget {
   final VoidCallback onTogglePanel;
   final bool lockedScrolling;
   final VoidCallback? onToggleLockedScrolling;
+  final String? indentationLabel;
+  final VoidCallback? onIndentationTap;
   final String? encodingLabel;
   final String? encodingTooltip;
   final String? lineEndingLabel;
@@ -326,6 +332,21 @@ class AlulaStatusBar extends StatelessWidget {
                   LockedScrollingStatusItem(
                     onToggle: onToggleLockedScrolling!,
                     focusNode: focus?.entry(StatusBarEntry.lockedScrolling),
+                  ),
+                ],
+                if (indentationLabel != null && onIndentationTap != null) ...[
+                  const SizedBox(width: 8),
+                  _StatusBarItem(
+                    itemKey: const ValueKey('status-indentation'),
+                    focusNode: focus?.entry(StatusBarEntry.indentation),
+                    onTap: onIndentationTap!,
+                    child: Tooltip(
+                      message: '选择缩进',
+                      child: Text(
+                        indentationLabel!,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
                   ),
                 ],
                 if (encodingLabel != null && onEncodingTap != null) ...[
