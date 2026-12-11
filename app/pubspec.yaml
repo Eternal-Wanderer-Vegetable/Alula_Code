@@ -66,4 +66,4 @@ flutter:
         - asset: assets/editor/line_gap.ttf
     - family: AlulaCodicon
       fonts:
-        - asset: assets/outline_symbols/outline-symbols.ttf
+        - asset: assets/outline_symbols/codicon.ttf

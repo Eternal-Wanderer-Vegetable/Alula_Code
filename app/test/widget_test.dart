@@ -5,6 +5,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/main.dart';
+import 'package:alula_app/workbench/product_icons.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_grid.dart' show WorkbenchGrid;
@@ -136,9 +137,9 @@ void main() {
         reason: '工作台菜单应提供真实的 View > Appearance 子菜单');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.fact_check_outlined), findsOneWidget,
+    expect(find.byIcon(ProductIcons.resolve('checklist')), findsOneWidget,
         reason: '编辑器动作区应有「校验一致性」');
-    expect(find.byIcon(Icons.explore_outlined), findsOneWidget,
+    expect(find.byIcon(ProductIcons.resolve('explorer-view-icon')), findsOneWidget,
         reason: '活动栏应有资源管理器');
   });
 
