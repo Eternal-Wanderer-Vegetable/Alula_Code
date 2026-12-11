@@ -58,6 +58,7 @@ class AuxiliaryWindowPayload {
     this.mainWindowId,
     this.themeId,
     this.themeOverrides = const {},
+    this.fileIconThemeId = defaultFileIconThemeId,
     this.documentId,
     this.sharedDocument = false,
     this.selection,
@@ -73,6 +74,7 @@ class AuxiliaryWindowPayload {
   final String? mainWindowId;
   final String? themeId;
   final Map<String, int?> themeOverrides;
+  final String? fileIconThemeId;
 
   /// Process-wide Rust document ID.
   final int? documentId;
@@ -90,6 +92,7 @@ class AuxiliaryWindowPayload {
     String? mainWindowId,
     String? themeId,
     Map<String, int?> themeOverrides = const {},
+    String? fileIconThemeId = defaultFileIconThemeId,
     int? documentId,
     bool sharedDocument = false,
     TextSelection? selection,
@@ -103,6 +106,7 @@ class AuxiliaryWindowPayload {
       mainWindowId: mainWindowId,
       themeId: themeId,
       themeOverrides: themeOverrides,
+      fileIconThemeId: fileIconThemeId,
       documentId: documentId,
       sharedDocument: sharedDocument,
       selection: selection,
@@ -134,6 +138,7 @@ class AuxiliaryWindowPayload {
             : mainWindowIdValue,
         themeId: map['themeId'] is String ? map['themeId'] as String : null,
         themeOverrides: WorkbenchColors.decodeWindowOverrides(map['themeOverrides']),
+        fileIconThemeId: _decodeFileIconThemeId(map, defaultFileIconThemeId),
         documentId: documentId is int && documentId > 0 ? documentId : null,
         sharedDocument: map['sharedDocument'] == true,
         selection: base is int && extent is int && base >= 0 && extent >= 0
@@ -154,6 +159,7 @@ class AuxiliaryWindowPayload {
         'mainWindowId': mainWindowId ?? '',
         if (themeId != null) 'themeId': themeId,
         if (themeOverrides.isNotEmpty) 'themeOverrides': themeOverrides,
+        'fileIconThemeId': fileIconThemeId,
         if (documentId != null) 'documentId': documentId,
         if (sharedDocument) 'sharedDocument': true,
         if (selection != null) 'selectionBase': selection!.baseOffset,
@@ -164,6 +170,15 @@ class AuxiliaryWindowPayload {
       };
 
   String toArguments() => jsonEncode(toMap());
+}
+
+// An explicit null disables icons. Older windows may omit the field.
+String? _decodeFileIconThemeId(Map<Object?, Object?> map, String? fallback) {
+  return switch (map) {
+    {'fileIconThemeId': final String id} => id,
+    {'fileIconThemeId': null} => null,
+    _ => fallback,
+  };
 }
 
 /// Wait for the new engine to retain the document before releasing its source.
@@ -375,6 +390,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     widget.payload.themeId,
     widget.payload.themeOverrides,
   );
+  late String? _fileIconThemeId = widget.payload.fileIconThemeId;
   int _latestWorkbenchThemeRevision = -1;
   Future<void> _focusEventQueue = Future<void>.value();
   int _focusEventSequence = 0;
@@ -710,7 +726,13 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     );
     if (next.id != id) return;
     _latestWorkbenchThemeRevision = revision;
-    if (!next.samePalette(_colors)) setState(() => _colors = next);
+    final nextFileIcons = _decodeFileIconThemeId(value, _fileIconThemeId);
+    if (!next.samePalette(_colors) || nextFileIcons != _fileIconThemeId) {
+      setState(() {
+        _colors = next;
+        _fileIconThemeId = nextFileIcons;
+      });
+    }
   }
 
   void _acceptLockedScrollingSnapshot(Object? value) {
@@ -2320,6 +2342,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
               _mainWindowController?.windowId ?? widget.payload.mainWindowId,
           themeId: _colors.id,
           themeOverrides: _colors.overrides,
+          fileIconThemeId: _fileIconThemeId,
           path: tab.path,
           name: tab.name,
           documentId: tab.document.id,
@@ -2799,7 +2822,7 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              EditorTabFileIcon(fileName: name),
+                              EditorTabFileIcon(fileName: tab.path ?? name),
                               Flexible(
                                 child: ExcludeSemantics(
                                   child: Text(
@@ -3001,32 +3024,35 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
       debugShowCheckedModeBanner: false,
       themeAnimationDuration: Duration.zero,
       theme: ThemeData.dark(useMaterial3: false).copyWith(extensions: [_colors]),
-      builder: (context, child) => CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.f6, includeRepeats: false):
-              _cycleAuxiliaryFocus,
-          const SingleActivator(
-            LogicalKeyboardKey.f6,
-            shift: true,
-            includeRepeats: false,
-          ): _cycleAuxiliaryFocus,
-          const SingleActivator(LogicalKeyboardKey.f1, includeRepeats: false):
-              () => unawaited(_showCompactCommandPalette()),
-          SingleActivator(
-            LogicalKeyboardKey.keyP,
-            control: !isMac,
-            meta: isMac,
-            shift: true,
-            includeRepeats: false,
-          ): () => unawaited(_showCompactCommandPalette()),
-        },
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onKeyEvent: _handleEditorGroupOrderKey,
-          child: useClientResize
-              ? DragToResizeArea(resizeEdgeSize: 5, child: child!)
-              : child!,
+      builder: (context, child) => FileIconThemeScope(
+        themeId: _fileIconThemeId,
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.f6, includeRepeats: false):
+                _cycleAuxiliaryFocus,
+            const SingleActivator(
+              LogicalKeyboardKey.f6,
+              shift: true,
+              includeRepeats: false,
+            ): _cycleAuxiliaryFocus,
+            const SingleActivator(LogicalKeyboardKey.f1, includeRepeats: false):
+                () => unawaited(_showCompactCommandPalette()),
+            SingleActivator(
+              LogicalKeyboardKey.keyP,
+              control: !isMac,
+              meta: isMac,
+              shift: true,
+              includeRepeats: false,
+            ): () => unawaited(_showCompactCommandPalette()),
+          },
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: _handleEditorGroupOrderKey,
+            child: useClientResize
+                ? DragToResizeArea(resizeEdgeSize: 5, child: child!)
+                : child!,
+          ),
         ),
       ),
       home: Scaffold(
@@ -3272,7 +3298,7 @@ class _AuxiliaryResourceBar extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      EditorTabFileIcon(fileName: name),
+                      EditorTabFileIcon(fileName: path),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(

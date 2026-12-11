@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import 'workbench_colors.dart';
@@ -39,6 +40,7 @@ class QuickItem {
   const QuickItem({
     required this.label,
     this.semanticsLabel,
+    this.resourcePath,
     this.description,
     this.highlights,
     this.detail,
@@ -55,6 +57,7 @@ class QuickItem {
 
   final String label;
   final String? semanticsLabel;
+  final String? resourcePath;
 
   /// 与 label 同行、右侧暗色的补充列（上游 `QuickPickItem.description`）：
   /// 命令面板的快捷键、快速打开的路径都属于这一列。
@@ -217,6 +220,7 @@ class QuickInput {
     required String hint,
     required List<QuickItem> items,
     bool filePicker = false,
+    ValueListenable<String?>? fileIconTheme,
     double? topInset,
     QuickInputPosition position = QuickInputPosition.top,
     String emptyMessage = '无匹配项',
@@ -278,7 +282,7 @@ class QuickInput {
       barrierColor: filePicker ? Colors.transparent : Colors.black54,
       transitionDuration: const Duration(milliseconds: 80),
       pageBuilder: (context, _, __) {
-        return Align(
+        final panel = Align(
           alignment: Alignment.topCenter,
           child: Material(
             type: MaterialType.transparency,
@@ -318,6 +322,13 @@ class QuickInput {
               onHandled: () => handled = true,
             ),
           ),
+        );
+        if (fileIconTheme == null) return panel;
+        return ValueListenableBuilder<String?>(
+          valueListenable: fileIconTheme,
+          child: panel,
+          builder: (context, id, child) =>
+              FileIconThemeScope(themeId: id, child: child!),
         );
       },
     ).then((focusAfterClose) {
@@ -1764,7 +1775,10 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                   ),
                   const SizedBox(width: 8),
                 ],
-                if (filePicker) EditorTabFileIcon(fileName: item.label),
+                if (item.resourcePath case final path?)
+                  EditorTabFileIcon(fileName: path)
+                else if (filePicker)
+                  EditorTabFileIcon(fileName: item.label),
                 Expanded(
                   child: _quickItemText(item.label,
                       ranges: highlights?.label,

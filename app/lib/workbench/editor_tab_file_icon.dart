@@ -12,6 +12,13 @@ import 'workbench_colors.dart';
 
 const defaultFileIconThemeId = 'vs-seti';
 const fileIconThemeSettingKey = 'workbench.iconTheme';
+String editorLanguageIdForPath(String path) {
+  if (path.endsWith('.rs')) return 'rust';
+  if (path.endsWith('.py')) return 'python';
+  if (path.endsWith('.ts') || path.endsWith('.js')) return 'typescript';
+  return 'plaintext';
+}
+
 const _catalogAsset = 'assets/bundled_file_icons/catalog.json';
 
 enum FileIconAppearance { dark, light, highContrast }
@@ -369,21 +376,30 @@ class FileIconThemeScope extends InheritedWidget {
       themeId != oldWidget.themeId;
 }
 
-/// Decorative leading slot shared by editor tabs and file search results.
+/// Decorative leading slot for file labels.
 class EditorTabFileIcon extends StatelessWidget {
-  const EditorTabFileIcon({required this.fileName, this.languageId, super.key});
+  const EditorTabFileIcon({
+    required this.fileName,
+    this.languageId,
+    this.width = slotWidth,
+    this.foreground,
+    super.key,
+  });
 
   static const double slotWidth = 22;
 
   final String fileName;
   final String? languageId;
+  final double width;
+  final Color? foreground;
 
   @override
   Widget build(BuildContext context) => _ThemedFileIcon(
-        width: slotWidth,
+        width: width,
+        foreground: foreground,
         lookup: (theme, appearance) => theme.lookup(
           fileName: fileName,
-          languageId: languageId,
+          languageId: languageId ?? editorLanguageIdForPath(fileName),
           appearance: appearance,
         ),
       );

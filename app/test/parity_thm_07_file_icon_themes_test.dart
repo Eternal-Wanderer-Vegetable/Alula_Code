@@ -121,7 +121,8 @@ void fileIconThemeTests({bool native = false}) {
     ));
     final tabIcon = find.byWidgetPredicate((widget) =>
         widget is EditorTabFileIcon &&
-        p.basename(widget.fileName) == 'Readme.MD');
+        p.basename(widget.fileName) == 'Readme.MD' &&
+        widget.key.toString().contains('editor-tab-file-icon-'));
     final glyph = find.descendant(of: tabIcon, matching: find.byType(Text));
     final svg = find.descendant(of: tabIcon, matching: find.byType(SvgPicture));
 
