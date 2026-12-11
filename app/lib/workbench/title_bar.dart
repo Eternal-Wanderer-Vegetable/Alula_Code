@@ -149,10 +149,10 @@ class AlulaTitleBar extends StatefulWidget {
   final VoidCallback? onCloseRequested;
   final Future<void> Function(Future<void> Function() nativeClose)? closeWindow;
 
-  /// 与 window.enableMenuBarMnemonics 的默认值一致；设置接入留 P07。
+  /// Effective window.enableMenuBarMnemonics for the current window.
   final bool enableMenuBarMnemonics;
 
-  /// 与 window.customMenuBarAltFocus 的默认值一致；设置接入留 P07。
+  /// Effective window.customMenuBarAltFocus for the current window.
   final bool customMenuBarAltFocus;
   final bool showMenuBar;
   final bool hideMenuBarUntilAlt;
@@ -201,7 +201,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     _lastPrimaryFocus = FocusManager.instance.primaryFocus;
     FocusManager.instance.addListener(_handlePrimaryFocusChanged);
     _createMenuControls();
-    HardwareKeyboard.instance.addHandler(_handleHardwareKey);
+    FocusManager.instance.addEarlyKeyEventHandler(_handleMenuShortcut);
     GestureBinding.instance.pointerRouter.addGlobalRoute(_handlePointerEvent);
     if (widget.windowControls) {
       unawaited(_refreshMaximized());
@@ -220,12 +220,15 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   @override
   void didUpdateWidget(AlulaTitleBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.showMenuBar && oldWidget.showMenuBar) {
+    final menuHidden = !widget.showMenuBar && oldWidget.showMenuBar;
+    if (menuHidden ||
+        widget.enableMenuBarMnemonics != oldWidget.enableMenuBarMnemonics ||
+        widget.customMenuBarAltFocus != oldWidget.customMenuBarAltFocus) {
       _altKeyDown = false;
       _altChordHasKey = false;
       _altPointerActivity = false;
-      _restoreWorkbenchFocus();
     }
+    if (menuHidden) _restoreWorkbenchFocus();
     if (widget.menus.length != oldWidget.menus.length) {
       _createMenuControls();
     }
@@ -257,7 +260,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
 
   @override
   void dispose() {
-    HardwareKeyboard.instance.removeHandler(_handleHardwareKey);
+    FocusManager.instance.removeEarlyKeyEventHandler(_handleMenuShortcut);
     GestureBinding.instance.pointerRouter
         .removeGlobalRoute(_handlePointerEvent);
     _menuBarFocusNode.dispose();
@@ -277,13 +280,13 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     _submenuControllers.clear();
   }
 
-  bool _handleHardwareKey(KeyEvent event) {
+  KeyEventResult _handleMenuShortcut(KeyEvent event) {
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.escape &&
         _layoutControlsMenuController.isOpen) {
       _layoutControlsMenuController.close();
       _layoutControlsFocusNode.requestFocus();
-      return true;
+      return KeyEventResult.handled;
     }
 
     if (event is KeyDownEvent &&
@@ -294,14 +297,15 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
           !_submenuControllers.values.any((menu) => menu.isOpen);
       if (temporaryMenuBar || rootMenu) {
         _restoreWorkbenchFocus();
-        return true;
+        return KeyEventResult.handled;
       }
     }
 
+    final altFocus = widget.customMenuBarAltFocus || widget.hideMenuBarUntilAlt;
     if (!widget.showMenuBar ||
         _menuPlatform == TargetPlatform.macOS ||
-        (!widget.customMenuBarAltFocus && !widget.enableMenuBarMnemonics)) {
-      return false;
+        (!altFocus && !widget.enableMenuBarMnemonics)) {
+      return KeyEventResult.ignored;
     }
 
     final isAlt = event.logicalKey == LogicalKeyboardKey.alt ||
@@ -329,7 +333,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
           !_isModifierKey(event.logicalKey)) {
         final pressedKey = event.logicalKey.keyLabel.toLowerCase();
         if (_activateMenuMnemonic(pressedKey, preferTopLevel: true)) {
-          return true;
+          return KeyEventResult.handled;
         }
       }
     } else if (event is KeyUpEvent && isAlt) {
@@ -337,13 +341,13 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       _altKeyDown = false;
       _altChordHasKey = false;
       _altPointerActivity = false;
-      if (bareAlt && widget.customMenuBarAltFocus) {
+      if (bareAlt && altFocus) {
         _mnemonicsVisible = true;
         _menuBarFocusNode.requestFocus();
         if (mounted) setState(() {});
       }
     }
-    return false;
+    return KeyEventResult.ignored;
   }
 
   void _handlePointerEvent(PointerEvent event) {
@@ -436,7 +440,10 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
       if (widget.hideMenuBarUntilAlt && !_mnemonicsVisible) {
         setState(() => _mnemonicsVisible = true);
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && widget.showMenuBar && _mnemonicsVisible) {
+          if (mounted &&
+              widget.showMenuBar &&
+              widget.enableMenuBarMnemonics &&
+              _mnemonicsVisible) {
             _activateMenuMnemonic(pressedKey);
           }
         });
@@ -1493,11 +1500,13 @@ class AlulaCompactApplicationMenu extends StatefulWidget {
     required this.commands,
     required this.menus,
     required this.horizontal,
+    this.enableMenuBarMnemonics = true,
   });
 
   final CommandService commands;
   final List<(String, List<TitleMenuItem>)> menus;
   final bool horizontal;
+  final bool enableMenuBarMnemonics;
 
   @override
   State<AlulaCompactApplicationMenu> createState() =>
@@ -1515,12 +1524,12 @@ class _AlulaCompactApplicationMenuState
   @override
   void initState() {
     super.initState();
-    HardwareKeyboard.instance.addHandler(_handleMenuKey);
+    FocusManager.instance.addEarlyKeyEventHandler(_handleMenuKey);
   }
 
   @override
   void dispose() {
-    HardwareKeyboard.instance.removeHandler(_handleMenuKey);
+    FocusManager.instance.removeEarlyKeyEventHandler(_handleMenuKey);
     _buttonFocus.dispose();
     super.dispose();
   }
@@ -1558,20 +1567,23 @@ class _AlulaCompactApplicationMenuState
     await widget.commands.execute(item.commandId!, arguments: item.arguments);
   }
 
-  bool _handleMenuKey(KeyEvent event) {
+  KeyEventResult _handleMenuKey(KeyEvent event) {
     if (!_controller.isOpen || event is! KeyDownEvent) {
-      return false;
+      return KeyEventResult.ignored;
     }
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       _controller.close();
-      return true;
+      return KeyEventResult.handled;
     }
-    if (defaultTargetPlatform == TargetPlatform.macOS) return false;
+    if (!widget.enableMenuBarMnemonics ||
+        defaultTargetPlatform == TargetPlatform.macOS) {
+      return KeyEventResult.ignored;
+    }
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isControlPressed ||
         keyboard.isMetaPressed ||
         keyboard.isShiftPressed) {
-      return false;
+      return KeyEventResult.ignored;
     }
     return _activateTitleMenuItemMnemonic(
       event.logicalKey.keyLabel.toLowerCase(),
@@ -1582,7 +1594,9 @@ class _AlulaCompactApplicationMenuState
       widget.commands,
       (path) => _submenu(path.first, path.sublist(1)),
       _executeCommand,
-    );
+    )
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
 
   @override

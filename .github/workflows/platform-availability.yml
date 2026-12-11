@@ -41,6 +41,12 @@ jobs:
       - name: Build Rust core
         id: build_rust_core
         run: bash scripts/build_core.sh
+      - name: Verify Linux desktop menu keyboard settings
+        run: >-
+          xvfb-run -a env GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1
+          flutter test -d linux --reporter expanded
+          integration_test/menu_keyboard_settings_desktop_test.dart
+        working-directory: app
       - name: Build Linux Release bundle
         id: linux_release
         run: flutter build linux --release
@@ -830,6 +836,11 @@ jobs:
         run: bash scripts/build_core.sh
       - name: Resolve macOS Flutter dependencies
         run: flutter pub get
+        working-directory: app
+      - name: Verify macOS desktop menu keyboard settings
+        run: >-
+          flutter test --no-pub -d macos --reporter expanded
+          integration_test/menu_keyboard_settings_desktop_test.dart
         working-directory: app
       - name: Build macOS Release bundle
         id: macos_release

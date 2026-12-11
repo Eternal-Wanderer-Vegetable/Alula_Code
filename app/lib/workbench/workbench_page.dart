@@ -39625,6 +39625,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final windowTitle = _workbenchWindowTitle(context);
     final chrome = WindowChromeConfigurationScope.maybeOf(context) ??
         WindowChromeConfiguration.forPlatform(defaultTargetPlatform);
+    final supportsMenuSettings =
+        chrome.targetPlatform == TargetPlatform.windows ||
+            chrome.targetPlatform == TargetPlatform.linux;
+    final menuSettings = _currentExplorerSettings.configuration.forUser();
+    final enableMenuBarMnemonics = supportsMenuSettings &&
+        menuSettings.getValue('window.enableMenuBarMnemonics') != false;
+    final customMenuBarAltFocus = supportsMenuSettings &&
+        menuSettings.getValue('window.customMenuBarAltFocus') != false;
     final showTitleBar = !_zenMode || chrome.isCustom;
     final canCustomizeMenuBar = _commands.context['canCustomizeMenuBar'] == true;
     final compactMenuBar = canCustomizeMenuBar && _compactMenuBar;
@@ -39752,6 +39760,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ),
                   ],
                   menus: menus,
+                  enableMenuBarMnemonics: enableMenuBarMnemonics,
+                  customMenuBarAltFocus: customMenuBarAltFocus,
                   showMenuBar: !compactMenuBar,
                   hideMenuBarUntilAlt:
                       canCustomizeMenuBar && (_nativeFullscreen || _zenMode),
@@ -39780,6 +39790,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   ? AlulaCompactApplicationMenu(
                                       commands: _commands,
                                       menus: menus,
+                                      enableMenuBarMnemonics:
+                                          enableMenuBarMnemonics,
                                       horizontal: _layout.activityBarLocation !=
                                           ActivityBarLocation.side,
                                     )

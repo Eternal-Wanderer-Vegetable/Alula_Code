@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #261 交付菜单助记键和 Alt 聚焦的用户配置及桌面复验。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-menu-keyboard-settings.md)
+- 核对 #261 独立 PR 的最终 CI、Linux 与 macOS 桌面检查、合并和 issue 关闭，再从最新 `main` 开始 #262。
+
 - Issue #260 交付窗口标题模板、系统标题、工作区与 Profile 变化复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-window-title-templates.md)
-- 核对 #260 独立 PR 的最终检查、合并与 issue 关闭，再从最新 `main` 开始 #261。
+- #260 已由 [PR #360](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/360) 合入 main，issue 已关闭。
 
 - Issue #259 交付当前文档的粘贴配置、首选格式和回退、编辑模式及原生双根分屏复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-resource-paste-settings.md)
 - #259 已由 [PR #359](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/359) 合入 main，issue 已关闭。
@@ -1485,7 +1488,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #260 的 CI、PR 合并和 issue 关闭。以最新 `main` 开始 #261，先读 docs/03 并检查 GitNexus 索引。
+- 核对 #261 的 CI、Linux 与 macOS 桌面检查、PR 合并和 issue 关闭。以最新 `main` 开始 #262，先读 docs/03 并检查 GitNexus 索引。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

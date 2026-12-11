@@ -1193,6 +1193,33 @@ void main() {
     expect(find.byType(MenuItemButton), findsOneWidget);
   });
 
+  testWidgets('Alt still reveals a temporarily hidden menu', (tester) async {
+    commands.register(Command(
+      id: 'file.open',
+      title: 'Open',
+      category: 'File',
+      run: () async {},
+    ));
+    await tester.pumpWidget(_titleBarApp(
+      commands: commands,
+      window: window,
+      configuration: WindowChromeConfiguration.forPlatform(TargetPlatform.linux),
+      enableMenuBarMnemonics: false,
+      customMenuBarAltFocus: false,
+      hideMenuBarUntilAlt: true,
+      menus: const [
+        ('文件(&&F)', [TitleMenuItem('打开(&&O)', commandId: 'file.open')]),
+      ],
+    ));
+    expect(find.byType(MenuBar), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuBar), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuBar), findsNothing);
+  });
+
   testWidgets('macOS and disabled settings strip markers without access keys',
       (tester) async {
     commands.register(Command(
@@ -1382,6 +1409,7 @@ Widget _titleBarApp({
   VoidCallback? onCloseRequested,
   bool enableMenuBarMnemonics = true,
   bool customMenuBarAltFocus = true,
+  bool hideMenuBarUntilAlt = false,
   String windowTitle = 'Alula Code',
 }) {
   return MaterialApp(
@@ -1398,6 +1426,7 @@ Widget _titleBarApp({
           onCloseRequested: onCloseRequested,
           enableMenuBarMnemonics: enableMenuBarMnemonics,
           customMenuBarAltFocus: customMenuBarAltFocus,
+          hideMenuBarUntilAlt: hideMenuBarUntilAlt,
         ),
       ),
     ),
