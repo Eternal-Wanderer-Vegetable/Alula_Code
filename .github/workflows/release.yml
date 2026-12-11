@@ -7,6 +7,7 @@ on:
       - 'app/pubspec.yaml'
       - 'app/assets/**'
       - 'app/lib/workbench/offline_resource_probe.dart'
+      - 'app/macos/Runner/MainFlutterWindow.swift'
       - 'docs/releases/**'
       - 'tools/vscode-parity/offline-release-resources.py'
       - 'tools/vscode-parity/verify-bundled-grammar-artifact.py'
@@ -298,8 +299,9 @@ jobs:
           flutter pub get --enforce-lockfile
           flutter build macos --release --no-pub
           git diff --exit-code -- ../Cargo.lock pubspec.lock
-      - name: Create and smoke-test macOS archive
+      - name: Create and verify macOS archive
         shell: bash
+        timeout-minutes: 3
         run: |
           test "$(uname -m)" = "$MACH_ARCH"
           bundle=app/build/macos/Build/Products/Release/alula_app.app
@@ -316,63 +318,58 @@ jobs:
           lipo "$executable" -verify_arch "$MACH_ARCH"
           lipo "$core" -verify_arch "$MACH_ARCH"
           codesign --verify --deep --strict "$unpacked"
+          printf 'ALULA_MACOS_UNPACKED=%s\n' "$unpacked" >> "$GITHUB_ENV"
 
+      - name: Verify offline resources in the unpacked macOS executable
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          unpacked="$ALULA_MACOS_UNPACKED"
+          executable="$unpacked/Contents/MacOS/alula_app"
           home=$(mktemp -d "$RUNNER_TEMP/alula-offline-home.XXXXXX")
           profile=$(mktemp -d "$RUNNER_TEMP/alula-offline-profile.XXXXXX")
           evidence="$RUNNER_TEMP/alula-resource-evidence"
           mkdir -p "$evidence"
           [[ -z "$(ls -A "$home")" && -z "$(ls -A "$profile")" ]]
           echo "Clean user directory with outbound and inbound network denied by the process sandbox"
-          env HOME="$home" python3 - "$executable" "$profile" "$evidence" "$MACH_ARCH" <<'PY'
-          import os
-          from pathlib import Path
+          unset ALULA_OFFLINE_PROBE_RENDERER
+          if [[ "$MACH_ARCH" == x86_64 ]]; then
+            # Impeller's offscreen pixels did not match the Intel runner's workbench.
+            export ALULA_OFFLINE_PROBE_RENDERER=skia
+          fi
+          env HOME="$home" python3 - "$executable" "$profile" "$evidence" <<'PY' 2>&1 | tee "$evidence/renderer.log"
           import subprocess
           import sys
-          import tempfile
 
-          executable, profile, evidence_path, architecture = sys.argv[1:]
-          evidence = Path(evidence_path)
-
-          def capture(profile, environment):
-              run = subprocess.run([
-                  "/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)(deny network*)",
-                  executable, "--offline-resource-probe", str(profile), str(evidence),
-              ], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=environment,
-                 encoding="utf-8", errors="replace", timeout=110)
-              (evidence / "renderer.log").write_text(run.stdout, encoding="utf-8")
-              print(run.stdout, end="", flush=True)
-              return run
-
-          default_env = dict(os.environ)
-          default_env.pop("ALULA_OFFLINE_PROBE_RENDERER", None)
-          result = capture(profile, default_env)
-          if result.returncode == 0:
-              sys.exit(0)
-          if (architecture != "x86_64"
-                  or "Using the Impeller rendering backend" not in result.stdout
-                  or "captured pixels do not match" not in result.stdout):
-              sys.exit(result.returncode)
-
-          first_capture = evidence / "default-renderer"
-          existing = list(evidence.iterdir())
-          first_capture.mkdir()
-          for path in existing:
-              path.rename(first_capture / path.name)
-          print("Retrying Intel runner image capture with Skia in a new offline profile", flush=True)
-          with tempfile.TemporaryDirectory(dir=default_env["RUNNER_TEMP"]) as clean:
-              clean_home = Path(clean) / "home"
-              clean_home.mkdir()
-              result = capture(Path(clean) / "profile", dict(
-                  default_env, HOME=str(clean_home), ALULA_OFFLINE_PROBE_RENDERER="skia",
-              ))
-          if result.returncode != 0:
-              sys.exit(result.returncode)
-          if "Using the Skia rendering backend (Metal)." not in result.stdout:
-              sys.exit("The installed executable did not select Skia for the Intel capture")
+          executable, profile, evidence = sys.argv[1:]
+          subprocess.run([
+              "/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)(deny network*)",
+              executable, "--offline-resource-probe", profile, evidence,
+          ], check=True, timeout=110)
           PY
+          if [[ "$MACH_ARCH" == x86_64 ]]; then
+            grep -F 'Using the Skia rendering backend (Metal).' "$evidence/renderer.log"
+          fi
           python3 "$GITHUB_WORKSPACE/tools/vscode-parity/offline-release-resources.py" verify \
             "$unpacked/Contents/Frameworks/App.framework/Resources/flutter_assets" \
             "$evidence" "$unpacked/Contents/Resources/LICENSE" macos
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-offline-resources-macos-${{ matrix.arch }}
+          path: ${{ runner.temp }}/alula-resource-evidence
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
+      - name: Verify the normal startup of the unpacked macOS executable
+        shell: bash
+        timeout-minutes: 4
+        run: |
+          unpacked="$ALULA_MACOS_UNPACKED"
+          executable="$unpacked/Contents/MacOS/alula_app"
+          core="$unpacked/Contents/MacOS/libalula_core.dylib"
+          scratch=$(dirname "$unpacked")
+          cd "$scratch"
 
           cat > window-ready.swift <<'SWIFT'
           import CoreGraphics
@@ -409,14 +406,6 @@ jobs:
           name: release-macos-${{ matrix.arch }}
           path: ${{ env.ARCHIVE }}
           if-no-files-found: error
-          retention-days: 14
-          overwrite: true
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          name: evidence-offline-resources-macos-${{ matrix.arch }}
-          path: ${{ runner.temp }}/alula-resource-evidence
-          if-no-files-found: warn
           retention-days: 14
           overwrite: true
 
