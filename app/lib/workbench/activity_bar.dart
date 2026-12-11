@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'activity_bar_badges.dart';
 import 'commands.dart';
 import 'layout_model.dart';
+import 'product_icons.dart';
 import 'workbench_colors.dart';
 
 /// A built-in view dragged from an Activity Bar item.
@@ -119,12 +120,6 @@ class _ActivityBarState extends State<ActivityBar> {
     'outline': 'Outline',
     'git': 'Source Control',
   };
-  static const _viewIcons = {
-    'explorer': Icons.explore_outlined,
-    'search': Icons.search,
-    'outline': Icons.format_list_bulleted,
-    'git': Icons.account_tree_outlined,
-  };
   MenuStyle get _menuStyle => WorkbenchColors.of(context).popupStyle(
         const MenuStyle(
           padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 4)),
@@ -180,7 +175,7 @@ class _ActivityBarState extends State<ActivityBar> {
 
   Widget _viewItem({required String id}) {
     final focusIndex = activityBarViewOrder.indexOf(id);
-    final icon = _viewIcons[id]!;
+    final icon = ProductIcons.resolve(ProductIcons.workbenchViewIds[id]!);
     final badge =
         _visibleBadgesDisabled.contains(id) ? null : widget.badges[id];
     final label = _viewLabels[id]!;
@@ -561,7 +556,7 @@ class _ActivityBarState extends State<ActivityBar> {
       menuChildren: menuChildren,
       child: _Item(
         key: _accountsItemKey,
-        icon: Icons.account_circle_outlined,
+        icon: ProductIcons.resolve('accounts-view-bar-icon'),
         tooltip: 'Accounts',
         active: _accountsMenuController.isOpen,
         expanded: _accountsMenuController.isOpen,
@@ -656,7 +651,7 @@ class _ActivityBarState extends State<ActivityBar> {
         ),
       ],
       child: _Item(
-        icon: Icons.settings_outlined,
+        icon: ProductIcons.resolve('settings-view-bar-icon'),
         tooltip: 'Manage',
         active: _manageMenuController.isOpen,
         expanded: _manageMenuController.isOpen,

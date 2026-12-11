@@ -157,6 +157,7 @@ import 'editor_tab_sizing.dart';
 import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
 import 'pinned_builtin_extensions.dart';
+import 'product_icons.dart';
 import 'profile_extension_inventory.dart';
 import 'profile_extension_state.dart';
 import 'profile_settings.dart';
@@ -40429,7 +40430,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         padding: EdgeInsets.only(left: 5, right: label == null ? 0 : 4),
         child: label == null
             ? Icon(
-                const IconData(0xea71, fontFamily: 'AlulaCodicon'),
+                ProductIcons.resolve('circle-filled'),
                 size: 14,
                 color: color.withValues(alpha: 0.4),
               )
@@ -40512,7 +40513,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   key: const ValueKey('outline-tree-toggle'),
                   tooltip: allCollapsed ? '展开全部符号' : '折叠全部符号',
                   icon: Icon(
-                    allCollapsed ? Icons.unfold_more : Icons.unfold_less,
+                    ProductIcons.resolve(allCollapsed ? 'expand-all' : 'collapse-all'),
                     size: 16,
                   ),
                   visualDensity: VisualDensity.compact,
@@ -40528,8 +40529,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   iconSize: 16,
                   isSelected: _outlineFollowCursor,
                   onPressed: () => _runCommand(_outlineFollowCursorCommandId),
-                  icon: const Icon(Icons.my_location),
-                  selectedIcon: const Icon(Icons.my_location,
+                  icon: Icon(ProductIcons.resolve('target')),
+                  selectedIcon: Icon(ProductIcons.resolve('target'),
                       color: Colors.lightBlueAccent),
                 ),
               ),
@@ -40537,7 +40538,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 child: PopupMenuButton<Object>(
                   key: const ValueKey('outline-sort'),
                   tooltip: '大纲更多操作',
-                  icon: const Icon(Icons.more_horiz, size: 16),
+                  icon: Icon(ProductIcons.resolve('toolbar-more'), size: 16),
                   onSelected: (action) => _runCommand(
                       action is DocumentSymbolSort
                           ? _outlineSortActions[action]!.id
@@ -40803,19 +40804,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     const orange = Color(0xFFEE9D28);
     const blue = Color(0xFF75BEFF);
     const purple = Color(0xFFB180D7);
-    const font = 'AlulaCodicon';
-    final (glyph, color) = switch (kind) {
-      'mod' => (const IconData(0xea8b, fontFamily: font), neutral),
-      'function' || 'macro' => (const IconData(0xea8c, fontFamily: font), purple),
-      'struct' => (const IconData(0xea91, fontFamily: font), neutral),
-      'enum' => (const IconData(0xea95, fontFamily: font), orange),
-      'trait' => (const IconData(0xeb61, fontFamily: font), blue),
-      'impl' => (const IconData(0xeb5b, fontFamily: font), orange),
-      'const' => (const IconData(0xeb5d, fontFamily: font), neutral),
-      'static' || 'type' => (const IconData(0xea88, fontFamily: font), blue),
-      _ => (const IconData(0xea88, fontFamily: font), neutral),
+    final (iconId, color) = switch (kind) {
+      'mod' => ('symbol-module', neutral),
+      'function' || 'macro' => ('symbol-function', purple),
+      'struct' => ('symbol-struct', neutral),
+      'enum' => ('symbol-enum', orange),
+      'trait' => ('symbol-interface', blue),
+      'impl' => ('symbol-class', orange),
+      'const' => ('symbol-constant', neutral),
+      'static' || 'type' => ('symbol-variable', blue),
+      _ => ('symbol-variable', neutral),
     };
-    return Icon(glyph, color: color, size: 16);
+    return Icon(ProductIcons.resolve(iconId), color: color, size: 16);
   }
 
   static String _outlineKindBadge(String kind) => switch (kind) {
@@ -42457,13 +42457,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ),
                   ),
                   if (treeRoot != null)
-                    for (final (command, label, icon) in const [
-                      (_explorerNewFile, '新建文件', Icons.note_add_outlined),
-                      (
-                        _explorerNewFolder,
-                        '新建文件夹',
-                        Icons.create_new_folder_outlined,
-                      ),
+                    for (final (command, label, iconId) in const [
+                      (_explorerNewFile, '新建文件', 'new-file'),
+                      (_explorerNewFolder, '新建文件夹', 'new-folder'),
                     ])
                       SizedBox(
                         width: 28,
@@ -42472,7 +42468,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           tooltip: label,
                           padding: EdgeInsets.zero,
                           onPressed: () => _runCommand(command),
-                          icon: Icon(icon, size: 15),
+                          icon: Icon(ProductIcons.resolve(iconId), size: 15),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -42484,7 +42480,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         tooltip: '刷新资源管理器',
                         padding: EdgeInsets.zero,
                         onPressed: () => _runCommand(_explorerRefresh),
-                        icon: const Icon(Icons.refresh, size: 15),
+                        icon: Icon(ProductIcons.resolve('refresh'), size: 15),
                         visualDensity: VisualDensity.compact,
                       ),
                     ),
@@ -42493,7 +42489,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     child: IconButton(
                       tooltip: '打开文件夹',
                       onPressed: () => _runCommand('file.openFolder'),
-                      icon: const Icon(Icons.folder_open, size: 15),
+                      icon: Icon(ProductIcons.resolve('folder-opened'), size: 15),
                       visualDensity: VisualDensity.compact,
                     ),
                   ),
@@ -45862,7 +45858,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           key: ValueKey('unlock-editor-group-${g.region}'),
           tooltip: '解锁编辑器组',
           onPressed: () => _setEditorGroupLocked(g, false),
-          icon: const Icon(Icons.lock_outline, size: 16),
+          icon: Icon(ProductIcons.resolve('lock'), size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (_layout.maximizedEditorRegion == g.region)
@@ -45871,7 +45867,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           tooltip: '还原编辑器组',
           onPressed: () =>
               _runCommand('workbench.action.toggleMaximizeEditorGroup'),
-          icon: const Icon(Icons.close_fullscreen, size: 16),
+          icon: Icon(ProductIcons.resolve('screen-normal'), size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (!defaultTabMode || g.region == _focusedRegion)
@@ -45882,7 +45878,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ? 'workbench.action.splitEditorDown'
                 : 'editor.split',
           ),
-          icon: const Icon(Icons.splitscreen, size: 16),
+          icon: Icon(ProductIcons.resolve('split-horizontal'), size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (!showGroupMenu)
@@ -45891,7 +45887,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           onPressed: _commands.isEnabled('lsp.start')
               ? () => _runCommand('lsp.start')
               : null,
-          icon: Icon(_lspReady ? Icons.check_circle : Icons.play_arrow, size: 16),
+          icon: Icon(ProductIcons.resolve(_lspReady ? 'pass' : 'run'), size: 16),
           visualDensity: VisualDensity.compact,
         ),
       IconButton(
@@ -45899,14 +45895,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         onPressed: _commands.isEnabled('editor.completion')
             ? () => _runCommand('editor.completion')
             : null,
-        icon: const Icon(Icons.autorenew, size: 16),
+        icon: Icon(ProductIcons.resolve('lightbulb'), size: 16),
         visualDensity: VisualDensity.compact,
       ),
       if (g.docs.length > 1)
         PopupMenuButton<int>(
           key: ValueKey('editor-tab-overflow-${g.region}'),
           tooltip: '显示编辑器（最近使用）与校验一致性',
-          icon: const Icon(Icons.fact_check_outlined, size: 16),
+          icon: Icon(ProductIcons.resolve('checklist'), size: 16),
           style: IconButton.styleFrom(
             visualDensity: VisualDensity.compact,
           ),
@@ -45986,11 +45982,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 key: ValueKey('editor-tab-overflow-verify-${g.region}'),
                 value: -1,
                 enabled: _commands.isEnabled('editor.verifyIntegrity'),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.fact_check_outlined, size: 16),
-                    SizedBox(width: 12),
-                    Text('校验一致性'),
+                    Icon(ProductIcons.resolve('checklist'), size: 16),
+                    const SizedBox(width: 12),
+                    const Text('校验一致性'),
                   ],
                 ),
               ),
@@ -46003,14 +45999,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           onPressed: _commands.isEnabled('editor.verifyIntegrity')
               ? () => _runCommand('editor.verifyIntegrity')
               : null,
-          icon: const Icon(Icons.fact_check_outlined, size: 16),
+          icon: Icon(ProductIcons.resolve('checklist'), size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (showGroupMenu)
         PopupMenuButton<String>(
           key: ValueKey('editor-group-more-actions-${g.region}'),
           tooltip: '更多操作',
-          icon: const Icon(Icons.more_horiz, size: 16),
+          icon: Icon(ProductIcons.resolve('toolbar-more'), size: 16),
           style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
           itemBuilder: (_) => [
             const PopupMenuItem(

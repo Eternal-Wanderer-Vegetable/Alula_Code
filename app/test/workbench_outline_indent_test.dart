@@ -358,7 +358,7 @@ void main() {
     await _press(tester, LogicalKeyboardKey.escape);
     verifyGlyph('deepLeaf', 60);
     final font = await tester.runAsync(
-      () => rootBundle.load('assets/outline_symbols/outline-symbols.ttf'),
+      () => rootBundle.load('assets/outline_symbols/codicon.ttf'),
     );
     expect(font!.lengthInBytes, greaterThan(0));
     await _finish(tester, fixture.file, fixture.bytes);

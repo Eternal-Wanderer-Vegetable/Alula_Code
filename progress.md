@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-08 / feat-029 默认产品图标注册表（Issue #250）
+
+- 从固定版桌面工作台注册表和随包 Codicon 字体生成默认图标与别名，接入活动栏、工作台工具栏和 Outline。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-default-product-icons.md)
+
 ### P07 THM-07 / feat-029 文件图标主题切换（Issue #249）
 
 - 文件图标主题命令预览、取消、写入和恢复 None。Explorer、标签、Open Editors、Quick Open 和辅助窗口共享主题配置。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-file-icon-theme-picker.md)
