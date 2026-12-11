@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #263 交付 Open Editors 的正式排序设置、历史会话兼容和 Settings 重置。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-open-editors-sort-setting.md)
+- 核对 #263 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #264。
+
 - Issue #262 交付八项 Zen 设置的进入、热更新和会话恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-zen-mode-settings.md)
-- 核对 #262 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #263。
+- #262 已由 [PR #362](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/362) 合入 main，issue 已关闭。
 
 - Issue #261 交付菜单助记键和 Alt 聚焦的用户配置及桌面复验。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-menu-keyboard-settings.md)
 - #261 已由 [PR #361](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/361) 合入 main，issue 已关闭。Windows 本地与 Linux、macOS 桌面用例通过。
@@ -1491,7 +1494,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #262 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #263。 先读 docs/03 并检查 GitNexus 索引。
+- 核对 #263 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #264。 先读 docs/03 并检查 GitNexus 索引。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

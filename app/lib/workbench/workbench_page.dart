@@ -1086,6 +1086,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // Open Editors 区段折叠态（上游 openEditorsView 的可见性/展开持久化）。
   bool _openEditorsCollapsed = false;
   OpenEditorsSortOrder _openEditorsSortOrder = OpenEditorsSortOrder.editorOrder;
+  OpenEditorsSortOrder? _legacyOpenEditorsSortOrder;
+  static const _openEditorsSortSetting = 'explorer.openEditors.sortOrder';
   final _openEditorsSelection = OpenEditorsSelection();
   ({int generation, int id})? _openEditorsCompareSource;
   final Map<String, FocusNode> _openEditorsRowFocus = {};
@@ -9625,7 +9627,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           },
         'focused': _focusedRegion,
         'openEditorsCollapsed': _openEditorsCollapsed,
-        'openEditorsSortOrder': _openEditorsSortOrder.name,
+        if (_legacyOpenEditorsSortOrder case final order?)
+          'openEditorsSortOrder': order.name,
         'problemsViewMode': _problemsTableMode ? 'table' : 'tree',
         'problemsDefaultSingleLine': _problemsMessageLines.defaultSingleLine,
         'workbench.editor.useModal': _modalEditorUseMode.value,
@@ -9757,6 +9760,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _reloadTreeRoots();
       }
       _applyZenConfiguration(initial: true);
+      _applyOpenEditorsSortConfiguration();
       if (widget.useDesktopStartupEditor &&
           _showWelcomeOnStartup &&
           widget.autoFolder == null &&
@@ -9888,7 +9892,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _problemsTableMode = data['problemsViewMode'] == 'table';
     _problemsMessageLines.defaultSingleLine =
         data['problemsDefaultSingleLine'] == true;
-    _openEditorsSortOrder = OpenEditorsSortOrder.parse(data['openEditorsSortOrder']);
+    if (data.containsKey('openEditorsSortOrder')) {
+      _legacyOpenEditorsSortOrder =
+          OpenEditorsSortOrder.parse(data['openEditorsSortOrder']);
+    }
     _modalEditorUseMode =
         ModalEditorUseModeJson.parse(data['workbench.editor.useModal']);
     _zenMode = data['zenMode'] == true;
@@ -18515,6 +18522,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
     _loadFindHistoryForWorkspace(path);
     _applyZenConfiguration(workspaceChanged: centeredWorkspaceChanged);
+    _applyOpenEditorsSortConfiguration();
     _attachWorkspaceWatcher();
     _updateLanguageServicePolling();
     if (restartPrimary) _startResourceMonitoring();
@@ -21613,6 +21621,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _pruneExplorerMultiSelection();
     });
     _applyZenConfiguration();
+    _applyOpenEditorsSortConfiguration();
   }
 
   _ExplorerSiblingNests _explorerSiblingNests(
@@ -43870,10 +43879,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       size: 14,
                       color: Colors.grey.shade400,
                     ),
-                    onSelected: (order) {
-                      setState(() => _openEditorsSortOrder = order);
-                      _scheduleStateSave();
-                    },
+                    enabled: widget.readConfigurationPolicy(
+                      _openEditorsSortSetting,
+                    ) == null,
+                    onSelected: _writeOpenEditorsSortSetting,
                     itemBuilder: (_) => [
                       for (final order in OpenEditorsSortOrder.values)
                         CheckedPopupMenuItem(
@@ -43945,6 +43954,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ],
       ),
     );
+  }
+
+  void _applyOpenEditorsSortConfiguration() {
+    final configured = _currentExplorerSettings.configuration
+        .forResource()
+        .inspect(_openEditorsSortSetting);
+    final order = OpenEditorsSortOrder.parse(configured.value);
+    if (configured.source == ConfigurationLayer.defaults) {
+      _openEditorsSortOrder = _legacyOpenEditorsSortOrder ?? order;
+      return;
+    }
+    _openEditorsSortOrder = order;
+    if (_legacyOpenEditorsSortOrder != null) {
+      _legacyOpenEditorsSortOrder = null;
+      _scheduleStateSave();
+    }
+  }
+
+  Future<void> _writeOpenEditorsSortSetting(OpenEditorsSortOrder order) async {
+    final configured = _currentExplorerSettings.configuration
+        .forResource()
+        .inspect(_openEditorsSortSetting);
+    try {
+      await _updateSettingsJson(SettingsJsonWrite(
+        configured.source == ConfigurationLayer.workspace
+            ? SettingsJsonScope.workspace
+            : SettingsJsonScope.user,
+        JsoncPropertyEdit.set([_openEditorsSortSetting], order.name),
+      ));
+    } on FormatException {
+      // The settings writer reports errors that can be fixed in Settings JSON.
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法保存打开的编辑器排序：$error',
+        source: '首选项',
+        sourceId: 'alula.settings',
+      );
+    }
   }
 
   List<_EditorTabInput> _sortedOpenEditorInputs(EditorGroup group) =>
