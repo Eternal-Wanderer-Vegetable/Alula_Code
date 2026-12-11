@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #259 交付当前文档的粘贴配置、首选格式和回退、编辑模式及原生双根分屏复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-resource-paste-settings.md)
+- 核对 #259 的独立 PR、最终 CI 和合并及 issue 关闭，再从最新 `main` 开始 #260。
+
 - Issue #258 交付当前文档的配置、检测、缩进选择器和原生双根验收。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-document-indentation.md)
-- 核对 #258 独立 PR 的最终提交、CI、合并及 issue 状态，再以最新 `main` 开始 #259。
+- #258 已由 [PR #358](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/358) 合入 main，issue 已关闭。
 
 - Issue #257 由 [PR #357](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/357) 合入 main，issue 已关闭。[五项离线发布验收](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48765060536) · [验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-release-resources.md)
 
@@ -1479,7 +1482,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #258 的 CI、PR 合并和 issue 关闭。以最新 `main` 开始 #259，先读 docs/03 并检查 GitNexus 索引。
+- 核对 #259 的 CI、PR 合并和 issue 关闭。以最新 `main` 开始 #260，先读 docs/03 并检查 GitNexus 索引。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

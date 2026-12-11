@@ -316,7 +316,7 @@ class AlulaApp extends StatefulWidget {
     this.definitionRequest,
     this.referencesRequest,
     this.savedCompareFileStat,
-    this.pasteAsConfiguration = const PasteAsConfiguration(),
+    this.pasteAsConfiguration,
     this.findReplaceHistoryConfiguration =
         const FindReplaceHistoryConfiguration(),
     this.findReplaceHistoryStore,
@@ -369,7 +369,7 @@ class AlulaApp extends StatefulWidget {
   final Future<FileStat> Function(String path)? savedCompareFileStat;
 
   /// Editor Paste As settings forwarded to the workbench.
-  final PasteAsConfiguration pasteAsConfiguration;
+  final PasteAsConfiguration? pasteAsConfiguration;
 
   /// Find/replace history options are hydrated by the settings store in P07.
   final FindReplaceHistoryConfiguration findReplaceHistoryConfiguration;
