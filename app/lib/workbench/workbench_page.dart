@@ -1261,6 +1261,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   GitCli? _git;
   bool _gitReady = false;
   int _gitRefreshGeneration = 0;
+  String? _gitWorktreeRoot;
   String _gitBranch = '';
   List<GitStatusEntry> _gitEntries = [];
   String? _gitError;
@@ -23027,8 +23028,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final previousSnippets = _userSnippetsDirectory;
       final previousTasks = _userTasksPath;
       final previousUiState = _profileUiStatePath;
+      final nameChanged = profiles.current.name != profile.name;
       _saveProfileUiState();
       profiles.updateCurrent(profile);
+      if (nameChanged) setState(() {});
       widget.keybindingsStore.updateProfile(profile);
       final settingsChanged = !_pathsEqual(previousSettings, _userSettingsPath);
       final keysChanged = !_pathsEqual(previousKeys, _userKeybindingsPath);
@@ -38143,7 +38146,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         generation == _gitRefreshGeneration;
     final wasReady = _gitReady;
     try {
-      if (!await git.isRepo()) {
+      final worktreeRoot = await git.worktreeRoot();
+      if (worktreeRoot == null) {
         if (!current()) return;
         setState(() {
           _gitReady = false;
@@ -38159,6 +38163,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!current()) return;
       setState(() {
         _gitReady = true;
+        _gitWorktreeRoot = worktreeRoot;
         _gitBranch = branch;
         _gitEntries = entries;
         _gitError = null;
@@ -39436,6 +39441,139 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- UI：五大区组装 ----------
 
+  String? _windowTitleOverride(ConfigurationLayers layers, String key) {
+    final setting = layers.inspect(key);
+    final value = setting.value;
+    return setting.source != ConfigurationLayer.defaults && value is String
+        ? value
+        : null;
+  }
+
+  String _workbenchWindowTitle(BuildContext context) {
+    final layers = _currentExplorerSettings.configuration.forResource();
+    final template = _windowTitleOverride(layers, 'window.title');
+    final separator = _windowTitleOverride(layers, 'window.titleSeparator');
+    final active = _focused._activeWelcomeInput == null ? _active : null;
+    final displayName = _focused._activeWelcomeInput?.name ?? active?.name;
+    final profile = widget.windowProfiles?.current;
+    final workspace = _workspaceFile;
+    final roots = _workspaceRoots;
+    final primary = roots.primary;
+    final workspaceName = switch (workspace) {
+      final file? => '${file.label} (Workspace)',
+      null when roots.isUntitled => 'Untitled (Workspace)',
+      null => primary == null ? null : roots.label(primary),
+    };
+    final screenReader = layers.getValue('editor.accessibilitySupport');
+    final optimizeTitle = screenReader == 'on' ||
+        screenReader != 'off' &&
+            (MediaQuery.maybeOf(context)?.accessibleNavigation ?? false);
+    final appendEditorState =
+        optimizeTitle && layers.getValue('accessibility.windowTitleOptimized') != false;
+
+    return WorkbenchWindowTitle.compose(
+      platform: defaultTargetPlatform,
+      activeEditorName: displayName,
+      dirty: active != null && active.isDirty && active._shared.pendingSave == null,
+      workspaceName: workspaceName,
+      profileName: profile == null || profile.isDefault ? '' : profile.name,
+      template: template,
+      separator: separator,
+      appendEditorState: appendEditorState,
+      variables: template == null
+          ? {
+              if (appendEditorState)
+                'activeEditorState': _windowTitleEditorState(active),
+            }
+          : _windowTitleVariables(
+              active,
+              displayName,
+              workspaceName,
+              includeEditorState: appendEditorState ||
+                  template.contains(r'${activeEditorState}'),
+            ),
+    );
+  }
+
+  Map<String, String?> _windowTitleVariables(
+    OpenDoc? active,
+    String? displayName,
+    String? workspaceName, {
+    required bool includeEditorState,
+  }) {
+    final roots = _workspaceRoots;
+    final workspace = _workspaceFile;
+    final editorPath = active?.path;
+    final editorFolder = editorPath == null ? null : p.dirname(editorPath);
+    final editorRoot =
+        editorPath == null ? null : containingWorkspaceRoot(roots, editorPath);
+    final folder = roots.isUntitled ? editorRoot : roots.primary;
+    final focusedView = _commands.context['focusedView'];
+    final gitRoot = _gitReady ? _gitWorktreeRoot : null;
+
+    String? relativeLabel(String? path) {
+      if (path == null || editorRoot == null) return path;
+      final relative = _pathsEqual(editorRoot, path)
+          ? ''
+          : p.relative(path, from: editorRoot);
+      if (roots.paths.length < 2) return relative;
+      final label = roots.label(editorRoot);
+      return relative.isEmpty ? label : '$label • $relative';
+    }
+
+    return {
+      'activeEditorMedium': relativeLabel(editorPath) ?? displayName,
+      'activeEditorLong': editorPath ?? displayName,
+      if (active != null) 'activeEditorLanguageId': _documentLanguage(active),
+      'activeFolderShort':
+          editorFolder == null ? null : p.basename(editorFolder),
+      'activeFolderMedium': relativeLabel(editorFolder),
+      'activeFolderLong': editorFolder,
+      'rootNameShort': workspace?.label ?? workspaceName,
+      'rootPath': workspace?.path ?? (roots.isUntitled ? null : roots.primary),
+      'folderName': folder == null ? null : roots.label(folder),
+      'folderPath': folder,
+      if (focusedView is String && focusedView.isNotEmpty)
+        'focusedView': _sidebarViewLabel(focusedView),
+      if (gitRoot != null) 'activeRepositoryName': p.basename(gitRoot),
+      if (gitRoot != null) 'activeRepositoryBranchName': _gitBranch,
+      if (includeEditorState)
+        'activeEditorState': _windowTitleEditorState(active),
+    };
+  }
+
+  String? _windowTitleEditorState(OpenDoc? active) {
+    final path = active?.path;
+    if (path == null) return null;
+    final diskState = switch (active!.diskState) {
+      DiskDocumentState.current => null,
+      DiskDocumentState.conflict => 'Conflict',
+      DiskDocumentState.missing => 'Deleted',
+      DiskDocumentState.readOnly => 'Read-only',
+      DiskDocumentState.unavailable => 'Unavailable',
+    };
+    if (diskState != null) return diskState;
+    final gitRoot = _gitReady ? _gitWorktreeRoot : null;
+    if (gitRoot == null) return null;
+    for (final entry in _gitEntries) {
+      if (!_pathsEqual(path, p.join(gitRoot, entry.path))) continue;
+      return switch (entry.code) {
+        '??' => 'Untracked',
+        'UU' || 'AA' || 'DD' || 'AU' || 'UA' || 'DU' || 'UD' => 'Conflict',
+        _ => switch (entry.y == ' ' ? entry.x : entry.y) {
+            'M' => entry.y == ' ' ? 'Index Modified' : 'Modified',
+            'A' => 'Added',
+            'D' => 'Deleted',
+            'R' => 'Renamed',
+            'C' => 'Copied',
+            'T' => 'Type Changed',
+            _ => null,
+          },
+      };
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loadError.isNotEmpty) {
@@ -39484,20 +39622,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       });
     }
 
-    final activeDocument = _active;
-    final workspaceRoot = _workspaceRoot;
-    final workspaceName = workspaceRoot == null
-        ? null
-        : p.basename(p.normalize(workspaceRoot));
-    final windowTitle = WorkbenchWindowTitle.compose(
-      platform: defaultTargetPlatform,
-      activeEditorName:
-          _focused._activeWelcomeInput?.name ?? activeDocument?.name,
-      dirty: activeDocument?.isDirty ?? false,
-      workspaceName: workspaceName == null || workspaceName.isEmpty
-          ? workspaceRoot
-          : workspaceName,
-    );
+    final windowTitle = _workbenchWindowTitle(context);
     final chrome = WindowChromeConfigurationScope.maybeOf(context) ??
         WindowChromeConfiguration.forPlatform(defaultTargetPlatform);
     final showTitleBar = !_zenMode || chrome.isCustom;
@@ -39874,6 +39999,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _onWorkbenchFocusChanged() {
     if (!mounted || _disposing) return;
     final focus = FocusManager.instance.primaryFocus;
+    final previousView = _commands.context['focusedView'];
+    final currentView = _sidebarViewForFocus(focus) ?? '';
     _commandChord.focusChanged(focus);
     final focusContext = focus?.context;
     final editorTextFocus = focusContext?.mounted == true &&
@@ -39886,7 +40013,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 focusContext.findAncestorWidgetOfExactType<EditableText>() !=
                     null);
     _commands.context.setValues({
-      'focusedView': _sidebarViewForFocus(focus) ?? '',
+      'focusedView': currentView,
       'openEditorsFocus': _openEditorsListFocus.hasFocus,
       'activeEditorTextFocus': editorTextFocus,
       'textInputFocus': editorTextFocus,
@@ -39895,6 +40022,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'filesExplorerFocus': _treeFocusNode.hasFocus && !inputFocus,
     });
     _syncNotificationFocusContext();
+    if (previousView != currentView &&
+        (_windowTitleOverride(
+                  _currentExplorerSettings.configuration.forResource(),
+                  'window.title',
+                )?.contains(r'${focusedView}') ??
+            false)) {
+      setState(() {});
+    }
   }
 
   void _syncNotificationFocusContext() {
