@@ -5,7 +5,12 @@ on:
     paths:
       - '.github/workflows/release.yml'
       - 'app/pubspec.yaml'
+      - 'app/assets/**'
+      - 'app/lib/workbench/offline_resource_probe.dart'
       - 'docs/releases/**'
+      - 'tools/vscode-parity/offline-release-resources.py'
+      - 'tools/vscode-parity/verify-bundled-grammar-artifact.py'
+      - 'tools/vscode-parity/verify-windows-offline-resources.ps1'
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -176,6 +181,16 @@ jobs:
             if (!$process.HasExited) { Stop-Process -Id $process.Id }
             Get-Content $log
           }
+      - name: Verify offline resources in the unpacked Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $unpacked = Join-Path $env:RUNNER_TEMP 'alula-archive-smoke'
+          $evidence = Join-Path $env:RUNNER_TEMP 'alula-resource-evidence'
+          & ./tools/vscode-parity/verify-windows-offline-resources.ps1 -Bundle $unpacked -Evidence $evidence
+          python tools/vscode-parity/offline-release-resources.py verify `
+            (Join-Path $unpacked 'data/flutter_assets') $evidence (Join-Path $unpacked 'LICENSE') windows
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Create and smoke-test Linux archive
         if: runner.os == 'Linux'
         shell: bash
@@ -186,19 +201,22 @@ jobs:
           unpacked=$(mktemp -d "$RUNNER_TEMP/alula-archive-smoke.XXXXXX")
           tar -xzf "$ARCHIVE" -C "$unpacked"
           cd "$unpacked/bundle"
+          home=$(mktemp -d "$RUNNER_TEMP/alula-offline-home.XXXXXX")
           profile=$(mktemp -d "$RUNNER_TEMP/alula-offline-profile.XXXXXX")
+          evidence="$RUNNER_TEMP/alula-resource-evidence"
+          mkdir -p "$evidence"
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" \
-            bash -euo pipefail -s -- "$profile" <<'BASH'
+            bash -euo pipefail -s -- "$home" "$profile" "$evidence" <<'BASH'
           export HOME="$1" XDG_CONFIG_HOME="$1/config" XDG_DATA_HOME="$1/data" XDG_CACHE_HOME="$1/cache"
           [[ -z "$(ls -A "$HOME")" ]]
           interfaces=$(awk -F: 'NR > 2 {gsub(/[[:space:]]/, "", $1); print $1}' /proc/self/net/dev)
           [[ "$interfaces" == lo ]]
           echo "Clean user directory with isolated network interfaces: $interfaces"
-          timeout 45s xvfb-run -a env GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 \
-            ./alula_app --bundled-grammar-probe text.html.basic "$HOME/report.json"
+          timeout 105s xvfb-run -a env GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 \
+            ./alula_app --offline-resource-probe "$2" "$3"
           BASH
-          python3 "$GITHUB_WORKSPACE/tools/vscode-parity/verify-bundled-grammar-artifact.py" \
-            data/flutter_assets "$profile/report.json"
+          python3 "$GITHUB_WORKSPACE/tools/vscode-parity/offline-release-resources.py" \
+            verify data/flutter_assets "$evidence" LICENSE linux
           if [[ "$TARGET_ARCH" == arm64 ]]; then
             [[ "$(uname -m)" == aarch64 ]]
             for binary in ./alula_app ./libalula_core.so; do
@@ -234,6 +252,13 @@ jobs:
         with:
           name: release-${{ matrix.platform }}-${{ matrix.arch }}
           path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: evidence-offline-resources-${{ matrix.platform }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/alula-resource-evidence
           if-no-files-found: error
           retention-days: 14
           overwrite: true
@@ -292,6 +317,26 @@ jobs:
           lipo "$core" -verify_arch "$MACH_ARCH"
           codesign --verify --deep --strict "$unpacked"
 
+          home=$(mktemp -d "$RUNNER_TEMP/alula-offline-home.XXXXXX")
+          profile=$(mktemp -d "$RUNNER_TEMP/alula-offline-profile.XXXXXX")
+          evidence="$RUNNER_TEMP/alula-resource-evidence"
+          mkdir -p "$evidence"
+          [[ -z "$(ls -A "$home")" && -z "$(ls -A "$profile")" ]]
+          echo "Clean user directory with outbound and inbound network denied by the process sandbox"
+          env HOME="$home" python3 - "$executable" "$profile" "$evidence" <<'PY'
+          import subprocess
+          import sys
+
+          executable, profile, evidence = sys.argv[1:]
+          subprocess.run([
+              "/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)(deny network*)",
+              executable, "--offline-resource-probe", profile, evidence,
+          ], check=True, timeout=110)
+          PY
+          python3 "$GITHUB_WORKSPACE/tools/vscode-parity/offline-release-resources.py" verify \
+            "$unpacked/Contents/Frameworks/App.framework/Resources/flutter_assets" \
+            "$evidence" "$unpacked/Contents/Resources/LICENSE" macos
+
           cat > window-ready.swift <<'SWIFT'
           import CoreGraphics
           import Darwin
@@ -326,6 +371,13 @@ jobs:
         with:
           name: release-macos-${{ matrix.arch }}
           path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: evidence-offline-resources-macos-${{ matrix.arch }}
+          path: ${{ runner.temp }}/alula-resource-evidence
           if-no-files-found: error
           retention-days: 14
           overwrite: true
