@@ -223,6 +223,7 @@ import 'status_bar.dart';
 import 'timeline_view.dart';
 import 'title_bar.dart';
 import 'window_chrome_configuration.dart';
+import 'zen_mode_settings.dart';
 import 'semantic_token_theme.dart';
 import 'workbench_colors.dart';
 import 'window_open_routing.dart';
@@ -826,6 +827,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ValueNotifier(EditorTabMode.multiple);
   final ValueNotifier<EditorTabMode> _zenEditorTabMode =
       ValueNotifier(EditorTabMode.multiple);
+  EditorTabMode _zenTabPreference = EditorTabMode.multiple;
 
   ValueNotifier<EditorTabMode> get _visibleEditorTabMode =>
       _zenMode ? _zenEditorTabMode : _editorTabMode;
@@ -1203,6 +1205,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _zenLayoutCentered = true;
   bool? _zenOwnsCentering;
   bool _zenMode = false;
+  ZenModeSettings _zenSettings = const ZenModeSettings();
+  bool _zenWantsFullscreen = false;
   bool _zenOwnsNotificationDnd = false;
   final _activityBarKey = GlobalKey();
   final _workbenchGridKey = GlobalKey();
@@ -6043,7 +6047,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void onWindowEvent(String eventName) {
     if (eventName != 'show' && eventName != 'focus') return;
-    if (_zenMode && !_zenOwnsFullscreen) {
+    if (_zenMode && _zenWantsFullscreen && !_zenOwnsFullscreen) {
       unawaited(_syncZenFullscreen());
     } else {
       unawaited(_refreshNativeFullscreen());
@@ -6989,7 +6993,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   bool get _showStatusBar =>
-      _statusBarConfiguredVisible && (!_zenMode || _statusBarVisibleInZen);
+      _statusBarConfiguredVisible &&
+      (!_zenMode || !_zenSettings.hideStatusBar || _statusBarVisibleInZen);
 
   void _toggleStatusBarVisibility() => _setStatusBarVisibility(!_showStatusBar);
 
@@ -9355,6 +9360,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final preference = _visibleEditorTabMode;
     if (preference.value == mode) return;
     setState(() {
+      if (_zenMode) _zenTabPreference = mode;
       preference.value = mode;
       for (final group in _groups.values) {
         group.lastAutoRevealedTabId = null;
@@ -9590,7 +9596,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _notifications.doNotDisturb && !_zenOwnsNotificationDnd,
         _sourceDndPreference: _notifications.encodeSourceFilters(),
         'editorTabMode': _editorTabMode.value.name,
-        'zenEditorTabMode': _zenEditorTabMode.value.name,
+        'zenEditorTabMode': _zenTabPreference.name,
         'editorTabSizing': _editorTabSizing.value.name,
         'editorTabActionLocation': _editorTabActionLocation.value.name,
         'editorTabCloseActionVisibility': _editorTabCloseActionVisibility.value,
@@ -9750,6 +9756,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       } else if (_workspaceRoot != null) {
         _reloadTreeRoots();
       }
+      _applyZenConfiguration(initial: true);
       if (widget.useDesktopStartupEditor &&
           _showWelcomeOnStartup &&
           widget.autoFolder == null &&
@@ -9856,8 +9863,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _notifications.restoreSourceFilters(data[_sourceDndPreference]);
     _editorTabMode.value =
         EditorTabMode.fromSessionValue(data['editorTabMode']);
-    _zenEditorTabMode.value =
-        EditorTabMode.fromSessionValue(data['zenEditorTabMode']);
+    _zenTabPreference = EditorTabMode.fromSessionValue(data['zenEditorTabMode']);
     _editorTabSizing.value =
         EditorTabSizing.fromSessionValue(data['editorTabSizing']);
     _editorTabActionLocation.value = EditorTabActionLocation.fromSessionValue(
@@ -9886,7 +9892,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _modalEditorUseMode =
         ModalEditorUseModeJson.parse(data['workbench.editor.useModal']);
     _zenMode = data['zenMode'] == true;
-    _syncZenNotificationDnd();
     _zenLayoutCentered = data['zenLayoutCentered'] != false;
     if (data['zenOwnsCentering'] case final bool ownsCentering) {
       _zenOwnsCentering = ownsCentering;
@@ -18497,10 +18502,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _outlineFindFuzzy = true;
         _clearOutlineFollowSelection();
       }
-      if (centeredWorkspaceChanged && _zenMode) {
-        _zenLayoutCentered = true;
-        _zenOwnsCentering = !centered;
-      }
       _treeRoots
         ..clear()
         ..addAll(tree);
@@ -18513,7 +18514,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _scheduleStateSave();
     });
     _loadFindHistoryForWorkspace(path);
-    _syncCenteredLayoutContext();
+    _applyZenConfiguration(workspaceChanged: centeredWorkspaceChanged);
     _attachWorkspaceWatcher();
     _updateLanguageServicePolling();
     if (restartPrimary) _startResourceMonitoring();
@@ -21611,6 +21612,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _explorerOrderCache = Expando<List<TreeNode>>();
       _pruneExplorerMultiSelection();
     });
+    _applyZenConfiguration();
   }
 
   _ExplorerSiblingNests _explorerSiblingNests(
@@ -24881,8 +24883,59 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _scheduleStateSave();
   }
 
-  /// Zen 模式隐藏活动栏、主侧栏、次侧栏、面板和状态栏，并限制居中编辑器的宽度。
-  /// 再次切换独立恢复四个区域的折叠态，会话 journal 保留进入前的快照。
+  void _applyZenConfiguration({
+    bool initial = false,
+    bool workspaceChanged = false,
+  }) {
+    final previous = _zenSettings;
+    final settings = ZenModeSettings.read(
+      _currentExplorerSettings.configuration.forResource(),
+    );
+    _zenSettings = settings;
+    if (initial || settings.showTabs != previous.showTabs) {
+      final mode = settings.showTabs ?? _zenTabPreference;
+      if (mode != _zenEditorTabMode.value) {
+        _zenEditorTabMode.value = mode;
+        if (_zenMode) {
+          for (final group in _groups.values) {
+            group.lastAutoRevealedTabId = null;
+          }
+        }
+      }
+    }
+
+    if (_zenMode && initial && !settings.restore) {
+      _zenMode = false;
+      _restoreZenLayoutSnapshot();
+      _commands.context.setValue('inZenMode', false);
+      _scheduleStateSave();
+    }
+    if (_zenMode) {
+      if (initial) _zenWantsFullscreen = settings.fullScreen;
+      if (initial || settings.hideActivityBar != previous.hideActivityBar) {
+        _layout.setRegionCollapsed(
+          'activity',
+          settings.hideActivityBar || _zenPreviousCollapsed['activity'] == true,
+        );
+      }
+      if (settings.hideStatusBar != previous.hideStatusBar) {
+        _statusBarVisibleInZen = false;
+      }
+      if (workspaceChanged || (initial && settings.centerLayoutOverride != null)) {
+        _zenLayoutCentered = settings.centerLayout || _centeredLayout;
+        _zenOwnsCentering = settings.centerLayout && !_centeredLayout;
+      } else if (!initial && settings.centerLayout != previous.centerLayout) {
+        _zenLayoutCentered = settings.centerLayout;
+        if (settings.centerLayout && !_centeredLayout) _zenOwnsCentering = true;
+      }
+      if (initial || settings.silentNotifications != previous.silentNotifications) {
+        _syncZenNotificationDnd();
+      }
+    }
+    _syncCenteredLayoutContext();
+  }
+
+  /// The temporary Zen shell shares the existing layout and saved snapshot.
   void _toggleZenMode() {
     if (_hasPendingZenExitChord) _clearPendingCommandChord();
     _zenModeGeneration++;
@@ -24896,24 +24949,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       _statusBarVisibleInZen = false;
       if (_zenMode) {
-        _zenLayoutCentered = true;
-        _zenOwnsCentering = !_centeredLayout;
+        _zenWantsFullscreen = _zenSettings.fullScreen;
+        _zenLayoutCentered = _zenSettings.centerLayout || _centeredLayout;
+        _zenOwnsCentering = _zenSettings.centerLayout && !_centeredLayout;
         _zenPreviousCollapsed = {
           for (final region in _zenRegions) region: _layout.isCollapsed(region),
         };
         for (final region in _zenRegions) {
-          _layout.setRegionCollapsed(region, true);
+          if (region != 'activity' || _zenSettings.hideActivityBar) {
+            _layout.setRegionCollapsed(region, true);
+          }
         }
       } else {
-        for (final entry in _zenPreviousCollapsed.entries) {
-          _layout.setRegionCollapsed(
-            entry.key,
-            entry.value && !_zenFocusReveals.contains(entry.key),
-          );
-        }
-        _zenPreviousCollapsed = const {};
-        _zenFocusReveals.clear();
-        _zenOwnsCentering = null;
+        _zenWantsFullscreen = false;
+        _restoreZenLayoutSnapshot();
       }
     });
     _syncZenNotificationDnd();
@@ -24923,6 +24972,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syncNotificationFocusContext();
     _scheduleStateSave();
     unawaited(_syncZenFullscreen());
+  }
+
+  void _restoreZenLayoutSnapshot() {
+    for (final entry in _zenPreviousCollapsed.entries) {
+      _layout.setRegionCollapsed(
+        entry.key,
+        entry.value && !_zenFocusReveals.contains(entry.key),
+      );
+    }
+    _zenPreviousCollapsed = const {};
+    _zenFocusReveals.clear();
+    _zenOwnsCentering = null;
   }
 
   static Map<String, bool> _decodeZenPreviousCollapsed(Object? value) {
@@ -24996,18 +25057,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       do {
         _zenFullscreenSyncRequested = false;
-        if (_zenMode) {
+        if (_zenMode && _zenWantsFullscreen) {
           final fullscreen = await windowManager.isFullScreen();
           _setNativeFullscreen(fullscreen);
           // Capture the native style only after the startup window is visible.
           // A later show or focus event retries a hidden startup window.
           if (fullscreen || !await windowManager.isVisible()) continue;
           if (!mounted || _disposing || _closingWorkbenchWindow) return;
-          if (_zenMode) {
+          if (_zenMode && _zenWantsFullscreen) {
             await windowManager.setFullScreen(true);
             _zenOwnsFullscreen = true;
           }
-        } else if (_zenOwnsFullscreen) {
+        } else if (!_zenMode && _zenOwnsFullscreen) {
           await windowManager.setFullScreen(false);
           _zenOwnsFullscreen = false;
         }
@@ -40286,7 +40347,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncZenNotificationDnd() {
-    if (_zenMode) {
+    if (_zenMode && _zenSettings.silentNotifications) {
       if (_notifications.doNotDisturb) return;
       _zenOwnsNotificationDnd = true;
       _notifications.setDoNotDisturb(true);
@@ -48635,7 +48696,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 contextMenuBuilder: (_, state) =>
                                     _buildEditorHierarchyContextMenu(active, state),
                                 tabSize: active.tabSize,
-                                showLineNumbers: !_zenMode,
+                                showLineNumbers:
+                                    !_zenMode || !_zenSettings.hideLineNumbers,
                                 syntaxTokens: syntaxTokens,
                                 syntaxVersion: syntaxVersion,
                                 enableCodeFolding: usesRustSyntax,

@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 CFG-07 / feat-029 Zen 模式设置（Issue #262）
+
+- 配置接通 Zen 的全屏、居中、标签、活动栏、状态栏、行号、通知和启动恢复。Windows 集成读回原生全屏，重建工作台后逐项复验退出和布局恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-zen-mode-settings.md)
+
+- 下一步的相邻问题。Windows 的 TEMP 使用 8.3 路径时，本地图标字体的路径校验会比较短目录与已解析的长路径。独立复现确认 `p.isWithin` 返回 false，测试进程使用规范目录后通过。
+
 ### P07 CFG-07 / feat-029 菜单助记键与 Alt 聚焦（Issue #261）
 
 - 标题栏使用当前用户设置决定菜单访问键与单按 Alt。四种选项组合、Alt+F 的命令归属、Escape 回焦和 macOS 启动设置按固定参考复验。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-menu-keyboard-settings.md)
