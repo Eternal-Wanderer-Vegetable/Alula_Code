@@ -132,6 +132,7 @@ import 'open_editors_sort_order.dart';
 import 'outline_view_state.dart';
 import 'breadcrumb_navigation.dart';
 import 'breadcrumb_settings.dart';
+import 'breadcrumb_symbol_settings.dart';
 import 'call_hierarchy.dart';
 import 'definition_peek.dart';
 import 'diagnostic_navigation_peek.dart';
@@ -1114,6 +1115,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _breadcrumbPickerFocused = false;
   BreadcrumbPickerRoute? _breadcrumbPickerRoute;
   bool Function()? _breadcrumbPickerOwnerCurrent;
+  bool Function()? _breadcrumbPickerConfigurationCurrent;
   // LAY-12a：本进程创建的辅助窗口 id（关闭恢复入口用）。
   final Set<String> _auxiliaryWindowIds = {};
   final AuxiliaryWindowBoundsRegistry _auxiliaryWindowBounds =
@@ -21651,6 +21653,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _applyZenConfiguration();
     _applyOpenEditorsSortConfiguration();
     _applyBreadcrumbConfiguration();
+    if (_breadcrumbPickerConfigurationCurrent?.call() == false) {
+      if (_breadcrumbPickerRoute?.isCurrent == true) {
+        _breadcrumbs.selectEditor();
+      } else {
+        _breadcrumbs.cancelPicker?.call();
+      }
+    }
   }
 
   _ExplorerSiblingNests _explorerSiblingNests(
@@ -45520,9 +45529,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _scheduleInactiveBreadcrumbSymbols(g);
     }
     final symbolPath = _breadcrumbSettings.symbolPath.visible(
-      g.breadcrumbSymbolDocumentKey == symbolDocumentKey
-          ? g.breadcrumbSymbolPath
-          : const <BreadcrumbSymbolPathEntry>[],
+      _visibleBreadcrumbSymbolPath(g, active),
     );
     final segments = [
       for (final path in pathSegments)
@@ -45661,10 +45668,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       group.breadcrumbSymbolDocumentKey == '${doc.id}#${doc.doc.version}' &&
       group.breadcrumbSymbolPath.isNotEmpty;
 
+  List<BreadcrumbSymbolPathEntry> _visibleBreadcrumbSymbolPath(
+    EditorGroup group,
+    OpenDoc doc,
+  ) {
+    if (!_hasBreadcrumbSymbols(group, doc)) return const [];
+    final layers = _currentExplorerSettings.configuration.forResource(doc.uri);
+    final language = _documentLanguage(doc);
+    final path = group.breadcrumbSymbolPath
+        .takeWhile((symbol) => breadcrumbSymbolVisible(
+              layers,
+              symbol.kind,
+              language,
+            ))
+        .toList(growable: false);
+    return path.isNotEmpty
+        ? path
+        : const [(id: null, name: '…', startUtf16: 0, kind: null)];
+  }
+
   Future<void> _copyBreadcrumbPath(EditorGroup group, OpenDoc doc) async {
-    if (!_hasBreadcrumbSymbols(group, doc)) return;
     final labels = [
-      for (final symbol in group.breadcrumbSymbolPath)
+      for (final symbol in _visibleBreadcrumbSymbolPath(group, doc))
         if (symbol.id != null && symbol.name.isNotEmpty) symbol.name,
     ];
     if (labels.isEmpty) return;
@@ -45732,6 +45757,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ValueChanged<String>? onItemFocus,
     Set<String>? expandedSymbols,
     List<PopupMenuItem<String>> Function(String path)? loadFolder,
+    bool Function()? configurationCurrent,
   }) async {
     if (!identical(_groups[group.region], group) ||
         !identical(group.active, doc)) {
@@ -45758,7 +45784,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _focusedRegion == group.region &&
         identical(_groups[group.region], group) &&
         identical(group.active, doc) &&
-        doc.doc.version == version;
+        doc.doc.version == version &&
+        (configurationCurrent?.call() ?? true);
     final typeNavigation = BreadcrumbPickerTypeNavigation();
     void escape() {
       if (!visible || !route.isCurrent) return;
@@ -45870,6 +45897,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _breadcrumbs.cancelPicker = cancel;
     _breadcrumbPickerRoute = route;
     _breadcrumbPickerOwnerCurrent = ownerCurrent;
+    _breadcrumbPickerConfigurationCurrent = configurationCurrent;
     try {
       _setBreadcrumbPickerOpen(true);
       _setBreadcrumbPickerFocused(false);
@@ -45891,6 +45919,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       FocusManager.instance.removeListener(_syncBreadcrumbPickerFocus);
       _breadcrumbPickerRoute = null;
       _breadcrumbPickerOwnerCurrent = null;
+      _breadcrumbPickerConfigurationCurrent = null;
       _setBreadcrumbPickerFocused(false);
       _setBreadcrumbPickerOpen(false);
     }
@@ -46042,12 +46071,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!identical(_groups[group.region], group) ||
         !identical(group.active, doc) ||
         group.breadcrumbSymbolDocumentKey != '${doc.id}#${doc.doc.version}' ||
-        !group.breadcrumbSymbolPath.contains(selectedSymbol)) {
+        !_visibleBreadcrumbSymbolPath(group, doc).contains(selectedSymbol)) {
       return;
     }
     final version = doc.doc.version;
     final roots = _readBreadcrumbSymbolRoots(doc, version);
     if (roots.isEmpty) return;
+    final language = _documentLanguage(doc);
+    var configuration = _currentExplorerSettings.configuration;
+    final settings = readBreadcrumbSymbolSettings(configuration, doc.uri, language);
+    bool configurationCurrent() {
+      final current = _currentExplorerSettings.configuration;
+      if (identical(configuration, current)) return true;
+      final next = readBreadcrumbSymbolSettings(current, doc.uri, language);
+      if (!settings.sameAs(next)) return false;
+      configuration = current;
+      return true;
+    }
     final selectedValue =
         selectedSymbol.id == null ? '' : 'symbol:${selectedSymbol.id}';
     final symbols = <String, DocumentSymbolNode>{};
@@ -46059,7 +46099,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         value: value,
         navigationLabel: node.name,
         child: Text('${_outlineKindBadge(node.kind)} ${node.name}'),
-        children: node.children.map(menuItem).toList(growable: false),
+        children:
+            settings.ordered(node.children).map(menuItem).toList(growable: false),
         initialValue: selectedValue,
       );
       if (item.expandedOnOpen) expandedSymbols.add(value);
@@ -46067,8 +46108,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final items = <PopupMenuItem<String>>[
-      for (final root in roots) menuItem(root),
+      for (final root in settings.ordered(roots)) menuItem(root),
     ];
+    if (items.isEmpty) {
+      items.add(const PopupMenuItem(
+        key: ValueKey('breadcrumb-symbol-picker-empty'),
+        enabled: false,
+        child: Text('无可用符号'),
+      ));
+    }
     final previewField = doc.inputFieldKey.currentState;
     ({String value, bool openAside})? selection;
     try {
@@ -46079,6 +46127,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         initialValue: symbols.containsKey(selectedValue) ? selectedValue : null,
         focusFirst: false,
         expandedSymbols: expandedSymbols,
+        configurationCurrent: configurationCurrent,
         onItemFocus: (value) {
           final symbol = symbols[value];
           if (symbol != null) {
