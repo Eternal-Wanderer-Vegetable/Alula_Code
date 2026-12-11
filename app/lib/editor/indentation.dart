@@ -3,9 +3,11 @@
 // inspect a single already-bounded line prefix.
 import 'package:characters/characters.dart';
 
+const maxIndentationSize = 100;
+
 int indentationVisibleColumn(String text, {int tabSize = 4}) {
-  if (tabSize < 1 || tabSize > 32) {
-    throw RangeError.range(tabSize, 1, 32, 'tabSize');
+  if (tabSize < 1 || tabSize > maxIndentationSize) {
+    throw RangeError.range(tabSize, 1, maxIndentationSize, 'tabSize');
   }
   var column = 0;
   for (final grapheme in text.characters) {
@@ -47,8 +49,8 @@ String? shiftLineIndentation(
   if (outdent && prefixLength == 0) return null;
 
   final step = insertSpaces ? indentSize : tabSize;
-  if (step < 1 || step > 32) {
-    throw RangeError.range(step, 1, 32, 'tabSize/indentSize');
+  if (step < 1 || step > maxIndentationSize) {
+    throw RangeError.range(step, 1, maxIndentationSize, 'tabSize/indentSize');
   }
   final column = indentationVisibleColumn(
     line.substring(0, prefixLength),
@@ -83,8 +85,8 @@ String indentationString(
 }
 
 void _validateIndentSize(int indentSize) {
-  if (indentSize < 1 || indentSize > 32) {
-    throw RangeError.range(indentSize, 1, 32, 'indentSize');
+  if (indentSize < 1 || indentSize > maxIndentationSize) {
+    throw RangeError.range(indentSize, 1, maxIndentationSize, 'indentSize');
   }
 }
 

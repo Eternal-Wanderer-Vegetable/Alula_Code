@@ -48,7 +48,7 @@ pub const MAX_INDENTATION_CONVERSION_EDITS: usize = 10_000;
 /// Maximum removed plus inserted indentation payload retained for undo.
 pub const MAX_INDENTATION_CONVERSION_PAYLOAD_UTF16: usize = 2_000_000;
 /// Maximum tab size accepted by editor indentation commands.
-pub const MAX_INDENTATION_TAB_SIZE: usize = 32;
+pub const MAX_INDENTATION_TAB_SIZE: usize = 100;
 /// Maximum number of caret positions accepted by one transpose query.
 pub const MAX_TRANSPOSE_CARETS: usize = 10_000;
 /// Maximum UTF-16 units inspected around a numeric adjustment caret.
@@ -2344,6 +2344,21 @@ impl TextBuffer {
             if prefix.is_empty() {
                 return Ok(());
             }
+            if insert_spaces {
+                let tabs = prefix.bytes().filter(|&byte| byte == b'\t').count();
+                if tabs == 0 {
+                    return Ok(());
+                }
+                let requested = payload_utf16
+                    .saturating_add(prefix.len().saturating_mul(2))
+                    .saturating_add(tabs.saturating_mul(tab_size - 1));
+                if requested > MAX_INDENTATION_CONVERSION_PAYLOAD_UTF16 {
+                    return Err(BufferError::IndentationConversionPayloadTooLarge {
+                        requested,
+                        max: MAX_INDENTATION_CONVERSION_PAYLOAD_UTF16,
+                    });
+                }
+            }
             let inserted_text = convert_prefix(prefix, insert_spaces, tab_size);
             if inserted_text == prefix {
                 return Ok(());
@@ -4151,6 +4166,15 @@ mod tests {
             .is_empty());
         assert!(matches!(
             buffer.convert_indentation_utf16(true, 0),
+            Err(BufferError::InvalidIndentationTabSize { .. })
+        ));
+        let wide = TextBuffer::open("\u{feff}\t😀\r\n");
+        let wide_plan = wide.convert_indentation_utf16(true, 100).unwrap();
+        assert_eq!(wide_plan.edits[0].start_utf16, 1);
+        assert_eq!(wide_plan.edits[0].end_utf16, 2);
+        assert_eq!(wide_plan.edits[0].inserted_text, " ".repeat(100));
+        assert!(matches!(
+            wide.convert_indentation_utf16(true, 101),
             Err(BufferError::InvalidIndentationTabSize { .. })
         ));
 

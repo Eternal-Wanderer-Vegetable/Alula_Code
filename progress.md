@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 CFG-07 / feat-029 当前文档的缩进配置（Issue #258）
+
+- 有效设置按当前资源和语言加载，分屏共用宽度和模式。状态栏操作复用 Tab、转换、撤销及原子保存事务。Windows 原生双根用例核对选择器和 BOM／CRLF 回读。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-document-indentation.md)
+
+- 下一步的相邻问题。#257 的 macOS x64 Skia 探针截图中正文行距压缩，macOS ARM64 的 Impeller 截图行距正常。证据保留在 [PR #357](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/357) 和 [Intel 截图归档](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48765060536/artifacts/16513559275)。
+
 ### P07 THM-10 / feat-029 发布包资源与离线渲染（Issue #257）
 
 - 对照固定版的发布包资源目录，逐项验证归属和随包声明。解包后的可执行文件使用清洁档案和受限网络执行主题切换、字体加载及语法渲染。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-release-resources.md)
