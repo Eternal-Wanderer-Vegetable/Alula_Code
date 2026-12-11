@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-09 / feat-029 生成当前颜色主题（Issue #256）
+
+- 开发者命令生成可编辑 JSONC，逐行对照显式颜色、继承注释和 TextMate 规则。设置入口复验三类定制错误的范围、修复及源文件读回。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-generate-color-theme.md)
+
 ### P07 THM-09 / feat-029 光标词元与作用域检查器（Issue #255）
 
 - 固定开发者命令检查当前版本的语法和语义词元。原生对照覆盖嵌套键、空白、主题切换、带修饰符的 Rust 词元以及关闭行为。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-token-scope-inspector.md)

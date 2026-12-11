@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'generated_theme_color_registry.g.dart';
 import 'workbench_color_recipes.g.dart';
 import 'workbench_color_values.g.dart';
 
@@ -13,16 +14,15 @@ Map<String, int?> resolveWorkbenchColorOverrides(
   Map<String, Object?> rules,
 ) {
   if (rules.isEmpty) return const {};
-  final scoped = themeScopedCustomizations(theme, rules);
-  final overrides = <String, String>{
-    for (final entries in [rules.entries, scoped.entries])
-      for (final MapEntry(:key, :value) in entries)
-        if (value is String && workbenchColorRecipes.containsKey(key))
-          key: value,
-  };
+  final overrides = _colorOverrides(theme, rules, workbenchColorRecipes);
   if (overrides.isEmpty) return const {};
 
-  final resolver = _ColorResolver(theme, overrides);
+  final resolver = _ColorResolver(
+    workbenchThemeSchemes[theme]!,
+    workbenchExplicitColors[theme]!,
+    workbenchColorRecipes,
+    overrides,
+  );
   final base = workbenchColorValues[theme]!;
   final changed = <String, int?>{};
   for (final (index, id) in workbenchColorIds.indexed) {
@@ -30,6 +30,50 @@ Map<String, int?> resolveWorkbenchColorOverrides(
     if (argb != base[index]) changed[id] = argb;
   }
   return changed;
+}
+
+/// Resolves all registered colors for the export. The first map contains
+/// explicit values. The second contains registry defaults displayed as comments.
+(Map<String, String>, Map<String, String?>) resolveThemeExportColors(
+  String theme,
+  Map<String, String> colors,
+  Map<String, Object?> rules,
+) {
+  final resolver = _ColorResolver(
+    workbenchThemeSchemes[theme]!,
+    colors,
+    themeColorRecipes,
+    _colorOverrides(theme, rules, themeColorRecipes),
+  );
+  final explicit = <String, String>{};
+  final inherited = <String, String?>{};
+  final withoutDefaults = <String>[];
+  for (final id in themeColorRecipes.keys) {
+    if (themeDeprecatedColors.contains(id)) continue;
+    final literal = resolver.explicitColor(id);
+    if (literal != null) {
+      explicit[id] = literal.hex;
+    } else if (resolver.color(id) case final fallback?) {
+      inherited[id] = fallback.hex;
+    } else {
+      withoutDefaults.add(id);
+    }
+  }
+  inherited.addEntries(withoutDefaults.map((id) => MapEntry(id, null)));
+  return (explicit, inherited);
+}
+
+Map<String, String> _colorOverrides(
+  String theme,
+  Map<String, Object?> rules,
+  Map<String, List<Object?>> recipes,
+) {
+  final scoped = themeScopedCustomizations(theme, rules);
+  return {
+    for (final entries in [rules.entries, scoped.entries])
+      for (final MapEntry(:key, :value) in entries)
+        if (value is String && recipes.containsKey(key)) key: value,
+  };
 }
 
 /// Resolves exact and wildcard theme groups in settings declaration order.
@@ -77,31 +121,33 @@ bool _matchesTheme(String pattern, String theme) {
 }
 
 class _ColorResolver {
-  _ColorResolver(String theme, this._overrides)
-      : _scheme = workbenchThemeSchemes[theme]!,
-        _explicit = workbenchExplicitColors[theme]!;
+  _ColorResolver(this._scheme, this._explicit, this._recipes, this._overrides);
 
   final int _scheme;
-  final Map<String, List<num>> _explicit;
+  final Map<String, Object?> _explicit;
+  final Map<String, List<Object?>> _recipes;
   final Map<String, String> _overrides;
   final _resolved = <String, _Rgba?>{};
   final _resolving = <String>{};
 
+  _Rgba? explicitColor(String id) => switch (_overrides[id]) {
+        _defaultValue => null,
+        final String literal => _Rgba.fromHex(literal),
+        null => _expression(_explicit[id]),
+      };
+
   _Rgba? color(String id) {
     if (_resolved.containsKey(id)) return _resolved[id];
     if (!_resolving.add(id)) return null;
-    final override = _overrides[id];
-    final value = switch (override) {
-      _defaultValue => _expression(workbenchColorRecipes[id]?[_scheme]),
-      final String literal => _Rgba.fromHex(literal),
-      null => _expression(_explicit[id] ?? workbenchColorRecipes[id]?[_scheme]),
-    };
+    final value = explicitColor(id) ?? _expression(_recipes[id]?[_scheme]);
     _resolving.remove(id);
     return _resolved[id] = value;
   }
 
   _Rgba? _expression(Object? value) => switch (value) {
         [final int rgb, final num alpha] => _Rgba(rgb, alpha.toDouble()),
+        final String literal when literal.startsWith('#') =>
+          _Rgba.fromHex(literal),
         final String id => color(id),
         ['alpha', final source, final num factor] =>
           _expression(source)?.withAlphaFactor(factor.toDouble()),
@@ -111,6 +157,25 @@ class _ColorResolver {
           choices.map(_expression).whereType<_Rgba>().firstOrNull,
         ['defined', final String id, final yes, final no] =>
           _expression(_defined(id) ? yes : no),
+        ['opaque', final source, final background] =>
+          _expression(source)?.makeOpaque(_expression(background)),
+        [
+          'lessProminent',
+          final source,
+          final background,
+          final num factor,
+          final num opacity
+        ] =>
+          _expression(source)?.lessProminent(
+            _expression(background),
+            factor.toDouble(),
+            opacity.toDouble(),
+          ),
+        ['mix', final first, final second, final num factor] =>
+          (_expression(first) ?? _Rgba.transparent).mix(
+            _expression(second) ?? _Rgba.transparent,
+            factor.toDouble(),
+          ),
         _ => null,
       };
 
@@ -153,6 +218,59 @@ class _Rgba {
   final _Hsl? _hsl;
 
   int get argb => ((alpha * 255).round() << 24) | rgb;
+  static const transparent = _Rgba(0, 0);
+
+  String get hex {
+    final digits = rgb.toRadixString(16).padLeft(6, '0');
+    final opacity = (alpha * 255).round();
+    if (opacity == 255) return '#$digits';
+    return '#$digits${opacity.toRadixString(16).padLeft(2, '0')}';
+  }
+
+  _Rgba mix(_Rgba other, double ratio) {
+    final factor = ratio.clamp(0.0, 1.0);
+    int channel(int shift) {
+      final from = (rgb >> shift) & 0xff;
+      final to = (other.rgb >> shift) & 0xff;
+      return (from + (to - from) * factor).toInt();
+    }
+
+    return _Rgba(
+      (channel(16) << 16) | (channel(8) << 8) | channel(0),
+      _roundUnit(alpha + (other.alpha - alpha) * factor),
+    );
+  }
+
+  _Rgba makeOpaque(_Rgba? background) {
+    if (background == null || background.alpha != 1 || alpha == 1) {
+      return this;
+    }
+    return _Rgba(background.mix(this, alpha).rgb, 1);
+  }
+
+  double _luminance() {
+    double linear(int shift) {
+      final value = ((rgb >> shift) & 0xff) / 255;
+      return value <= .03928
+          ? value / 12.92
+          : math.pow((value + .055) / 1.055, 2.4).toDouble();
+    }
+
+    final sum = .2126 * linear(16) + .7152 * linear(8) + .0722 * linear(0);
+    return (sum * 10000).roundToDouble() / 10000;
+  }
+
+  _Rgba lessProminent(_Rgba? background, double factor, double opacity) {
+    if (background == null) return withAlphaFactor(factor * opacity);
+    final source = _luminance();
+    final target = background._luminance();
+    if (source == target) return withAlphaFactor(opacity);
+    final strength = factor == 0 ? .5 : factor;
+    final lightness = source < target
+        ? strength * (target - source) / target
+        : -strength * (source - target) / source;
+    return withLightnessFactor(lightness).withAlphaFactor(opacity);
+  }
 
   _Rgba withAlphaFactor(double factor) =>
       _Rgba(rgb, _roundUnit(alpha * factor));
