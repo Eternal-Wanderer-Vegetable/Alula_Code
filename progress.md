@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-10 / feat-029 随包离线语法资产（Issue #252）
+
+- 固定版 89 条声明及 84 个原始语法文件，附随包 scope 目录、引用、缺失项和许可声明。Release Linux 作业以空用户目录和隔离网络复验解包产物。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-grammar-assets.md)
+
 ### P07 THM-08 / feat-029 产品图标主题选择器（Issue #251）
 
 - 清洁环境列出 Default，本地已启用主题参与预览、保存和启动回读。原生复验 Explorer 局部替换、Search 像素一致及缺字回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-product-icon-theme-picker.md)

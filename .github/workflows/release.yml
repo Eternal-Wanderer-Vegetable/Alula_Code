@@ -186,6 +186,19 @@ jobs:
           unpacked=$(mktemp -d "$RUNNER_TEMP/alula-archive-smoke.XXXXXX")
           tar -xzf "$ARCHIVE" -C "$unpacked"
           cd "$unpacked/bundle"
+          profile=$(mktemp -d "$RUNNER_TEMP/alula-offline-profile.XXXXXX")
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" \
+            bash -euo pipefail -s -- "$profile" <<'BASH'
+          export HOME="$1" XDG_CONFIG_HOME="$1/config" XDG_DATA_HOME="$1/data" XDG_CACHE_HOME="$1/cache"
+          [[ -z "$(ls -A "$HOME")" ]]
+          interfaces=$(awk -F: 'NR > 2 {gsub(/[[:space:]]/, "", $1); print $1}' /proc/self/net/dev)
+          [[ "$interfaces" == lo ]]
+          echo "Clean user directory with isolated network interfaces: $interfaces"
+          timeout 45s xvfb-run -a env GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 \
+            ./alula_app --bundled-grammar-probe text.html.basic "$HOME/report.json"
+          BASH
+          python3 "$GITHUB_WORKSPACE/tools/vscode-parity/verify-bundled-grammar-artifact.py" \
+            data/flutter_assets "$profile/report.json"
           if [[ "$TARGET_ARCH" == arm64 ]]; then
             [[ "$(uname -m)" == aarch64 ]]
             for binary in ./alula_app ./libalula_core.so; do

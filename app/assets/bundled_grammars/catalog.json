@@ -1,0 +1,3068 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "grammars": [
+    {
+      "scopeName": "documentation.injection.js.jsx",
+      "language": null,
+      "extension": "vscode.typescript",
+      "manifestPath": "extensions/typescript-basics/package.json",
+      "sourcePath": "extensions/typescript-basics/syntaxes/jsdoc.js.injection.tmLanguage.json",
+      "asset": "assets/bundled_grammars/typescript-basics--syntaxes--jsdoc.js.injection.tmLanguage.json",
+      "sha256": "c11fde5c9bb2d9b6bd6faaad51f398b127438a93b3047641a270552a760e76b6",
+      "bytes": 375,
+      "embeddedLanguages": {},
+      "injectTo": [
+        "source.js",
+        "source.js.jsx"
+      ],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.ts#docblock"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "documentation.injection.ts",
+      "language": null,
+      "extension": "vscode.typescript",
+      "manifestPath": "extensions/typescript-basics/package.json",
+      "sourcePath": "extensions/typescript-basics/syntaxes/jsdoc.ts.injection.tmLanguage.json",
+      "asset": "assets/bundled_grammars/typescript-basics--syntaxes--jsdoc.ts.injection.tmLanguage.json",
+      "sha256": "526076af53f330358ae3f5293a7779ac0dbd19d5ef27b71effd94faeef4f1249",
+      "bytes": 371,
+      "embeddedLanguages": {},
+      "injectTo": [
+        "source.ts",
+        "source.tsx"
+      ],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.ts#docblock"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "markdown.math.block",
+      "language": null,
+      "extension": "vscode.markdown-math",
+      "manifestPath": "extensions/markdown-math/package.json",
+      "sourcePath": "extensions/markdown-math/syntaxes/md-math-block.tmLanguage.json",
+      "asset": "assets/bundled_grammars/markdown-math--syntaxes--md-math-block.tmLanguage.json",
+      "sha256": "d920f686c8a0b34cd10b2c061035a350f17f6847afa565a90bfdbd320fd2ecd3",
+      "bytes": 1868,
+      "embeddedLanguages": {
+        "meta.embedded.math.markdown": "latex"
+      },
+      "injectTo": [
+        "text.html.markdown"
+      ],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.markdown.math#math"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "markdown.math.codeblock",
+      "language": null,
+      "extension": "vscode.markdown-math",
+      "manifestPath": "extensions/markdown-math/package.json",
+      "sourcePath": "extensions/markdown-math/syntaxes/md-math-fence.tmLanguage.json",
+      "asset": "assets/bundled_grammars/markdown-math--syntaxes--md-math-fence.tmLanguage.json",
+      "sha256": "af645bc670fa53d80ba7dbae5577a27dc77a6bbb119841ad50d52407e1f2fb86",
+      "bytes": 821,
+      "embeddedLanguages": {
+        "meta.embedded.math.markdown": "latex"
+      },
+      "injectTo": [
+        "text.html.markdown"
+      ],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.markdown.math#math"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "markdown.math.inline",
+      "language": null,
+      "extension": "vscode.markdown-math",
+      "manifestPath": "extensions/markdown-math/package.json",
+      "sourcePath": "extensions/markdown-math/syntaxes/md-math-inline.tmLanguage.json",
+      "asset": "assets/bundled_grammars/markdown-math--syntaxes--md-math-inline.tmLanguage.json",
+      "sha256": "338078e126e0f313ff0d92510eb50606252adb0e8171203256807998e2056503",
+      "bytes": 1781,
+      "embeddedLanguages": {
+        "meta.embedded.math.markdown": "latex",
+        "punctuation.definition.math.end.markdown": "latex"
+      },
+      "injectTo": [
+        "text.html.markdown"
+      ],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.markdown.math#math"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.asp.vb.net",
+      "language": "vb",
+      "extension": "vscode.vb",
+      "manifestPath": "extensions/vb/package.json",
+      "sourcePath": "extensions/vb/syntaxes/asp-vb-net.tmLanguage.json",
+      "asset": "assets/bundled_grammars/vb--syntaxes--asp-vb-net.tmLanguage.json",
+      "sha256": "d507207ef0bbdca536e9f9b2d3e4185bbcd4cd8819c96e1f941141925a0ad7dc",
+      "bytes": 7648,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.asp.vb.net"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.batchfile",
+      "language": "bat",
+      "extension": "vscode.bat",
+      "manifestPath": "extensions/bat/package.json",
+      "sourcePath": "extensions/bat/syntaxes/batchfile.tmLanguage.json",
+      "asset": "assets/bundled_grammars/bat--syntaxes--batchfile.tmLanguage.json",
+      "sha256": "33660a9b5e6a9188d64dcfdf122fd6422dfb40ec3141f628aee9adce17e65961",
+      "bytes": 18501,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.c",
+      "language": "c",
+      "extension": "vscode.cpp",
+      "manifestPath": "extensions/cpp/package.json",
+      "sourcePath": "extensions/cpp/syntaxes/c.tmLanguage.json",
+      "asset": "assets/bundled_grammars/cpp--syntaxes--c.tmLanguage.json",
+      "sha256": "9d0a305bc6595526ffc0680eccbf23a12512ded99a632d9f1deab3ce81b62957",
+      "bytes": 100069,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.arm",
+        "source.asm",
+        "source.x86",
+        "source.x86_64"
+      ],
+      "unresolvedLocal": [
+        "#string_context"
+      ],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.c.platform",
+      "language": null,
+      "extension": "vscode.cpp",
+      "manifestPath": "extensions/cpp/package.json",
+      "sourcePath": "extensions/cpp/syntaxes/platform.tmLanguage.json",
+      "asset": "assets/bundled_grammars/cpp--syntaxes--platform.tmLanguage.json",
+      "sha256": "9e73e3ecf009c6243615c83dbfbd041da1d5a8c049739d1c9ae11f95f2c56c3b",
+      "bytes": 568256,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.clojure",
+      "language": "clojure",
+      "extension": "vscode.clojure",
+      "manifestPath": "extensions/clojure/package.json",
+      "sourcePath": "extensions/clojure/syntaxes/clojure.tmLanguage.json",
+      "asset": "assets/bundled_grammars/clojure--syntaxes--clojure.tmLanguage.json",
+      "sha256": "0ba6a4b3e022af127547006692ccc3bc97ee3f291550233eec229dc614d94595",
+      "bytes": 9202,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.coffee",
+      "language": "coffeescript",
+      "extension": "vscode.coffeescript",
+      "manifestPath": "extensions/coffeescript/package.json",
+      "sourcePath": "extensions/coffeescript/syntaxes/coffeescript.tmLanguage.json",
+      "asset": "assets/bundled_grammars/coffeescript--syntaxes--coffeescript.tmLanguage.json",
+      "sha256": "097c4da7143a2e710a92128ac275df9855c53b529c7902d9ebae69eba9abfeef",
+      "bytes": 35524,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.js",
+        "source.js.regexp"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.cpp",
+      "language": "cpp",
+      "extension": "vscode.cpp",
+      "manifestPath": "extensions/cpp/package.json",
+      "sourcePath": "extensions/cpp/syntaxes/cpp.tmLanguage.json",
+      "asset": "assets/bundled_grammars/cpp--syntaxes--cpp.tmLanguage.json",
+      "sha256": "595766a3721e2ab8bb6d7e6d38700c8d912f5eeb992b48d1f96dfb013659be9a",
+      "bytes": 677832,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.arm",
+        "source.asm",
+        "source.cpp.embedded.macro",
+        "source.glsl",
+        "source.regexp.python",
+        "source.x86",
+        "source.x86_64"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.cpp.embedded.latex",
+      "language": "cpp_embedded_latex",
+      "extension": "vscode.latex",
+      "manifestPath": "extensions/latex/package.json",
+      "sourcePath": "extensions/latex/syntaxes/cpp-grammar-bailout.tmLanguage.json",
+      "asset": "assets/bundled_grammars/latex--syntaxes--cpp-grammar-bailout.tmLanguage.json",
+      "sha256": "a4dd8d3ab4b859017abb27365e02cd41fb384eac3c2a2b198fddc3d3fcd39be6",
+      "bytes": 683868,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.arm",
+        "source.asm",
+        "source.cpp.embedded.macro",
+        "source.glsl",
+        "source.regexp.python",
+        "source.x86",
+        "source.x86_64"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt",
+        "assets/bundled_grammars/latex--cpp-bailout-license.txt",
+        "assets/bundled_grammars/latex--markdown-latex-combined-license.txt"
+      ]
+    },
+    {
+      "scopeName": "source.cpp.embedded.macro",
+      "language": "cpp",
+      "extension": "vscode.cpp",
+      "manifestPath": "extensions/cpp/package.json",
+      "sourcePath": "extensions/cpp/syntaxes/cpp.embedded.macro.tmLanguage.json",
+      "asset": "assets/bundled_grammars/cpp--syntaxes--cpp.embedded.macro.tmLanguage.json",
+      "sha256": "a99612957109efebbea2fbf9e5bec2ceb955b91d3e8543b5d4cdf74739d49181",
+      "bytes": 385210,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.arm",
+        "source.asm",
+        "source.cpp#access_control_keywords",
+        "source.cpp#backslash_escapes",
+        "source.cpp#comma",
+        "source.cpp#comma_in_template_argument",
+        "source.cpp#constructor_bracket_call",
+        "source.cpp#control_flow_keywords",
+        "source.cpp#emacs_file_banner",
+        "source.cpp#enumerator_list",
+        "source.cpp#exception_keywords",
+        "source.cpp#functional_specifiers_pre_parameters",
+        "source.cpp#goto_statement",
+        "source.cpp#include",
+        "source.cpp#inline_builtin_storage_type",
+        "source.cpp#inline_comment",
+        "source.cpp#invalid_comment_end",
+        "source.cpp#label",
+        "source.cpp#language_constants",
+        "source.cpp#line_continuation_character",
+        "source.cpp#macro_argument",
+        "source.cpp#macro_name",
+        "source.cpp#member_access",
+        "source.cpp#memory_operators",
+        "source.cpp#misc_keywords",
+        "source.cpp#namespace_alias",
+        "source.cpp#number_literal",
+        "source.cpp#over_qualified_types",
+        "source.cpp#pragma_mark",
+        "source.cpp#predefined_macros",
+        "source.cpp#preprocessor_conditional_standalone",
+        "source.cpp#preprocessor_number_literal",
+        "source.cpp#qualified_type",
+        "source.cpp#scope_resolution_function_call_inner_generated",
+        "source.cpp#scope_resolution_function_definition_inner_generated",
+        "source.cpp#scope_resolution_inner_generated",
+        "source.cpp#scope_resolution_namespace_block_inner_generated",
+        "source.cpp#scope_resolution_namespace_using_inner_generated",
+        "source.cpp#scope_resolution_parameter_inner_generated",
+        "source.cpp#scope_resolution_template_call_inner_generated",
+        "source.cpp#scope_resolution_template_definition_inner_generated",
+        "source.cpp#semicolon",
+        "source.cpp#simple_array_assignment",
+        "source.cpp#simple_constructor_call",
+        "source.cpp#standard_declares",
+        "source.cpp#storage_specifiers",
+        "source.cpp#string_escaped_char",
+        "source.cpp#string_escapes_context_c",
+        "source.cpp#template_argument_defaulted",
+        "source.cpp#template_call_innards",
+        "source.cpp#template_definition_argument",
+        "source.cpp#template_explicit_instantiation",
+        "source.cpp#template_isolated_definition",
+        "source.cpp#the_this_keyword",
+        "source.cpp#type_alias",
+        "source.cpp#type_casting_operators",
+        "source.cpp#typename",
+        "source.cpp#undef",
+        "source.cpp#unknown_variable",
+        "source.cpp#using_name",
+        "source.cpp#vararg_ellipses",
+        "source.cpp#variable_assignment",
+        "source.cpp#wordlike_operators",
+        "source.cpp.embedded.macro",
+        "source.glsl",
+        "source.regexp.python",
+        "source.x86",
+        "source.x86_64"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.cs",
+      "language": "csharp",
+      "extension": "vscode.csharp",
+      "manifestPath": "extensions/csharp/package.json",
+      "sourcePath": "extensions/csharp/syntaxes/csharp.tmLanguage.json",
+      "asset": "assets/bundled_grammars/csharp--syntaxes--csharp.tmLanguage.json",
+      "sha256": "152d4586a2ddf5184216928a99d1e17620aebcce13f5fd96735f43218fbd1c1c",
+      "bytes": 139031,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {
+        "meta.interpolation": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.css",
+      "language": "css",
+      "extension": "vscode.css",
+      "manifestPath": "extensions/css/package.json",
+      "sourcePath": "extensions/css/syntaxes/css.tmLanguage.json",
+      "asset": "assets/bundled_grammars/css--syntaxes--css.tmLanguage.json",
+      "sha256": "55a3e184f702da6a5a64dc4d7ce82ab298a1bae8d35e2924483941eb223d54b1",
+      "bytes": 81148,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {
+        "meta.function.url string.quoted": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.css.less",
+      "language": "less",
+      "extension": "vscode.less",
+      "manifestPath": "extensions/less/package.json",
+      "sourcePath": "extensions/less/syntaxes/less.tmLanguage.json",
+      "asset": "assets/bundled_grammars/less--syntaxes--less.tmLanguage.json",
+      "sha256": "7fe291c887e1bd51cef76efec09b03acdf62e2f28dae1260f358240372c16de9",
+      "bytes": 144346,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [
+        "#at-viewport"
+      ],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.css.scss",
+      "language": "scss",
+      "extension": "vscode.scss",
+      "manifestPath": "extensions/scss/package.json",
+      "sourcePath": "extensions/scss/syntaxes/scss.tmLanguage.json",
+      "asset": "assets/bundled_grammars/scss--syntaxes--scss.tmLanguage.json",
+      "sha256": "8f2824a80a7c6fd558fc538ec52d0a7a42a4d7ecb7ddf20d79f0d1f00fa6602b",
+      "bytes": 41799,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.css#color-keywords",
+        "source.css#functional-pseudo-classes",
+        "source.css#media-features",
+        "source.css#media-types",
+        "source.css#numeric-values",
+        "source.css#property-keywords",
+        "source.css#property-names",
+        "source.css#pseudo-classes",
+        "source.css#pseudo-elements",
+        "source.css#tag-names",
+        "source.sassdoc"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "language": "cuda-cpp",
+      "extension": "vscode.cpp",
+      "manifestPath": "extensions/cpp/package.json",
+      "sourcePath": "extensions/cpp/syntaxes/cuda-cpp.tmLanguage.json",
+      "asset": "assets/bundled_grammars/cpp--syntaxes--cuda-cpp.tmLanguage.json",
+      "sha256": "4dae61eeef3cebd9d1cc44fdc6123e786156be1cbfbd5b19230c9054e85902f0",
+      "bytes": 651360,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.arm",
+        "source.asm",
+        "source.cpp.embedded.macro",
+        "source.glsl",
+        "source.regexp.python",
+        "source.sql",
+        "source.x86",
+        "source.x86_64"
+      ],
+      "unresolvedLocal": [
+        "#block_innards",
+        "#c_conditional_context",
+        "#preprocessor_number_literal",
+        "#string_escaped_char"
+      ],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.dart",
+      "language": "dart",
+      "extension": "vscode.dart",
+      "manifestPath": "extensions/dart/package.json",
+      "sourcePath": "extensions/dart/syntaxes/dart.tmLanguage.json",
+      "asset": "assets/bundled_grammars/dart--syntaxes--dart.tmLanguage.json",
+      "sha256": "307e24043abca176e76e04636e5a097d23eb2a0247e668c02b35a67891d019ec",
+      "bytes": 12224,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.diff",
+      "language": "diff",
+      "extension": "vscode.diff",
+      "manifestPath": "extensions/diff/package.json",
+      "sourcePath": "extensions/diff/syntaxes/diff.tmLanguage.json",
+      "asset": "assets/bundled_grammars/diff--syntaxes--diff.tmLanguage.json",
+      "sha256": "cba6db0303642b5218a7a3ef8e946df05d17745ece381a978ff171d29a51e2f0",
+      "bytes": 3670,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.dockerfile",
+      "language": "dockerfile",
+      "extension": "vscode.docker",
+      "manifestPath": "extensions/docker/package.json",
+      "sourcePath": "extensions/docker/syntaxes/docker.tmLanguage.json",
+      "asset": "assets/bundled_grammars/docker--syntaxes--docker.tmLanguage.json",
+      "sha256": "4702cc4b636c67fb31627a19f77d7e8b33f8655aced4aef8764eba626257421d",
+      "bytes": 2576,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.dotenv",
+      "language": "dotenv",
+      "extension": "vscode.dotenv",
+      "manifestPath": "extensions/dotenv/package.json",
+      "sourcePath": "extensions/dotenv/syntaxes/dotenv.tmLanguage.json",
+      "asset": "assets/bundled_grammars/dotenv--syntaxes--dotenv.tmLanguage.json",
+      "sha256": "9f248b063cacc25715b4620f95e52db1dfe7951cbc641736ecb246687e253c6b",
+      "bytes": 2679,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.fsharp",
+      "language": "fsharp",
+      "extension": "vscode.fsharp",
+      "manifestPath": "extensions/fsharp/package.json",
+      "sourcePath": "extensions/fsharp/syntaxes/fsharp.tmLanguage.json",
+      "asset": "assets/bundled_grammars/fsharp--syntaxes--fsharp.tmLanguage.json",
+      "sha256": "620b4497f2805d31dc68b8e8d40efa1bcd3f4082c8464117e27c0cb77059ec12",
+      "bytes": 38324,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.markdown"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.go",
+      "language": "go",
+      "extension": "vscode.go",
+      "manifestPath": "extensions/go/package.json",
+      "sourcePath": "extensions/go/syntaxes/go.tmLanguage.json",
+      "asset": "assets/bundled_grammars/go--syntaxes--go.tmLanguage.json",
+      "sha256": "de8f2fa64ff273ecd3bfd815164c460e2e406759fb7c8ffabf6cb3639a0efc5f",
+      "bytes": 77243,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.groovy",
+      "language": "groovy",
+      "extension": "vscode.groovy",
+      "manifestPath": "extensions/groovy/package.json",
+      "sourcePath": "extensions/groovy/syntaxes/groovy.tmLanguage.json",
+      "asset": "assets/bundled_grammars/groovy--syntaxes--groovy.tmLanguage.json",
+      "sha256": "7e61dc6646a8e931d838d0fc62fc3408749f21aeeb989431b87d49c51b559b5f",
+      "bytes": 29124,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.javadoc"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.hlsl",
+      "language": "hlsl",
+      "extension": "vscode.hlsl",
+      "manifestPath": "extensions/hlsl/package.json",
+      "sourcePath": "extensions/hlsl/syntaxes/hlsl.tmLanguage.json",
+      "asset": "assets/bundled_grammars/hlsl--syntaxes--hlsl.tmLanguage.json",
+      "sha256": "8b122d67bdae6bbd1c581dbe123e9e83f3413062c8fc744712d0429ce6c30a2c",
+      "bytes": 8592,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.ignore",
+      "language": "ignore",
+      "extension": "vscode.git-base",
+      "manifestPath": "extensions/git-base/package.json",
+      "sourcePath": "extensions/git-base/syntaxes/ignore.tmLanguage.json",
+      "asset": "assets/bundled_grammars/git-base--syntaxes--ignore.tmLanguage.json",
+      "sha256": "1a3ed223e92899c46954118389f941dd2567bf8f8cfdb99e591e4ed74079f3aa",
+      "bytes": 145,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.ini",
+      "language": "ini",
+      "extension": "vscode.ini",
+      "manifestPath": "extensions/ini/package.json",
+      "sourcePath": "extensions/ini/syntaxes/ini.tmLanguage.json",
+      "asset": "assets/bundled_grammars/ini--syntaxes--ini.tmLanguage.json",
+      "sha256": "a46613bd993739695cb62be04d23c5d779754bce9fda8a6ead61ecd4616f95fd",
+      "bytes": 2376,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.ini",
+      "language": "properties",
+      "extension": "vscode.ini",
+      "manifestPath": "extensions/ini/package.json",
+      "sourcePath": "extensions/ini/syntaxes/ini.tmLanguage.json",
+      "asset": "assets/bundled_grammars/ini--syntaxes--ini.tmLanguage.json",
+      "sha256": "a46613bd993739695cb62be04d23c5d779754bce9fda8a6ead61ecd4616f95fd",
+      "bytes": 2376,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.java",
+      "language": "java",
+      "extension": "vscode.java",
+      "manifestPath": "extensions/java/package.json",
+      "sourcePath": "extensions/java/syntaxes/java.tmLanguage.json",
+      "asset": "assets/bundled_grammars/java--syntaxes--java.tmLanguage.json",
+      "sha256": "7152b50446fc97b2abf78755958ed8d27729b53365465ed89b6edebc1a6e9ba3",
+      "bytes": 40196,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.js",
+      "language": "javascript",
+      "extension": "vscode.javascript",
+      "manifestPath": "extensions/javascript/package.json",
+      "sourcePath": "extensions/javascript/syntaxes/JavaScript.tmLanguage.json",
+      "asset": "assets/bundled_grammars/javascript--syntaxes--JavaScript.tmLanguage.json",
+      "sha256": "db6f17f15bc4f5e860a3b8fa6055a69720a53df845c8d5121cdc4f128c16291f",
+      "bytes": 227247,
+      "embeddedLanguages": {
+        "meta.tag.js": "jsx-tags",
+        "meta.tag.without-attributes.js": "jsx-tags",
+        "meta.tag.attributes.js": "javascript",
+        "meta.embedded.expression.js": "javascript"
+      },
+      "injectTo": [],
+      "tokenTypes": {
+        "punctuation.definition.template-expression": "other",
+        "entity.name.type.instance.jsdoc": "other",
+        "entity.name.function.tagged-template": "other",
+        "meta.import string.quoted": "other",
+        "variable.other.jsdoc": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.js.jsx",
+      "language": "javascriptreact",
+      "extension": "vscode.javascript",
+      "manifestPath": "extensions/javascript/package.json",
+      "sourcePath": "extensions/javascript/syntaxes/JavaScriptReact.tmLanguage.json",
+      "asset": "assets/bundled_grammars/javascript--syntaxes--JavaScriptReact.tmLanguage.json",
+      "sha256": "dd29ed97c74d9be896c76c1e8ba51534ca29b253ab50b2abb575f321cb2ac635",
+      "bytes": 230255,
+      "embeddedLanguages": {
+        "meta.tag.js": "jsx-tags",
+        "meta.tag.without-attributes.js": "jsx-tags",
+        "meta.tag.attributes.js.jsx": "javascriptreact",
+        "meta.embedded.expression.js": "javascriptreact"
+      },
+      "injectTo": [],
+      "tokenTypes": {
+        "punctuation.definition.template-expression": "other",
+        "entity.name.type.instance.jsdoc": "other",
+        "entity.name.function.tagged-template": "other",
+        "meta.import string.quoted": "other",
+        "variable.other.jsdoc": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.js.regexp",
+      "language": null,
+      "extension": "vscode.javascript",
+      "manifestPath": "extensions/javascript/package.json",
+      "sourcePath": "extensions/javascript/syntaxes/Regular Expressions (JavaScript).tmLanguage",
+      "asset": "assets/bundled_grammars/javascript--syntaxes--Regular Expressions (JavaScript).tmLanguage",
+      "sha256": "00108c41e49aa8312f0e94e1da961580d79c92b64eab0d608f9071d1081718ef",
+      "bytes": 5864,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.json",
+      "language": "json",
+      "extension": "vscode.json",
+      "manifestPath": "extensions/json/package.json",
+      "sourcePath": "extensions/json/syntaxes/JSON.tmLanguage.json",
+      "asset": "assets/bundled_grammars/json--syntaxes--JSON.tmLanguage.json",
+      "sha256": "d7238f1cc9033993b9816b0945cab4bb8ea108de0399663c551f28f913e94c70",
+      "bytes": 5084,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.json.comments",
+      "language": "jsonc",
+      "extension": "vscode.json",
+      "manifestPath": "extensions/json/package.json",
+      "sourcePath": "extensions/json/syntaxes/JSONC.tmLanguage.json",
+      "asset": "assets/bundled_grammars/json--syntaxes--JSONC.tmLanguage.json",
+      "sha256": "9f927bb3aa53e66efc3cace9d2fa1185822b2adfa3f4a9299e7c078f136e1ee2",
+      "bytes": 5350,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.json.comments.snippets",
+      "language": "snippets",
+      "extension": "vscode.json",
+      "manifestPath": "extensions/json/package.json",
+      "sourcePath": "extensions/json/syntaxes/snippets.tmLanguage.json",
+      "asset": "assets/bundled_grammars/json--syntaxes--snippets.tmLanguage.json",
+      "sha256": "0fc1af278857af70f8f97ac959a8245b0834c2b0ad898d2c0324103f7f519685",
+      "bytes": 320733,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.syntax.regexp.tmLanguage"
+      ],
+      "unresolvedLocal": [
+        "#body_string_key_content"
+      ],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.json.lines",
+      "language": "jsonl",
+      "extension": "vscode.json",
+      "manifestPath": "extensions/json/package.json",
+      "sourcePath": "extensions/json/syntaxes/JSONL.tmLanguage.json",
+      "asset": "assets/bundled_grammars/json--syntaxes--JSONL.tmLanguage.json",
+      "sha256": "43993c393f6141af3cbc8c1e8b2fdcf2f7f88fc7e63415ac5f36ab6bb05ba103",
+      "bytes": 5252,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.julia",
+      "language": "julia",
+      "extension": "vscode.julia",
+      "manifestPath": "extensions/julia/package.json",
+      "sourcePath": "extensions/julia/syntaxes/julia.tmLanguage.json",
+      "asset": "assets/bundled_grammars/julia--syntaxes--julia.tmLanguage.json",
+      "sha256": "3bee1fdae1c51dc419e55bb1a60f82c2df9cbea0d8d96000b4f9cf5e63b8cda2",
+      "bytes": 41997,
+      "embeddedLanguages": {
+        "meta.embedded.inline.cpp": "cpp",
+        "meta.embedded.inline.javascript": "javascript",
+        "meta.embedded.inline.python": "python",
+        "meta.embedded.inline.r": "r",
+        "meta.embedded.inline.sql": "sql"
+      },
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.cpp#root_context",
+        "source.js",
+        "source.python",
+        "source.r",
+        "source.sql"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.lua",
+      "language": "lua",
+      "extension": "vscode.lua",
+      "manifestPath": "extensions/lua/package.json",
+      "sourcePath": "extensions/lua/syntaxes/lua.tmLanguage.json",
+      "asset": "assets/bundled_grammars/lua--syntaxes--lua.tmLanguage.json",
+      "sha256": "df7f02454e0a284bf803453fb1d003fa48b219475d1d801346d6745da56b0641",
+      "bytes": 22245,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {
+        "comment.line.double-dash.doc.lua": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.c",
+        "source.lua"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.makefile",
+      "language": "makefile",
+      "extension": "vscode.make",
+      "manifestPath": "extensions/make/package.json",
+      "sourcePath": "extensions/make/syntaxes/make.tmLanguage.json",
+      "asset": "assets/bundled_grammars/make--syntaxes--make.tmLanguage.json",
+      "sha256": "09c59caddf7731489e43c03f3aaa117785618753dd37f53c023590c531f12379",
+      "bytes": 13193,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {
+        "string.interpolated": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.objc",
+      "language": "objective-c",
+      "extension": "vscode.objective-c",
+      "manifestPath": "extensions/objective-c/package.json",
+      "sourcePath": "extensions/objective-c/syntaxes/objective-c.tmLanguage.json",
+      "asset": "assets/bundled_grammars/objective-c--syntaxes--objective-c.tmLanguage.json",
+      "sha256": "6b65c883fb844ec6a5f9b9b6d82778189b613002d8d52d86ccd7e005c8e2bb6f",
+      "bytes": 137026,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [
+        "#function_call_context",
+        "#string_context",
+        "#string_context_c"
+      ],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.objcpp",
+      "language": "objective-cpp",
+      "extension": "vscode.objective-c",
+      "manifestPath": "extensions/objective-c/package.json",
+      "sourcePath": "extensions/objective-c/syntaxes/objective-c++.tmLanguage.json",
+      "asset": "assets/bundled_grammars/objective-c--syntaxes--objective-c++.tmLanguage.json",
+      "sha256": "c0d37e0275a1d9ef3b16c46ebbe1387f60f98ef8db868307660b7696c1680941",
+      "bytes": 234370,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [
+        "#function-innards",
+        "#function_call_context",
+        "#probably_a_parameter",
+        "#string_context",
+        "#string_context_c"
+      ],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.perl",
+      "language": "perl",
+      "extension": "vscode.perl",
+      "manifestPath": "extensions/perl/package.json",
+      "sourcePath": "extensions/perl/syntaxes/perl.tmLanguage.json",
+      "asset": "assets/bundled_grammars/perl--syntaxes--perl.tmLanguage.json",
+      "sha256": "a58440e3d71c3af267ca0fae803d4c9c09e32398848e445486e1fe89f2c65d5c",
+      "bytes": 63536,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.css",
+        "source.js",
+        "source.postscript",
+        "source.sql",
+        "text.html.basic",
+        "text.xml"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.perl.6",
+      "language": "raku",
+      "extension": "vscode.perl",
+      "manifestPath": "extensions/perl/package.json",
+      "sourcePath": "extensions/perl/syntaxes/perl6.tmLanguage.json",
+      "asset": "assets/bundled_grammars/perl--syntaxes--perl6.tmLanguage.json",
+      "sha256": "29e4e23b69f780cfd2213424c56d5e09bea9f16f7b1fa348a68b6f9286684d38",
+      "bytes": 12139,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.php",
+      "language": "php",
+      "extension": "vscode.php",
+      "manifestPath": "extensions/php/package.json",
+      "sourcePath": "extensions/php/syntaxes/php.tmLanguage.json",
+      "asset": "assets/bundled_grammars/php--syntaxes--php.tmLanguage.json",
+      "sha256": "dea92689034f878009c556d59abef08a16e0995ad423ac8ffe93fad78d065c1c",
+      "bytes": 143089,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.css",
+        "source.js",
+        "source.json",
+        "source.sql",
+        "text.html.basic",
+        "text.xml"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.powershell",
+      "language": "powershell",
+      "extension": "vscode.powershell",
+      "manifestPath": "extensions/powershell/package.json",
+      "sourcePath": "extensions/powershell/syntaxes/powershell.tmLanguage.json",
+      "asset": "assets/bundled_grammars/powershell--syntaxes--powershell.tmLanguage.json",
+      "sha256": "86a0d7bdc6b8c66528a34d27d977f8c6d4a9ff7f48a351430cee8356c9601244",
+      "bytes": 28123,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.python",
+      "language": "python",
+      "extension": "vscode.python",
+      "manifestPath": "extensions/python/package.json",
+      "sourcePath": "extensions/python/syntaxes/MagicPython.tmLanguage.json",
+      "asset": "assets/bundled_grammars/python--syntaxes--MagicPython.tmLanguage.json",
+      "sha256": "ca981430eb3df004f4955bb7cba51ad06c4d8408d168c81eec7059d7d9aec5c8",
+      "bytes": 101610,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.r",
+      "language": "r",
+      "extension": "vscode.r",
+      "manifestPath": "extensions/r/package.json",
+      "sourcePath": "extensions/r/syntaxes/r.tmLanguage.json",
+      "asset": "assets/bundled_grammars/r--syntaxes--r.tmLanguage.json",
+      "sha256": "aeb268a3246e041b2ff92784140df75a24ccec19d8eacbe9f4d7dca05455ce84",
+      "bytes": 58479,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.r"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.regexp.python",
+      "language": null,
+      "extension": "vscode.python",
+      "manifestPath": "extensions/python/package.json",
+      "sourcePath": "extensions/python/syntaxes/MagicRegExp.tmLanguage.json",
+      "asset": "assets/bundled_grammars/python--syntaxes--MagicRegExp.tmLanguage.json",
+      "sha256": "d44f8811521bd35ea6bb9f7049b9e8a2cb6a04c514dcb9ec369633ab2cb139d1",
+      "bytes": 11035,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.rst",
+      "language": "restructuredtext",
+      "extension": "vscode.restructuredtext",
+      "manifestPath": "extensions/restructuredtext/package.json",
+      "sourcePath": "extensions/restructuredtext/syntaxes/rst.tmLanguage.json",
+      "asset": "assets/bundled_grammars/restructuredtext--syntaxes--rst.tmLanguage.json",
+      "sha256": "9ec7e7ec40cb50d7a543c16bd948c44898cae0aabbf19eadb39504201faacc69",
+      "bytes": 13557,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.cmake",
+        "source.cpp",
+        "source.dts",
+        "source.js",
+        "source.kconfig",
+        "source.python",
+        "source.ruby",
+        "source.shell",
+        "source.yaml",
+        "text.html.derivative"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.ruby",
+      "language": "ruby",
+      "extension": "vscode.ruby",
+      "manifestPath": "extensions/ruby/package.json",
+      "sourcePath": "extensions/ruby/syntaxes/ruby.tmLanguage.json",
+      "asset": "assets/bundled_grammars/ruby--syntaxes--ruby.tmLanguage.json",
+      "sha256": "050632ddb85d98e2fa9db029951334575e26f6fcca2083675398f6a241605f98",
+      "bytes": 67704,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.c",
+        "source.cpp",
+        "source.css",
+        "source.graphql",
+        "source.js",
+        "source.js.jquery",
+        "source.lua",
+        "source.ruby",
+        "source.shell",
+        "source.sql",
+        "source.yaml",
+        "text.haml",
+        "text.html.basic",
+        "text.slim",
+        "text.xml"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.rust",
+      "language": "rust",
+      "extension": "vscode.rust",
+      "manifestPath": "extensions/rust/package.json",
+      "sourcePath": "extensions/rust/syntaxes/rust.tmLanguage.json",
+      "asset": "assets/bundled_grammars/rust--syntaxes--rust.tmLanguage.json",
+      "sha256": "015f28e49b5bd4f2b2bb9863cd62e5831a4b570d8b65fe24a7df9b25312da75f",
+      "bytes": 25373,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.sassdoc",
+      "language": null,
+      "extension": "vscode.scss",
+      "manifestPath": "extensions/scss/package.json",
+      "sourcePath": "extensions/scss/syntaxes/sassdoc.tmLanguage.json",
+      "asset": "assets/bundled_grammars/scss--syntaxes--sassdoc.tmLanguage.json",
+      "sha256": "e733d9c2ca02f250ffa5501732f3a1117d2f59d88ae8efaa7c471587fb7237b3",
+      "bytes": 8664,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.css.scss",
+        "source.html",
+        "source.js"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.shaderlab",
+      "language": "shaderlab",
+      "extension": "vscode.shaderlab",
+      "manifestPath": "extensions/shaderlab/package.json",
+      "sourcePath": "extensions/shaderlab/syntaxes/shaderlab.tmLanguage.json",
+      "asset": "assets/bundled_grammars/shaderlab--syntaxes--shaderlab.tmLanguage.json",
+      "sha256": "56faa4d5de6eda070036118e52bcbee38a3777a175406501fab1d8ea7339ec8e",
+      "bytes": 7354,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.hlsl"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.shell",
+      "language": "shellscript",
+      "extension": "vscode.shellscript",
+      "manifestPath": "extensions/shellscript/package.json",
+      "sourcePath": "extensions/shellscript/syntaxes/shell-unix-bash.tmLanguage.json",
+      "asset": "assets/bundled_grammars/shellscript--syntaxes--shell-unix-bash.tmLanguage.json",
+      "sha256": "838a597b9bbc29bcfc89ca0190118550ae57517ec3e4b4baa1f8500edcf601d1",
+      "bytes": 56349,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [
+        "#arithmetic_dollar",
+        "#line_continuation_character"
+      ],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.sql",
+      "language": "sql",
+      "extension": "vscode.sql",
+      "manifestPath": "extensions/sql/package.json",
+      "sourcePath": "extensions/sql/syntaxes/sql.tmLanguage.json",
+      "asset": "assets/bundled_grammars/sql--syntaxes--sql.tmLanguage.json",
+      "sha256": "284a00c971983e532aa0abd40cc0fa2e4c62f783014f022747a7800e8244f963",
+      "bytes": 28120,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.swift",
+      "language": "swift",
+      "extension": "vscode.swift",
+      "manifestPath": "extensions/swift/package.json",
+      "sourcePath": "extensions/swift/syntaxes/swift.tmLanguage.json",
+      "asset": "assets/bundled_grammars/swift--syntaxes--swift.tmLanguage.json",
+      "sha256": "acd12f33c06092e1ccff5d44bee2b59f288d941bd94747e7178305d3a140e91b",
+      "bytes": 132833,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [
+        "#constraint",
+        "#member-references"
+      ],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.ts",
+      "language": "typescript",
+      "extension": "vscode.typescript",
+      "manifestPath": "extensions/typescript-basics/package.json",
+      "sourcePath": "extensions/typescript-basics/syntaxes/TypeScript.tmLanguage.json",
+      "asset": "assets/bundled_grammars/typescript-basics--syntaxes--TypeScript.tmLanguage.json",
+      "sha256": "4e92e0d7de560217d6c8d3236d85e6e17a5d77825b15729a230c761743122661",
+      "bytes": 231555,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {
+        "punctuation.definition.template-expression": "other",
+        "entity.name.type.instance.jsdoc": "other",
+        "entity.name.function.tagged-template": "other",
+        "meta.import string.quoted": "other",
+        "variable.other.jsdoc": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.tsx",
+      "language": "typescriptreact",
+      "extension": "vscode.typescript",
+      "manifestPath": "extensions/typescript-basics/package.json",
+      "sourcePath": "extensions/typescript-basics/syntaxes/TypeScriptReact.tmLanguage.json",
+      "asset": "assets/bundled_grammars/typescript-basics--syntaxes--TypeScriptReact.tmLanguage.json",
+      "sha256": "532fb887df3117e9f4eaf5d3ea1e850114fb6899fe3d3ddabedb153bec08b32a",
+      "bytes": 227983,
+      "embeddedLanguages": {
+        "meta.tag.tsx": "jsx-tags",
+        "meta.tag.without-attributes.tsx": "jsx-tags",
+        "meta.tag.attributes.tsx": "typescriptreact",
+        "meta.embedded.expression.tsx": "typescriptreact"
+      },
+      "injectTo": [],
+      "tokenTypes": {
+        "punctuation.definition.template-expression": "other",
+        "entity.name.type.instance.jsdoc": "other",
+        "entity.name.function.tagged-template": "other",
+        "meta.import string.quoted": "other",
+        "variable.other.jsdoc": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.yaml",
+      "language": "dockercompose",
+      "extension": "vscode.yaml",
+      "manifestPath": "extensions/yaml/package.json",
+      "sourcePath": "extensions/yaml/syntaxes/yaml.tmLanguage.json",
+      "asset": "assets/bundled_grammars/yaml--syntaxes--yaml.tmLanguage.json",
+      "sha256": "17f25b037d082408b3ac7af5bb53e94125cc1a47857a75da451d6ea4ac0602df",
+      "bytes": 3151,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.yaml.1.2",
+        "source.yaml.embedded"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.yaml",
+      "language": "yaml",
+      "extension": "vscode.yaml",
+      "manifestPath": "extensions/yaml/package.json",
+      "sourcePath": "extensions/yaml/syntaxes/yaml.tmLanguage.json",
+      "asset": "assets/bundled_grammars/yaml--syntaxes--yaml.tmLanguage.json",
+      "sha256": "17f25b037d082408b3ac7af5bb53e94125cc1a47857a75da451d6ea4ac0602df",
+      "bytes": 3151,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.yaml.1.2",
+        "source.yaml.embedded"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.yaml.1.0",
+      "language": null,
+      "extension": "vscode.yaml",
+      "manifestPath": "extensions/yaml/package.json",
+      "sourcePath": "extensions/yaml/syntaxes/yaml-1.0.tmLanguage.json",
+      "asset": "assets/bundled_grammars/yaml--syntaxes--yaml-1.0.tmLanguage.json",
+      "sha256": "6e521c226b702f17fca01ee380479e77350ac754fc4bc127d997ab52c140bd1e",
+      "bytes": 28644,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.yaml#block-map-key-single",
+        "source.yaml#key-single",
+        "source.yaml#non-printable",
+        "source.yaml.1.0#directive-YAML",
+        "source.yaml.1.1#alias",
+        "source.yaml.1.1#anchor-property",
+        "source.yaml.1.1#block-map-key-plain",
+        "source.yaml.1.1#block-plain-out",
+        "source.yaml.1.1#byte-order-mark",
+        "source.yaml.1.1#directive-YAML",
+        "source.yaml.1.1#directive-invalid",
+        "source.yaml.1.1#flow-key-plain-in",
+        "source.yaml.1.1#flow-key-plain-out",
+        "source.yaml.1.1#flow-plain-in",
+        "source.yaml.1.1#presentation-detail",
+        "source.yaml.1.1#single",
+        "source.yaml.1.2#directive-YAML",
+        "source.yaml.1.3#directive-YAML"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.yaml.1.1",
+      "language": null,
+      "extension": "vscode.yaml",
+      "manifestPath": "extensions/yaml/package.json",
+      "sourcePath": "extensions/yaml/syntaxes/yaml-1.1.tmLanguage.json",
+      "asset": "assets/bundled_grammars/yaml--syntaxes--yaml-1.1.tmLanguage.json",
+      "sha256": "577102ecafb5a6fe88b766ceed020c2cc32aa16f82556ae36385f23f7b834963",
+      "bytes": 41652,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.yaml#block-map-key-single",
+        "source.yaml#key-single",
+        "source.yaml#non-printable",
+        "source.yaml.1.0#directive-YAML",
+        "source.yaml.1.1#directive-YAML",
+        "source.yaml.1.2#block-scalar",
+        "source.yaml.1.2#directive-YAML",
+        "source.yaml.1.3#directive-YAML"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.yaml.1.2",
+      "language": null,
+      "extension": "vscode.yaml",
+      "manifestPath": "extensions/yaml/package.json",
+      "sourcePath": "extensions/yaml/syntaxes/yaml-1.2.tmLanguage.json",
+      "asset": "assets/bundled_grammars/yaml--syntaxes--yaml-1.2.tmLanguage.json",
+      "sha256": "1e62af3f7ccccce7ed45b4ee4f3d8461b7e9c3bee42d40b0057934ba6dd62f80",
+      "bytes": 41043,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.yaml#block-map-key-single",
+        "source.yaml#key-single",
+        "source.yaml#non-printable",
+        "source.yaml.1.0#directive-YAML",
+        "source.yaml.1.1#directive-YAML",
+        "source.yaml.1.2#directive-YAML",
+        "source.yaml.1.3#directive-YAML"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.yaml.1.3",
+      "language": null,
+      "extension": "vscode.yaml",
+      "manifestPath": "extensions/yaml/package.json",
+      "sourcePath": "extensions/yaml/syntaxes/yaml-1.3.tmLanguage.json",
+      "asset": "assets/bundled_grammars/yaml--syntaxes--yaml-1.3.tmLanguage.json",
+      "sha256": "4d2eb8e4139b82a610e4f02a0f663ebbb183d4d5e97b3f098a5a844f4efcf6b0",
+      "bytes": 1711,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.yaml",
+        "source.yaml.1.2#directive-invalid",
+        "source.yaml.1.2#directives",
+        "source.yaml.1.2#document",
+        "source.yaml.1.2#presentation-detail"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "source.yaml.embedded",
+      "language": null,
+      "extension": "vscode.yaml",
+      "manifestPath": "extensions/yaml/package.json",
+      "sourcePath": "extensions/yaml/syntaxes/yaml-embedded.tmLanguage.json",
+      "asset": "assets/bundled_grammars/yaml--syntaxes--yaml-embedded.tmLanguage.json",
+      "sha256": "b63b60dfef3237d9c51c7dfd2a488735ecc8e22fdb1a0e8fa8b34d2f77bf873e",
+      "bytes": 12715,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.yaml#block-map-key-single",
+        "source.yaml#key-single",
+        "source.yaml#non-printable",
+        "source.yaml.1.2#anchor-property",
+        "source.yaml.1.2#block-map-key-double",
+        "source.yaml.1.2#block-map-key-plain",
+        "source.yaml.1.2#byte-order-mark",
+        "source.yaml.1.2#comment",
+        "source.yaml.1.2#double",
+        "source.yaml.1.2#flow-mapping",
+        "source.yaml.1.2#flow-sequence",
+        "source.yaml.1.2#key-double",
+        "source.yaml.1.2#single",
+        "source.yaml.1.2#tag-implicit-plain-out",
+        "source.yaml.1.2#tag-property",
+        "source.yaml.1.2#unknown"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.bibtex",
+      "language": "bibtex",
+      "extension": "vscode.latex",
+      "manifestPath": "extensions/latex/package.json",
+      "sourcePath": "extensions/latex/syntaxes/Bibtex.tmLanguage.json",
+      "asset": "assets/bundled_grammars/latex--syntaxes--Bibtex.tmLanguage.json",
+      "sha256": "842fc61e06259016339e2117301600592972df48a8e105424f1d172f19cf3f02",
+      "bytes": 7674,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt",
+        "assets/bundled_grammars/latex--cpp-bailout-license.txt",
+        "assets/bundled_grammars/latex--markdown-latex-combined-license.txt"
+      ]
+    },
+    {
+      "scopeName": "text.git-commit",
+      "language": "git-commit",
+      "extension": "vscode.git-base",
+      "manifestPath": "extensions/git-base/package.json",
+      "sourcePath": "extensions/git-base/syntaxes/git-commit.tmLanguage.json",
+      "asset": "assets/bundled_grammars/git-base--syntaxes--git-commit.tmLanguage.json",
+      "sha256": "ab22b2dab5076daf6a8f990f02bdf6a9b9db99bb647c0d8bbcf15e3eb31f1005",
+      "bytes": 2322,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.diff"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.git-rebase",
+      "language": "git-rebase",
+      "extension": "vscode.git-base",
+      "manifestPath": "extensions/git-base/package.json",
+      "sourcePath": "extensions/git-base/syntaxes/git-rebase.tmLanguage.json",
+      "asset": "assets/bundled_grammars/git-base--syntaxes--git-rebase.tmLanguage.json",
+      "sha256": "3c45cc21be0af9a599fb25b35207db9e2a438a84eaa17e54812875235a2266f0",
+      "bytes": 1516,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.shell"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.basic",
+      "language": null,
+      "extension": "vscode.html",
+      "manifestPath": "extensions/html/package.json",
+      "sourcePath": "extensions/html/syntaxes/html.tmLanguage.json",
+      "asset": "assets/bundled_grammars/html--syntaxes--html.tmLanguage.json",
+      "sha256": "80dedf4fb27e88889ac8fb72763954a6d2660502c686f4415208d8c8d00352cd",
+      "bytes": 84416,
+      "embeddedLanguages": {
+        "text.html": "html",
+        "source.css": "css",
+        "source.js": "javascript",
+        "source.python": "python",
+        "source.smarty": "smarty"
+      },
+      "injectTo": [],
+      "tokenTypes": {
+        "meta.tag string.quoted": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.css",
+        "source.js",
+        "text.html.basic"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.cshtml",
+      "language": "razor",
+      "extension": "vscode.razor",
+      "manifestPath": "extensions/razor/package.json",
+      "sourcePath": "extensions/razor/syntaxes/cshtml.tmLanguage.json",
+      "asset": "assets/bundled_grammars/razor--syntaxes--cshtml.tmLanguage.json",
+      "sha256": "bb8e60362084de6b36d33363b20033dcca59d559ab4471fc25309998303356a2",
+      "bytes": 39344,
+      "embeddedLanguages": {
+        "section.embedded.source.cshtml": "csharp",
+        "source.css": "css",
+        "source.js": "javascript"
+      },
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.cs",
+        "source.cs#attribute-section",
+        "source.cs#boolean-literal",
+        "source.cs#class-or-struct-members",
+        "source.cs#expression",
+        "source.cs#local-variable-declaration",
+        "source.cs#punctuation-comma",
+        "source.cs#punctuation-semicolon",
+        "source.cs#string-literal",
+        "source.cs#switch-label",
+        "source.cs#tuple-declaration-deconstruction-element-list",
+        "source.cs#type",
+        "source.cs#when-clause",
+        "text.html.derivative"
+      ],
+      "unresolvedLocal": [
+        "#implicit-expression-extension"
+      ],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.derivative",
+      "language": "html",
+      "extension": "vscode.html",
+      "manifestPath": "extensions/html/package.json",
+      "sourcePath": "extensions/html/syntaxes/html-derivative.tmLanguage.json",
+      "asset": "assets/bundled_grammars/html--syntaxes--html-derivative.tmLanguage.json",
+      "sha256": "0d6495edf9edfb25ae89ef43d64c4b6ee2bbb2468179001c7c9574c789a1ed77",
+      "bytes": 1399,
+      "embeddedLanguages": {
+        "text.html": "html",
+        "source.css": "css",
+        "source.js": "javascript",
+        "source.python": "python",
+        "source.smarty": "smarty"
+      },
+      "injectTo": [],
+      "tokenTypes": {
+        "meta.tag string.quoted": "other"
+      },
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.basic#attribute",
+        "text.html.basic#core-minus-invalid"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.handlebars",
+      "language": "handlebars",
+      "extension": "vscode.handlebars",
+      "manifestPath": "extensions/handlebars/package.json",
+      "sourcePath": "extensions/handlebars/syntaxes/Handlebars.tmLanguage.json",
+      "asset": "assets/bundled_grammars/handlebars--syntaxes--Handlebars.tmLanguage.json",
+      "sha256": "e8062a3efb745e5832443aafaf90bb67f81be44982b1c485bba9e20e8bc98ab9",
+      "bytes": 18618,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.css",
+        "source.js",
+        "source.yaml",
+        "text.html.basic"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "language": "markdown",
+      "extension": "vscode.markdown",
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "sourcePath": "extensions/markdown-basics/syntaxes/markdown.tmLanguage.json",
+      "asset": "assets/bundled_grammars/markdown-basics--syntaxes--markdown.tmLanguage.json",
+      "sha256": "ff4c245072aa0628b298481de17a1c8026b1587410bbb8ab74f3c29cc0f19b9e",
+      "bytes": 79877,
+      "embeddedLanguages": {
+        "meta.embedded.block.html": "html",
+        "source.js": "javascript",
+        "source.css": "css",
+        "meta.embedded.block.frontmatter": "yaml",
+        "meta.embedded.block.css": "css",
+        "meta.embedded.block.ini": "ini",
+        "meta.embedded.block.java": "java",
+        "meta.embedded.block.lua": "lua",
+        "meta.embedded.block.makefile": "makefile",
+        "meta.embedded.block.perl": "perl",
+        "meta.embedded.block.r": "r",
+        "meta.embedded.block.ruby": "ruby",
+        "meta.embedded.block.php": "php",
+        "meta.embedded.block.sql": "sql",
+        "meta.embedded.block.vs_net": "vs_net",
+        "meta.embedded.block.xml": "xml",
+        "meta.embedded.block.xsl": "xsl",
+        "meta.embedded.block.yaml": "yaml",
+        "meta.embedded.block.dosbatch": "dosbatch",
+        "meta.embedded.block.clojure": "clojure",
+        "meta.embedded.block.coffee": "coffee",
+        "meta.embedded.block.c": "c",
+        "meta.embedded.block.cpp": "cpp",
+        "meta.embedded.block.diff": "diff",
+        "meta.embedded.block.dockerfile": "dockerfile",
+        "meta.embedded.block.go": "go",
+        "meta.embedded.block.groovy": "groovy",
+        "meta.embedded.block.pug": "jade",
+        "meta.embedded.block.ignore": "ignore",
+        "meta.embedded.block.javascript": "javascript",
+        "meta.embedded.block.json": "json",
+        "meta.embedded.block.jsonc": "jsonc",
+        "meta.embedded.block.jsonl": "jsonl",
+        "meta.embedded.block.latex": "latex",
+        "meta.embedded.block.less": "less",
+        "meta.embedded.block.objc": "objc",
+        "meta.embedded.block.scss": "scss",
+        "meta.embedded.block.perl6": "perl6",
+        "meta.embedded.block.powershell": "powershell",
+        "meta.embedded.block.python": "python",
+        "meta.embedded.block.restructuredtext": "restructuredtext",
+        "meta.embedded.block.rust": "rust",
+        "meta.embedded.block.scala": "scala",
+        "meta.embedded.block.shellscript": "shellscript",
+        "meta.embedded.block.typescript": "typescript",
+        "meta.embedded.block.typescriptreact": "typescriptreact",
+        "meta.embedded.block.csharp": "csharp",
+        "meta.embedded.block.fsharp": "fsharp"
+      },
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.abap",
+        "source.asp.vb.net",
+        "source.batchfile",
+        "source.c",
+        "source.clojure",
+        "source.coffee",
+        "source.cpp",
+        "source.cs",
+        "source.css",
+        "source.css.less",
+        "source.css.scss",
+        "source.dart",
+        "source.diff",
+        "source.dockerfile",
+        "source.elixir",
+        "source.erlang",
+        "source.fsharp",
+        "source.go",
+        "source.groovy",
+        "source.ignore",
+        "source.ini",
+        "source.java",
+        "source.js",
+        "source.js.regexp",
+        "source.json",
+        "source.json.comments",
+        "source.json.lines",
+        "source.julia",
+        "source.lua",
+        "source.makefile",
+        "source.objc",
+        "source.perl",
+        "source.perl.6",
+        "source.php",
+        "source.powershell",
+        "source.python",
+        "source.r",
+        "source.regexp.python",
+        "source.rst",
+        "source.ruby",
+        "source.rust",
+        "source.scala",
+        "source.shell",
+        "source.sql",
+        "source.swift",
+        "source.ts",
+        "source.tsx",
+        "source.twig",
+        "source.yaml",
+        "source.yang",
+        "text.bibtex",
+        "text.git-commit",
+        "text.git-rebase",
+        "text.html.basic",
+        "text.html.derivative",
+        "text.html.handlebars",
+        "text.html.markdown",
+        "text.log",
+        "text.pug",
+        "text.tex.latex",
+        "text.xml",
+        "text.xml.xsl"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.markdown.math",
+      "language": "markdown-math",
+      "extension": "vscode.markdown-math",
+      "manifestPath": "extensions/markdown-math/package.json",
+      "sourcePath": "extensions/markdown-math/syntaxes/md-math.tmLanguage.json",
+      "asset": "assets/bundled_grammars/markdown-math--syntaxes--md-math.tmLanguage.json",
+      "sha256": "5ee8e0c43738602fc6ebf1e3cec1e542ba163fdfe538ef7d63afaad691dd2ec9",
+      "bytes": 2333,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.markdown.prompt",
+      "language": "prompt",
+      "extension": "vscode.prompt",
+      "manifestPath": "extensions/prompt-basics/package.json",
+      "sourcePath": "extensions/prompt-basics/syntaxes/prompt.tmLanguage.json",
+      "asset": "assets/bundled_grammars/prompt-basics--syntaxes--prompt.tmLanguage.json",
+      "sha256": "be756e8792823908a7d5c55f2d1802bf4be0140fc8956749518ddfb2983f98cd",
+      "bytes": 503,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.markdown"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.markdown.prompt",
+      "language": "instructions",
+      "extension": "vscode.prompt",
+      "manifestPath": "extensions/prompt-basics/package.json",
+      "sourcePath": "extensions/prompt-basics/syntaxes/prompt.tmLanguage.json",
+      "asset": "assets/bundled_grammars/prompt-basics--syntaxes--prompt.tmLanguage.json",
+      "sha256": "be756e8792823908a7d5c55f2d1802bf4be0140fc8956749518ddfb2983f98cd",
+      "bytes": 503,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.markdown"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.markdown.prompt",
+      "language": "chatagent",
+      "extension": "vscode.prompt",
+      "manifestPath": "extensions/prompt-basics/package.json",
+      "sourcePath": "extensions/prompt-basics/syntaxes/prompt.tmLanguage.json",
+      "asset": "assets/bundled_grammars/prompt-basics--syntaxes--prompt.tmLanguage.json",
+      "sha256": "be756e8792823908a7d5c55f2d1802bf4be0140fc8956749518ddfb2983f98cd",
+      "bytes": 503,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.markdown"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.markdown.prompt",
+      "language": "skill",
+      "extension": "vscode.prompt",
+      "manifestPath": "extensions/prompt-basics/package.json",
+      "sourcePath": "extensions/prompt-basics/syntaxes/prompt.tmLanguage.json",
+      "asset": "assets/bundled_grammars/prompt-basics--syntaxes--prompt.tmLanguage.json",
+      "sha256": "be756e8792823908a7d5c55f2d1802bf4be0140fc8956749518ddfb2983f98cd",
+      "bytes": 503,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.html.markdown"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.html.php",
+      "language": "php",
+      "extension": "vscode.php",
+      "manifestPath": "extensions/php/package.json",
+      "sourcePath": "extensions/php/syntaxes/html.tmLanguage.json",
+      "asset": "assets/bundled_grammars/php--syntaxes--html.tmLanguage.json",
+      "sha256": "4eec00e50017cd82b3e2473ed9f774a9be6b1bb2de11371a0bf2785c3ae8b4f1",
+      "bytes": 2291,
+      "embeddedLanguages": {
+        "text.html": "html",
+        "source.php": "php",
+        "source.sql": "sql",
+        "text.xml": "xml",
+        "source.js": "javascript",
+        "source.json": "json",
+        "source.css": "css"
+      },
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.php",
+        "text.html.basic",
+        "text.html.derivative",
+        "text.html.php.blade#blade"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.log",
+      "language": "log",
+      "extension": "vscode.log",
+      "manifestPath": "extensions/log/package.json",
+      "sourcePath": "extensions/log/syntaxes/log.tmLanguage.json",
+      "asset": "assets/bundled_grammars/log--syntaxes--log.tmLanguage.json",
+      "sha256": "a54e1e87d5f7264b3714298ea295966833626c35096f68c46d9b5048f9ba342e",
+      "bytes": 3612,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.pug",
+      "language": "jade",
+      "extension": "vscode.pug",
+      "manifestPath": "extensions/pug/package.json",
+      "sourcePath": "extensions/pug/syntaxes/pug.tmLanguage.json",
+      "asset": "assets/bundled_grammars/pug--syntaxes--pug.tmLanguage.json",
+      "sha256": "4f8be868584155102e3fcda3a2e643865db08f37e5534bd70db6e5dee257af99",
+      "bytes": 20369,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.coffee",
+        "source.css",
+        "source.css.scss",
+        "source.js",
+        "source.less",
+        "source.sass",
+        "source.stylus",
+        "text.html.basic"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.searchResult",
+      "language": "search-result",
+      "extension": "vscode.search-result",
+      "manifestPath": "extensions/search-result/package.json",
+      "sourcePath": "extensions/search-result/syntaxes/searchResult.tmLanguage.json",
+      "asset": "assets/bundled_grammars/search-result--syntaxes--searchResult.tmLanguage.json",
+      "sha256": "4c56269d2fe44e18d41a43912f5d1c0bd5577ca1f889f917fa7d72e06508450c",
+      "bytes": 133054,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.asp.vb.net",
+        "source.batchfile",
+        "source.c",
+        "source.clojure",
+        "source.coffee",
+        "source.cpp",
+        "source.cs",
+        "source.css",
+        "source.css.less",
+        "source.css.scss",
+        "source.dart",
+        "source.diff",
+        "source.dockerfile",
+        "source.fsharp",
+        "source.go",
+        "source.groovy",
+        "source.hlsl",
+        "source.ini",
+        "source.java",
+        "source.js",
+        "source.js.jsx",
+        "source.json.comments",
+        "source.julia",
+        "source.lua",
+        "source.makefile",
+        "source.objc",
+        "source.objcpp",
+        "source.perl",
+        "source.perl.6",
+        "source.php",
+        "source.powershell",
+        "source.python",
+        "source.r",
+        "source.ruby",
+        "source.rust",
+        "source.scala",
+        "source.shell",
+        "source.sql",
+        "source.swift",
+        "source.ts",
+        "source.tsx",
+        "source.yaml",
+        "text.html.basic",
+        "text.html.cshtml",
+        "text.html.handlebars",
+        "text.html.markdown",
+        "text.log",
+        "text.pug",
+        "text.xml"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.tex",
+      "language": "tex",
+      "extension": "vscode.latex",
+      "manifestPath": "extensions/latex/package.json",
+      "sourcePath": "extensions/latex/syntaxes/TeX.tmLanguage.json",
+      "asset": "assets/bundled_grammars/latex--syntaxes--TeX.tmLanguage.json",
+      "sha256": "de8ffe2d7122eeba64ef4b88ef998dff9e90ff7a22dc83f8cbd98674ed90c5c4",
+      "bytes": 12055,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.r"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt",
+        "assets/bundled_grammars/latex--cpp-bailout-license.txt",
+        "assets/bundled_grammars/latex--markdown-latex-combined-license.txt"
+      ]
+    },
+    {
+      "scopeName": "text.tex.latex",
+      "language": "latex",
+      "extension": "vscode.latex",
+      "manifestPath": "extensions/latex/package.json",
+      "sourcePath": "extensions/latex/syntaxes/LaTeX.tmLanguage.json",
+      "asset": "assets/bundled_grammars/latex--syntaxes--LaTeX.tmLanguage.json",
+      "sha256": "c1a90ceb8ca799f67fe70803256068e48fb36e8ddb4f27e26dedf6921a698e7a",
+      "bytes": 108756,
+      "embeddedLanguages": {
+        "source.cpp": "cpp_embedded_latex",
+        "source.css": "css",
+        "text.html": "html",
+        "source.java": "java",
+        "source.js": "javascript",
+        "source.julia": "julia",
+        "source.lua": "lua",
+        "source.python": "python",
+        "source.ruby": "ruby",
+        "source.ts": "typescript",
+        "text.xml": "xml",
+        "source.yaml": "yaml",
+        "meta.embedded.markdown_latex_combined": "markdown_latex_combined"
+      },
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.asy",
+        "source.asymptote",
+        "source.cpp.embedded.latex",
+        "source.css",
+        "source.dot",
+        "source.gnuplot",
+        "source.haskell",
+        "source.java",
+        "source.js",
+        "source.julia",
+        "source.lua",
+        "source.python",
+        "source.ruby",
+        "source.rust",
+        "source.scala",
+        "source.shell",
+        "source.ts",
+        "source.yaml",
+        "text.html.basic",
+        "text.tex",
+        "text.tex#braces",
+        "text.tex#math-content",
+        "text.tex.latex",
+        "text.tex.latex#multiline-optional-arg-no-highlight",
+        "text.tex.latex#songs-chords",
+        "text.tex.markdown_latex_combined",
+        "text.xml"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt",
+        "assets/bundled_grammars/latex--cpp-bailout-license.txt",
+        "assets/bundled_grammars/latex--markdown-latex-combined-license.txt"
+      ]
+    },
+    {
+      "scopeName": "text.tex.markdown_latex_combined",
+      "language": "markdown_latex_combined",
+      "extension": "vscode.latex",
+      "manifestPath": "extensions/latex/package.json",
+      "sourcePath": "extensions/latex/syntaxes/markdown-latex-combined.tmLanguage.json",
+      "asset": "assets/bundled_grammars/latex--syntaxes--markdown-latex-combined.tmLanguage.json",
+      "sha256": "3d096cd9160c9744a9596c11a4eb77b3d15f7b5fb948ea0aa9c1e910e35f3d1c",
+      "bytes": 79979,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.abap",
+        "source.asp.vb.net",
+        "source.batchfile",
+        "source.c",
+        "source.clojure",
+        "source.coffee",
+        "source.cpp",
+        "source.cs",
+        "source.css",
+        "source.css.less",
+        "source.css.scss",
+        "source.dart",
+        "source.diff",
+        "source.dockerfile",
+        "source.elixir",
+        "source.erlang",
+        "source.fsharp",
+        "source.go",
+        "source.groovy",
+        "source.ignore",
+        "source.ini",
+        "source.java",
+        "source.js",
+        "source.js.regexp",
+        "source.json",
+        "source.json.comments",
+        "source.json.lines",
+        "source.julia",
+        "source.lua",
+        "source.makefile",
+        "source.objc",
+        "source.perl",
+        "source.perl.6",
+        "source.php",
+        "source.powershell",
+        "source.python",
+        "source.r",
+        "source.regexp.python",
+        "source.rst",
+        "source.ruby",
+        "source.rust",
+        "source.scala",
+        "source.shell",
+        "source.sql",
+        "source.swift",
+        "source.ts",
+        "source.tsx",
+        "source.twig",
+        "source.yaml",
+        "source.yang",
+        "text.bibtex",
+        "text.git-commit",
+        "text.git-rebase",
+        "text.html.basic",
+        "text.html.derivative",
+        "text.html.handlebars",
+        "text.html.markdown",
+        "text.log",
+        "text.pug",
+        "text.tex.latex",
+        "text.xml",
+        "text.xml.xsl"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt",
+        "assets/bundled_grammars/latex--cpp-bailout-license.txt",
+        "assets/bundled_grammars/latex--markdown-latex-combined-license.txt"
+      ]
+    },
+    {
+      "scopeName": "text.xml",
+      "language": "xml",
+      "extension": "vscode.xml",
+      "manifestPath": "extensions/xml/package.json",
+      "sourcePath": "extensions/xml/syntaxes/xml.tmLanguage.json",
+      "asset": "assets/bundled_grammars/xml--syntaxes--xml.tmLanguage.json",
+      "sha256": "bb51c7b202f20254772c88f86889e0dbcdc734e045b950fe25c0a23b591203d7",
+      "bytes": 7699,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "source.java"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "scopeName": "text.xml.xsl",
+      "language": "xsl",
+      "extension": "vscode.xml",
+      "manifestPath": "extensions/xml/package.json",
+      "sourcePath": "extensions/xml/syntaxes/xsl.tmLanguage.json",
+      "asset": "assets/bundled_grammars/xml--syntaxes--xsl.tmLanguage.json",
+      "sha256": "3b766c5273bd8ef7acb85c2cfd227692c0f75b35d262584d7559c9a543219b12",
+      "bytes": 2102,
+      "embeddedLanguages": {},
+      "injectTo": [],
+      "tokenTypes": {},
+      "balancedBracketSelectors": null,
+      "unbalancedBracketSelectors": null,
+      "includes": [
+        "text.xml"
+      ],
+      "unresolvedLocal": [],
+      "notices": [
+        "assets/bundled_grammars/VSCode-LICENSE.txt",
+        "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt"
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "sourcePath": "LICENSE.txt",
+      "asset": "assets/bundled_grammars/VSCode-LICENSE.txt",
+      "sha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
+    },
+    {
+      "sourcePath": "ThirdPartyNotices.txt",
+      "asset": "assets/bundled_grammars/VSCode-ThirdPartyNotices.txt",
+      "sha256": "4cb210d0c8f8fa304b37a31d44436ebf86dff59466a4033fbcd0c401d63c6568"
+    },
+    {
+      "sourcePath": "extensions/latex/cpp-bailout-license.txt",
+      "asset": "assets/bundled_grammars/latex--cpp-bailout-license.txt",
+      "sha256": "b5d4ec869a5b6f92119765a87f793669d730f480627e70a7f5dc9f74265f504a"
+    },
+    {
+      "sourcePath": "extensions/latex/markdown-latex-combined-license.txt",
+      "asset": "assets/bundled_grammars/latex--markdown-latex-combined-license.txt",
+      "sha256": "604b7fc59e30d8c909bfac13f2f20bc43a0e0181244c8c1de62108505009f998"
+    }
+  ],
+  "unresolved": [
+    {
+      "scopeName": "source.c",
+      "kind": "includeScope",
+      "target": "source.arm"
+    },
+    {
+      "scopeName": "source.c",
+      "kind": "includeScope",
+      "target": "source.asm"
+    },
+    {
+      "scopeName": "source.c",
+      "kind": "includeScope",
+      "target": "source.x86"
+    },
+    {
+      "scopeName": "source.c",
+      "kind": "includeScope",
+      "target": "source.x86_64"
+    },
+    {
+      "scopeName": "source.c",
+      "kind": "localRule",
+      "target": "#string_context"
+    },
+    {
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.arm"
+    },
+    {
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.asm"
+    },
+    {
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.glsl"
+    },
+    {
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.x86"
+    },
+    {
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.x86_64"
+    },
+    {
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.arm"
+    },
+    {
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.asm"
+    },
+    {
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.glsl"
+    },
+    {
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.x86"
+    },
+    {
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.x86_64"
+    },
+    {
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.arm"
+    },
+    {
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.asm"
+    },
+    {
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.glsl"
+    },
+    {
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.x86"
+    },
+    {
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.x86_64"
+    },
+    {
+      "scopeName": "source.css.less",
+      "kind": "localRule",
+      "target": "#at-viewport"
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.arm"
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.asm"
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.glsl"
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.x86"
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.x86_64"
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "kind": "localRule",
+      "target": "#block_innards"
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "kind": "localRule",
+      "target": "#c_conditional_context"
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "kind": "localRule",
+      "target": "#preprocessor_number_literal"
+    },
+    {
+      "scopeName": "source.cuda-cpp",
+      "kind": "localRule",
+      "target": "#string_escaped_char"
+    },
+    {
+      "scopeName": "source.groovy",
+      "kind": "includeScope",
+      "target": "text.html.javadoc"
+    },
+    {
+      "scopeName": "source.js",
+      "kind": "embeddedLanguage",
+      "target": "jsx-tags"
+    },
+    {
+      "scopeName": "source.js.jsx",
+      "kind": "embeddedLanguage",
+      "target": "jsx-tags"
+    },
+    {
+      "scopeName": "source.json.comments.snippets",
+      "kind": "includeScope",
+      "target": "source.syntax.regexp.tmLanguage"
+    },
+    {
+      "scopeName": "source.json.comments.snippets",
+      "kind": "localRule",
+      "target": "#body_string_key_content"
+    },
+    {
+      "scopeName": "source.julia",
+      "kind": "includeRule",
+      "target": "source.cpp#root_context"
+    },
+    {
+      "scopeName": "source.objc",
+      "kind": "localRule",
+      "target": "#function_call_context"
+    },
+    {
+      "scopeName": "source.objc",
+      "kind": "localRule",
+      "target": "#string_context"
+    },
+    {
+      "scopeName": "source.objc",
+      "kind": "localRule",
+      "target": "#string_context_c"
+    },
+    {
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#function-innards"
+    },
+    {
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#function_call_context"
+    },
+    {
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#probably_a_parameter"
+    },
+    {
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#string_context"
+    },
+    {
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#string_context_c"
+    },
+    {
+      "scopeName": "source.perl",
+      "kind": "includeScope",
+      "target": "source.postscript"
+    },
+    {
+      "scopeName": "source.rst",
+      "kind": "includeScope",
+      "target": "source.cmake"
+    },
+    {
+      "scopeName": "source.rst",
+      "kind": "includeScope",
+      "target": "source.dts"
+    },
+    {
+      "scopeName": "source.rst",
+      "kind": "includeScope",
+      "target": "source.kconfig"
+    },
+    {
+      "scopeName": "source.ruby",
+      "kind": "includeScope",
+      "target": "source.graphql"
+    },
+    {
+      "scopeName": "source.ruby",
+      "kind": "includeScope",
+      "target": "source.js.jquery"
+    },
+    {
+      "scopeName": "source.ruby",
+      "kind": "includeScope",
+      "target": "text.haml"
+    },
+    {
+      "scopeName": "source.ruby",
+      "kind": "includeScope",
+      "target": "text.slim"
+    },
+    {
+      "scopeName": "source.sassdoc",
+      "kind": "includeScope",
+      "target": "source.html"
+    },
+    {
+      "scopeName": "source.shell",
+      "kind": "localRule",
+      "target": "#arithmetic_dollar"
+    },
+    {
+      "scopeName": "source.shell",
+      "kind": "localRule",
+      "target": "#line_continuation_character"
+    },
+    {
+      "scopeName": "source.swift",
+      "kind": "localRule",
+      "target": "#constraint"
+    },
+    {
+      "scopeName": "source.swift",
+      "kind": "localRule",
+      "target": "#member-references"
+    },
+    {
+      "scopeName": "source.tsx",
+      "kind": "embeddedLanguage",
+      "target": "jsx-tags"
+    },
+    {
+      "scopeName": "text.html.basic",
+      "kind": "embeddedLanguage",
+      "target": "smarty"
+    },
+    {
+      "scopeName": "text.html.cshtml",
+      "kind": "localRule",
+      "target": "#implicit-expression-extension"
+    },
+    {
+      "scopeName": "text.html.derivative",
+      "kind": "embeddedLanguage",
+      "target": "smarty"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.abap"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.elixir"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.erlang"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.scala"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.twig"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.yang"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "vs_net"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "dosbatch"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "coffee"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "objc"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "perl6"
+    },
+    {
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "scala"
+    },
+    {
+      "scopeName": "text.html.php",
+      "kind": "includeScope",
+      "target": "text.html.php.blade#blade"
+    },
+    {
+      "scopeName": "text.pug",
+      "kind": "includeScope",
+      "target": "source.less"
+    },
+    {
+      "scopeName": "text.pug",
+      "kind": "includeScope",
+      "target": "source.sass"
+    },
+    {
+      "scopeName": "text.pug",
+      "kind": "includeScope",
+      "target": "source.stylus"
+    },
+    {
+      "scopeName": "text.searchResult",
+      "kind": "includeScope",
+      "target": "source.scala"
+    },
+    {
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.asy"
+    },
+    {
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.asymptote"
+    },
+    {
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.dot"
+    },
+    {
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.gnuplot"
+    },
+    {
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.haskell"
+    },
+    {
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.scala"
+    },
+    {
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.abap"
+    },
+    {
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.elixir"
+    },
+    {
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.erlang"
+    },
+    {
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.scala"
+    },
+    {
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.twig"
+    },
+    {
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.yang"
+    }
+  ]
+}
