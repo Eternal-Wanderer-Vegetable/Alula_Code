@@ -251,8 +251,8 @@ void semanticTokenThemeTests({bool native = false}) {
               editor.evaluate().isNotEmpty &&
               WorkbenchColors.of(tester.element(editor.first)).id ==
                   value['theme'] &&
-              field().syntaxTokens.firstOrNull?['kind'] ==
-                  'function.readonly.static' &&
+              field().syntaxTokens.any(
+                  (token) => token['kind'] == 'function.readonly.static') &&
               paintStyle('demo')[0] ==
                   reference.style(value, 'function.readonly.static')[0]);
       expect(paintStyle('demo'),

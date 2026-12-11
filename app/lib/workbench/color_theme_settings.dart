@@ -83,8 +83,16 @@ class ColorThemeSettings {
         when identical(current.source, source)) {
       return current.resolved;
     }
-    final resolved = SemanticTokenTheme(source, textMate,
-        customizations: _semanticCustomizations);
+    final scoped =
+        themeScopedCustomizations(source.entry.id, _tokenCustomizations);
+    final legacy = scoped['semanticHighlighting'] ??
+        _tokenCustomizations['semanticHighlighting'];
+    final resolved = SemanticTokenTheme(
+      source,
+      textMate,
+      customizations: _semanticCustomizations,
+      legacyEnabled: legacy is bool ? legacy : null,
+    );
     _cachedSemantic = (source: source, resolved: resolved);
     return resolved;
   }

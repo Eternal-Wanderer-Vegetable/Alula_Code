@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-06 / feat-029 语义开关与语法回退（Issue #254）
+
+- 当前语义和语法范围按属性叠加。固定版逐位置对照覆盖启用、禁用、部分样式、无匹配及旧响应到达后的绘制。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-syntax-fallback.md)
+
 ### P07 THM-05 / feat-029 编辑视图的 TextMate 语法与定制（Issue #253）
 
 - JSONC 编辑视图使用固定版 grammar 的 scope。全局、主题限定、编辑和清除规则的颜色与字形对拍，核对 BOM、CRLF 及保存读回。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-editor-textmate-customizations.md)

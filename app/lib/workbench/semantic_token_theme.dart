@@ -1,5 +1,6 @@
 import 'package:flutter/painting.dart';
 
+import '../editor/editor_highlight_tokens.dart';
 import 'bundled_color_themes.dart';
 import 'semantic_token_scopes.g.dart';
 import 'textmate_theme.dart';
@@ -24,11 +25,12 @@ class SemanticTokenTheme {
     BundledColorTheme theme,
     TextMateTheme textMate, {
     Map<String, Object?> customizations = const {},
+    bool? legacyEnabled,
   }) {
     final scoped = themeScopedCustomizations(theme.entry.id, customizations);
     final enabled = scoped['enabled'] ?? customizations['enabled'];
     return SemanticTokenTheme._(
-      enabled is bool ? enabled : theme.semanticHighlighting,
+      enabled is bool ? enabled : legacyEnabled ?? theme.semanticHighlighting,
       textMate,
       [
         ...theme.semanticTokenColors.map(_SemanticRule.new),
@@ -43,19 +45,35 @@ class SemanticTokenTheme {
   final bool enabled;
   final TextMateTheme _textMate;
   final List<_SemanticRule> _rules;
-  final _styles = <(String, String), TextStyle>{};
-  final _tokenStylers = <String, TextStyle Function(Map<String, Object?>)>{};
+  final _styles = <(String, String), _Style>{};
+  final _tokenStylers =
+      <(String, bool), TextStyle Function(Map<String, Object?>)>{};
 
-  TextStyle Function(Map<String, Object?>) styleForLanguage(String language) {
-    final cached = _tokenStylers[language];
+  TextStyle Function(Map<String, Object?>) styleForLanguage(
+    String language, {
+    bool layered = false,
+  }) {
+    final key = (language, layered);
+    final cached = _tokenStylers[key];
     if (cached != null) return cached;
-    TextStyle styleForToken(Map<String, Object?> token) =>
-        resolve(token['kind'] as String? ?? '', language);
-    if (_tokenStylers.length < 16) _tokenStylers[language] = styleForToken;
+    TextStyle styleForToken(Map<String, Object?> token) {
+      if (layered && !token.containsKey(semanticSyntaxFallbackKey)) {
+        return _textMate.styleForToken(token) ?? const TextStyle();
+      }
+      final lexical = token[semanticSyntaxFallbackKey] as Map<String, Object?>?;
+      final syntax = lexical == null ? null : _textMate.styleForToken(lexical);
+      return _toTextStyle(_resolve(token['kind'] as String? ?? '', language),
+          fallback: syntax);
+    }
+
+    if (_tokenStylers.length < 16) _tokenStylers[key] = styleForToken;
     return styleForToken;
   }
 
-  TextStyle resolve(String kind, String language) {
+  TextStyle resolve(String kind, String language) =>
+      _toTextStyle(_resolve(kind, language));
+
+  _Style _resolve(String kind, String language) {
     final key = (kind, language);
     if (_styles[key] case final cached?) return cached;
     final parts = kind.split('.');
@@ -95,32 +113,44 @@ class SemanticTokenTheme {
       }
     }
 
-    final bold = explicit.bold.value ?? fallback.bold.value;
-    final italic = explicit.italic.value ?? fallback.italic.value;
-    final underline = explicit.underline.value ?? fallback.underline.value;
-    final strike = explicit.strikethrough.value ?? fallback.strikethrough.value;
-    final result = TextStyle(
-      color: explicit.foreground.value ?? fallback.foreground.value,
-      fontWeight: switch (bold) {
-        true => FontWeight.bold,
-        false => FontWeight.normal,
-        null => null,
-      },
-      fontStyle: switch (italic) {
-        true => FontStyle.italic,
-        false => FontStyle.normal,
-        null => null,
-      },
-      decoration: underline == null && strike == null
-          ? null
-          : TextDecoration.combine([
-              if (underline == true) TextDecoration.underline,
-              if (strike == true) TextDecoration.lineThrough,
-            ]),
+    final result = (
+      foreground: explicit.foreground.value ?? fallback.foreground.value,
+      bold: explicit.bold.value ?? fallback.bold.value,
+      italic: explicit.italic.value ?? fallback.italic.value,
+      underline: explicit.underline.value ?? fallback.underline.value,
+      strikethrough:
+          explicit.strikethrough.value ?? fallback.strikethrough.value,
     );
     if (_styles.length < 256) _styles[key] = result;
     return result;
   }
+}
+
+TextStyle _toTextStyle(_Style semantic, {TextStyle? fallback}) {
+  final decoration = fallback?.decoration;
+  final underline =
+      semantic.underline ?? decoration?.contains(TextDecoration.underline);
+  final strike = semantic.strikethrough ??
+      decoration?.contains(TextDecoration.lineThrough);
+  return (fallback ?? const TextStyle()).copyWith(
+    color: semantic.foreground,
+    fontWeight: switch (semantic.bold) {
+      true => FontWeight.bold,
+      false => FontWeight.normal,
+      null => null,
+    },
+    fontStyle: switch (semantic.italic) {
+      true => FontStyle.italic,
+      false => FontStyle.normal,
+      null => null,
+    },
+    decoration: underline == null && strike == null
+        ? null
+        : TextDecoration.combine([
+            if (underline == true) TextDecoration.underline,
+            if (strike == true) TextDecoration.lineThrough,
+          ]),
+  );
 }
 
 Iterable<_SemanticRule> _readRules(Object? raw) sync* {
