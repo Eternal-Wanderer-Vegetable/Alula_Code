@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #253 交付随包 JSONC grammar 的编辑器着色和 TextMate 用户定制。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-editor-textmate-customizations.md)
+- 核对 #253 独立 PR 的最终检查、合并及 issue 状态，再从最新 `main` 开始 #254。
+
 - Issue #252 交付离线语法资产、按 scope 读取的目录及 Release 断网复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-grammar-assets.md)
-- 核对 #252 独立 PR 的最终检查与隔离网络复验，合并并确认 issue 关闭后从最新 `main` 开始 #253。
+- #252 已由 [PR #352](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/352) 合入 main，issue 已关闭，Linux x64 与 arm64 断网复验均通过。
 
 - Issue #251 交付产品图标主题命令、档案本地贡献及字形回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-product-icon-theme-picker.md)
 - #251 已由 [PR #351](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/351) 合入 main，issue 已关闭。
@@ -1462,7 +1465,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #252 独立 PR 的最终提交检查与 Linux Release 断网验收，合并且 issue 关闭后从最新 `main` 开始 #253。
+- 核对 #253 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #254。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

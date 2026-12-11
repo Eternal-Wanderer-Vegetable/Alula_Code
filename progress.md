@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-05 / feat-029 编辑视图的 TextMate 语法与定制（Issue #253）
+
+- JSONC 编辑视图使用固定版 grammar 的 scope。全局、主题限定、编辑和清除规则的颜色与字形对拍，核对 BOM、CRLF 及保存读回。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-editor-textmate-customizations.md)
+
 ### P07 THM-10 / feat-029 随包离线语法资产（Issue #252）
 
 - 固定版 89 条声明及 84 个原始语法文件，附随包 scope 目录、引用、缺失项和许可声明。Release Linux 作业以空用户目录和隔离网络复验解包产物。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-grammar-assets.md)

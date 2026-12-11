@@ -1,0 +1,493 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "grammarPath": "extensions/json/syntaxes/JSONC.tmLanguage.json",
+  "text": "{\n  // 🦀 record\n  \"outer\": {\n    \"label\": \"🌕a\\n\",\n    /* nested */\n    \"value\": 42,\n    \"flag\": true\n  }\n}\n",
+  "edited": "{\n  // 🦀 record\n  \"outer\": {\n    \"label\": \"🌕a\\n\",\n    /* nested \n    \"value\": 42,\n    \"flag\": true\n  }\n}\n",
+  "customizations": {
+    "comments": {
+      "foreground": "#217f78",
+      "fontStyle": "italic"
+    },
+    "strings": "#b64b5c",
+    "numbers": "#98a941",
+    "keywords": "#bea020",
+    "types": "#308bc8",
+    "functions": "#e25183",
+    "variables": "#9b78c4",
+    "textMateRules": [
+      {
+        "scope": "meta.structure.dictionary.value.json.comments constant.numeric.json.comments",
+        "settings": {
+          "foreground": "#219567",
+          "fontStyle": "bold underline"
+        }
+      },
+      {
+        "scope": [
+          "constant.character.escape.json.comments"
+        ],
+        "settings": {
+          "foreground": "#ac41bc",
+          "fontStyle": "italic"
+        }
+      }
+    ],
+    "[Mono*]": {
+      "textMateRules": [
+        {
+          "scope": "meta.structure.dictionary.value.json.comments constant.numeric.json.comments",
+          "settings": {
+            "foreground": "#df8444",
+            "fontStyle": "strikethrough"
+          }
+        }
+      ]
+    },
+    "[Monokai]": {
+      "comments": {
+        "foreground": "#ca943d",
+        "fontStyle": "underline"
+      },
+      "textMateRules": [
+        {
+          "scope": "meta.structure.dictionary.value.json.comments constant.numeric.json.comments",
+          "settings": {
+            "fontStyle": "italic strikethrough"
+          }
+        }
+      ]
+    }
+  },
+  "dark": [
+    {
+      "marker": "record",
+      "offset": 10,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.line.double-slash.js"
+      ],
+      "foreground": "#217f78",
+      "fontStyle": 1
+    },
+    {
+      "marker": "outer",
+      "offset": 20,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "string.json.comments",
+        "support.type.property-name.json.comments"
+      ],
+      "foreground": "#9cdcfe",
+      "fontStyle": 0
+    },
+    {
+      "marker": "label",
+      "offset": 35,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "string.json.comments",
+        "support.type.property-name.json.comments"
+      ],
+      "foreground": "#9cdcfe",
+      "fontStyle": 0
+    },
+    {
+      "marker": "🌕a",
+      "offset": 44,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "string.quoted.double.json.comments"
+      ],
+      "foreground": "#b64b5c",
+      "fontStyle": 0
+    },
+    {
+      "marker": "\\n",
+      "offset": 47,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "string.quoted.double.json.comments",
+        "constant.character.escape.json.comments"
+      ],
+      "foreground": "#ac41bc",
+      "fontStyle": 1
+    },
+    {
+      "marker": "nested",
+      "offset": 59,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.block.json.comments"
+      ],
+      "foreground": "#217f78",
+      "fontStyle": 1
+    },
+    {
+      "marker": "42",
+      "offset": 82,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "constant.numeric.json.comments"
+      ],
+      "foreground": "#219567",
+      "fontStyle": 6
+    },
+    {
+      "marker": "true",
+      "offset": 98,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "constant.language.json.comments"
+      ],
+      "foreground": "#569cd6",
+      "fontStyle": 0
+    }
+  ],
+  "monokai": [
+    {
+      "marker": "record",
+      "offset": 10,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.line.double-slash.js"
+      ],
+      "foreground": "#ca943d",
+      "fontStyle": 4
+    },
+    {
+      "marker": "outer",
+      "offset": 20,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "string.json.comments",
+        "support.type.property-name.json.comments"
+      ],
+      "foreground": "#308bc8",
+      "fontStyle": 1
+    },
+    {
+      "marker": "label",
+      "offset": 35,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "string.json.comments",
+        "support.type.property-name.json.comments"
+      ],
+      "foreground": "#308bc8",
+      "fontStyle": 1
+    },
+    {
+      "marker": "🌕a",
+      "offset": 44,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "string.quoted.double.json.comments"
+      ],
+      "foreground": "#cfcfc2",
+      "fontStyle": 0
+    },
+    {
+      "marker": "\\n",
+      "offset": 47,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "string.quoted.double.json.comments",
+        "constant.character.escape.json.comments"
+      ],
+      "foreground": "#ac41bc",
+      "fontStyle": 1
+    },
+    {
+      "marker": "nested",
+      "offset": 59,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.block.json.comments"
+      ],
+      "foreground": "#ca943d",
+      "fontStyle": 4
+    },
+    {
+      "marker": "42",
+      "offset": 82,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "constant.numeric.json.comments"
+      ],
+      "foreground": "#df8444",
+      "fontStyle": 9
+    },
+    {
+      "marker": "true",
+      "offset": 98,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "constant.language.json.comments"
+      ],
+      "foreground": "#ae81ff",
+      "fontStyle": 0
+    }
+  ],
+  "editedMonokai": [
+    {
+      "marker": "record",
+      "offset": 10,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.line.double-slash.js"
+      ],
+      "foreground": "#ca943d",
+      "fontStyle": 4
+    },
+    {
+      "marker": "outer",
+      "offset": 20,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "string.json.comments",
+        "support.type.property-name.json.comments"
+      ],
+      "foreground": "#308bc8",
+      "fontStyle": 1
+    },
+    {
+      "marker": "label",
+      "offset": 35,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "string.json.comments",
+        "support.type.property-name.json.comments"
+      ],
+      "foreground": "#308bc8",
+      "fontStyle": 1
+    },
+    {
+      "marker": "🌕a",
+      "offset": 44,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "string.quoted.double.json.comments"
+      ],
+      "foreground": "#cfcfc2",
+      "fontStyle": 0
+    },
+    {
+      "marker": "\\n",
+      "offset": 47,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "string.quoted.double.json.comments",
+        "constant.character.escape.json.comments"
+      ],
+      "foreground": "#ac41bc",
+      "fontStyle": 1
+    },
+    {
+      "marker": "nested",
+      "offset": 59,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.block.json.comments"
+      ],
+      "foreground": "#ca943d",
+      "fontStyle": 4
+    },
+    {
+      "marker": "42",
+      "offset": 80,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.block.json.comments"
+      ],
+      "foreground": "#ca943d",
+      "fontStyle": 4
+    },
+    {
+      "marker": "true",
+      "offset": 96,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.block.json.comments"
+      ],
+      "foreground": "#ca943d",
+      "fontStyle": 4
+    }
+  ],
+  "clearedMonokai": [
+    {
+      "marker": "record",
+      "offset": 10,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.line.double-slash.js"
+      ],
+      "foreground": "#88846f",
+      "fontStyle": 0
+    },
+    {
+      "marker": "outer",
+      "offset": 20,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "string.json.comments",
+        "support.type.property-name.json.comments"
+      ],
+      "foreground": "#66d9ef",
+      "fontStyle": 1
+    },
+    {
+      "marker": "label",
+      "offset": 35,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "string.json.comments",
+        "support.type.property-name.json.comments"
+      ],
+      "foreground": "#66d9ef",
+      "fontStyle": 1
+    },
+    {
+      "marker": "🌕a",
+      "offset": 44,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "string.quoted.double.json.comments"
+      ],
+      "foreground": "#cfcfc2",
+      "fontStyle": 0
+    },
+    {
+      "marker": "\\n",
+      "offset": 47,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "string.quoted.double.json.comments",
+        "constant.character.escape.json.comments"
+      ],
+      "foreground": "#ae81ff",
+      "fontStyle": 0
+    },
+    {
+      "marker": "nested",
+      "offset": 59,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.block.json.comments"
+      ],
+      "foreground": "#88846f",
+      "fontStyle": 0
+    },
+    {
+      "marker": "42",
+      "offset": 80,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.block.json.comments"
+      ],
+      "foreground": "#88846f",
+      "fontStyle": 0
+    },
+    {
+      "marker": "true",
+      "offset": 96,
+      "scopes": [
+        "source.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "meta.structure.dictionary.value.json.comments",
+        "meta.structure.dictionary.json.comments",
+        "comment.block.json.comments"
+      ],
+      "foreground": "#88846f",
+      "fontStyle": 0
+    }
+  ]
+}

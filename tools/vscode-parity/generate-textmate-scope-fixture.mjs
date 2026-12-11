@@ -124,3 +124,110 @@ if (option === '--check') {
   await writeFile(fixture, output);
 }
 console.log(`Compared ${rows.length} grammar tokens with ${themes.length} bundled themes and selector probes.`);
+
+const jsoncFixture = new URL('../../app/test/fixtures/editor_textmate_customizations.json', import.meta.url);
+const jsoncGrammarPath = 'extensions/json/syntaxes/JSONC.tmLanguage.json';
+const jsoncScope = 'source.json.comments';
+const jsoncRegistry = new Registry({
+  onigLib: Promise.resolve({
+    createOnigScanner: onig.createOnigScanner,
+    createOnigString: onig.createOnigString,
+  }),
+  loadGrammar: async scope => scope === jsoncScope
+    ? parseRawGrammar(source(jsoncGrammarPath), jsoncGrammarPath)
+    : null,
+});
+const jsoncGrammar = await jsoncRegistry.loadGrammar(jsoncScope);
+assert.ok(jsoncGrammar);
+const jsoncText = [
+  '{',
+  '  // 🦀 record',
+  '  "outer": {',
+  '    "label": "🌕a\\n",',
+  '    /* nested */',
+  '    "value": 42,',
+  '    "flag": true',
+  '  }',
+  '}',
+  '',
+].join('\n');
+const editedJsonc = jsoncText.replace('/* nested */', '/* nested ');
+const nestedNumber = 'meta.structure.dictionary.value.json.comments constant.numeric.json.comments';
+const tokenCustomizations = {
+  comments: { foreground: '#217f78', fontStyle: 'italic' },
+  strings: '#b64b5c',
+  numbers: '#98a941',
+  keywords: '#bea020',
+  types: '#308bc8',
+  functions: '#e25183',
+  variables: '#9b78c4',
+  textMateRules: [
+    { scope: nestedNumber, settings: { foreground: '#219567', fontStyle: 'bold underline' } },
+    { scope: ['constant.character.escape.json.comments'], settings: { foreground: '#ac41bc', fontStyle: 'italic' } },
+  ],
+  '[Mono*]': {
+    textMateRules: [
+      { scope: nestedNumber, settings: { foreground: '#df8444', fontStyle: 'strikethrough' } },
+    ],
+  },
+  '[Monokai]': {
+    comments: { foreground: '#ca943d', fontStyle: 'underline' },
+    textMateRules: [
+      { scope: nestedNumber, settings: { fontStyle: 'italic strikethrough' } },
+    ],
+  },
+};
+
+function jsoncState(theme, text, customizations) {
+  theme.setCustomTokenColors(customizations);
+  jsoncRegistry.setTheme({ settings: theme.tokenColors });
+  const colorMap = jsoncRegistry.getColorMap();
+  const probes = ['record', 'outer', 'label', '🌕a', '\\n', 'nested', '42', 'true']
+    .map(marker => ({ marker, offset: text.indexOf(marker) }));
+  let lineOffset = 0;
+  let scopeState;
+  let styleState;
+  const rows = [];
+  for (const line of text.split('\n')) {
+    const scopes = jsoncGrammar.tokenizeLine(line, scopeState);
+    const styles = jsoncGrammar.tokenizeLine2(line, styleState);
+    scopeState = scopes.ruleStack;
+    styleState = styles.ruleStack;
+    for (const { marker, offset } of probes) {
+      const column = offset - lineOffset;
+      if (column < 0 || column >= line.length) continue;
+      const token = scopes.tokens.find(item => item.startIndex <= column && item.endIndex > column);
+      assert.ok(token, marker);
+      let index = 0;
+      while (index + 2 < styles.tokens.length && styles.tokens[index + 2] <= column) index += 2;
+      const metadata = styles.tokens[index + 1];
+      rows.push({
+        marker, offset, scopes: token.scopes,
+        foreground: colorMap[(metadata >>> 15) & 0x1ff].toLowerCase(),
+        fontStyle: (metadata >>> 11) & 0xf,
+      });
+    }
+    lineOffset += line.length + 1;
+  }
+  assert.equal(rows.length, probes.length);
+  return rows;
+}
+
+const jsoncOutput = JSON.stringify({
+  sourceRef,
+  grammarPath: jsoncGrammarPath,
+  text: jsoncText,
+  edited: editedJsonc,
+  customizations: tokenCustomizations,
+  dark: jsoncState(themes[0], jsoncText, tokenCustomizations),
+  monokai: jsoncState(themes[1], jsoncText, tokenCustomizations),
+  editedMonokai: jsoncState(themes[1], editedJsonc, tokenCustomizations),
+  clearedMonokai: jsoncState(themes[1], editedJsonc, {}),
+}, null, 2) + '\n';
+if (option === '--check') {
+  assert.equal((await readFile(jsoncFixture, 'utf8')).replaceAll('\r\n', '\n'), jsoncOutput,
+    'The pinned editor customization fixture is out of date.');
+} else {
+  await writeFile(jsoncFixture, jsoncOutput);
+}
+console.log('Compared rendered JSONC styles with global, theme-specific, edited, and cleared settings.');

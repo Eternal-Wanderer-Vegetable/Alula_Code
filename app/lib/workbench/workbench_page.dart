@@ -222,7 +222,6 @@ import 'timeline_view.dart';
 import 'title_bar.dart';
 import 'window_chrome_configuration.dart';
 import 'semantic_token_theme.dart';
-import 'textmate_theme.dart';
 import 'workbench_colors.dart';
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
@@ -1435,7 +1434,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Map<int, List<Map<String, Object?>>> _syntaxByDoc = {};
   Map<int, int> _syntaxVersionByDoc = {};
   String? _requestedSyntaxThemeId;
-  ({BundledColorTheme source, TextMateTheme textMate})? _syntaxTheme;
+  BundledColorTheme? _syntaxTheme;
   Map<int, List<Map<String, Object?>>> _semanticTokensByDoc = {};
   Map<int, int> _semanticTokensVersionByDoc = {};
   final Map<int, Timer> _syntaxRefreshTimers = {};
@@ -9702,7 +9701,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _noteActiveDocument(g, g.activeDocId);
       }
       for (final doc in _allDocs) {
-        if (doc.path?.toLowerCase().endsWith('.rs') == true) {
+        if (supportsLocalEditorSyntax(doc.path)) {
           _scheduleSyntaxRefresh(doc.id);
         }
       }
@@ -28669,7 +28668,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
     final docPath = doc?.path;
     if (doc == null || docPath == null ||
-        (!doc.lspAttached && !docPath.toLowerCase().endsWith('.rs'))) {
+        (!doc.lspAttached && !supportsLocalEditorSyntax(docPath))) {
       return;
     }
     _syntaxRefreshTimers.remove(docId)?.cancel();
@@ -28680,9 +28679,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final path = current?.path;
       if (current == null || path == null) return;
       if (current.lspAttached) unawaited(_refreshSemanticTokens(docId));
-      if (!path.toLowerCase().endsWith('.rs')) return;
+      if (!supportsLocalEditorSyntax(path)) return;
       try {
-        final syntax = _core?.lsp.syntax(docId);
+        final core = _core;
+        if (core == null) return;
+        // An attached provider already owns the URI. Setting it would cancel
+        // its in-flight semantic token and definition requests.
+        if (current.uri case final uri? when !current.lspAttached) {
+          core.lsp.setUri(docId, uri);
+        }
+        final syntax = core.lsp.syntax(docId);
         if (!mounted) return;
         if (syntax != null) {
           setState(() {
@@ -47959,9 +47965,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  ({BundledColorTheme source, TextMateTheme textMate})? _syntaxThemeFor(
-    String themeId,
-  ) {
+  BundledColorTheme? _syntaxThemeFor(String themeId) {
     if (_requestedSyntaxThemeId == themeId) return _syntaxTheme;
     _requestedSyntaxThemeId = themeId;
     _syntaxTheme = null;
@@ -47974,10 +47978,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final catalog = await ColorThemeCatalog.read();
       final theme = await catalog.loadTheme(themeId);
       if (!mounted || _disposing || _requestedSyntaxThemeId != themeId) return;
-      setState(() => _syntaxTheme = (
-        source: theme,
-        textMate: TextMateTheme(theme.tokenColors),
-      ));
+      setState(() => _syntaxTheme = theme);
     } catch (error) {
       debugPrint('Could not load syntax colors for $themeId: $error');
     }
@@ -48007,26 +48008,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
     final usesRustSyntax = active.path?.toLowerCase().endsWith('.rs') == true;
-    final treeSyntaxTokens = usesRustSyntax
+    final hasLocalSyntax = supportsLocalEditorSyntax(active.path);
+    final localSyntaxTokens = hasLocalSyntax
         ? _syntaxByDoc[active.id] ?? const <Map<String, Object?>>[]
         : const <Map<String, Object?>>[];
-    final treeSyntaxVersion =
-        usesRustSyntax ? _syntaxVersionByDoc[active.id] ?? -1 : -1;
+    final localSyntaxVersion =
+        hasLocalSyntax ? _syntaxVersionByDoc[active.id] ?? -1 : -1;
     final semanticTokens = _semanticTokensByDoc[active.id] ?? const [];
     final semanticVersion = _semanticTokensVersionByDoc[active.id] ?? -1;
-    final syntaxTheme = treeSyntaxTokens.isNotEmpty || semanticTokens.isNotEmpty
+    final syntaxTheme = localSyntaxTokens.isNotEmpty || semanticTokens.isNotEmpty
         ? _syntaxThemeFor(colors.id)
         : null;
+    final settings = _currentExplorerSettings;
+    final textMateTheme = syntaxTheme == null
+        ? null
+        : settings.colorThemes.textMateTokensFor(syntaxTheme);
     final language = active.path == null
         ? 'plaintext'
         : _languageIdOf(active.path!);
     SemanticTokenTheme? semanticTheme;
     var semanticEnabled = false;
-    if (active.lspAttached && semanticTokens.isNotEmpty && syntaxTheme != null) {
-      final settings = _currentExplorerSettings;
+    if (active.lspAttached &&
+        semanticTokens.isNotEmpty &&
+        syntaxTheme != null &&
+        textMateTheme != null) {
       semanticTheme = settings.colorThemes.semanticTokensFor(
-        syntaxTheme.source,
-        syntaxTheme.textMate,
+        syntaxTheme,
+        textMateTheme,
       );
       final configured = settings.configuration
           .forResource(active.uri)
@@ -48040,17 +48048,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             documentVersion: active.doc.version,
             inputWindowVersion: active.inputWindow.version,
             hasPendingInput: active.inputWindow.pendingText != null,
-            fallbackTokens: treeSyntaxTokens,
-            fallbackVersion: treeSyntaxVersion,
+            fallbackTokens: localSyntaxTokens,
+            fallbackVersion: localSyntaxVersion,
           )
-        : (tokens: treeSyntaxTokens, version: treeSyntaxVersion);
+        : (tokens: localSyntaxTokens, version: localSyntaxVersion);
     final syntaxTokens = highlight.tokens;
     final syntaxVersion = highlight.version;
     final usesSemanticTokens =
         semanticEnabled && identical(syntaxTokens, semanticTokens);
     final syntaxTokenStyle = usesSemanticTokens
         ? semanticTheme?.styleForLanguage(language)
-        : syntaxTheme?.textMate.styleForToken;
+        : textMateTheme?.styleForToken;
     final findDecorations = _findDecorationsFor(active);
     final diagnosticDecorations = _diagnosticDecorationsFor(active);
     final workspaceSearchDecorations = _workspaceSearchDecorationsFor(active);

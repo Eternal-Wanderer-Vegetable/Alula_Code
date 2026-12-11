@@ -1,3 +1,9 @@
+/// Whether the file has a built-in local syntax provider for its editor view.
+bool supportsLocalEditorSyntax(String? path) {
+  final name = path?.toLowerCase() ?? '';
+  return name.endsWith('.rs') || name.endsWith('.jsonc');
+}
+
 /// Picks current LSP semantic tokens when their snapshot matches the Rust
 /// document and bounded input window, otherwise retaining the local parser's
 /// syntax tokens as the fallback.

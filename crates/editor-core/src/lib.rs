@@ -509,11 +509,23 @@ pub fn syntax_engine() -> &'static Mutex<SyntaxEngine> {
 
 /// 解析文档当前全文，返回 (版本, tokens)。未挂语法引擎的文档也可调用。
 pub fn syntax_tokens(id: u64) -> Option<(u64, Vec<editor_lang::Token>)> {
-    let (text, version) = {
+    let (text, version, is_jsonc) = {
         let reg = registry_shared().lock().ok()?;
-        (reg.text_of(id)?, reg.version_of(id)?)
+        let buffer = reg.docs.get(&id)?;
+        let is_jsonc = reg.uris.get(&id).is_some_and(|uri| {
+            uri.rsplit_once('.')
+                .is_some_and(|(_, extension)| extension.eq_ignore_ascii_case("jsonc"))
+        });
+        if is_jsonc && buffer.len_utf16() > editor_lang::MAX_JSONC_UTF16 {
+            return Some((buffer.version(), Vec::new()));
+        }
+        (buffer.text(), buffer.version(), is_jsonc)
     };
-    let tokens = syntax_engine().lock().ok()?.parse(&text).ok()?;
+    let tokens = if is_jsonc {
+        editor_lang::jsonc_tokens(&text).ok()?
+    } else {
+        syntax_engine().lock().ok()?.parse(&text).ok()?
+    };
     Some((version, tokens))
 }
 

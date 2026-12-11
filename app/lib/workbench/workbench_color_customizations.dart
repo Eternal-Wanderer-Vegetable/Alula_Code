@@ -42,13 +42,15 @@ Map<String, Object?> themeScopedCustomizations(
     if (value is! Map || !key.startsWith('[') || !key.endsWith(']')) {
       continue;
     }
-    if (!_themeScope.allMatches(key).any(
-          (match) => _matchesTheme(match.group(1)!, theme),
-        )) {
-      continue;
-    }
-    for (final MapEntry(key: id, value: color) in value.entries) {
-      if (id is String && _isTruthy(color)) scoped[id] = color;
+    for (final match in _themeScope.allMatches(key)) {
+      if (!_matchesTheme(match.group(1)!, theme)) continue;
+      for (final MapEntry(key: id, value: override) in value.entries) {
+        if (id is! String || !_isTruthy(override)) continue;
+        final previous = scoped[id];
+        scoped[id] = previous is List && override is List
+            ? <Object?>[...previous, ...override]
+            : override;
+      }
     }
   }
   return scoped;

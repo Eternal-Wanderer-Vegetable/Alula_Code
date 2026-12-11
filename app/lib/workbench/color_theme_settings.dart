@@ -3,11 +3,13 @@ import '../configuration/configuration_layers.dart';
 import 'bundled_color_themes.dart';
 import 'semantic_token_theme.dart';
 import 'textmate_theme.dart';
+import 'workbench_color_customizations.dart';
 import 'workbench_color_values.g.dart';
 import 'workbench_colors.dart';
 
 const colorThemeSettingKey = 'workbench.colorTheme';
 const colorCustomizationsSettingKey = 'workbench.colorCustomizations';
+const tokenColorCustomizationsSettingKey = 'editor.tokenColorCustomizations';
 const detectColorSchemeSettingKey = 'window.autoDetectColorScheme';
 const detectHighContrastSettingKey = 'window.autoDetectHighContrast';
 
@@ -31,6 +33,11 @@ class ColorThemeSettings {
           final Map<String, Object?> customizations => customizations,
           _ => const {},
         },
+        _tokenCustomizations =
+            switch (settings.getValue(tokenColorCustomizationsSettingKey)) {
+          final Map<String, Object?> customizations => customizations,
+          _ => const {},
+        },
         _semanticCustomizations =
             switch (settings.getValue(semanticTokenCustomizationsKey)) {
           final Map<String, Object?> customizations => customizations,
@@ -48,9 +55,27 @@ class ColorThemeSettings {
   final bool followHighContrast;
   final Map<String, String> _values;
   final Map<String, Object?> _customizations;
+  final Map<String, Object?> _tokenCustomizations;
   final Map<String, Object?> _semanticCustomizations;
   WorkbenchColors? _cachedPalette;
+  ({BundledColorTheme source, TextMateTheme resolved})? _cachedTextMate;
   ({BundledColorTheme source, SemanticTokenTheme resolved})? _cachedSemantic;
+
+  TextMateTheme textMateTokensFor(BundledColorTheme source) {
+    if (_cachedTextMate case final current?
+        when identical(current.source, source)) {
+      return current.resolved;
+    }
+    final resolved = TextMateTheme([
+      ...source.tokenColors,
+      ..._tokenColorRules(_tokenCustomizations),
+      ..._tokenColorRules(
+        themeScopedCustomizations(source.entry.id, _tokenCustomizations),
+      ),
+    ]);
+    _cachedTextMate = (source: source, resolved: resolved);
+    return resolved;
+  }
 
   SemanticTokenTheme semanticTokensFor(
       BundledColorTheme source, TextMateTheme textMate) {
@@ -92,5 +117,44 @@ class ColorThemeSettings {
       id,
       customizations: _customizations,
     );
+  }
+}
+
+// The fixed Code OSS order places the shorthand groups before textMateRules.
+const _tokenGroupScopes = <String, List<String>>{
+  'comments': ['comment', 'punctuation.definition.comment'],
+  'strings': ['string', 'meta.embedded.assembly'],
+  'keywords': [
+    'keyword - keyword.operator',
+    'keyword.control',
+    'storage',
+    'storage.type',
+  ],
+  'numbers': ['constant.numeric'],
+  'types': [
+    'entity.name.type',
+    'entity.name.class',
+    'support.type',
+    'support.class'
+  ],
+  'functions': ['entity.name.function', 'support.function'],
+  'variables': ['variable', 'entity.name.variable'],
+};
+
+Iterable<Map<String, Object?>> _tokenColorRules(
+  Map<String, Object?> customizations,
+) sync* {
+  for (final MapEntry(key: group, value: scopes) in _tokenGroupScopes.entries) {
+    final settings = switch (customizations[group]) {
+      final String foreground when foreground.isNotEmpty => {
+          'foreground': foreground,
+        },
+      final Map<String, Object?> value => value,
+      _ => null,
+    };
+    if (settings != null) yield {'scope': scopes, 'settings': settings};
+  }
+  if (customizations['textMateRules'] case final List rules) {
+    yield* rules.whereType<Map<String, Object?>>();
   }
 }
