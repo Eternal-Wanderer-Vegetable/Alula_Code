@@ -1,11 +1,14 @@
 # Session Handoff
 
-Last Updated: 2026-12-11
+Last Updated: 2026-12-12
 
 ## Current Objective
 
+- Issue #266 交付面包屑符号排序、种类筛选和配置变化时的回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-symbol-picker.md)
+- 核对 #266 独立 PR 的最终 CI、合并和 issue 关闭，并核对 #200–#266 的 PR 独立性与合并顺序。
+
 - Issue #265 交付面包屑图标、受支持的编辑器类型与复制分隔符。[验收与截图](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-presentation.md)
-- 核对 #265 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #266。
+- #265 已由 [PR #365](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/365) 合入 main，issue 已关闭。
 
 - Issue #264 交付正式面包屑设置、选择器目标和跨组回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-settings.md)
 - #264 已由 [PR #364](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/364) 合入 main，issue 已关闭。
@@ -1500,7 +1503,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #265 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #266。 先读 docs/03 并检查 GitNexus 索引。
+- 核对 #266 独立 PR 的最终 CI、合并和 issue 关闭，并核对 #200–#266 的 PR 独立性与合并顺序。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 CFG-07 / feat-029 面包屑符号选择器（Issue #266）
+
+- 符号选择器应用位置、名称和种类排序，在两根资源中独立应用 26 种显示开关。复验嵌套、同名、空状态、配置清除、UTF-16 跳转和键盘回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-symbol-picker.md)
+
 ### P07 CFG-07 / feat-029 面包屑呈现（Issue #265）
 
 - 面包屑应用文件、符号图标及可用的编辑器类型；复制命令读取资源和语言分隔符。复验宽窗、窄窗溢出和键盘焦点。[验收与截图](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-presentation.md)
