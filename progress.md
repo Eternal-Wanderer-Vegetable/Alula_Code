@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 CFG-07 / feat-029 Open Editors 排序设置（Issue #263）
+
+- 配置文件、Settings 和列表菜单使用同一排序设置。固定版运行三种排序，工作台复验同名文件、草稿、多组、选中项与重置后的标签顺序。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-open-editors-sort-setting.md)
+
 ### P07 CFG-07 / feat-029 Zen 模式设置（Issue #262）
 
 - 配置接通 Zen 的全屏、居中、标签、活动栏、状态栏、行号、通知和启动恢复。Windows 集成读回原生全屏，重建工作台后逐项复验退出和布局恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-zen-mode-settings.md)
