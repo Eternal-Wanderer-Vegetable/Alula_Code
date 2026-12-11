@@ -138,6 +138,7 @@ import 'commands.dart';
 import 'context_keys.dart';
 import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
+import 'editor_token_inspector.dart';
 import 'explorer_copy.dart';
 import 'explorer_drag.dart';
 import 'explorer_file_nesting.dart';
@@ -1437,6 +1438,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   BundledColorTheme? _syntaxTheme;
   Map<int, List<Map<String, Object?>>> _semanticTokensByDoc = {};
   final _editorHighlightLayers = EditorHighlightLayers();
+  GlobalKey<RustTextInputFieldState>? _tokenInspectorField;
   Map<int, int> _semanticTokensVersionByDoc = {};
   final Map<int, Timer> _syntaxRefreshTimers = {};
   Timer? _pollTimer;
@@ -1874,6 +1876,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       selectProductIconThemeTitle,
       _selectProductIconTheme,
       runWithArguments: _selectProductIconTheme,
+    );
+    reg(
+      inspectEditorTokensCommandId,
+      'Developer',
+      inspectEditorTokensTitle,
+      _toggleTokenInspector,
     );
     reg(
       toggleLightDarkThemesCommandId,
@@ -5845,6 +5853,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _layout.restoreEditorGroups();
     }
     final active = _active;
+    if (!identical(active?.inputFieldKey, _tokenInspectorField)) {
+      _tokenInspectorField = null;
+    }
     final locationRequest = _locationRequest;
     if (locationRequest != null &&
         !_isCurrentLocationRequest(locationRequest)) {
@@ -32593,6 +32604,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (plainEscape && _handleNotificationEscape(centerOnly: true)) {
           return KeyEventResult.handled;
         }
+        if (plainEscape && identical(_tokenInspectorField, doc.inputFieldKey)) {
+          _closeTokenInspector();
+          return KeyEventResult.handled;
+        }
         if (doc.doc.readOnly) {
           if (commandModifier && !alt && key == LogicalKeyboardKey.keyF) {
             _runCommand('editor.find');
@@ -47966,6 +47981,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  Future<void> _toggleTokenInspector() async {
+    final field = _active?.inputFieldKey;
+    if (field?.currentState == null) return;
+    setState(() => _tokenInspectorField =
+        identical(_tokenInspectorField, field) ? null : field);
+  }
+
+  void _closeTokenInspector() {
+    if (_tokenInspectorField != null) setState(() => _tokenInspectorField = null);
+  }
+
   BundledColorTheme? _syntaxThemeFor(String themeId) {
     if (_requestedSyntaxThemeId == themeId) return _syntaxTheme;
     _requestedSyntaxThemeId = themeId;
@@ -48106,7 +48132,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         );
       }
     }
-    final caretOverlay = _buildDefinitionPeek(active) ??
+    final inspectValues = identical(_tokenInspectorField, active.inputFieldKey) &&
+            identical(_active, active)
+        ? active.inputFieldKey.currentState?.editingValues
+        : null;
+    final inspector = inspectValues == null
+        ? null
+        : EditorTokenInspector(
+            editingValues: inspectValues,
+            window: active.inputWindow,
+            language: language,
+            version: syntaxVersion,
+            lexical: localSyntaxVersion == active.inputWindow.version
+                ? localSyntaxTokens
+                : const [],
+            semantic: usesSemanticTokens ? semanticTokens : const [],
+            painted: syntaxTokens,
+            styleForToken: syntaxTokenStyle,
+            colorForKind: _tokenColor,
+            textMateTheme: textMateTheme,
+            semanticTheme: semanticTheme,
+            onClose: _closeTokenInspector,
+          );
+    final caretOverlay = inspector ??
+        _buildDefinitionPeek(active) ??
         _buildCallHierarchy(active) ??
         choiceOverlay ??
         _buildDiagnosticNavigation(active);

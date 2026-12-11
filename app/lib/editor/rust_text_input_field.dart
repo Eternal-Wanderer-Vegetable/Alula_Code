@@ -599,6 +599,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   EditorRangeDecoration? _symbolPreviewRange;
 
   TextEditingValue get editingValue => _controller.value;
+  ValueListenable<TextEditingValue> get editingValues => _controller;
 
   /// The horizontal position of an attached, unwrapped editor viewport.
   ScrollPosition? get horizontalScrollPosition {

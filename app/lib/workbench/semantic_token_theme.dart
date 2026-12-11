@@ -33,7 +33,9 @@ class SemanticTokenTheme {
       enabled is bool ? enabled : legacyEnabled ?? theme.semanticHighlighting,
       textMate,
       [
-        ...theme.semanticTokenColors.map(_SemanticRule.new),
+        ...theme.semanticTokenColors.map(
+          (rule) => _SemanticRule(rule, 'Color theme'),
+        ),
         ..._readRules(customizations['rules']),
         ..._readRules(scoped['rules']),
       ],
@@ -73,16 +75,43 @@ class SemanticTokenTheme {
   TextStyle resolve(String kind, String language) =>
       _toTextStyle(_resolve(kind, language));
 
-  _Style _resolve(String kind, String language) {
+  /// Semantic style contributors in the inspector's property order.
+  Map<String, List<String>> matchedRules(String kind, String language) {
+    final properties = <String, String>{};
+    final style = _resolve(kind, language, definitions: properties);
+    final rules = <String, List<String>>{};
+    for (final (property, value) in [
+      (
+        'foreground',
+        style.foreground == null
+            ? null
+            : formatThemeTokenColor(style.foreground!).toLowerCase()
+      ),
+      ('bold', style.bold),
+      ('italic', style.italic),
+      ('underline', style.underline),
+      ('strikethrough', style.strikethrough),
+    ]) {
+      final selector = properties[property];
+      if (selector != null) (rules['$selector - $value'] ??= []).add(property);
+    }
+    return rules;
+  }
+
+  _Style _resolve(String kind, String language,
+      {Map<String, String>? definitions}) {
     final key = (kind, language);
-    if (_styles[key] case final cached?) return cached;
+    if (_styles[key] case final cached? when definitions == null) return cached;
     final parts = kind.split('.');
     final type = parts.first;
     final modifiers = parts.skip(1).toSet();
     final explicit = _Cascade();
     for (final rule in _rules) {
       final score = rule.selector.match(type, modifiers, language);
-      if (score >= 0) explicit.add(rule.style, score);
+      if (score >= 0) {
+        explicit.add(
+            rule.style, score, definitions == null ? null : rule.source);
+      }
     }
 
     final fallback = _Cascade();
@@ -107,7 +136,7 @@ class SemanticTokenTheme {
                 : style.fontStyle == FontStyle.italic,
             underline: decoration?.contains(TextDecoration.underline),
             strikethrough: decoration?.contains(TextDecoration.lineThrough),
-          ), score);
+          ), score, definitions == null ? null : scopes.join(' '));
           break;
         }
       }
@@ -121,7 +150,25 @@ class SemanticTokenTheme {
       strikethrough:
           explicit.strikethrough.value ?? fallback.strikethrough.value,
     );
-    if (_styles.length < 256) _styles[key] = result;
+    if (definitions != null) {
+      for (final (property, source) in [
+        (
+          'foreground',
+          explicit.foreground.source ?? fallback.foreground.source
+        ),
+        ('bold', explicit.bold.source ?? fallback.bold.source),
+        ('italic', explicit.italic.source ?? fallback.italic.source),
+        ('underline', explicit.underline.source ?? fallback.underline.source),
+        (
+          'strikethrough',
+          explicit.strikethrough.source ?? fallback.strikethrough.source
+        ),
+      ]) {
+        if (source != null) definitions[property] = source;
+      }
+    } else if (_styles.length < 256) {
+      _styles[key] = result;
+    }
     return result;
   }
 }
@@ -158,7 +205,7 @@ Iterable<_SemanticRule> _readRules(Object? raw) sync* {
   for (final MapEntry(:key, :value) in raw.entries) {
     try {
       final rule = parseSemanticTokenColorRule(key, value, bundled: false);
-      if (rule != null) yield _SemanticRule(rule);
+      if (rule != null) yield _SemanticRule(rule, 'User settings');
     } on FormatException {
       // Ignore malformed selectors without removing other user rules.
     }
@@ -166,8 +213,9 @@ Iterable<_SemanticRule> _readRules(Object? raw) sync* {
 }
 
 class _SemanticRule {
-  _SemanticRule(SemanticTokenColorRule rule)
-      : selector = _Selector(rule.selector),
+  _SemanticRule(SemanticTokenColorRule rule, String origin)
+      : source = '$origin: ${rule.selector}',
+        selector = _Selector(rule.selector),
         style = (
           foreground: rule.foreground == null
               ? null
@@ -178,6 +226,7 @@ class _SemanticRule {
           strikethrough: rule.strikethrough,
         );
 
+  final String source;
   final _Selector selector;
   final _Style style;
 }
@@ -238,22 +287,24 @@ class _Cascade {
       underline.value != null &&
       strikethrough.value != null;
 
-  void add(_Style style, int score) {
-    foreground.apply(style.foreground, score);
-    bold.apply(style.bold, score);
-    italic.apply(style.italic, score);
-    underline.apply(style.underline, score);
-    strikethrough.apply(style.strikethrough, score);
+  void add(_Style style, int score, String? source) {
+    foreground.apply(style.foreground, score, source);
+    bold.apply(style.bold, score, source);
+    italic.apply(style.italic, score, source);
+    underline.apply(style.underline, score, source);
+    strikethrough.apply(style.strikethrough, score, source);
   }
 }
 
 class _StyleField<T> {
   T? value;
+  String? source;
   int _score = -1;
 
-  void apply(T? candidate, int score) {
+  void apply(T? candidate, int score, String? candidateSource) {
     if (candidate == null || score < _score) return;
     value = candidate;
+    source = candidateSource;
     _score = score;
   }
 }
