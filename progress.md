@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 CFG-07 / feat-029 窗口标题模板（Issue #260）
+
+- 标题接入窗口配置、活动文档、工作区、Git 与命名档案。在 Windows 比对可见标题与系统窗口读回，固定参考核对三平台默认值。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-window-title-templates.md)
+- 下一步的相邻问题。Windows 受监听的档案目录在一次测试中拒绝将 `profiles.json.tmp` 改名为 `profiles.json`，复测覆盖外部更新名称后的标题监听。
+
 ### P07 CFG-07 / feat-029 当前文档的粘贴配置（Issue #259）
 
 - 普通粘贴、覆写及格式选择读取当前根和语言的设置。实际桌面用例复用同一多格式样本，核对根路径、设置监听、一次撤销、分屏和保存字节。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-resource-paste-settings.md)

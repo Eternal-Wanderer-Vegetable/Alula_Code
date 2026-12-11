@@ -43,7 +43,7 @@ void main() {
         dirty: false,
         workspaceName: 'sample',
       ),
-      'sample — Alula Code',
+      'sample',
     );
   });
 
@@ -75,5 +75,78 @@ void main() {
       ),
       '● 未命名-2 - Alula Code',
     );
+  });
+
+  test('matches the pinned native platform defaults', () {
+    for (final platform in [
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+      TargetPlatform.macOS,
+    ]) {
+      final mac = platform == TargetPlatform.macOS;
+      expect(
+        WorkbenchWindowTitle.compose(
+          platform: platform,
+          activeEditorName: 'main.rs',
+          dirty: true,
+          workspaceName: 'demo (Workspace)',
+          profileName: 'Review',
+        ),
+        mac
+            ? 'main.rs — demo (Workspace) — Review'
+            : '● main.rs - demo (Workspace) - Review - Alula Code',
+      );
+      expect(
+        WorkbenchWindowTitle.compose(
+          platform: platform,
+          activeEditorName: null,
+          dirty: false,
+          workspaceName: null,
+        ),
+        'Alula Code',
+      );
+    }
+  });
+
+  test('expands literal text and optional variables with one separator', () {
+    String compose(String template, {String? separator}) =>
+        WorkbenchWindowTitle.compose(
+          platform: TargetPlatform.windows,
+          activeEditorName: 'main.rs',
+          dirty: true,
+          workspaceName: null,
+          profileName: 'Review',
+          template: template,
+          separator: separator,
+          variables: const {
+            'activeEditorLanguageId': 'rust',
+            'activeRepositoryName': 'pair',
+            'activeRepositoryBranchName': 'main',
+            'activeEditorState': 'Modified',
+            'focusedView': 'Explorer',
+          },
+        );
+
+    expect(
+      compose(
+        r'${separator}A${separator}${remoteName}${separator}${profileName}${separator}',
+        separator: ' | ',
+      ),
+      'A | Review',
+    );
+    expect(
+      compose(r'${dirty}${activeEditorLanguageId}${separator}${focusedView}'),
+      '● rust - Explorer',
+    );
+    expect(
+      compose(
+        r'${activeRepositoryName}/${activeRepositoryBranchName}${separator}${activeEditorState}',
+      ),
+      'pair/main - Modified',
+    );
+    expect(compose(r'A${separator}B', separator: ''), 'AB');
+    expect(compose(r'${separator}${missing}${separator}'), 'Alula Code');
+    expect(compose(r'prefix ${unfinished'), 'prefix ');
+    expect(compose(' A\nB\t '), ' A B  ');
   });
 }

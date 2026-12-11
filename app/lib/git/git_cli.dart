@@ -160,6 +160,17 @@ class GitCli {
     }
   }
 
+  /// The worktree root even when commands are run from an opened subfolder.
+  Future<String?> worktreeRoot() async {
+    try {
+      final result = await _git(['rev-parse', '--show-toplevel']);
+      final path = (result.stdout as String).trimRight();
+      return path.isEmpty ? null : p.normalize(path);
+    } on GitError {
+      return null;
+    }
+  }
+
   /// 当前分支名（ detached HEAD 返回 'HEAD'）。
   Future<String> currentBranch() async {
     final r = await _git(['rev-parse', '--abbrev-ref', 'HEAD']);
