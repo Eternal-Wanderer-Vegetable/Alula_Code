@@ -5,7 +5,13 @@
 //! tree-sitter-rust 的 highlights query 捕获名（keyword/function/string/
 //! comment/type/…），并将 Rust 语法节点映射到主题可识别的 scope。
 
+use std::borrow::Cow;
+
 use tree_sitter::{Node, Parser, Query, QueryCursor, StreamingIterator};
+
+mod jsonc;
+
+pub use jsonc::{jsonc_tokens, MAX_JSONC_UTF16};
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Token {
@@ -13,10 +19,10 @@ pub struct Token {
     pub start_utf16: usize,
     /// UTF-16 code unit 结束（不含）
     pub end_utf16: usize,
-    /// tree-sitter highlights query 的捕获名（如 "keyword"、"string"）
+    /// Tree-sitter capture name or the TextMate provider marker.
     pub kind: String,
     /// Theme scopes ordered from the language root to the innermost capture.
-    pub scopes: Vec<&'static str>,
+    pub scopes: Vec<Cow<'static, str>>,
 }
 
 /// 一个符号定义（大纲用）：tree-sitter 定义节点提取。
@@ -130,7 +136,10 @@ impl SyntaxEngine {
                 start_utf16,
                 end_utf16,
                 kind: kind.to_string(),
-                scopes: rust_theme_scopes(node, kind),
+                scopes: rust_theme_scopes(node, kind)
+                    .into_iter()
+                    .map(Cow::Borrowed)
+                    .collect(),
             });
             covered_end_byte = end;
             covered_end_utf16 = end_utf16;

@@ -6,5 +6,6 @@ license.workspace = true
 
 [dependencies]
 serde.workspace = true
+syntactic = { version = "0.2.0", default-features = false }
 tree-sitter.workspace = true
 tree-sitter-rust.workspace = true
