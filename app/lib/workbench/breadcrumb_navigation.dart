@@ -627,6 +627,7 @@ class BreadcrumbNavigation extends StatefulWidget {
     required this.resource,
     required this.segments,
     this.editorSegmentIndex,
+    this.leadingIcon,
     required this.controller,
     required this.onSelect,
     required this.onRevealDirectory,
@@ -640,6 +641,7 @@ class BreadcrumbNavigation extends StatefulWidget {
   /// A terminal path segment that returns focus to its owning editor even
   /// when symbol ancestry segments follow it.
   final int? editorSegmentIndex;
+  final Widget? Function(int index)? leadingIcon;
   final BreadcrumbNavigationController controller;
   final Future<void> Function(int index) onSelect;
   final Future<void> Function(int index) onRevealDirectory;
@@ -749,6 +751,9 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
       _index = _index == null || widget.segments.isEmpty
           ? null
           : _index!.clamp(0, widget.segments.length - 1);
+      _scheduleReveal();
+    }
+    if ((oldWidget.leadingIcon == null) != (widget.leadingIcon == null)) {
       _scheduleReveal();
     }
   }
@@ -927,16 +932,26 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                                 : Colors.transparent,
                           )),
                         ),
-                        child: Text(widget.segments[i],
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: _index == i && (_focus.hasFocus || _opening)
-                                  ? colors[_opening
-                                      ? 'breadcrumb.activeSelectionForeground'
-                                      : 'breadcrumb.focusForeground'] ?? foreground
-                                  : foreground,
-                            ),
-                            overflow: TextOverflow.ellipsis),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (widget.leadingIcon?.call(i)
+                                case final Widget icon)
+                              icon,
+                            Text(widget.segments[i],
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: _index == i &&
+                                          (_focus.hasFocus || _opening)
+                                      ? colors[_opening
+                                              ? 'breadcrumb.activeSelectionForeground'
+                                              : 'breadcrumb.focusForeground'] ??
+                                          foreground
+                                      : foreground,
+                                ),
+                                overflow: TextOverflow.ellipsis),
+                          ],
+                        ),
                       ),
                     ),
                   ),

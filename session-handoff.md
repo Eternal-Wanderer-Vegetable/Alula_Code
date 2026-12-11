@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #265 交付面包屑图标、受支持的编辑器类型与复制分隔符。[验收与截图](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-presentation.md)
+- 核对 #265 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #266。
+
 - Issue #264 交付正式面包屑设置、选择器目标和跨组回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-settings.md)
-- 核对 #264 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #265。
+- #264 已由 [PR #364](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/364) 合入 main，issue 已关闭。
 
 - Issue #263 交付 Open Editors 的正式排序设置、历史会话兼容和 Settings 重置。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-open-editors-sort-setting.md)
 - #263 已由 [PR #363](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/363) 合入 main，issue 已关闭。
@@ -1497,7 +1500,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #264 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #265。 先读 docs/03 并检查 GitNexus 索引。
+- 核对 #265 独立 PR 的最终 CI、合并和 issue 关闭，再从最新 `main` 开始 #266。 先读 docs/03 并检查 GitNexus 索引。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

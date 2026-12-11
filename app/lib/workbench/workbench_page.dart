@@ -2055,6 +2055,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         () async => _breadcrumbs.selectEditor(),
         enablement: 'breadcrumbsVisible && breadcrumbsActive');
     reg(
+      'breadcrumbs.copyPath',
+      '查看',
+      '复制面包屑路径',
+      () async {
+        final group = _focused;
+        if (group.active case final doc?) await _copyBreadcrumbPath(group, doc);
+      },
+      when: 'breadcrumbsVisible && breadcrumbsHasSymbols',
+      enablement: 'breadcrumbsVisible && breadcrumbsHasSymbols',
+    );
+    reg(
       'workbench.action.files.openFile',
       '文件',
       '打开文件…',
@@ -5963,6 +5974,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'breadcrumbsVisible': _breadcrumbsEnabled && active?.path != null &&
           (_breadcrumbSettings.filePath != BreadcrumbPathMode.off ||
               _breadcrumbSettings.symbolPath != BreadcrumbPathMode.off),
+      'breadcrumbsHasSymbols':
+          active != null && _hasBreadcrumbSymbols(_focused, active),
       'breadcrumbsActive': _breadcrumbsEnabled && _breadcrumbs.isActive,
       'breadcrumbsPickerOpen': _breadcrumbPickerOpen,
       'breadcrumbsPickerFocused': _breadcrumbPickerFocused,
@@ -34713,9 +34726,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final symbols = documentSymbolPathAtLine(roots, line);
       _storeBreadcrumbSymbolPath(group, key, [
         for (final symbol in symbols)
-          (id: symbol.id, name: symbol.name, startUtf16: symbol.startUtf16),
+          (
+            id: symbol.id,
+            name: symbol.name,
+            startUtf16: symbol.startUtf16,
+            kind: symbol.kind,
+          ),
         if (symbols.isEmpty && roots.isNotEmpty)
-          (id: null, name: '…', startUtf16: 0),
+          (id: null, name: '…', startUtf16: 0, kind: null),
       ]);
     } on AlulaException {
       _storeBreadcrumbSymbolPath(group, key, const []);
@@ -34779,6 +34797,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _breadcrumbRebuildPending = false;
       if (!mounted || _disposing) return;
       setState(() {});
+      final active = _active;
+      _commands.context.setValue(
+        'breadcrumbsHasSymbols',
+        active != null && _hasBreadcrumbSymbols(_focused, active),
+      );
     });
     WidgetsBinding.instance.scheduleFrame();
   }
@@ -45471,6 +45494,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!_breadcrumbsEnabled || active == null || filePath == null) {
       return const SizedBox.shrink();
     }
+    final configuration = _currentExplorerSettings.configuration.forResource();
+    final showIcons = configuration.getValue('breadcrumbs.icons') != false;
+    final singleTab = _visibleEditorTabMode.value == EditorTabMode.single;
+    final showEditorType = !singleTab &&
+        configuration.getValue('breadcrumbs.showEditorType') != false &&
+        isConfigurationEditorPath(filePath);
     final root = _workspaceRoot;
     final normalizedRoot = root == null ? null : p.normalize(root);
     final paths = <String>[];
@@ -45515,6 +45544,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         resource: (active, filePath, root, _breadcrumbSettings),
         segments: segments,
         editorSegmentIndex: pathSegments.length - 1,
+        leadingIcon: showIcons
+            ? (index) {
+                if (index < pathSegments.length) {
+                  return index == pathSegments.length - 1 && !singleTab
+                      ? EditorTabFileIcon(fileName: filePath, width: 16)
+                      : null;
+                }
+                final kind = symbolPath[index - pathSegments.length].kind;
+                return kind == null ? null : _outlineKindIcon(kind);
+              }
+            : null,
         controller: _breadcrumbs,
         onSelect: (index) {
           if (index < pathSegments.length) {
@@ -45564,8 +45604,78 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       color: colors['breadcrumb.background'],
       padding: const EdgeInsets.symmetric(horizontal: 10),
       alignment: Alignment.centerLeft,
-      child: trail,
+      child: showEditorType
+          ? Row(
+              children: [
+                Expanded(child: trail),
+                _breadcrumbEditorTypePicker(g, active, filePath),
+              ],
+            )
+          : trail,
     );
+  }
+
+  Widget _breadcrumbEditorTypePicker(
+    EditorGroup group,
+    OpenDoc doc,
+    String path,
+  ) => PopupMenuButton<bool>(
+        key: ValueKey('breadcrumb-editor-type-${group.region}'),
+        tooltip: '选择编辑器类型',
+        padding: EdgeInsets.zero,
+        onSelected: (modal) async {
+          if (!mounted ||
+              !identical(_groups[group.region], group) ||
+              !identical(group.active, doc) ||
+              doc.path != path) {
+            return;
+          }
+          if (!modal) {
+            _focusEditorAfterLayout(group, doc);
+            return;
+          }
+          _activateOpenEditorsRow(group, doc);
+          await _openExplorerFilePath(path, forceModalEditor: true);
+        },
+        itemBuilder: (_) => const [
+          CheckedPopupMenuItem(
+            value: false,
+            checked: true,
+            child: Text('Text Editor'),
+          ),
+          PopupMenuItem(value: true, child: Text('Modal Editor')),
+        ],
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Text Editor', style: TextStyle(fontSize: 11)),
+            Icon(Icons.expand_more, size: 14),
+          ],
+        ),
+      );
+
+  bool _hasBreadcrumbSymbols(EditorGroup group, OpenDoc doc) =>
+      _breadcrumbsEnabled &&
+      doc.path != null &&
+      _breadcrumbSettings.symbolPath != BreadcrumbPathMode.off &&
+      group.breadcrumbSymbolDocumentKey == '${doc.id}#${doc.doc.version}' &&
+      group.breadcrumbSymbolPath.isNotEmpty;
+
+  Future<void> _copyBreadcrumbPath(EditorGroup group, OpenDoc doc) async {
+    if (!_hasBreadcrumbSymbols(group, doc)) return;
+    final labels = [
+      for (final symbol in group.breadcrumbSymbolPath)
+        if (symbol.id != null && symbol.name.isNotEmpty) symbol.name,
+    ];
+    if (labels.isEmpty) return;
+    final setting = _currentExplorerSettings.configuration
+        .forResource(doc.uri)
+        .getValue(
+          'breadcrumbs.symbolPathSeparator',
+          languageId: _documentLanguage(doc),
+        );
+    final separator = setting is String ? setting : '.';
+    await Clipboard.setData(ClipboardData(text: labels.join(separator)));
   }
 
   Future<void> _selectBreadcrumbSymbol(
@@ -46159,6 +46269,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (doc.path != null)
           const PopupMenuItem(
               value: 'reopen-with-default', child: Text('用默认编辑器重新打开')),
+        if (identical(group.active, doc) && _hasBreadcrumbSymbols(group, doc))
+          const PopupMenuItem(
+              value: 'copy-breadcrumb-path', child: Text('复制面包屑路径')),
         const PopupMenuItem(value: 'new-window', child: Text('在新窗口打开')),
         const PopupMenuItem(
             value: 'copy-new-window', child: Text('在新窗口打开共享视图')),
@@ -46198,6 +46311,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (doc.path case final path?) {
           await _reopenExplorerFileWithDefault(path);
         }
+        break;
+      case 'copy-breadcrumb-path':
+        if (identical(group.active, doc)) await _copyBreadcrumbPath(group, doc);
         break;
       case 'new-window':
         await _moveEditorToNewWindow(group, doc);
@@ -54350,7 +54466,12 @@ enum _DirtyEditorCloseDecision { save, discard, cancel }
 typedef _EditorCloseTarget = ({EditorGroup group, OpenDoc doc});
 
 /// A symbol crumb has a UTF-16 start. A null ID represents the outline root.
-typedef BreadcrumbSymbolPathEntry = ({String? id, String name, int startUtf16});
+typedef BreadcrumbSymbolPathEntry = ({
+  String? id,
+  String name,
+  int startUtf16,
+  String? kind,
+});
 
 class _PanelHostedViewDrag {
   const _PanelHostedViewDrag(this.view);
