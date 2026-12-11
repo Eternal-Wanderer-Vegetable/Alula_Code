@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'bundled_snippets.dart';
 import 'pinned_builtin_extensions.dart';
 import 'profile_extension_state.dart';
+import 'product_icon_theme.dart';
 import 'user_language_snippets.dart';
 
 const _manifestLimit = 128 * 1024;
@@ -27,6 +28,7 @@ class ProfileExtensionInstallation {
     this.available = false,
     this.defaultApplicationScoped = false,
     List<_SnippetContribution> snippets = const [],
+    this.productIconThemes = const [],
     this.root,
   }) : _snippets = snippets;
 
@@ -39,6 +41,7 @@ class ProfileExtensionInstallation {
   final bool available;
   final bool defaultApplicationScoped;
   final List<_SnippetContribution> _snippets;
+  final List<ProductIconThemeContribution> productIconThemes;
   final String? root;
 
   bool get canShare => !bundled && !defaultApplicationScoped;
@@ -141,6 +144,50 @@ Future<List<BundledSnippet>> readLocalExtensionSnippets(
   });
 }
 
+Future<List<ProductIconThemeContribution>> readLocalProductIconThemes(
+  String directory,
+  ProfileExtensionState state,
+) {
+  if (state.ids.isEmpty) return Future.value(const []);
+  return Isolate.run(() async {
+    final themes = <String, ProductIconThemeContribution>{};
+    for (final extension in await _readLocalExtensions(directory)) {
+      if (!state.isEnabled(extension.id) ||
+          !extension.supportsVersion(state.selection(extension.id))) {
+        continue;
+      }
+      for (final theme in extension.productIconThemes) {
+        themes.putIfAbsent(theme.id, () => theme);
+      }
+    }
+    return themes.values.toList()
+      ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+  });
+}
+
+List<ProductIconThemeContribution> _productIconThemes(String root, Object? contributions) {
+  if (contributions is! List) return const [];
+  final themes = <ProductIconThemeContribution>[];
+  for (final value in contributions.take(64)) {
+    if (value case {'id': final String id, 'path': final String path}
+        when id.trim().isNotEmpty && id.length <= 128 &&
+            id != defaultProductIconThemeId && !p.isAbsolute(path) && path.length <= 512) {
+      final resolved = p.normalize(p.join(root, path));
+      if (!p.isWithin(root, resolved)) continue;
+      final label = value['label'];
+      final description = value['description'];
+      themes.add((
+        id: id,
+        label: label is String && label.isNotEmpty && label.length <= 256 ? label : p.basename(path),
+        description: description is String && description.length <= 256 ? description : null,
+        root: root,
+        path: resolved,
+      ));
+    }
+  }
+  return themes;
+}
+
 Future<List<ProfileExtensionInstallation>> _readLocalExtensions(
     String directory) async {
   final root = Directory(directory);
@@ -191,6 +238,10 @@ Future<List<ProfileExtensionInstallation>> _readLocalExtensions(
               }
             }
           }
+          final productIcons = _productIconThemes(
+            local,
+            contributions is Map ? contributions['productIconThemes'] : null,
+          );
           final displayName = manifest['displayName'];
           final applicationScoped = contributions is Map &&
               contributions['localizations'] is List &&
@@ -201,9 +252,10 @@ Future<List<ProfileExtensionInstallation>> _readLocalExtensions(
             displayName: displayName is String && displayName.length <= 256
                 ? displayName
                 : null,
-            available: snippets.isNotEmpty,
+            available: snippets.isNotEmpty || productIcons.isNotEmpty,
             defaultApplicationScoped: applicationScoped,
             snippets: snippets,
+            productIconThemes: productIcons,
             root: local,
           );
           // A deterministic result if more than one folder claims the same ID.

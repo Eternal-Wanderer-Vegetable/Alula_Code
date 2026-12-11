@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-08 / feat-029 产品图标主题选择器（Issue #251）
+
+- 清洁环境列出 Default，本地已启用主题参与预览、保存和启动回读。原生复验 Explorer 局部替换、Search 像素一致及缺字回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-product-icon-theme-picker.md)
+
 ### P07 THM-08 / feat-029 默认产品图标注册表（Issue #250）
 
 - 从固定版桌面工作台注册表和随包 Codicon 字体生成默认图标与别名，接入活动栏、工作台工具栏和 Outline。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-default-product-icons.md)

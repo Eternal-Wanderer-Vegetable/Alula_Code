@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'activity_bar_badges.dart';
 import 'commands.dart';
 import 'layout_model.dart';
+import 'product_icon_theme.dart';
 import 'product_icons.dart';
 import 'workbench_colors.dart';
 
@@ -175,7 +176,7 @@ class _ActivityBarState extends State<ActivityBar> {
 
   Widget _viewItem({required String id}) {
     final focusIndex = activityBarViewOrder.indexOf(id);
-    final icon = ProductIcons.resolve(ProductIcons.workbenchViewIds[id]!);
+    final icon = ProductIcons.workbenchViewIds[id]!;
     final badge =
         _visibleBadgesDisabled.contains(id) ? null : widget.badges[id];
     final label = _viewLabels[id]!;
@@ -240,12 +241,15 @@ class _ActivityBarState extends State<ActivityBar> {
         data: ActivityBarViewDrag(id),
         dragAnchorStrategy: pointerDragAnchorStrategy,
         maxSimultaneousDrags: widget.onOrderChanged == null ? 0 : 1,
-        feedback: Material(
-          color: Colors.transparent,
-          child: Icon(
-            icon,
-            size: widget.axis == Axis.vertical ? widget.size.iconSize : 20,
-            color: Colors.white,
+        feedback: ProductIconThemeScope(
+          theme: ProductIconThemeScope.of(context),
+          child: Material(
+            color: Colors.transparent,
+            child: ProductIcon(
+              icon,
+              size: widget.axis == Axis.vertical ? widget.size.iconSize : 20,
+              color: Colors.white,
+            ),
           ),
         ),
         childWhenDragging: Opacity(opacity: 0.35, child: item),
@@ -556,7 +560,7 @@ class _ActivityBarState extends State<ActivityBar> {
       menuChildren: menuChildren,
       child: _Item(
         key: _accountsItemKey,
-        icon: ProductIcons.resolve('accounts-view-bar-icon'),
+        icon: 'accounts-view-bar-icon',
         tooltip: 'Accounts',
         active: _accountsMenuController.isOpen,
         expanded: _accountsMenuController.isOpen,
@@ -620,6 +624,14 @@ class _ActivityBarState extends State<ActivityBar> {
                   : () => widget.onManageCommand!(selectFileIconThemeCommandId),
               child: const Text(selectFileIconThemeTitle),
             ),
+            MenuItemButton(
+              key: const ValueKey('activity-bar-manage-product-icon-theme'),
+              style: _menuItemStyle,
+              onPressed: widget.onManageCommand == null
+                  ? null
+                  : () => widget.onManageCommand!(selectProductIconThemeCommandId),
+              child: const Text(selectProductIconThemeTitle),
+            ),
           ],
           child: const Text('主题'),
         ),
@@ -651,7 +663,7 @@ class _ActivityBarState extends State<ActivityBar> {
         ),
       ],
       child: _Item(
-        icon: ProductIcons.resolve('settings-view-bar-icon'),
+        icon: 'settings-view-bar-icon',
         tooltip: 'Manage',
         active: _manageMenuController.isOpen,
         expanded: _manageMenuController.isOpen,
@@ -826,7 +838,7 @@ class _Item extends StatefulWidget {
     this.onTap,
   });
 
-  final IconData icon;
+  final String icon;
   final String tooltip;
   final bool active;
   final ActivityBarBadge? badge;
@@ -919,7 +931,7 @@ class _ItemState extends State<_Item> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(icon, size: iconSize, color: color),
+                              ProductIcon(icon, size: iconSize, color: color),
                               if (active)
                                 Container(
                                   margin: const EdgeInsets.only(top: 3),

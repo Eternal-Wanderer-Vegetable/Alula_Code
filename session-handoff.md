@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #251 交付产品图标主题命令、档案本地贡献及字形回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-product-icon-theme-picker.md)
+- 核对 #251 独立 PR 的最终检查、合并及 issue 状态，再从最新 `main` 开始 #252。
+
 - Issue #250 交付默认产品图标目录、别名、字体覆盖和工作台图标入口。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-default-product-icons.md)
-- 核对 #250 独立 PR 的最终检查、合并及 issue 状态，再从最新 `main` 开始 #251。
+- #250 已由 [PR #350](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/350) 合入 main，CI 及五项 Release 打包通过。
 
 - Issue #249 交付文件图标主题选择器、None 以及主辅窗资源标签主题复用。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-file-icon-theme-picker.md)
 - #249 已由 [PR #349](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/349) 合入 main，issue 已关闭。
@@ -958,6 +961,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #251 使用已启用的本地扩展声明及原生 TrueType/OpenType 字体。其他封装和损坏字形按默认目录回退。桌面原生复测覆盖 Windows。
+
 - #250 的注册表取自固定版 Windows 桌面默认产品图标和内置视图。原生皮肤验证覆盖含本地图标字体的 Windows runner。
 
 - #249 使用固定版内置文件图标目录。桌面原生取样覆盖 Windows。
@@ -1003,6 +1008,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- #251 的本地资源和字形回退在 `app/lib/workbench/product_icon_theme.dart`、`app/lib/workbench/product_icon_glyph_coverage.dart`，扩展扫描在 `app/lib/workbench/profile_extension_inventory.dart`，选择器在 `app/lib/workbench/workbench_page.dart`。
 
 - #250 的产品图标解析位于 `app/lib/workbench/product_icons.dart`，固定注册表和字体由 `tools/vscode-parity/generate-product-icons.mjs` 校验。原生复测入口为 `app/integration_test/default_product_icons_desktop_test.dart`。
 
@@ -1452,7 +1459,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #250 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #251。
+- 核对 #251 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #252。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 
