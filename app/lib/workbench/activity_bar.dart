@@ -617,6 +617,14 @@ class _ActivityBarState extends State<ActivityBar> {
                   : () => widget.onManageCommand!(selectColorThemeCommandId),
               child: const Text(selectColorThemeTitle),
             ),
+            MenuItemButton(
+              key: const ValueKey('activity-bar-manage-file-icon-theme'),
+              style: _menuItemStyle,
+              onPressed: widget.onManageCommand == null
+                  ? null
+                  : () => widget.onManageCommand!(selectFileIconThemeCommandId),
+              child: const Text(selectFileIconThemeTitle),
+            ),
           ],
           child: const Text('主题'),
         ),

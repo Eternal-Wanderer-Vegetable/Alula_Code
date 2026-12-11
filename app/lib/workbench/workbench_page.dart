@@ -1120,6 +1120,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   StreamSubscription<void>? _auxiliaryWindowsSubscription;
   bool _colorThemePickerOpen = false;
   String? _previewColorThemeId;
+  bool _fileIconThemePickerOpen = false;
+  ({String? id})? _previewFileIconTheme;
+  final _quickInputFileIconTheme = ValueNotifier<String?>(defaultFileIconThemeId);
+
+  String? get _effectiveFileIconThemeId => switch (_previewFileIconTheme) {
+    (id: final id) => id,
+    null => _currentExplorerSettings.fileIconTheme,
+  };
   StreamSubscription<bool>? _macOSContrastSubscription;
   bool? _macOSHighContrast;
   WorkbenchColors? _announcedAuxiliaryColors;
@@ -1846,6 +1854,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _selectColorTheme,
       runWithArguments: _selectColorTheme,
       shortcut: _keybindings.shortcutFor(selectColorThemeCommandId),
+    );
+    reg(
+      selectFileIconThemeCommandId,
+      '首选项',
+      selectFileIconThemeTitle,
+      _selectFileIconTheme,
+      runWithArguments: _selectFileIconTheme,
     );
     reg(
       toggleLightDarkThemesCommandId,
@@ -6300,6 +6315,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             action('设置', openSettingsCommandId, restoreFocus: false),
             TitleMenuItem.submenu('主题', children: [
               action(selectColorThemeTitle, selectColorThemeCommandId),
+              action(selectFileIconThemeTitle, selectFileIconThemeCommandId),
             ]),
             action(keybindingsTableName, keybindingsTableCommandId,
                 restoreFocus: false),
@@ -7161,7 +7177,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             saveAllInGroupCommandId =>
               _groupSaveAllArgumentsForFocus(previousFocus),
             'workbench.action.moveFocusedView' ||
-            selectColorThemeCommandId => (focus: previousFocus),
+            selectColorThemeCommandId ||
+            selectFileIconThemeCommandId => (focus: previousFocus),
             focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
             _increaseViewSizeCommandId || _decreaseViewSizeCommandId => (
                 part: sourcePart
@@ -8777,6 +8794,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               : line;
           results.add(QuickItem(
             label: label.isEmpty ? '空行' : label,
+            resourcePath: path,
             description: '行 ${hit.line}',
             highlights: span == null || span.startUtf16 >= label.length
                 ? null
@@ -8885,6 +8903,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         initialValue: initialValue,
         queryPrefix: '%',
         filePicker: true,
+        fileIconTheme: _quickInputFileIconTheme,
         restoreFocus: previousFocus,
         dismissForKeyEvent: _quickInputFocusTransfer,
         items: const [],
@@ -9047,6 +9066,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       position: _quickInputPosition,
       hint: '文件名、路径或 path:行:列',
       filePicker: !includeCommandCenterModes,
+      fileIconTheme: _quickInputFileIconTheme,
       quickNavigateKeys: Theme.of(context).platform == TargetPlatform.macOS
           ? const [LogicalKeyboardKey.keyP]
           : const [LogicalKeyboardKey.keyP, LogicalKeyboardKey.keyE],
@@ -9131,6 +9151,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           return QuickItem(
             label: label,
             semanticsLabel: dirty ? '$label，有未保存的更改' : null,
+            resourcePath: path,
             description: description,
             highlights: () => highlights,
             onRun: () => openFile(path, location),
@@ -22658,12 +22679,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return core.workspace.readFileDocument(path, encoding: encoding);
   }
 
-  String _languageIdOf(String path) {
-    if (path.endsWith('.rs')) return 'rust';
-    if (path.endsWith('.py')) return 'python';
-    if (path.endsWith('.ts') || path.endsWith('.js')) return 'typescript';
-    return 'plaintext';
-  }
+  String _languageIdOf(String path) => editorLanguageIdForPath(path);
 
   String _pathToUri(String path) => localFileUri(File(path).absolute.path);
 
@@ -23251,6 +23267,111 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (mounted && !_disposing && _previewColorThemeId != null) {
         setState(() => _previewColorThemeId = null);
       }
+    }
+  }
+
+  Future<void> _selectFileIconTheme([Object? origin]) async {
+    if (_fileIconThemePickerOpen || _core == null) return;
+    _fileIconThemePickerOpen = true;
+    final restoreFocus = origin is ({FocusNode? focus})
+        ? origin.focus
+        : QuickInput.externalFocus();
+    final roots = _workspaceRoots;
+    final workspacePath = _workspaceFile?.path;
+    final settingsPath = _userSettingsPath;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        !_replacingWorkbenchFolder &&
+        identical(roots, _workspaceRoots) &&
+        workspacePath == _workspaceFile?.path &&
+        settingsPath == _userSettingsPath;
+
+    Timer? previewTimer;
+    try {
+      final catalog = await FileIconThemeCatalog.read();
+      if (!mounted || !isCurrent()) return;
+      final configuredId = _currentExplorerSettings.fileIconTheme;
+      final currentId =
+          configuredId == null || catalog.entries.containsKey(configuredId)
+              ? configuredId
+              : defaultFileIconThemeId;
+      ({String? id})? accepted;
+      void preview(String? id) {
+        previewTimer?.cancel();
+        previewTimer = Timer(const Duration(milliseconds: 200), () {
+          if (isCurrent() && id != _effectiveFileIconThemeId) {
+            setState(() => _previewFileIconTheme = (id: id));
+          }
+        });
+      }
+
+      QuickItem item(String label, String? id, {String? description}) =>
+          QuickItem(
+            label: label,
+            description: description,
+            initiallyActive: id == currentId,
+            onPreview: () => preview(id),
+            onRun: () async => accepted = (id: id),
+          );
+      final themes = catalog.entries.values.toList()
+        ..sort((a, b) => a.label.compareTo(b.label));
+      await QuickInput.show(
+        context,
+        hint: '选择文件图标主题（上下键预览）',
+        items: [
+          const QuickItem(label: '文件图标主题', kind: QuickItemKind.separator),
+          item('None', null, description: '禁用文件图标'),
+          for (final theme in themes)
+            item(theme.label, theme.id, description: theme.id),
+        ],
+        topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
+        restoreFocus: restoreFocus,
+        dismissForKeyEvent: _quickInputFocusTransfer,
+        onValueChanged: (_) => preview(currentId),
+        onClose: () => previewTimer?.cancel(),
+      );
+      if (accepted case (id: final id) when isCurrent()) {
+        await _saveSelectedFileIconTheme(id);
+      }
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法切换文件图标主题：$error',
+        source: '首选项',
+        sourceId: 'alula.fileIconTheme',
+      );
+    } finally {
+      previewTimer?.cancel();
+      _fileIconThemePickerOpen = false;
+      if (mounted && !_disposing && _previewFileIconTheme != null) {
+        setState(() => _previewFileIconTheme = null);
+      }
+    }
+  }
+
+  Future<void> _saveSelectedFileIconTheme(String? id) async {
+    const key = fileIconThemeSettingKey;
+    final settings = _readExplorerSettings();
+    if (settings.fileIconTheme == id) return;
+    final workspace = _workspaceFile == null
+        ? settings.folders[_workspaceRoot]
+        : settings.workspace;
+    final scope = workspace?.containsKey(key) == true
+        ? SettingsJsonScope.workspace
+        : SettingsJsonScope.user;
+    final target = _settingsJsonTarget(
+      scope,
+      key: key,
+      sharedProfileKeys: settings.sharedProfileKeys,
+    );
+    final edit = id == defaultFileIconThemeId && scope == SettingsJsonScope.user
+        ? const JsoncPropertyEdit.remove([key])
+        : JsoncPropertyEdit.set(const [key], id);
+    await _updateSettingsJson(SettingsJsonWrite(scope, edit));
+    if (mounted && !_disposing) {
+      _reloadExplorerSettings(paths: {target.path});
     }
   }
 
@@ -25591,13 +25712,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Map<String, Object?> _auxiliaryWorkbenchThemeSnapshot(WorkbenchColors colors) => {
         'themeId': colors.id,
         if (colors.overrides.isNotEmpty) 'themeOverrides': colors.overrides,
+        'fileIconThemeId': _quickInputFileIconTheme.value,
         'revision': _auxiliaryColorRevision,
         'ownerId': _mainWindowController?.windowId,
       };
 
-  Future<void> _broadcastAuxiliaryWorkbenchTheme(WorkbenchColors colors) async {
-    if (_announcedAuxiliaryColors?.samePalette(colors) == true) return;
+  Future<void> _broadcastAuxiliaryWorkbenchTheme(
+    WorkbenchColors colors,
+    String? fileIconThemeId,
+  ) async {
+    if (_announcedAuxiliaryColors?.samePalette(colors) == true &&
+        _quickInputFileIconTheme.value == fileIconThemeId) {
+      return;
+    }
     _announcedAuxiliaryColors = colors;
+    _quickInputFileIconTheme.value = fileIconThemeId;
     _auxiliaryColorRevision++;
     final snapshot = _auxiliaryWorkbenchThemeSnapshot(colors);
     for (final windowId in _auxiliaryWindowIds.toList(growable: false)) {
@@ -25983,6 +26112,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         mainWindowId: _mainWindowController?.windowId,
         themeId: colors.id,
         themeOverrides: colors.overrides,
+        fileIconThemeId: _effectiveFileIconThemeId,
         path: doc.path,
         documentId: doc.id,
         sharedDocument: true,
@@ -38609,6 +38739,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     FocusManager.instance.removeListener(_syncBreadcrumbPickerFocus);
     for (final cancel in _quickOpenCancellations.toList()) { cancel(); }
     _quickOpenCancellations.clear();
+    _quickInputFileIconTheme.dispose();
     windowManager.removeListener(this);
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_macOSContrastSubscription?.cancel());
@@ -38902,21 +39033,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
 
-    if (widget.onWorkbenchColorsChanged case final applyColors?) {
-      final settings = _currentExplorerSettings.colorThemes;
-      final colors = switch (_previewColorThemeId) {
-        final String id => settings.colorsForTheme(id),
-        null => settings.colorsFor(_systemColorKind(settings)),
-      };
-      if (!colors.samePalette(WorkbenchColors.of(context))) {
-        // Update the ancestor navigator's theme after this build. Existing
-        // editors, dialogs, FocusNodes and the layout retain their identity.
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || _disposing) return;
-          applyColors(colors);
-          unawaited(_broadcastAuxiliaryWorkbenchTheme(colors));
-        });
-      }
+    final fileIconThemeId = _effectiveFileIconThemeId;
+    final previousColors = WorkbenchColors.of(context);
+    final settings = _currentExplorerSettings.colorThemes;
+    final applyColors = widget.onWorkbenchColorsChanged;
+    final colors = applyColors == null
+        ? previousColors
+        : switch (_previewColorThemeId) {
+            final String id => settings.colorsForTheme(id),
+            null => settings.colorsFor(_systemColorKind(settings)),
+          };
+    final colorsChanged = !colors.samePalette(previousColors);
+    if (colorsChanged || fileIconThemeId != _quickInputFileIconTheme.value) {
+      // Update the navigator and auxiliary engines after this build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _disposing) return;
+        if (colorsChanged) applyColors?.call(colors);
+        unawaited(_broadcastAuxiliaryWorkbenchTheme(colors, fileIconThemeId));
+      });
     }
 
     final activeDocument = _active;
@@ -39271,7 +39405,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
     );
     return FileIconThemeScope(
-      themeId: _currentExplorerSettings.fileIconTheme,
+      themeId: fileIconThemeId,
       child: workbench,
     );
   }
@@ -42950,15 +43084,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         child: Row(
                           children: [
                             const SizedBox(width: 12),
-                            Icon(
-                              welcome != null
-                                  ? Icons.rocket_launch_outlined
-                                  : input.path == null
-                                  ? Icons.description_outlined
-                                  : Icons.insert_drive_file_outlined,
-                              size: 12,
-                              color: Colors.grey.shade500,
-                            ),
+                            if (welcome != null)
+                              Icon(
+                                Icons.rocket_launch_outlined,
+                                size: 12,
+                                color: Colors.grey.shade500,
+                              )
+                            else
+                              EditorTabFileIcon(
+                                fileName: input.path ?? input.name,
+                                width: 16,
+                                foreground: selected
+                                    ? colors['list.${selection}Foreground'] ?? foreground
+                                    : foreground,
+                              ),
                             const SizedBox(width: 4),
                             Expanded(
                               // RichText keeps row labels independent of the
@@ -44070,10 +44209,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             foreground: foreground ?? colors.foreground,
           )
         else
-          const SizedBox(
+          EditorTabFileIcon(
+            fileName: node.path,
             width: 16,
-            height: 16,
-            child: Icon(Icons.description_outlined, size: 14, color: Colors.grey),
+            foreground: foreground ?? colors.foreground,
           ),
         const SizedBox(width: 6),
         Expanded(
@@ -46122,7 +46261,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : EditorTabFileIcon(
             key: ValueKey('editor-tab-file-icon-${g.region}-${d.id}'),
             fileName: d.path ?? d.name,
-            languageId: d.path == null ? null : _languageIdOf(d.path!),
           );
     final isSticky = g.stickyDocIds.contains(d.id);
     final pinnedSizing =

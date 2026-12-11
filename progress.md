@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-07 / feat-029 文件图标主题切换（Issue #249）
+
+- 文件图标主题命令预览、取消、写入和恢复 None。Explorer、标签、Open Editors、Quick Open 和辅助窗口共享主题配置。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-file-icon-theme-picker.md)
+
 ### P07 THM-07 / feat-029 Explorer 目录与根目录图标（Issue #248）
 
 - 各 Explorer 行按根目录与展开状态解析随附图标。原生复测重叠根、嵌套行、Seti 空槽位、缩进、箭头及方向键。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-explorer-folder-icons.md)
