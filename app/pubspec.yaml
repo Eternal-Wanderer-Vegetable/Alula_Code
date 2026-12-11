@@ -52,6 +52,7 @@ flutter:
     - assets/default_keybindings/
     - assets/bundled_snippets/
     - assets/bundled_color_themes/
+    - assets/bundled_grammars/
     - assets/bundled_file_icons/
     - assets/bundled_file_icons/vs-minimal/
     - assets/bundled_file_icons/vs-minimal/images/

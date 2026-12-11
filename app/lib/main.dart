@@ -18,6 +18,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'bridge/alula_core.dart';
 import 'workbench/auxiliary_window.dart';
+import 'workbench/bundled_grammars.dart';
 import 'editor/find_replace_history.dart';
 import 'editor/paste_as.dart';
 import 'workbench/command_history_store.dart';
@@ -38,6 +39,17 @@ import 'workbench/workspace_file.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (args case ['--bundled-grammar-probe', final scope, final reportPath]) {
+    try {
+      final catalog = await BundledGrammarCatalog.read();
+      final report = await catalog.probe(scope);
+      await File(reportPath).writeAsString(jsonEncode(report), flush: true);
+      exit(0);
+    } on Object catch (error) {
+      stderr.writeln('Bundled grammar probe failed: $error');
+      exit(1);
+    }
+  }
   // desktop_multi_window 新引擎重跑 main：按载荷分流到辅助编辑器窗口
   // （LAY-12a）。主引擎定义不可用时按主窗继续。
   try {
