@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 const [reference, option] = process.argv.slice(2);
 assert.ok(reference && (option === undefined || option === '--check'),
   'Usage: node tools/vscode-parity/generate-semantic-token-fixture.mjs <built Code-OSS checkout> [--check]');
 const root = resolve(reference);
+const require = createRequire(join(root, 'package.json'));
 const repo = new URL('../../', import.meta.url);
 const { sourceRef } = JSON.parse(await readFile(
   new URL('docs/plans/vscode-builtin-manifests.json', repo), 'utf8'));
@@ -147,3 +149,101 @@ for (const [path, expected] of [
   }
 }
 console.log(`${defaults.length} scope probes, ${tokens.length * cases.length} semantic token style comparisons.`);
+
+const [{ Registry: GrammarRegistry, parseRawGrammar }, onig] = [
+  require('vscode-textmate'), require('vscode-oniguruma'),
+];
+const [
+  { LineTokens }, { SparseTokensStore }, { LanguageIdCodec }, { TokenMetadata },
+  { SemanticTokensProviderStyling, toMultilineTokens2 }, { isSemanticColoringEnabled },
+] = await Promise.all([
+  load('vs/editor/common/tokens/lineTokens.js'),
+  load('vs/editor/common/tokens/sparseTokensStore.js'),
+  load('vs/editor/common/services/languagesRegistry.js'),
+  load('vs/editor/common/encodedTokenAttributes.js'),
+  load('vs/editor/common/services/semanticTokensProviderStyling.js'),
+  load('vs/editor/contrib/semanticTokens/common/semanticTokensConfig.js'),
+]);
+const rustGrammarPath = 'extensions/rust/syntaxes/rust.tmLanguage.json';
+await onig.loadWASM(await readFile(require.resolve('vscode-oniguruma/release/onig.wasm')));
+const grammarRegistry = new GrammarRegistry({
+  onigLib: Promise.resolve({
+    createOnigScanner: onig.createOnigScanner,
+    createOnigString: onig.createOnigString,
+  }),
+  loadGrammar: async scope => scope === 'source.rust'
+    ? parseRawGrammar(source(rustGrammarPath), rustGrammarPath) : null,
+});
+const rust = await grammarRegistry.loadGrammar('source.rust');
+assert.ok(rust);
+const overlayText = '// 🍎\nfn demo() {}\n';
+const textMateCustom = {
+  textMateRules: [{
+    scope: 'entity.name.function.rust',
+    settings: { foreground: '#369cba', fontStyle: 'italic underline strikethrough' },
+  }],
+};
+const overlayTheme = themes[0];
+const themeService = { getColorTheme: () => overlayTheme };
+const model = { getLanguageId: () => 'rust', uri: URI.file(join(root, 'sample.rs')) };
+const languageIdCodec = new LanguageIdCodec();
+languageIdCodec.register('rust');
+const legend = { tokenTypes: ['alulaProbe', 'function'], tokenModifiers: ['static', 'readonly'] };
+const complete = { foreground: '#f28035', fontStyle: 'bold' };
+const partial = { bold: true, underline: false };
+const configs = {
+  theme: { custom: { rules: { alulaProbe: complete } } },
+  forced: { enabled: true, custom: { enabled: false, rules: { alulaProbe: partial } } },
+  unmatched: { custom: { rules: { alulaOther: complete } } },
+  disabled: { enabled: false, custom: { enabled: true, rules: { alulaProbe: complete } } },
+  legacy: { legacy: false, custom: { rules: { alulaProbe: complete } } },
+};
+
+function captureOverlay(config) {
+  overlayTheme.setCustomTokenColors({
+    ...textMateCustom,
+    ...(config.legacy === undefined ? {} : { semanticHighlighting: config.legacy }),
+  });
+  overlayTheme.setCustomSemanticTokenColors(config.custom);
+  const enabled = isSemanticColoringEnabled(model, themeService, {
+    getValue: () => ({ enabled: config.enabled ?? 'configuredByTheme' }),
+  });
+  const colorMap = overlayTheme.tokenColorMap;
+  grammarRegistry.setTheme({ settings: overlayTheme.tokenColors }, colorMap);
+  const styling = new SemanticTokensProviderStyling(legend, themeService, { languageIdCodec }, console);
+  const store = new SparseTokensStore(languageIdCodec);
+  if (enabled) {
+    store.set(toMultilineTokens2({ data: new Uint32Array([1, 3, 4, 0, 0]) }, styling, 'rust'), true);
+  }
+  const parts = overlayText.split('\n');
+  const initial = rust.tokenizeLine2(parts[0]);
+  const line = rust.tokenizeLine2(parts[1], initial.ruleStack);
+  LineTokens.convertToEndOffset(line.tokens, parts[1].length);
+  const merged = store.addSparseTokens(2, new LineTokens(line.tokens, parts[1], languageIdCodec));
+  const markers = ['fn', 'demo'].map(marker => {
+    const column = parts[1].indexOf(marker);
+    const metadata = merged.getMetadata(merged.findTokenIndexAtOffset(column));
+    return {
+      marker,
+      offset: parts[0].length + 1 + column,
+      foreground: colorMap[TokenMetadata.getForeground(metadata)].toLowerCase(),
+      fontStyle: TokenMetadata.getFontStyle(metadata),
+    };
+  });
+  return { ...config, expectSemantic: enabled, markers };
+}
+
+const overlayFixture = JSON.stringify({
+  sourceRef,
+  theme: overlayTheme.settingsId,
+  text: overlayText,
+  textMate: textMateCustom,
+  cases: Object.fromEntries(Object.entries(configs).map(([name, config]) => [name, captureOverlay(config)])),
+}, null, 2) + '\n';
+const overlayPath = new URL('app/test/fixtures/semantic_syntax_overlay.json', repo);
+if (option === '--check') {
+  assert.equal((await readFile(overlayPath, 'utf8')).replaceAll('\r\n', '\n'), overlayFixture);
+} else {
+  await writeFile(overlayPath, overlayFixture);
+}
+console.log('Compared scope and semantic metadata in the pinned sparse token store.');

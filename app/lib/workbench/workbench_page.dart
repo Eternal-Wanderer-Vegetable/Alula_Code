@@ -1436,6 +1436,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _requestedSyntaxThemeId;
   BundledColorTheme? _syntaxTheme;
   Map<int, List<Map<String, Object?>>> _semanticTokensByDoc = {};
+  final _editorHighlightLayers = EditorHighlightLayers();
   Map<int, int> _semanticTokensVersionByDoc = {};
   final Map<int, Timer> _syntaxRefreshTimers = {};
   Timer? _pollTimer;
@@ -48052,12 +48053,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             fallbackVersion: localSyntaxVersion,
           )
         : (tokens: localSyntaxTokens, version: localSyntaxVersion);
-    final syntaxTokens = highlight.tokens;
-    final syntaxVersion = highlight.version;
     final usesSemanticTokens =
-        semanticEnabled && identical(syntaxTokens, semanticTokens);
+        semanticEnabled && identical(highlight.tokens, semanticTokens);
+    final syntaxVersion = highlight.version;
+    final syntaxTokens = usesSemanticTokens
+        ? _editorHighlightLayers.combine(
+            semanticTokens,
+            localSyntaxVersion == syntaxVersion ? localSyntaxTokens : const [],
+          )
+        : highlight.tokens;
     final syntaxTokenStyle = usesSemanticTokens
-        ? semanticTheme?.styleForLanguage(language)
+        ? semanticTheme?.styleForLanguage(language, layered: true)
         : textMateTheme?.styleForToken;
     final findDecorations = _findDecorationsFor(active);
     final diagnosticDecorations = _diagnosticDecorationsFor(active);
