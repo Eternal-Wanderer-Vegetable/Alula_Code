@@ -15,6 +15,17 @@ abstract final class ProductIcons {
 
   static Iterable<String> get registeredIds => _productIconDefaults.keys;
 
+  static T? resolveOverride<T>(String id, Map<String, T> overrides) {
+    var current = id;
+    while (true) {
+      final override = overrides[current];
+      if (override != null) return override;
+      final alias = _productIconDefaults[current];
+      if (alias is! String) return null;
+      current = alias;
+    }
+  }
+
   static IconData resolve(String id) {
     Object? definition = _productIconDefaults[id];
     while (definition is String) {

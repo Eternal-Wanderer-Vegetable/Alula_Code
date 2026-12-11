@@ -157,7 +157,7 @@ import 'editor_tab_sizing.dart';
 import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
 import 'pinned_builtin_extensions.dart';
-import 'product_icons.dart';
+import 'product_icon_theme.dart';
 import 'profile_extension_inventory.dart';
 import 'profile_extension_state.dart';
 import 'profile_settings.dart';
@@ -1122,6 +1122,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _colorThemePickerOpen = false;
   String? _previewColorThemeId;
   bool _fileIconThemePickerOpen = false;
+  bool _productIconThemePickerOpen = false;
+  ({String id, String profileId})? _configuredProductIconAddress;
+  int _productIconRequest = 0;
+  ProductIconTheme _configuredProductIcons = ProductIconTheme.defaults;
+  ProductIconTheme? _previewProductIcons;
   ({String? id})? _previewFileIconTheme;
   final _quickInputFileIconTheme = ValueNotifier<String?>(defaultFileIconThemeId);
 
@@ -1862,6 +1867,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       selectFileIconThemeTitle,
       _selectFileIconTheme,
       runWithArguments: _selectFileIconTheme,
+    );
+    reg(
+      selectProductIconThemeCommandId,
+      '首选项',
+      selectProductIconThemeTitle,
+      _selectProductIconTheme,
+      runWithArguments: _selectProductIconTheme,
     );
     reg(
       toggleLightDarkThemesCommandId,
@@ -6317,6 +6329,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             TitleMenuItem.submenu('主题', children: [
               action(selectColorThemeTitle, selectColorThemeCommandId),
               action(selectFileIconThemeTitle, selectFileIconThemeCommandId),
+              action(selectProductIconThemeTitle, selectProductIconThemeCommandId),
             ]),
             action(keybindingsTableName, keybindingsTableCommandId,
                 restoreFocus: false),
@@ -7179,7 +7192,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               _groupSaveAllArgumentsForFocus(previousFocus),
             'workbench.action.moveFocusedView' ||
             selectColorThemeCommandId ||
-            selectFileIconThemeCommandId => (focus: previousFocus),
+            selectFileIconThemeCommandId ||
+            selectProductIconThemeCommandId => (focus: previousFocus),
             focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
             _increaseViewSizeCommandId || _decreaseViewSizeCommandId => (
                 part: sourcePart
@@ -21440,6 +21454,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         null => null,
         _ => defaultFileIconThemeId,
       },
+      productIconTheme: switch (windowSettings.getValue(productIconThemeSettingKey)) {
+        final String id => id,
+        _ => defaultProductIconThemeId,
+      },
       colorThemes: ColorThemeSettings.read(windowSettings),
       sort: ExplorerSort(windowSettings),
       fileProblems: fileProblems,
@@ -23352,10 +23370,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _saveSelectedFileIconTheme(String? id) async {
-    const key = fileIconThemeSettingKey;
+  Future<void> _saveSelectedFileIconTheme(String? id) =>
+      _saveSelectedIconTheme(fileIconThemeSettingKey, id, defaultFileIconThemeId);
+
+  Future<void> _saveSelectedIconTheme(String key, String? id, String defaultId) async {
     final settings = _readExplorerSettings();
-    if (settings.fileIconTheme == id) return;
+    final currentId = key == fileIconThemeSettingKey
+        ? settings.fileIconTheme
+        : settings.productIconTheme;
+    if (currentId == id) return;
     final workspace = _workspaceFile == null
         ? settings.folders[_workspaceRoot]
         : settings.workspace;
@@ -23367,12 +23390,152 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       key: key,
       sharedProfileKeys: settings.sharedProfileKeys,
     );
-    final edit = id == defaultFileIconThemeId && scope == SettingsJsonScope.user
-        ? const JsoncPropertyEdit.remove([key])
-        : JsoncPropertyEdit.set(const [key], id);
+    final edit = id == defaultId && scope == SettingsJsonScope.user
+        ? JsoncPropertyEdit.remove([key])
+        : JsoncPropertyEdit.set([key], id);
     await _updateSettingsJson(SettingsJsonWrite(scope, edit));
     if (mounted && !_disposing) {
       _reloadExplorerSettings(paths: {target.path});
+    }
+  }
+
+  Future<List<ProductIconThemeContribution>> _readProductIconThemes(String profileId) async {
+    try {
+      final state = await _profileStore.loadExtensions(profileId);
+      return await readLocalProductIconThemes(_profileStore.localExtensionsDirectory, state);
+    } on Exception {
+      return const [];
+    }
+  }
+
+  void _syncConfiguredProductIcons(String id) {
+    final address = (id: id, profileId: _activeProfileId);
+    if (_configuredProductIconAddress == address) return;
+    _configuredProductIconAddress = address;
+    final request = ++_productIconRequest;
+    _configuredProductIcons = ProductIconTheme.defaults;
+    if (id == defaultProductIconThemeId) return;
+
+    Future<void> load() async {
+      final choices = await _readProductIconThemes(address.profileId);
+      final entry = choices.where((item) => item.id == id).firstOrNull;
+      if (entry == null || !mounted || _disposing ||
+          request != _productIconRequest) {
+        return;
+      }
+      final theme = await ProductIconTheme.load(entry);
+      if (mounted && !_disposing &&
+          request == _productIconRequest &&
+          !identical(theme, _configuredProductIcons)) {
+        setState(() => _configuredProductIcons = theme);
+      }
+    }
+
+    unawaited(load());
+  }
+
+  Future<void> _selectProductIconTheme([Object? origin]) async {
+    if (_productIconThemePickerOpen || _core == null) return;
+    _productIconThemePickerOpen = true;
+    final restoreFocus = origin is ({FocusNode? focus})
+        ? origin.focus
+        : QuickInput.externalFocus();
+    final roots = _workspaceRoots;
+    final workspacePath = _workspaceFile?.path;
+    final settingsPath = _userSettingsPath;
+    final profileId = _activeProfileId;
+    bool isCurrent() =>
+        mounted && !_disposing && !_closingWorkbenchWindow &&
+        !_replacingWorkbenchFolder && identical(roots, _workspaceRoots) &&
+        workspacePath == _workspaceFile?.path && settingsPath == _userSettingsPath &&
+        profileId == _activeProfileId;
+
+    Timer? previewTimer;
+    var previewRevision = 0;
+    void cancelPreview() {
+      previewRevision++;
+      previewTimer?.cancel();
+    }
+
+    try {
+      final catalog = await _readProductIconThemes(profileId);
+      if (!mounted || !isCurrent()) return;
+      final themes = {for (final entry in catalog) entry.id: entry};
+      final configuredId = _currentExplorerSettings.productIconTheme;
+      final currentId = themes.containsKey(configuredId) ? configuredId : defaultProductIconThemeId;
+      String? acceptedId;
+      ({String id, Future<ProductIconTheme> load})? latest;
+      Future<ProductIconTheme> loadChoice(String id) {
+        if (latest case (id: final previous, load: final load) when previous == id) {
+          return load;
+        }
+        final entry = themes[id];
+        final load = entry == null
+            ? Future.value(ProductIconTheme.defaults)
+            : ProductIconTheme.load(entry);
+        latest = (id: id, load: load);
+        return load;
+      }
+
+      void preview(String id) {
+        cancelPreview();
+        final revision = previewRevision;
+        previewTimer = Timer(const Duration(milliseconds: 200), () async {
+          if (!isCurrent()) return;
+          final theme = await loadChoice(id);
+          if (isCurrent() && revision == previewRevision) {
+            setState(() => _previewProductIcons = theme);
+          }
+        });
+      }
+
+      QuickItem item(String id, String label, {String? description}) => QuickItem(
+        label: label,
+        description: description,
+        initiallyActive: id == currentId,
+        onPreview: () => preview(id),
+        onRun: () async => acceptedId = id,
+      );
+      await QuickInput.show(
+        context,
+        hint: '选择产品图标主题（上下键预览）',
+        items: [
+          const QuickItem(label: '产品图标主题', kind: QuickItemKind.separator),
+          item(defaultProductIconThemeId, 'Default'),
+          for (final entry in catalog)
+            item(entry.id, entry.label, description: entry.description ?? entry.id),
+        ],
+        topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
+        restoreFocus: restoreFocus,
+        dismissForKeyEvent: _quickInputFocusTransfer,
+        onValueChanged: (_) => preview(currentId),
+        onClose: cancelPreview,
+      );
+      if (acceptedId case final id? when isCurrent()) {
+        final theme = await loadChoice(id);
+        if (!isCurrent()) return;
+        await _saveSelectedIconTheme(productIconThemeSettingKey, id, defaultProductIconThemeId);
+        if (isCurrent() && _currentExplorerSettings.productIconTheme == id) {
+          setState(() {
+            _configuredProductIconAddress = (id: id, profileId: profileId);
+            _productIconRequest++;
+            _configuredProductIcons = theme;
+          });
+        }
+      }
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法切换产品图标主题：$error',
+        source: '首选项',
+        sourceId: 'alula.productIconTheme',
+      );
+    } finally {
+      cancelPreview();
+      _productIconThemePickerOpen = false;
+      if (mounted && !_disposing && _previewProductIcons != null) {
+        setState(() => _previewProductIcons = null);
+      }
     }
   }
 
@@ -39405,9 +39568,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ),
     );
-    return FileIconThemeScope(
-      themeId: fileIconThemeId,
-      child: workbench,
+    _syncConfiguredProductIcons(_currentExplorerSettings.productIconTheme);
+    return ProductIconThemeScope(
+      theme: _previewProductIcons ?? _configuredProductIcons,
+      child: FileIconThemeScope(themeId: fileIconThemeId, child: workbench),
     );
   }
 
@@ -40429,8 +40593,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       child: Padding(
         padding: EdgeInsets.only(left: 5, right: label == null ? 0 : 4),
         child: label == null
-            ? Icon(
-                ProductIcons.resolve('circle-filled'),
+            ? ProductIcon(
+                'circle-filled',
                 size: 14,
                 color: color.withValues(alpha: 0.4),
               )
@@ -40512,8 +40676,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 child: IconButton(
                   key: const ValueKey('outline-tree-toggle'),
                   tooltip: allCollapsed ? '展开全部符号' : '折叠全部符号',
-                  icon: Icon(
-                    ProductIcons.resolve(allCollapsed ? 'expand-all' : 'collapse-all'),
+                  icon: ProductIcon(
+                    allCollapsed ? 'expand-all' : 'collapse-all',
                     size: 16,
                   ),
                   visualDensity: VisualDensity.compact,
@@ -40529,16 +40693,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   iconSize: 16,
                   isSelected: _outlineFollowCursor,
                   onPressed: () => _runCommand(_outlineFollowCursorCommandId),
-                  icon: Icon(ProductIcons.resolve('target')),
-                  selectedIcon: Icon(ProductIcons.resolve('target'),
-                      color: Colors.lightBlueAccent),
+                  icon: const ProductIcon('target'),
+                  selectedIcon: const ProductIcon('target', color: Colors.lightBlueAccent),
                 ),
               ),
               TextFieldTapRegion(
                 child: PopupMenuButton<Object>(
                   key: const ValueKey('outline-sort'),
                   tooltip: '大纲更多操作',
-                  icon: Icon(ProductIcons.resolve('toolbar-more'), size: 16),
+                  icon: const ProductIcon('toolbar-more', size: 16),
                   onSelected: (action) => _runCommand(
                       action is DocumentSymbolSort
                           ? _outlineSortActions[action]!.id
@@ -40815,7 +40978,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'static' || 'type' => ('symbol-variable', blue),
       _ => ('symbol-variable', neutral),
     };
-    return Icon(ProductIcons.resolve(iconId), color: color, size: 16);
+    return ProductIcon(iconId, color: color, size: 16);
   }
 
   static String _outlineKindBadge(String kind) => switch (kind) {
@@ -42468,7 +42631,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           tooltip: label,
                           padding: EdgeInsets.zero,
                           onPressed: () => _runCommand(command),
-                          icon: Icon(ProductIcons.resolve(iconId), size: 15),
+                          icon: ProductIcon(iconId, size: 15),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -42480,7 +42643,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         tooltip: '刷新资源管理器',
                         padding: EdgeInsets.zero,
                         onPressed: () => _runCommand(_explorerRefresh),
-                        icon: Icon(ProductIcons.resolve('refresh'), size: 15),
+                        icon: const ProductIcon('refresh', size: 15),
                         visualDensity: VisualDensity.compact,
                       ),
                     ),
@@ -42489,7 +42652,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     child: IconButton(
                       tooltip: '打开文件夹',
                       onPressed: () => _runCommand('file.openFolder'),
-                      icon: Icon(ProductIcons.resolve('folder-opened'), size: 15),
+                      icon: const ProductIcon('folder-opened', size: 15),
                       visualDensity: VisualDensity.compact,
                     ),
                   ),
@@ -45858,7 +46021,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           key: ValueKey('unlock-editor-group-${g.region}'),
           tooltip: '解锁编辑器组',
           onPressed: () => _setEditorGroupLocked(g, false),
-          icon: Icon(ProductIcons.resolve('lock'), size: 16),
+          icon: const ProductIcon('lock', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (_layout.maximizedEditorRegion == g.region)
@@ -45867,7 +46030,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           tooltip: '还原编辑器组',
           onPressed: () =>
               _runCommand('workbench.action.toggleMaximizeEditorGroup'),
-          icon: Icon(ProductIcons.resolve('screen-normal'), size: 16),
+          icon: const ProductIcon('screen-normal', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (!defaultTabMode || g.region == _focusedRegion)
@@ -45878,7 +46041,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ? 'workbench.action.splitEditorDown'
                 : 'editor.split',
           ),
-          icon: Icon(ProductIcons.resolve('split-horizontal'), size: 16),
+          icon: const ProductIcon('split-horizontal', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (!showGroupMenu)
@@ -45887,7 +46050,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           onPressed: _commands.isEnabled('lsp.start')
               ? () => _runCommand('lsp.start')
               : null,
-          icon: Icon(ProductIcons.resolve(_lspReady ? 'pass' : 'run'), size: 16),
+          icon: ProductIcon(_lspReady ? 'pass' : 'run', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       IconButton(
@@ -45895,14 +46058,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         onPressed: _commands.isEnabled('editor.completion')
             ? () => _runCommand('editor.completion')
             : null,
-        icon: Icon(ProductIcons.resolve('lightbulb'), size: 16),
+        icon: const ProductIcon('lightbulb', size: 16),
         visualDensity: VisualDensity.compact,
       ),
       if (g.docs.length > 1)
         PopupMenuButton<int>(
           key: ValueKey('editor-tab-overflow-${g.region}'),
           tooltip: '显示编辑器（最近使用）与校验一致性',
-          icon: Icon(ProductIcons.resolve('checklist'), size: 16),
+          icon: const ProductIcon('checklist', size: 16),
           style: IconButton.styleFrom(
             visualDensity: VisualDensity.compact,
           ),
@@ -45982,11 +46145,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 key: ValueKey('editor-tab-overflow-verify-${g.region}'),
                 value: -1,
                 enabled: _commands.isEnabled('editor.verifyIntegrity'),
-                child: Row(
+                child: const Row(
                   children: [
-                    Icon(ProductIcons.resolve('checklist'), size: 16),
-                    const SizedBox(width: 12),
-                    const Text('校验一致性'),
+                    ProductIcon('checklist', size: 16),
+                    SizedBox(width: 12),
+                    Text('校验一致性'),
                   ],
                 ),
               ),
@@ -45999,14 +46162,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           onPressed: _commands.isEnabled('editor.verifyIntegrity')
               ? () => _runCommand('editor.verifyIntegrity')
               : null,
-          icon: Icon(ProductIcons.resolve('checklist'), size: 16),
+          icon: const ProductIcon('checklist', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (showGroupMenu)
         PopupMenuButton<String>(
           key: ValueKey('editor-group-more-actions-${g.region}'),
           tooltip: '更多操作',
-          icon: Icon(ProductIcons.resolve('toolbar-more'), size: 16),
+          icon: const ProductIcon('toolbar-more', size: 16),
           style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
           itemBuilder: (_) => [
             const PopupMenuItem(
@@ -53682,6 +53845,7 @@ typedef _ExplorerSettings = ({
   bool compact,
   WorkspaceConfiguration configuration,
   String? fileIconTheme,
+  String productIconTheme,
   ColorThemeSettings colorThemes,
   ExplorerSort sort,
   ExplorerAutoReveal autoReveal,
