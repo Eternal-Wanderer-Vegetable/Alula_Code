@@ -838,10 +838,20 @@ jobs:
         run: flutter pub get
         working-directory: app
       - name: Verify macOS desktop menu keyboard settings
+        id: macos_menu_keyboard_settings
+        timeout-minutes: 15
         run: >-
-          flutter test --no-pub -d macos --reporter expanded
+          flutter test --no-pub -d macos --no-enable-impeller --verbose
           integration_test/menu_keyboard_settings_desktop_test.dart
         working-directory: app
+      - name: Report macOS keyboard test process failures
+        if: failure() && steps.macos_menu_keyboard_settings.outcome == 'failure'
+        run: |
+          reports="$HOME/Library/Logs/DiagnosticReports"
+          if [[ -d "$reports" ]]; then
+            find "$reports" -maxdepth 1 -name 'alula_app*.ips' -mmin -20 \
+              -exec grep -E -m 4 '"procName"|"exception"|"termination"|"faultingThread"' {} \;
+          fi
       - name: Build macOS Release bundle
         id: macos_release
         run: flutter build macos --release --no-pub

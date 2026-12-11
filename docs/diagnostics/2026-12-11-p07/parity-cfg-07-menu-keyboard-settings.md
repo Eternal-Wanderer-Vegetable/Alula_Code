@@ -15,7 +15,7 @@
 
 `parity-cfg-07-menu-keyboard-settings` 通过实际 Workbench 设置读取入口切换四种组合。验证菜单命令与用户绑定的 Alt+F 不会并行触发，Escape 关闭菜单并恢复原编辑器焦点。重建工作台复验磁盘设置。macOS 测试把两个值分别写成启用与停用后重建工作台，核对设置目录中未注册、应用端两个开关均不启用、菜单通过原生入口显示，以及 Option 和 Option+F 不抢占编辑器焦点。标题栏独立用例还覆盖暂时隐藏菜单的 Alt 唤出；原有的矩形拖选与焦点撤销用例一起复跑。
 
-Windows 桌面集成用例运行 Flutter 桌面进程，将按键送入应用实际的焦点和快捷键路由。Linux 与 macOS 的同一用例接入 Platform Availability 的桌面作业，结果随 PR 检查留存。
+Windows 桌面集成用例运行 Flutter 桌面进程，将按键送入应用实际的焦点和快捷键路由。Linux 与 macOS 的同一用例接入 Platform Availability 的桌面作业，结果随 PR 检查留存。macOS 托管用例主动显示测试窗口，并为该用例启用 Skia，保留失败时的进程诊断。
 
 工作区信任回归需要用 Alt+F 打开 File 菜单。该用例显式使用 Windows 平台，符合实际适用范围。
 
