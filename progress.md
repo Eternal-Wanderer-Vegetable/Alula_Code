@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-09 / feat-029 光标词元与作用域检查器（Issue #255）
+
+- 固定开发者命令检查当前版本的语法和语义词元。原生对照覆盖嵌套键、空白、主题切换、带修饰符的 Rust 词元以及关闭行为。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-token-scope-inspector.md)
+
 ### P07 THM-06 / feat-029 语义开关与语法回退（Issue #254）
 
 - 当前语义和语法范围按属性叠加。固定版逐位置对照覆盖启用、禁用、部分样式、无匹配及旧响应到达后的绘制。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-syntax-fallback.md)
@@ -3231,6 +3235,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 ```
 
 ## Next（下一步，按 docs/03）
+
+- SRC-06 搜索上限测试将 `session.json` 放在搜索根目录。若会话写入先于 ripgrep 枚举，搜索词会出现在额外文件中。#255 的复验将该测试单独运行，后续维护测试时可把会话状态放到搜索根外。
 
 - 大纲标签提示短时间再次悬停的固定版延迟差异，见 P05.466 的位置补充记录。
 

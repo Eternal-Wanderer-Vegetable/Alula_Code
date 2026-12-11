@@ -30,6 +30,32 @@ class TextMateTheme {
     return scopes is List ? resolve(scopes.cast<String>()).style : null;
   }
 
+  ({String selector, Color? foreground, String? fontStyle})? ruleAt(
+    int? index,
+    List<String> scopes,
+  ) {
+    if (index == null) return null;
+    final rule = _rules.where((rule) => rule.index == index).firstOrNull;
+    if (rule == null) return null;
+    var selector = rule.selectors.first;
+    var best = -1;
+    for (final candidate in rule.selectors) {
+      final parser = _SelectorParser(candidate);
+      parser.parse(onMatch: (branch, matcher) {
+        final score = matcher(scopes);
+        if (score >= best) {
+          selector = branch;
+          best = score;
+        }
+      });
+    }
+    return (
+      selector: selector,
+      foreground: rule.foreground,
+      fontStyle: rule.fontStyle,
+    );
+  }
+
   TextMateTokenStyle resolve(List<String> scopes) {
     final key = scopes.join(' ');
     final cached = _cache[key];
@@ -82,9 +108,11 @@ class TextMateTheme {
 }
 
 class _ScopeRule {
-  const _ScopeRule(this.index, this.matchers, this.foreground, this.fontStyle);
+  const _ScopeRule(this.index, this.selectors, this.matchers, this.foreground,
+      this.fontStyle);
 
   final int index;
+  final List<String> selectors;
   final List<_ScopeMatcher> matchers;
   final Color? foreground;
   final String? fontStyle;
@@ -109,6 +137,7 @@ class _ScopeRule {
     if (matchers.isEmpty) return null;
     return _ScopeRule(
       index,
+      selectors.toList(growable: false),
       matchers,
       foreground,
       fontStyle is String ? fontStyle : null,
@@ -130,6 +159,16 @@ Color parseThemeTokenColor(String value) {
 
   final alpha = value.length == 5 || value.length == 9 ? channel(3) : 255;
   return Color.fromARGB(alpha, channel(0), channel(1), channel(2));
+}
+
+String formatThemeTokenColor(Color color) {
+  final argb = color.toARGB32();
+  final alpha = argb >> 24;
+  final rgb = argb & 0xffffff;
+  final digits = alpha == 255
+      ? rgb.toRadixString(16).padLeft(6, '0')
+      : ((rgb << 8) | alpha).toRadixString(16).padLeft(8, '0');
+  return '#${digits.toUpperCase()}';
 }
 
 int _bestScopeMatch(List<_ScopeMatcher> matchers, List<String> scopes) {
@@ -160,26 +199,34 @@ int _matchScopeNames(List<String> names, List<String> scopes) {
 }
 
 class _SelectorParser {
-  _SelectorParser(String selector)
-      : _tokens = _lexer
-            .allMatches(selector)
-            .map((match) => match.group(0)!)
-            .toList(growable: false);
+  _SelectorParser(this._selector)
+      : _tokens = _lexer.allMatches(_selector).toList(growable: false);
 
   static final _lexer = RegExp(r'[LR]:|[\w.:][\w.:\-]*|[,|()\-]');
   static final _name = RegExp(r'^[\w.:]');
-  final List<String> _tokens;
+  final String _selector;
+  final List<RegExpMatch> _tokens;
   int _index = 0;
 
-  String? get _current => _index < _tokens.length ? _tokens[_index] : null;
+  String? get _current =>
+      _index < _tokens.length ? _tokens[_index].group(0) : null;
 
-  List<_ScopeMatcher> parse() {
+  List<_ScopeMatcher> parse({
+    void Function(String selector, _ScopeMatcher matcher)? onMatch,
+  }) {
     final matchers = <_ScopeMatcher>[];
     do {
+      final start = _index;
       // VS Code parses these priority markers but does not use them in
       // ColorThemeData's ordering of token theme rules.
       if (_current == 'L:' || _current == 'R:') _index++;
-      if (_conjunction() case final matcher?) matchers.add(matcher);
+      if (_conjunction() case final matcher?) {
+        matchers.add(matcher);
+        onMatch?.call(
+          _selector.substring(_tokens[start].start, _tokens[_index - 1].end),
+          matcher,
+        );
+      }
       if (_current != ',') break;
       _index++;
     } while (_current != null);
