@@ -131,6 +131,7 @@ import 'open_editors_selection.dart';
 import 'open_editors_sort_order.dart';
 import 'outline_view_state.dart';
 import 'breadcrumb_navigation.dart';
+import 'breadcrumb_settings.dart';
 import 'call_hierarchy.dart';
 import 'definition_peek.dart';
 import 'diagnostic_navigation_peek.dart';
@@ -1101,7 +1102,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final FocusNode _openEditorsDirtyCountFocus =
       FocusNode(debugLabel: 'open-editors-dirty-count');
   final BreadcrumbNavigationController _breadcrumbs = BreadcrumbNavigationController();
-  bool _breadcrumbsEnabled = true;
+  static const _breadcrumbsEnabledSetting = 'breadcrumbs.enabled';
+  var _breadcrumbSettings = (
+    enabled: true,
+    filePath: BreadcrumbPathMode.on,
+    symbolPath: BreadcrumbPathMode.on,
+  );
+  bool? _legacyBreadcrumbsEnabled;
+  bool get _breadcrumbsEnabled => _breadcrumbSettings.enabled;
   bool _breadcrumbPickerOpen = false;
   bool _breadcrumbPickerFocused = false;
   BreadcrumbPickerRoute? _breadcrumbPickerRoute;
@@ -2009,7 +2017,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _chooseModalEditorMode,
     );
     reg('breadcrumbs.toggle', '查看', '切换面包屑',
-        () async => _setBreadcrumbsEnabled(!_breadcrumbsEnabled));
+        () => _writeBreadcrumbsEnabled(!_breadcrumbsEnabled));
     reg('breadcrumbs.toggleToOn', '面包屑', '开启并选择面包屑',
         _enableAndSelectBreadcrumbs);
     reg('breadcrumbs.focus', '面包屑', '聚焦面包屑',
@@ -5952,7 +5960,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'settingsFolderScope': _workspaceRoots.isUntitled,
       'config.breadcrumbs.enabled': _breadcrumbsEnabled,
       'breadcrumbsPossible': active?.path != null,
-      'breadcrumbsVisible': _breadcrumbsEnabled && active?.path != null,
+      'breadcrumbsVisible': _breadcrumbsEnabled && active?.path != null &&
+          (_breadcrumbSettings.filePath != BreadcrumbPathMode.off ||
+              _breadcrumbSettings.symbolPath != BreadcrumbPathMode.off),
       'breadcrumbsActive': _breadcrumbsEnabled && _breadcrumbs.isActive,
       'breadcrumbsPickerOpen': _breadcrumbPickerOpen,
       'breadcrumbsPickerFocused': _breadcrumbPickerFocused,
@@ -9642,7 +9652,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'workbench.startupEditor': _showWelcomeOnStartup ? 'welcomePage' : 'none',
         'lockedScrolling': _lockedScrolling,
         if (_splitInGroupVertical) 'splitInGroupVertical': true,
-        'breadcrumbs.enabled': _breadcrumbsEnabled,
+        if (_legacyBreadcrumbsEnabled case final enabled?)
+          _breadcrumbsEnabledSetting: enabled,
         'gotoLine.useZeroBasedOffset': _gotoZeroBasedOffset,
         if (_workspaceRoot != null) 'workspace': _workspaceRoot,
         if (_workspaceFile case final file?) 'workspaceFile': file.path,
@@ -9761,6 +9772,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       _applyZenConfiguration(initial: true);
       _applyOpenEditorsSortConfiguration();
+      _applyBreadcrumbConfiguration();
       if (widget.useDesktopStartupEditor &&
           _showWelcomeOnStartup &&
           widget.autoFolder == null &&
@@ -9919,7 +9931,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final legacyWelcomeVisible = data['welcomeVisible'] == true;
     _lockedScrolling = data['lockedScrolling'] == true;
     _splitInGroupVertical = data['splitInGroupVertical'] == true;
-    _breadcrumbsEnabled = data['breadcrumbs.enabled'] != false;
+    if (data[_breadcrumbsEnabledSetting] case final bool enabled) {
+      _legacyBreadcrumbsEnabled = enabled;
+    }
     _gotoZeroBasedOffset = data['gotoLine.useZeroBasedOffset'] == true;
     try {
       final groupsRaw = data['groups'];
@@ -18523,6 +18537,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _loadFindHistoryForWorkspace(path);
     _applyZenConfiguration(workspaceChanged: centeredWorkspaceChanged);
     _applyOpenEditorsSortConfiguration();
+    _applyBreadcrumbConfiguration();
     _attachWorkspaceWatcher();
     _updateLanguageServicePolling();
     if (restartPrimary) _startResourceMonitoring();
@@ -21622,6 +21637,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
     _applyZenConfiguration();
     _applyOpenEditorsSortConfiguration();
+    _applyBreadcrumbConfiguration();
   }
 
   _ExplorerSiblingNests _explorerSiblingNests(
@@ -45359,23 +45375,75 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return _auxiliaryTabDropTarget(g, body);
   }
 
-  void _setBreadcrumbsEnabled(bool enabled) {
-    if (_breadcrumbsEnabled == enabled) return;
-    if (!enabled && _breadcrumbs.isActive) _breadcrumbs.selectEditor();
-    setState(() => _breadcrumbsEnabled = enabled);
+  void _applyBreadcrumbConfiguration() {
+    final layers = _currentExplorerSettings.configuration.forResource();
+    final enabled = layers.inspect(_breadcrumbsEnabledSetting);
+    final useLegacy = enabled.source == ConfigurationLayer.defaults;
+    final settings = (
+      enabled: (useLegacy ? _legacyBreadcrumbsEnabled : null) ??
+          (enabled.value != false),
+      filePath: BreadcrumbPathMode.parse(layers.getValue('breadcrumbs.filePath')),
+      symbolPath:
+          BreadcrumbPathMode.parse(layers.getValue('breadcrumbs.symbolPath')),
+    );
+    if (!useLegacy && _legacyBreadcrumbsEnabled != null) {
+      _legacyBreadcrumbsEnabled = null;
+      _scheduleStateSave();
+    }
+    if (_breadcrumbSettings == settings) return;
+    _breadcrumbSettings = settings;
+    if (_breadcrumbs.isActive) {
+      final route = _breadcrumbPickerRoute;
+      if (route == null || route.isCurrent) {
+        _breadcrumbs.selectEditor();
+      } else {
+        _breadcrumbs.cancelPicker?.call();
+      }
+    }
     _syncCommandContext();
-    _scheduleStateSave();
+  }
+
+  Future<void> _writeBreadcrumbsEnabled(bool enabled) async {
+    final source = _currentExplorerSettings.configuration
+        .forResource()
+        .inspect(_breadcrumbsEnabledSetting)
+        .source;
+    try {
+      await _updateSettingsJson(SettingsJsonWrite(
+        source == ConfigurationLayer.workspace
+            ? SettingsJsonScope.workspace
+            : SettingsJsonScope.user,
+        JsoncPropertyEdit.set([_breadcrumbsEnabledSetting], enabled),
+      ));
+    } on FormatException {
+      // The settings writer reports errors that can be fixed in Settings JSON.
+      return;
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法保存面包屑可见性：$error',
+        source: '首选项',
+        sourceId: 'alula.settings',
+      );
+      return;
+    }
+    if (mounted && !_disposing) _reloadExplorerSettings();
   }
 
   Future<void> _enableAndSelectBreadcrumbs() async {
-    if (!_breadcrumbsEnabled) {
-      _setBreadcrumbsEnabled(true);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (!mounted || _disposing || !_breadcrumbsEnabled) return;
     final group = _focused;
     final active = group.active;
     if (active == null) return;
+    if (!_breadcrumbsEnabled) {
+      await _writeBreadcrumbsEnabled(true);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (!mounted ||
+        _disposing ||
+        !_breadcrumbsEnabled ||
+        !identical(_groups[_focusedRegion], group) ||
+        !identical(group.active, active)) {
+      return;
+    }
     final documentKey = '${active.id}#${active.doc.version}';
     final staleSymbols = group.breadcrumbSymbolDocumentKey == documentKey &&
         group.breadcrumbSymbolPath.isNotEmpty &&
@@ -45413,15 +45481,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (parent == path) break;
       path = parent;
     }
-    final pathSegments = paths.reversed.toList(growable: false);
+    final pathSegments = _breadcrumbSettings.filePath.visible(
+      paths.reversed.toList(growable: false),
+    );
     final symbolDocumentKey = '${active.id}#${active.doc.version}';
-    if (_focusedRegion != g.region &&
+    if (_breadcrumbSettings.symbolPath != BreadcrumbPathMode.off &&
+        _focusedRegion != g.region &&
         g.breadcrumbSymbolDocumentKey != symbolDocumentKey) {
       _scheduleInactiveBreadcrumbSymbols(g);
     }
-    final symbolPath = g.breadcrumbSymbolDocumentKey == symbolDocumentKey
-        ? g.breadcrumbSymbolPath
-        : const <BreadcrumbSymbolPathEntry>[];
+    final symbolPath = _breadcrumbSettings.symbolPath.visible(
+      g.breadcrumbSymbolDocumentKey == symbolDocumentKey
+          ? g.breadcrumbSymbolPath
+          : const <BreadcrumbSymbolPathEntry>[],
+    );
     final segments = [
       for (final path in pathSegments)
         p.basename(path).isEmpty
@@ -45429,16 +45502,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             : p.basename(path),
       for (final symbol in symbolPath) symbol.name,
     ];
-    return Container(
-      key: ValueKey('breadcrumb-${g.region}'),
-      height: 22,
-      color: colors['breadcrumb.background'],
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      alignment: Alignment.centerLeft,
-      child: BreadcrumbNavigation(
+    final Widget trail;
+    if (segments.isEmpty) {
+      trail = Text(
+        '无可用路径或符号',
+        style: TextStyle(color: colors['breadcrumb.foreground'], fontSize: 12),
+      );
+    } else {
+      trail = BreadcrumbNavigation(
         key: ValueKey('breadcrumb-navigation-${g.region}'),
         region: g.region,
-        resource: (active, filePath, root),
+        resource: (active, filePath, root, _breadcrumbSettings),
         segments: segments,
         editorSegmentIndex: pathSegments.length - 1,
         controller: _breadcrumbs,
@@ -45467,18 +45541,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
           final directory = pathSegments[index];
           final node = TreeNode(
-              name: p.basename(directory), path: directory, isDir: true);
+            name: p.basename(directory),
+            path: directory,
+            isDir: true,
+          );
           await _showBreadcrumbFolderPicker(g, node);
         },
         onSelectEditor: () {
-          if (!identical(_groups[g.region], g) || !identical(g.active, active)) {
+          if (!identical(_groups[g.region], g) ||
+              !identical(g.active, active)) {
             return;
           }
           setState(() => _focusedRegion = g.region);
           _focusNodeFor(g, active).requestFocus();
           _syncCommandContext();
         },
-      ),
+      );
+    }
+    return Container(
+      key: ValueKey('breadcrumb-${g.region}'),
+      height: 22,
+      color: colors['breadcrumb.background'],
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      alignment: Alignment.centerLeft,
+      child: trail,
     );
   }
 

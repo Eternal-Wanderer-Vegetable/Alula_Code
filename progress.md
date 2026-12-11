@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 CFG-07 / feat-029 路径与符号面包屑设置（Issue #264）
+
+- 文件路径与符号路径分别应用三种配置。设置界面和命令写入可见性，复验选择器初选、跨组回焦和无符号文档的文件选择。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-settings.md)
+
 ### P07 CFG-07 / feat-029 Open Editors 排序设置（Issue #263）
 
 - 配置文件、Settings 和列表菜单使用同一排序设置。固定版运行三种排序，工作台复验同名文件、草稿、多组、选中项与重置后的标签顺序。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-open-editors-sort-setting.md)
