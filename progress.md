@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 CFG-07 / feat-029 面包屑呈现（Issue #265）
+
+- 面包屑应用文件、符号图标及可用的编辑器类型；复制命令读取资源和语言分隔符。复验宽窗、窄窗溢出和键盘焦点。[验收与截图](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-presentation.md)
+
 ### P07 CFG-07 / feat-029 路径与符号面包屑设置（Issue #264）
 
 - 文件路径与符号路径分别应用三种配置。设置界面和命令写入可见性，复验选择器初选、跨组回焦和无符号文档的文件选择。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-settings.md)
