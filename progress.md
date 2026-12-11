@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 THM-10 / feat-029 发布包资源与离线渲染（Issue #257）
+
+- 对照固定版的发布包资源目录，逐项验证归属和随包声明。解包后的可执行文件使用清洁档案和受限网络执行主题切换、字体加载及语法渲染。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-release-resources.md)
+
 ### P07 THM-09 / feat-029 生成当前颜色主题（Issue #256）
 
 - 开发者命令生成可编辑 JSONC，逐行对照显式颜色、继承注释和 TextMate 规则。设置入口复验三类定制错误的范围、修复及源文件读回。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-generate-color-theme.md)

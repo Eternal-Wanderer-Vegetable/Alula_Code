@@ -4,8 +4,11 @@ Last Updated: 2026-12-11
 
 ## Current Objective
 
+- Issue #257 交付解包资源的归属、哈希、字体及离线渲染复验。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-release-resources.md)
+- 核对 #257 独立 PR 的最终提交、CI、Release、合并及 issue 状态，再从最新 `main` 开始 #258。
+
 - Issue #256 交付当前主题生成、设置定制诊断与保存读回。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-generate-color-theme.md)
-- 核对 #256 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #257。
+- #256 已由 [PR #356](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/356) 合入 main，issue 已关闭。
 
 - Issue #255 交付光标检查面板、规则来源、文档及主题变更验收。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-token-scope-inspector.md)
 - #255 已由 [PR #355](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/355) 合入 main，issue 已关闭。
@@ -1474,7 +1477,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #256 的 PR 和 issue 已合并关闭，再从最新 `main` 开始 #257。先读 docs/03、检查 GitNexus 索引与快速基线。
+- 核对 #257 的 CI 及 Release 检查、PR 合并和 issue 关闭。以最新 `main` 开始 #258，先读 docs/03 并检查 GitNexus 索引。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

@@ -47,6 +47,9 @@ flutter:
   assets:
     - assets/seti/vs-seti-icon-theme.json
     - assets/seti/LICENSE-SETI.md
+    - assets/seti/ThirdPartyNotices.txt
+    - assets/editor/NOTICE.md
+    - assets/editor/LICENSE-MaterialIcons.txt
     - assets/outline_symbols/LICENSE-CC-BY-4.0.txt
     - assets/outline_symbols/NOTICE.md
     - assets/default_keybindings/
@@ -58,6 +61,7 @@ flutter:
     - assets/bundled_file_icons/vs-minimal/images/
     - assets/bundled_file_icons/vscode-modern-icons/
     - assets/bundled_file_icons/vscode-modern-icons/images/
+    - assets/release_resources/catalog.json
   fonts:
     - family: AlulaSeti
       fonts:
