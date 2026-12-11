@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-11 更新）
 
+### P07 CFG-07 / feat-029 当前文档的粘贴配置（Issue #259）
+
+- 普通粘贴、覆写及格式选择读取当前根和语言的设置。实际桌面用例复用同一多格式样本，核对根路径、设置监听、一次撤销、分屏和保存字节。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-resource-paste-settings.md)
+- 下一步的相邻问题。分屏切换后，部分粘贴的格式提示因视图恢复了旧选区而消失。候选的两视图内容及活动视图光标仍已校验。
+
 ### P07 CFG-07 / feat-029 当前文档的缩进配置（Issue #258）
 
 - 有效设置按当前资源和语言加载，分屏共用宽度和模式。状态栏操作复用 Tab、转换、撤销及原子保存事务。Windows 原生双根用例核对选择器和 BOM／CRLF 回读。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-document-indentation.md)

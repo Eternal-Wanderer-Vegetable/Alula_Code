@@ -62,6 +62,7 @@ List<PasteAsOption> buildPasteAsOptions({
   required String? html,
   required String? uriList,
   required String? workspaceRoot,
+  String? Function(String uri)? workspaceRootForResource,
   List<String> preferences = const [],
 }) {
   final options = <PasteAsOption>[];
@@ -77,8 +78,8 @@ List<PasteAsOption> buildPasteAsOptions({
           : (uris.length > 1 ? 'Insert Paths' : 'Insert Path'),
       text: uris.map(_absoluteUriText).join(' '),
     ));
-    final relative = _relativeUris(uris, workspaceRoot);
-    if (relative != null && relative.isNotEmpty) {
+    final relative = _relativeUris(uris, workspaceRoot, workspaceRootForResource);
+    if (relative.isNotEmpty) {
       options.add(PasteAsOption(
         id: 'relativeUri',
         kind: 'uri.path.relative',
@@ -155,16 +156,21 @@ String _absoluteUriText(Uri uri) {
   }
 }
 
-List<String>? _relativeUris(List<Uri> uris, String? workspaceRoot) {
-  if (workspaceRoot == null || workspaceRoot.isEmpty) return null;
-  final normalizedRoot = _normalizePath(Directory(workspaceRoot).absolute.path);
-  final rootPrefix =
-      normalizedRoot.endsWith('/') ? normalizedRoot : '$normalizedRoot/';
-  final comparableRoot =
-      Platform.isWindows ? rootPrefix.toLowerCase() : rootPrefix;
+List<String> _relativeUris(
+  List<Uri> uris,
+  String? workspaceRoot,
+  String? Function(String uri)? workspaceRootForResource,
+) {
   final result = <String>[];
   for (final uri in uris) {
     if (uri.scheme != 'file') continue;
+    final root = workspaceRootForResource?.call(uri.toString()) ?? workspaceRoot;
+    if (root == null || root.isEmpty) continue;
+    final normalizedRoot = _normalizePath(Directory(root).absolute.path);
+    final rootPrefix =
+        normalizedRoot.endsWith('/') ? normalizedRoot : '$normalizedRoot/';
+    final comparableRoot =
+        Platform.isWindows ? rootPrefix.toLowerCase() : rootPrefix;
     late final String path;
     try {
       path = _normalizePath(uri.toFilePath(windows: Platform.isWindows));

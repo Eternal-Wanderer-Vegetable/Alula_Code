@@ -499,8 +499,8 @@ class WorkbenchPage extends StatefulWidget {
     this.documentSymbolRequest,
     this.savedCompareFileStat,
     this.beforeDocumentWrite,
-    this.overtypeOnPaste = true,
-    this.pasteAsConfiguration = const PasteAsConfiguration(),
+    this.overtypeOnPaste,
+    this.pasteAsConfiguration,
     this.findReplaceHistoryConfiguration =
         const FindReplaceHistoryConfiguration(),
     this.findReplaceHistoryStore,
@@ -586,14 +586,11 @@ class WorkbenchPage extends StatefulWidget {
   @visibleForTesting
   final Future<void> Function(String path)? beforeDocumentWrite;
 
-  /// Mirrors VS Code's editor.overtypeOnPaste default. User settings will be
-  /// wired into this editor option when P07 adds the settings store.
-  final bool overtypeOnPaste;
+  /// Overrides the document configuration when supplied by an embedding caller.
+  final bool? overtypeOnPaste;
 
-  /// Editor Paste As behavior. The settings store can hydrate this value when
-  /// the settings surface lands; command and keybinding behavior is available
-  /// independently of that UI.
-  final PasteAsConfiguration pasteAsConfiguration;
+  /// Overrides the document's Paste As options when supplied by a caller.
+  final PasteAsConfiguration? pasteAsConfiguration;
 
   /// Find/replace history options are hydrated by the settings store in P07.
   final FindReplaceHistoryConfiguration findReplaceHistoryConfiguration;
@@ -4272,11 +4269,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           doc.diskState == DiskDocumentState.readOnly) {
         return;
       }
-      if (_overtypeMode && widget.overtypeOnPaste) {
-        await _pasteOvertype(doc);
-      } else {
-        await _pasteDefault(doc);
-      }
+      await _pasteDefault(doc);
     }, enablement: 'editorTextFocus');
     reg('editor.action.selectAll', '编辑器', '全选', () async {
       final doc = _active;
@@ -15839,16 +15832,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syncCommandContext();
   }
 
+  Object? _pasteSetting(OpenDoc doc, String key) => _currentExplorerSettings
+      .configuration
+      .forResource(doc.uri)
+      .getValue(key, languageId: _documentLanguage(doc));
+
+  PasteAsConfiguration _pasteConfigurationFor(OpenDoc doc) =>
+      widget.pasteAsConfiguration ??
+      PasteAsConfiguration.fromSettings({
+        'editor.pasteAs.enabled': _pasteSetting(doc, 'editor.pasteAs.enabled'),
+        'editor.pasteAs.preferences':
+            _pasteSetting(doc, 'editor.pasteAs.preferences'),
+        'editor.pasteAs.showPasteSelector':
+            _pasteSetting(doc, 'editor.pasteAs.showPasteSelector'),
+      });
+
+  bool _overtypePasteEnabled(OpenDoc doc) =>
+      _overtypeMode &&
+      (widget.overtypeOnPaste ??
+          (_pasteSetting(doc, 'editor.overtypeOnPaste') != false));
+
   List<PasteAsOption> _pasteAsOptions(
+    OpenDoc doc,
     EditorPasteAsPayload payload, {
     bool automatic = false,
+    PasteAsConfiguration? configuration,
   }) {
     final options = buildPasteAsOptions(
       plainText: payload.hasPlainText ? payload.text : null,
       html: payload.html,
       uriList: payload.uriList,
       workspaceRoot: _workspaceRoot,
-      preferences: widget.pasteAsConfiguration.preferences,
+      workspaceRootForResource:
+          _currentExplorerSettings.configuration.rootForResource,
+      preferences: (configuration ?? _pasteConfigurationFor(doc)).preferences,
     );
     return automatic
         ? options.where((option) => option.id != 'html').toList(growable: false)
@@ -15887,7 +15904,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _pasteAs({String? providerId}) async {
-    if (!widget.pasteAsConfiguration.enabled) return;
+    if (widget.pasteAsConfiguration?.enabled == false) return;
     _lastPasteAsSession = null;
     final doc = _active;
     if (doc == null || doc.diskState == DiskDocumentState.readOnly) return;
@@ -15913,7 +15930,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         )) {
       return;
     }
-    final options = _pasteAsOptions(payload);
+    final options = _pasteAsOptions(doc, payload);
     if (providerId case final requested?) {
       final option = options
           .where((item) => item.id == requested || item.kind == requested)
@@ -15945,7 +15962,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _pasteAsText() async {
-    if (!widget.pasteAsConfiguration.enabled) return;
+    if (widget.pasteAsConfiguration?.enabled == false) return;
     _lastPasteAsSession = null;
     final doc = _active;
     if (doc == null || doc.diskState == DiskDocumentState.readOnly) return;
@@ -15990,14 +16007,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     _lastPasteAsSession = null;
+    final configuration = _pasteConfigurationFor(doc);
+    final wasCrossWindow = doc.crossWindowSelection != null;
+    final overtype = !wasCrossWindow && _overtypePasteEnabled(doc);
+    if (!configuration.enabled && wasCrossWindow) {
+      await _pasteCrossWindowSelection(doc);
+      return;
+    }
+    if (!configuration.enabled && overtype) {
+      await _pasteOvertype(doc);
+      return;
+    }
     _flushInput(doc, commitComposition: true);
     final expectedVersion = doc.doc.version;
     final expectedFocus = FocusManager.instance.primaryFocus;
     final selections = List<TextSelection>.unmodifiable(
       _pasteSelectionSnapshot(doc),
     );
-    final wasCrossWindow = doc.crossWindowSelection != null;
-    final payload = widget.pasteAsConfiguration.enabled
+    final payload = configuration.enabled
         ? await EditorClipboard.readForPasteAs()
         : await EditorClipboard.read().then(
             (plainText) => plainText == null
@@ -16016,8 +16043,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         )) {
       return;
     }
-    final options = _pasteAsOptions(payload, automatic: true);
+    final options = _pasteAsOptions(
+      doc,
+      payload,
+      automatic: true,
+      configuration: configuration,
+    );
     if (options.isEmpty) return;
+    if (overtype && options.first.kind == 'text.plain') {
+      await _pasteOvertype(
+        doc,
+        clipboardSnapshot: EditorClipboardPayload(
+          text: payload.text,
+          metadata: payload.metadata,
+        ),
+      );
+      return;
+    }
     await _applyPasteAsOption(
       doc,
       options.first,
@@ -16249,7 +16291,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _changePasteType({String? providerId}) async {
-    if (!widget.pasteAsConfiguration.enabled) return;
+    if (widget.pasteAsConfiguration?.enabled == false) return;
     final session = _lastPasteAsSession;
     final doc = _active;
     if (session == null || doc == null || session.documentId != doc.id) {
@@ -16266,7 +16308,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await _pasteAs(providerId: providerId);
       return;
     }
-    final options = _pasteAsOptions(session.payload);
+    final options = _pasteAsOptions(doc, session.payload);
     if (options.isEmpty) return;
     if (providerId case final requested?) {
       final option = options
@@ -16341,19 +16383,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _shouldShowPasteAsWidget(EditorGroup group) {
     final session = _lastPasteAsSession;
     final doc = group.active;
-    return widget.pasteAsConfiguration.enabled &&
-        widget.pasteAsConfiguration.showPasteSelector == 'afterPaste' &&
-        session != null &&
-        doc != null &&
-        identical(_active, doc) &&
-        session.documentId == doc.id &&
-        session.version == doc.doc.version &&
-        _pasteSelectionSnapshotMatches(
+    if (session == null ||
+        doc == null ||
+        !identical(_active, doc) ||
+        session.documentId != doc.id ||
+        session.version != doc.doc.version ||
+        !_pasteSelectionSnapshotMatches(
           doc,
           session.afterSelections,
           crossWindow: false,
-        ) &&
-        _pasteAsOptions(session.payload, automatic: true).length > 1;
+        )) {
+      return false;
+    }
+    final configuration = _pasteConfigurationFor(doc);
+    return configuration.enabled &&
+        configuration.showPasteSelector == 'afterPaste' &&
+        _pasteAsOptions(
+          doc,
+          session.payload,
+          automatic: true,
+          configuration: configuration,
+        ).length > 1;
   }
 
   Future<void> _pasteCrossWindowSelection(OpenDoc doc) async {
@@ -16612,7 +16662,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
-  Future<void> _pasteOvertype(OpenDoc doc) async {
+  Future<void> _pasteOvertype(
+    OpenDoc doc, {
+    EditorClipboardPayload? clipboardSnapshot,
+  }) async {
     if (doc.inputWindow.hasComposition) return;
     _flushInput(doc, commitComposition: true);
     final expectedVersion = doc.doc.version;
@@ -16644,7 +16697,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return true;
     }
 
-    final clipboard = await EditorClipboard.read();
+    final clipboard = clipboardSnapshot ?? await EditorClipboard.read();
     if (!mounted ||
         clipboard == null ||
         _active?.id != doc.id ||
@@ -32948,9 +33001,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             return KeyEventResult.handled;
           }
           if (commandModifier && !shift && key == LogicalKeyboardKey.keyV) {
-            unawaited(_overtypeMode && widget.overtypeOnPaste
-                ? _pasteOvertype(active!)
-                : _pasteCrossWindowSelection(active!));
+            unawaited(_pasteDefault(active!));
             return KeyEventResult.handled;
           }
           if (key == LogicalKeyboardKey.delete ||
@@ -33048,20 +33099,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             !shift &&
             !alt &&
             key == LogicalKeyboardKey.keyV &&
-            _overtypeMode &&
-            widget.overtypeOnPaste &&
-            !activeHasComposition &&
-            active != null) {
-          unawaited(_pasteOvertype(active));
-          return KeyEventResult.handled;
-        }
-        if (commandModifier &&
-            !shift &&
-            !alt &&
-            key == LogicalKeyboardKey.keyV &&
             !activeHasComposition &&
             active != null &&
-            widget.pasteAsConfiguration.enabled) {
+            (_pasteConfigurationFor(active).enabled ||
+                _overtypePasteEnabled(active))) {
           unawaited(_pasteDefault(active));
           return KeyEventResult.handled;
         }
