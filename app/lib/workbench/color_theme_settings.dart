@@ -1,6 +1,7 @@
 import '../configuration/configuration_defaults.dart';
 import '../configuration/configuration_layers.dart';
 import 'bundled_color_themes.dart';
+import 'generate_color_theme.dart';
 import 'semantic_token_theme.dart';
 import 'textmate_theme.dart';
 import 'workbench_color_customizations.dart';
@@ -97,6 +98,20 @@ class ColorThemeSettings {
     return resolved;
   }
 
+  String generateDocument(BundledColorTheme source) =>
+      generateColorThemeDocument(
+        source,
+        _customizations,
+        [
+          ...source.tokenColors,
+          ..._tokenColorRules(_tokenCustomizations, splitGroups: true),
+          ..._tokenColorRules(
+            themeScopedCustomizations(source.entry.id, _tokenCustomizations),
+            splitGroups: true,
+          ),
+        ],
+      );
+
   String? valueFor(String key) => _values[key];
 
   WorkbenchColors colorsFor(ColorThemeKind? systemKind) {
@@ -129,7 +144,7 @@ class ColorThemeSettings {
 }
 
 // The fixed Code OSS order places the shorthand groups before textMateRules.
-const _tokenGroupScopes = <String, List<String>>{
+const textMateTokenGroupScopes = <String, List<String>>{
   'comments': ['comment', 'punctuation.definition.comment'],
   'strings': ['string', 'meta.embedded.assembly'],
   'keywords': [
@@ -150,9 +165,11 @@ const _tokenGroupScopes = <String, List<String>>{
 };
 
 Iterable<Map<String, Object?>> _tokenColorRules(
-  Map<String, Object?> customizations,
-) sync* {
-  for (final MapEntry(key: group, value: scopes) in _tokenGroupScopes.entries) {
+  Map<String, Object?> customizations, {
+  bool splitGroups = false,
+}) sync* {
+  for (final MapEntry(key: group, value: scopes)
+      in textMateTokenGroupScopes.entries) {
     final settings = switch (customizations[group]) {
       final String foreground when foreground.isNotEmpty => {
           'foreground': foreground,
@@ -160,7 +177,14 @@ Iterable<Map<String, Object?>> _tokenColorRules(
       final Map<String, Object?> value => value,
       _ => null,
     };
-    if (settings != null) yield {'scope': scopes, 'settings': settings};
+    if (settings == null) continue;
+    if (splitGroups) {
+      for (final scope in scopes) {
+        yield {'scope': scope, 'settings': settings};
+      }
+    } else {
+      yield {'scope': scopes, 'settings': settings};
+    }
   }
   if (customizations['textMateRules'] case final List rules) {
     yield* rules.whereType<Map<String, Object?>>();

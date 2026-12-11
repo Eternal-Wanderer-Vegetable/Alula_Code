@@ -1884,6 +1884,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _toggleTokenInspector,
     );
     reg(
+      generateColorThemeCommandId,
+      'Developer',
+      generateColorThemeTitle,
+      _generateColorTheme,
+    );
+    reg(
       toggleLightDarkThemesCommandId,
       '首选项',
       '在浅色和深色主题间切换',
@@ -9713,7 +9719,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _noteActiveDocument(g, g.activeDocId);
       }
       for (final doc in _allDocs) {
-        if (supportsLocalEditorSyntax(doc.path)) {
+        if (supportsLocalEditorSyntax(doc.path ?? doc.name)) {
           _scheduleSyntaxRefresh(doc.id);
         }
       }
@@ -18259,6 +18265,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         target.activeDocId = id;
         _noteActiveDocument(target, id);
       });
+      if (supportsLocalEditorSyntax(untitled.name)) _scheduleSyntaxRefresh(id);
       _scheduleStateSave();
       _syncCommandContext();
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -28678,9 +28685,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _scheduleSyntaxRefresh(int docId) {
     final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
-    final docPath = doc?.path;
-    if (doc == null || docPath == null ||
-        (!doc.lspAttached && !supportsLocalEditorSyntax(docPath))) {
+    if (doc == null ||
+        (!doc.lspAttached && !supportsLocalEditorSyntax(doc.path ?? doc.name))) {
       return;
     }
     _syntaxRefreshTimers.remove(docId)?.cancel();
@@ -28688,16 +28694,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _syntaxRefreshTimers.remove(docId);
       if (!mounted) return;
       final current = _allDocs.where((item) => item.id == docId).firstOrNull;
-      final path = current?.path;
-      if (current == null || path == null) return;
+      if (current == null) return;
       if (current.lspAttached) unawaited(_refreshSemanticTokens(docId));
-      if (!supportsLocalEditorSyntax(path)) return;
+      if (!supportsLocalEditorSyntax(current.path ?? current.name)) return;
       try {
         final core = _core;
         if (core == null) return;
         // An attached provider already owns the URI. Setting it would cancel
         // its in-flight semantic token and definition requests.
-        if (current.uri case final uri? when !current.lspAttached) {
+        if (!current.lspAttached) {
+          final uri = current.uri ??
+              Uri(scheme: 'untitled', path: '/${current.name}').toString();
           core.lsp.setUri(docId, uri);
         }
         final syntax = core.lsp.syntax(docId);
@@ -32086,7 +32093,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<String?> _showSaveAsDialog(OpenDoc doc) {
     final root = _workspaceRoot ?? Directory.current.path;
-    final name = doc.isUntitled && !_isSearchEditor(doc) ? 'untitled.txt' : doc.name;
+    final name = doc.isUntitled &&
+            !_isSearchEditor(doc) &&
+            !doc.name.toLowerCase().endsWith('.jsonc')
+        ? 'untitled.txt'
+        : doc.name;
     final defaultPath = doc.path ?? p.join(root, name);
     return _showSavePathDialog(
       defaultPath,
@@ -47981,6 +47992,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  Future<void> _generateColorTheme() async {
+    final themeId = WorkbenchColors.of(context).id;
+    final settings = _currentExplorerSettings.colorThemes;
+    try {
+      final cached = _syntaxTheme;
+      final theme = cached != null && cached.entry.id == themeId
+          ? cached
+          : await (await ColorThemeCatalog.read()).loadTheme(themeId);
+      if (!mounted || _disposing) return;
+      await _newUntitledFile(
+        name: 'Color Theme-$_nextDocId.jsonc',
+        initialText: settings.generateDocument(theme),
+      );
+    } catch (error) {
+      if (!mounted || _disposing) return;
+      setState(() => _statusDetail = '生成颜色主题失败：$error');
+    }
+  }
+
   Future<void> _toggleTokenInspector() async {
     final field = _active?.inputFieldKey;
     if (field?.currentState == null) return;
@@ -48035,7 +48065,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
     final usesRustSyntax = active.path?.toLowerCase().endsWith('.rs') == true;
-    final hasLocalSyntax = supportsLocalEditorSyntax(active.path);
+    final hasLocalSyntax = supportsLocalEditorSyntax(active.path ?? active.name);
     final localSyntaxTokens = hasLocalSyntax
         ? _syntaxByDoc[active.id] ?? const <Map<String, Object?>>[]
         : const <Map<String, Object?>>[];
@@ -48050,9 +48080,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final textMateTheme = syntaxTheme == null
         ? null
         : settings.colorThemes.textMateTokensFor(syntaxTheme);
-    final language = active.path == null
-        ? 'plaintext'
-        : _languageIdOf(active.path!);
+    final syntaxPath = active.path ?? active.name;
+    final language = syntaxPath.toLowerCase().endsWith('.jsonc')
+        ? 'jsonc'
+        : _languageIdOf(syntaxPath);
     SemanticTokenTheme? semanticTheme;
     var semanticEnabled = false;
     if (active.lspAttached &&

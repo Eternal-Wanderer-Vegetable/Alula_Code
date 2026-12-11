@@ -1,0 +1,66 @@
+{
+  "workbench.startupEditor": "none",
+  "telemetry.telemetryLevel": "off",
+  "security.workspace.trust.enabled": false,
+  "files.simpleDialog.enable": true,
+  "workbench.colorTheme": "Dark+",
+  "workbench.colorCustomizations": {
+    "editor.background": "#123456",
+    "editor.foreground": "#abcdff",
+    "statusBar.border": "#346789",
+    "activityBar.foreground": "default",
+    "[Dark+]": {
+      "editor.background": "#234567",
+      "editorLineNumber.foreground": "#cab"
+    },
+    "[Light+]": {
+      "editor.background": "#234aaa"
+    }
+  },
+  "editor.tokenColorCustomizations": {
+    "comments": "#cc9944",
+    "textMateRules": [
+      {
+        "name": "Global sample",
+        "scope": "support.constant.odd.sample",
+        "settings": {
+          "foreground": "#2A8",
+          "fontStyle": "bold underline"
+        }
+      }
+    ],
+    "[Dark+]": {
+      "strings": {
+        "foreground": "#FFAA00",
+        "fontStyle": "italic"
+      },
+      "textMateRules": [
+        {
+          "scope": [
+            "source.rust keyword",
+            "entity.name.example"
+          ],
+          "settings": {
+            "foreground": "#aa34cc"
+          }
+        }
+      ]
+    }
+  },
+  "editor.semanticTokenColorCustomizations": {
+    "enabled": true,
+    "rules": {
+      "function.readonly:rust": {
+        "foreground": "#01ab98",
+        "italic": true
+      }
+    },
+    "[Dark+]": {
+      "rules": {
+        "variable.readonly": {
+          "foreground": "#5789ac"
+        }
+      }
+    }
+  }
+}
