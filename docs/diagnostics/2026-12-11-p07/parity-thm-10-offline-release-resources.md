@@ -29,6 +29,8 @@
 
 Release 任务从每个实际归档解包并运行同一验收。Linux x64、arm64 使用只有 loopback 的网络命名空间。Windows x64 验收在 Runner 上为待测 EXE 安装并确认有效的入站和出站拦截规则，随后移除规则。macOS x64、arm64 验收将 .app 的签名与架构检查保留在正常流程，并在进程网络沙箱内启动 .app 中的实际二进制。每个平台将 `release-resources.json`、`artifact-verification.json`、grammar 报告及截图上传到 `evidence-offline-resources-<平台>-<架构>`。[Windows Firewall 的程序规则](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line)
 
+macOS x64 先用发行包的默认 Impeller 渲染器验收。若报告捕获到的像素与编辑区主题不符，发布任务保留首轮日志，以另一个全新用户目录在同一网络沙箱中让签名归档内的探针使用 Skia。只有引擎日志确认切换且四个实际画面均通过，复测才通过。普通窗口启动仍用默认渲染器。[Flutter 3.47.8 macOS 渲染设置](https://github.com/flutter/flutter/blob/737ba8f885dc774b53b442759999a312c9461e4e/engine/src/flutter/shell/platform/darwin/macos/framework/Source/FlutterDartProject.mm)
+
 本机 Windows 探针使用同样的 ZIP 内容和空档案。当前本机进程没有管理权限，Windows 断网证据由 Release Runner 验收，另行记录本机的资产与渲染对照。Windows 的普通主窗启动、Linux 的链接依赖和普通主窗、macOS 的签名及 Mach-O 架构均继续独立检查。
 
 ## 复测
@@ -43,6 +45,8 @@ python tools/vscode-parity/offline-release-resources.py verify <解包的 flutte
 ## 检查记录
 
 首次 macOS x64 Release 验收报告截图未通过背景色或图像摘要检查。此前探针用第二次 `runApp` 切换文档，日志同时记录旧工作台的会话保存计时器访问已关闭文档并收到 `UnknownDoc`。改用 Explorer 的打开路径，并把画面就绪检查放在探针内。[首次 Release 记录](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48746753576/job/149852354685)
+
+第二次 macOS x64 Release 运行在第一份 Rust 文档等待 Impeller 画面时退出。工作台检查已识别正确主题、Seti 和默认产品图标，截图像素检查持续报错。Windows 和 macOS ARM64 及两个 Linux 归档同轮通过。[第二次 macOS x64 Release 记录](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48751206624/job/149867320229)
 
 隔离工作区的候选通过 bash init.sh。Flutter 419 个测试文件共 2,913 项通过、9 项跳过。Rust 测试、Clippy、核心库构建、cargo fmt --check、Flutter 静态检查、发布脚本语法及 harness 100/100 均通过。GitNexus 入口和加载器为 CRITICAL，已复验普通启动和解包后的探针。
 
