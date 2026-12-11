@@ -375,10 +375,11 @@ jobs:
           retention-days: 14
           overwrite: true
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: evidence-offline-resources-macos-${{ matrix.arch }}
           path: ${{ runner.temp }}/alula-resource-evidence
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
           overwrite: true
 

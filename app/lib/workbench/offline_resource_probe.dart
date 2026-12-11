@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -60,6 +61,7 @@ Future<void> runOfflineResourceProbe(
   final settings = File(profile.settingsPath);
   final boundaryKey = GlobalKey();
   final rows = <Map<String, Object?>>[];
+  final frames = <List<int>>[];
   final colors = await ColorThemeCatalog.read();
   final fileIcons = await FileIconThemeCatalog.read();
   final grammars = await BundledGrammarCatalog.read();
@@ -74,14 +76,6 @@ Future<void> runOfflineResourceProbe(
   );
   final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
   final requiredAssets = manifest.listAssets().toSet();
-
-  void open(File file) => runApp(RepaintBoundary(
-        key: boundaryKey,
-        child: KeyedSubtree(
-          key: ValueKey(file.path),
-          child: buildWorkbench(file, profiles),
-        ),
-      ));
 
   Future<void> setThemes(String color, String file, String product) async {
     await settings.parent.create(recursive: true);
@@ -111,16 +105,21 @@ Future<void> runOfflineResourceProbe(
       color,
       fileIcons,
       productIcons,
+      frames,
     );
     final imagePath = '$label.png';
     await File(p.join(evidence.path, imagePath)).writeAsBytes(
       captured.image,
       flush: true,
     );
+    frames.add(captured.image);
     rows.add({'state': label, ...captured.report, 'image': imagePath});
   }
 
-  open(rust);
+  runApp(RepaintBoundary(
+    key: boundaryKey,
+    child: buildWorkbench(rust, profiles),
+  ));
   await record('clean-defaults', rust, 'source.rust', 'Dark 2026', 'vs-seti',
       defaultProductIconThemeId);
 
@@ -132,7 +131,21 @@ Future<void> runOfflineResourceProbe(
   await setThemes('Dark+', 'vs-minimal', defaultProductIconThemeId);
   await record('bundled-restored', rust, 'source.rust', 'Dark+', 'vs-minimal',
       defaultProductIconThemeId);
-  open(jsonc);
+  final openJsonc = _elements(boundaryKey.currentContext! as Element)
+      .map((element) => element.widget)
+      .whereType<InkWell>()
+      .where((row) {
+        final key = row.key;
+        return key == ValueKey('explorer-node:${jsonc.path}') ||
+            (key is ValueKey<(String, String)> &&
+                p.equals(key.value.$2, jsonc.path));
+      })
+      .firstOrNull
+      ?.onTap;
+  if (openJsonc == null) {
+    throw StateError('The JSONC fixture is missing from the Explorer');
+  }
+  openJsonc();
   await record('jsonc-document', jsonc, 'source.json.comments', 'Dark+',
       'vs-minimal', defaultProductIconThemeId);
 
@@ -218,6 +231,7 @@ Future<({List<int> image, Map<String, Object?> report})> _captureState(
   String expectedColor,
   String expectedFileIcon,
   String expectedProductIcon,
+  List<List<int>> previousFrames,
 ) async {
   var lastState = 'workbench frame unavailable';
   for (var attempt = 0; attempt < 120; attempt++) {
@@ -305,21 +319,39 @@ Future<({List<int> image, Map<String, Object?> report})> _captureState(
 
     if (asset != null) {
       final svgData = await rootBundle.load(asset);
-      if (svgData.lengthInBytes == 0 || !root.mounted) continue;
+      if (svgData.lengthInBytes == 0 || !root.mounted || !editor.mounted) {
+        continue;
+      }
     }
     final frame = root.findRenderObject()! as RenderRepaintBoundary;
+    final editorBox = editor.findRenderObject()! as RenderBox;
+    final background = colors['editor.background'];
+    final samplePoint = editorBox.localToGlobal(
+      Offset(editorBox.size.width * 0.75, editorBox.size.height * 0.70),
+      ancestor: frame,
+    );
     final image = await frame.toImage();
     try {
+      if (background == null ||
+          !await _hasBackgroundPixel(image, samplePoint, background)) {
+        lastState = 'captured pixels do not match $expectedColor';
+        continue;
+      }
       final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+      final png =
+          bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
+      if (previousFrames.any((previous) => listEquals(previous, png))) {
+        lastState = 'captured frame still matches a previous state';
+        continue;
+      }
       return (
-        image:
-            bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+        image: png,
         report: {
           'file': filename,
           'syntaxScope': expectedScope,
           'syntaxTokenCount': field.syntaxTokens.length,
           'colorTheme': colors.id,
-          'editorBackgroundArgb': colors['editor.background']?.toARGB32(),
+          'editorBackgroundArgb': background.toARGB32(),
           'fileIconTheme': expectedFileIcon,
           'fileIconAsset': asset,
           'fileIconGlyph': glyph?.data?.runes.single,
@@ -335,4 +367,16 @@ Future<({List<int> image, Map<String, Object?> report})> _captureState(
   }
   throw StateError(
       'Cannot capture $filename with $expectedColor, $expectedFileIcon and $expectedProductIcon ($lastState)');
+}
+
+Future<bool> _hasBackgroundPixel(
+    ui.Image image, Offset point, Color color) async {
+  final x = point.dx.floor();
+  final y = point.dy.floor();
+  if (x < 0 || x >= image.width || y < 0 || y >= image.height) return false;
+  final pixels = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+  if (pixels == null) return false;
+  final rgba = pixels.getUint32((y * image.width + x) * 4);
+  final argb = (rgba >> 8) | ((rgba & 0xff) << 24);
+  return argb == color.toARGB32();
 }

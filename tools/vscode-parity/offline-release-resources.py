@@ -430,8 +430,12 @@ def verify_archive(assets, evidence, license_path, platform):
         ("jsonc-document", "Dark+", "vs-minimal", "Default", "sample.jsonc", "source.json.comments"),
     ]
     assert len(report["samples"]) == len(cases)
-    image_digests = set()
-    backgrounds = set()
+    image_digests = {}
+    backgrounds = {
+        "Dark 2026": 0xff121314,
+        "Light+": 0xffffffff,
+        "Dark+": 0xff1e1e1e,
+    }
     default_glyph = report["samples"][0]["explorerGlyph"]
     for sample, (state, color, icon, product, filename, scope) in zip(report["samples"], cases, strict=True):
         assert [sample[k] for k in ("state", "colorTheme", "fileIconTheme", "productIconTheme", "file", "syntaxScope")] == [
@@ -448,13 +452,18 @@ def verify_archive(assets, evidence, license_path, platform):
         else:
             assert sample["explorerFont"].startswith("AlulaProductIcon") and sample["explorerGlyph"] == 0xea87
             assert sample["explorerGlyph"] != default_glyph
-        backgrounds.add(sample["editorBackgroundArgb"])
+        assert sample["editorBackgroundArgb"] == backgrounds[color], (
+            f"{state}: unexpected {color} background {sample['editorBackgroundArgb']!r}"
+        )
         assert sample["image"] == state + ".png"
         frame = (evidence / sample["image"]).read_bytes()
         assert frame[:8] == b"\x89PNG\r\n\x1a\n" and len(frame) > 1_000
         assert list(struct.unpack_from(">II", frame, 16)) == sample["imageSize"]
-        image_digests.add(digest(frame))
-    assert len(backgrounds) == 3 and len(image_digests) == len(cases)
+        frame_digest = digest(frame)
+        assert frame_digest not in image_digests, (
+            f"{state}: captured the same frame as {image_digests[frame_digest]}"
+        )
+        image_digests[frame_digest] = state
 
     subprocess.run([
         sys.executable, str(Path(__file__).with_name("verify-bundled-grammar-artifact.py")),
