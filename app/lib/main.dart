@@ -26,6 +26,7 @@ import 'workbench/find_history_store.dart';
 import 'workbench/notifications.dart';
 import 'workbench/layout_store.dart';
 import 'workbench/keybindings.dart';
+import 'workbench/offline_resource_probe.dart';
 import 'workbench/recent_history_store.dart';
 import 'workbench/session_store.dart';
 import 'workbench/user_data_profile.dart';
@@ -47,6 +48,38 @@ Future<void> main(List<String> args) async {
       exit(0);
     } on Object catch (error) {
       stderr.writeln('Bundled grammar probe failed: $error');
+      exit(1);
+    }
+  }
+  if (args case ['--offline-resource-probe', final home, final evidence]) {
+    try {
+      await windowManager.ensureInitialized();
+      await windowManager.waitUntilReadyToShow(
+        const WindowOptions(size: Size(1160, 780), title: 'Alula Code'),
+        () async {
+          await windowManager.show();
+          await windowManager.focus();
+        },
+      );
+      await runOfflineResourceProbe(
+        Directory(home),
+        Directory(evidence),
+        (sample, profiles) {
+          final state = '${profiles.current.location}/${sample.uri.pathSegments.last}';
+          return AlulaApp(
+            autoFolder: sample.parent.path,
+            startupFile: sample.path,
+            sessionStore: SessionStore(path: '$state.session.json'),
+            layoutStore: LayoutStore(path: '$state.layout.json'),
+            keybindingsStore: KeybindingsStore(profile: profiles.current),
+            windowProfiles: profiles,
+            recentHistoryPath: '$state.recent.json',
+          );
+        },
+      );
+      exit(0);
+    } on Object catch (error, stack) {
+      stderr.writeln('Offline resource probe failed: $error\n$stack');
       exit(1);
     }
   }
@@ -283,7 +316,7 @@ class AlulaApp extends StatefulWidget {
     this.definitionRequest,
     this.referencesRequest,
     this.savedCompareFileStat,
-    this.pasteAsConfiguration = const PasteAsConfiguration(),
+    this.pasteAsConfiguration,
     this.findReplaceHistoryConfiguration =
         const FindReplaceHistoryConfiguration(),
     this.findReplaceHistoryStore,
@@ -336,7 +369,7 @@ class AlulaApp extends StatefulWidget {
   final Future<FileStat> Function(String path)? savedCompareFileStat;
 
   /// Editor Paste As settings forwarded to the workbench.
-  final PasteAsConfiguration pasteAsConfiguration;
+  final PasteAsConfiguration? pasteAsConfiguration;
 
   /// Find/replace history options are hydrated by the settings store in P07.
   final FindReplaceHistoryConfiguration findReplaceHistoryConfiguration;

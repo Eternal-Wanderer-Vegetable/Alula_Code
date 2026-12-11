@@ -4,6 +4,7 @@ import '../configuration/configuration_defaults.dart';
 import '../configuration/settings_metadata.dart';
 import 'jsonc.dart';
 import 'settings_jsonc_tree.dart';
+import 'theme_settings_diagnostics.dart';
 
 enum SettingsDocumentScope { user, workspace, folder, workspaceFile }
 
@@ -151,6 +152,11 @@ class SettingsJsonSchema {
         final schema = _schemaFor(key);
         if (schema['deprecationMessage'] case final String message) {
           report('deprecated', message, 2, property.key.start, value.end);
+        }
+        if (diagnoseThemeCustomization(key, value, (code, message, node) {
+          report(code, message, 2, node.start, node.end);
+        })) {
+          continue;
         }
         validate(
             {...schema, if (entry.type != null) 'type': entry.type}, value);

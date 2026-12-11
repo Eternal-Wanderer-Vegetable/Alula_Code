@@ -1,0 +1,148 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "theme": "Dark+",
+  "text": "// 🍎\nfn demo() {}\n",
+  "textMate": {
+    "textMateRules": [
+      {
+        "scope": "entity.name.function.rust",
+        "settings": {
+          "foreground": "#369cba",
+          "fontStyle": "italic underline strikethrough"
+        }
+      }
+    ]
+  },
+  "cases": {
+    "theme": {
+      "custom": {
+        "rules": {
+          "alulaProbe": {
+            "foreground": "#f28035",
+            "fontStyle": "bold"
+          }
+        }
+      },
+      "expectSemantic": true,
+      "markers": [
+        {
+          "marker": "fn",
+          "offset": 6,
+          "foreground": "#569cd6",
+          "fontStyle": 0
+        },
+        {
+          "marker": "demo",
+          "offset": 9,
+          "foreground": "#f28035",
+          "fontStyle": 2
+        }
+      ]
+    },
+    "forced": {
+      "enabled": true,
+      "custom": {
+        "enabled": false,
+        "rules": {
+          "alulaProbe": {
+            "bold": true,
+            "underline": false
+          }
+        }
+      },
+      "expectSemantic": true,
+      "markers": [
+        {
+          "marker": "fn",
+          "offset": 6,
+          "foreground": "#569cd6",
+          "fontStyle": 0
+        },
+        {
+          "marker": "demo",
+          "offset": 9,
+          "foreground": "#369cba",
+          "fontStyle": 11
+        }
+      ]
+    },
+    "unmatched": {
+      "custom": {
+        "rules": {
+          "alulaOther": {
+            "foreground": "#f28035",
+            "fontStyle": "bold"
+          }
+        }
+      },
+      "expectSemantic": true,
+      "markers": [
+        {
+          "marker": "fn",
+          "offset": 6,
+          "foreground": "#569cd6",
+          "fontStyle": 0
+        },
+        {
+          "marker": "demo",
+          "offset": 9,
+          "foreground": "#369cba",
+          "fontStyle": 13
+        }
+      ]
+    },
+    "disabled": {
+      "enabled": false,
+      "custom": {
+        "enabled": true,
+        "rules": {
+          "alulaProbe": {
+            "foreground": "#f28035",
+            "fontStyle": "bold"
+          }
+        }
+      },
+      "expectSemantic": false,
+      "markers": [
+        {
+          "marker": "fn",
+          "offset": 6,
+          "foreground": "#569cd6",
+          "fontStyle": 0
+        },
+        {
+          "marker": "demo",
+          "offset": 9,
+          "foreground": "#369cba",
+          "fontStyle": 13
+        }
+      ]
+    },
+    "legacy": {
+      "legacy": false,
+      "custom": {
+        "rules": {
+          "alulaProbe": {
+            "foreground": "#f28035",
+            "fontStyle": "bold"
+          }
+        }
+      },
+      "expectSemantic": false,
+      "markers": [
+        {
+          "marker": "fn",
+          "offset": 6,
+          "foreground": "#569cd6",
+          "fontStyle": 0
+        },
+        {
+          "marker": "demo",
+          "offset": 9,
+          "foreground": "#369cba",
+          "fontStyle": 13
+        }
+      ]
+    }
+  }
+}

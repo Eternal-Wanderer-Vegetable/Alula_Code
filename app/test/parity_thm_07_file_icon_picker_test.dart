@@ -94,7 +94,7 @@ void fileIconPickerTests({bool native = false}) {
         sessionStore: SessionStore(path: path('session-${window++}.json')),
         layoutStore: LayoutStore(path: path('layout.json')),
       ));
-      await _wait(tester, () => _resource.evaluate().length == 3);
+      await _wait(tester, () => _resource.evaluate().length == 4);
     }
 
     Future<void> openPicker() async {
@@ -116,6 +116,8 @@ void fileIconPickerTests({bool native = false}) {
 
     final openEditorsIcon =
         find.descendant(of: _key('open-editors-section'), matching: _resource);
+    final breadcrumbIcon = find.descendant(
+        of: _key('breadcrumb-editor'), matching: _resource);
     String? artwork(Element icon) {
       String? result;
       void visit(Element element) {
@@ -142,7 +144,7 @@ void fileIconPickerTests({bool native = false}) {
         'document-dark.svg' => 'vs-minimal',
         _ => null,
       };
-      final count = quick ? 4 : 3;
+      final count = quick ? 5 : 4;
       await _wait(tester, () {
         final rows = _resource.evaluate().toList();
         return rows.length == count &&
@@ -151,6 +153,7 @@ void fileIconPickerTests({bool native = false}) {
                 artwork(icon) == expected);
       });
       expect(openEditorsIcon, findsOneWidget);
+      expect(breadcrumbIcon, findsOneWidget);
       expect(
           _resource
               .evaluate()
@@ -161,7 +164,7 @@ void fileIconPickerTests({bool native = false}) {
         _resource
             .evaluate()
             .map((row) => (row.widget as EditorTabFileIcon).width),
-        unorderedEquals([16.0, 16.0, 22.0, if (quick) 22.0]),
+        unorderedEquals([16.0, 16.0, 16.0, 22.0, if (quick) 22.0]),
       );
     }
 

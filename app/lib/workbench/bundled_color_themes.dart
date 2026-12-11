@@ -154,6 +154,8 @@ final _hex = RegExp(r'^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$');
 final _selector =
     RegExp(r'^(\w+[-_\w+]*|\*)(?:\.\w+[-_\w+]*)*(?::\w+[-_\w+]*)?$');
 
+bool isThemeHexColor(String value) => _hex.hasMatch(value);
+
 String _color(String raw) {
   if (!_hex.hasMatch(raw)) throw FormatException('颜色值无效：$raw');
   var value = raw.toLowerCase();

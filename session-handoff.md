@@ -1,11 +1,49 @@
 # Session Handoff
 
-Last Updated: 2026-12-11
+Last Updated: 2026-12-12
 
 ## Current Objective
 
+- Issue #266 交付面包屑符号排序、种类筛选和配置变化时的回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-symbol-picker.md)
+- 核对 #266 独立 PR 的最终 CI、合并和 issue 关闭，并核对 #200–#266 的 PR 独立性与合并顺序。
+
+- Issue #265 交付面包屑图标、受支持的编辑器类型与复制分隔符。[验收与截图](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-presentation.md)
+- #265 已由 [PR #365](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/365) 合入 main，issue 已关闭。
+
+- Issue #264 交付正式面包屑设置、选择器目标和跨组回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-settings.md)
+- #264 已由 [PR #364](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/364) 合入 main，issue 已关闭。
+
+- Issue #263 交付 Open Editors 的正式排序设置、历史会话兼容和 Settings 重置。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-open-editors-sort-setting.md)
+- #263 已由 [PR #363](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/363) 合入 main，issue 已关闭。
+
+- Issue #262 交付八项 Zen 设置的进入、热更新和会话恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-zen-mode-settings.md)
+- #262 已由 [PR #362](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/362) 合入 main，issue 已关闭。
+
+- Issue #261 交付菜单助记键和 Alt 聚焦的用户配置及桌面复验。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-menu-keyboard-settings.md)
+- #261 已由 [PR #361](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/361) 合入 main，issue 已关闭。Windows 本地与 Linux、macOS 桌面用例通过。
+
+- Issue #260 交付窗口标题模板、系统标题、工作区与 Profile 变化复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-window-title-templates.md)
+- #260 已由 [PR #360](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/360) 合入 main，issue 已关闭。
+
+- Issue #259 交付当前文档的粘贴配置、首选格式和回退、编辑模式及原生双根分屏复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-resource-paste-settings.md)
+- #259 已由 [PR #359](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/359) 合入 main，issue 已关闭。
+
+- Issue #258 交付当前文档的配置、检测、缩进选择器和原生双根验收。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-document-indentation.md)
+- #258 已由 [PR #358](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/358) 合入 main，issue 已关闭。
+
+- Issue #257 由 [PR #357](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/357) 合入 main，issue 已关闭。[五项离线发布验收](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48765060536) · [验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-release-resources.md)
+
+- Issue #256 交付当前主题生成、设置定制诊断与保存读回。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-generate-color-theme.md)
+- #256 已由 [PR #356](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/356) 合入 main，issue 已关闭。
+
+- Issue #255 交付光标检查面板、规则来源、文档及主题变更验收。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-token-scope-inspector.md)
+- #255 已由 [PR #355](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/355) 合入 main，issue 已关闭。
+
+- Issue #254 交付语义开关、词法叠加以及版本化的过期响应验收。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-syntax-fallback.md)
+- #254 已由 [PR #354](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/354) 合入 main，issue 已关闭。
+
 - Issue #253 交付随包 JSONC grammar 的编辑器着色和 TextMate 用户定制。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-editor-textmate-customizations.md)
-- 核对 #253 独立 PR 的最终检查、合并及 issue 状态，再从最新 `main` 开始 #254。
+- #253 已由 [PR #353](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/353) 合入 main，issue 已关闭。
 
 - Issue #252 交付离线语法资产、按 scope 读取的目录及 Release 断网复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-grammar-assets.md)
 - #252 已由 [PR #352](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/352) 合入 main，issue 已关闭，Linux x64 与 arm64 断网复验均通过。
@@ -1465,7 +1503,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #253 独立 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #254。
+- 核对 #266 独立 PR 的最终 CI、合并和 issue 关闭，并核对 #200–#266 的 PR 独立性与合并顺序。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

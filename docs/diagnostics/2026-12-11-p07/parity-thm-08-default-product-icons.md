@@ -4,7 +4,7 @@
 
 Code OSS 固定版本为 `4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e`。Windows 桌面工作台加载后，实际产品图标注册表有 1,161 个 ID，其中 788 个直接提供字形码点，373 个引用其他 ID。基本 Codicon 模块在注册时展开了 18 个显式别名，生成器从固定源文件恢复这些关系。因此应用目录包含 770 个直接定义和 391 个别名。全部 ID 解析到 657 个不同码点，固定字体的 Unicode cmap 均有对应字形。缺失 ID 清单为空。应用请求未注册的 ID 时显示 `error`，码点 `U+EA87`。[固定版注册表](https://github.com/microsoft/vscode/blob/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/src/vs/platform/theme/common/iconRegistry.ts) · [固定版 Codicon 别名](https://github.com/microsoft/vscode/blob/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/src/vs/base/common/codicons.ts)
 
-随包源字体 `codicon.ttf` 与固定版原文件逐字节一致，大小 154,012 字节，SHA-256 为 `f02cab1b8f75abbf7161715dfdd7d00443908214d972a1f9719bbf9b7b7086ca`。应用从本地字体资源读取字形。Outline 原有字号、颜色、符号名称和行号提示沿用同一入口。字体的 CC BY 4.0 署名与许可证继续随包提供。[字体来源](https://github.com/microsoft/vscode/blob/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/src/vs/base/browser/ui/codicons/codicon/codicon.ttf)
+随包源字体 `codicon.ttf` 与固定版构建使用的 `@vscode/codicons` 0.0.46-47 字体逐字节一致，大小 154,012 字节，SHA-256 为 `f02cab1b8f75abbf7161715dfdd7d00443908214d972a1f9719bbf9b7b7086ca`。应用从本地字体资源读取字形。Outline 原有字号、颜色、符号名称和行号提示沿用同一入口。字体的 CC BY 4.0 署名与许可证继续随包提供。[固定版依赖锁](https://github.com/microsoft/vscode/blob/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/package-lock.json) · [锁定的 Codicons 包](https://www.npmjs.com/package/@vscode/codicons/v/0.0.46-47)
 
 ## 桌面对照
 

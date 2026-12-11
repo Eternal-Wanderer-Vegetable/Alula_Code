@@ -1,0 +1,169 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "cases": {
+    "nested": {
+      "token": "label",
+      "length": "5 chars",
+      "rows": [
+        [
+          "language",
+          "jsonc"
+        ],
+        [
+          "standard token type",
+          "String"
+        ],
+        [
+          "foreground",
+          "#9CDCFE"
+        ],
+        [
+          "background",
+          "#1E1E1E"
+        ],
+        [
+          "contrast ratio",
+          "11.18"
+        ],
+        [
+          "textmate scopes",
+          "support.type.property-name.json.comments\nstring.json.comments\nmeta.structure.dictionary.json.comments\nmeta.structure.dictionary.value.json.comments\nmeta.structure.dictionary.json.comments\nsource.json.comments"
+        ],
+        [
+          "foreground",
+          "support.type.property-name\n{ \"foreground\": \"#9CDCFE\" }"
+        ]
+      ]
+    },
+    "nestedMonokai": {
+      "token": "label",
+      "length": "5 chars",
+      "rows": [
+        [
+          "language",
+          "jsonc"
+        ],
+        [
+          "standard token type",
+          "String"
+        ],
+        [
+          "foreground",
+          "#66D9EF"
+        ],
+        [
+          "background",
+          "#272822"
+        ],
+        [
+          "contrast ratio",
+          "9.02"
+        ],
+        [
+          "font style",
+          "italic"
+        ],
+        [
+          "textmate scopes",
+          "support.type.property-name.json.comments\nstring.json.comments\nmeta.structure.dictionary.json.comments\nmeta.structure.dictionary.value.json.comments\nmeta.structure.dictionary.json.comments\nsource.json.comments"
+        ],
+        [
+          "foreground",
+          "support.type\n{ \"foreground\": \"#66D9EF\", \"fontStyle\": \"italic\" }"
+        ]
+      ]
+    },
+    "whitespace": {
+      "token": "····",
+      "length": "4 chars",
+      "rows": [
+        [
+          "language",
+          "jsonc"
+        ],
+        [
+          "standard token type",
+          "Other"
+        ],
+        [
+          "foreground",
+          "#D4D4D4"
+        ],
+        [
+          "background",
+          "#1E1E1E"
+        ],
+        [
+          "contrast ratio",
+          "11.24"
+        ],
+        [
+          "textmate scopes",
+          "meta.structure.dictionary.json.comments\nmeta.structure.dictionary.value.json.comments\nmeta.structure.dictionary.json.comments\nsource.json.comments"
+        ],
+        [
+          "foreground",
+          "No theme selector"
+        ]
+      ]
+    },
+    "semantic": {
+      "token": "demo",
+      "length": "4 chars",
+      "rows": [
+        [
+          "language",
+          "rust"
+        ],
+        [
+          "standard token type",
+          "Other"
+        ],
+        [
+          "foreground",
+          "#FD6040"
+        ],
+        [
+          "background",
+          "#1E1E1E"
+        ],
+        [
+          "contrast ratio",
+          "5.50"
+        ],
+        [
+          "font style",
+          "bold italic"
+        ],
+        [
+          "semantic token type",
+          "function"
+        ],
+        [
+          "modifiers",
+          "static readonly"
+        ],
+        [
+          "foreground",
+          "User settings: function.readonly.static:rust - #fd6040"
+        ],
+        [
+          "bold, italic",
+          "User settings: function.readonly.static:rust - true"
+        ],
+        [
+          "underline, strikethrough",
+          "User settings: function.readonly.static:rust - false"
+        ],
+        [
+          "textmate scopes",
+          "entity.name.function.rust\nmeta.function.definition.rust\nsource.rust"
+        ],
+        [
+          "foreground",
+          "entity.name.function\n{ \"foreground\": \"#DCDCAA\" }"
+        ]
+      ]
+    }
+  }
+}

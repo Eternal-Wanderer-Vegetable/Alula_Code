@@ -299,6 +299,47 @@ const _documentSymbolKindOrder = {
   'typeparameter': 25,
 };
 
+int? breadcrumbSymbolKindRank(String kind) => _documentSymbolKindOrder[
+      switch (kind.toLowerCase()) {
+        'impl' => 'class',
+        'macro' => 'function',
+        'type' => 'typeparameter',
+        final value => value,
+      }
+    ];
+
+/// Orders a single picker level, preserving provider order for equal symbols.
+List<DocumentSymbolNode> orderBreadcrumbSymbols(
+  Iterable<DocumentSymbolNode> siblings,
+  DocumentSymbolSort sort,
+) {
+  int compareRange(DocumentSymbolNode a, DocumentSymbolNode b) {
+    final start = (a.rangeStartUtf16 ?? a.startUtf16)
+        .compareTo(b.rangeStartUtf16 ?? b.startUtf16);
+    return start != 0
+        ? start
+        : (a.endUtf16 ?? a.startUtf16).compareTo(b.endUtf16 ?? b.startUtf16);
+  }
+
+  final ordered = siblings.indexed.toList();
+  ordered.sort((first, second) {
+    final (ai, a) = first;
+    final (bi, b) = second;
+    final rank = switch (sort) {
+      DocumentSymbolSort.position => compareRange(a, b),
+      DocumentSymbolSort.name => _documentSymbolNameCollation.compare(a.name, b.name),
+      DocumentSymbolSort.kind => (breadcrumbSymbolKindRank(a.kind) ?? 26)
+          .compareTo(breadcrumbSymbolKindRank(b.kind) ?? 26),
+    };
+    if (rank != 0) return rank;
+    final tie = sort == DocumentSymbolSort.name
+        ? compareRange(a, b)
+        : _documentSymbolNameCollation.compare(a.name, b.name);
+    return tie != 0 ? tie : ai.compareTo(bi);
+  });
+  return [for (final (_, symbol) in ordered) symbol];
+}
+
 int _compare(
   DocumentSymbolNode a,
   DocumentSymbolNode b,
