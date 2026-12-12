@@ -230,6 +230,45 @@
 | CFG-16 / parity-cfg-16 | Profiles导入导出 | .code-profile本地/URL/Gist预览/选择部分/损坏失败与回滚 |
 | CFG-17 / parity-cfg-17 | 工作区信任设置合同 | 受限配置/父目录继承/可信目录管理/外部文件限制，不能被工作区JSON绕过 |
 
+### CFG 固定参考差异（#371）
+
+参考版本为 [Code-OSS 4bda7217](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e)。阶段验收状态见 docs/03。
+
+| 矩阵行 | 切片 | 处置 | 理由与证据 |
+|---|---|---|---|
+| CFG-01 | [#176](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/176) | 延期至 P13 / NET | 两项 `settingsSync.ignored*` 在固定版桌面产品未注册。设置同步接入时以启用同步的产品配置重采，不引入空转默认值。 [切片证据](diagnostics/2026-12-07-p07/parity-cfg-01.md) |
+| CFG-01 | [#176](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/176) | 延期至 P13 / NET | `extensions.gallery.authProvider` 与 `extensions.gallery.serviceUrl` 见隐藏注册快照。接入 Gallery、核对服务来源与认证条件后再纳入面向用户的设置合同。 [切片证据](diagnostics/2026-12-07-p07/parity-cfg-01.md) |
+| CFG-01 | [#176](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/176) | 延期至 P04 / EDT | `diffEditor.experimental.verifyDiffSampleRate` 是隐藏实验键。按 diff 校验实现和实验开关取证，公开可用性仍待确认。 [切片证据](diagnostics/2026-12-07-p07/parity-cfg-01.md) |
+| CFG-01 | [#177](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/177) | 保留 Alula 差异 | 注册来源的覆盖顺序由组装调用方决定。有效值由 CFG-05 的分层与对象合并合同约束，默认表继续按平台逐键校验。 [切片证据](diagnostics/2026-12-07-p07/parity-cfg-01-defaults.md) |
+| CFG-04 | [#179](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/179) | 保留 Alula 差异 | JSONC 局部修改保留目标外的空白与注释，减少额外磁盘变更。固定版 `withFormatting` 会重排受影响行。 [切片证据](diagnostics/2026-12-08-p07/parity-cfg-04-jsonc-write.md) |
+| CFG-04 | [#180](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/180) | 保留 Alula 差异 | 额外 schema 元数据以 Windows 注册快照为基线。平台独有条目仍需各平台运行时取证后登记。 [切片证据](diagnostics/2026-12-08-p07/parity-cfg-04-settings-schema.md) |
+| CFG-02 | [#187](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/187) | 保留 Alula 差异 | 集合单项编辑使用有明确提交和取消的独立对话框。固定版行内编辑的呈现方式与 Alula 存在差别。 [切片证据](diagnostics/2026-12-08-p07/parity-cfg-02-settings-complex.md) |
+| CFG-02 | [#188](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/188) | 保留取证余项，转 CFG-05 原生策略验收 | 固定版锁定依据菜单和配置写入源码。宿主注入策略及 UI 实际锁定需在原生策略环境重新对拍。 [切片证据](diagnostics/2026-12-08-p07/parity-cfg-02-settings-row-actions.md) |
+| CFG-03 | [#189](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/189) | 保留 Alula 差异 | 搜索框可通过设置编辑器的搜索入口访问，维持 CFG-02 已验收的 Tab 导航顺序。 [切片证据](diagnostics/2026-12-08-p07/parity-cfg-03-settings-search.md) |
+| CFG-03 | [#189](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/189) | 保留 Alula 差异 | Settings 文本搜索使用本地索引，AI 搜索在 CFG-03 范围外。十个无描述条目保留 ID/key 查询入口。 [切片证据](diagnostics/2026-12-08-p07/parity-cfg-03-settings-search.md) |
+| CFG-03 | [#190](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/190) | 延期至对应贡献接入 | Agents 窗口和实验分配标签当前只验空集。有实际贡献时加入正向命中、组合筛选及计数回归。 [切片证据](diagnostics/2026-12-09-p07/parity-cfg-03-settings-filters.md) |
+| CFG-07 | [#192](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/192) | 保留 Alula 差异 | Alula 配置重启合同覆盖 Flutter 桌面宿主。固定版 Web reload 路径只在参考探针中记录。 [切片证据](diagnostics/2026-12-09-p07/parity-cfg-07-setting-activation.md) |
+| CFG-07 | [#193](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/193) | 延期至 P14 / ACC | 沿用文件系统权限检测、原字节保护与错误恢复。系统解锁或提权的授权和原生交互由平台集成验收。 [切片证据](diagnostics/2026-12-09-p07/parity-cfg-07-settings-recovery.md) |
+| CFG-17 | [#198](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/198) | 保留 Alula 差异 | 本窗口接纳的受限资源状态写入会话日志，依当前工作区会话恢复。固定版使用工作区存储。 [切片证据](diagnostics/2026-12-09-p07/parity-cfg-17-untrusted-file-open.md) |
+| CFG-08 | [#199](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/199) | 延期至命令宿主对应阶段 | 默认键表继续保留原始上下文和布局。含尚无命令宿主的贡献随相应功能阶段接入，接入后验执行和冲突裁决。 [切片证据](diagnostics/2026-12-09-p07/parity-cfg-08-default-keybindings.md) |
+| CFG-09 | [#204](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/204) | 保留 Alula 差异 | 一次性的五秒计时器在失焦事件立即取消 chord，避免固定版 500 ms 轮询。多段前缀、取消和超时仍按既有用例验收。 [切片证据](diagnostics/2026-12-09-p07/parity-cfg-09-chord-lifecycle.md) |
+| CFG-11 | [#209](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/209) | 保留 Alula 差异 | 优先级按钮按解析优先级从高到低展示，保持与按钮描述一致。固定版模型实测返回注册顺序。 [切片证据](diagnostics/2026-12-09-p07/parity-cfg-11-keybindings-search.md) |
+| CFG-14 | [#218](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/218) | 保留 Alula 差异 | 移除档案时保留旧资源目录，允许恢复。人工清理或垃圾回收需单独定义资源归属和删除约束。 [切片证据](diagnostics/2026-12-10-p07/parity-cfg-14-named-profiles.md) |
+| CFG-14 | [#221](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/221) | 保留 Alula 差异 | 进程强制结束没有正常退出回调。会话恢复后在下一次正常关闭释放临时档案。 [切片证据](diagnostics/2026-12-10-p07/parity-cfg-14-temporary-profiles.md) |
+| CFG-14 | [#221](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/221) | 保留 Alula 差异 | 释放已登记但删除资源失败时，下次启动重试清理，保留失败后的恢复路径。 [切片证据](diagnostics/2026-12-10-p07/parity-cfg-14-temporary-profiles.md) |
+| CFG-13 | [#228](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/228) | 保留 Alula 差异 | 任务与片段独立继承，按任务开关使用档案 `tasksPath`，支持任务单独切换和监听。固定版命令由设置目录推导任务文件。 [切片证据](diagnostics/2026-12-10-p07/parity-cfg-13-profile-snippets-tasks.md) |
+| CFG-15 | [#229](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/229) | 保留 Alula 差异 | 面板和侧栏位置及尺寸继续由窗口和工作区存储，避免跨工作区迁移窗口几何。固定版另有按 PROFILE/MACHINE 与 WORKSPACE/MACHINE 的状态口径。 [切片证据](diagnostics/2026-12-10-p07/parity-cfg-15-profile-ui-state.md) |
+| CFG-15 | [#229](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/229) | 保留 Alula 差异 | `workbench.statusbar.hidden` 尚未纳入可迁移 UI 状态，按条目注册标识的跨档案可移植性需另行取证。 [切片证据](diagnostics/2026-12-10-p07/parity-cfg-15-profile-ui-state.md) |
+| CFG-16 | [#232](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/232) | 保留 Alula 差异 | Outline 入口、组内放置及 Problems 徽标使用 `alula.profile.uiState` 携带 Alula 状态，固定版能读取档案但不会解释自有键。 [切片证据](diagnostics/2026-12-10-p07/parity-cfg-16-profile-export.md) |
+| CFG-16 | [#234](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/234) | 保留 Alula 差异 | 恢复记录发布前的中断可留下隐藏准备目录。回滚证据覆盖已发布恢复记录，孤立准备目录的清理属于后续文件生命周期工作。 [切片证据](diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-recovery.md) |
+| CFG-16 | [#236](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/236) | 保留服务验证余项，转 P13 / NET | 确定性验收使用受控 API 覆盖限流和恢复。公开 GitHub 匿名读回保留真实调用证据，限流窗口受服务端控制。 [切片证据](diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-gist.md) |
+| CFG-07 | [#258](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/258) | 保留 Alula 差异 | 手动切换缩进模式和显示宽度是当前文档实例状态。重开时从配置与内容检测重新求值。 [切片证据](diagnostics/2026-12-11-p07/parity-cfg-07-document-indentation.md) |
+| CFG-07 | [#260](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/260) | 延期至 P13 / NET 内置远程指示 | 本地窗口的 `${remoteName}` 为空。随内置远程窗口状态接入复验该模板变量，产品默认未随附的连接 provider 按 EX-06 记录。 [切片证据](diagnostics/2026-12-11-p07/parity-cfg-07-window-title-templates.md) |
+| CFG-07 | [#262](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/262) | 保留 Alula 差异 | 活跃 Zen 中修改全屏偏好记录在设置，等下次会话恢复或重新进入时应用，避免热变更打断原生全屏。 [切片证据](diagnostics/2026-12-11-p07/parity-cfg-07-zen-mode-settings.md) |
+| CFG-07 | [#263](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/263) | 保留取证余项，转 CFG-07 多语言排序 | 固定版英语夹具与 Alula 三个同组文件的相对顺序已有对照。其他语系与排序规则尚缺相同原生数据集。 [切片证据](diagnostics/2026-12-11-p07/parity-cfg-07-open-editors-sort-setting.md) |
+| CFG-07 | [#265](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/265) | 延期至 P12 / MDK | 当前替代编辑器入口以 Rust、settings 与 keybindings Modal Editor 验收，Markdown Preview 的同类型切换等 P12 可用后对拍。 [切片证据](diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-presentation.md) |
+| CFG-07 | [#266](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/266) | 保留 Alula 差异 | Rust 的 impl、macro、type 映射为 class、function、type parameter 筛选，以 Alula 当前符号生产者输出为准。 [切片证据](diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-symbol-picker.md) |
+
 ## THM · 颜色、图标与主题（P07，B）
 
 当前基础：未实现VSCode主题等价。上游：[src/vs/workbench/contrib/themes](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/src/vs/workbench/contrib/themes)，[src/vs/workbench/services/themes](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/src/vs/workbench/services/themes)，[extensions/theme-defaults](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/extensions/theme-defaults)，[extensions/theme-seti](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/extensions/theme-seti)；[官方行为文档](https://github.com/microsoft/vscode-docs/blob/da213552439825628e0ab958dbde1e413dbc36bf/docs/configure/themes.md)。
@@ -246,6 +285,15 @@
 | THM-08 / parity-thm-08 | 产品图标主题 | 默认codicon/product icon映射、字体加载与图标定制正确 |
 | THM-09 / parity-thm-09 | 主题开发工具 | token-scope inspector/生成当前主题、设置JSON入口与诊断正确 |
 | THM-10 / parity-thm-10 | 资产离线加载 | 全部默认主题/语法/图标可离线使用，导入包来源与notice可追踪 |
+
+### THM 固定参考差异（#371）
+
+参考版本为 [Code-OSS 4bda7217](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e)。阶段验收状态见 docs/03。
+
+| 矩阵行 | 切片 | 处置 | 理由与证据 |
+|---|---|---|---|
+| THM-04 | [#244](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/244) | 保留 Alula 差异 | 半透明叠加的 Impeller 原生取样允许每通道 1 个色阶的舍入差，保持透明度参与比对。 [切片证据](diagnostics/2026-12-11-p07/parity-thm-04-workbench-color-customizations.md) |
+| THM-09 | [#256](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/256) | 既有行为已对齐 | 生成当前主题时两侧均省略 `semanticHighlighting` 与 `semanticTokenColors`。沿用切片中固定参考生成与 Alula 导出读回用例。 [切片证据](diagnostics/2026-12-11-p07/parity-thm-09-generate-color-theme.md) |
 
 ## LNG · 默认语言能力与Problems（P08，B）
 
