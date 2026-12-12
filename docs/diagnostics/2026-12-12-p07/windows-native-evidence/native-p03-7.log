@@ -1,0 +1,29 @@
+00:00 +0: loading C:/Users/Vegetable/.codex/worktrees/issue-370/Alula_Code/app/integration_test/windows_p03_7_desktop_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: the same Rust document opens in two groups with independent view state
+00:05 +1: conflicting duplicate journal entries survive as a recovery draft
+00:06 +2: session restore shares one Rust document across editor groups
+00:07 +3: the tail of a 50000-line document remains editable and saveable
+00:12 +4: P04.23 行边界删除支持选区、多光标、双视图和撤销保存
+00:16 +5: single-selection copy and cut keep the Rust document in sync
+00:17 +6: multi-selection copy/cut writes clipboard and Rust once
+00:18 +7: Ctrl+V distributes copied lines and saves the Rust document
+00:20 +8: TargetPlatform.windows multi-cursor paste restores copied multiline chunks
+00:21 +9: TargetPlatform.linux multi-cursor paste restores copied multiline chunks
+00:23 +10: Alt+Click adds a cursor at the hit-tested UTF-16 position
+00:24 +11: Ctrl+D adds an occurrence and typing updates both Rust ranges
+00:26 +12: Ctrl+K Ctrl+D moves the last selected occurrence forward
+00:27 +13: Ctrl+Alt+ArrowUp adds a cursor across a long input window
+00:28 +14: Ctrl+Alt+ArrowDown adds a cursor across a long input window
+00:30 +15: vertical cursor snaps a UTF-16 column before an emoji
+00:31 +16: Ctrl+D finds and reveals an occurrence outside the input window
+00:34 +17: Ctrl+D ignores a selection that splits an emoji surrogate pair
+00:35 +18: Ctrl+Shift+L respects the VS Code multi-cursor limit
+00:36 +19: Alt+Shift+Down edits a CRLF file at each column caret
+00:37 +20: Shift+Alt mouse box selection edits and saves each visual row (variant: TargetPlatform.linux)
+00:39 +21: Shift+Alt mouse box selection edits and saves each visual row (variant: TargetPlatform.macOS)
+00:40 +22: Shift+Alt mouse box selection edits and saves each visual row (variant: TargetPlatform.windows)
+00:42 +23: secondary occurrence follows IME preedit and commits to Rust
+00:43 +24: selection sets remain independent when switching document tabs
+00:45 +25: (tearDownAll)
+00:45 +25: All tests passed!

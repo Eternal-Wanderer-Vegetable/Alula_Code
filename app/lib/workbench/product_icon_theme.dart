@@ -42,16 +42,21 @@ final class ProductIconTheme {
 
   static Future<ProductIconTheme> load(
       ProductIconThemeContribution entry) async {
-    final resource = await _readLocalAsset(entry.root, entry.path, 1024 * 1024);
-    if (resource == null) return defaults;
+    if (!p.isWithin(entry.root, entry.path)) return defaults;
     try {
+      final root = await Directory(entry.root).resolveSymbolicLinks();
+      final path = p.join(root, p.relative(entry.path, from: entry.root));
+      final resource = await _readLocalAsset(root, path, 1024 * 1024);
+      if (resource == null) return defaults;
       final document = decodeJsonc(utf8.decode(resource.bytes));
       if (document
           case {'fonts': final List fonts, 'iconDefinitions': final Map icons}
           when fonts.isNotEmpty) {
         return await _loadDefinitions(
-            entry.root, p.dirname(resource.path), fonts, icons);
+            root, p.dirname(resource.path), fonts, icons);
       }
+    } on FileSystemException {
+      return defaults;
     } on FormatException {
       return defaults;
     }

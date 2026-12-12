@@ -4,11 +4,12 @@ Last Updated: 2026-12-12
 
 ## Current Objective
 
-P07 阶段验收（Issue #267，分支 `codex/p07-stage-exit`）完成逐行复核，账本 [docs/diagnostics/2026-12-12-p07/p07-stage-exit.md](docs/diagnostics/2026-12-12-p07/p07-stage-exit.md)。feat-029 保持 in-progress。下一会话可按以下顺序续作：
+P07 阶段验收（Issue #267）已完成 27 行、91 个切片的基线复核。[P07 验收账本](docs/diagnostics/2026-12-12-p07/p07-stage-exit.md) 保留原始覆盖、复测和 N.2 记录。P05 前置及跨平台实测缺口仍在，feat-029 保持 in-progress。
 
-- #372：Windows 默认 TEMP 为目录链接或 8.3 路径时，`parity_thm_08_product_icon_theme_picker_test` 与 `parity_cfg_07_window_title_templates_test` 确定性失败；检查产品路径比较是否统一规范化。
-- #368：基线 Platform Availability [48927809751](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48927809751) 中 Linux Release 启动间歇段错误，X11 系统级步骤断言失败；Windows 无障碍与生命周期步骤自 12-10 起失败（#370）。
-- #369 macOS 实机、#371 固定版差异逐项收口。
+- Linux 原生桌面与 macOS 实机补验分别由 #368、#369 跟踪。下一步核对 #368 的 Linux 启动和 X11 系统级快捷键失败，按 #369 登记 macOS 设备证据。
+- #370 已补齐 Windows MSAA、关闭生命周期、常驻桌面测试和原生证据；剩余实机与外部服务验收归 #377。[Windows 证据](docs/diagnostics/2026-12-12-p07/windows-native-follow-up.md)
+- #371 的逐项处置已登记在 docs/11 的 CFG 与 THM 固定参考差异表。继续验收时按表查阅需要实测的项和原证据，后续归 #378。
+- #372 已修复 Windows TEMP 路径与相关测试问题；偶发门禁和环境依赖继续由 #379 跟踪。[路径复验](docs/diagnostics/2026-12-12-p07/windows-temp-paths.md)
 
 字体对齐对应 P05.514 / feat-614，分支 `codex/workbench-fonts`。字体规范 [docs/12-字体规范.md](docs/12-字体规范.md) 是唯一依据，实现位于 `app/lib/theme/workbench_typography.dart`，守护测试 `app/test/workbench_typography_test.dart`。参考实测脚本与数据在 `docs/diagnostics/2026-12-12-fonts/`。后续：macOS/Linux 参考实测、预览类界面（Git 补丁、快照比较、批量编辑、合并、大文件视口、Peek）字号与布局对照、Release 像素复拍、菜单栏溢出折叠、`editor.fontFamily` 设置接入。
 
@@ -1510,6 +1511,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 从最新 `main` 读取 [P07 验收账本](docs/diagnostics/2026-12-12-p07/p07-stage-exit.md)，按 #368 的 Linux 启动和 X11 系统级快捷键余项复验。其他开放验收见 #369、#377、#378、#379。
 
 - 核对 #266 独立 PR 的最终 CI、合并和 issue 关闭，并核对 #200–#266 的 PR 独立性与合并顺序。
 

@@ -19,8 +19,10 @@ import 'package:path/path.dart' as p;
 import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
 
-void main() {
-  setUp(mockNativeDragDrop);
+void main() => breadcrumbPresentationTests();
+
+void breadcrumbPresentationTests({bool native = false}) {
+  if (!native) setUp(mockNativeDragDrop);
 
   testWidgets('CFG-07 applies breadcrumb presentation and copy configuration',
       (tester) async {
@@ -69,18 +71,30 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final clipboard = <String>[];
     final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') {
-        clipboard.add((call.arguments as Map)['text'] as String);
-      }
-      return null;
-    });
+    if (!native) {
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      });
+    }
     addTearDown(() async {
-      messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      if (!native) {
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      }
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       await tester.runAsync(() => deleteWatchedFixture(temp));
     });
+
+    Future<void> expectCopied(String text, {bool first = false}) async {
+      if (native) {
+        expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, text);
+      } else {
+        expect(first ? clipboard.single : clipboard.last, text);
+      }
+    }
 
     late CommandService commands;
     final trail = find.byKey(const ValueKey('breadcrumb-navigation-editor'));
@@ -168,7 +182,7 @@ void main() {
     expect(chooser, findsNothing);
     expect(scroll().position.maxScrollExtent, 0);
     await execute('breadcrumbs.copyPath');
-    expect(clipboard.single, 'outer.section.inner');
+    await expectCopied('outer.section.inner', first: true);
 
     tester.view.physicalSize = const Size(740, 960);
     await tester.pumpAndSettle();
@@ -190,7 +204,7 @@ void main() {
     expectSegmentInView(sourceSegments.length - 2);
     expect(tester.widget<BreadcrumbNavigation>(trail).segments.last, 'inner');
     await execute('breadcrumbs.copyPath');
-    expect(clipboard.last, 'outer::section::inner');
+    await expectCopied('outer::section::inner');
     expect(
       find.descendant(of: trail, matching: find.text(' › ')),
       findsNWidgets(sourceSegments.length - 1),
@@ -235,7 +249,7 @@ void main() {
     expect(beneath(ProductIcon), findsNWidgets(3));
     expect(chooser, findsNothing);
     await execute('breadcrumbs.copyPath');
-    expect(clipboard.last, 'outer.section.inner');
+    await expectCopied('outer.section.inner');
     expect(sourceFile.readAsBytesSync(), utf8.encode(source));
     expect(configFile.readAsStringSync(), '[]\n');
   }, variant: const TargetPlatformVariant({TargetPlatform.windows}));

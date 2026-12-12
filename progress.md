@@ -9,7 +9,11 @@
 
 - 核对 #176–#266 共 91 个子 issue 均由独立 PR 合入并关闭，逐切片登记 27 行的上游贡献、实现入口、夹具、预期与实测和平台口径。27/27 行有证据，三平台桌面证据齐备的行为 0/27。[P07 验收账本](docs/diagnostics/2026-12-12-p07/p07-stage-exit.md)
 - Windows 本机跨切片复验设置有效值、平台键位、离线资产与 Profile 四组共 329 项，13 项桌面集成通过。基线 `bash init.sh` 有两项失败，只在 TEMP 为目录链接时出现，改用规范 TEMP 后通过，转 #372。基线 Platform Availability 的 Linux 启动间歇段错误与 X11 系统级断言转 #368。
-- 父项保持 in-progress（P05 前置及 N.2 第 2、4 条）。余项由 #368–#372 与 P08、P10、P11、P13、P14 承接。
+- 基线仍有 P05 前置及 N.2 第 2、4 条缺口，feat-029 保持 in-progress。#370–#372 的修复和处置已合入，开放余项由 #368、#369、#377–#379 及对应后续阶段承接。
+
+### P07 固定参考差异处置（Issue #371）
+
+- docs/11 登记 29 个切片的 34 条处置，每条链接原始切片记录。P07 继续进行阶段验收。设置清单及三平台默认值两项生成校验通过，仓库 Harness 100/100。
 
 ### P07 CFG-07 / feat-029 面包屑符号选择器（Issue #266）
 
@@ -22,6 +26,10 @@
 ### P07 CFG-07 / feat-029 路径与符号面包屑设置（Issue #264）
 
 - 文件路径与符号路径分别应用三种配置。设置界面和命令写入可见性，复验选择器初选、跨组回焦和无符号文档的文件选择。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-settings.md)
+
+### P07 Windows 原生复验（Issue #370）
+
+- Windows Platform Availability 补齐 Flutter SDK 解压并保留 MSAA 和关闭断言。#259、#264、#265 已接入常驻桌面验证。原生运行证据及其余切片见 [Windows 原生复验](docs/diagnostics/2026-12-12-p07/windows-native-follow-up.md)。
 
 ### P07 CFG-07 / feat-029 Open Editors 排序设置（Issue #263）
 
@@ -36,6 +44,10 @@
 ### P07 CFG-07 / feat-029 菜单助记键与 Alt 聚焦（Issue #261）
 
 - 标题栏使用当前用户设置决定菜单访问键与单按 Alt。四种选项组合、Alt+F 的命令归属、Escape 回焦和 macOS 启动设置按固定参考复验。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-menu-keyboard-settings.md)
+
+### P07 Windows TEMP 路径回归（Issue #372）
+
+- 产品图标和窗口标题恢复支持 junction 与 8.3 临时目录。[回归及门禁记录](docs/diagnostics/2026-12-12-p07/windows-temp-paths.md)
 
 ### P07 CFG-07 / feat-029 窗口标题模板（Issue #260）
 

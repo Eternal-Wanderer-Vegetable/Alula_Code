@@ -22,8 +22,10 @@ const _enabled = 'breadcrumbs.enabled';
 const _filePath = 'breadcrumbs.filePath';
 const _symbolPath = 'breadcrumbs.symbolPath';
 
-void main() {
-  setUp(mockNativeDragDrop);
+void main() => breadcrumbSettingsTests();
+
+void breadcrumbSettingsTests({bool native = false}) {
+  if (!native) setUp(mockNativeDragDrop);
 
   testWidgets(
       'CFG-07 applies breadcrumb settings to segments, pickers and group focus',
