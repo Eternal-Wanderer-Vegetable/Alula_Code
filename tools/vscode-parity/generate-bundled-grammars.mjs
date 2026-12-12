@@ -116,7 +116,7 @@ for (const manifest of inventory.manifests) {
     throw new Error(`Pinned manifest grammar inventory differs: ${manifest.path}`);
   }
 
-  for (const declaration of declarations) {
+  for (const [declarationIndex, declaration] of declarations.entries()) {
     const relative = normalizeRelative(declaration.path);
     const sourcePath = path.posix.join(folder, relative);
     const bytes = readPinned(sourcePath);
@@ -138,6 +138,8 @@ for (const manifest of inventory.manifests) {
       language: declaration.language ?? null,
       extension: manifest.id,
       manifestPath: manifest.path,
+      declarationIndex,
+      registrationIndex: grammars.length,
       sourcePath,
       asset: assetPath(fileName),
       sha256: sha256(bytes),

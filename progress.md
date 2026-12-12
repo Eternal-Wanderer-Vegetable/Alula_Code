@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-12 更新）
 
+### P08 LNG-02 / feat-030 TextMate 声明与引用（Issue #383）
+
+- 按来源和声明序号注册51 个包、89 条声明、84 份离线语法，逐项对账 #252 的 90 条引用并验证缺文件和循环回退。Windows Flutter 资产包复测和固定引擎对拍见[验收记录](docs/diagnostics/2026-12-12-p08/parity-lng-02-grammar.md)。
+- C++ 按固定版选中 `source.cpp`，三处 `jsx-tags` 保留已注册嵌入 ID 的口径。下一步按前置核对 #384，目前 P08 父项仍等待阶段前置。
+
 ### P08 LNG-01 / feat-030 文件语言关联（Issue #382）
 
 - 工作台按固定清单识别文件名、路径模式、复合后缀和首行。另存为、重命名、手选别名和重开复测覆盖同一 Rust 文档、正文、撤销及原始编码。[识别与复测](docs/diagnostics/2026-12-12-p08/parity-lng-01-assoc.md)
