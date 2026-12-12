@@ -25,6 +25,8 @@ Platform Availability 复用 Release 工作流采用的 Windows `tar.exe` ZIP �
 
 采用上述修正后，Windows 本机的 #259 常驻入口 1 项通过，P03.7 整个桌面套件 25 项通过。[#259 测试输出](windows-native-evidence/native-resource-paste.log) · [P03.7 测试输出](windows-native-evidence/native-p03-7.log)
 
+第二轮托管 Windows 的 MSAA 生命周期及 #259、#264、#265 三项常驻测试全部通过。P03.7 的 errno 32 出现在多光标剪贴板套件内另外四个目录，均为卸载工作台后的清理失败。将该套件的目录清理统一接入已有的限次等待后，P03.7 本机复验 25 项全部通过。[第二轮 Windows 托管任务](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48934758853/job/150505282728) · [本机套件日志](windows-native-evidence/native-p03-7.log)
+
 以下采集仍在 #370 跟踪。本机当前仅加载一套键盘布局。GitHub CLI 会话有 `gist` 权限，但缺少 #237 所需的 `user:email`。
 
 | 切片 | 待取证 |

@@ -104,7 +104,7 @@ void main() {
       tester.binding.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, null);
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     final file = File('${workspace.path}/sample.rs')
@@ -163,7 +163,7 @@ void main() {
       tester.binding.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, null);
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     final file = File('${workspace.path}/sample.txt')
@@ -228,7 +228,7 @@ void main() {
       tester.binding.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, null);
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     final file = File('${workspace.path}/sample.txt')
@@ -292,7 +292,7 @@ void main() {
           tester.binding.defaultBinaryMessenger
               .setMockMethodCallHandler(SystemChannels.platform, null);
           await tester.pumpWidget(const SizedBox.shrink());
-          if (temp.existsSync()) temp.deleteSync(recursive: true);
+          await tester.runAsync(() => deleteWatchedFixture(temp));
         });
         final workspace = Directory('${temp.path}/workspace')..createSync();
         final file = File('${workspace.path}/sample.txt')
@@ -396,7 +396,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-alt-click-cursor');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     File('${workspace.path}/sample.txt').writeAsStringSync('alpha beta');
@@ -455,7 +455,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-multicursor');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     final file = File('${workspace.path}/sample.txt')
@@ -547,7 +547,7 @@ void main() {
         Directory.systemTemp.createTempSync('alula-move-last-occurrence');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     File('${workspace.path}/sample.txt').writeAsStringSync('foo foo foo foo');
@@ -627,7 +627,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-cursor-above');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     const lineLength = 30000;
     final workspace = Directory('${temp.path}/workspace')..createSync();
@@ -677,7 +677,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-cursor-below');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     const lineLength = 30000;
     final workspace = Directory('${temp.path}/workspace')..createSync();
@@ -725,7 +725,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-cursor-emoji');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     File('${workspace.path}/sample.rs').writeAsStringSync('a\n🙂x');
@@ -894,7 +894,7 @@ void main() {
         Directory.systemTemp.createTempSync('alula-multicursor-surrogate');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     File('${workspace.path}/sample.txt').writeAsStringSync('a😀b 😀');
@@ -932,7 +932,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-multicursor-limit');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     File('${workspace.path}/sample.txt').writeAsStringSync('a' * 10001);
@@ -975,7 +975,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-columnselect');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     File('${workspace.path}/sample.txt').writeAsStringSync('ab\r\ncd\r\nef');
@@ -1136,7 +1136,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-multicursor-ime');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     final file = File('${workspace.path}/sample.txt')
@@ -1196,7 +1196,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-selection-tabs');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     File('${workspace.path}/first.txt').writeAsStringSync('foo foo');
