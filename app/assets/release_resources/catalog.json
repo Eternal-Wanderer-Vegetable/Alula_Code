@@ -1249,7 +1249,7 @@
       "asset": "assets/bundled_grammars/catalog.json",
       "group": "grammars",
       "encoding": "text-lf",
-      "sha256": "c09dfe8fc3d5d3fb784628e65c1af486ced69abeb4ad3147b546014777c8cad5",
+      "sha256": "4a57574d252eae3c228478d748a22c195940115263d2719dfde601e610cdb436",
       "generator": "tools/vscode-parity/generate-bundled-grammars.mjs"
     },
     {

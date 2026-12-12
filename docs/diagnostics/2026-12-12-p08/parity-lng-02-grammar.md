@@ -32,12 +32,13 @@
 ```sh
 node tools/vscode-parity/parity-lng-02-grammar.mjs <built-fixed-checkout> > grammar-report.json
 git diff --no-index -- docs/diagnostics/2026-12-12-p08/parity-lng-02-grammar.json grammar-report.json
+python tools/vscode-parity/offline-release-resources.py generate <built-fixed-checkout> <flutter-sdk> --check
 bash scripts/build_core.sh
 cd app
 flutter test --no-pub test/bundled_grammars_test.dart test/parity_lng_02_grammar_test.dart
 ```
 
-脚本会先运行 #252 生成器的 `--check`，该步逐个对照固定版来源、语法文件和 notice 的字节。逐声明的注册序号和原有资产排序分别记录，便于复查共享文件和口径。
+脚本会先运行 #252 生成器的 `--check`，该步逐个对照固定版来源、语法文件和 notice 的字节。逐声明的注册序号和原有资产排序分别记录，便于复查共享文件和口径。发布资源清单随 grammar 目录生成，目录 SHA-256 也纳入复跑。
 
 ## Windows x64 原生 Release 复测
 
@@ -57,4 +58,4 @@ flutter test --no-pub test/bundled_grammars_test.dart test/parity_lng_02_grammar
 - 第 2、3 条。本切片验证资产查询与回退，未涉及界面或编辑写入。固定版使用 Windows 上的 Node 和真实引擎，Alula 在 Windows Flutter asset bundle 和原生 Release 上验证。Windows 未隔离网络，Linux 和 macOS 实机待验证。#252 的 Linux 发布产物断网记录适用于历史切片。
 - 第 4 条。Windows x64 的 `bash init.sh --fast` 基线通过。候选的 `bash init.sh` 覆盖 Rust 工作区测试、Clippy、核心库构建及 Flutter 全量测试。Flutter 3,045 项通过、9 项跳过。`cargo fmt --check`、`flutter analyze --no-pub` 与 harness 100/100 通过。
 - 第 5–7 条。索引由调用者按需创建，规模为 89 条声明及 90 条静态引用。遍历按 scope 去重，无网络、轮询、子进程或跨调用的语法字节缓存。故障夹具覆盖缺文件、损坏长度及循环。
-- 第 8 条。docs/03、docs/11、feature_list、进度和交接已登记。GitNexus 全量变更检查覆盖 12 个文件，无 partial 或 truncated。预编辑影响分析找到 CLI 和离线资源探针，以上述专项和 Release 复测为准。P08 的阶段状态沿用 docs/03。
+- 第 8 条。docs/03、docs/11、feature_list、进度和交接已登记。GitNexus 全量变更检查覆盖本切片及发布清单哈希更新，无 partial 或 truncated。预编辑影响分析找到 CLI 和离线资源探针，以上述专项和 Release 复测为准。P08 的阶段状态沿用 docs/03。
