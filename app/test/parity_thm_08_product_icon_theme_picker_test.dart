@@ -19,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
 
 const _profilePath = String.fromEnvironment('PRODUCT_ICON_THEME_PROFILE');
@@ -57,8 +58,7 @@ void productIconThemeTests({bool native = false}) {
 
   test('parity-thm-08 resolves aliases, missing glyphs and font source order',
       () async {
-    final root = Directory.systemTemp.createTempSync('thm08-font-');
-    addTearDown(() => root.deleteSync(recursive: true));
+    final root = createAliasedTempFixture('thm08-font-');
     final path = p.join(root.path, 'test.json');
     final font = await rootBundle.load(_fontAsset);
     File(p.join(root.path, 'fixture.ttf')).writeAsBytesSync(

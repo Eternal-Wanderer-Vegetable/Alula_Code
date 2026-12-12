@@ -31,6 +31,10 @@
 
 - 标题栏使用当前用户设置决定菜单访问键与单按 Alt。四种选项组合、Alt+F 的命令归属、Escape 回焦和 macOS 启动设置按固定参考复验。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-menu-keyboard-settings.md)
 
+### P07 Windows TEMP 路径回归（Issue #372）
+
+- 产品图标和窗口标题恢复支持 junction 与 8.3 临时目录。[回归及门禁记录](docs/diagnostics/2026-12-12-p07/windows-temp-paths.md)
+
 ### P07 CFG-07 / feat-029 窗口标题模板（Issue #260）
 
 - 标题接入窗口配置、活动文档、工作区、Git 与命名档案。在 Windows 比对可见标题与系统窗口读回，固定参考核对三平台默认值。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-window-title-templates.md)
