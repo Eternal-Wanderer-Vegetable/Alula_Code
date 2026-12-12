@@ -404,7 +404,7 @@
         "feat-029"
       ],
       "status": "not-started",
-      "evidence": "",
+      "evidence": "#381 / parity-lng-01-catalog：固定版 90 个 manifest、81 条声明、74 个语言 ID 及同 ID 原值合并。固定版 74 个识别夹具通过，P00 运行时和未知项逐项登记。证据见 docs/diagnostics/2026-12-12-p08/parity-lng-01-catalog.md。",
       "track": "vscode-builtin-parity",
       "phase": "P08"
     },

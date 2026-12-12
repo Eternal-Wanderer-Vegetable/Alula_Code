@@ -1,0 +1,3060 @@
+{
+  "schemaVersion": 1,
+  "caseId": "parity-lng-01-catalog",
+  "source": {
+    "repository": "microsoft/vscode",
+    "commit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "version": "1.145.0"
+  },
+  "manifestPaths": [
+    "extensions/bat/package.json",
+    "extensions/clojure/package.json",
+    "extensions/coffeescript/package.json",
+    "extensions/configuration-editing/package.json",
+    "extensions/cpp/package.json",
+    "extensions/csharp/package.json",
+    "extensions/css-language-features/package.json",
+    "extensions/css/package.json",
+    "extensions/dart/package.json",
+    "extensions/debug-auto-launch/package.json",
+    "extensions/debug-server-ready/package.json",
+    "extensions/diff/package.json",
+    "extensions/docker/package.json",
+    "extensions/dotenv/package.json",
+    "extensions/emmet/package.json",
+    "extensions/extension-editing/package.json",
+    "extensions/fsharp/package.json",
+    "extensions/git-base/package.json",
+    "extensions/git/package.json",
+    "extensions/github-authentication/package.json",
+    "extensions/github/package.json",
+    "extensions/go/package.json",
+    "extensions/groovy/package.json",
+    "extensions/grunt/package.json",
+    "extensions/gulp/package.json",
+    "extensions/handlebars/package.json",
+    "extensions/hlsl/package.json",
+    "extensions/html-language-features/package.json",
+    "extensions/html/package.json",
+    "extensions/ini/package.json",
+    "extensions/ipynb/package.json",
+    "extensions/jake/package.json",
+    "extensions/java/package.json",
+    "extensions/javascript/package.json",
+    "extensions/json-language-features/package.json",
+    "extensions/json/package.json",
+    "extensions/julia/package.json",
+    "extensions/latex/package.json",
+    "extensions/less/package.json",
+    "extensions/log/package.json",
+    "extensions/lua/package.json",
+    "extensions/make/package.json",
+    "extensions/markdown-basics/package.json",
+    "extensions/markdown-language-features/package.json",
+    "extensions/markdown-math/package.json",
+    "extensions/merge-conflict/package.json",
+    "extensions/mermaid-markdown-features/package.json",
+    "extensions/microsoft-authentication/package.json",
+    "extensions/notebook-renderers/package.json",
+    "extensions/npm/package.json",
+    "extensions/objective-c/package.json",
+    "extensions/perl/package.json",
+    "extensions/php-language-features/package.json",
+    "extensions/php/package.json",
+    "extensions/powershell/package.json",
+    "extensions/prompt-basics/package.json",
+    "extensions/pug/package.json",
+    "extensions/python/package.json",
+    "extensions/r/package.json",
+    "extensions/razor/package.json",
+    "extensions/references-view/package.json",
+    "extensions/restructuredtext/package.json",
+    "extensions/ruby/package.json",
+    "extensions/rust/package.json",
+    "extensions/scss/package.json",
+    "extensions/search-result/package.json",
+    "extensions/shaderlab/package.json",
+    "extensions/shellscript/package.json",
+    "extensions/simple-browser/package.json",
+    "extensions/sql/package.json",
+    "extensions/swift/package.json",
+    "extensions/terminal-suggest/package.json",
+    "extensions/theme-abyss/package.json",
+    "extensions/theme-defaults/package.json",
+    "extensions/theme-kimbie-dark/package.json",
+    "extensions/theme-modern-icons/package.json",
+    "extensions/theme-monokai-dimmed/package.json",
+    "extensions/theme-monokai/package.json",
+    "extensions/theme-quietlight/package.json",
+    "extensions/theme-red/package.json",
+    "extensions/theme-seti/package.json",
+    "extensions/theme-solarized-dark/package.json",
+    "extensions/theme-solarized-light/package.json",
+    "extensions/theme-tomorrow-night-blue/package.json",
+    "extensions/tunnel-forwarding/package.json",
+    "extensions/vb/package.json",
+    "extensions/xml/package.json",
+    "extensions/yaml/package.json",
+    "extensions/typescript-basics/package.json",
+    "extensions/typescript-language-features/package.json"
+  ],
+  "runtime": {
+    "capturedAt": "2026-10-27T12:48:00.021Z",
+    "observedLanguageIds": [
+      "Log",
+      "code-text-binary",
+      "log",
+      "plaintext",
+      "scminput"
+    ],
+    "discoveredProductExtensionIds": []
+  },
+  "languages": {
+    "bat": {
+      "fixture": {
+        "path": "sample.bat"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/bat/package.json",
+          "extensionId": "vscode.bat",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "bat",
+            "extensions": [
+              ".bat",
+              ".cmd"
+            ],
+            "aliases": [
+              "Batch",
+              "bat"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/bat/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:bat:9d23fab06935e903"
+        }
+      ]
+    },
+    "bibtex": {
+      "fixture": {
+        "path": "sample.bib"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "missing",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/latex/package.json",
+          "extensionId": "vscode.latex",
+          "pointer": "/contributes/languages/2",
+          "fields": {
+            "id": "bibtex",
+            "aliases": [
+              "BibTeX",
+              "bibtex"
+            ],
+            "extensions": [
+              ".bib"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:bibtex:33125e55f8d6135b"
+        }
+      ]
+    },
+    "c": {
+      "fixture": {
+        "path": "sample.c"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/cpp/package.json",
+          "extensionId": "vscode.cpp",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "c",
+            "extensions": [
+              ".c",
+              ".i"
+            ],
+            "aliases": [
+              "C",
+              "c"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/cpp/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:c:f43c0460229a34ad"
+        }
+      ]
+    },
+    "chatagent": {
+      "fixture": {
+        "path": "sample.agent.md"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/prompt-basics/package.json",
+          "extensionId": "vscode.prompt",
+          "pointer": "/contributes/languages/2",
+          "fields": {
+            "id": "chatagent",
+            "aliases": [
+              "Agent",
+              "chat agent"
+            ],
+            "extensions": [
+              ".agent.md",
+              ".chatmode.md"
+            ],
+            "filenamePatterns": [
+              "**/.github/agents/*.md",
+              "**/.claude/agents/*.md"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/prompt-basics/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:chatagent:c1d0226ec38847f0"
+        }
+      ]
+    },
+    "clojure": {
+      "fixture": {
+        "path": "sample.clj"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/clojure/package.json",
+          "extensionId": "vscode.clojure",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "clojure",
+            "aliases": [
+              "Clojure",
+              "clojure"
+            ],
+            "extensions": [
+              ".clj",
+              ".cljs",
+              ".cljc",
+              ".cljx",
+              ".clojure",
+              ".edn"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/clojure/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:clojure:54ff80ce8efe70ac"
+        }
+      ]
+    },
+    "coffeescript": {
+      "fixture": {
+        "path": "sample.coffee"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/coffeescript/package.json",
+          "extensionId": "vscode.coffeescript",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "coffeescript",
+            "extensions": [
+              ".coffee",
+              ".cson",
+              ".iced"
+            ],
+            "aliases": [
+              "CoffeeScript",
+              "coffeescript",
+              "coffee"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/coffeescript/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:coffeescript:ea1b4280a2ecaaa9"
+        }
+      ]
+    },
+    "cpp": {
+      "fixture": {
+        "path": "sample.cpp"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/cpp/package.json",
+          "extensionId": "vscode.cpp",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "cpp",
+            "extensions": [
+              ".cpp",
+              ".cppm",
+              ".cc",
+              ".ccm",
+              ".cxx",
+              ".cxxm",
+              ".c++",
+              ".c++m",
+              ".hpp",
+              ".hh",
+              ".hxx",
+              ".h++",
+              ".h",
+              ".ii",
+              ".ino",
+              ".inl",
+              ".ipp",
+              ".ixx",
+              ".mpp",
+              ".mxx",
+              ".tpp",
+              ".txx",
+              ".hpp.in",
+              ".h.in"
+            ],
+            "aliases": [
+              "C++",
+              "Cpp",
+              "cpp"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/cpp/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:cpp:009adb0ab29494b3"
+        }
+      ]
+    },
+    "cpp_embedded_latex": {
+      "fixture": {
+        "registeredId": true
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/latex/package.json",
+          "extensionId": "vscode.latex",
+          "pointer": "/contributes/languages/3",
+          "fields": {
+            "id": "cpp_embedded_latex",
+            "configuration": "latex-cpp-embedded-language-configuration.json",
+            "aliases": []
+          },
+          "configurationSourcePath": "extensions/latex/latex-cpp-embedded-language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:cpp_embedded_latex:b09a552689cf3cba"
+        }
+      ]
+    },
+    "csharp": {
+      "fixture": {
+        "path": "sample.cs"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/csharp/package.json",
+          "extensionId": "vscode.csharp",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "csharp",
+            "extensions": [
+              ".cs",
+              ".csx",
+              ".cake"
+            ],
+            "aliases": [
+              "C#",
+              "csharp"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/csharp/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:csharp:fa8fb45b78d92448"
+        }
+      ]
+    },
+    "css": {
+      "fixture": {
+        "path": "sample.css"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/css/package.json",
+          "extensionId": "vscode.css",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "css",
+            "aliases": [
+              "CSS",
+              "css"
+            ],
+            "extensions": [
+              ".css"
+            ],
+            "mimetypes": [
+              "text/css"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/css/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:css:48b9114b699ff162"
+        }
+      ]
+    },
+    "cuda-cpp": {
+      "fixture": {
+        "path": "sample.cu"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/cpp/package.json",
+          "extensionId": "vscode.cpp",
+          "pointer": "/contributes/languages/2",
+          "fields": {
+            "id": "cuda-cpp",
+            "extensions": [
+              ".cu",
+              ".cuh"
+            ],
+            "aliases": [
+              "CUDA C++"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/cpp/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:cuda-cpp:7b0812fcf016d434"
+        }
+      ]
+    },
+    "dart": {
+      "fixture": {
+        "path": "sample.dart"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/dart/package.json",
+          "extensionId": "vscode.dart",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "dart",
+            "extensions": [
+              ".dart"
+            ],
+            "aliases": [
+              "Dart"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/dart/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:dart:24c015b8cd13e213"
+        }
+      ]
+    },
+    "diff": {
+      "fixture": {
+        "path": "sample.diff"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/diff/package.json",
+          "extensionId": "vscode.diff",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "diff",
+            "aliases": [
+              "Diff",
+              "diff"
+            ],
+            "extensions": [
+              ".diff",
+              ".patch",
+              ".rej"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/diff/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:diff:ed449b28016e9d01"
+        }
+      ]
+    },
+    "dockercompose": {
+      "fixture": {
+        "path": "project/compose.yml"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/yaml/package.json",
+          "extensionId": "vscode.yaml",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "dockercompose",
+            "aliases": [
+              "Compose",
+              "compose"
+            ],
+            "filenamePatterns": [
+              "compose.yml",
+              "compose.yaml",
+              "compose.*.yml",
+              "compose.*.yaml",
+              "*docker*compose*.yml",
+              "*docker*compose*.yaml"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/yaml/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:dockercompose:476bff69daa8e436"
+        }
+      ]
+    },
+    "dockerfile": {
+      "fixture": {
+        "path": "sample.dockerfile"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/docker/package.json",
+          "extensionId": "vscode.docker",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "dockerfile",
+            "extensions": [
+              ".dockerfile",
+              ".containerfile"
+            ],
+            "filenames": [
+              "Dockerfile",
+              "Containerfile"
+            ],
+            "filenamePatterns": [
+              "Dockerfile.*",
+              "Containerfile.*"
+            ],
+            "aliases": [
+              "Docker",
+              "Dockerfile",
+              "Containerfile"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/docker/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:dockerfile:7a8f3e0009d63e6e"
+        }
+      ]
+    },
+    "dotenv": {
+      "fixture": {
+        "path": "project/.env.local"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/dotenv/package.json",
+          "extensionId": "vscode.dotenv",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "dotenv",
+            "extensions": [
+              ".env"
+            ],
+            "filenames": [
+              ".env",
+              ".flaskenv",
+              "user-dirs.dirs"
+            ],
+            "filenamePatterns": [
+              ".env.*"
+            ],
+            "aliases": [
+              "Dotenv"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/dotenv/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:dotenv:5a6cec9b0cfb7d6e"
+        }
+      ]
+    },
+    "fsharp": {
+      "fixture": {
+        "path": "sample.fs"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/fsharp/package.json",
+          "extensionId": "vscode.fsharp",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "fsharp",
+            "extensions": [
+              ".fs",
+              ".fsi",
+              ".fsx",
+              ".fsscript"
+            ],
+            "aliases": [
+              "F#",
+              "FSharp",
+              "fsharp"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/fsharp/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:fsharp:16b6763bf1c2efa5"
+        }
+      ]
+    },
+    "git-commit": {
+      "fixture": {
+        "path": "project/.git/COMMIT_EDITMSG"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/git-base/package.json",
+          "extensionId": "vscode.git-base",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "git-commit",
+            "aliases": [
+              "Git Commit Message",
+              "git-commit"
+            ],
+            "filenames": [
+              "COMMIT_EDITMSG",
+              "MERGE_MSG"
+            ],
+            "configuration": "./languages/git-commit.language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/git-base/languages/git-commit.language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:git-commit:8a91c0bc1c9a5192"
+        }
+      ]
+    },
+    "git-rebase": {
+      "fixture": {
+        "path": "project/.git/rebase-merge/done"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/git-base/package.json",
+          "extensionId": "vscode.git-base",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "git-rebase",
+            "aliases": [
+              "Git Rebase Message",
+              "git-rebase"
+            ],
+            "filenames": [
+              "git-rebase-todo"
+            ],
+            "filenamePatterns": [
+              "**/rebase-merge/done"
+            ],
+            "configuration": "./languages/git-rebase.language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/git-base/languages/git-rebase.language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:git-rebase:4464decacf3f4c7b"
+        }
+      ]
+    },
+    "go": {
+      "fixture": {
+        "path": "sample.go"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/go/package.json",
+          "extensionId": "vscode.go",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "go",
+            "extensions": [
+              ".go"
+            ],
+            "aliases": [
+              "Go"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/go/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:go:859f0cfc3cacb6d3"
+        }
+      ]
+    },
+    "groovy": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "#!/usr/bin/env groovy"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/groovy/package.json",
+          "extensionId": "vscode.groovy",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "groovy",
+            "aliases": [
+              "Groovy",
+              "groovy"
+            ],
+            "extensions": [
+              ".groovy",
+              ".gvy",
+              ".gradle",
+              ".jenkinsfile",
+              ".nf"
+            ],
+            "filenames": [
+              "Jenkinsfile"
+            ],
+            "filenamePatterns": [
+              "Jenkinsfile*"
+            ],
+            "firstLine": "^#!.*\\bgroovy\\b",
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/groovy/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:groovy:628e1637dbaf727b"
+        }
+      ]
+    },
+    "handlebars": {
+      "fixture": {
+        "path": "sample.handlebars"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/handlebars/package.json",
+          "extensionId": "vscode.handlebars",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "handlebars",
+            "extensions": [
+              ".handlebars",
+              ".hbs",
+              ".hjs"
+            ],
+            "aliases": [
+              "Handlebars",
+              "handlebars"
+            ],
+            "mimetypes": [
+              "text/x-handlebars-template"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/handlebars/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:handlebars:337f8f5ad340baf7"
+        }
+      ]
+    },
+    "hlsl": {
+      "fixture": {
+        "path": "sample.hlsl"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/hlsl/package.json",
+          "extensionId": "vscode.hlsl",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "hlsl",
+            "extensions": [
+              ".hlsl",
+              ".hlsli",
+              ".fx",
+              ".fxh",
+              ".vsh",
+              ".psh",
+              ".cginc",
+              ".compute"
+            ],
+            "aliases": [
+              "HLSL",
+              "hlsl"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/hlsl/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:hlsl:0914ecfe6a194ee1"
+        }
+      ]
+    },
+    "html": {
+      "fixture": {
+        "path": "sample.html"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/html/package.json",
+          "extensionId": "vscode.html",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "html",
+            "extensions": [
+              ".html",
+              ".htm",
+              ".shtml",
+              ".xhtml",
+              ".xht",
+              ".mdoc",
+              ".jsp",
+              ".asp",
+              ".aspx",
+              ".jshtm",
+              ".volt",
+              ".ejs",
+              ".rhtml"
+            ],
+            "aliases": [
+              "HTML",
+              "htm",
+              "html",
+              "xhtml"
+            ],
+            "mimetypes": [
+              "text/html",
+              "text/x-jshtm",
+              "text/template",
+              "text/ng-template",
+              "application/xhtml+xml"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/html/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:html:520d16450ef71524"
+        }
+      ]
+    },
+    "ignore": {
+      "fixture": {
+        "path": "project/.npmignore"
+      },
+      "duplicateDeclarations": true,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/extension-editing/package.json",
+          "extensionId": "vscode.extension-editing",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "ignore",
+            "filenames": [
+              ".vscodeignore"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:ignore:3163496b57e57455"
+        },
+        {
+          "manifest": "extensions/git-base/package.json",
+          "extensionId": "vscode.git-base",
+          "pointer": "/contributes/languages/2",
+          "fields": {
+            "id": "ignore",
+            "aliases": [
+              "Ignore",
+              "ignore"
+            ],
+            "extensions": [
+              ".gitignore_global",
+              ".gitignore",
+              ".git-blame-ignore-revs"
+            ],
+            "configuration": "./languages/ignore.language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/git-base/languages/ignore.language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:ignore:dfcd145c0c86bcc1"
+        },
+        {
+          "manifest": "extensions/npm/package.json",
+          "extensionId": "vscode.npm",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "ignore",
+            "extensions": [
+              ".npmignore"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:ignore:329a82507386c267"
+        }
+      ]
+    },
+    "ini": {
+      "fixture": {
+        "path": "sample.ini"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/ini/package.json",
+          "extensionId": "vscode.ini",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "ini",
+            "extensions": [
+              ".ini"
+            ],
+            "aliases": [
+              "Ini",
+              "ini"
+            ],
+            "configuration": "./ini.language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/ini/ini.language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:ini:ab553b1c812f4746"
+        }
+      ]
+    },
+    "instructions": {
+      "fixture": {
+        "path": "project/.claude/rules/style.md"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/prompt-basics/package.json",
+          "extensionId": "vscode.prompt",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "instructions",
+            "aliases": [
+              "Instructions",
+              "instructions"
+            ],
+            "extensions": [
+              ".instructions.md",
+              "copilot-instructions.md"
+            ],
+            "filenamePatterns": [
+              "**/.claude/rules/**/*.md"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/prompt-basics/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:instructions:0d8db024cfbe873a"
+        }
+      ]
+    },
+    "jade": {
+      "fixture": {
+        "path": "sample.pug"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/pug/package.json",
+          "extensionId": "vscode.pug",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "jade",
+            "extensions": [
+              ".pug",
+              ".jade"
+            ],
+            "aliases": [
+              "Pug",
+              "Jade",
+              "jade"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/pug/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:jade:974d3cdf48746f3d"
+        }
+      ]
+    },
+    "java": {
+      "fixture": {
+        "path": "sample.java"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/java/package.json",
+          "extensionId": "vscode.java",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "java",
+            "extensions": [
+              ".java",
+              ".jav"
+            ],
+            "aliases": [
+              "Java",
+              "java"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/java/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:java:e1c321195a4e5e4e"
+        }
+      ]
+    },
+    "javascript": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "#!/usr/bin/env node"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/javascript/package.json",
+          "extensionId": "vscode.javascript",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "javascript",
+            "aliases": [
+              "JavaScript",
+              "javascript",
+              "js"
+            ],
+            "extensions": [
+              ".js",
+              ".es6",
+              ".mjs",
+              ".cjs",
+              ".pac"
+            ],
+            "filenames": [
+              "jakefile"
+            ],
+            "firstLine": "^#!.*\\bnode",
+            "mimetypes": [
+              "text/javascript"
+            ],
+            "configuration": "./javascript-language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/javascript/javascript-language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:javascript:30678a186500d367"
+        }
+      ]
+    },
+    "javascriptreact": {
+      "fixture": {
+        "path": "sample.jsx"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/javascript/package.json",
+          "extensionId": "vscode.javascript",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "javascriptreact",
+            "aliases": [
+              "JavaScript JSX",
+              "JavaScript React",
+              "jsx"
+            ],
+            "extensions": [
+              ".jsx"
+            ],
+            "configuration": "./javascript-language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/javascript/javascript-language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:javascriptreact:445c868f853b0c7d"
+        }
+      ]
+    },
+    "json": {
+      "fixture": {
+        "path": "sample.json"
+      },
+      "duplicateDeclarations": true,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/configuration-editing/package.json",
+          "extensionId": "vscode.configuration-editing",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "json",
+            "extensions": [
+              ".code-profile"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:json:0120073408909e01"
+        },
+        {
+          "manifest": "extensions/json/package.json",
+          "extensionId": "vscode.json",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "json",
+            "aliases": [
+              "JSON",
+              "json"
+            ],
+            "extensions": [
+              ".json",
+              ".bowerrc",
+              ".jscsrc",
+              ".webmanifest",
+              ".js.map",
+              ".css.map",
+              ".ts.map",
+              ".har",
+              ".jslintrc",
+              ".jsonld",
+              ".geojson",
+              ".ipynb",
+              ".vuerc"
+            ],
+            "filenames": [
+              "composer.lock",
+              ".watchmanconfig"
+            ],
+            "mimetypes": [
+              "application/json",
+              "application/manifest+json"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/json/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:json:a5399bea48a27689"
+        },
+        {
+          "manifest": "extensions/typescript-basics/package.json",
+          "extensionId": "vscode.typescript",
+          "pointer": "/contributes/languages/3",
+          "fields": {
+            "id": "json",
+            "extensions": [
+              ".tsbuildinfo"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:json:638d798824ecb8e9"
+        }
+      ]
+    },
+    "jsonc": {
+      "fixture": {
+        "path": "project/tsconfig.build.json"
+      },
+      "duplicateDeclarations": true,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/configuration-editing/package.json",
+          "extensionId": "vscode.configuration-editing",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "jsonc",
+            "extensions": [
+              ".code-workspace",
+              "language-configuration.json",
+              "icon-theme.json",
+              "color-theme.json"
+            ],
+            "filenames": [
+              "settings.json",
+              "launch.json",
+              "tasks.json",
+              "mcp.json",
+              "keybindings.json",
+              "extensions.json",
+              "argv.json",
+              "profiles.json",
+              "devcontainer.json",
+              ".devcontainer.json"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:jsonc:be650ac9808e572e"
+        },
+        {
+          "manifest": "extensions/json/package.json",
+          "extensionId": "vscode.json",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "jsonc",
+            "aliases": [
+              "JSON with Comments"
+            ],
+            "extensions": [
+              ".jsonc",
+              ".eslintrc",
+              ".eslintrc.json",
+              ".jsfmtrc",
+              ".jshintrc",
+              ".swcrc",
+              ".hintrc",
+              ".babelrc",
+              ".toolset.jsonc"
+            ],
+            "filenames": [
+              "babel.config.json",
+              "bun.lock",
+              ".babelrc.json",
+              ".ember-cli",
+              "typedoc.json"
+            ],
+            "filenamePatterns": [
+              "**/.github/hooks/*.json"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/json/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:jsonc:987e830423d97c8c"
+        },
+        {
+          "manifest": "extensions/typescript-basics/package.json",
+          "extensionId": "vscode.typescript",
+          "pointer": "/contributes/languages/2",
+          "fields": {
+            "id": "jsonc",
+            "filenames": [
+              "tsconfig.json",
+              "jsconfig.json"
+            ],
+            "filenamePatterns": [
+              "tsconfig.*.json",
+              "jsconfig.*.json",
+              "tsconfig-*.json",
+              "jsconfig-*.json"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:jsonc:43812e7fc199c0ce"
+        }
+      ]
+    },
+    "jsonl": {
+      "fixture": {
+        "path": "sample.jsonl"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/json/package.json",
+          "extensionId": "vscode.json",
+          "pointer": "/contributes/languages/2",
+          "fields": {
+            "id": "jsonl",
+            "aliases": [
+              "JSON Lines"
+            ],
+            "extensions": [
+              ".jsonl",
+              ".ndjson"
+            ],
+            "filenames": [],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/json/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:jsonl:8fccba1ed1f656b7"
+        }
+      ]
+    },
+    "jsx-tags": {
+      "fixture": {
+        "registeredId": true
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/javascript/package.json",
+          "extensionId": "vscode.javascript",
+          "pointer": "/contributes/languages/2",
+          "fields": {
+            "id": "jsx-tags",
+            "aliases": [],
+            "configuration": "./tags-language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/javascript/tags-language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:jsx-tags:54dd305249124486"
+        }
+      ]
+    },
+    "julia": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "#!/usr/bin/env julia"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/julia/package.json",
+          "extensionId": "vscode.julia",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "julia",
+            "aliases": [
+              "Julia",
+              "julia"
+            ],
+            "extensions": [
+              ".jl"
+            ],
+            "firstLine": "^#!\\s*/.*\\bjulia[0-9.-]*\\b",
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/julia/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:julia:1c246063f757f83e"
+        }
+      ]
+    },
+    "juliamarkdown": {
+      "fixture": {
+        "path": "sample.jmd"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "missing",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/julia/package.json",
+          "extensionId": "vscode.julia",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "juliamarkdown",
+            "aliases": [
+              "Julia Markdown",
+              "juliamarkdown"
+            ],
+            "extensions": [
+              ".jmd"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:juliamarkdown:e64a9983a515f830"
+        }
+      ]
+    },
+    "latex": {
+      "fixture": {
+        "path": "sample.tex"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/latex/package.json",
+          "extensionId": "vscode.latex",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "latex",
+            "aliases": [
+              "LaTeX",
+              "latex"
+            ],
+            "extensions": [
+              ".tex",
+              ".ltx",
+              ".ctx"
+            ],
+            "configuration": "latex-language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/latex/latex-language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:latex:f09adc543fcac244"
+        }
+      ]
+    },
+    "less": {
+      "fixture": {
+        "path": "sample.less"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/less/package.json",
+          "extensionId": "vscode.less",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "less",
+            "aliases": [
+              "Less",
+              "less"
+            ],
+            "extensions": [
+              ".less"
+            ],
+            "mimetypes": [
+              "text/x-less",
+              "text/less"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/less/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:less:d3247182e9d9aa32"
+        }
+      ]
+    },
+    "log": {
+      "fixture": {
+        "path": "sample.log"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "missing",
+      "idObservedInP00": true,
+      "contributions": [
+        {
+          "manifest": "extensions/log/package.json",
+          "extensionId": "vscode.log",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "log",
+            "extensions": [
+              ".log",
+              "*.log.?"
+            ],
+            "aliases": [
+              "Log"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:log:d22cc07909179d44"
+        }
+      ]
+    },
+    "lua": {
+      "fixture": {
+        "path": "sample.lua"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/lua/package.json",
+          "extensionId": "vscode.lua",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "lua",
+            "extensions": [
+              ".lua"
+            ],
+            "aliases": [
+              "Lua",
+              "lua"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/lua/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:lua:90af197f2b5efaa0"
+        }
+      ]
+    },
+    "makefile": {
+      "fixture": {
+        "path": "project/Makefile"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/make/package.json",
+          "extensionId": "vscode.make",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "makefile",
+            "aliases": [
+              "Makefile",
+              "makefile"
+            ],
+            "extensions": [
+              ".mak",
+              ".mk"
+            ],
+            "filenames": [
+              "Makefile",
+              "makefile",
+              "GNUmakefile",
+              "OCamlMakefile"
+            ],
+            "firstLine": "^#!\\s*/usr/bin/make",
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/make/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:makefile:79e426daf6dfcf1c"
+        }
+      ]
+    },
+    "markdown": {
+      "fixture": {
+        "path": "sample.md"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/markdown-basics/package.json",
+          "extensionId": "vscode.markdown",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "markdown",
+            "aliases": [
+              "Markdown",
+              "markdown"
+            ],
+            "extensions": [
+              ".md",
+              ".mkd",
+              ".mkdn",
+              ".mdwn",
+              ".mdown",
+              ".markdown",
+              ".markdn",
+              ".mdtxt",
+              ".mdtext",
+              ".litcoffee",
+              ".ron",
+              ".ronn",
+              ".workbook"
+            ],
+            "filenamePatterns": [
+              "**/.cursor/**/*.mdc"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/markdown-basics/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:markdown:b4283f8f36515eb7"
+        }
+      ]
+    },
+    "markdown-math": {
+      "fixture": {
+        "registeredId": true
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "missing",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/markdown-math/package.json",
+          "extensionId": "vscode.markdown-math",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "markdown-math",
+            "aliases": []
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:markdown-math:3697edad1804f8f1"
+        }
+      ]
+    },
+    "markdown_latex_combined": {
+      "fixture": {
+        "registeredId": true
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/latex/package.json",
+          "extensionId": "vscode.latex",
+          "pointer": "/contributes/languages/4",
+          "fields": {
+            "id": "markdown_latex_combined",
+            "configuration": "markdown-latex-combined-language-configuration.json",
+            "aliases": []
+          },
+          "configurationSourcePath": "extensions/latex/markdown-latex-combined-language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:markdown_latex_combined:00a315cc2442edda"
+        }
+      ]
+    },
+    "objective-c": {
+      "fixture": {
+        "path": "sample.m"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/objective-c/package.json",
+          "extensionId": "vscode.objective-c",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "objective-c",
+            "extensions": [
+              ".m"
+            ],
+            "aliases": [
+              "Objective-C"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/objective-c/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:objective-c:cc9eff797a8adcbb"
+        }
+      ]
+    },
+    "objective-cpp": {
+      "fixture": {
+        "path": "sample.mm"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/objective-c/package.json",
+          "extensionId": "vscode.objective-c",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "objective-cpp",
+            "extensions": [
+              ".mm"
+            ],
+            "aliases": [
+              "Objective-C++"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/objective-c/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:objective-cpp:63a87fd031a7d009"
+        }
+      ]
+    },
+    "perl": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "#!/usr/bin/env perl"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/perl/package.json",
+          "extensionId": "vscode.perl",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "perl",
+            "aliases": [
+              "Perl",
+              "perl"
+            ],
+            "extensions": [
+              ".pl",
+              ".pm",
+              ".pod",
+              ".t",
+              ".PL",
+              ".psgi"
+            ],
+            "firstLine": "^#!.*\\bperl\\b",
+            "configuration": "./perl.language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/perl/perl.language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:perl:1a1b0975e48dcb4b"
+        }
+      ]
+    },
+    "php": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "#!/usr/bin/env php"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/php/package.json",
+          "extensionId": "vscode.php",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "php",
+            "extensions": [
+              ".php",
+              ".php4",
+              ".php5",
+              ".phtml",
+              ".ctp"
+            ],
+            "aliases": [
+              "PHP",
+              "php"
+            ],
+            "firstLine": "^#!\\s*/.*\\bphp\\b",
+            "mimetypes": [
+              "application/x-php"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/php/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:php:5def7f9d0bfee5d7"
+        }
+      ]
+    },
+    "powershell": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "#!/usr/bin/env pwsh"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/powershell/package.json",
+          "extensionId": "vscode.powershell",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "powershell",
+            "extensions": [
+              ".ps1",
+              ".psm1",
+              ".psd1",
+              ".pssc",
+              ".psrc"
+            ],
+            "aliases": [
+              "PowerShell",
+              "powershell",
+              "ps",
+              "ps1",
+              "pwsh"
+            ],
+            "firstLine": "^#!\\s*/.*\\bpwsh\\b",
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/powershell/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:powershell:54d8c9c81aa280a4"
+        }
+      ]
+    },
+    "prompt": {
+      "fixture": {
+        "path": "sample.prompt.md"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/prompt-basics/package.json",
+          "extensionId": "vscode.prompt",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "prompt",
+            "aliases": [
+              "Prompt",
+              "prompt"
+            ],
+            "extensions": [
+              ".prompt.md"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/prompt-basics/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:prompt:27d49a00734e7eff"
+        }
+      ]
+    },
+    "properties": {
+      "fixture": {
+        "path": "project/.npmrc"
+      },
+      "duplicateDeclarations": true,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/ini/package.json",
+          "extensionId": "vscode.ini",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "properties",
+            "extensions": [
+              ".conf",
+              ".properties",
+              ".cfg",
+              ".directory",
+              ".gitattributes",
+              ".gitconfig",
+              ".gitmodules",
+              ".editorconfig",
+              ".repo"
+            ],
+            "filenames": [
+              "gitconfig"
+            ],
+            "filenamePatterns": [
+              "**/.config/git/config",
+              "**/.git/config"
+            ],
+            "aliases": [
+              "Properties",
+              "properties"
+            ],
+            "configuration": "./properties.language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/ini/properties.language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:properties:a013719c8f342de3"
+        },
+        {
+          "manifest": "extensions/npm/package.json",
+          "extensionId": "vscode.npm",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "properties",
+            "extensions": [
+              ".npmrc"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:properties:ac6cc4edca8953c7"
+        }
+      ]
+    },
+    "python": {
+      "fixture": {
+        "path": "脚本",
+        "firstLine": "﻿#!/usr/bin/env python3"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/python/package.json",
+          "extensionId": "vscode.python",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "python",
+            "extensions": [
+              ".py",
+              ".rpy",
+              ".pyw",
+              ".cpy",
+              ".gyp",
+              ".gypi",
+              ".pyi",
+              ".ipy",
+              ".pyt"
+            ],
+            "aliases": [
+              "Python",
+              "py"
+            ],
+            "filenames": [
+              "SConstruct",
+              "SConscript"
+            ],
+            "firstLine": "^#!\\s*/?.*\\bpython[0-9.-]*\\b",
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/python/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:python:e30ac93fcb8c4f76"
+        }
+      ]
+    },
+    "r": {
+      "fixture": {
+        "path": "sample.R"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/r/package.json",
+          "extensionId": "vscode.r",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "r",
+            "extensions": [
+              ".R",
+              ".Rhistory",
+              ".Rprofile",
+              ".rt"
+            ],
+            "aliases": [
+              "R",
+              "r"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/r/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:r:6c2b09fa7cdcd05d"
+        }
+      ]
+    },
+    "raku": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "use v6;"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/perl/package.json",
+          "extensionId": "vscode.perl",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "raku",
+            "aliases": [
+              "Raku",
+              "Perl6",
+              "perl6"
+            ],
+            "extensions": [
+              ".raku",
+              ".rakumod",
+              ".rakutest",
+              ".rakudoc",
+              ".nqp",
+              ".p6",
+              ".pl6",
+              ".pm6"
+            ],
+            "firstLine": "(^#!.*\\bperl6\\b)|use\\s+v6|raku|=begin\\spod|my\\sclass",
+            "configuration": "./perl6.language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/perl/perl6.language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:raku:667e7ad46ed89706"
+        }
+      ]
+    },
+    "razor": {
+      "fixture": {
+        "path": "sample.cshtml"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/razor/package.json",
+          "extensionId": "vscode.razor",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "razor",
+            "extensions": [
+              ".cshtml",
+              ".razor"
+            ],
+            "aliases": [
+              "Razor",
+              "razor"
+            ],
+            "mimetypes": [
+              "text/x-cshtml"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/razor/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:razor:a82ca3a2b8128a44"
+        }
+      ]
+    },
+    "restructuredtext": {
+      "fixture": {
+        "path": "sample.rst"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/restructuredtext/package.json",
+          "extensionId": "vscode.restructuredtext",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "restructuredtext",
+            "aliases": [
+              "reStructuredText"
+            ],
+            "configuration": "./language-configuration.json",
+            "extensions": [
+              ".rst"
+            ]
+          },
+          "configurationSourcePath": "extensions/restructuredtext/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:restructuredtext:acdffecdc4320d75"
+        }
+      ]
+    },
+    "ruby": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "#!/usr/bin/env ruby"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/ruby/package.json",
+          "extensionId": "vscode.ruby",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "ruby",
+            "extensions": [
+              ".rb",
+              ".rbx",
+              ".rjs",
+              ".gemspec",
+              ".rake",
+              ".ru",
+              ".erb",
+              ".podspec",
+              ".rbi"
+            ],
+            "filenames": [
+              "rakefile",
+              "gemfile",
+              "guardfile",
+              "podfile",
+              "capfile",
+              "cheffile",
+              "hobofile",
+              "vagrantfile",
+              "appraisals",
+              "rantfile",
+              "berksfile",
+              "berksfile.lock",
+              "thorfile",
+              "puppetfile",
+              "dangerfile",
+              "brewfile",
+              "fastfile",
+              "appfile",
+              "deliverfile",
+              "matchfile",
+              "scanfile",
+              "snapfile",
+              "gymfile"
+            ],
+            "aliases": [
+              "Ruby",
+              "rb"
+            ],
+            "firstLine": "^#!\\s*/.*\\bruby\\b",
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/ruby/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:ruby:d9361d38b4654e44"
+        }
+      ]
+    },
+    "rust": {
+      "fixture": {
+        "path": "sample.rs"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/rust/package.json",
+          "extensionId": "vscode.rust",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "rust",
+            "extensions": [
+              ".rs"
+            ],
+            "aliases": [
+              "Rust",
+              "rust"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/rust/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:rust:52ef71f05327a421"
+        }
+      ]
+    },
+    "scss": {
+      "fixture": {
+        "path": "sample.scss"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/scss/package.json",
+          "extensionId": "vscode.scss",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "scss",
+            "aliases": [
+              "SCSS",
+              "scss"
+            ],
+            "extensions": [
+              ".scss"
+            ],
+            "mimetypes": [
+              "text/x-scss",
+              "text/scss"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/scss/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:scss:2865eb50e22a4ec5"
+        }
+      ]
+    },
+    "search-result": {
+      "fixture": {
+        "path": "sample.code-search"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "missing",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/search-result/package.json",
+          "extensionId": "vscode.search-result",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "search-result",
+            "extensions": [
+              ".code-search"
+            ],
+            "aliases": [
+              "Search Result"
+            ]
+          },
+          "configurationSourcePath": null,
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:search-result:0634e52525be9a5a"
+        }
+      ]
+    },
+    "shaderlab": {
+      "fixture": {
+        "path": "sample.shader"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/shaderlab/package.json",
+          "extensionId": "vscode.shaderlab",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "shaderlab",
+            "extensions": [
+              ".shader"
+            ],
+            "aliases": [
+              "ShaderLab",
+              "shaderlab"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/shaderlab/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:shaderlab:3ab7fdcc0ef7211c"
+        }
+      ]
+    },
+    "shellscript": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "#!/usr/bin/env bash"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/shellscript/package.json",
+          "extensionId": "vscode.shellscript",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "shellscript",
+            "aliases": [
+              "Shell Script",
+              "shellscript",
+              "bash",
+              "fish",
+              "sh",
+              "zsh",
+              "ksh",
+              "csh"
+            ],
+            "extensions": [
+              ".sh",
+              ".bash",
+              ".bashrc",
+              ".bash_aliases",
+              ".bash_profile",
+              ".bash_login",
+              ".ebuild",
+              ".eclass",
+              ".profile",
+              ".bash_logout",
+              ".xprofile",
+              ".xsession",
+              ".xsessionrc",
+              ".Xsession",
+              ".zsh",
+              ".zshrc",
+              ".zprofile",
+              ".zlogin",
+              ".zlogout",
+              ".zshenv",
+              ".zsh-theme",
+              ".fish",
+              ".ksh",
+              ".csh",
+              ".cshrc",
+              ".tcshrc",
+              ".yashrc",
+              ".yash_profile"
+            ],
+            "filenames": [
+              "APKBUILD",
+              "PKGBUILD",
+              ".envrc",
+              ".hushlogin",
+              "zshrc",
+              "zshenv",
+              "zlogin",
+              "zprofile",
+              "zlogout",
+              "bashrc_Apple_Terminal",
+              "zshrc_Apple_Terminal"
+            ],
+            "firstLine": "^#!.*\\b(bash|fish|zsh|sh|ksh|dtksh|pdksh|mksh|ash|dash|yash|sh|csh|jcsh|tcsh|itcsh).*|^#\\s*-\\*-[^*]*mode:\\s*shell-script[^*]*-\\*-",
+            "configuration": "./language-configuration.json",
+            "mimetypes": [
+              "text/x-shellscript"
+            ]
+          },
+          "configurationSourcePath": "extensions/shellscript/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:shellscript:02fa8d182d093d9e"
+        }
+      ]
+    },
+    "skill": {
+      "fixture": {
+        "path": "project/tools/SKILL.md"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/prompt-basics/package.json",
+          "extensionId": "vscode.prompt",
+          "pointer": "/contributes/languages/3",
+          "fields": {
+            "id": "skill",
+            "aliases": [
+              "Skill",
+              "skill"
+            ],
+            "filenames": [
+              "SKILL.md"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/prompt-basics/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:skill:336754b4fb5b8911"
+        }
+      ]
+    },
+    "snippets": {
+      "fixture": {
+        "path": "project/User/snippets/custom.json"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/json/package.json",
+          "extensionId": "vscode.json",
+          "pointer": "/contributes/languages/3",
+          "fields": {
+            "id": "snippets",
+            "aliases": [
+              "Code Snippets"
+            ],
+            "extensions": [
+              ".code-snippets"
+            ],
+            "filenamePatterns": [
+              "**/User/snippets/*.json",
+              "**/User/profiles/*/snippets/*.json",
+              "**/snippets*.json"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/json/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:snippets:35d60477b6cb2f38"
+        }
+      ]
+    },
+    "sql": {
+      "fixture": {
+        "path": "sample.sql"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/sql/package.json",
+          "extensionId": "vscode.sql",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "sql",
+            "extensions": [
+              ".sql",
+              ".dsql"
+            ],
+            "aliases": [
+              "MS SQL",
+              "T-SQL"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/sql/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:sql:3fa41d8715e0d149"
+        }
+      ]
+    },
+    "swift": {
+      "fixture": {
+        "path": "sample.swift"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/swift/package.json",
+          "extensionId": "vscode.swift",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "swift",
+            "aliases": [
+              "Swift",
+              "swift"
+            ],
+            "extensions": [
+              ".swift"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/swift/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:swift:3caaac091e443eab"
+        }
+      ]
+    },
+    "tex": {
+      "fixture": {
+        "path": "sample.sty"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/latex/package.json",
+          "extensionId": "vscode.latex",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "tex",
+            "aliases": [
+              "TeX",
+              "tex"
+            ],
+            "extensions": [
+              ".sty",
+              ".cls",
+              ".bbx",
+              ".cbx"
+            ],
+            "configuration": "latex-language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/latex/latex-language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:tex:07472fb8fc2f550f"
+        }
+      ]
+    },
+    "typescript": {
+      "fixture": {
+        "path": "script",
+        "firstLine": "#!/usr/bin/env deno"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/typescript-basics/package.json",
+          "extensionId": "vscode.typescript",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "typescript",
+            "aliases": [
+              "TypeScript",
+              "ts",
+              "typescript"
+            ],
+            "extensions": [
+              ".ts",
+              ".cts",
+              ".mts"
+            ],
+            "firstLine": "^#!.*\\b(deno|bun|ts-node)\\b",
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/typescript-basics/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:typescript:5300ea24e2203171"
+        }
+      ]
+    },
+    "typescriptreact": {
+      "fixture": {
+        "path": "sample.tsx"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/typescript-basics/package.json",
+          "extensionId": "vscode.typescript",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "typescriptreact",
+            "aliases": [
+              "TypeScript JSX",
+              "TypeScript React",
+              "tsx"
+            ],
+            "extensions": [
+              ".tsx"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/typescript-basics/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:typescriptreact:d59a5b02f7d0bbde"
+        }
+      ]
+    },
+    "vb": {
+      "fixture": {
+        "path": "sample.vb"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/vb/package.json",
+          "extensionId": "vscode.vb",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "vb",
+            "extensions": [
+              ".vb",
+              ".brs",
+              ".vbs",
+              ".bas",
+              ".vba"
+            ],
+            "aliases": [
+              "Visual Basic",
+              "vb"
+            ],
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/vb/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:vb:196393f95ba4e5ac"
+        }
+      ]
+    },
+    "xml": {
+      "fixture": {
+        "path": "document",
+        "firstLine": "<?xml version=\"1.0\"?>"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/xml/package.json",
+          "extensionId": "vscode.xml",
+          "pointer": "/contributes/languages/0",
+          "fields": {
+            "id": "xml",
+            "extensions": [
+              ".xml",
+              ".xsd",
+              ".ascx",
+              ".atom",
+              ".axml",
+              ".axaml",
+              ".bpmn",
+              ".cpt",
+              ".csl",
+              ".csproj",
+              ".csproj.user",
+              ".dita",
+              ".ditamap",
+              ".dtd",
+              ".ent",
+              ".mod",
+              ".dtml",
+              ".fsproj",
+              ".fxml",
+              ".iml",
+              ".isml",
+              ".jmx",
+              ".launch",
+              ".menu",
+              ".mxml",
+              ".nuspec",
+              ".opml",
+              ".owl",
+              ".proj",
+              ".props",
+              ".pt",
+              ".publishsettings",
+              ".pubxml",
+              ".pubxml.user",
+              ".rbxlx",
+              ".rbxmx",
+              ".rdf",
+              ".rng",
+              ".rss",
+              ".shproj",
+              ".slnx",
+              ".storyboard",
+              ".svg",
+              ".targets",
+              ".tld",
+              ".tmx",
+              ".vbproj",
+              ".vbproj.user",
+              ".vcxproj",
+              ".vcxproj.filters",
+              ".wixproj",
+              ".wsdl",
+              ".wxi",
+              ".wxl",
+              ".wxs",
+              ".xaml",
+              ".xbl",
+              ".xib",
+              ".xlf",
+              ".xliff",
+              ".xpdl",
+              ".xul",
+              ".xoml"
+            ],
+            "firstLine": "(\\<\\?xml.*)|(\\<svg)|(\\<\\!doctype\\s+svg)",
+            "aliases": [
+              "XML",
+              "xml"
+            ],
+            "configuration": "./xml.language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/xml/xml.language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:xml:83a62704f6b6d466"
+        }
+      ]
+    },
+    "xsl": {
+      "fixture": {
+        "path": "sample.xsl"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/xml/package.json",
+          "extensionId": "vscode.xml",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "xsl",
+            "extensions": [
+              ".xsl",
+              ".xslt"
+            ],
+            "aliases": [
+              "XSL",
+              "xsl"
+            ],
+            "configuration": "./xsl.language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/xml/xsl.language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:xsl:1f6377d3ee86605d"
+        }
+      ]
+    },
+    "yaml": {
+      "fixture": {
+        "path": "cloud-config",
+        "firstLine": "#cloud-config"
+      },
+      "duplicateDeclarations": false,
+      "configurationStatus": "declared",
+      "idObservedInP00": false,
+      "contributions": [
+        {
+          "manifest": "extensions/yaml/package.json",
+          "extensionId": "vscode.yaml",
+          "pointer": "/contributes/languages/1",
+          "fields": {
+            "id": "yaml",
+            "aliases": [
+              "YAML",
+              "yaml"
+            ],
+            "extensions": [
+              ".yaml",
+              ".yml",
+              ".eyaml",
+              ".eyml",
+              ".cff",
+              ".yaml-tmlanguage",
+              ".yaml-tmpreferences",
+              ".yaml-tmtheme",
+              ".winget"
+            ],
+            "firstLine": "^#cloud-config",
+            "configuration": "./language-configuration.json"
+          },
+          "configurationSourcePath": "extensions/yaml/language-configuration.json",
+          "ownerDiscoveryInP00": "not-discovered",
+          "p00RegistrationId": "language:yaml:10da9d7fb6cfcd7c"
+        }
+      ]
+    }
+  },
+  "nonCatalogRuntime": {
+    "Log": {
+      "status": "p00-runtime-only",
+      "p00RuntimeOnlyRegistrationId": "language:Log:6357e623a195935c"
+    },
+    "code-text-binary": {
+      "status": "p00-runtime-only",
+      "p00RuntimeOnlyRegistrationId": "language:code-text-binary:6357e623a195935c"
+    },
+    "plaintext": {
+      "status": "p00-runtime-only",
+      "p00RuntimeOnlyRegistrationId": "language:plaintext:6357e623a195935c"
+    },
+    "scminput": {
+      "status": "p00-source-match",
+      "p00RuntimeOnlyRegistrationId": null
+    }
+  },
+  "unknownP00": {
+    "language:Binary:4747b6719ae04c71": {
+      "id": "Binary",
+      "path": "src/vs/workbench/contrib/files/browser/files.contribution.ts",
+      "line": 681,
+      "evidence": {
+        "status": "not-observed",
+        "evidence": "runtime.languages"
+      },
+      "rawFields": {
+        "id": {
+          "expression": "BINARY_TEXT_FILE_MODE"
+        }
+      }
+    },
+    "language:plainText.alias:ae7cbb870cc125c9": {
+      "id": "plainText.alias",
+      "path": "src/vs/editor/common/languages/modesRegistry.ts",
+      "line": 57,
+      "evidence": {
+        "status": "not-observed",
+        "evidence": "runtime.languages"
+      },
+      "rawFields": {
+        "id": {
+          "expression": "PLAINTEXT_LANGUAGE_ID"
+        }
+      }
+    },
+    "language:unknown:0d7a454f72312648": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/output/browser/output.contribution.ts",
+      "line": 65,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {
+        "id": {
+          "expression": "LOG_MODE_ID"
+        }
+      }
+    },
+    "language:unknown:15e6b4b7d36dd23d": {
+      "id": null,
+      "path": "src/vs/workbench/services/textmodelResolver/common/textModelResolverService.ts",
+      "line": 267,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:279dc8a7c579fb19": {
+      "id": null,
+      "path": "src/vs/editor/common/services/languageService.ts",
+      "line": 52,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:33a2d917e444c049": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/scm/browser/scmHistoryChatContext.ts",
+      "line": 67,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:3cdf4efe412c54ee": {
+      "id": null,
+      "path": "src/vs/editor/common/services/languagesRegistry.ts",
+      "line": 123,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:46bdd2d14dcac1e6": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/interactive/browser/interactive.contribution.ts",
+      "line": 208,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:51fd2763b8a2bfdd": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/notebook/browser/notebook.contribution.ts",
+      "line": 445,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:6c9bbbb79ad792b7": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/notebook/browser/notebook.contribution.ts",
+      "line": 666,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:79cc56b168e85d76": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/onboarding/browser/onboardingTryout.contribution.ts",
+      "line": 53,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:8c0fc6f00104c964": {
+      "id": null,
+      "path": "src/vs/editor/standalone/browser/standaloneLanguages.ts",
+      "line": 37,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:93a38993a06b08d3": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/output/browser/output.contribution.ts",
+      "line": 58,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {
+        "id": {
+          "expression": "OUTPUT_MODE_ID"
+        }
+      }
+    },
+    "language:unknown:9be91fe7d443a757": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/notebook/browser/notebook.contribution.ts",
+      "line": 449,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:b54df42b92cd07de": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/files/browser/fileActions.ts",
+      "line": 853,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:b6bf9ac386f3fa7f": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/files/browser/fileCommands.ts",
+      "line": 161,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:c30dcaee55775227": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/notebook/browser/notebook.contribution.ts",
+      "line": 372,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:d2b5fe39c796dbf7": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/userDataSync/browser/userDataSync.ts",
+      "line": 148,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    },
+    "language:unknown:e8ca080ab3a52245": {
+      "id": null,
+      "path": "src/vs/workbench/contrib/scm/browser/scmHistoryChatContext.ts",
+      "line": 63,
+      "evidence": {
+        "status": "unknown",
+        "evidence": null
+      },
+      "rawFields": {}
+    }
+  },
+  "unmatchedP00Manifests": {
+    "language:ignore:7c88403089fb6414": {
+      "id": "ignore",
+      "path": "extensions/copilot/package.json",
+      "line": 6379,
+      "evidence": {
+        "status": "not-observed",
+        "evidence": "runtime.languages"
+      },
+      "status": "outside-manifest-scope"
+    },
+    "language:markdown:03da3da814587768": {
+      "id": "markdown",
+      "path": "extensions/copilot/package.json",
+      "line": 3340,
+      "evidence": {
+        "status": "not-observed",
+        "evidence": "runtime.languages"
+      },
+      "status": "outside-manifest-scope"
+    }
+  }
+}

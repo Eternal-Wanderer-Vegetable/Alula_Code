@@ -4,6 +4,9 @@ Last Updated: 2026-12-12
 
 ## Current Objective
 
+P08 / LNG-01 的 Issue #381 已交付语言清单、74 个固定版识别夹具和 P00 差异。下一切片 #382 从文档的复跑命令和夹具起步。P08 阶段前置及桌面验收见 docs/03。[验收证据](docs/diagnostics/2026-12-12-p08/parity-lng-01-catalog.md)
+
+
 P07 阶段验收（Issue #267）已完成 27 行、91 个切片的基线复核。[P07 验收账本](docs/diagnostics/2026-12-12-p07/p07-stage-exit.md) 保留原始覆盖、复测和 N.2 记录。P05 前置及跨平台实测缺口仍在，feat-029 保持 in-progress。
 
 - Linux 原生桌面与 macOS 实机补验分别由 #368、#369 跟踪。下一步核对 #368 的 Linux 启动和 X11 系统级快捷键失败，按 #369 登记 macOS 设备证据。
