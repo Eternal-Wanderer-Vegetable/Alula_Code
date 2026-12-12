@@ -7,6 +7,7 @@ use std::borrow::Cow;
 
 use tree_sitter::{Node, Parser, Query, QueryCursor, StreamingIterator};
 
+mod bundled_textmate;
 mod textmate;
 
 pub use textmate::{TextMateDocument, TextMateStop, MAX_TEXTMATE_UTF16};
@@ -21,6 +22,12 @@ pub struct Token {
     pub kind: String,
     /// Theme scopes ordered from the language root to the innermost capture.
     pub scopes: Vec<Cow<'static, str>>,
+    /// Language of the innermost matching embedded scope, or the grammar root.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language_id: Option<&'static str>,
+    /// Standard TextMate token type after contribution overrides.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token_type: Option<&'static str>,
 }
 
 /// 一个符号定义（大纲用）：tree-sitter 定义节点提取。
@@ -134,6 +141,8 @@ impl SyntaxEngine {
                 start_utf16,
                 end_utf16,
                 kind: kind.to_string(),
+                language_id: None,
+                token_type: None,
                 scopes: rust_theme_scopes(node, kind)
                     .into_iter()
                     .map(Cow::Borrowed)
