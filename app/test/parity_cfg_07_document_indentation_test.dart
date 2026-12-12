@@ -111,6 +111,12 @@ void documentIndentationTests({bool native = false}) {
     Future<void> language(String label) async {
       unawaited(commands.execute('workbench.action.editor.changeLanguageMode'));
       await tester.pumpAndSettle();
+      final search = find.descendant(
+        of: find.byKey(const ValueKey('quick-input')),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(search, label);
+      await tester.pumpAndSettle();
       await choose(label);
     }
 

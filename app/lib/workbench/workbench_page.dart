@@ -48,6 +48,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../bridge/alula_core.dart';
 import '../editor/bulk_edit_preview_surface.dart';
+import '../editor/bundled_language_associations.dart';
 import '../editor/editor_minimap.dart';
 import '../editor/snapshot_compare_preview.dart';
 import '../editor/diff_view_model.dart';
@@ -22823,6 +22824,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           return;
         }
       }
+      final language = _documentLanguage(open);
       _updateDirty(open);
       final target = targetGroup();
       if (target == null) {
@@ -22846,7 +22848,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         try {
           core.lsp.start(id, workspaceRoot, const ['rust-analyzer']);
           core.lsp.setUri(id, open.uri!);
-          core.lsp.didOpen(id, languageId: _languageIdOf(path));
+          core.lsp.didOpen(id, languageId: language);
           open.lspAttached = true;
         } catch (_) {}
       }
@@ -28526,7 +28528,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           try {
             core.lsp.start(d.id, root, const ['rust-analyzer']);
             core.lsp.setUri(d.id, d.uri!);
-            core.lsp.didOpen(d.id, languageId: _languageIdOf(d.path!));
+            core.lsp.didOpen(d.id, languageId: _documentLanguage(d));
             d.lspAttached = true;
             _scheduleSyntaxRefresh(d.id);
           } catch (_) {}
@@ -28960,6 +28962,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
     if (doc == null || !doc.lspAttached) return;
     final requestedVersion = doc.doc.version;
+    final requestedUri = doc.uri;
     try {
       final result = await doc.doc.core.lsp.semanticTokens(
         docId,
@@ -28971,6 +28974,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final current = _allDocs.where((item) => item.id == docId).firstOrNull;
       if (current == null ||
           !current.lspAttached ||
+          current.uri != requestedUri ||
           current.doc.version != requestedVersion ||
           current.inputWindow.version != requestedVersion ||
           current.inputWindow.pendingText != null) {
@@ -29288,15 +29292,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  String _documentLanguage(OpenDoc doc) {
-    final override = doc._shared.languageOverride;
-    if (override != null) return override;
-    final source = doc.path ?? doc.name;
-    if (source.toLowerCase().endsWith('.jsonc') ||
-        _settingsDocumentScope(doc) != null) {
-      return 'jsonc';
-    }
-    return snippetLanguageId(source);
+  String _documentLanguage(OpenDoc doc) =>
+      doc._shared.languageOverride ??
+      (doc._shared.detectedLanguage ??= _detectDocumentLanguage(doc));
+
+  String _detectDocumentLanguage(OpenDoc doc) {
+    final catalog = BundledLanguageAssociations.instance;
+    return catalog.byPath(doc.path ?? doc.name) ??
+        catalog.byFirstLine(
+          doc.doc.readRange(0, maxLenUtf16: editorLanguageFirstLineLimit).text,
+        ) ??
+        'plaintext';
   }
 
   String _documentSnippetLanguage(OpenDoc? doc) {
@@ -31061,7 +31067,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return _saveDocToPath(doc, path, isCurrent: isCurrent);
   }
 
-  bool _rebindOpenDocumentPath(OpenDoc doc, String path) {
+  bool _rebindOpenDocumentPath(OpenDoc doc, String path, {bool saveAs = false}) {
+    final sourceLanguage = _documentLanguage(doc);
     if (doc.lspAttached && _lspReady) {
       try {
         doc.doc.core.lsp.didClose(doc.id);
@@ -31070,15 +31077,31 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     doc.path = path;
     doc.uri = _pathToUri(path);
     doc.name = _nameOf(path);
-    if (!_lspReady) return true;
+    final detected = _detectDocumentLanguage(doc);
+    // Save As adopts a specific target mode. A rename retains an explicit mode
+    // and may carry a specific source mode to an unrecognized target.
+    if (saveAs) doc._shared.languageOverride = null;
+    doc._shared.detectedLanguage = detected == 'plaintext' &&
+            (saveAs || p.extension(path).toLowerCase() != '.txt')
+        ? sourceLanguage
+        : detected;
+
+    _syntaxRefreshTimers.remove(doc.id)?.cancel();
+    _syntaxByDoc.remove(doc.id);
+    _syntaxVersionByDoc.remove(doc.id);
+    _semanticTokensByDoc.remove(doc.id);
+    _semanticTokensVersionByDoc.remove(doc.id);
     try {
+      if (!_lspReady) return true;
       doc.doc.core.lsp.setUri(doc.id, doc.uri!);
-      doc.doc.core.lsp.didOpen(doc.id, languageId: _languageIdOf(path));
+      doc.doc.core.lsp.didOpen(doc.id, languageId: _documentLanguage(doc));
       doc.lspAttached = true;
       return true;
     } catch (_) {
       doc.lspAttached = false;
       return false;
+    } finally {
+      _scheduleSyntaxRefresh(doc.id);
     }
   }
 
@@ -31230,7 +31253,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       } on MergeResultSessionException {
         mergeSessionOutOfSync = true;
       }
-      final lspWarning = pathChanged && !_rebindOpenDocumentPath(doc, targetPath);
+      final lspWarning = pathChanged &&
+          !_rebindOpenDocumentPath(doc, targetPath, saveAs: true);
       _queueConfigurationReload(
         (candidate) => _pathsEqual(targetPath, candidate),
       );
@@ -32635,11 +32659,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _pickDocumentLanguage() async {
     final doc = _active;
     if (doc == null) return;
-    final languages = {...UserLanguageSnippets.languages, 'jsonc': 'JSON（带注释）'};
+    final modes = BundledLanguageAssociations.instance.modes;
     final current = _documentLanguage(doc);
     Future<void> select(String? language) async {
       if (!mounted || !identical(_active?._shared, doc._shared)) return;
-      setState(() => doc._shared.languageOverride = language);
+      setState(() {
+        if (language == null) doc._shared.detectedLanguage = null;
+        doc._shared.languageOverride = language;
+      });
       final group = _ownerOfView(doc);
       if (group != null) _focusEditorAfterLayout(group, doc);
     }
@@ -32650,11 +32677,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       position: _quickInputPosition,
       topInset: _quickAccessTopInset,
       items: [
-        QuickItem(label: '根据文件名识别', onRun: () => select(null)),
-        for (final MapEntry(key: id, value: label) in languages.entries)
+        QuickItem(label: '自动识别语言', onRun: () => select(null)),
+        for (final (:id, :label, :aliases) in modes)
           QuickItem(
             label: label,
-            description: id,
+            description: [id, ...aliases].join(' · '),
             initiallyActive: id == current,
             onRun: () => select(id),
           ),
@@ -32702,6 +32729,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     doc.savedFileOptions = disk.options;
     doc.diskState = DiskDocumentState.current;
     doc.conflictBaselineKnown = true;
+    doc._shared.detectedLanguage = null;
     doc.replaceInputWindow(caret);
     if (ops.isNotEmpty) _refreshSiblingViews(doc, ops);
     _updateDirty(doc);
@@ -53989,6 +54017,7 @@ class _SharedOpenDocState {
   final AlulaDoc doc;
   final UndoStack undoStack;
   String? languageOverride;
+  String? detectedLanguage;
   MergeResultSession? mergeResultSession;
   TextFileOptions fileOptions;
   TextFileOptions savedFileOptions;

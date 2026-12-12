@@ -28,6 +28,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: node --test tools/vscode-parity/parity-lng-01-catalog.test.mjs
       - run: node tools/vscode-parity/parity-lng-01-catalog.mjs --check
+      - run: node tools/vscode-parity/parity-lng-01-assoc.mjs --check
 
   rust:
     name: Rust (${{ matrix.os }})
