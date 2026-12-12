@@ -21,6 +21,14 @@ jobs:
       - run: node tools/vscode-parity/cfg-01-inventory.mjs --check
       - run: node tools/vscode-parity/cfg-01-defaults.mjs --check
 
+  language-catalog:
+    name: P08 language catalog (LNG-01)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --test tools/vscode-parity/parity-lng-01-catalog.test.mjs
+      - run: node tools/vscode-parity/parity-lng-01-catalog.mjs --check
+
   rust:
     name: Rust (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

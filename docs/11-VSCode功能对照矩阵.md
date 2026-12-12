@@ -301,7 +301,7 @@
 
 | ID / case前缀 | 功能 | 必须验收的结果 |
 |---|---|---|
-| LNG-01 / parity-lng-01 | 全部随附语言配置 | 90个源manifest中的74个language ID逐一映射；别名/扩展名/filename/firstLine正确 |
+| LNG-01 / parity-lng-01 | 全部随附语言配置 | 90个源manifest中的74个language ID逐一映射；别名/扩展名/filename/firstLine正确。[parity-lng-01-catalog 复测](diagnostics/2026-12-12-p08/parity-lng-01-catalog.md) |
 | LNG-02 / parity-lng-02 | TextMate语法与嵌入注入 | 89个grammar条目全部有colorize fixture，HTML内JS/CSS/Markdown fence等不漏 |
 | LNG-03 / parity-lng-03 | 语言配置与基础高亮 | 注释/括号/wordPattern/indent/fold/snippets及语言切换/文件关联正确 |
 | LNG-04 / parity-lng-04 | 自动语言检测和状态 | 本地识别/状态项/相关命令、错误与禁用设置，普通能力不按AI误排 |
